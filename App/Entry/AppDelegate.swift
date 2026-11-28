@@ -1406,7 +1406,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windowStrip.start()
         windowBorder.start()
         layoutRestore.start()
-        TilingEngine.shared.start(snapshotStream: runtime.$snapshot)
+        TilingEngine.shared.start(snapshotStream: runtime.$snapshot, initialSnapshot: runtime.snapshot)
         menuBarSystem.start()
         driveMenuBar.start()
 

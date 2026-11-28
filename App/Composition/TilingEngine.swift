@@ -154,6 +154,10 @@ final class TilingEngine: ObservableObject {
     /// detector ignores our own writes for `handMoveSettle` seconds.
     var lastAppliedAt: [CGWindowID: TimeInterval] = [:]
     private static let handMoveSettle: TimeInterval = 0.6
+    /// How long after one of our own writes the frame the app actually granted still counts as our
+    /// tile. Apps clamp the frames they are given (minimum sizes, fitting to the screen), so the
+    /// grant can differ from the request without being the user's hand.
+    private static let ownWriteGrace: TimeInterval = 2.0
     /// Re-entrancy guard during AX writes.
     private var isApplyingLayout = false
     private var snapshotSink: AnyCancellable?
@@ -167,7 +171,14 @@ final class TilingEngine: ObservableObject {
 
     // MARK: - Lifecycle
 
-    func start<P: Publisher>(snapshotStream: P) where P.Output == DockSnapshot, P.Failure == Never {
+    /// - Parameter initialSnapshot: the window set the composition already holds. `runtime.snapshot`
+    ///   is non-empty whenever the tracker's last publish landed before this subscription, and the
+    ///   stream will not re-deliver it: without this the engine starts with no trees and the windows
+    ///   that were already on screen keep their old frames until some window event publishes again.
+    func start<P: Publisher>(
+        snapshotStream: P,
+        initialSnapshot: DockSnapshot? = nil
+    ) where P.Output == DockSnapshot, P.Failure == Never {
         snapshotSink = snapshotStream
             .receive(on: DispatchQueue.main)
             .sink { [weak self] snapshot in
@@ -184,7 +195,18 @@ final class TilingEngine: ObservableObject {
         }
         if isEnabled {
             startFocusObservation()
-            reapplyLayout()
+            // Tile the snapshot already in hand before falling back to re-applying trees. A cold
+            // launch is exactly the case where the trees are still empty, so `reapplyLayout` alone
+            // left every existing window where it was; the first snapshot the stream publishes is
+            // also routinely empty, which is why the gap only closed on the next window event.
+            if let initialSnapshot, !initialSnapshot.windows.isEmpty {
+                #if DEBUG
+                log.debug("startup retile windows=\(initialSnapshot.windows.count, privacy: .public)")
+                #endif
+                handleSnapshot(initialSnapshot)
+            } else {
+                reapplyLayout()
+            }
         }
     }
 
@@ -783,6 +805,17 @@ final class TilingEngine: ObservableObject {
                        ProcessInfo.processInfo.systemUptime - appliedAt < Self.handMoveSettle {
                         continue
                     }
+                    // First snapshot after one of our own writes, and it disagrees with the frame we
+                    // remember: the app granted something slightly different. Adopt the grant. Read
+                    // as a hand-move it released the window from tiling for the rest of the session,
+                    // which is what left windows untitled after a cold launch until some later event
+                    // happened to re-admit them.
+                    if lastRequestedFrames[cg] != nil,
+                       let appliedAt = lastAppliedAt[cg],
+                       ProcessInfo.processInfo.systemUptime - appliedAt < Self.ownWriteGrace {
+                        lastAppliedFrames[cg] = currentBounds
+                        continue
+                    }
                     let moved = abs(currentBounds.minX - lastApplied.minX) > 10 ||
                                 abs(currentBounds.minY - lastApplied.minY) > 10 ||
                                 abs(currentBounds.width - lastApplied.width) > 10 ||
@@ -1136,6 +1169,15 @@ final class TilingEngine: ObservableObject {
                     lastAppliedFrames[cg] = currentBounds
                     continue
                 }
+                // Already at the frame the app granted for this very request: apps are free to clamp
+                // what they are asked for, and asking again only repeats the same clamp on every
+                // snapshot. The request is compared too, so a changed layout still writes.
+                if let applied = lastAppliedFrames[cg],
+                   let requested = lastRequestedFrames[cg],
+                   WindowFit.isNearlyEqual(requested, quartz, tolerance: 2),
+                   WindowFit.isNearlyEqual(currentBounds, applied, tolerance: 2) {
+                    continue
+                }
             }
 
             guard let element = AXElementCache.shared.element(pid: record.pid, cgWindowID: cg) ?? axElement(for: record.pid, cgWindowID: cg) else { continue }
@@ -1228,6 +1270,7 @@ final class TilingEngine: ObservableObject {
             let frame = WindowFit.centered(in: workArea)
             let quartz = quartzFrame(frame, primaryMaxY: primaryMaxY)
             writeFrame(quartz, pid: record.pid, cgWindowID: cg)
+            lastRequestedFrames[cg] = quartz
             lastAppliedFrames[cg] = quartz
             lastAppliedAt[cg] = ProcessInfo.processInfo.systemUptime
 
@@ -1243,6 +1286,7 @@ final class TilingEngine: ObservableObject {
             let target = WindowThrow.relativeFrame(from: current, source: sourceQuartz,
                                                   destination: quartzFrame(otherArea, primaryMaxY: primaryMaxY))
             writeFrame(target, pid: record.pid, cgWindowID: cg)
+            lastRequestedFrames[cg] = target
             lastAppliedFrames[cg] = target
             lastAppliedAt[cg] = ProcessInfo.processInfo.systemUptime
 
