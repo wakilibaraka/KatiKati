@@ -7184,3 +7184,11 @@ the left edge and the closed notch unchanged after 1 s and after 3 s — no Side
   gave two of its three bands the same summit (0.30/0.46/0.30) so they stacked into one fold.
 - **Diff note:** 571 lines in `WallpaperEngine.swift` is over the ~300-line slice budget by design — a painter cannot
   be half-replaced (the old helpers it calls are gone), and the alternative was two renderers in the file.
+- **`DW-12c` — Aesthetic photographic pack (`Wallpapers/Aesthetic`, 2026-11-29):** five composited 5120 × 2880
+  wallpapers, one per `SolarPhase`, laid out like the supplied lock-screen references — very large thin clock, date
+  above it, weather column, one glass widget group per scene (now playing · month calendar · day counters · index
+  rows with rings). Files are named for the engine's existing pack keys (`dawn`/`day`/`golden`/`dusk`/`night` plus
+  `default`), so Settings › Wallpaper › **Choose Folder…** drives them from the phase engine with **no code change**;
+  `README.md` records the baked-in values honestly. Composition (scrims, vignette, grain, type, cards) is a 5K
+  render of the source art — the photography is generated, upscaled and grained, so it holds at Retina size but is
+  not a native 5K capture.
