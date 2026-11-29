@@ -595,13 +595,13 @@ final class SnapPickerGeometryTests: XCTestCase {
     }
 
     func testBelowNotchAndBelowMenuBarHangFromTheTopEdge() {
-        let notch = frame(.belowNotch, notch: 37.5, menu: 38)
-        XCTAssertEqual(notch.maxY, screenFrame.maxY - 37.5 - 8, accuracy: 1)
-        XCTAssertEqual(notch.midX, screenFrame.midX, accuracy: 1)
+        let notch = frame(.belowNotch, notch: 42, menu: 38)
+        XCTAssertEqual(notch.maxY, screenFrame.maxY - 42 - 8)
+        XCTAssertEqual(notch.midX, screenFrame.midX)
 
-        let menu = frame(.belowMenuBar, notch: 37.5, menu: 38)
-        XCTAssertEqual(menu.maxY, screenFrame.maxY - 38 - 8, accuracy: 1)
-        XCTAssertLessThan(menu.maxY, notch.maxY)
+        let menu = frame(.belowMenuBar, notch: 42, menu: 38)
+        XCTAssertEqual(menu.maxY, screenFrame.maxY - 38 - 8)
+        XCTAssertEqual(frame(.belowNotch, notch: 37.5, menu: 38), menu)
     }
 
     func testFullScreenOverlayFillsTheVisibleFrameWithAComfortableInset() {

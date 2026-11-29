@@ -4375,9 +4375,9 @@
     "semantic_hash": "c761a1854048312afb1b02410e3a9c6e"
   },
   "Tests/Unit/WindowSnapTests.swift": {
-    "mtime": 1795946724.6316543,
-    "seen": 1795946810.9908302,
-    "ast_hash": "6b736d9336e74267f4e330ac593b567b",
+    "mtime": 1795977647.5869248,
+    "seen": 1795977669.0769432,
+    "ast_hash": "df4ddde1ff8f1f819712bf820e5b393c",
     "semantic_hash": ""
   },
   "Tests/Unit/WindowSubscriptionLedgerTests.swift": {
