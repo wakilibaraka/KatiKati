@@ -53,6 +53,50 @@ final class SideDeckConfigTests: XCTestCase {
         XCTAssertEqual(SideDeckConfig.entryScale(reduceMotion: true), 1)
     }
 
+    // MARK: - RS-1: motion and metrics
+
+    /// Entry and exit run along the same path: toward the edge the deck is docked to, never out of its centre.
+    func testEntryTravelFollowsTheDockedEdge() {
+        XCTAssertEqual(SideDeckConfig(side: .left).entryOffset(), -SideDeckMotion.standard.edgeTravel)
+        XCTAssertEqual(SideDeckConfig(side: .right).entryOffset(), SideDeckMotion.standard.edgeTravel)
+        XCTAssertEqual(SideDeckConfig(side: .left).entryOffset().sign, .minus)
+        XCTAssertEqual(SideDeckConfig(side: .right).entryOffset().sign, .plus)
+    }
+
+    func testReduceMotionDropsTheTravelAndTheScaleButKeepsTheFade() {
+        XCTAssertEqual(SideDeckConfig(side: .right).entryOffset(reduceMotion: true), 0)
+        XCTAssertEqual(SideDeckMotion.standard.travel(reduceMotion: true), 0)
+        XCTAssertEqual(SideDeckMotion.standard.scale(reduceMotion: true), 1)
+        XCTAssertEqual(SideDeckMotion.standard.scale(reduceMotion: false), 0.98)
+    }
+
+    /// Every spring is a response plus a damping ratio, so both must stay in the range where they mean what
+    /// the design says: no zero-response springs, no negative or over-unity damping.
+    func testMotionValuesStayInTheSanityRange() {
+        let motion = SideDeckMotion.standard
+        for response in [motion.deckResponse, motion.pressResponse, motion.releaseResponse, motion.selectionResponse] {
+            XCTAssertGreaterThan(response, 0)
+            XCTAssertLessThanOrEqual(response, 1)
+        }
+        for damping in [motion.deckDamping, motion.pressDamping, motion.releaseDamping, motion.selectionDamping] {
+            XCTAssertGreaterThan(damping, 0)
+            XCTAssertLessThanOrEqual(damping, 1)
+        }
+        XCTAssertGreaterThan(motion.pressScale, 0.9)
+        XCTAssertLessThan(motion.pressScale, 1)
+        XCTAssertGreaterThan(motion.settleDelay, motion.deckResponse,
+                             "the order-out must outlive the exit spring it is waiting for")
+    }
+
+    /// The view now derives its columns from the panel width; the breakpoints must be the ones SD-1 shipped.
+    func testColumnsFromPanelWidthMatchTheContentBreakpoints() {
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: 1_100), 3)
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: 620 + SideDeckMetrics.chromeWidth), 2)
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: 600), 1)
+        XCTAssertEqual(SideDeckMetrics.railWidth + SideDeckMetrics.railGap + SideDeckMetrics.panelPadding * 2,
+                       SideDeckMetrics.chromeWidth)
+    }
+
     func testLegacyEdgeHoverMigratesOnceBehindAStamp() {
         let suite = "SideDeckConfigMigrationTests"
         let defaults = UserDefaults(suiteName: suite)!
