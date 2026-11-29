@@ -450,8 +450,8 @@
     "semantic_hash": "257c404d0125274cc9f11ed78385e0f2"
   },
   "App/Composition/WallpaperEngine.swift": {
-    "mtime": 1795778452.114086,
-    "seen": 1795779139.063668,
+    "mtime": 1795906801.333655,
+    "seen": 1795911528.30895,
     "ast_hash": "701f951a11c639e10154e78b8871e6cb",
     "semantic_hash": ""
   },
@@ -462,8 +462,8 @@
     "semantic_hash": "34927f1e831408c2d9f120ce06d892d7"
   },
   "App/Composition/WindowLayoutRestoreController.swift": {
-    "mtime": 1795704469.9632456,
-    "seen": 1795752234.5071528,
+    "mtime": 1795906739.2612543,
+    "seen": 1795911528.309598,
     "ast_hash": "91f23717bca9c9218091ecf3073a4503",
     "semantic_hash": "91f23717bca9c9218091ecf3073a4503"
   },
@@ -540,9 +540,9 @@
     "semantic_hash": "2df84f954829fa620b6c623e814b102a"
   },
   "App/Entry/NotchPanelController.swift": {
-    "mtime": 1795819970.9358628,
-    "seen": 1795820345.231075,
-    "ast_hash": "c4c50e30a7daa5182fc4efced8cbfedc",
+    "mtime": 1795906165.6960773,
+    "seen": 1795911528.30967,
+    "ast_hash": "27e98e155ef0c36681702fe1458ebd31",
     "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+ChipPanel.swift": {
@@ -2250,8 +2250,8 @@
     "semantic_hash": ""
   },
   "Core/Support/SkyPalette.swift": {
-    "mtime": 1791999130.7506707,
-    "seen": 1795606909.622553,
+    "mtime": 1795906801.3402765,
+    "seen": 1795911528.311698,
     "ast_hash": "0344cba9e0780db2cf8c318b27f888f4",
     "semantic_hash": "0344cba9e0780db2cf8c318b27f888f4"
   },
@@ -2430,8 +2430,8 @@
     "semantic_hash": "cd97cac05cd3a7f28f954a13e46f8f4c"
   },
   "Core/Support/WallpaperSelector.swift": {
-    "mtime": 1795545010.295246,
-    "seen": 1795752234.5209138,
+    "mtime": 1795906801.354152,
+    "seen": 1795911528.311832,
     "ast_hash": "e69eee0f4c800e11ccb5b2036b74ad71",
     "semantic_hash": "e69eee0f4c800e11ccb5b2036b74ad71"
   },
@@ -4057,8 +4057,8 @@
     "semantic_hash": ""
   },
   "Tests/Unit/SkyPaletteTests.swift": {
-    "mtime": 1791999130.9534707,
-    "seen": 1795606909.6229482,
+    "mtime": 1795906801.3571136,
+    "seen": 1795911528.313067,
     "ast_hash": "d9f3bce3d6ca49faed7c9f4e25d12772",
     "semantic_hash": "d9f3bce3d6ca49faed7c9f4e25d12772"
   },
@@ -4655,9 +4655,9 @@
     "semantic_hash": "5fa58c543ed6c7db4b502ac44c33302d"
   },
   "Core/Support/NotchBehavior.swift": {
-    "mtime": 1795814152.1628096,
-    "seen": 1795817562.002666,
-    "ast_hash": "121681fde6eb928e96c7ddc4417bb1fc",
+    "mtime": 1795906164.775338,
+    "seen": 1795911528.3112981,
+    "ast_hash": "33658eb387dbe6dec8c465c72f4b4900",
     "semantic_hash": ""
   },
   "Core/Support/NotchEdgeStyle.swift": {
@@ -9389,9 +9389,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/WorkspaceRulesTests.swift": {
-    "mtime": 1795814286.9422255,
-    "seen": 1795817562.003701,
-    "ast_hash": "825ced6966d231d37eb2033b8aae049c",
+    "mtime": 1795906101.9013228,
+    "seen": 1795911528.313231,
+    "ast_hash": "4a97be9c80ae2f6edd39afeb35c50e5c",
     "semantic_hash": ""
   },
   "Tools/katikati-ctl": {
@@ -9611,9 +9611,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/DUAL_DISPLAY_AUTOTILING.md": {
-    "mtime": 1795818712.5000925,
-    "seen": 1795818747.7277372,
-    "ast_hash": "ec3272060d672e96cadbd899f3e53058",
+    "mtime": 1795906764.4014044,
+    "seen": 1795911528.313587,
+    "ast_hash": "ce702f687e456a50ddd8bdd3d481ba8b",
     "semantic_hash": ""
   }
 }
