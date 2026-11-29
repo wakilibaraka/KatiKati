@@ -287,8 +287,10 @@ final class DockWindowManagerTests: XCTestCase {
         var ran: [[String]] = []
         let original = NativeDockPiggybackKeys(orientation: "right", autohide: false, tilesize: 48, magnification: true)
         defaults.set(try? JSONEncoder().encode(original), forKey: NativeDockPreferencesService.piggybackOriginalKey)
+        let target = NativeDockPiggybackKeys.target(height: 52)
+        defaults.set(try? JSONEncoder().encode(target), forKey: NativeDockPreferencesService.piggybackTargetKey)
         let manager = DockWindowManager()
-        manager.nativeDockService = piggybackService(current: original, defaults: defaults) { ran.append($0) }
+        manager.nativeDockService = piggybackService(current: { target }, defaults: defaults) { ran.append($0) }
 
         manager.layeringMode = .nativeDockVisibleFramePiggyback
         XCTAssertTrue(ran.isEmpty, "a manager that is not running never writes the Dock")

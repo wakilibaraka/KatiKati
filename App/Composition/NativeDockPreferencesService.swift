@@ -135,7 +135,7 @@ final class NativeDockPreferencesService: NativeDockPreferencesServicing {
     /// The user's own orientation / autohide / tile size / magnification before the piggyback layering
     /// mode first changed them; leaving the mode writes them back (kept until then, so a crash or quit
     /// in between loses nothing).
-    private static let piggybackTargetKey = "com.katikati.nativeDock.piggybackTarget"
+    static let piggybackTargetKey = "com.katikati.nativeDock.piggybackTarget"
     static let piggybackOriginalKey = "com.katikati.nativeDock.piggybackOriginal"
     /// 54d — the user's own `mru-spaces` before the fixed-order switch was turned on, so turning it off
     /// puts their setting back instead of guessing.
