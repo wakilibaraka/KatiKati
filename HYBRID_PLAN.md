@@ -7167,3 +7167,40 @@ the left edge and the closed notch unchanged after 1 s and after 3 s — no Side
 - **`RS-6` — the rail is a hierarchy, not a list:** the rail was one flat run of sixteen buttons plus Pin and Collapse (~890 pt) in a fixed-height column, so below roughly 900 pt of panel height the bottom destinations were unreachable. `SideDeckRailLayout` in Core now owns the hierarchy and the arithmetic: three runs (reach: Search, Apps, Windows; eight pages; five tools), 36 pt items, 8 pt item spacing, 10 pt group spacing with a 1 pt hairline inside it, an 8 pt capsule inset and a 2-item pinned foot, plus `fit(availableHeight:)` returning whether the grouped run scrolls and the exact viewport it gets. The view feeds `fit` the rail's real frame through a `GeometryReader` and gives the scroll view exactly that height, so the run can only scroll — never overflow — and the foot keeps the rest. The deck also gained a floor: `SideDeckConfig.panelFrame` stops at `SideDeckMetrics.minimumPanelHeight` (360 pt, or the display when that is shorter), so the worst case the rail is tested against is one the app actually draws. Pin, the rail's last bare `.buttonStyle(.plain)` control, is a `SideDeckRailButton` with its own selection plate (`SideDeckSelectionPlate.pin`, so pinning never drags the plate off a destination); every rail button now shares the pointer-down press/rebound and hover plate, and selection slides on the same `SideDeckMotion.selectionResponse/Damping`. The resting handle's hover grew a *direction*: the 4 → 6 × 44 → 48 pt ink now leans one point toward the deck, so the extra ink appears on the side the deck grows from (Reduce Motion keeps the colour and drops the lean). Tests cover the three runs and their sixteen destinations, the minimum-height worst case (scrolls, never clips, at least one full button), a sweep of every permitted height, the no-scroll case, the modelled height against the column it describes, and the frame floor.
 - **Gate:** `check_localization.py`, `check_debug_switches.py` and `check_input_hygiene.py` green in the worktree; `SideDeckConfigTests`, `SideDeckLogicTests` and `DeckGeometryTests` run with an isolated `-derivedDataPath`. The deck live check was not run (it launches a second KatiKati and takes over the bundle id), so the motion itself is compiled and unit-tested but not visually reviewed.
 
+### Dynamic Wallpaper Art — Time-of-Day Nature Wallpapers (`DW-12`, started 2026-11-29)
+
+- **Goal:** the built-in picture that already follows the clock (and the weather) should look like a designed
+  landscape at 5120 × 2880, not like three flat silhouette bands under a two-stop gradient. Nature first:
+  mountains, forested hills, coast, dusk/dawn colour.
+- **`DW-12a` — pure colour & relief math (`Core/Support/SkyPalette.swift`, `Tests/Unit/SkyPaletteTests.swift`):**
+  `WallpaperSkyLight` (zenith/upper/lower/horizon/haze/light) and `WallpaperArt`:
+  `vivid` (saturation without clipping), `lifted`/`deepened`, `light(for:)` (the painted sky the renderer uses),
+  `crestStrength` (which ridge catches light), `hazeStrength` (air between bands), `crag` (fine ridge relief),
+  `peakX` (each band gets its own summit instead of one stacked fold) and `material` (a band keeps its luminance but
+  takes its scene's hue — foliage, rock, sea cliff, city). Four new tests pin range, ordering and luminance.
+- **`DW-12b` — the painter (`App/Composition/WallpaperEngine.swift`, `TerrainWallpaperRenderer`):** four-stop sky,
+  taper horizon glow, sun disc + bloom, area-scaled star count with three colour temperatures, haloed bright stars,
+  Milky Way, soft radial cloud puffs (unlit at night), gradient bodies per ridge with a lit crest and a shaded
+  flank, per-band haze clipped to its own path, crest rim light, conifer treelines, snow above a snowline on the
+  highest range, water (mirror gradient, horizon hairline, swell lines, glitter path), grass on the near hill,
+  city windows, and one 256 pt grain pass against 8-bit banding. All stroke weights scale with frame height, so
+  1440p and 5K read the same.
+- **Cache:** `WallpaperFrameSignature.version` 2 → 3, so frames rendered by the old art are never shown again.
+- **Evidence:** 20 frames rendered head-to-tail at **5120 × 2880** (4 scenes × dawn/day/golden/dusk/night, clear sky,
+  Paris June) with a harness that compiles this renderer plus the pure Core files (`/tmp`, not committed);
+  `build/wallpaper-preview/` holds the 5K JPEGs and `index.html` the gallery used for review.
+- **Gate:** `xcodebuild test` (macOS, `ONLY_ACTIVE_ARCH`, `CODE_SIGNING_ALLOWED=NO`) **12/12 green** —
+  `SkyPaletteTests` 8/8 (four new: vivid range, light/horizon/warmth, crest+haze ordering, material luminance,
+  per-scene summits, crag relief) and `SignatureTests` 3/3; the app target compiled with 0 Swift errors. Two defects
+  the new tests caught before the commit: the haze was rendered *brighter* than the horizon it sits in, and `coast`
+  gave two of its three bands the same summit (0.30/0.46/0.30) so they stacked into one fold.
+- **Diff note:** 571 lines in `WallpaperEngine.swift` is over the ~300-line slice budget by design — a painter cannot
+  be half-replaced (the old helpers it calls are gone), and the alternative was two renderers in the file.
+- **`DW-12c` — Aesthetic photographic pack (`Wallpapers/Aesthetic`, 2026-11-29):** five composited 5120 × 2880
+  wallpapers, one per `SolarPhase`, laid out like the supplied lock-screen references — very large thin clock, date
+  above it, weather column, one glass widget group per scene (now playing · month calendar · day counters · index
+  rows with rings). Files are named for the engine's existing pack keys (`dawn`/`day`/`golden`/`dusk`/`night` plus
+  `default`), so Settings › Wallpaper › **Choose Folder…** drives them from the phase engine with **no code change**;
+  `README.md` records the baked-in values honestly. Composition (scrims, vignette, grain, type, cards) is a 5K
+  render of the source art — the photography is generated, upscaled and grained, so it holds at Retina size but is
+  not a native 5K capture.

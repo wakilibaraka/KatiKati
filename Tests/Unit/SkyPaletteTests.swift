@@ -31,4 +31,70 @@ final class SkyPaletteTests: XCTestCase {
         XCTAssertNil(SunTimes.parse(sunrise: nil, sunset: "2026-10-11T18:22", calendar: cal))
         XCTAssertNil(SunTimes.parse(sunrise: "garbage", sunset: "x", calendar: cal))
     }
+
+    // DW-12 — the painted sky the renderer uses.
+    func testVividStaysInRangeAndPushesSaturation() {
+        let flat = SkyRGB(r: 0.40, g: 0.50, b: 0.60)
+        let vivid = WallpaperArt.vivid(flat, 0.24)
+        for c in [vivid, WallpaperArt.vivid(SkyRGB(r: 0, g: 0, b: 1), 0.9),
+                  WallpaperArt.vivid(SkyRGB(r: 1, g: 1, b: 0.98), 0.9)] {
+            XCTAssertTrue((0...1).contains(c.r) && (0...1).contains(c.g) && (0...1).contains(c.b))
+        }
+        XCTAssertLessThan(vivid.r, flat.r)
+        XCTAssertGreaterThan(vivid.b, flat.b)
+    }
+
+    func testLightIsBuiltFromTheEnvironmentAndHorizonTakesTheGlow() {
+        let env = TerrainMimicCatalog.environment(scene: .alpine, phase: .golden, sky: .clear)
+        let light = WallpaperArt.light(for: env)
+        XCTAssertEqual(light.light, env.glow)
+        // The horizon is the brightest stop and sits above the warmed sky bottom.
+        XCTAssertGreaterThan(light.horizon.r + light.horizon.g + light.horizon.b,
+                             light.haze.r + light.haze.g + light.haze.b)
+        XCTAssertGreaterThan(light.horizon.g, env.skyBottom.g)
+        // Zenith is the darkest stop.
+        XCTAssertLessThan(light.zenith.r + light.zenith.g + light.zenith.b,
+                          light.upper.r + light.upper.g + light.upper.b)
+    }
+
+    func testCrestFadesTowardTheNearestBandAndHazeGrowsWithDistance() {
+        let count = 3
+        let crests = (0..<count).map { WallpaperArt.crestStrength(index: $0, of: count, glow: 0.6) }
+        XCTAssertEqual(crests, crests.sorted(by: >))
+        XCTAssertTrue(crests.allSatisfy { (0...1).contains($0) })
+        let hazes = (0..<count).map { WallpaperArt.hazeStrength(index: $0, of: count) }
+        XCTAssertEqual(hazes, hazes.sorted(by: >))
+        XCTAssertTrue(hazes.allSatisfy { (0...0.5).contains($0) })
+    }
+
+    func testMaterialKeepsLuminanceAndTakesTheSceneHue() {
+        let band = SkyRGB(r: 0.30, g: 0.42, b: 0.62)
+        func luma(_ c: SkyRGB) -> Double { 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b }
+        for scene in WallpaperScene.allCases {
+            let m = WallpaperArt.material(band, scene: scene)
+            XCTAssertTrue((0...1).contains(m.r) && (0...1).contains(m.g) && (0...1).contains(m.b))
+            XCTAssertEqual(luma(m), luma(band), accuracy: 0.18)
+        }
+        // Countryside foliage is greener than the blue band it comes from; alpine rock is the same family.
+        let grass = WallpaperArt.material(band, scene: .countryside)
+        XCTAssertGreaterThan(grass.g, band.g)
+        XCTAssertLessThan(grass.b, band.b)
+    }
+
+    func testEachSceneGivesItsBandsTheirOwnSummit() {
+        for scene in WallpaperScene.allCases {
+            let peaks = (0..<3).map { WallpaperArt.peakX(scene: scene, layer: $0, of: 3) }
+            XCTAssertTrue(peaks.allSatisfy { (0...1).contains($0) })
+            if scene != .city { XCTAssertEqual(Set(peaks).count, 3) }
+        }
+    }
+
+    func testCragReliefIsBoundedAndDiffersPerBand() {
+        let xs = stride(from: 0.0, through: 1.0, by: 0.01)
+        for layer in 0..<3 {
+            let values = xs.map { WallpaperArt.crag(x: $0, layer: layer) }
+            XCTAssertTrue(values.allSatisfy { $0 >= -1.001 && $0 <= 1.001 })
+        }
+        XCTAssertNotEqual(WallpaperArt.crag(x: 0.42, layer: 0), WallpaperArt.crag(x: 0.42, layer: 1))
+    }
 }
