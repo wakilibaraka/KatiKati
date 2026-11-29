@@ -216,6 +216,64 @@ final class WorkspaceRulesTests: XCTestCase {
         XCTAssertFalse(IslandMediaVisibility.hidesAtRest(hasNotch: false, profileAllows: true, mediaFullscreen: false))
     }
 
+    /// AT-4: `@media=hideIsland` is a per-app rule, so it has to reach the island on its own — with
+    /// multi-display profiles off, and on a display whose profile never asked for it.
+    func testHideIslandRuleHidesWithoutAProfileOptIn() {
+        let ruleOn = IslandMediaVisibility.Display(
+            hasNotch: false, profileAllows: false, ruleAllows: true, mediaFullscreen: true
+        )
+        XCTAssertTrue(IslandMediaVisibility.hidesIsland(over: [ruleOn]))
+
+        let noRule = IslandMediaVisibility.Display(
+            hasNotch: false, profileAllows: false, ruleAllows: false, mediaFullscreen: true
+        )
+        XCTAssertFalse(IslandMediaVisibility.hidesIsland(over: [noRule]))
+    }
+
+    /// The notch outranks both switches: hiding the island inside a hardware notch leaves a hole.
+    func testHardwareNotchOutranksTheRule() {
+        let notched = IslandMediaVisibility.Display(
+            hasNotch: true, profileAllows: true, ruleAllows: true, mediaFullscreen: true
+        )
+        XCTAssertFalse(IslandMediaVisibility.hidesIsland(over: [notched]))
+    }
+
+    /// Coverage is per display: a video fullscreen on the notched built-in says nothing about the
+    /// notchless 4K beside it, and the other way round.
+    func testFullscreenCoverageIsDecidedPerDisplay() {
+        let builtinNotchedFullscreen = IslandMediaVisibility.Display(
+            hasNotch: true, profileAllows: true, ruleAllows: true, mediaFullscreen: true
+        )
+        let externalIdle = IslandMediaVisibility.Display(
+            hasNotch: false, profileAllows: true, ruleAllows: false, mediaFullscreen: false
+        )
+        XCTAssertFalse(IslandMediaVisibility.hidesIsland(over: [builtinNotchedFullscreen, externalIdle]))
+
+        let externalFullscreen = IslandMediaVisibility.Display(
+            hasNotch: false, profileAllows: true, ruleAllows: false, mediaFullscreen: true
+        )
+        XCTAssertTrue(IslandMediaVisibility.hidesIsland(over: [builtinNotchedFullscreen, externalFullscreen]))
+    }
+
+    func testLegacySingleDisplayDecisionMatchesTheBundle() {
+        for hasNotch in [true, false] {
+            for profileAllows in [true, false] {
+                for fullscreen in [true, false] {
+                    let display = IslandMediaVisibility.Display(
+                        hasNotch: hasNotch, profileAllows: profileAllows,
+                        ruleAllows: false, mediaFullscreen: fullscreen
+                    )
+                    XCTAssertEqual(
+                        IslandMediaVisibility.hidesIsland(over: [display]),
+                        IslandMediaVisibility.hidesAtRest(
+                            hasNotch: hasNotch, profileAllows: profileAllows, mediaFullscreen: fullscreen
+                        )
+                    )
+                }
+            }
+        }
+    }
+
     // MARK: - AT-5: workspace names
 
     func testNamesAreScopedPerDisplay() {

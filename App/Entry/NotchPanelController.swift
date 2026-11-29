@@ -816,22 +816,38 @@ final class NotchPanelController: LiveEventSink {
         if let panel, panel.alphaValue != alpha { panel.alphaValue = alpha }
     }
 
-    /// AT-4: a playing video in a watching app, fullscreen, on a display without a notch. Reads the
-    /// profile for this display, then one WindowServer list; nothing runs when the display has a
-    /// hardware notch or the frontmost app is not media.
+    /// AT-4: a playing video in a watching app, fullscreen on a display the island overlays. Builds
+    /// one entry per display — notch, the profile's opt-in, the app's `@media=hideIsland` rule, and
+    /// whether the media window covers that display fullscreen — and lets the pure policy decide.
+    /// Nothing runs when the frontmost app is not a media app.
     private func mediaWantsIslandHidden() -> Bool {
-        guard DisplayProfiles.isEnabled(),
-              let app = NSWorkspace.shared.frontmostApplication,
+        guard let app = NSWorkspace.shared.frontmostApplication,
               let bundle = app.bundleIdentifier,
               AppRuleCategory.media.matches(bundleID: bundle) else { return false }
 
         let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
         guard let list = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] else { return false }
 
+        // The rule is per app, so a title-scoped `|Title` rule matches the window the video is in.
+        let frontTitle = TilingEngine.shared.lastWindows.values
+            .first { $0.pid == app.processIdentifier && $0.status == .active }?.title
+        let ruleAllows = TilingEngine.shared.workspaceRules.hidesIsland(bundleID: bundle, title: frontTitle)
+        // The rule works on its own; only the profile half needs the multi-display switch.
+        let profilesEnabled = DisplayProfiles.isEnabled()
+        let storedProfiles = profilesEnabled ? DisplayProfiles.stored() : [:]
+
         // The media window can be fullscreen on any display, not the one the island sits on: a
         // video fullscreen on the 4K is exactly the case that should clear the built-in's island.
-        // Each notchless display with the media window covering it decides from its own profile.
-        for screen in NSScreen.screens where screen.safeAreaInsets.top == 0 {
+        let displays = NSScreen.screens.map { screen -> IslandMediaVisibility.Display in
+            let number = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value ?? 0
+            let hasNotch = screen.safeAreaInsets.top > 0
+            let role = DisplayRole.resolve(isBuiltin: CGDisplayIsBuiltin(CGDirectDisplayID(number)) != 0)
+            let profileAllows = profilesEnabled && DisplayProfiles.resolve(
+                key: DisplayIdentity.uuidString(for: screen) ?? screen.localizedName,
+                name: screen.localizedName,
+                role: role,
+                profiles: storedProfiles
+            ).hideIslandForMedia
             let covers = list.contains { info in
                 guard (info[kCGWindowOwnerPID as String] as? pid_t) == app.processIdentifier,
                       (info[kCGWindowLayer as String] as? Int) == 0,
@@ -840,18 +856,12 @@ final class NotchPanelController: LiveEventSink {
                 // A native-fullscreen window is the one that covers the display exactly.
                 return abs(bounds.width - screen.frame.width) <= 2 && abs(bounds.height - screen.frame.height) <= 2
             }
-            guard covers else { continue }
-            let number = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value ?? 0
-            let role = DisplayRole.resolve(isBuiltin: CGDisplayIsBuiltin(CGDirectDisplayID(number)) != 0)
-            let profile = DisplayProfiles.resolve(
-                key: DisplayIdentity.uuidString(for: screen) ?? screen.localizedName,
-                name: screen.localizedName,
-                role: role,
-                profiles: DisplayProfiles.stored()
+            return IslandMediaVisibility.Display(
+                hasNotch: hasNotch, profileAllows: profileAllows,
+                ruleAllows: ruleAllows, mediaFullscreen: covers
             )
-            if profile.hideIslandForMedia { return true }
         }
-        return false
+        return IslandMediaVisibility.hidesIsland(over: displays)
     }
 
     private func installIslandOutsideClickMonitor() {

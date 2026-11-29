@@ -74,17 +74,17 @@ The three TextEdit frames are the previous session's two-half layout plus the pa
 
 ## 4. Slices
 
-| Slice | Deliverable | Files |
-|---|---|---|
-| AT-1 | this baseline + probe | `build/live-check/topology.swift`, this doc |
-| AT-2 | `DisplayTilingProfile`, role resolution, store, per-display gaps/ratio | `Core/Support/TilingPolicy.swift`, `App/Composition/TilingEngine.swift` |
-| AT-3 | `SpaceWindowCap` + overflow policies + centered spill frame | `Core/Support/TilingLayout.swift`, `Core/Support/TilingGaps.swift`, engine |
-| AT-4 | app categories, `=display:` and `=hideIsland` rules, island media policy | `Core/Support/WorkspaceRules.swift`, `Core/Support/NotchBehavior.swift`, engine, `App/Entry/NotchPanelController.swift` |
-| AT-5 | workspace names, cap badge, HUD + control `status` + Mission Control pill | `Core/Support/Workspaces.swift`, `WorkspaceHUD*`, `WorkspaceControlServer`, `PanelCoordinator+Spaces` |
-| AT-6 | Settings: separate multi-display card, per-display rows, preset button, names table | `App/Scenes/SettingsTilingPane.swift`, `Resources/Localizable.xcstrings` |
-| AT-7 | snApp core: placement, density, size cards, expanded catalog | `Core/Support/WindowSnap.swift` |
-| AT-8 | snApp UI: labelled adaptive grid, placement math, settings rows | `App/Entry/SnapPickerController.swift`, `App/Scenes/BehaviourSettingsBlock.swift` |
-| AT-9 | live tuning on the LG + full gates | — |
+| Slice | Deliverable | Files | Status |
+|---|---|---|---|
+| AT-1 | this baseline + probe | `build/live-check/topology.swift`, this doc | done (2026-11-27) |
+| AT-2 | `DisplayTilingProfile`, role resolution, store, per-display gaps/ratio | `Core/Support/TilingPolicy.swift`, `App/Composition/TilingEngine.swift` | done |
+| AT-3 | `SpaceWindowCap` + overflow policies + centered spill frame | `Core/Support/TilingLayout.swift`, `Core/Support/TilingGaps.swift`, engine | done |
+| AT-4 | app categories, `=display:` and `=hideIsland` rules, island media policy | `Core/Support/WorkspaceRules.swift`, `Core/Support/NotchBehavior.swift`, engine, `App/Entry/NotchPanelController.swift` | done (rule wiring + policy completed 2026-11-28, §7) |
+| AT-5 | workspace names, cap badge, HUD + control `status` + Mission Control pill | `Core/Support/Workspaces.swift`, `WorkspaceHUD*`, `WorkspaceControlServer`, `PanelCoordinator+Spaces` | done |
+| AT-6 | Settings: separate multi-display card, per-display rows, preset button, names table | `App/Scenes/SettingsTilingPane.swift`, `Resources/Localizable.xcstrings` | done |
+| AT-7 | snApp core: placement, density, size cards, expanded catalog | `Core/Support/WindowSnap.swift` | done |
+| AT-8 | snApp UI: labelled adaptive grid, placement math, settings rows | `App/Entry/SnapPickerController.swift`, `App/Scenes/BehaviourSettingsBlock.swift` | done |
+| AT-9 | live tuning on the LG + full gates | — | done 2026-11-27 (§6), cold-launch gap fixed 2026-11-28 (`2775cd6d`) |
 
 ## 5. Verification contract
 
@@ -111,3 +111,50 @@ No display mode or arrangement was changed.
   one behaviour not explained by the profile layer.
 - Not exercised live: snApp's placement/ghost UI and the media-island rule (pure tests only);
   `live_check_input_hygiene.py` could not run because PyObjC Quartz is not installed here.
+- Follow-up live pass (same day, `5c086dfc`): all five snApp placements, the hover ghost and digits
+  1–8 were driven through a new control-socket `snap` command, and the island gate was fixed —
+  QuickTime fullscreen on the LG hid the built-in's island (alpha 0 → 1 on exit), while fullscreen on
+  the built-in kept it. `live_check_input_hygiene.py` is still blocked (no PyObjC Quartz).
+
+## 7. AT-4 completion (2026-11-28) — the `@media=hideIsland` rule was inert
+
+AT-4 declared two halves and only the profile half was wired. `WorkspaceRules.hidesIsland(bundleID:title:)`
+parsed `@media=hideIsland` and was unit-tested, but nothing in the app read it; `NotchPanelController`
+re-implemented the decision inline and `IslandMediaVisibility` (the policy the slice names in
+`NotchBehavior.swift`) was dead code.
+
+What changed:
+
+- `IslandMediaVisibility.Display` (notch, profile opt-in, rule opt-in, fullscreen coverage) plus
+  `hidesIsland(over:)`. The hardware notch outranks both switches, and coverage is per display, so a
+  video fullscreen on the notched built-in says nothing about the notchless 4K beside it.
+- `NotchPanelController.mediaWantsIslandHidden()` now builds one `Display` per screen from the
+  profile and the frontmost app's rule (title-aware) and asks the policy. The rule works with the
+  multi-display profiles switched off; only the profile half needs that switch.
+- Tests: `WorkspaceRulesTests` gained the rule-without-profile, notch-outranks-rule, per-display
+  coverage and legacy-equivalence cases (28 → 32 tests in the suite).
+
+Live result (built-in only, `@media=hideIsland` written into the rules, QuickTime Player frontmost
+and presenting fullscreen at `0,38 1710×1074`): the island stayed at **alpha 1.0** — correct, because
+the hardware notch outranks the rule. The notchless hide path could not be exercised: no external
+display is connected on this machine, so `@media=hideIsland` driving a hide is covered by unit tests
+only.
+
+## 8. Open: windows reshuffle ~25 s after launch (attributed 2026-11-28)
+
+Measured on a cold launch with tiling on: launch `23:53:44`, then
+`layout-restore: restoring 4 window(s)` at `23:54:08.74` — **+24.7 s** — after which remembered frames
+replace the tiling layout. `WindowLayoutRestoreController.scheduleRestore()` is the only automatic
+caller (sleep/wake and `didChangeScreenParametersNotification`), and its wait is 1 s hot-plug debounce
++ 3 s settle from the *last* event, so the notification must keep re-arming for ~20 s after launch.
+Hypothesis (not yet instrumented to the notification count): macOS emits a stream of screen-parameter
+notifications while the launch settles, and the restore then lands on top of the tiling engine's
+frames. Not fixed here — a fix belongs with the layout-restore/tiling interaction, not AT-4.
+
+## 9. What remains
+
+- `live_check_input_hygiene.py` (gate) cannot run here: PyObjC Quartz is not installed.
+- The notchless island hide path of AT-4 is unit-tested only (no external display connected).
+- The post-launch reshuffle in §8 is attributed but not fixed.
+- The LG-only parts of AT-9 (external profile geometry, five-window cap spill) were verified on
+  2026-11-27 and cannot be re-run on the current single-display setup.

@@ -279,8 +279,34 @@ enum NotchSizePreset: String, CaseIterable {
 /// The island steps aside for a fullscreen video, but only where it is a floating overlay rather
 /// than the hardware notch: hiding inside the notch would leave a hole in the screen.
 enum IslandMediaVisibility {
+    /// One display's say in the decision.
+    ///
+    /// `ruleAllows` is the app's `@media=hideIsland` workspace rule. It is an opt-in on its own, so
+    /// it hides the island even with the multi-display profiles switched off, or on a display whose
+    /// profile never asked for it. A hardware notch still outranks both: hiding the island inside a
+    /// notch leaves a hole in the screen, so the built-in display never takes part.
+    struct Display: Equatable, Sendable {
+        var hasNotch: Bool
+        var profileAllows: Bool
+        var ruleAllows: Bool
+        var mediaFullscreen: Bool
+
+        /// The media window only counts on the display it actually covers, fullscreen.
+        var allowsHiding: Bool {
+            mediaFullscreen && !hasNotch && (profileAllows || ruleAllows)
+        }
+    }
+
     static func hidesAtRest(hasNotch: Bool, profileAllows: Bool, mediaFullscreen: Bool) -> Bool {
-        profileAllows && !hasNotch && mediaFullscreen
+        Display(hasNotch: hasNotch, profileAllows: profileAllows, ruleAllows: false,
+                mediaFullscreen: mediaFullscreen).allowsHiding
+    }
+
+    /// The island is one panel: a fullscreen video on any display it would overlay takes it away.
+    /// Whether that display is the notched built-in or the notchless 4K beside it is decided by each
+    /// display's own entry, not by the first one in the list.
+    static func hidesIsland(over displays: [Display]) -> Bool {
+        displays.contains { $0.allowsHiding }
     }
 }
 
