@@ -462,10 +462,10 @@
     "semantic_hash": "34927f1e831408c2d9f120ce06d892d7"
   },
   "App/Composition/WindowLayoutRestoreController.swift": {
-    "mtime": 1795906739.2612543,
-    "seen": 1795911528.309598,
-    "ast_hash": "91f23717bca9c9218091ecf3073a4503",
-    "semantic_hash": "91f23717bca9c9218091ecf3073a4503"
+    "mtime": 1795911759.17732,
+    "seen": 1795914543.120598,
+    "ast_hash": "d68653ee1aece81cfe8cad555394f615",
+    "semantic_hash": ""
   },
   "App/Composition/WindowLiftAvoidanceController.swift": {
     "mtime": 1794840021.6795514,
@@ -648,10 +648,10 @@
     "semantic_hash": ""
   },
   "App/Entry/TaskbarScreenOrchestrator.swift": {
-    "mtime": 1795704174.9043515,
-    "seen": 1795752234.508214,
-    "ast_hash": "4954de3fbbc8c4730c3bf0ec5687e61f",
-    "semantic_hash": "4954de3fbbc8c4730c3bf0ec5687e61f"
+    "mtime": 1795913614.8360612,
+    "seen": 1795914543.120712,
+    "ast_hash": "ba5e62ffff2bd37eedaa2d1b8b418811",
+    "semantic_hash": ""
   },
   "App/Entry/TeleprompterWindowController.swift": {
     "mtime": 1792038729.1667979,
@@ -2538,10 +2538,10 @@
     "semantic_hash": "d1635c23f1069cc27090b6cb55b38409"
   },
   "Core/Support/WindowLayoutMemory.swift": {
-    "mtime": 1795704081.8409948,
-    "seen": 1795752234.52151,
-    "ast_hash": "a032c192937665ca788baf9a2ea280ea",
-    "semantic_hash": "a032c192937665ca788baf9a2ea280ea"
+    "mtime": 1795911758.1924784,
+    "seen": 1795914543.12162,
+    "ast_hash": "b75444952b5444c1de0fdea4f4ef7a3b",
+    "semantic_hash": ""
   },
   "Core/Support/WindowLiftAvoidance.swift": {
     "mtime": 1791999130.7504635,
@@ -2562,9 +2562,9 @@
     "semantic_hash": "d3d06fcee7f66f95d1a7efd64c4820e9"
   },
   "Core/Support/WindowSnap.swift": {
-    "mtime": 1795816118.227302,
-    "seen": 1795817562.002898,
-    "ast_hash": "f6e2448d9545dbfe40c794220dfec4b2",
+    "mtime": 1795912478.3155324,
+    "seen": 1795914543.1216252,
+    "ast_hash": "ae122356f3364fd00b210ee8e68122a3",
     "semantic_hash": ""
   },
   "Core/Support/WindowSwitcherModel.swift": {
@@ -2958,9 +2958,9 @@
     "semantic_hash": "ff91fe3d118e3cb16a04b0c1664b293c"
   },
   "Platform/Windows/WindowSnapService.swift": {
-    "mtime": 1795773836.2011518,
-    "seen": 1795775062.542822,
-    "ast_hash": "55b68c622f266abf8db1db5be227af79",
+    "mtime": 1795914087.2012076,
+    "seen": 1795914543.121748,
+    "ast_hash": "3f1879a1b8c07597a47ed8ffbc196c06",
     "semantic_hash": ""
   },
   "Resources/AppIcon.icon/icon.json": {
@@ -4351,10 +4351,10 @@
     "semantic_hash": "2192b912092be044b07657d3e1bb277d"
   },
   "Tests/Unit/WindowLayoutMemoryTests.swift": {
-    "mtime": 1795470791.1728063,
-    "seen": 1795752234.532274,
-    "ast_hash": "1d660f2bb94a04a4ed5d3e5b9479e19a",
-    "semantic_hash": "1d660f2bb94a04a4ed5d3e5b9479e19a"
+    "mtime": 1795911668.546045,
+    "seen": 1795914543.1221828,
+    "ast_hash": "2daeadc3aff43adc62ad63c03175833d",
+    "semantic_hash": ""
   },
   "Tests/Unit/WindowLiftAvoidanceTests.swift": {
     "mtime": 1791999130.9494698,
@@ -4375,9 +4375,9 @@
     "semantic_hash": "c761a1854048312afb1b02410e3a9c6e"
   },
   "Tests/Unit/WindowSnapTests.swift": {
-    "mtime": 1795816667.9854279,
-    "seen": 1795817562.0036879,
-    "ast_hash": "ff9c5ab47b236c32c53c8235877de2ac",
+    "mtime": 1795912391.3321323,
+    "seen": 1795914543.122188,
+    "ast_hash": "7dde599eec46b3aadbc476b53df5320f",
     "semantic_hash": ""
   },
   "Tests/Unit/WindowSubscriptionLedgerTests.swift": {
@@ -9611,9 +9611,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/DUAL_DISPLAY_AUTOTILING.md": {
-    "mtime": 1795906764.4014044,
-    "seen": 1795911528.313587,
-    "ast_hash": "ce702f687e456a50ddd8bdd3d481ba8b",
+    "mtime": 1795914490.148016,
+    "seen": 1795914543.1224582,
+    "ast_hash": "20d14d1cf922a12216eae435a18d689b",
     "semantic_hash": ""
   }
 }
