@@ -8801,10 +8801,10 @@
     "semantic_hash": "18db8190ecc5d47837581bfb1fd41cfa"
   },
   "Scripts/live_check_side_deck.py": {
-    "mtime": 1795621476.807906,
-    "seen": 1795752234.524651,
-    "ast_hash": "8007470b6c2b467a13dbda5e1993ecf0",
-    "semantic_hash": "8007470b6c2b467a13dbda5e1993ecf0"
+    "mtime": 1795975039.9212546,
+    "seen": 1795975174.166965,
+    "ast_hash": "3b2f633359e7009afb8896181c0fcd42",
+    "semantic_hash": ""
   },
   "Docs/Archive/Planning/evidence/2026-11-25-cc-edge-pass/README.md": {
     "mtime": 1795621327.5957239,

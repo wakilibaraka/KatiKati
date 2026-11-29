@@ -450,9 +450,9 @@
     "semantic_hash": "257c404d0125274cc9f11ed78385e0f2"
   },
   "App/Composition/WallpaperEngine.swift": {
-    "mtime": 1795948292.8428707,
-    "seen": 1795948684.429659,
-    "ast_hash": "6eca7a7da107b7d8996fcefdb608232d",
+    "mtime": 1795949223.7444265,
+    "seen": 1795949366.731977,
+    "ast_hash": "1eebbbfe7c5bff02241f4adaa3cb72ad",
     "semantic_hash": ""
   },
   "App/Composition/WeatherService.swift": {
@@ -852,15 +852,15 @@
     "semantic_hash": "2d0f7b37679281c0dd7709f930000804"
   },
   "App/Scenes/Edge/DeckShapes.swift": {
-    "mtime": 1791999130.7846966,
-    "seen": 1795606909.622136,
-    "ast_hash": "7c68b62cf2125911e696a333173f8a74",
-    "semantic_hash": "7c68b62cf2125911e696a333173f8a74"
+    "mtime": 1795949047.333806,
+    "seen": 1795949366.732289,
+    "ast_hash": "4b19f91bad3ca2ac9c0f4adeb8642006",
+    "semantic_hash": ""
   },
   "App/Scenes/Edge/DeckViews.swift": {
-    "mtime": 1795804008.520139,
-    "seen": 1795804367.890908,
-    "ast_hash": "d03f5948ad1f7ac854a467d728cc8b12",
+    "mtime": 1795949047.343816,
+    "seen": 1795949366.732291,
+    "ast_hash": "28a0174e8bb46d29c58bd8ad9640512d",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/NoteSheetView.swift": {
@@ -2250,10 +2250,10 @@
     "semantic_hash": ""
   },
   "Core/Support/SkyPalette.swift": {
-    "mtime": 1795906801.3402765,
-    "seen": 1795911528.311698,
-    "ast_hash": "0344cba9e0780db2cf8c318b27f888f4",
-    "semantic_hash": "0344cba9e0780db2cf8c318b27f888f4"
+    "mtime": 1795949223.746903,
+    "seen": 1795949366.73914,
+    "ast_hash": "523773e290b151072d60a89321a89069",
+    "semantic_hash": ""
   },
   "Core/Support/SkyTint.swift": {
     "mtime": 1792544211.4832575,
@@ -2430,10 +2430,10 @@
     "semantic_hash": "cd97cac05cd3a7f28f954a13e46f8f4c"
   },
   "Core/Support/WallpaperSelector.swift": {
-    "mtime": 1795906801.354152,
-    "seen": 1795911528.311832,
-    "ast_hash": "e69eee0f4c800e11ccb5b2036b74ad71",
-    "semantic_hash": "e69eee0f4c800e11ccb5b2036b74ad71"
+    "mtime": 1795949223.748494,
+    "seen": 1795949366.7391858,
+    "ast_hash": "3e243f2bc86055069c71950b7155e966",
+    "semantic_hash": ""
   },
   "Core/Support/WeatherCache.swift": {
     "mtime": 1795545666.9566681,
@@ -4057,10 +4057,10 @@
     "semantic_hash": ""
   },
   "Tests/Unit/SkyPaletteTests.swift": {
-    "mtime": 1795906801.3571136,
-    "seen": 1795911528.313067,
-    "ast_hash": "d9f3bce3d6ca49faed7c9f4e25d12772",
-    "semantic_hash": "d9f3bce3d6ca49faed7c9f4e25d12772"
+    "mtime": 1795949223.755509,
+    "seen": 1795949366.739817,
+    "ast_hash": "3ea1bbc8b0563b8347b2ac63dd4de58d",
+    "semantic_hash": ""
   },
   "Tests/Unit/SkyTintTests.swift": {
     "mtime": 1792544211.483601,
@@ -6317,10 +6317,10 @@
     "semantic_hash": ""
   },
   "App/Scenes/Edge/EdgeStyleTokens.swift": {
-    "mtime": 1793190233.6096232,
-    "seen": 1795752234.510286,
-    "ast_hash": "39ee91e29c5f9c139d43b1cd0216b602",
-    "semantic_hash": "39ee91e29c5f9c139d43b1cd0216b602"
+    "mtime": 1795949047.3482244,
+    "seen": 1795949366.732297,
+    "ast_hash": "ee111766e3304640311dd339b0af2750",
+    "semantic_hash": ""
   },
   "App/Scenes/Edge/GlassQuickAddView.swift": {
     "mtime": 1792465755.602855,
@@ -7061,9 +7061,9 @@
     "semantic_hash": "2cf7e993c671462fe64a1d2141746046"
   },
   "App/Composition/WindowDrawerController.swift": {
-    "mtime": 1795803858.603711,
-    "seen": 1795804367.890804,
-    "ast_hash": "1cf94d28aaa28a59ca4e189c4db18580",
+    "mtime": 1795949047.3327532,
+    "seen": 1795949366.731991,
+    "ast_hash": "aa642204b90b08739e2168aadbc79969",
     "semantic_hash": ""
   },
   "App/Composition/WindowStripController.swift": {
@@ -8471,9 +8471,9 @@
     "semantic_hash": "aefbf868e5eb62d896dc667ae14686fb"
   },
   "App/Scenes/Edge/SideDeckHandleWindow.swift": {
-    "mtime": 1795780703.2128696,
-    "seen": 1795781057.2128918,
-    "ast_hash": "58d7d9bd4cbef430644cc0f2a5d5eebd",
+    "mtime": 1795949047.3490791,
+    "seen": 1795949366.732322,
+    "ast_hash": "eab84549af2c3df7b423aff03ef4283d",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsSideDeckPane.swift": {
@@ -8519,10 +8519,10 @@
     "semantic_hash": "5288028c1922d653b5d84006b62b3c3e"
   },
   "Core/Support/SideDeckConfig.swift": {
-    "mtime": 1795598775.928271,
-    "seen": 1795752234.519927,
-    "ast_hash": "3aa88a3ebd6d8952e4bd9d47c668811a",
-    "semantic_hash": "3aa88a3ebd6d8952e4bd9d47c668811a"
+    "mtime": 1795949047.358414,
+    "seen": 1795949366.7391381,
+    "ast_hash": "f4e6348b6a3640bc7e0b9a33009c51cb",
+    "semantic_hash": ""
   },
   "Tests/Unit/DevCacheCatalogTests.swift": {
     "mtime": 1795598775.944189,
@@ -8567,10 +8567,10 @@
     "semantic_hash": "591ef9ca72fad67b2f6ed57d43ab0503"
   },
   "Tests/Unit/SideDeckConfigTests.swift": {
-    "mtime": 1795598775.9467266,
-    "seen": 1795752234.530706,
-    "ast_hash": "1001986c29230d569661f407be84a651",
-    "semantic_hash": "1001986c29230d569661f407be84a651"
+    "mtime": 1795949047.3790028,
+    "seen": 1795949366.739816,
+    "ast_hash": "65a8707d0377e50143208cd47dde63a4",
+    "semantic_hash": ""
   },
   "Docs/Plans/SIDEDECK_REPLATFORM_PLAN.md": {
     "mtime": 1795751683.5775607,
@@ -9614,6 +9614,48 @@
     "mtime": 1795914490.148016,
     "seen": 1795914543.1224582,
     "ast_hash": "20d14d1cf922a12216eae435a18d689b",
+    "semantic_hash": ""
+  },
+  "Wallpapers/Aesthetic/README.md": {
+    "mtime": 1795949223.7559285,
+    "seen": 1795949366.7401931,
+    "ast_hash": "e039be41efe2e2e8e34fabbfc3ec3b70",
+    "semantic_hash": ""
+  },
+  "Wallpapers/Aesthetic/dawn.jpg": {
+    "mtime": 1795949223.7934082,
+    "seen": 1795949366.740496,
+    "ast_hash": "8d6f9cbff341f968957b175e50b42e2b",
+    "semantic_hash": ""
+  },
+  "Wallpapers/Aesthetic/day.jpg": {
+    "mtime": 1795949223.831785,
+    "seen": 1795949366.7404978,
+    "ast_hash": "50a0e6c3d4103117ba730eb9106d4755",
+    "semantic_hash": ""
+  },
+  "Wallpapers/Aesthetic/default.jpg": {
+    "mtime": 1795949223.8712215,
+    "seen": 1795949366.740499,
+    "ast_hash": "9aa4e7d1b374a6a283974ec1e6ee9c01",
+    "semantic_hash": ""
+  },
+  "Wallpapers/Aesthetic/dusk.jpg": {
+    "mtime": 1795949223.9024484,
+    "seen": 1795949366.7405,
+    "ast_hash": "ba6d3b22d0c6446290853cb6e9cd50df",
+    "semantic_hash": ""
+  },
+  "Wallpapers/Aesthetic/golden.jpg": {
+    "mtime": 1795949223.9395542,
+    "seen": 1795949366.740502,
+    "ast_hash": "cc960d9366b52f3797595cf975766e27",
+    "semantic_hash": ""
+  },
+  "Wallpapers/Aesthetic/night.jpg": {
+    "mtime": 1795949223.9720974,
+    "seen": 1795949366.740503,
+    "ast_hash": "c9f0774f66d3524da16cc84c1e10cf3d",
     "semantic_hash": ""
   }
 }
