@@ -118,26 +118,50 @@ enum GreenButtonBehavior: String, CaseIterable, Codable, Sendable, Identifiable 
 enum GreenButtonZoom {
     /// Accessibility subrole of the green button itself — what a click has to land on.
     static let buttonSubrole = "AXFullScreenButton"
-    /// Coverage above which a window counts as filled. Apps clamp sizes they are given (a terminal
-    /// rounds to its cell grid), so frame equality would miss a window that is visually filled.
-    static let fillCoverage: CGFloat = 0.88
+    /// Slack when asking whether a window already fills the work area. Apps clamp sizes they are given
+    /// (a terminal rounds to its cell grid: 1710×1024 for a 1710×1026 area), so an exact match would
+    /// unfill a filled window on every click.
+    static let filledTolerance: CGFloat = 8
 
     static func isZoomClick(subrole: String?, isNativeFullscreen: Bool, modifiers: CGEventFlags) -> Bool {
         guard subrole == buttonSubrole, !isNativeFullscreen else { return false }
         return !modifiers.contains(.maskAlternate)
     }
 
-    static func isFilled(_ frame: CGRect, in area: CGRect) -> Bool {
+    /// True when the window already sits on the work area. A coverage guess is wrong here: a window
+    /// that merely covers 96 % of the area (Terminal measured 56,46 1654×1009 against 0,38 1710×1026)
+    /// is not maximized, and treating it as filled made the first green click shrink it to 65 %.
+    static func isFilled(_ frame: CGRect, in area: CGRect, tolerance: CGFloat = filledTolerance) -> Bool {
         guard area.width > 0, area.height > 0, !frame.isEmpty else { return false }
-        let overlap = frame.intersection(area)
-        guard !overlap.isNull else { return false }
-        return (overlap.width * overlap.height) / (area.width * area.height) >= fillCoverage
+        return abs(frame.minX - area.minX) <= tolerance
+            && abs(frame.minY - area.minY) <= tolerance
+            && abs(frame.width - area.width) <= tolerance
+            && abs(frame.height - area.height) <= tolerance
     }
 
     /// Where a second click puts a window whose previous frame was never seen (a window that was
     /// already filled when the first click arrived).
     static func fallbackRestore(in area: CGRect, fraction: CGFloat = 0.65) -> CGRect {
         WindowFit.centered(in: area, widthFraction: fraction, heightFraction: fraction)
+    }
+
+    /// What a green click does to one window.
+    enum Action: Equatable {
+        case fill
+        case restore(CGRect)
+        /// Already filled and no remembered frame (memory is lost on relaunch): shrink to a
+        /// comfortable centred size so the click still does something visible.
+        case shrink
+    }
+
+    /// The remembered frame leads, geometry only decides when there is none. Geometry cannot be the
+    /// toggle: a window filled to the Dock-visible work area makes an auto-hiding Dock slide away, which
+    /// grows the work area and makes the same window look "not filled" on the next click — it filled
+    /// again instead of restoring.
+    static func action(frame: CGRect, area: CGRect, saved: CGRect?) -> Action {
+        if let saved { return .restore(saved) }
+        if isFilled(frame, in: area) { return .shrink }
+        return .fill
     }
 }
 

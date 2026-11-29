@@ -663,11 +663,15 @@ final class GreenButtonZoomTests: XCTestCase {
         XCTAssertFalse(GreenButtonZoom.isZoomClick(subrole: "AXFullScreenButton", isNativeFullscreen: true, modifiers: []))
     }
 
-    func testFilledIsCoverageNotExactFrame() {
-        let area = CGRect(x: 0, y: 0, width: 1000, height: 800)
+    func testFilledIsAFrameMatchNotACoverageGuess() {
+        let area = CGRect(x: 0, y: 38, width: 1710, height: 1026)
         // Terminals round to their cell grid, so a filled window need not match the area exactly.
-        XCTAssertTrue(GreenButtonZoom.isFilled(CGRect(x: 0, y: 0, width: 1000, height: 780), in: area))
-        XCTAssertFalse(GreenButtonZoom.isFilled(CGRect(x: 0, y: 0, width: 700, height: 800), in: area))
+        XCTAssertTrue(GreenButtonZoom.isFilled(CGRect(x: 0, y: 38, width: 1710, height: 1024), in: area))
+        XCTAssertTrue(GreenButtonZoom.isFilled(area, in: area))
+        // A big window that merely covers 96% of the area is not filled: clicking it must still fill.
+        // (Terminal measured 56,46 1654x1009 against 0,38 1710x1026 — shrink-on-first-click bug.)
+        XCTAssertFalse(GreenButtonZoom.isFilled(CGRect(x: 56, y: 46, width: 1654, height: 1009), in: area))
+        XCTAssertFalse(GreenButtonZoom.isFilled(CGRect(x: 0, y: 38, width: 700, height: 1026), in: area))
         XCTAssertFalse(GreenButtonZoom.isFilled(CGRect(x: 3000, y: 3000, width: 100, height: 100), in: area))
         XCTAssertFalse(GreenButtonZoom.isFilled(.zero, in: .zero))
     }
@@ -679,5 +683,26 @@ final class GreenButtonZoomTests: XCTestCase {
         XCTAssertEqual(frame.height, 520)
         XCTAssertEqual(frame.midX, area.midX)
         XCTAssertEqual(frame.midY, area.midY)
+    }
+}
+
+/// A green click toggles on remembered frames, never on geometry: the work area grows when an
+/// auto-hiding Dock slides away under a filled window.
+final class GreenButtonZoomActionTests: XCTestCase {
+    private let area = CGRect(x: 0, y: 38, width: 1710, height: 1026)
+    private let saved = CGRect(x: 288, y: 130, width: 1191, height: 841)
+
+    func testFirstClickOnASmallWindowFills() {
+        XCTAssertEqual(GreenButtonZoom.action(frame: saved, area: area, saved: nil), .fill)
+    }
+
+    func testRememberedFrameRestoresEvenWhenGeometrySaysNotFilled() {
+        // The Dock hid, so the work area is now 1074 tall and this 1024-tall window reads as unfilled.
+        let grown = CGRect(x: 0, y: 38, width: 1710, height: 1074)
+        XCTAssertEqual(GreenButtonZoom.action(frame: CGRect(x: 0, y: 38, width: 1710, height: 1024), area: grown, saved: saved), .restore(saved))
+    }
+
+    func testAlreadyFilledWithoutMemoryShrinks() {
+        XCTAssertEqual(GreenButtonZoom.action(frame: area, area: area, saved: nil), .shrink)
     }
 }
