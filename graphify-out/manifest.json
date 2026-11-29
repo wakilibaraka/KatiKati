@@ -648,9 +648,9 @@
     "semantic_hash": ""
   },
   "App/Entry/TaskbarScreenOrchestrator.swift": {
-    "mtime": 1795913614.8360612,
-    "seen": 1795914543.120712,
-    "ast_hash": "ba5e62ffff2bd37eedaa2d1b8b418811",
+    "mtime": 1795946724.6310587,
+    "seen": 1795946810.988797,
+    "ast_hash": "b0335ce3dd4a8161e0a7dc1690c4d454",
     "semantic_hash": ""
   },
   "App/Entry/TeleprompterWindowController.swift": {
@@ -2562,9 +2562,9 @@
     "semantic_hash": "d3d06fcee7f66f95d1a7efd64c4820e9"
   },
   "Core/Support/WindowSnap.swift": {
-    "mtime": 1795912478.3155324,
-    "seen": 1795914543.1216252,
-    "ast_hash": "ae122356f3364fd00b210ee8e68122a3",
+    "mtime": 1795946724.6313753,
+    "seen": 1795946810.98988,
+    "ast_hash": "ff0d382c16ffc4d0560ade4ad9ba860b",
     "semantic_hash": ""
   },
   "Core/Support/WindowSwitcherModel.swift": {
@@ -4375,9 +4375,9 @@
     "semantic_hash": "c761a1854048312afb1b02410e3a9c6e"
   },
   "Tests/Unit/WindowSnapTests.swift": {
-    "mtime": 1795912391.3321323,
-    "seen": 1795914543.122188,
-    "ast_hash": "7dde599eec46b3aadbc476b53df5320f",
+    "mtime": 1795946724.6316543,
+    "seen": 1795946810.9908302,
+    "ast_hash": "6b736d9336e74267f4e330ac593b567b",
     "semantic_hash": ""
   },
   "Tests/Unit/WindowSubscriptionLedgerTests.swift": {
