@@ -36,6 +36,53 @@ struct EdgeTabShape: Shape {
     }
 }
 
+/// RS-5: the deck's silhouette at any point of its growth — the resting handle's ink swelling into the panel.
+///
+/// A nub on the docked edge, centred on the panel's mid-line, grows into the shell's rounded rect. The path is
+/// animatable, which is why the window frame never has to move: only the outline drawn inside it changes. It is
+/// used for the fill *and* the clip, so the material, the rim and the content can never disagree about the
+/// shape the deck is currently in.
+struct SideDeckMorphShape: Shape {
+    var progress: CGFloat
+    let edge: SideDeckConfig.Side
+    /// The shell's own radius, reached exactly at full growth.
+    let expandedRadius: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let width = SideDeckMorph.width(progress: progress, panelWidth: rect.width)
+        let height = SideDeckMorph.height(progress: progress, panelHeight: rect.height)
+        let radius = SideDeckMorph.cornerRadius(progress: progress, panelWidth: rect.width,
+                                                panelHeight: rect.height, expanded: expandedRadius)
+        // The nub grows inward from the edge the deck is docked to, never from the shape's centre.
+        let x = edge == .left ? rect.minX : rect.maxX - width
+        let box = CGRect(x: x, y: rect.midY - height / 2, width: width, height: height)
+        // One corner treatment all the way through: continuous corners at the nub are the same construction as
+        // the shell's own, so the deck never swaps how it is rounded on its last frame.
+        return RoundedRectangle(cornerRadius: radius, style: .continuous).path(in: box)
+    }
+}
+
+/// RS-5: content is revealed by the silhouette's growth, not by a delay. The deck used to fade its content 20 ms
+/// behind the shell, which is a second clock to keep in step; now the nub decides — nothing while it is still a
+/// capsule, everything once it has unfolded. Animatable for the same reason the shape is: both read one value.
+struct SideDeckMorphReveal: ViewModifier, Animatable {
+    var progress: CGFloat
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content.opacity(SideDeckMorph.contentOpacity(progress: progress))
+    }
+}
+
 /// The dashed rule the deck hangs from, right at the screen edge.
 struct EdgeLine: Shape {
     func path(in r: CGRect) -> Path {

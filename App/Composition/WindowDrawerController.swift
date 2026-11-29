@@ -426,7 +426,19 @@ private struct WindowDrawerView: View {
 
     /// RS-2: one boolean drives entry and exit, so the same value-scoped spring retargets mid-flight instead of
     /// replaying an entry from the off-screen value.
+    /// RS-5: it drives the silhouette too, so `close()` collapses the deck back into its nub before the one-shot
+    /// order-out, and a re-open during that collapse grows it out again from wherever it currently is.
     private var presented: Bool { appeared && !controller.isClosing }
+
+    /// RS-5: the shell's silhouette — a nub on the docked edge, at the resting handle's spot, growing into the
+    /// panel. Reduce Motion keeps the finished panel and lets only the opacity move.
+    private var morphProgress: CGFloat {
+        SideDeckMorph.progress(reduceMotion: reduceMotion, presented: presented)
+    }
+
+    private var morphShape: SideDeckMorphShape {
+        SideDeckMorphShape(progress: morphProgress, edge: deckSide, expandedRadius: EdgeStyleTokens.glassRadius)
+    }
 
     private var density: WidgetHUDDensityMode { WidgetHUDDensityMode.parse(densityRaw) }
     private var textScale: WidgetTextScale { WidgetTextScale.parse(textScaleRaw) }
@@ -448,36 +460,36 @@ private struct WindowDrawerView: View {
                     if identityStripEnabled { identityStrip }
                     content
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        // SD-1/SD-2: 20 ms behind the shell on the way in, and out immediately on the way out —
-                        // content leads the exit and trails the entry, so the deck leaves as one surface.
-                        .opacity(presented ? 1 : 0)
-                        .animation(.spring(response: motion.deckResponse, dampingFraction: motion.deckDamping)
-                            .delay(presented ? 0.02 : 0), value: presented)
                 }
                 .padding(16)
                 pageDock
                     .padding(.bottom, 10)
             }
         }
-        // SD-1/RS-2: one radius for the whole shell, the sanctioned deck glass radius (26), and one owner for
-        // its material — the surface now goes solid under Reduce Transparency and thickens its rim at Increase
-        // Contrast, which the inline ZStack never did.
+        // RS-5: the content is revealed by the silhouette's growth — dark while the deck is still a capsule,
+        // there once it has unfolded — so there is no second fade to keep in step with the shape.
+        .modifier(SideDeckMorphReveal(progress: morphProgress))
+        // SD-1/RS-5: one radius, one owner for the material, and the same morph path that clips the shell: the
+        // surface goes solid under Reduce Transparency and thickens its rim at Increase Contrast, and it can
+        // never draw a body the content is not also clipped to.
         .background {
             SideDeckPanelSurface(
-                shape: RoundedRectangle(cornerRadius: EdgeStyleTokens.glassRadius, style: .continuous),
+                shape: morphShape,
                 tint: followDockTheme && activeDockTheme.tintsPlate ? themeTokens.styleTokens.baseTint.color : nil,
                 rimTint: followDockTheme && activeDockTheme.tintsPlate ? themeTokens.styleTokens.rim.color.opacity(0.28) : nil
             )
         }
         .environment(\.dockThemeStyle, activeDockTheme)
-        // RS-2: entry and exit are one motion with two directions. The scale is anchored to the docked edge and
-        // the deck travels 8 pt in from that edge, so it arrives from where it lives and leaves the same way;
-        // Reduce Motion keeps the fade and drops the scale and the travel.
+        .clipShape(morphShape)
+        // RS-2/RS-5: entry and exit are one motion with two directions. The deck grows out of the edge it is
+        // docked to — the nub is where the resting handle is — and the 0.98 scale and 8 pt travel are now the
+        // settle at the head of that growth rather than the whole of it. Reduce Motion keeps the finished panel
+        // and cross-fades it, so the deck still arrives and leaves without travelling through space.
         .scaleEffect(presented ? 1 : motion.scale(reduceMotion: reduceMotion),
                      anchor: deckSide == .left ? .leading : .trailing)
         .offset(x: presented ? 0 : SideDeckConfig(side: deckSide).entryOffset(reduceMotion: reduceMotion))
-        .opacity(presented ? 1 : 0)
-        .animation(.spring(response: motion.deckResponse, dampingFraction: motion.deckDamping), value: presented)
+        .opacity(reduceMotion ? (presented ? 1 : 0) : 1)
+        .animation(.spring(response: motion.morphResponse, dampingFraction: motion.morphDamping), value: presented)
         .onAppear {
             searchFocused = true
             syncMonitorHold()
@@ -803,63 +815,19 @@ private struct WindowDrawerView: View {
         .frame(width: 26)
     }
 
-    /// RS-3: the rail is three groups in one structural column. Every item keeps its symbol, its label and its
-    /// order — the deck live check counts all sixteen by name — but the runs are separated by hairlines and the
-    /// middle run scrolls, so a short display scrolls the column instead of clipping it. The foot (Pin,
-    /// Collapse) sits outside the scroll, so the way out never scrolls away.
+    /// RS-3/RS-6: the rail is three groups in one structural column, and the *whole* grouped run scrolls when
+    /// the column cannot hold it — the foot (Pin, Collapse) stays outside the scroll, so the way out never
+    /// scrolls away and no destination is ever cropped. The grouping, the rhythm and the scroll threshold are
+    /// `SideDeckRailLayout`'s, so this view cannot drift from the arithmetic the unit tests prove.
     private var rail: some View {
-        VStack(spacing: 10) {
-            // Reach and navigation: the two surfaces that are not pages.
-            railItem("magnifyingglass", Text("Search"), selected: false) { controller.runSearch() }
-            railItem(SideDeckTab.windows.symbol, Text("Windows"), tab: .windows)
-            railItem("square.grid.2x2", Text("Apps"), selected: false) { controller.runApps() }
-            railHairline
-            // Every page the deck owns, in one scrollable run.
-            ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 10) {
-                    railItem(SideDeckTab.aiMissionControl.symbol, Text("AI Mission Control"), tab: .aiMissionControl)
-                    // SD-1/SD-2: the bell, with the live unread badge the notch inbox used to carry.
-                    railItem(SideDeckTab.notifications.symbol, Text("Notifications"), tab: .notifications,
-                             badge: controller.unreadNotificationCount)
-                    railItem(SideDeckTab.downloads.symbol, Text("Downloads"), tab: .downloads)
-                    railItem(SideDeckTab.dictionary.symbol, Text("Dictionary"), tab: .dictionary)
-                    railItem(SideDeckTab.dashboard.symbol, Text(verbatim: "Dashboard"), tab: .dashboard)
-                    railItem(SideDeckTab.storage.symbol, Text("Storage"), tab: .storage)
-                    railItem(SideDeckTab.weather.symbol, Text("Weather"), tab: .weather)
-                    railItem(SideDeckTab.quickAccess.symbol, Text("Quick Access"), tab: .quickAccess)
-                    railHairline
-                    // The pocket tools.
-                    railItem(SideDeckTab.layouts.symbol, Text("Layouts"), tab: .layouts)
-                    railItem(SideDeckTab.emoji.symbol, Text("Emoji"), tab: .emoji)
-                    railItem(SideDeckTab.clipboard.symbol, Text("Clipboard"), tab: .clipboard)
-                    railItem(SideDeckTab.tendedero.symbol, Text("Clothesline"), tab: .tendedero,
-                             badge: controller.stagedShelfCount)
-                    // OW-3: the scratch note, one rail button away.
-                    railItem(SideDeckTab.scratchpad.symbol, Text("Scratchpad"), tab: .scratchpad)
-                }
-            }
-            // Only bounces when there is something to scroll: no idle motion, no overscroll on a tall screen.
-            .scrollBounceBehavior(.basedOnSize)
-            Toggle(isOn: $pinned) {
-                Image(systemName: pinned ? "pin.fill" : "pin").font(.system(size: 15))
-            }
-            .toggleStyle(.button)
-            .buttonStyle(.plain)
-            .frame(width: 36, height: 36)
-            .help(Text("Pin Strip Open"))
-            .accessibilityLabel(Text("Pin Strip Open"))
-            // SD-1 (render 2): the bottom chevron folds the deck away. It goes through the same
-            // `close()` the panel's click-away monitor uses — one close path, not a second one — and
-            // points away from the docked edge. The gear stays at the identity strip's foot, and the
-            // Pin toggle keeps its place above the chevron: pinning holds the deck open, collapsing
-            // dismisses it, so the two do not compete.
-            SideDeckRailButton(symbol: deckSide == .left ? "chevron.left" : "chevron.right",
-                               title: Text("Collapse"), selected: false,
-                               selectionNamespace: railSelection) { controller.close() }
+        // The column's own frame is the height authority: `fit` is fed the rail's real height, not a guess at
+        // the shell's chrome. A minimum-height deck therefore scrolls, and a tall one does not.
+        GeometryReader { proxy in
+            railColumn(fit: SideDeckRailLayout.fit(availableHeight: proxy.size.height))
+                .frame(width: SideDeckMetrics.railWidth, height: proxy.size.height)
         }
-        .padding(8)
-        // SD-1 (renders 2–3): the rail is its own capsule — 60 pt wide, 26 pt radius, an 8 pt inset and a soft
-        // shadow that lifts it off the panel behind it.
+        // SD-1 (renders 2–3): the rail is its own capsule — 60 pt wide, 26 pt radius and a soft shadow that
+        // lifts it off the panel behind it.
         .frame(width: SideDeckMetrics.railWidth)
         // RS-3: structural weight. The rail is the column the deck is built around, so it takes the heavier
         // material and a deeper shadow — a light sheet on a light sheet was the one stacking rule the rail broke.
@@ -870,6 +838,64 @@ private struct WindowDrawerView: View {
         // The selection plate's slide: value-scoped, so it is never an unscoped animation and retargets cleanly.
         .animation(.spring(response: motion.selectionResponse, dampingFraction: motion.selectionDamping),
                    value: controller.tab)
+    }
+
+    /// RS-6: the column itself. The grouped run gets exactly the height the model leaves it, so it can only
+    /// scroll — never overflow — and the Pin/Collapse pair is the pinned foot below it.
+    private func railColumn(fit: SideDeckRailLayout.Fit) -> some View {
+        VStack(spacing: SideDeckRailLayout.groupSpacing) {
+            ScrollView(.vertical, showsIndicators: fit.needsScroll) {
+                VStack(spacing: SideDeckRailLayout.groupSpacing) {
+                    railGroup(.reach)
+                    railHairline
+                    railGroup(.pages)
+                    railHairline
+                    railGroup(.tools)
+                }
+            }
+            // Only bounces when there is something to scroll: no idle motion, no overscroll on a tall screen.
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(height: fit.viewport)
+            // RS-6: Pin used to be a bare `.buttonStyle(.plain)` toggle — one of the rail's two controls with no
+            // pointer-down and no hover. It is a rail button now, with its own selection plate so pinning never
+            // drags the plate off the destination it belongs to.
+            SideDeckRailButton(symbol: pinned ? "pin.fill" : "pin", title: Text("Pin Strip Open"),
+                               selected: pinned, selectionNamespace: railSelection,
+                               plateID: SideDeckSelectionPlate.pin) { pinned.toggle() }
+            // SD-1 (render 2): the bottom chevron folds the deck away. It goes through the same `close()` the
+            // panel's click-away monitor uses — one close path, not a second one — and points away from the
+            // docked edge. Pinning holds the deck open, collapsing dismisses it, so the two do not compete.
+            SideDeckRailButton(symbol: deckSide == .left ? "chevron.left" : "chevron.right",
+                               title: Text("Collapse"), selected: false,
+                               selectionNamespace: railSelection) { controller.close() }
+        }
+        .padding(.vertical, SideDeckRailLayout.padding)
+    }
+
+    /// RS-6: one run of the rail. The pages come from Core's grouping, so the rail cannot gain or lose a
+    /// destination without `SideDeckRailLayout` saying so.
+    @ViewBuilder private func railGroup(_ group: SideDeckRailLayout.Group) -> some View {
+        VStack(spacing: SideDeckRailLayout.itemSpacing) {
+            if group == .reach {
+                // Reach and navigation: the two commands that leave the deck, and the page that opens a window.
+                railItem("magnifyingglass", Text("Search"), selected: false) { controller.runSearch() }
+                railItem(SideDeckTab.windows.symbol, Text(verbatim: SideDeckTab.windows.title), tab: .windows)
+                railItem("square.grid.2x2", Text("Apps"), selected: false) { controller.runApps() }
+            } else {
+                ForEach(SideDeckRailLayout.tabs(in: group), id: \.self) { tab in
+                    railItem(tab.symbol, Text(verbatim: tab.title), tab: tab, badge: railBadge(tab))
+                }
+            }
+        }
+    }
+
+    /// The two live counts the rail has always carried; every other destination is unbadged.
+    private func railBadge(_ tab: SideDeckTab) -> Int {
+        switch tab {
+        case .notifications: return controller.unreadNotificationCount
+        case .tendedero: return controller.stagedShelfCount
+        default: return 0
+        }
     }
 
     /// RS-3: one rail item, with the shared selection namespace so the plate travels between items.

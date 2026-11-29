@@ -63,7 +63,7 @@ final class SideDeckHandleWindow {
             self?.cancelOpen()
         }
         let hosting = NSHostingView(rootView: SideDeckHandleCapsule(mergedWeatherHandle: mergedWeatherHandle,
-                                                                    hover: hover))
+                                                                    side: side, hover: hover))
         hosting.frame = content.bounds
         hosting.autoresizingMask = [.width, .height]
         content.addSubview(hosting)
@@ -142,6 +142,7 @@ final class SideDeckHandleHover: ObservableObject {
 
 private struct SideDeckHandleCapsule: View {
     let mergedWeatherHandle: Bool
+    let side: SideDeckConfig.Side
     @ObservedObject var hover: SideDeckHandleHover
     @ObservedObject private var weather = WeatherService.shared
     @AppStorage(WeatherUnits.temperatureKey) private var tempUnit: TemperatureUnit = .celsius
@@ -168,12 +169,15 @@ private struct SideDeckHandleCapsule: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accessibilityLabel(Text("Open Side Deck"))
         } else {
-            // 4 x 44 pt of ink, padded to the tracking area's 14 x 54 pt target. On hover it becomes 6 x 48 and
-            // deepens its accent; Reduce Motion keeps the colour change and drops the growth.
+            // 4 x 44 pt of ink, padded to the tracking area's 14 x 54 pt target. On hover it becomes 6 x 48,
+            // deepens its accent and leans one point toward the deck, so the extra ink appears on the side the
+            // deck grows out of — a hint that points at where it is about to open, in the same language as the
+            // rail's hover plate. Reduce Motion keeps the colour change and drops the growth and the lean.
             Capsule(style: .continuous)
                 .fill(Color.accentColor.opacity(hover.isHovered ? 0.45 : 0.25))
                 .frame(width: SideDeckHandleWindow.inkWidth + (hover.isHovered && !reduceMotion ? 2 : 0),
                        height: SideDeckHandleWindow.inkHeight + (hover.isHovered && !reduceMotion ? 4 : 0))
+                .offset(x: hover.isHovered && !reduceMotion ? (side == .left ? 1 : -1) : 0)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .animation(.spring(response: 0.2, dampingFraction: 0.9), value: hover.isHovered)
                 .accessibilityLabel(Text("Open Side Deck"))

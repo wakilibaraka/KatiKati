@@ -56,7 +56,9 @@ struct SideDeckConfig: Equatable, Sendable {
         let width = min(max(self.width, Self.widthRange.lowerBound), max(Self.widthRange.lowerBound, visible.width - 2 * edgeGap))
         let top = min(Self.topInset, max(0, visible.height / 4))
         let bottom = min(Self.bottomInset, max(0, visible.height / 4))
-        let height = max(0, visible.height - top - bottom)
+        // RS-6: never shorter than the floor the rail is proved at, and never taller than the display it hangs on.
+        let inset = min(max(visible.height - top - bottom, 0), visible.height)
+        let height = min(max(inset, SideDeckMetrics.minimumPanelHeight), visible.height)
         let x = side == .left ? visible.minX + edgeGap : visible.maxX - edgeGap - width
         return CGRect(x: x.rounded(), y: visible.minY + bottom, width: width.rounded(), height: height.rounded())
     }
@@ -140,6 +142,10 @@ struct SideDeckMotion: Equatable, Sendable {
     /// The deck spring: entry, exit and the content stagger.
     var deckResponse: Double = 0.34
     var deckDamping: Double = 0.84
+    /// RS-5: the silhouette's own spring. A shape that changes size reads slower than one that changes opacity,
+    /// so the nub swells a touch behind the shell's fade and carries a little more momentum than the deck's 0.84.
+    var morphResponse: Double = 0.42
+    var morphDamping: Double = 0.78
     /// Press down, then release rebound, for a rail item.
     var pressResponse: Double = 0.16
     var pressDamping: Double = 0.6
@@ -155,8 +161,9 @@ struct SideDeckMotion: Equatable, Sendable {
     var pressScale: CGFloat = 0.94
 
     /// How long the single one-shot `orderOut` waits for the exit spring. Derived, never guessed: the visible
-    /// settle of a damped spring runs past its response, so the window must outlive the motion it is drawing.
-    var settleDelay: Double { deckResponse * 1.8 }
+    /// settle of a damped spring runs past its response, so the window must outlive the motion it is drawing —
+    /// and the exit is the slowest of them, because the silhouette is what collapses last.
+    var settleDelay: Double { max(deckResponse, morphResponse) * 1.8 }
 
     /// Reduce Motion keeps the fade and drops everything that travels through space.
     func travel(reduceMotion: Bool) -> CGFloat { reduceMotion ? 0 : edgeTravel }
@@ -169,11 +176,194 @@ struct SideDeckMotion: Equatable, Sendable {
 
 /// The shell's fixed measurements, in one place, so the bento column count and the views cannot drift apart.
 enum SideDeckMetrics {
+    /// RS-6: the shortest deck the app draws. Below this the header, the page dock and the rail's pinned foot
+    /// crowd the content out, so `SideDeckConfig.panelFrame` stops shrinking here — which is also the height the
+    /// rail's scroll rule is proved at (`SideDeckRailLayout`).
+    static let minimumPanelHeight: CGFloat = 360
     static let railWidth: CGFloat = 60
     static let railGap: CGFloat = 12
     static let panelPadding: CGFloat = 16
     /// Rail + gap + the shell's horizontal padding on both sides — the chrome a grid never gets to use.
     static let chromeWidth = railWidth + railGap + panelPadding * 2
+}
+
+// MARK: - Morph (RS-5)
+
+/// How the deck arrives: it grows out of the resting handle instead of fading in as a finished panel.
+///
+/// The reference is the volume/mode nub on a phone's edge — a small glass capsule swells out of the bezel,
+/// gains room, and the surface around it becomes the module. The deck's version is one silhouette: a nub the
+/// width of the handle's ink, centred on the panel's mid-line where that handle sits, growing into the shell's
+/// rounded rect. Width leads height, so the deck gains body and then unfurls; it never crosses the screen as a
+/// tall thin stripe. Every number here is pure, so the geometry is testable without a window.
+///
+/// This is a *shape*, not a scale: the silhouette, the material and the rim all live in the same path, and the
+/// window frame never moves — from the first frame to the last, only the path drawn inside it changes.
+enum SideDeckMorph {
+    /// The nub at rest: the handle's 4–6 pt ink plus enough body that the glass reads as a volume, not a hairline.
+    static let nubWidth: CGFloat = 14
+    /// Tall enough to be a capsule at rest, short enough to read as a nub on an 860 pt panel.
+    static let nubHeight: CGFloat = 96
+    /// Share of the growth where content starts to have room, and where it is fully there.
+    static let revealStart: CGFloat = 0.32
+    static let revealEnd: CGFloat = 0.86
+
+    /// A spring may overshoot past 1 or reverse past 0; the silhouette stays a sane rectangle either way.
+    static func clamp(_ progress: CGFloat) -> CGFloat { min(max(progress, 0), 1) }
+
+    /// Width leads: ease-out, so the nub has body early and the last of the growth is the quiet part.
+    static func width(progress: CGFloat, panelWidth: CGFloat) -> CGFloat {
+        let p = clamp(progress)
+        let grown = 1 - (1 - p) * (1 - p)
+        return nubWidth + (max(panelWidth, nubWidth) - nubWidth) * grown
+    }
+
+    /// Height follows: smoothstep, so the unfurl starts gently and settles with the width.
+    static func height(progress: CGFloat, panelHeight: CGFloat) -> CGFloat {
+        let p = clamp(progress)
+        let grown = p * p * (3 - 2 * p)
+        return nubHeight + (max(panelHeight, nubHeight) - nubHeight) * grown
+    }
+
+    /// One rule for the whole morph: the shell's radius until the shape is too small to carry it, then half the
+    /// short side. The nub is a capsule by construction rather than by a second hand-tuned number, and at full
+    /// growth this is exactly the shell's own 26 pt.
+    static func cornerRadius(progress: CGFloat, panelWidth: CGFloat, panelHeight: CGFloat,
+                             expanded: CGFloat) -> CGFloat {
+        min(expanded, min(width(progress: progress, panelWidth: panelWidth),
+                          height(progress: progress, panelHeight: panelHeight)) / 2)
+    }
+
+    /// Content arrives with the room, not on a timer: nothing while the deck is still a capsule, everything once
+    /// it has unfolded. On the way out the same curve empties the content while there is still glass to leave in,
+    /// so the deck goes as one surface instead of dropping its content on the last frame.
+    static func contentOpacity(progress: CGFloat) -> Double {
+        let p = clamp(progress)
+        guard p > revealStart else { return 0 }
+        let t = min((p - revealStart) / (revealEnd - revealStart), 1)
+        return Double(t * t * (3 - 2 * t))
+    }
+
+    /// Reduce Motion keeps the finished panel from the first frame and moves only its opacity: the deck still
+    /// arrives and leaves, it just does not travel through space to do it.
+    static func progress(reduceMotion: Bool, presented: Bool) -> CGFloat {
+        reduceMotion ? 1 : (presented ? 1 : 0)
+    }
+}
+
+// MARK: - Rail layout (RS-6)
+
+/// The rail's hierarchy, and the arithmetic that proves it cannot clip.
+///
+/// The rail was one flat `VStack` of sixteen buttons plus Pin and Collapse — roughly 890 pt — in a fixed-height
+/// column, so below about 900 pt of panel the bottom of the list was simply unreachable. Grouping it is a visual
+/// choice; *proving* no destination is ever clipped is arithmetic, so the arithmetic lives here: the item and
+/// group rhythm, the pinned foot, and the height at which the grouped run starts scrolling instead of
+/// overflowing. The view reads these numbers — it does not re-derive them.
+///
+/// The rule is one line: everything except the foot goes in the scroll, the scroll gets whatever height is left,
+/// and the run is never given less than one button. So a short deck scrolls; it never crops.
+enum SideDeckRailLayout {
+    /// One rail button, as `SideDeckRailButton` draws it.
+    static let itemHeight: CGFloat = 36
+    static let itemSpacing: CGFloat = 8
+    /// Between groups. A hairline is drawn inside this gap, so hierarchy costs no extra height.
+    static let groupSpacing: CGFloat = 10
+    static let hairlineHeight: CGFloat = 1
+    /// The rail capsule's inset above the first button and below the foot.
+    static let padding: CGFloat = 8
+    /// The pinned foot: Pin and Collapse. The way out never scrolls away.
+    static let footItemCount = 2
+
+    /// The rail's three runs, in the order it draws them.
+    enum Group: CaseIterable, Sendable {
+        /// The surfaces that are not the deck's pages: Search, Apps, and Windows (the page that opens a window).
+        case reach
+        /// The deck's pages.
+        case pages
+        /// The pocket tools.
+        case tools
+    }
+
+    /// Reach is two commands plus one page, so it is declared rather than derived from `SideDeckTab`.
+    static let reachCommands = 2
+    static let reachPages: [SideDeckTab] = [.windows]
+
+    /// The pages the rail carries, in the order it has always carried them. `.markets` is deliberately absent:
+    /// it opens from the dashboard, and the deck's live check counts the rail's sixteen buttons by name.
+    static let pages: [SideDeckTab] = [.aiMissionControl, .notifications, .downloads, .dictionary,
+                                       .dashboard, .storage, .weather, .quickAccess]
+    /// The pocket tools.
+    static let tools: [SideDeckTab] = [.layouts, .emoji, .clipboard, .tendedero, .scratchpad]
+
+    static func tabs(in group: Group) -> [SideDeckTab] {
+        switch group {
+        case .reach: return reachPages
+        case .pages: return pages
+        case .tools: return tools
+        }
+    }
+
+    static func itemCount(in group: Group) -> Int {
+        group == .reach ? reachCommands + reachPages.count : tabs(in: group).count
+    }
+
+    /// Every button the rail draws, commands included.
+    static var groupedItemCount: Int {
+        Group.allCases.reduce(0) { $0 + itemCount(in: $1) }
+    }
+
+    /// How tall a run of `count` buttons is, without the gaps between runs.
+    static func runHeight(itemCount count: Int) -> CGFloat {
+        guard count > 0 else { return 0 }
+        return CGFloat(count) * itemHeight + CGFloat(count - 1) * itemSpacing
+    }
+
+    /// The three runs and the two hairlines between them, as one `VStack(spacing: groupSpacing)`: each separator
+    /// costs its own hairline plus the spacing on both sides of it.
+    static var groupedHeight: CGFloat {
+        let runs = Group.allCases.reduce(CGFloat(0)) { $0 + runHeight(itemCount: itemCount(in: $1)) }
+        let separators = CGFloat(max(Group.allCases.count - 1, 0))
+        return runs + separators * (hairlineHeight + groupSpacing * 2)
+    }
+
+    static var footHeight: CGFloat { runHeight(itemCount: footItemCount) }
+
+    /// The gap between the scrolling run and the pinned foot.
+    static var pinnedHeight: CGFloat { groupSpacing + footHeight }
+
+    /// Everything the rail needs if nothing scrolls.
+    static var naturalHeight: CGFloat { padding * 2 + groupedHeight + pinnedHeight }
+
+    /// What the rail does at a given height. `needsScroll` is the rule; `viewport` is the run's height, and the
+    /// foot always keeps the rest, so a destination is only ever scrolled to, never cropped.
+    struct Fit: Equatable, Sendable {
+        let availableHeight: CGFloat
+        let needsScroll: Bool
+        /// The height the scrolling run gets. Equal to `groupedHeight` when nothing has to scroll.
+        let viewport: CGFloat
+        /// A run shorter than one button cannot show a destination at all; that is the only way to clip.
+        var clips: Bool { viewport < itemHeight }
+    }
+
+    static func fit(availableHeight: CGFloat) -> Fit {
+        let available = max(availableHeight, 0)
+        guard naturalHeight > available else {
+            return Fit(availableHeight: available, needsScroll: false, viewport: groupedHeight)
+        }
+        // The foot is pinned: it is the deck's way out, so it is never the thing that goes off the bottom.
+        let viewport = max(available - padding * 2 - pinnedHeight, 0)
+        return Fit(availableHeight: available, needsScroll: true, viewport: viewport)
+    }
+
+    /// What the shell takes off the rail: the header capsule (54 pt plus its 4 pt top), the page dock (44 pt
+    /// plus its 10 pt foot) and the 16 pt the content row is padded by top and bottom. The view measures the
+    /// real height; this is the worst case the layout is proved against, so the test cannot guess at the slack.
+    static let panelChrome: CGFloat = 54 + 4 + 44 + 10 + 32
+
+    static func railHeight(forPanelHeight panelHeight: CGFloat) -> CGFloat {
+        max(panelHeight - panelChrome, 0)
+    }
 }
 
 /// SD-8: the swap the Side Deck pane and the Edge Bars pane share. Each surface owns one edge, so the

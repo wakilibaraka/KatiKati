@@ -74,11 +74,13 @@ final class SideDeckConfigTests: XCTestCase {
     /// the design says: no zero-response springs, no negative or over-unity damping.
     func testMotionValuesStayInTheSanityRange() {
         let motion = SideDeckMotion.standard
-        for response in [motion.deckResponse, motion.pressResponse, motion.releaseResponse, motion.selectionResponse] {
+        for response in [motion.deckResponse, motion.morphResponse, motion.pressResponse,
+                         motion.releaseResponse, motion.selectionResponse] {
             XCTAssertGreaterThan(response, 0)
             XCTAssertLessThanOrEqual(response, 1)
         }
-        for damping in [motion.deckDamping, motion.pressDamping, motion.releaseDamping, motion.selectionDamping] {
+        for damping in [motion.deckDamping, motion.morphDamping, motion.pressDamping,
+                        motion.releaseDamping, motion.selectionDamping] {
             XCTAssertGreaterThan(damping, 0)
             XCTAssertLessThanOrEqual(damping, 1)
         }
@@ -95,6 +97,155 @@ final class SideDeckConfigTests: XCTestCase {
         XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: 600), 1)
         XCTAssertEqual(SideDeckMetrics.railWidth + SideDeckMetrics.railGap + SideDeckMetrics.panelPadding * 2,
                        SideDeckMetrics.chromeWidth)
+    }
+
+    // MARK: - RS-5: the morph
+
+    /// The deck starts as the handle's ink and ends as exactly the panel it was before the morph existed.
+    func testMorphStartsAsTheHandleAndEndsAsThePanel() {
+        XCTAssertEqual(SideDeckMorph.width(progress: 0, panelWidth: 400), SideDeckMorph.nubWidth)
+        XCTAssertEqual(SideDeckMorph.height(progress: 0, panelHeight: 860), SideDeckMorph.nubHeight)
+        XCTAssertEqual(SideDeckMorph.width(progress: 1, panelWidth: 400), 400, accuracy: 0.001)
+        XCTAssertEqual(SideDeckMorph.height(progress: 1, panelHeight: 860), 860, accuracy: 0.001)
+        XCTAssertEqual(SideDeckMorph.cornerRadius(progress: 1, panelWidth: 400, panelHeight: 860, expanded: 26),
+                       26, accuracy: 0.001, "full growth is the shell's own radius")
+    }
+
+    /// The nub is a capsule by construction: half its short side, not a second tuned value.
+    func testTheNubIsACapsule() {
+        XCTAssertEqual(SideDeckMorph.cornerRadius(progress: 0, panelWidth: 400, panelHeight: 860, expanded: 26),
+                       SideDeckMorph.nubWidth / 2)
+    }
+
+    /// Width leads height — the deck gains body before it unfurls — and neither dimension ever leaves the
+    /// range between the nub and the panel, including for a spring that overshoots or reverses.
+    func testMorphGrowthIsMonotonicAndBounded() {
+        var lastWidth: CGFloat = 0
+        var lastHeight: CGFloat = 0
+        for step in stride(from: 0.0, through: 1.0, by: 0.05) {
+            let p = CGFloat(step)
+            let w = SideDeckMorph.width(progress: p, panelWidth: 400)
+            let h = SideDeckMorph.height(progress: p, panelHeight: 860)
+            XCTAssertGreaterThanOrEqual(w, lastWidth)
+            XCTAssertGreaterThanOrEqual(h, lastHeight)
+            lastWidth = w
+            lastHeight = h
+            let opacity = SideDeckMorph.contentOpacity(progress: p)
+            XCTAssertTrue(opacity >= 0 && opacity <= 1, "content opacity is a real opacity")
+        }
+        let halfway = SideDeckMorph.width(progress: 0.5, panelWidth: 400) / 400
+        XCTAssertGreaterThan(halfway, 0.5, "width leads the unfurl")
+
+        XCTAssertEqual(SideDeckMorph.width(progress: 1.2, panelWidth: 400), 400, accuracy: 0.001)
+        XCTAssertEqual(SideDeckMorph.width(progress: -0.2, panelWidth: 400), SideDeckMorph.nubWidth)
+        XCTAssertEqual(SideDeckMorph.height(progress: 4, panelHeight: 860), 860, accuracy: 0.001)
+    }
+
+    /// Content is held back until the shell has room, and is fully there at full growth.
+    func testContentIsHeldBackUntilTheShellHasRoom() {
+        XCTAssertEqual(SideDeckMorph.contentOpacity(progress: 0), 0)
+        XCTAssertEqual(SideDeckMorph.contentOpacity(progress: SideDeckMorph.revealStart), 0, accuracy: 0.0001)
+        XCTAssertEqual(SideDeckMorph.contentOpacity(progress: 1), 1, accuracy: 0.0001)
+        XCTAssertLessThan(SideDeckMorph.contentOpacity(progress: 0.5), 1)
+    }
+
+    /// Reduce Motion shows the finished panel from the first frame; the deck arrives on opacity alone.
+    func testReduceMotionKeepsTheFinishedPanel() {
+        XCTAssertEqual(SideDeckMorph.progress(reduceMotion: true, presented: false), 1)
+        XCTAssertEqual(SideDeckMorph.progress(reduceMotion: true, presented: true), 1)
+        XCTAssertEqual(SideDeckMorph.progress(reduceMotion: false, presented: false), 0)
+        XCTAssertEqual(SideDeckMorph.progress(reduceMotion: false, presented: true), 1)
+    }
+
+    // MARK: - RS-6: the rail's hierarchy and its scroll rule
+
+    /// The rail keeps the destinations it has always drawn, in the runs the redesign gives them — so “grouped”
+    /// never quietly means “fewer”.
+    func testTheRailKeepsItsSixteenDestinationsInThreeGroups() {
+        let reach = SideDeckRailLayout.tabs(in: .reach)
+        let pages = SideDeckRailLayout.tabs(in: .pages)
+        let tools = SideDeckRailLayout.tabs(in: .tools)
+        XCTAssertEqual(reach, [.windows], "Windows is the one page in the reach run")
+        XCTAssertEqual(pages.count, 8)
+        XCTAssertEqual(tools.count, 5)
+        XCTAssertEqual(SideDeckRailLayout.itemCount(in: .reach), 3, "Search and Apps are commands, not pages")
+        XCTAssertEqual(SideDeckRailLayout.groupedItemCount, 16, "the deck live check counts sixteen by name")
+
+        let all = reach + pages + tools
+        XCTAssertEqual(Set(all).count, all.count, "no destination is drawn twice")
+        XCTAssertFalse(all.contains(.markets), "Markets opens from the dashboard, not the rail")
+        XCTAssertEqual(Set(all).union([.markets]).count, SideDeckTab.allCases.count,
+                       "every page the deck owns stays reachable from the rail or the dashboard")
+    }
+
+    /// The worst case the app permits: a minimum-height deck. Sixteen destinations cannot fit it, so the rail
+    /// proves it scrolls instead of clipping — the run keeps at least one whole button and the foot keeps the
+    /// rest of the column.
+    func testTheRailScrollsInsteadOfClippingAtTheMinimumPanelHeight() {
+        let railHeight = SideDeckRailLayout.railHeight(forPanelHeight: SideDeckMetrics.minimumPanelHeight)
+        let fit = SideDeckRailLayout.fit(availableHeight: railHeight)
+        XCTAssertTrue(fit.needsScroll, "sixteen destinations do not fit a minimum-height deck")
+        XCTAssertFalse(fit.clips, "the run must never be smaller than one button")
+        XCTAssertGreaterThanOrEqual(fit.viewport, SideDeckRailLayout.itemHeight)
+        XCTAssertEqual(fit.viewport + SideDeckRailLayout.padding * 2 + SideDeckRailLayout.pinnedHeight,
+                       railHeight, accuracy: 0.001, "the column is exactly the height it was given")
+        XCTAssertLessThan(fit.viewport, SideDeckRailLayout.groupedHeight, "the run really is the part that scrolls")
+    }
+
+    /// Swept across every height from the minimum deck up: the scroll decision tracks the content, and the
+    /// viewport never drops below one button, so no destination is ever unreachable.
+    func testNoPermittedRailHeightClipsADestination() {
+        let floor = SideDeckRailLayout.railHeight(forPanelHeight: SideDeckMetrics.minimumPanelHeight)
+        var height = floor
+        while height <= 1_400 {
+            let fit = SideDeckRailLayout.fit(availableHeight: height)
+            XCTAssertFalse(fit.clips, "clipped at \(height) pt")
+            XCTAssertEqual(fit.needsScroll, SideDeckRailLayout.naturalHeight > height,
+                           "the threshold is the content itself, at \(height) pt")
+            height += 7
+        }
+    }
+
+    func testTheRailDoesNotScrollWhenItHasRoom() {
+        let exact = SideDeckRailLayout.fit(availableHeight: SideDeckRailLayout.naturalHeight)
+        XCTAssertFalse(exact.needsScroll)
+        XCTAssertEqual(exact.viewport, SideDeckRailLayout.groupedHeight, accuracy: 0.001)
+        XCTAssertFalse(SideDeckRailLayout.fit(availableHeight: SideDeckRailLayout.naturalHeight + 40).needsScroll)
+    }
+
+    /// The model describes the column the view draws: three runs, two hairlines, one spacing between every pair
+    /// of siblings.
+    func testTheModelledRailHeightMatchesTheColumnItDescribes() {
+        XCTAssertEqual(SideDeckRailLayout.runHeight(itemCount: 3),
+                       3 * SideDeckRailLayout.itemHeight + 2 * SideDeckRailLayout.itemSpacing)
+        XCTAssertEqual(SideDeckRailLayout.runHeight(itemCount: 0), 0)
+        XCTAssertEqual(SideDeckRailLayout.groupedHeight,
+                       SideDeckRailLayout.runHeight(itemCount: 3) + SideDeckRailLayout.runHeight(itemCount: 8)
+                       + SideDeckRailLayout.runHeight(itemCount: 5)
+                       + 2 * (SideDeckRailLayout.hairlineHeight + 2 * SideDeckRailLayout.groupSpacing),
+                       accuracy: 0.001)
+        XCTAssertEqual(SideDeckRailLayout.naturalHeight,
+                       SideDeckRailLayout.groupedHeight + SideDeckRailLayout.padding * 2
+                       + SideDeckRailLayout.pinnedHeight,
+                       accuracy: 0.001)
+        XCTAssertEqual(SideDeckRailLayout.footHeight, SideDeckRailLayout.runHeight(itemCount: 2))
+    }
+
+    /// The floor the rail is proved at is a frame the deck actually draws: it stops shrinking at the minimum
+    /// panel height, and still never leaves the display it hangs on.
+    func testTheDeckStopsShrinkingAtTheMinimumPanelHeight() {
+        let short = CGRect(x: 0, y: 0, width: 1_512, height: 380)
+        let frame = SideDeckConfig(side: .left).panelFrame(in: short)
+        XCTAssertGreaterThanOrEqual(frame.height, SideDeckMetrics.minimumPanelHeight)
+        XCTAssertLessThanOrEqual(frame.maxY, short.maxY)
+        XCTAssertLessThanOrEqual(frame.maxX, short.maxX)
+
+        // A display shorter than the floor gets the whole display, never a frame outside it.
+        let tiny = CGRect(x: 0, y: 0, width: 800, height: 200)
+        let tinyFrame = SideDeckConfig(side: .right).panelFrame(in: tiny)
+        XCTAssertLessThanOrEqual(tinyFrame.height, tiny.height)
+        XCTAssertGreaterThanOrEqual(tinyFrame.minY, tiny.minY)
+        XCTAssertGreaterThanOrEqual(tinyFrame.minX, tiny.minX)
     }
 
     func testLegacyEdgeHoverMigratesOnceBehindAStamp() {

@@ -1825,6 +1825,9 @@ struct SideDeckRailButton: View {
     let selected: Bool
     var badge = 0
     let selectionNamespace: Namespace.ID
+    /// RS-6: which selection plate this button answers to. Every rail destination shares the rail's plate — one
+    /// plate travels between them — while Pin owns its own, so pinning never drags the plate off a destination.
+    var plateID: String = SideDeckSelectionPlate.rail
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -1856,7 +1859,7 @@ struct SideDeckRailButton: View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         if selected {
             shape.fill(Color.accentColor.opacity(0.26))
-                .matchedGeometryEffect(id: SideDeckSelectionPlate.rail, in: selectionNamespace)
+                .matchedGeometryEffect(id: plateID, in: selectionNamespace)
         } else {
             shape.fill(Color.primary.opacity(hovering ? 0.10 : 0))
         }
@@ -1867,6 +1870,8 @@ struct SideDeckRailButton: View {
 enum SideDeckSelectionPlate {
     static let rail = "sideDeck.rail.selection"
     static let pageDock = "sideDeck.pageDock.selection"
+    /// RS-6: the Pin toggle's own plate. Sharing the rail's id would make one button's plate fly to the other.
+    static let pin = "sideDeck.rail.pin"
 }
 
 /// RS-3: press on pointer-down, settle on release. Springs, so a second press or a pointer that leaves mid-press
