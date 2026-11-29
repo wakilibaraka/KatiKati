@@ -5,6 +5,7 @@ All notable changes to KatiKati are documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Aesthetic 5K wallpaper pack (DW-12c):** generated genuinely sharp 5K wallpapers from Lanczos-resampled source photos (Python PIL, q92 quality); composed final 5120×2880 wallpapers with baked clock/date/weather widgets per solar phase (dawn, day, golden, dusk, night); extended `WallpaperEngine.pack(folder:)` to include the Aesthetic pack as a built-in fallback when no custom folder is set, so the pack appears under "Built-in Scenes" in Settings › Wallpaper without manual folder selection.
 - **Inspiration features (`Phases 0–5`: Droppy · Dockset · Notchy · Sydedock · Docktor):**
   - *Foundations (`F1`–`F2`):* Unified peripheral feed in [DockDevicesFeed](file:///Users/baraka/Desktop/KatiKati/App/Composition/DockWidgetFeeds.swift) (`PeripheralDiff` transition events + CoreAudio hardware change listener) removing duplicate polls across `PowerNotificationCenter` and `NotchPanelController`; added `MediaKeyDecode` and session `MediaKeyTap` with `DebugSwitch.hudTakeover` (`DOCK_HUD_TAKEOVER`).
   - *Notch & Island (`N1`–`N6`):* Notchy-style animated peripheral connect/disconnect ring badges (`NotchPeripheralConnectBadge` / `NotchPeripheralPillView` / `IslandPresets.peripheralConnect`), opt-in system volume/brightness/keyboard OSD takeover (`HardwareHUDTakeoverService`), and AI session quota alerts at 80% / 95% once per reset window (`UsageThresholdPolicy` + `IslandPresets.aiUsageAlert`).

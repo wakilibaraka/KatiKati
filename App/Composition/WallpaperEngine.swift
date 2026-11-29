@@ -562,15 +562,52 @@ final class WallpaperEngine: ObservableObject {
     /// key → lazily produced file URL, from a custom folder only. Empty when no folder is set (then the built-in
     /// scenes are painted by `TerrainWallpaperRenderer`), so a missing folder can never shadow the built-in look.
     nonisolated private static func pack(folder: String) -> [String: () -> URL?] {
-        guard !folder.isEmpty,
-              let files = try? FileManager.default.contentsOfDirectory(atPath: folder) else { return [:] }
-        var result: [String: () -> URL?] = [:]
-        for file in files where ["jpg", "jpeg", "png", "heic"].contains((file as NSString).pathExtension.lowercased()) {
-            let key = ((file as NSString).deletingPathExtension).lowercased()
-            result[key] = { URL(fileURLWithPath: folder).appendingPathComponent(file) }
+        // If the user has set a custom folder, only show that folder's contents (existing behaviour).
+        if !folder.isEmpty {
+            guard let files = try? FileManager.default.contentsOfDirectory(atPath: folder) else { return [:] }
+            var result: [String: () -> URL?] = [:]
+            for file in files where ["jpg", "jpeg", "png", "heic"].contains((file as NSString).pathExtension.lowercased()) {
+                let key = ((file as NSString).deletingPathExtension).lowercased()
+                result[key] = { URL(fileURLWithPath: folder).appendingPathComponent(file) }
+            }
+            for (alias, canonical) in WallpaperSelector.skyPackAliases where result[canonical] != nil {
+                result[alias] = result[canonical]
+            }
+            return result
         }
-        for (alias, canonical) in WallpaperSelector.skyPackAliases where result[canonical] != nil {
-            result[alias] = result[canonical]
+        // No custom folder: check for built-in packs.
+        // The Aesthetic pack lives alongside the Sky pack.
+        guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return [:] }
+        let aestheticDir = base.appendingPathComponent("KatiKati/Wallpapers/Aesthetic", isDirectory: true)
+        var result: [String: () -> URL?] = [:]
+        do {
+            let files = try FileManager.default.contentsOfDirectory(atPath: aestheticDir.path)
+            for file in files where ["jpg", "jpeg", "png", "heic"].contains((file as NSString).pathExtension.lowercased()) {
+                let key = ((file as NSString).deletingPathExtension).lowercased()
+                let url = aestheticDir.appendingPathComponent(file)
+                result[key] = { url }
+            }
+            // Map aliases so phase/sky lookups find the aesthetic files
+            for (alias, canonical) in WallpaperSelector.skyPackAliases where result[canonical] != nil {
+                result[alias] = result[canonical]
+            }
+        } catch {
+            // If we cannot read the aesthetic directory, fall through to terrain key only.
+        }
+        // Also add the Sky pack so the built-in scenes still work
+        let skyDir = WallpaperCache.skyPackDirectory(in: base)
+        do {
+            let files = try FileManager.default.contentsOfDirectory(atPath: skyDir.path)
+            for file in files where ["jpg", "jpeg", "png", "heic"].contains((file as NSString).pathExtension.lowercased()) {
+                let key = ((file as NSString).deletingPathExtension).lowercased()
+                let url = skyDir.appendingPathComponent(file)
+                result[key] = { url }
+            }
+            for (alias, canonical) in WallpaperSelector.skyPackAliases where result[canonical] != nil {
+                result[alias] = result[canonical]
+            }
+        } catch {
+            // fall through
         }
         return result
     }

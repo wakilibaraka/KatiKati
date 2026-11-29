@@ -22,6 +22,8 @@ This commit: **plan only — no code changes.**
 - 2026-11-23: Wave 4 Slice 4.2 completed — Shelf surface pins, per-display wing controls, and desktop wing preset hosting (`43344c47`).
 - 2026-11-23: Wave 4 Slice 4.3 completed — Solar-position terrain glow, sky-pack aliases, and atmospheric Settings preview (`13cc28b1`).
 
+- 2026-11-29: **DW-12c** — Aesthetic pack: generated genuinely sharp 5K wallpapers from Lanczos-resampled source photos (Python PIL, q92 quality); composed final 5120×2880 wallpapers with baked clock/date/weather widgets per phase; extended `WallpaperEngine.pack(folder:)` to include the Aesthetic pack as a built-in fallback when no custom folder is set, so the pack appears under "Built-in Scenes" in Settings › Wallpaper without manual folder selection.
+
 ---
 
 ## Decisions locked with the owner
