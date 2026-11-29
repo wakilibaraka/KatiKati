@@ -15,6 +15,7 @@ protocol FinderTrashClienting {
 
 @MainActor
 final class TrashStateStore: ObservableObject {
+    @Published private(set) var toss = 0
     @Published private(set) var isFull = false
     @Published private(set) var status = FinderAutomationStatus.unavailable
     @Published private(set) var isEmptying = false
@@ -220,6 +221,7 @@ final class TrashStateStore: ObservableObject {
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.active, self.lifetime == life else { return }
                 if hadFailure { self.beep() }
+                if didSucceed { self.toss += 1 }
                 if didSucceed, !self.isEmptying {
                     self.obtainPermission(trigger: .ownDrop) { [weak self] _ in
                         self?.endMutation(mutation, direction: true)
@@ -338,6 +340,7 @@ final class TrashStateStore: ObservableObject {
 
     func noteTrashedInApp() {
         guard active else { return }
+        toss += 1
         let mutation = reducer.mutationBegan()
         endMutation(mutation, direction: true)
     }

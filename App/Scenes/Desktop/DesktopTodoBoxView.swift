@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Desktop To-Do widget content. Shares the one `TasksController` (and `tasks.json`) with the edge-deck flyout.
@@ -69,7 +70,9 @@ struct DesktopTodoBoxView: View {
         }
         .padding(.vertical, 3)
         .contentShape(Rectangle())
+        .taskFolderAttachments(task, tasks: tasks)
         .contextMenu {
+            TaskFolderPicker(item: task, tasks: tasks)
             Button { tasks.toggleImportant(task.id) } label: {
                 Label(String(localized: "Important"), systemImage: task.important ? "star.slash" : "star")
             }
@@ -77,5 +80,47 @@ struct DesktopTodoBoxView: View {
                 Label(String(localized: "Delete"), systemImage: "trash")
             }
         }
+    }
+}
+
+struct TaskFolderPicker: View {
+    let item: TaskItem
+    let tasks: TasksController
+
+    var body: some View {
+        Button("Attach Folder…") {
+            let panel = NSOpenPanel()
+            panel.canChooseDirectories = true
+            panel.canChooseFiles = false
+            panel.allowsMultipleSelection = true
+            panel.begin { response in
+                if response == .OK { tasks.attachFolders(panel.urls, to: item.id) }
+            }
+        }
+    }
+}
+
+extension View {
+    func taskFolderAttachments(_ item: TaskItem, tasks: TasksController) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            self
+            ForEach(item.folderPaths, id: \.self) { path in
+                let url = URL(fileURLWithPath: path, isDirectory: true)
+                let name = FileManager.default.displayName(atPath: path)
+                Button {
+                    if !NSWorkspace.shared.open(url) { NSSound.beep() }
+                } label: {
+                    Label(name, systemImage: "folder").lineLimit(1)
+                }
+                .buttonStyle(.plain)
+                .font(.caption)
+                .onDrag { FileDragItemProvider.make(for: url) }
+                .contextMenu {
+                    Button("Detach Folder") { tasks.detachFolder(path, from: item.id) }
+                }
+            }
+        }
+        .contentShape(Rectangle())
+        .dropDestination(for: URL.self) { urls, _ in tasks.attachFolders(urls, to: item.id) }
     }
 }

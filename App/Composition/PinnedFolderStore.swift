@@ -4,6 +4,14 @@ import Foundation
 /// 应用非沙盒，存标准化裸路径即可，无需 security-scoped bookmark。
 @MainActor
 final class PinnedFolderStore: ObservableObject {
+    @Published private(set) var transfers: [String: Int] = [:]
+
+    func setTransferActive(_ active: Bool, at path: String) {
+        let key = Self.normalized(path)
+        let count = (transfers[key] ?? 0) + (active ? 1 : -1)
+        transfers[key] = count > 0 ? count : nil
+    }
+
     @Published private(set) var folderPaths: [String] = []
     /// 逐文件夹排序方式（normalized path → FolderSortOrder.rawValue）。缺省 = 默认排序，不落盘。
     @Published private(set) var sortOrders: [String: String] = [:]

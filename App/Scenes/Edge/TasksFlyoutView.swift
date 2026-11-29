@@ -80,7 +80,9 @@ struct TasksFlyoutView: View {
             }
         }
         .frame(height: 28)
+        .taskFolderAttachments(item, tasks: tasks)
         .contextMenu {
+            TaskFolderPicker(item: item, tasks: tasks)
             if item.important { Button("Unmark Important") { tasks.toggleImportant(item.id) } }
             else { Button("Mark Important") { tasks.toggleImportant(item.id) } }
             if !item.done {

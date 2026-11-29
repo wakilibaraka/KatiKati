@@ -157,6 +157,14 @@ enum LiveIconKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .chrome: return "com.google.Chrome"
         }
     }
+    static func dockAIKind(bundleID: String) -> Self? {
+        let id = bundleID.lowercased()
+        if id == Self.claude.defaultBundleID { return .claude }
+        if id == Self.codex.defaultBundleID || id == "com.openai.codex" { return .codex }
+        if id == Self.cursor.defaultBundleID { return .cursor }
+        return nil
+    }
+
     var supportsOptInActivityProbe: Bool {
         switch self {
         case .finder, .mail, .messages, .safari, .chrome: return true

@@ -214,7 +214,10 @@ extension PanelCoordinator {
 
     private func moveExternalFiles(_ urls: [URL], into path: String) {
         let destination = URL(fileURLWithPath: path, isDirectory: true)
+        let folders = pinnedFolderStore
+        folders.setTransferActive(true, at: path)
         fileDropQueue.async {
+            defer { DispatchQueue.main.async { folders.setTransferActive(false, at: path) } }
             let eligible = FolderDropPlan.eligibleSources(urls, destination: destination)
             guard !eligible.isEmpty else { return }
             let result = FileMover().move(eligible, into: destination)

@@ -1722,7 +1722,8 @@ struct DockStripView: View {
                 scale: dockScale,
                 railTile: isRail,
                 hoverStyle: hoverStyle,
-                isHovered: hovered
+                isHovered: hovered,
+                isTransferring: pinnedFolderStore.transfers[path] != nil
             )
             .stripEntrance(id: entrance ? entry.id : nil, delay: delay,
                            animatedEntryIDs: $animatedEntryIDs)
@@ -1778,6 +1779,7 @@ struct DockStripView: View {
         case .shelf:
             ShelfChip(
                 itemCount: shelfStore.itemPaths.count,
+                arrival: shelfStore.arrival,
                 shakePulse: shelfStore.shakePulse,
                 isDropTargeted: externalDropTarget == .stash,
                 scale: dockScale,
@@ -2590,19 +2592,23 @@ private struct DockUtilitiesClusterView: View {
                 scale: dockScale,
                 railTile: isRail,
                 hoverStyle: hoverStyle,
-                isHovered: false
+                isHovered: false,
+                isTransferring: pinnedFolderStore.transfers[path] != nil
             )
             .reportStripChipFrame(id: StripEntry.pinnedFolder(path: path).id, zone: .folder)
         } else if let downloadsURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first {
             ModernUtilitySquircleIcon(
-                symbol: "arrow.down.circle.fill",
-                gradient: [Color(red: 0.22, green: 0.62, blue: 0.96), Color(red: 0.14, green: 0.36, blue: 0.78)],
-                tint: .white,
+                symbol: nil,
+                gradient: [.clear, .clear],
+                tint: .clear,
                 dockScale: dockScale,
                 isRail: isRail,
                 label: "Downloads"
             ) {
                 onUnpinnedDownloadsTap(downloadsURL.path)
+            }
+            .overlay {
+                DownloadsFolderArtwork(size: ChipPillMetrics.bareIconVisibleSlot * dockScale, watchesFolder: false)
             }
             .floatingContextMenu {
                 DockUtilityMenuBuilder.menu(for: .downloads, store: settingsStore, downloadsPath: downloadsURL.path) {

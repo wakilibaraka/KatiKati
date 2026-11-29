@@ -14,6 +14,7 @@ struct TaskItem: Codable, Equatable, Identifiable, Sendable {
     var runningSince: Date?
     /// Phase 56e: the day the task is due (start of that day); nil = no due date.
     var due: Date?
+    var folderPaths: [String] = []
 
     init(id: UUID = UUID(), text: String, done: Bool = false, important: Bool = false, doneAt: Date? = nil,
          trackedSeconds: Double = 0, runningSince: Date? = nil, due: Date? = nil) {
@@ -27,7 +28,7 @@ struct TaskItem: Codable, Equatable, Identifiable, Sendable {
         self.due = due
     }
 
-    private enum CodingKeys: String, CodingKey { case id, text, done, important, doneAt, trackedSeconds, runningSince, due }
+    private enum CodingKeys: String, CodingKey { case id, text, done, important, doneAt, trackedSeconds, runningSince, due, folderPaths }
 
     /// Every field after `text` decodes leniently, so an older or hand-edited file still loads.
     init(from decoder: Decoder) throws {
@@ -40,6 +41,7 @@ struct TaskItem: Codable, Equatable, Identifiable, Sendable {
         trackedSeconds = max(0, try c.decodeIfPresent(Double.self, forKey: .trackedSeconds) ?? 0)
         runningSince = try c.decodeIfPresent(Date.self, forKey: .runningSince)
         due = try c.decodeIfPresent(Date.self, forKey: .due)
+        folderPaths = (try? c.decode([String].self, forKey: .folderPaths)) ?? []
     }
 
     func elapsed(at now: Date) -> Double {
@@ -85,6 +87,13 @@ struct TaskList: Codable, Equatable, Sendable {
     mutating func setDue(_ id: UUID, _ day: Date?, calendar: Calendar = .current) {
         guard let i = items.firstIndex(where: { $0.id == id }) else { return }
         items[i].due = day.map { calendar.startOfDay(for: $0) }
+    }
+
+    mutating func attachFolders(_ paths: [String], to id: UUID) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        for path in paths where !items[index].folderPaths.contains(path) {
+            items[index].folderPaths.append(path)
+        }
     }
 
     mutating func delete(_ id: UUID) { items.removeAll { $0.id == id } }

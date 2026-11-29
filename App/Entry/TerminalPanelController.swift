@@ -22,6 +22,8 @@ final class TerminalPanelController {
     var stripPlacementProvider: () -> StripPlacement = { .bottom }
     var usesLiquidGlassProvider: () -> Bool = { false }
 
+    var hasForegroundJob: Bool { panel != nil && model.hasForegroundJob }
+
     var isShown: Bool { panel?.isVisible ?? false }
 
     func toggle(anchorRect: CGRect? = nil) {

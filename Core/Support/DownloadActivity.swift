@@ -23,6 +23,13 @@ enum DownloadActivity {
         partialExtensions.contains((name as NSString).pathExtension.lowercased())
     }
 
+    static func addedFinishedName(previous: Set<String>?, current: Set<String>) -> String? {
+        guard let previous else { return nil }
+        return current.subtracting(previous)
+            .filter { !$0.hasPrefix(".") && !isPartial($0) }
+            .min()
+    }
+
     /// How many partial files were written to within `activeWindow` of `now`.
     static func activeCount(_ entries: [Entry], now: Date) -> Int {
         entries.filter { isPartial($0.name) && now.timeIntervalSince($0.modified) <= activeWindow }.count

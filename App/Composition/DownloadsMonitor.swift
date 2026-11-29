@@ -15,7 +15,11 @@ final class DownloadsMonitor: ObservableObject {
     static let shared = DownloadsMonitor()
 
     @Published private(set) var activeCount = 0
-    /// Fires (main thread) when the active count drops: a download finished. Carries the newest file's name.
+    @Published private(set) var arrival = 0
+    private var finishedNames: Set<String>?
+    private var generation = 0
+
+    /// Fires when a new finished entry appears as an active partial disappears.
     var onFinished: ((String?) -> Void)?
 
     private var gate = LiveTickGate()
@@ -58,19 +62,29 @@ final class DownloadsMonitor: ObservableObject {
         source?.cancel(); source = nil
         rescan?.invalidate(); rescan = nil
         activeCount = 0
+        finishedNames = nil
+        generation += 1
     }
 
     private func scan() {
         guard let dir = directory else { return }
+        let generation = generation
         scanQueue.async { [weak self] in
-            let count = Self.activeDownloads(in: dir, now: Date())
-            DispatchQueue.main.async { self?.apply(count) }
+            guard let snapshot = Self.snapshot(in: dir, now: Date()) else { return }
+            DispatchQueue.main.async {
+                guard let self, self.generation == generation else { return }
+                self.apply(snapshot.count, names: snapshot.names)
+            }
         }
     }
 
-    private func apply(_ count: Int) {
+    private func apply(_ count: Int, names: Set<String>) {
         guard gate.isActive else { return }
-        if count < activeCount { announceFinished() }
+        if let added = DownloadActivity.addedFinishedName(previous: finishedNames, current: names) {
+            arrival += 1
+            if count < activeCount { onFinished?(added) }
+        }
+        finishedNames = names
         if count != activeCount { activeCount = count }
         if count > 0, rescan == nil {
             let t = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
@@ -83,26 +97,9 @@ final class DownloadsMonitor: ObservableObject {
         }
     }
 
-    private func announceFinished() {
-        guard let dir = directory, let onFinished else { return }
-        scanQueue.async {
-            let name = Self.newestFinishedName(in: dir)
-            DispatchQueue.main.async { onFinished(name) }
-        }
-    }
-
-    nonisolated private static func newestFinishedName(in dir: URL) -> String? {
-        let keys: [URLResourceKey] = [.contentModificationDateKey]
-        let urls = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles])) ?? []
-        return urls.filter { !DownloadActivity.isPartial($0.lastPathComponent) }
-            .max { ((try? $0.resourceValues(forKeys: Set(keys)))?.contentModificationDate ?? .distantPast) < ((try? $1.resourceValues(forKeys: Set(keys)))?.contentModificationDate ?? .distantPast) }?
-            .lastPathComponent
-    }
-
-    /// Reads the folder (off the main thread): partial entries only, newest mtime of a bundle's contents.
-    nonisolated private static func activeDownloads(in dir: URL, now: Date) -> Int {
+    nonisolated private static func snapshot(in dir: URL, now: Date) -> (count: Int, names: Set<String>)? {
         let keys: [URLResourceKey] = [.contentModificationDateKey, .isDirectoryKey]
-        guard let items = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: keys, options: []) else { return 0 }
+        guard let items = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: keys, options: []) else { return nil }
         var entries: [DownloadActivity.Entry] = []
         for url in items where DownloadActivity.isPartial(url.lastPathComponent) {
             let values = try? url.resourceValues(forKeys: Set(keys))
@@ -115,6 +112,7 @@ final class DownloadsMonitor: ObservableObject {
             }
             entries.append(.init(name: url.lastPathComponent, modified: modified))
         }
-        return DownloadActivity.activeCount(entries, now: now)
+        let names = items.map(\.lastPathComponent)
+        return (DownloadActivity.activeCount(entries, now: now), Set(names))
     }
 }

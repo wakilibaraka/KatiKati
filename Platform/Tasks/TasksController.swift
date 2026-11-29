@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 /// Observable to-do list + tracker shared by the Tasks flyout. Persists on every change; no timers (the view
 /// ticks only while a tracker runs).
@@ -25,17 +25,44 @@ final class TasksController: ObservableObject {
     func delete(_ id: UUID) { mutate { $0.delete(id) } }
     func clearCompleted() { mutate { $0.clearCompleted(before: Date()) } }
 
+    @discardableResult
+    func attachFolders(_ urls: [URL], to id: UUID) -> Bool {
+        let paths = urls.compactMap { url -> String? in
+            guard url.isFileURL,
+                  (try? url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])).map({
+                      $0.isDirectory == true && $0.isPackage != true
+                  }) == true else { return nil }
+            return url.standardizedFileURL.path
+        }
+        guard !paths.isEmpty, list.items.contains(where: { $0.id == id }) else { return false }
+        return mutate { $0.attachFolders(paths, to: id) }
+    }
+
+    func detachFolder(_ path: String, from id: UUID) {
+        mutate { next in
+            guard let index = next.items.firstIndex(where: { $0.id == id }) else { return }
+            next.items[index].folderPaths.removeAll { $0 == path }
+        }
+    }
+
     func toggleTracking(_ id: UUID) {
         mutate { list in
             if list.runningID == id { list.stopTracking(id) } else { list.startTracking(id) }
         }
     }
 
-    private func mutate(_ change: (inout TaskList) -> Void) {
+    @discardableResult
+    private func mutate(_ change: (inout TaskList) -> Void) -> Bool {
         var next = list
         change(&next)
-        guard next != list else { return }
-        list = next
-        try? store.save(next)
+        guard next != list else { return true }
+        do {
+            try store.save(next)
+            list = next
+            return true
+        } catch {
+            NSSound.beep()
+            return false
+        }
     }
 }

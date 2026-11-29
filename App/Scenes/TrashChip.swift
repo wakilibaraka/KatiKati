@@ -14,6 +14,7 @@ struct TrashChip: View {
     let onTap: () -> Void
     let onOpen: () -> Void
     let onEmpty: () -> Void
+    @ObservedObject private var trashStore = TrashStateStore.shared
     @State private var isPressed = false
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.iconSet) private var iconSet
@@ -35,6 +36,8 @@ struct TrashChip: View {
                 .frame(width: ChipPillMetrics.bareIconSlot * scale,
                        height: ChipPillMetrics.bareIconSlot * scale)
                 
+            DockDocumentArrival(trigger: trashStore.toss, size: ChipPillMetrics.bareIconVisibleSlot * scale, toss: true)
+
             // Standard macOS red badge (dot) for full state
             if isFull && iconSet != .system {
                 Circle()

@@ -15,6 +15,8 @@ struct ShelfTrayArt: View {
     /// What is on the shelf: nothing (no papers), one item (one blank paper) or several (three written
     /// papers). `ShelfIconState.from(count:)`.
     var state: ShelfIconState = .stack
+    var tint: Color = Color(white: 0.30)
+    var arrival = 0
 
     var body: some View {
         ZStack {
@@ -34,6 +36,7 @@ struct ShelfTrayArt: View {
                 .blur(radius: size * 0.035)
                 .opacity(0.55)
                 .mask(PocketShape().fill(Color.black))
+            DockDocumentArrival(trigger: arrival, size: size)
             frontPocket
         }
         .frame(width: size, height: size)
@@ -45,7 +48,7 @@ struct ShelfTrayArt: View {
     private var backPlate: some View {
         RoundedRectangle(cornerRadius: size * 0.215, style: .continuous)
             .fill(LinearGradient(
-                colors: [Color(white: 0.30), Color(white: 0.19)],
+                colors: [tint, tint.opacity(0.78)],
                 startPoint: .top,
                 endPoint: .bottom
             ))
@@ -108,7 +111,7 @@ struct ShelfTrayArt: View {
             // Smoky glass: translucent so the blurred papers read through it.
             PocketShape()
                 .fill(LinearGradient(
-                    colors: [Color(white: 0.52).opacity(0.62), Color(white: 0.18).opacity(0.90)],
+                    colors: [tint.opacity(0.68), tint],
                     startPoint: .topLeading,
                     endPoint: .bottom
                 ))
@@ -141,5 +144,36 @@ private struct PocketShape: Shape {
         path.addQuadCurve(to: p(0.045, 0.80), control: p(0.045, 0.955))
         path.closeSubpath()
         return path
+    }
+}
+
+
+struct DockDocumentArrival: View {
+    let trigger: Int
+    let size: CGFloat
+    var toss = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let shouldMove = !reduceMotion
+        Image(systemName: "doc.fill")
+            .font(.system(size: size * 0.32, weight: .semibold))
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.35), radius: 1)
+            .keyframeAnimator(initialValue: 1.0, trigger: trigger) { content, phase in
+                content
+                    .opacity(sin(.pi * phase))
+                    .scaleEffect(shouldMove ? 1 - phase * 0.40 : 1)
+                    .rotationEffect(.degrees(toss && shouldMove ? -35 + phase * 80 : 0))
+                    .offset(
+                        x: toss && shouldMove ? -size * 0.62 * (1 - phase) : 0,
+                        y: shouldMove ? -size * (toss ? 0.85 * sin(.pi * phase) : 0.8 * (1 - phase)) : 0
+                    )
+            } keyframes: { _ in
+                MoveKeyframe(0.0)
+                LinearKeyframe(1.0, duration: shouldMove ? 0.44 : 0.24)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

@@ -4,6 +4,29 @@ import XCTest
 final class TaskListTests: XCTestCase {
     private let t0 = Date(timeIntervalSince1970: 1_000_000)
 
+    func testFolderAttachmentsDecodeLegacyAndRoundTrip() throws {
+        let id = UUID()
+        let legacy = Data("""
+            {"id":"\(id.uuidString)","text":"Review"}
+            """.utf8)
+        var item = try JSONDecoder().decode(TaskItem.self, from: legacy)
+        XCTAssertTrue(item.folderPaths.isEmpty)
+        item.folderPaths = ["/tmp/Project"]
+        XCTAssertEqual(try JSONDecoder().decode(TaskItem.self, from: JSONEncoder().encode(item)), item)
+    }
+
+    func testAttachingFoldersPersistsDistinctPaths() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let store = TasksStore(url: root.appendingPathComponent("tasks.json"))
+        var tasks = TaskList()
+        let id = try XCTUnwrap(tasks.add(text: "Review"))
+        tasks.attachFolders(["/tmp/Project", "/tmp/Project"], to: id)
+        tasks.attachFolders(["/tmp/Reference"], to: id)
+        try store.save(tasks)
+        XCTAssertEqual(store.load().items.first?.folderPaths, ["/tmp/Project", "/tmp/Reference"])
+    }
+
     func testAddTrimsAppendsAndIgnoresBlank() {
         var l = TaskList()
         XCTAssertNil(l.add(text: "  \n "))

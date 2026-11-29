@@ -282,12 +282,26 @@ final class TrashStateStoreTests: XCTestCase {
         DispatchQueue.main.async { drained.fulfill() }
         await fulfillment(of: [drained], timeout: 3)
         client.permissions.removeFirst().1(.notDetermined)
+        XCTAssertEqual(store.toss, 1)
         XCTAssertTrue(client.permissions[0].0)
         client.permissions.removeFirst().1(.granted)
         XCTAssertTrue(store.isFull)
         client.permissions.removeFirst().1(.granted)
         client.counts.removeFirst()(.count(0))
         XCTAssertTrue(store.isFull)
+    }
+
+    func testFailedDropDoesNotToss() async {
+        let client = FakeClient()
+        let finished = expectation(description: "File action failed")
+        let queue = DispatchQueue(label: "failed-trash-test")
+        let store = make(client, trasher: { _ in throw CocoaError(.fileWriteNoPermission) }, workQueue: queue)
+        initialize(client, count: 0)
+        store.trash([URL(fileURLWithPath: "/tmp/failed-trash-test")])
+        queue.async { DispatchQueue.main.async { finished.fulfill() } }
+        await fulfillment(of: [finished], timeout: 3)
+        XCTAssertEqual(store.toss, 0)
+        XCTAssertFalse(store.isFull)
     }
 
     func testFirstDropCanRequestPermissionBeforeStartupReadReturns() async {

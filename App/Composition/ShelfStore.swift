@@ -10,6 +10,7 @@ final class ShelfStore: ObservableObject {
     /// Pinned-first, newest-first display order. Kept as the paths the dock/popup already consume.
     @Published private(set) var items: [ShelfItem] = []
     /// Bumped when a drag-shake pops the drop target; the dock's shelf chip pulses on each change.
+    @Published private(set) var arrival = 0
     @Published private(set) var shakePulse = 0
     func pulseForShake() { shakePulse += 1 }
     var itemPaths: [String] { items.map(\.path) }
@@ -66,6 +67,7 @@ final class ShelfStore: ObservableObject {
         let next = ShelfPolicy.ordered(ShelfPolicy.stashing(items, adding: entries, now: Date()))
         guard next != items else { return }
         items = next
+        arrival += 1
         if !items.isEmpty { defaults.set(true, forKey: Self.introSeenKey) }
         persist()
     }

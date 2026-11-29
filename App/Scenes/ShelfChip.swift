@@ -7,6 +7,7 @@ import SwiftUI
 /// 数量**不做外凸角标**，改成悬停名字气泡里的文字，避免与固定区其余 chip 的"零装饰"视觉基调冲突。
 struct ShelfChip: View {
     let itemCount: Int
+    let arrival: Int
     /// Changes each time a drag-shake pops the drop target; the chip bounces once to say "it's down here".
     let shakePulse: Int
     let isDropTargeted: Bool
@@ -25,6 +26,7 @@ struct ShelfChip: View {
     let onAddFolder: () -> Void
 
     @State private var pulsing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dockThemeStyle) private var dockThemeStyle
     private var theme: DockThemeTokens { .resolved(for: colorScheme, style: dockThemeStyle) }
@@ -58,6 +60,7 @@ struct ShelfChip: View {
                              scale: scale)
         .scaleEffect(pulsing ? 1.28 : 1)
         .onChange(of: shakePulse) { _ in
+            guard !reduceMotion else { return }
             withAnimation(.spring(response: 0.22, dampingFraction: 0.45)) { pulsing = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { pulsing = false }
@@ -91,7 +94,7 @@ struct ShelfChip: View {
         let style = theme.effectiveShelfTile
         return Group {
             if style.isIllustration {
-                ShelfTrayArt(size: art, lifted: isDropTargeted, state: ShelfIconState.from(count: itemCount))
+                ShelfTrayArt(size: art, lifted: isDropTargeted, state: ShelfIconState.from(count: itemCount), arrival: arrival)
             } else {
                 ZStack {
                     RoundedRectangle(cornerRadius: art * 0.215, style: .continuous)

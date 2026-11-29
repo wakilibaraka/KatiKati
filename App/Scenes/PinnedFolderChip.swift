@@ -37,6 +37,8 @@ struct PinnedFolderChip: View {
     /// 拖动载体传 `false`。**故意不给默认值**，理由同 `scale` / `hoverStyle`。
     let isHovered: Bool
 
+    var isTransferring = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dockThemeStyle) private var dockThemeStyle
     private var theme: DockThemeTokens { .resolved(for: colorScheme, style: dockThemeStyle) }
@@ -66,9 +68,7 @@ struct PinnedFolderChip: View {
         .contentShape(Rectangle())
         .onTapGesture { onTap() }
         .overlay(alignment: .topTrailing) {
-            if showsDownloadActivity {
-                DownloadsActivityBadge(scale: scale)
-            } else if newFileCount > 0 {
+            if !showsDownloadActivity, newFileCount > 0 {
                 Text(verbatim: newFileCount > 99 ? "99+" : "\(newFileCount)")
                     .font(.system(size: max(8, 9 * scale), weight: .bold))
                     .foregroundStyle(.white)
@@ -76,6 +76,20 @@ struct PinnedFolderChip: View {
                     .padding(.vertical, 1 * scale)
                     .background(Capsule().fill(Color.accentColor))
                     .padding(2 * scale)
+            }
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if isTransferring {
+                TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion)) { context in
+                    Image(systemName: "doc.on.doc.fill")
+                        .font(.system(size: max(8, 10 * scale), weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(3 * scale)
+                        .background(Capsule().fill(.black.opacity(0.75)))
+                        .offset(x: reduceMotion ? 0 : sin(context.date.timeIntervalSinceReferenceDate * 7) * 3 * scale)
+                }
+                .accessibilityLabel("Transferring files")
+                .allowsHitTesting(false)
             }
         }
         .floatingContextMenu { buildMenu() }
@@ -90,10 +104,16 @@ struct PinnedFolderChip: View {
         let layers = cover?.layers
             ?? [.init(image: PinnedFolderCoverStore.icon(forPath: path), isThumbnail: false)]
         return ZStack {
-            // Back to front: the first item of the sort is drawn last, on top.
-            ForEach(Array(layers.prefix(StackLayout.depths.count).enumerated()).reversed(), id: \.offset) { index, layer in
-                layerImage(layer, canvas: slot * StackLayout.depths[index].canvas)
-                    .offset(y: slot * StackLayout.depths[index].centerY)
+            if PinnedFolderStore.downloadsPath() == path {
+                DownloadsFolderArtwork(size: visible, watchesFolder: showsDownloadActivity)
+            } else {
+                ShelfTrayArt(size: visible, state: .empty, tint: .teal)
+                // Back to front: the first item of the sort is drawn last, on top.
+                ForEach(Array(layers.prefix(StackLayout.depths.count).enumerated()).reversed(), id: \.offset) { index, layer in
+                    layerImage(layer, canvas: slot * StackLayout.depths[index].canvas)
+                        .scaleEffect(0.48)
+                        .offset(y: -slot * 0.22 + slot * StackLayout.depths[index].centerY)
+                }
             }
         }
         .frame(width: slot, height: slot)

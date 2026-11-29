@@ -319,11 +319,24 @@ struct AILiveIconOverlay: View {
     var isHovered: Bool = false
     var previewPercentOverride: Double? = nil
 
+    var launchBundleID: String? = nil
+    @State private var reveal = 0
+
     @ObservedObject private var usage = AgentUsageService.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var resolvedUsedPercent: Double? {
         if let override = previewPercentOverride { return min(100, max(0, override)) }
+        if launchBundleID != nil {
+            let provider: AgentProvider
+            switch config.kind {
+            case .claude: provider = .claude
+            case .codex: provider = .codex
+            default: return nil
+            }
+            let windows = usage.snapshot.limits[provider]?.windows ?? []
+            return (windows.first { $0.kind == .session } ?? windows.first { $0.kind == .weekly })?.usedPercent
+        }
         switch config.kind {
         case .claude:
             if let pct = usage.snapshot.limits[.claude]?.windows.first(where: { $0.kind == .session })?.usedPercent
@@ -353,7 +366,8 @@ struct AILiveIconOverlay: View {
 
     var body: some View {
         let fraction = LiveIconMetrics.usageFillFraction(usedPercent: resolvedUsedPercent, mode: config.usageMode)
-        let shouldTick = (isTurnActive || (previewPercentOverride != nil && isHovered)) && !reduceMotion
+        let shouldMove = !reduceMotion
+        let shouldTick = (isTurnActive || (previewPercentOverride != nil && isHovered)) && shouldMove
         TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: !shouldTick)) { context in
             let phase = shouldTick ? context.date.timeIntervalSinceReferenceDate : 0
             ZStack(alignment: .bottom) {
@@ -385,6 +399,14 @@ struct AILiveIconOverlay: View {
                         .stroke(Color.white.opacity(0.92), style: StrokeStyle(lineWidth: max(1.5, size * 0.05), lineCap: .round))
                         .padding(size * 0.06)
                 }
+                if isTurnActive, launchBundleID != nil {
+                    Image(systemName: "sparkle")
+                        .font(.system(size: size * 0.19, weight: .bold))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black, radius: 2)
+                        .offset(x: cos(phase * 4) * size * 0.35, y: -size * 0.38 + sin(phase * 4) * size * 0.09)
+                        .accessibilityLabel("AI response in progress")
+                }
                 if config.showWeeklyReset,
                    let resetsAt = usage.snapshot.limits[config.kind == .claude ? .claude : .codex]?.windows.first(where: { $0.kind == .weekly })?.resetsAt,
                    let w = LiveIconMetrics.weeklyResetFraction(now: context.date, resetsAt: resetsAt) {
@@ -407,7 +429,67 @@ struct AILiveIconOverlay: View {
             }
         }
         .frame(width: size, height: size)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: fraction)
+        .overlay {
+            if launchBundleID != nil, !isTurnActive {
+                Image(systemName: "sparkles")
+                    .font(.system(size: size * 0.47, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black, radius: 2)
+                    .keyframeAnimator(initialValue: 1.0, trigger: reveal) { icon, phase in
+                        icon.opacity(sin(.pi * phase))
+                            .scaleEffect(shouldMove ? 0.65 + phase * 0.65 : 1)
+                    } keyframes: { _ in
+                        MoveKeyframe(0.0)
+                        LinearKeyframe(1.0, duration: 0.4)
+                    }
+                    .accessibilityHidden(true)
+            }
+        }
+        .onAppear {
+            if launchBundleID != nil { usage.startMonitoring() }
+        }
+        .onChange(of: isHovered) { _, hovered in
+            if hovered, !isTurnActive { reveal += 1 }
+        }
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            if let launchBundleID, app?.bundleIdentifier == launchBundleID, !isTurnActive { reveal += 1 }
+        }
         .allowsHitTesting(false)
+    }
+}
+
+struct DockAudioActivityMark: View {
+    let bundleID: String
+    let size: CGFloat
+    @ObservedObject private var media = NowPlayingService.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let playing = media.state.bundleIdentifier == bundleID
+            ? media.state.isPlaying
+            : media.sessions.contains { $0.bundleID == bundleID && $0.isPlaying }
+        Group {
+            if playing {
+                TimelineView(.animation(minimumInterval: 1.0 / 18, paused: reduceMotion)) { context in
+                    HStack(alignment: .bottom, spacing: 1) {
+                        ForEach(0..<3) { index in
+                            let phase = context.date.timeIntervalSinceReferenceDate * 10 + Double(index) * 1.7
+                            Capsule()
+                                .frame(width: max(1.5, size * 0.045),
+                                       height: size * (reduceMotion ? 0.15 : 0.14 + 0.07 * sin(phase)))
+                        }
+                    }
+                    .foregroundStyle(.white)
+                    .padding(2)
+                    .background(Capsule().fill(.black.opacity(0.8)))
+                }
+                .accessibilityLabel("Playing audio")
+                .allowsHitTesting(false)
+            }
+        }
+        .onAppear { media.refresh() }
     }
 }
 

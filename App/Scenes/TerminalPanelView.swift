@@ -26,6 +26,8 @@ final class TerminalPanelModel: ObservableObject {
         attach(first.id, directory: first.directory)
     }
 
+    var hasForegroundJob: Bool { sessions.values.contains(where: \.hasForegroundJob) }
+
     var selectedSession: TerminalSession? { sessions[tabs.selectedID] }
 
     func newTab() {

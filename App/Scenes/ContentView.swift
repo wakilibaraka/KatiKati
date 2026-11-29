@@ -497,12 +497,15 @@ struct IconStudioIconView: View {
     var badgeText: String? = nil
     var isLiveActiveOverride: Bool? = nil
     var previewPercentOverride: Double? = nil
+    var showsDockActivity = false
 
     @ObservedObject private var studio = IconStudioController.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let look = studio.look(for: bundleID)
+        let defaultAI = showsDockActivity ? LiveIconKind.dockAIKind(bundleID: bundleID) : nil
+        let liveConfig = look?.live ?? defaultAI.map { LiveIconConfig.default(for: $0) }
         let pixelBucket = size > 64 ? 256 : 128
         let resolved: NSImage = {
             if let baked = studio.resolvedStaticImage(for: bundleID, pixelSize: pixelBucket, fallbackArtwork: {
@@ -525,10 +528,10 @@ struct IconStudioIconView: View {
             .aspectRatio(contentMode: .fit)
             .frame(width: size, height: size)
             .overlay {
-                if let live = look?.live, live.isEnabled {
+                if let live = liveConfig, live.isEnabled {
                     switch live.kind {
                     case .claude, .codex, .cursor:
-                        AILiveIconOverlay(config: live, size: size, isHovered: isHovered, previewPercentOverride: previewPercentOverride)
+                        AILiveIconOverlay(config: live, size: size, isHovered: isHovered, previewPercentOverride: previewPercentOverride, launchBundleID: showsDockActivity ? bundleID : nil)
                     case .appleMusic, .spotify:
                         MusicLiveIconOverlay(config: live, size: size, previewPercentOverride: previewPercentOverride)
                     case .finder:
@@ -545,6 +548,12 @@ struct IconStudioIconView: View {
                 }
             }
             .dockIconMask(size: size)
+            .overlay(alignment: .bottomTrailing) {
+                if showsDockActivity, look?.live?.isEnabled != false,
+                   MediaSessions.known.contains(where: { $0.bundleID == bundleID }) {
+                    DockAudioActivityMark(bundleID: bundleID, size: size)
+                }
+            }
             .overlay {
                 if let decorations = look?.decorations, !decorations.isEmpty {
                     IconDressUpOverlayView(decorations: decorations, size: size, isHovered: isHovered)

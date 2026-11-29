@@ -302,6 +302,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Phase 23: the define/translate card for the current selection.
     private lazy var translatePanel = TranslatePanelController()
     private lazy var dictionaryPanel = DictionaryPanelController()
+    var terminalHasForegroundJob: Bool { terminalPanel.hasForegroundJob }
     private lazy var terminalPanel = TerminalPanelController()
 
     private func liveUtilityAnchorRect(_ id: String) -> CGRect? {

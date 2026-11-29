@@ -6,6 +6,13 @@ import XCTest
 final class DownloadActivityTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 10_000)
 
+    func testArrivalIgnoresBaselineAndDisappearingPartials() {
+        XCTAssertNil(DownloadActivity.addedFinishedName(previous: nil, current: ["old.pdf"]))
+        XCTAssertNil(DownloadActivity.addedFinishedName(previous: ["old.pdf", "work.part"], current: ["old.pdf"]))
+        XCTAssertNil(DownloadActivity.addedFinishedName(previous: [], current: [".DS_Store", "work.part"]))
+        XCTAssertEqual(DownloadActivity.addedFinishedName(previous: ["work.part"], current: ["work.pdf"]), "work.pdf")
+    }
+
     func testBrowserPartialExtensionsAreRecognised() {
         for name in ["a.zip.crdownload", "movie.mp4.download", "x.iso.part", "y.dmg.opdownload", "Z.PDF.CRDOWNLOAD"] {
             XCTAssertTrue(DownloadActivity.isPartial(name), name)

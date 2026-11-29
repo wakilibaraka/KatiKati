@@ -39,6 +39,13 @@ final class TerminalSession: NSObject, LocalProcessTerminalViewDelegate {
         return String(data: data, encoding: .utf8) ?? ""
     }
 
+    var hasForegroundJob: Bool {
+        guard let process = view.process, process.childfd >= 0, process.shellPid > 0 else { return false }
+        let foreground = tcgetpgrp(process.childfd)
+        let shellGroup = getpgid(process.shellPid)
+        return foreground > 0 && shellGroup > 0 && foreground != shellGroup
+    }
+
     func terminate() { view.terminate() }
 
     nonisolated func sizeChanged(source: LocalProcessTerminalView, newCols: Int, newRows: Int) {}

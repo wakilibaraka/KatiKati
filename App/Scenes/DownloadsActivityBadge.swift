@@ -1,28 +1,48 @@
 import SwiftUI
 
-/// Phase 8d — a small pulsing count on the Downloads chip while browsers are mid-download. Holds the
-/// shared `DownloadsMonitor` only while on screen, so a folder chip that isn't Downloads (or a Downloads
-/// folder the user has not opened since this launch) costs nothing and reads nothing.
-struct DownloadsActivityBadge: View {
+struct DownloadsFolderArtwork: View {
     @ObservedObject private var monitor = DownloadsMonitor.shared
-    let scale: CGFloat
-    @State private var pulse = false
+    @ObservedObject private var downloads = DownloadManagerService.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let size: CGFloat
+    let watchesFolder: Bool
 
     var body: some View {
-        Group {
-            if monitor.activeCount > 0 {
-                Text(verbatim: "\(monitor.activeCount)")
-                    .font(.system(size: 9 * scale, weight: .bold))
+        let managed = downloads.items.filter { $0.type != .browser && $0.state == .active }
+        let fraction = AppActivityLiveMetrics.aggregateDownloadFraction(
+            activePairs: managed.map { ($0.bytesDownloaded, $0.totalBytes) }
+        )
+        let active = (watchesFolder && monitor.activeCount > 0) || !managed.isEmpty
+        ShelfTrayArt(size: size, state: .onePaper, tint: .blue, arrival: watchesFolder ? monitor.arrival : 0)
+            .overlay(alignment: .bottom) {
+                if active {
+                    VStack(spacing: 1) {
+                        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: reduceMotion)) { context in
+                            let phase = context.date.timeIntervalSinceReferenceDate
+                            Image(systemName: "arrow.down")
+                                .offset(y: reduceMotion ? 0 : sin(phase * 7) * size * 0.07)
+                        }
+                        if let fraction {
+                            Text(verbatim: LiveIconMetrics.formattedPercentage(fraction)).monospacedDigit()
+                        }
+                    }
+                    .font(.system(size: max(7, size * 0.23), weight: .bold))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 4 * scale)
-                    .frame(minWidth: 14 * scale, minHeight: 14 * scale)
-                    .background(Capsule().fill(Color.blue))
-                    .opacity(pulse ? 1 : 0.6)
-                    .onAppear { withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) { pulse = true } }
-                    .accessibilityHidden(true)
+                    .padding(.bottom, size * 0.1)
+                } else {
+                    Image(systemName: "arrow.down")
+                        .font(.system(size: size * 0.26, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .padding(.bottom, size * 0.14)
+                }
             }
-        }
-        .onAppear { monitor.retain() }
-        .onDisappear { monitor.release() }
+            .onAppear { if watchesFolder { monitor.retain() } }
+            .onDisappear { if watchesFolder { monitor.release() } }
+            .onChange(of: watchesFolder) { _, watches in
+                if watches { monitor.retain() } else { monitor.release() }
+            }
+            .accessibilityLabel("Downloads")
+            .accessibilityValue(active ? String(localized: "Downloading") : "")
+            .allowsHitTesting(false)
     }
 }

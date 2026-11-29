@@ -103,6 +103,7 @@ struct TerminalDockChip: View {
             label: "Terminal",
             onTap: onOpen
         )
+        .overlay(alignment: .bottomTrailing) { TerminalActivityMark(size: dockScale * 9) }
     }
 }
 
@@ -175,6 +176,7 @@ struct RailTerminalTile: View {
             label: "Terminal",
             onTap: onOpen
         )
+        .overlay(alignment: .bottomTrailing) { TerminalActivityMark(size: dockScale * 9) }
     }
 }
 
@@ -429,5 +431,33 @@ struct DockWordOfTheDayChipView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: vertical ? .center : .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: today.word))
+    }
+}
+
+
+private struct TerminalActivityMark: View {
+    let size: CGFloat
+    @State private var busy = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Group {
+            if busy {
+                TimelineView(.animation(minimumInterval: 0.25, paused: reduceMotion)) { context in
+                    Image(systemName: "terminal.fill")
+                        .font(.system(size: size, weight: .bold))
+                        .foregroundStyle(.green)
+                        .opacity(reduceMotion || Int(context.date.timeIntervalSinceReferenceDate * 2) % 2 == 0 ? 1 : 0.5)
+                }
+                .accessibilityLabel("Terminal command running")
+            }
+        }
+        .allowsHitTesting(false)
+        .task {
+            while !Task.isCancelled {
+                busy = AppDelegate.shared?.terminalHasForegroundJob == true
+                try? await Task.sleep(for: .milliseconds(400))
+            }
+        }
     }
 }

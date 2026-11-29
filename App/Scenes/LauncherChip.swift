@@ -227,7 +227,8 @@ struct LauncherChip: View {
             size: size,
             isHovered: isHovering && !isDragCarrierSnapshot,
             badgeText: badgeText,
-            isLiveActiveOverride: isFrontmost
+            isLiveActiveOverride: isFrontmost,
+            showsDockActivity: layout == .bar && !isDragCarrierSnapshot
         )
 
         shaped
