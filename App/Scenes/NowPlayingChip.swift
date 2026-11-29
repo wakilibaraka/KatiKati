@@ -271,6 +271,7 @@ struct LiveIslandDockCapsule: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .stroke(Color.white.opacity(0.12), lineWidth: 1)
         )
+        .overlay { DockUtilityPulse(event: .dockTimerOrFocusCompleted, symbol: "checkmark.circle.fill", size: 17) }
         .contentShape(Rectangle())
         .onHover { isHovering = $0 }
         .onTapGesture(count: 2) {

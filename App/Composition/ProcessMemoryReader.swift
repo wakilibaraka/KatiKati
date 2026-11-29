@@ -6,6 +6,12 @@ import Foundation
 /// Reads every visible process's physical footprint + parent pid (same-user processes only; others fail and are
 /// skipped, so an app we can't measure shows nothing rather than 0).
 enum ProcessMemoryReader {
+    static let nanosecondsPerCPUTick: Double = {
+        var timebase = mach_timebase_info_data_t()
+        mach_timebase_info(&timebase)
+        return Double(timebase.numer) / Double(timebase.denom)
+    }()
+
     static func snapshot() -> [ProcessMemory.Proc] {
         var pids = [pid_t](repeating: 0, count: 4096)
         let count = Int(proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size)))
@@ -21,7 +27,9 @@ enum ProcessMemoryReader {
                 $0.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { proc_pid_rusage(pid, RUSAGE_INFO_V4, $0) }
             }
             guard status == 0 else { continue }
-            result.append(.init(pid: pid, ppid: Int32(info.pbi_ppid), bytes: usage.ri_phys_footprint))
+            result.append(.init(pid: pid, ppid: Int32(info.pbi_ppid), bytes: usage.ri_phys_footprint,
+                                cpuTime: usage.ri_user_time &+ usage.ri_system_time,
+                                started: usage.ri_proc_start_abstime))
         }
         return result
     }
@@ -90,5 +98,63 @@ final class ActivityProcessMonitor: ObservableObject {
 
     deinit {
         pollTask?.cancel()
+    }
+}
+
+@MainActor
+final class DockResourceFeed: ObservableObject {
+    static let shared = DockResourceFeed()
+
+    @Published private(set) var usage: [String: DockResourceUsage] = [:]
+    private var gate = LiveTickGate()
+    private var task: Task<Void, Never>?
+
+    func retain() {
+        guard gate.retain() else { return }
+        task = Task { await poll() }
+    }
+
+    func release() {
+        guard gate.release() else { return }
+        task?.cancel()
+        task = nil
+        usage = [:]
+    }
+
+    private func poll() async {
+        var previous: [Int32: ProcessMemory.Proc] = [:]
+        var lastTime: TimeInterval?
+        let physicalMemory = ProcessInfo.processInfo.physicalMemory
+        while !Task.isCancelled {
+            let roots = Dictionary(NSWorkspace.shared.runningApplications.compactMap { app -> (String, Int32)? in
+                guard let id = app.bundleIdentifier, !app.isTerminated else { return nil }
+                return (id, app.processIdentifier)
+            }, uniquingKeysWith: { first, _ in first })
+            let previousSample = previous
+            let sample = await Task.detached(priority: .utility) {
+                let current = ProcessMemoryReader.snapshot()
+                let time = ProcessInfo.processInfo.systemUptime
+                let memory = ProcessMemory.aggregate(procs: current, roots: roots)
+                let deltas = DockResourceUsage.cpuDeltas(current, previous: previousSample)
+                let cpu = ProcessMemory.aggregate(procs: deltas, roots: roots)
+                return (current, time, memory, cpu)
+            }.value
+            guard !Task.isCancelled else { return }
+            let current = Dictionary(sample.0.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first })
+            let elapsed = lastTime.map { sample.1 - $0 } ?? 0
+            var next: [String: DockResourceUsage] = [:]
+            for (id, memory) in sample.2 {
+                guard let pid = roots[id] else { continue }
+                let sameProcess = previous[pid]?.started == current[pid]?.started
+                var reading = sameProcess ? usage[id] ?? .init() : .init()
+                let cpu = sameProcess && elapsed > 0 ? Double(sample.3[id] ?? 0) * ProcessMemoryReader.nanosecondsPerCPUTick / (elapsed * 1e9) : nil
+                reading.update(cpu: cpu, memory: memory, physicalMemory: physicalMemory)
+                next[id] = reading
+            }
+            if usage != next { usage = next }
+            previous = current
+            lastTime = sample.1
+            try? await Task.sleep(for: .seconds(2))
+        }
     }
 }

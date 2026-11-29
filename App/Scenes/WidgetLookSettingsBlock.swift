@@ -797,8 +797,9 @@ struct IconStudioWindowView: View {
 
     private var filteredLive: [LiveIconKind] {
         LiveIconKind.allCases.filter {
-            searchText.isEmpty || AppDisplayNameResolver.displayName(for: $0.defaultBundleID).localizedCaseInsensitiveContains(searchText)
-                || $0.rawValue.localizedCaseInsensitiveContains(searchText)
+            !$0.defaultBundleID.isEmpty && (searchText.isEmpty
+                || AppDisplayNameResolver.displayName(for: $0.defaultBundleID).localizedCaseInsensitiveContains(searchText)
+                || $0.rawValue.localizedCaseInsensitiveContains(searchText))
         }
     }
 
@@ -1019,7 +1020,7 @@ struct IconStudioInspectorColumn: View {
     @State private var tintColor: Color = .accentColor
 
     private var look: IconLook { studio.look(for: bundleID) ?? IconLook() }
-    private var liveKind: LiveIconKind? { LiveIconKind.allCases.first { $0.defaultBundleID == bundleID } }
+    private var liveKind: LiveIconKind? { LiveIconKind.dockAIKind(bundleID: bundleID) ?? LiveIconKind.allCases.first { $0.defaultBundleID == bundleID } }
 
     private func updateLook(_ mutate: (inout IconLook) -> Void) {
         var next = look
@@ -1145,10 +1146,11 @@ struct IconStudioInspectorColumn: View {
                         }
                     }
 
-                    if let kind = liveKind {
+                    do {
+                        let kind = liveKind ?? look.live?.kind ?? .customAI
                         let liveCfg = look.live ?? LiveIconConfig.default(for: kind)
                         inspectorSection("live", title: String(localized: "Live Activity"), summary: look.live?.isEnabled == true ? String(localized: "Active") : String(localized: "Off")) {
-                            Toggle("Enable Live Icon", isOn: Binding(get: { look.live?.isEnabled == true }, set: { on in updateLook { $0.live = on ? (look.live ?? .default(for: kind)) : nil } }))
+                            Toggle("Enable Live Icon", isOn: Binding(get: { look.live?.isEnabled == true }, set: { on in updateLook { $0.live = look.live ?? .default(for: kind); $0.live?.isEnabled = on } }))
                             if look.live?.isEnabled == true {
                                 liveKindControls(kind: kind, cfg: liveCfg)
                             }
@@ -1197,7 +1199,12 @@ struct IconStudioInspectorColumn: View {
     @ViewBuilder
     private func liveKindControls(kind: LiveIconKind, cfg: LiveIconConfig) -> some View {
         switch kind {
-        case .claude, .codex, .cursor:
+        case .claude, .codex, .cursor, .antigravity, .customAI:
+            if kind == .antigravity {
+                AIQuotaDetails(kind: kind)
+                Toggle("Read visible Antigravity quota", isOn: Binding(get: { cfg.optInActivityProbe }, set: { enabled in updateLook { var c = $0.live ?? cfg; c.optInActivityProbe = enabled; $0.live = c } }))
+            }
+            if kind == .claude || kind == .codex { AIQuotaDetails(kind: kind) }
             Picker("Allowance", selection: Binding(get: { cfg.usageMode }, set: { v in updateLook { var c = $0.live ?? cfg; c.usageMode = v; $0.live = c } })) {
                 Text("None").tag(LiveIconUsageMode.none); Text("Used").tag(LiveIconUsageMode.used); Text("Remaining").tag(LiveIconUsageMode.remaining)
             }.pickerStyle(.segmented)
@@ -1221,7 +1228,7 @@ struct IconStudioInspectorColumn: View {
                 ForEach(FinderCompanionStyle.MouthStyle.allCases, id: \.self) { Text($0.rawValue.capitalized).tag($0) }
             }
             Toggle("Opt-in file copy focus", isOn: Binding(get: { cfg.optInActivityProbe }, set: { v in updateLook { var c = $0.live ?? cfg; c.optInActivityProbe = v; $0.live = c } }))
-        case .mail, .messages, .safari, .chrome:
+        case .mail, .messages, .safari, .chrome, .appStore:
             Toggle("Enable opt-in live probe", isOn: Binding(get: { cfg.optInActivityProbe }, set: { v in updateLook { var c = $0.live ?? cfg; c.optInActivityProbe = v; $0.live = c } }))
             Text("Requires opt-in Accessibility or Automation consent only when active.").font(.system(size: 10)).foregroundStyle(.secondary)
         }

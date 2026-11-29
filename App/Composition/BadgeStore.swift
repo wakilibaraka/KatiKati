@@ -16,6 +16,7 @@ import os
 final class BadgeStore: ObservableObject {
     @Published private(set) var badgesByBundleID: [String: String] = [:]
 
+    private var sampledMessagingIDs: Set<String> = []
     private let reader: any DockBadgeReading
     private let targetedEnabled: Bool
     /// 零感知门控（看板卡「没有消息应用时暂停角标轮询」）：可读集为空或任务条逻辑隐藏时
@@ -99,6 +100,7 @@ final class BadgeStore: ObservableObject {
     func updateMessagingContext(visibleMessagingIDs: [String], runningBundleIDs: Set<String>) {
         let readable = visibleMessagingIDs.filter { runningBundleIDs.contains($0) }
         guard readable != readableMessagingIDs else { return }
+        sampledMessagingIDs.formIntersection(readable)
         readableMessagingIDs = readable
         rewalkRequested = true
         reconcileTimerState()
@@ -190,8 +192,16 @@ final class BadgeStore: ObservableObject {
     }
 
     private func publishIfChanged(_ badges: [String: String]) {
+        let sampled = targetedEnabled ? Set(readableMessagingIDs) : Set(badges.keys)
+        let arrivals = sampled.intersection(sampledMessagingIDs).filter {
+            IconUnreadBadgeParser.parseCount(badges[$0]) > IconUnreadBadgeParser.parseCount(badgesByBundleID[$0])
+        }
+        sampledMessagingIDs.formUnion(sampled)
         guard badges != badgesByBundleID else { return }
         badgesByBundleID = badges
+        for bundle in arrivals {
+            NotificationCenter.default.post(name: .dockUnreadArrived, object: bundle)
+        }
         // Diagnostic: badge dict as published, logged on change only. Scoped to messaging
         // apps since the targeted-read rework (legacy kill-switch path still logs all).
         logger.info("badges-changed \(badges.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: " "), privacy: .public)")

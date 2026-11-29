@@ -7,6 +7,9 @@ enum ProcessMemory {
         var ppid: Int32
         /// Physical footprint in bytes (what Activity Monitor calls "Memory").
         var bytes: UInt64
+        /// Cumulative user and system CPU time in Mach ticks.
+        var cpuTime: UInt64 = 0
+        var started: UInt64 = 0
     }
 
     struct AppIdentity: Equatable, Sendable {
@@ -157,5 +160,42 @@ enum ProcessMemory {
         f.includesUnit = true
         f.isAdaptive = true
         return f.string(fromByteCount: Int64(min(bytes, UInt64(Int64.max))))
+    }
+}
+
+struct DockResourceUsage: Equatable, Sendable {
+    var cpu: Double?
+    var memory: UInt64 = 0
+    var highCPU = false
+    var highMemory = false
+    private var cpuStreak = 0
+
+    mutating func update(cpu: Double?, memory: UInt64, physicalMemory: UInt64) {
+        self.cpu = cpu
+        self.memory = memory
+        highMemory = physicalMemory > 0 && Double(memory) / Double(physicalMemory) >= (highMemory ? 0.08 : 0.10)
+        guard let cpu, cpu.isFinite, cpu >= 0 else {
+            cpuStreak = 0
+            highCPU = false
+            return
+        }
+        let crosses = highCPU ? cpu < 0.50 : cpu >= 0.75
+        cpuStreak = crosses ? cpuStreak + 1 : 0
+        if cpuStreak == 3 {
+            highCPU.toggle()
+            cpuStreak = 0
+        }
+    }
+
+    static func cpuDeltas(_ current: [ProcessMemory.Proc], previous: [Int32: ProcessMemory.Proc]) -> [ProcessMemory.Proc] {
+        current.map { process in
+            var delta = process
+            if let old = previous[process.pid], old.started == process.started, process.cpuTime >= old.cpuTime {
+                delta.bytes = process.cpuTime - old.cpuTime
+            } else {
+                delta.bytes = 0
+            }
+            return delta
+        }
     }
 }

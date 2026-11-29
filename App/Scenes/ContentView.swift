@@ -505,7 +505,9 @@ struct IconStudioIconView: View {
     var body: some View {
         let look = studio.look(for: bundleID)
         let defaultAI = showsDockActivity ? LiveIconKind.dockAIKind(bundleID: bundleID) : nil
-        let liveConfig = look?.live ?? defaultAI.map { LiveIconConfig.default(for: $0) }
+        let launchStyle = defaultAI == nil && look?.live?.kind != .customAI ? DockLaunchStyle.forApp(bundleID) : nil
+        let defaultLive = defaultAI ?? LiveIconKind.allCases.first { [.mail, .messages, .safari, .chrome].contains($0) && $0.defaultBundleID == bundleID }
+        let liveConfig = look?.live ?? (showsDockActivity ? defaultLive.map { LiveIconConfig.default(for: $0) } : nil)
         let pixelBucket = size > 64 ? 256 : 128
         let resolved: NSImage = {
             if let baked = studio.resolvedStaticImage(for: bundleID, pixelSize: pixelBucket, fallbackArtwork: {
@@ -530,13 +532,13 @@ struct IconStudioIconView: View {
             .overlay {
                 if let live = liveConfig, live.isEnabled {
                     switch live.kind {
-                    case .claude, .codex, .cursor:
+                    case .claude, .codex, .cursor, .antigravity, .customAI:
                         AILiveIconOverlay(config: live, size: size, isHovered: isHovered, previewPercentOverride: previewPercentOverride, launchBundleID: showsDockActivity ? bundleID : nil)
                     case .appleMusic, .spotify:
                         MusicLiveIconOverlay(config: live, size: size, previewPercentOverride: previewPercentOverride)
                     case .finder:
                         FinderCompanionIconView(config: live, size: size, isHovered: isHovered)
-                    case .mail, .messages, .safari, .chrome:
+                    case .mail, .messages, .safari, .chrome, .appStore:
                         AppActivityLiveIconOverlay(config: live, size: size, badgeText: badgeText, isHovered: isHovered, previewPercentOverride: previewPercentOverride)
                     }
                 }
@@ -548,9 +550,17 @@ struct IconStudioIconView: View {
                 }
             }
             .dockIconMask(size: size)
+            .modifier(DockSettingsSpin(bundleID: showsDockActivity && launchStyle == .settings ? bundleID : nil))
+            .overlay {
+                if showsDockActivity, let launchStyle, launchStyle != .settings {
+                    DockLaunchEffect(bundleID: bundleID, size: size, style: launchStyle)
+                }
+            }
+            .overlay {
+                if showsDockActivity { DockResourceMarks(bundleID: bundleID, size: size) }
+            }
             .overlay(alignment: .bottomTrailing) {
-                if showsDockActivity, look?.live?.isEnabled != false,
-                   MediaSessions.known.contains(where: { $0.bundleID == bundleID }) {
+                if showsDockActivity, look?.live?.isEnabled != false {
                     DockAudioActivityMark(bundleID: bundleID, size: size)
                 }
             }

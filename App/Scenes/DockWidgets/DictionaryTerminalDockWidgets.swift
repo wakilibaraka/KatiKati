@@ -123,6 +123,7 @@ struct ScreenshotsDockChip: View {
             label: "Screenshots",
             onTap: onTap
         )
+        .overlay { DockUtilityPulse(event: .dockScreenshotCaptured, symbol: "camera.aperture", size: dockScale * 16) }
     }
 }
 
@@ -142,6 +143,7 @@ struct ClipboardUtilityDockChip: View {
             label: "Clipboard",
             onTap: onTap
         )
+        .overlay { DockUtilityPulse(event: .dockClipboardRecorded, symbol: "doc.fill", size: dockScale * 16) }
     }
 }
 
@@ -438,6 +440,7 @@ struct DockWordOfTheDayChipView: View {
 private struct TerminalActivityMark: View {
     let size: CGFloat
     @State private var busy = false
+    @State private var finished = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -452,12 +455,51 @@ private struct TerminalActivityMark: View {
                 .accessibilityLabel("Terminal command running")
             }
         }
+        .overlay {
+            Image(systemName: "checkmark")
+                .font(.system(size: size, weight: .semibold))
+                .foregroundStyle(.green)
+                .keyframeAnimator(initialValue: 1.0, trigger: finished) { icon, phase in
+                    icon.opacity(sin(.pi * phase))
+                } keyframes: { _ in
+                    MoveKeyframe(0.0)
+                    LinearKeyframe(1.0, duration: 0.34)
+                }
+        }
         .allowsHitTesting(false)
+        .onChange(of: busy) { old, new in if old && !new { finished += 1 } }
         .task {
             while !Task.isCancelled {
                 busy = AppDelegate.shared?.terminalHasForegroundJob == true
                 try? await Task.sleep(for: .milliseconds(400))
             }
         }
+    }
+}
+
+struct DockUtilityPulse: View {
+    let event: Notification.Name
+    let symbol: String
+    let size: CGFloat
+    @State private var trigger = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let moves = !reduceMotion
+        Image(systemName: symbol)
+            .font(.system(size: size, weight: .semibold))
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.8), radius: 3)
+            .keyframeAnimator(initialValue: 1.0, trigger: trigger) { glyph, phase in
+                glyph.opacity(sin(.pi * phase))
+                    .offset(y: moves && symbol == "doc.fill" ? -size * 0.6 * (1 - phase) : 0)
+                    .scaleEffect(moves && symbol != "doc.fill" ? 0.65 + phase * 0.55 : 1)
+            } keyframes: { _ in
+                MoveKeyframe(0.0)
+                CubicKeyframe(1.0, duration: 0.45)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: event)) { _ in trigger += 1 }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }

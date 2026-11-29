@@ -323,10 +323,14 @@ struct AILiveIconOverlay: View {
     @State private var reveal = 0
 
     @ObservedObject private var usage = AgentUsageService.shared
+    @ObservedObject private var probe = LiveAppActivityProbe.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var resolvedUsedPercent: Double? {
         if let override = previewPercentOverride { return min(100, max(0, override)) }
+        if config.kind == .antigravity {
+            return config.optInActivityProbe ? probe.antigravityRemaining.map { 100 - $0 } : nil
+        }
         if launchBundleID != nil {
             let provider: AgentProvider
             switch config.kind {
@@ -335,7 +339,8 @@ struct AILiveIconOverlay: View {
             default: return nil
             }
             let windows = usage.snapshot.limits[provider]?.windows ?? []
-            return (windows.first { $0.kind == .session } ?? windows.first { $0.kind == .weekly })?.usedPercent
+            let percent = (windows.first { $0.kind == .session } ?? windows.first { $0.kind == .weekly })?.usedPercent
+            return percent.flatMap { $0.isFinite ? min(100, max(0, $0)) : nil }
         }
         switch config.kind {
         case .claude:
@@ -430,6 +435,10 @@ struct AILiveIconOverlay: View {
         }
         .frame(width: size, height: size)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: fraction)
+        .accessibilityValue(resolvedUsedPercent.map { value in
+            "\(Int(value.rounded()))% used, \(Int((100 - value).rounded()))% remaining"
+        } ?? "")
+
         .overlay {
             if launchBundleID != nil, !isTurnActive {
                 Image(systemName: "sparkles")
@@ -447,7 +456,12 @@ struct AILiveIconOverlay: View {
             }
         }
         .onAppear {
-            if launchBundleID != nil { usage.startMonitoring() }
+            if let launchBundleID {
+                if config.kind == .claude || config.kind == .codex { usage.startMonitoring() }
+                if !isTurnActive, NSRunningApplication.runningApplications(withBundleIdentifier: launchBundleID).contains(where: {
+                    $0.launchDate.map { abs($0.timeIntervalSinceNow) < 0.8 } ?? false
+                }) { reveal += 1 }
+            }
         }
         .onChange(of: isHovered) { _, hovered in
             if hovered, !isTurnActive { reveal += 1 }
@@ -489,7 +503,9 @@ struct DockAudioActivityMark: View {
                 .allowsHitTesting(false)
             }
         }
-        .onAppear { media.refresh() }
+        .onAppear {
+            if MediaSessions.known.contains(where: { $0.bundleID == bundleID }) { media.refresh() }
+        }
     }
 }
 
@@ -616,6 +632,12 @@ final class LiveAppActivityProbe: ObservableObject {
     @Published private(set) var messagesComposeActive = false
     @Published private(set) var safariPageLoading = false
     @Published private(set) var chromeTabLoading = false
+    @Published private(set) var browserFocus: String?
+    @Published private(set) var installProgress: Double?
+    @Published private(set) var installCompleted = 0
+    @Published private(set) var antigravityRemaining: Double?
+    @Published private(set) var lastAntigravityQuota: (remaining: Double, date: Date)?
+
 
     private var watchedBundleIDs: Set<String> = []
     private var timer: Timer?
@@ -628,6 +650,11 @@ final class LiveAppActivityProbe: ObservableObject {
         var messagesCompose = false
         var safariLoading = false
         var chromeLoading = false
+        var browserFocus: String?
+        var installProgress: Double?
+        var installSucceeded = false
+        var antigravityRemaining: Double?
+
     }
 
     private init() {
@@ -670,8 +697,10 @@ final class LiveAppActivityProbe: ObservableObject {
         Task.detached(priority: .utility) { [pids, front] in
             let snap = Self.scanAX(pids: pids, frontmostBundleID: front)
             await MainActor.run { [weak self] in
-                self?.isScanning = false
-                self?.apply(snap)
+                guard let self else { return }
+                self.isScanning = false
+                guard self.watchedBundleIDs.isSuperset(of: pids.keys) else { return }
+                self.apply(snap)
             }
         }
     }
@@ -682,6 +711,13 @@ final class LiveAppActivityProbe: ObservableObject {
         if messagesComposeActive != s.messagesCompose { messagesComposeActive = s.messagesCompose }
         if safariPageLoading != s.safariLoading { safariPageLoading = s.safariLoading }
         if chromeTabLoading != s.chromeLoading { chromeTabLoading = s.chromeLoading }
+        if browserFocus != s.browserFocus { browserFocus = s.browserFocus }
+        if s.installSucceeded, s.installProgress == nil, installProgress != nil { installCompleted += 1 }
+        if installProgress != s.installProgress { installProgress = s.installProgress }
+        if antigravityRemaining != s.antigravityRemaining {
+            antigravityRemaining = s.antigravityRemaining
+            if let remaining = s.antigravityRemaining { lastAntigravityQuota = (remaining, Date()) }
+        }
     }
 
     private nonisolated static func axAttr(_ el: AXUIElement, _ attr: String) -> AnyObject? {
@@ -706,6 +742,11 @@ final class LiveAppActivityProbe: ObservableObject {
             for item in (axAttr(child, kAXChildrenAttribute) as? [AXUIElement]) ?? [] {
                 let desc = (axAttr(item, kAXDescriptionAttribute) as? String) ?? (axAttr(item, kAXTitleAttribute) as? String) ?? ""
                 if desc == "Stop" || desc.localizedCaseInsensitiveContains("Stop loading") { return true }
+                let controls = (axAttr(item, kAXChildrenAttribute) as? [AXUIElement]) ?? []
+                if controls.contains(where: {
+                    let label = (axAttr($0, kAXDescriptionAttribute) as? String) ?? (axAttr($0, kAXTitleAttribute) as? String) ?? ""
+                    return label == "Stop" || label.localizedCaseInsensitiveContains("Stop loading")
+                }) { return true }
             }
         }
         return false
@@ -732,12 +773,61 @@ final class LiveAppActivityProbe: ObservableObject {
            CFGetTypeID(focused) == AXUIElementGetTypeID() {
             let el = focused as! AXUIElement
             let role = (axAttr(el, kAXRoleAttribute) as? String) ?? ""
-            let value = (axAttr(el, kAXValueAttribute) as? String) ?? ""
-            out.messagesCompose = (role == kAXTextAreaRole) && !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            out.messagesCompose = role == kAXTextAreaRole
         }
         if let pid = pids["com.apple.Safari"], let w = windows(for: pid).first { out.safariLoading = hasToolbarStopButton(w) }
         if let pid = pids["com.google.Chrome"], let w = windows(for: pid).first { out.chromeLoading = hasToolbarStopButton(w) }
+        if let frontmostBundleID, ["com.apple.Safari", "com.google.Chrome"].contains(frontmostBundleID),
+           let pid = pids[frontmostBundleID],
+           let el = axAttr(axApp(pid), kAXFocusedUIElementAttribute),
+           CFGetTypeID(el) == AXUIElementGetTypeID() {
+            let field = el as! AXUIElement
+            let role = axAttr(field, kAXRoleAttribute) as? String
+            let labels = ["AXIdentifier", kAXDescriptionAttribute, kAXTitleAttribute]
+                .compactMap { axAttr(field, $0) as? String }
+            if AppActivityLiveMetrics.isBrowserSearchControl(isTextField: role == kAXTextFieldRole, labels: labels) {
+                out.browserFocus = frontmostBundleID
+            }
+        }
+        if let pid = pids["com.apple.AppStore"] {
+            let controls = statusElements(pid)
+            let indicators = controls.filter { (axAttr($0, kAXRoleAttribute) as? String) == kAXProgressIndicatorRole }
+            out.installSucceeded = controls.contains {
+                guard (axAttr($0, kAXRoleAttribute) as? String) == kAXStaticTextRole,
+                      let title = axAttr($0, kAXTitleAttribute) as? String else { return false }
+                return ["installation complete", "installed successfully", "update complete"].contains(title.lowercased())
+            }
+            for indicator in indicators {
+                let label = [kAXDescriptionAttribute, kAXTitleAttribute]
+                    .compactMap { axAttr(indicator, $0) as? String }.joined(separator: " ").lowercased()
+                let progress = (axAttr(indicator, kAXValueAttribute) as? NSNumber)?.doubleValue
+                let maxValue = (axAttr(indicator, kAXMaxValueAttribute) as? NSNumber)?.doubleValue ?? 1
+                out.installProgress = AppActivityLiveMetrics.appStoreProgress(label: label, value: progress, maximum: maxValue)
+                if out.installProgress != nil { break }
+            }
+        }
+        if frontmostBundleID == "com.google.antigravity", let pid = pids["com.google.antigravity"] {
+            let labels = statusElements(pid).flatMap { el -> [String] in
+                Array(Set([kAXTitleAttribute, kAXDescriptionAttribute].compactMap { axAttr(el, $0) as? String }))
+            }
+            out.antigravityRemaining = AppActivityLiveMetrics.singleRemainingQuota(labels)
+        }
         return out
+    }
+
+    private nonisolated static func statusElements(_ pid: pid_t) -> [AXUIElement] {
+        let app = axApp(pid)
+        guard let focused = axAttr(app, kAXFocusedWindowAttribute),
+              CFGetTypeID(focused) == AXUIElementGetTypeID() else { return [] }
+        var pending = [focused as! AXUIElement]
+        var result: [AXUIElement] = []
+        let deadline = ProcessInfo.processInfo.systemUptime + 0.35
+        while let element = pending.popLast(), result.count < 100,
+              ProcessInfo.processInfo.systemUptime < deadline {
+            result.append(element)
+            pending.append(contentsOf: (axAttr(element, kAXChildrenAttribute) as? [AXUIElement]) ?? [])
+        }
+        return result
     }
 }
 
@@ -749,17 +839,65 @@ struct AppActivityLiveIconOverlay: View {
     var previewPercentOverride: Double? = nil
 
     @ObservedObject private var probe = LiveAppActivityProbe.shared
-    @ObservedObject private var downloads = DownloadManagerService.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         switch config.kind {
         case .mail: mailBody
         case .messages: messagesBody
-        case .safari: safariBody
-        case .chrome: chromeBody
+        case .safari: safariBody.overlay { focusRing }
+        case .chrome: chromeBody.overlay { focusRing }
+        case .appStore:
+            installBody.overlay {
+                if config.optInActivityProbe {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: size * 0.42, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black, radius: 2)
+                        .keyframeAnimator(initialValue: 1.0, trigger: probe.installCompleted) { icon, phase in
+                            icon.opacity(sin(.pi * phase))
+                        } keyframes: { _ in
+                            MoveKeyframe(0.0)
+                            LinearKeyframe(1.0, duration: 0.42)
+                        }
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
         default: EmptyView()
         }
+    }
+
+    @ViewBuilder
+    private var installBody: some View {
+        if config.optInActivityProbe, let progress = probe.installProgress {
+            if progress < 0 {
+                if reduceMotion {
+                    Image(systemName: "arrow.down.circle").accessibilityLabel("Installing")
+                } else {
+                    ProgressView().controlSize(.small).accessibilityLabel("Installing")
+                }
+            } else {
+                ZStack {
+                    Circle().stroke(.black.opacity(0.5), lineWidth: 2)
+                    Circle().trim(from: 0, to: progress).stroke(.white, lineWidth: 2).rotationEffect(.degrees(-90))
+                    Text(LiveIconMetrics.formattedPercentage(progress))
+                        .font(.system(size: size * 0.21, weight: .bold)).monospacedDigit()
+                }
+                .frame(width: size * 0.72, height: size * 0.72)
+                .accessibilityLabel("Installing")
+                .accessibilityValue(LiveIconMetrics.formattedPercentage(progress))
+            }
+        }
+    }
+
+    private var focusRing: some View {
+        RoundedRectangle(cornerRadius: size * 0.22)
+            .strokeBorder(Color.accentColor, lineWidth: 1.5)
+            .frame(width: size * 0.86, height: size * 0.86)
+            .opacity(config.optInActivityProbe && probe.browserFocus == config.kind.defaultBundleID ? 1 : 0)
+            .animation(.easeOut(duration: reduceMotion ? 0.12 : 0.28), value: probe.browserFocus)
+            .allowsHitTesting(false)
     }
 
     @ViewBuilder
@@ -816,8 +954,7 @@ struct AppActivityLiveIconOverlay: View {
 
     @ViewBuilder
     private var safariBody: some View {
-        let dlPairs = downloads.items.filter { $0.state == .active }.map { ($0.bytesDownloaded, $0.totalBytes) }
-        let dlFrac = previewPercentOverride.map { min(1, max(0, $0 / 100.0)) } ?? AppActivityLiveMetrics.aggregateDownloadFraction(activePairs: dlPairs)
+        let dlFrac = previewPercentOverride.map { min(1, max(0, $0 / 100.0)) }
         let loading = (config.optInActivityProbe && probe.safariPageLoading) || ((previewPercentOverride ?? 0) > 0 && isHovered)
         ZStack(alignment: .bottom) {
             if let dlFrac, dlFrac > 0 {
@@ -857,6 +994,202 @@ struct AppActivityLiveIconOverlay: View {
                     .padding(size * 0.05)
             }
             .frame(width: size, height: size).allowsHitTesting(false)
+        }
+    }
+}
+
+
+enum DockLaunchStyle {
+    case settings, browser, media, message, terminal, standard
+
+    static func forApp(_ bundle: String) -> Self {
+        switch bundle.lowercased() {
+        case "com.apple.systempreferences", "com.katikati.app": return .settings
+        case "com.apple.safari", "com.google.chrome", "org.mozilla.firefox", "com.microsoft.edgemac", "company.thebrowser.browser": return .browser
+        case "com.apple.music", "com.spotify.client", "org.videolan.vlc", "com.apple.podcasts", "com.apple.quicktimeplayerx": return .media
+        case "net.whatsapp.whatsapp", "com.apple.mobilesms", "com.apple.mail", "com.tinyspeck.slackmacgap", "ru.keepcoder.telegram": return .message
+        case "com.apple.terminal", "com.googlecode.iterm2", "com.mitchellh.ghostty": return .terminal
+        default: return .standard
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .settings: return "gearshape.fill"
+        case .browser: return "rectangle.on.rectangle"
+        case .media: return "play.fill"
+        case .message: return "bubble.left.fill"
+        case .terminal: return "terminal.fill"
+        case .standard: return "chevron.up"
+        }
+    }
+}
+
+struct DockLaunchEffect: View {
+    let bundleID: String
+    let size: CGFloat
+    let style: DockLaunchStyle
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var trigger = 0
+    @State private var lastTrigger = Date.distantPast
+    @State private var eventSymbol: String?
+
+    var body: some View {
+        let moves = !reduceMotion
+        Image(systemName: eventSymbol ?? style.symbol)
+            .font(.system(size: size * 0.46, weight: .semibold))
+            .foregroundStyle(.white)
+            .shadow(color: .black.opacity(0.7), radius: 2)
+            .keyframeAnimator(initialValue: 1.0, trigger: trigger) { glyph, phase in
+                glyph.opacity(sin(.pi * phase))
+                    .scaleEffect(moves ? 0.62 + 0.38 * phase : 1)
+                    .offset(y: moves && style == .standard ? -size * phase * 0.15 : 0)
+            } keyframes: { _ in
+                MoveKeyframe(0.0)
+                CubicKeyframe(1.0, duration: 0.42)
+            }
+            .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { handle($0) }
+            .onReceive(NotificationCenter.default.publisher(for: .dockUnreadArrived)) { note in
+                if note.object as? String == bundleID { pulse(symbol: "bubble.left.fill") }
+            }
+            .onAppear {
+                if NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).contains(where: {
+                    $0.launchDate.map { abs($0.timeIntervalSinceNow) < 0.8 } ?? false
+                }) { pulse() }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    private func handle(_ note: Notification) {
+        let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+        if app?.bundleIdentifier == bundleID { pulse() }
+    }
+
+    private func pulse(symbol: String? = nil) {
+        let now = Date()
+        guard now.timeIntervalSince(lastTrigger) > 0.35 else { return }
+        lastTrigger = now
+        eventSymbol = symbol
+        trigger += 1
+    }
+}
+
+struct DockResourceMarks: View {
+    let bundleID: String
+    let size: CGFloat
+    @ObservedObject private var feed = DockResourceFeed.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let reading = feed.usage[bundleID]
+        Color.clear.frame(width: size, height: size)
+            .overlay(alignment: .bottomLeading) {
+                if reading?.highCPU == true {
+                    TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion)) { context in
+                        Image(systemName: "fan.fill")
+                            .rotationEffect(.degrees(reduceMotion ? 0 : (context.date.timeIntervalSinceReferenceDate * 210).truncatingRemainder(dividingBy: 360)))
+                    }
+                    .modifier(DockResourceBadge(size: size, tint: .orange))
+                    .accessibilityLabel("High CPU use")
+                }
+            }
+            .overlay(alignment: .topLeading) {
+                if let reading, reading.highMemory {
+                    let level = min(1, Double(reading.memory) / max(1, Double(ProcessInfo.processInfo.physicalMemory)) * 4)
+                    Image(systemName: "square.stack.3d.up.fill")
+                        .overlay(alignment: .bottom) {
+                            Rectangle().fill(.white.opacity(0.5)).frame(height: size * 0.15 * level)
+                                .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: level)
+                        }
+                        .modifier(DockResourceBadge(size: size, tint: .purple))
+                        .accessibilityLabel("High memory use")
+                }
+            }
+            .help(reading.map { reading in
+                let cpu = reading.cpu.map { String(format: "%.0f%%", $0 * 100) } ?? "—"
+                return "CPU \(cpu) · RAM \(ProcessMemory.format(bytes: reading.memory))"
+            } ?? "")
+            .allowsHitTesting(false)
+            .onAppear { feed.retain() }
+            .onDisappear { feed.release() }
+    }
+}
+
+private struct DockResourceBadge: ViewModifier {
+    let size: CGFloat
+    let tint: Color
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: max(7, size * 0.23), weight: .bold))
+            .foregroundStyle(.white).padding(2).background(tint, in: Circle())
+    }
+}
+
+struct AIQuotaDetails: View {
+    let kind: LiveIconKind
+    @ObservedObject private var usage = AgentUsageService.shared
+    @ObservedObject private var probe = LiveAppActivityProbe.shared
+
+    var body: some View {
+        if kind == .antigravity {
+            if let quota = probe.lastAntigravityQuota {
+                Text("\(Int((100 - quota.remaining).rounded()))% used · \(Int(quota.remaining.rounded()))% remaining")
+                Text(quota.date, format: .dateTime.month().day().hour().minute()).foregroundStyle(.secondary)
+            }
+        } else if let limits = usage.snapshot.limits[kind == .claude ? .claude : .codex] {
+            ForEach(limits.windows) { window in
+                if window.usedPercent.isFinite {
+                    let used = LiveIconMetrics.formattedPercentage(window.usedFraction)
+                    let remaining = LiveIconMetrics.formattedPercentage(window.remainingFraction)
+                    Text("\(window.kind.rawValue.capitalized) · \(used) used · \(remaining) remaining")
+                    if let reset = window.resetsAt {
+                        Text("Resets \(reset.formatted(date: .abbreviated, time: .shortened))")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct DockSettingsSpin: ViewModifier {
+    let bundleID: String?
+    @State private var turns = 0.0
+    @State private var flash = 0
+    @State private var lastOpened = Date.distantPast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        if let bundleID {
+            content
+                .rotationEffect(.degrees(turns * 360))
+                .keyframeAnimator(initialValue: 1.0, trigger: flash) { gear, phase in
+                    gear.opacity(0.7 + 0.3 * phase)
+                } keyframes: { _ in
+                    MoveKeyframe(0.0)
+                    LinearKeyframe(1.0, duration: 0.24)
+                }
+                .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didActivateApplicationNotification)) { note in
+                    let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                    if bundleID == "com.apple.systempreferences", app?.bundleIdentifier == bundleID { opened() }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: .dockSettingsOpened)) { _ in
+                    if bundleID == "com.katikati.app" { opened() }
+                }
+        } else {
+            content
+        }
+    }
+
+    private func opened() {
+        let now = Date()
+        guard now.timeIntervalSince(lastOpened) > 0.35 else { return }
+        lastOpened = now
+        if reduceMotion {
+            flash += 1
+        } else {
+            withAnimation(.easeOut(duration: 2)) { turns += 2 }
         }
     }
 }

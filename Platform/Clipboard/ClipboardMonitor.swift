@@ -259,8 +259,12 @@ final class ClipboardMonitor: ObservableObject {
         if resolution.shouldRecordHistory {
             let limit = defaults.integer(forKey: ClipboardSettingsKeys.historyLimit)
             history.limit = limit > 0 ? limit : ClipboardHistory.maxUnpinned
+            let previous = history.entries.first?.id
             history.remember(resolution.finalText, originBundleID: originBundleID)
             history.prune(olderThanDays: defaults.integer(forKey: Self.keepDaysKey))
+            if let entry = history.entries.first, entry.id != previous, entry.copyCount == 1 {
+                NotificationCenter.default.post(name: .dockClipboardRecorded, object: nil)
+            }
             recorded = true
         }
 

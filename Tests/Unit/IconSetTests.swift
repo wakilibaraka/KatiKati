@@ -289,6 +289,24 @@ final class IconSetTests: XCTestCase {
         }
     }
 
+    func testBrowserAndAppStoreActivityRequiresStatusMetadata() {
+        XCTAssertTrue(AppActivityLiveMetrics.isBrowserSearchControl(isTextField: true, labels: ["Address and search bar"]))
+        XCTAssertFalse(AppActivityLiveMetrics.isBrowserSearchControl(isTextField: false, labels: ["Search"]))
+        XCTAssertFalse(AppActivityLiveMetrics.isBrowserSearchControl(isTextField: true, labels: ["Message"]))
+        XCTAssertEqual(AppActivityLiveMetrics.appStoreProgress(label: "Installing", value: 30, maximum: 100), 0.3)
+        XCTAssertEqual(AppActivityLiveMetrics.appStoreProgress(label: "Installing", value: nil, maximum: 1), -1)
+        XCTAssertNil(AppActivityLiveMetrics.appStoreProgress(label: "Installing", value: 1, maximum: 1))
+        XCTAssertNil(AppActivityLiveMetrics.appStoreProgress(label: "Loading page", value: 0.4, maximum: 1))
+    }
+
+    func testAntigravityQuotaRequiresAnUnambiguousPercentage() {
+        XCTAssertEqual(LiveIconKind.dockAIKind(bundleID: "com.google.antigravity"), .antigravity)
+        XCTAssertEqual(LiveIconConfig.default(for: .antigravity).usageMode, .remaining)
+        XCTAssertEqual(AppActivityLiveMetrics.singleRemainingQuota(["37% remaining"]), 37)
+        XCTAssertNil(AppActivityLiveMetrics.singleRemainingQuota(["37% remaining", "92% remaining"]))
+        XCTAssertNil(AppActivityLiveMetrics.singleRemainingQuota(["101% remaining", "12% used"]))
+    }
+
     func testAppActivityLiveMetricsZeroDefaultAndDownloads() {
         var state = IconStudioState()
         state.setLook(IconLook(live: LiveIconConfig.default(for: .finder)), for: "com.apple.finder")

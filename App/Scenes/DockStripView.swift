@@ -2282,6 +2282,7 @@ private struct DockClipboardMicroTile: View {
             .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(.quaternary))
         }
         .buttonStyle(.plain)
+        .overlay { DockUtilityPulse(event: .dockClipboardRecorded, symbol: "doc.fill", size: 13) }
         .help(Text("Clipboard (Right-click to Paste Latest)"))
         .popover(isPresented: $showFlyout, arrowEdge: popoverEdge) {
             ClipboardFlyoutView()

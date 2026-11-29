@@ -4,6 +4,23 @@ import XCTest
 final class ProcessMemoryTests: XCTestCase {
     private let mb: UInt64 = 1_048_576
 
+    func testResourceIndicatorsHysteresisAndPIDReuse() {
+        var usage = DockResourceUsage()
+        for _ in 0..<2 { usage.update(cpu: 1.25, memory: 100, physicalMemory: 1000) }
+        XCTAssertFalse(usage.highCPU)
+        XCTAssertTrue(usage.highMemory)
+        usage.update(cpu: 1.25, memory: 80, physicalMemory: 1000)
+        XCTAssertTrue(usage.highCPU)
+        XCTAssertTrue(usage.highMemory)
+        for _ in 0..<3 { usage.update(cpu: 0.4, memory: 79, physicalMemory: 1000) }
+        XCTAssertFalse(usage.highCPU)
+        XCTAssertFalse(usage.highMemory)
+
+        let old = ProcessMemory.Proc(pid: 1, ppid: 0, bytes: 100, cpuTime: 200, started: 1)
+        let reused = ProcessMemory.Proc(pid: 1, ppid: 0, bytes: 100, cpuTime: 300, started: 2)
+        XCTAssertEqual(DockResourceUsage.cpuDeltas([reused], previous: [1: old]).first?.bytes, 0)
+    }
+
     func testAggregatesRootAndDescendantsPerApp() {
         let procs = [
             ProcessMemory.Proc(pid: 10, ppid: 1, bytes: 100 * mb),

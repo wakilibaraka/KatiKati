@@ -1366,6 +1366,7 @@ struct ControlCenterView: View {
         Button(action: action) {
             VStack(spacing: 3) {
                 Image(systemName: symbol).font(.system(size: 14, weight: .medium))
+                    .modifier(DockSettingsSpin(bundleID: symbol == "gearshape" ? "com.katikati.app" : nil))
                 Text(label)
                     .font(.system(size: ControlCenterReadability.detailSize, weight: .medium))
                     .lineLimit(1)

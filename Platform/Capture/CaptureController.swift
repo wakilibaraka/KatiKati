@@ -24,12 +24,19 @@ final class CaptureController: ObservableObject {
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
             process.arguments = ["-i", "-x", "-t", "png", file.path]
-            try? process.run()
+            do { try process.run() } catch {
+                await MainActor.run { [weak self] in
+                    self?.state = .cancelled
+                    completion()
+                }
+                return
+            }
             process.waitUntilExit()
             let result = Self.recognise(file)
             try? FileManager.default.removeItem(at: file)
             await MainActor.run { [weak self] in
                 self?.state = result.map { .done(text: $0.text, codes: $0.codes) } ?? .cancelled
+                if result != nil { NotificationCenter.default.post(name: .dockScreenshotCaptured, object: nil) }
                 completion()
             }
         }

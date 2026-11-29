@@ -141,13 +141,16 @@ struct IconBadgeEffectSpec: Equatable, Hashable, Codable, Sendable {
 }
 
 enum LiveIconKind: String, CaseIterable, Identifiable, Codable, Sendable {
-    case claude, codex, cursor, appleMusic, spotify, finder, mail, messages, safari, chrome
+    case claude, codex, cursor, antigravity, customAI, appleMusic, spotify, finder, mail, messages, safari, chrome, appStore
     var id: String { rawValue }
     var defaultBundleID: String {
         switch self {
         case .claude: return "com.anthropic.claudefordesktop"
         case .codex: return "com.openai.chat"
         case .cursor: return "com.todesktop.230313mzl4w4u92"
+        case .antigravity: return "com.google.antigravity"
+        case .customAI: return ""
+        case .appStore: return "com.apple.AppStore"
         case .appleMusic: return "com.apple.Music"
         case .spotify: return "com.spotify.client"
         case .finder: return "com.apple.finder"
@@ -162,13 +165,14 @@ enum LiveIconKind: String, CaseIterable, Identifiable, Codable, Sendable {
         if id == Self.claude.defaultBundleID { return .claude }
         if id == Self.codex.defaultBundleID || id == "com.openai.codex" { return .codex }
         if id == Self.cursor.defaultBundleID { return .cursor }
+        if id == Self.antigravity.defaultBundleID { return .antigravity }
         return nil
     }
 
     var supportsOptInActivityProbe: Bool {
         switch self {
-        case .finder, .mail, .messages, .safari, .chrome: return true
-        case .claude, .codex, .cursor, .appleMusic, .spotify: return false
+        case .finder, .mail, .messages, .safari, .chrome, .antigravity, .appStore: return true
+        case .claude, .codex, .cursor, .customAI, .appleMusic, .spotify: return false
         }
     }
 }
@@ -192,7 +196,7 @@ struct LiveIconConfig: Equatable, Hashable, Codable, Sendable {
     static func `default`(for kind: LiveIconKind) -> LiveIconConfig {
         let usageStyle: LiveIconUsageStyle = kind == .claude ? .fadeTide : (kind == .codex ? .glyphTracer : .water)
         return LiveIconConfig(
-            kind: kind, isEnabled: true, usageMode: .used, usageStyle: usageStyle,
+            kind: kind, isEnabled: true, usageMode: .remaining, usageStyle: usageStyle,
             showPercentage: true, showWeeklyReset: false,
             musicStyle: kind == .appleMusic ? .vinyl : .cdJewelCase, showCountdown: true, optInActivityProbe: false
         )
@@ -469,6 +473,30 @@ enum AppActivityLiveMetrics {
         })
     }
 
+    static func isBrowserSearchControl(isTextField: Bool, labels: [String]) -> Bool {
+        isTextField && labels.contains { label in
+            ["address", "omnibox", "search"].contains(where: label.lowercased().contains)
+        }
+    }
+
+    static func appStoreProgress(label: String, value: Double?, maximum: Double) -> Double? {
+        guard ["install", "download", "update"].contains(where: label.lowercased().contains) else { return nil }
+        guard let value else { return -1 }
+        guard value.isFinite, maximum.isFinite, maximum > 0, value >= 0, value < maximum else { return nil }
+        return value / maximum
+    }
+
+    static func singleRemainingQuota(_ labels: [String]) -> Double? {
+        let readings = labels.compactMap { label -> String? in
+            let text = label.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard text.range(of: #"^[0-9]{1,3}% remaining$"#, options: [.regularExpression, .caseInsensitive]) != nil else { return nil }
+            return text.lowercased()
+        }
+        guard readings.count == 1, let label = readings.first,
+              let percentage = Double(label.prefix(while: \.isNumber)), percentage <= 100 else { return nil }
+        return percentage
+    }
+
     static func messagesBubbleCount(unreadCount: Int) -> Int {
         unreadCount >= 2 ? 2 : (unreadCount == 1 ? 1 : 0)
     }
@@ -487,4 +515,12 @@ enum AppActivityLiveMetrics {
     static func mailEnvelopeOpen(composeActive: Bool, previewPercentOverride: Double?) -> Bool {
         composeActive || (previewPercentOverride ?? 0) >= 50
     }
+}
+
+extension Notification.Name {
+    static let dockUnreadArrived = Self("KatiKatiDockUnreadArrived")
+    static let dockSettingsOpened = Self("KatiKatiDockSettingsOpened")
+    static let dockScreenshotCaptured = Self("KatiKatiDockScreenshotCaptured")
+    static let dockClipboardRecorded = Self("KatiKatiDockClipboardRecorded")
+    static let dockTimerOrFocusCompleted = Self("KatiKatiDockTimerOrFocusCompleted")
 }

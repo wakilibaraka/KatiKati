@@ -101,6 +101,12 @@ final class LiveEventCenter {
         let current = feed.sources(at: Date())
         let events = LiveEventDetector.events(from: previous, to: current)
         previous = current
+        if events.contains(where: {
+            switch $0 {
+            case .timerFinished, .focusCycleCompleted: return true
+            default: return false
+            }
+        }) { NotificationCenter.default.post(name: .dockTimerOrFocusCompleted, object: nil) }
 
         if wasFocusRunning && !current.focusIsRunning {
             let flushed = SurfaceTimeTravelCoordinator.shared.flushFocusQueue()

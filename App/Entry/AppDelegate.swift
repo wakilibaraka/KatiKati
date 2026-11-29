@@ -1808,6 +1808,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         settingsWindowController.present()
+        NotificationCenter.default.post(name: .dockSettingsOpened, object: nil)
     }
 
     /// Settings opened on a given tab (status menu › Layout › Layout Settings…).

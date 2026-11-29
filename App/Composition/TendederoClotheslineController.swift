@@ -157,6 +157,7 @@ final class TendederoClotheslineController: NSObject, ObservableObject, QLPrevie
 
     private func addAndAnimate(kind: TendederoItemKind, title: String) {
         _ = store.add(kind: kind, title: title)
+        if case .screenshot = kind { NotificationCenter.default.post(name: .dockScreenshotCaptured, object: nil) }
         startPhysicsIfNeeded()
     }
 
