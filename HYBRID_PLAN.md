@@ -7154,3 +7154,33 @@ the left edge and the closed notch unchanged after 1 s and after 3 s — no Side
 - **2026-11-27 — Inspiration features (`Phases 0–5`: Droppy · Dockset · Notchy · Sydedock · Docktor):** Shipped unified `DockDevicesFeed` + `PeripheralDiff`, `MediaKeyDecode` / `MediaKeyTap` (`DOCK_HUD_TAKEOVER` + `HardwareHUDTakeoverService`), Notchy peripheral connect/disconnect badges + `UsageThresholdPolicy` 80%/95% AI quota alerts, `DevicesDockChip` `Status`/`Ring`/`Icons` + charging bolt + `+N` + inline customize, `LockScreenStackView` (`LockScreenCalendarCard` under `.fullAccess`, `LockScreenGlanceRow`, `LockScreenFullArtBackdropView`, `MusicQueueFetcher`, 44×40 pt transport targets), Edge Bar drag reorder/remove (`EdgeInsertIndex` + `EdgeCustomOrder`), `Counter`/`StickyNote`/`AnalogClock` cards, 6×7 Habits matrix, and Docktor `CountdownUrgency` + guarded `MeetingAutoJoinPolicy`, `WidgetDensityPolicy`, `SystemPreviewTabsView`, and `MusicPreviewTabsView` (`D5` dropped — 0 `.icon` bundles). Isolated `-derivedDataPath build/DerivedData-inspo` passed 86/86 tests across all 13 targeted suites (`check_debug_switches.py` 99/99 green, `check_availability_warnings.py` 0 warnings, `plutil -lint` OK).
 - **2026-11-27 — SnApp, Window Inspector, Display Modes (`6b53ac2a`, `86701679`, `bed73d9d`, `SN-1`–`SN-6`) & P0/P1 Remediation Slices:** Landed P0/P1 safety/reliability hardening (`b2d5ae29`: download staging/resume/error cleanup, 6 excluded executable backup keys + unique `(n)` safety backups, `HydrationController` timer guard, off-`@MainActor`/early-`SO_NOSIGPIPE` `control.sock`, `ClipboardMonitor` secure-input & privacy gating, `FileNoteKeyProvider` exclusive creation) followed by `SN-1`–`SN-6` fixes (all-12-zone `SnapPickerController` + accessible zone buttons + vertical anchor fix, file-drag shake guard, off-main-thread `WindowInspectorMath` CPU/Y-flip/Accessibility disclosure, `.forSession` + Revert confirmation in `DisplayModeService`, Menu Bar Hub per-display submenus, `Counter` VoiceOver labels, and `NowPlayingService` test target registration) and plan/README/changelog reconciliation.
 
+
+### Dynamic Wallpaper Art — Time-of-Day Nature Wallpapers (`DW-12`, started 2026-11-29)
+
+- **Goal:** the built-in picture that already follows the clock (and the weather) should look like a designed
+  landscape at 5120 × 2880, not like three flat silhouette bands under a two-stop gradient. Nature first:
+  mountains, forested hills, coast, dusk/dawn colour.
+- **`DW-12a` — pure colour & relief math (`Core/Support/SkyPalette.swift`, `Tests/Unit/SkyPaletteTests.swift`):**
+  `WallpaperSkyLight` (zenith/upper/lower/horizon/haze/light) and `WallpaperArt`:
+  `vivid` (saturation without clipping), `lifted`/`deepened`, `light(for:)` (the painted sky the renderer uses),
+  `crestStrength` (which ridge catches light), `hazeStrength` (air between bands), `crag` (fine ridge relief),
+  `peakX` (each band gets its own summit instead of one stacked fold) and `material` (a band keeps its luminance but
+  takes its scene's hue — foliage, rock, sea cliff, city). Four new tests pin range, ordering and luminance.
+- **`DW-12b` — the painter (`App/Composition/WallpaperEngine.swift`, `TerrainWallpaperRenderer`):** four-stop sky,
+  taper horizon glow, sun disc + bloom, area-scaled star count with three colour temperatures, haloed bright stars,
+  Milky Way, soft radial cloud puffs (unlit at night), gradient bodies per ridge with a lit crest and a shaded
+  flank, per-band haze clipped to its own path, crest rim light, conifer treelines, snow above a snowline on the
+  highest range, water (mirror gradient, horizon hairline, swell lines, glitter path), grass on the near hill,
+  city windows, and one 256 pt grain pass against 8-bit banding. All stroke weights scale with frame height, so
+  1440p and 5K read the same.
+- **Cache:** `WallpaperFrameSignature.version` 2 → 3, so frames rendered by the old art are never shown again.
+- **Evidence:** 20 frames rendered head-to-tail at **5120 × 2880** (4 scenes × dawn/day/golden/dusk/night, clear sky,
+  Paris June) with a harness that compiles this renderer plus the pure Core files (`/tmp`, not committed);
+  `build/wallpaper-preview/` holds the 5K JPEGs and `index.html` the gallery used for review.
+- **Gate:** `xcodebuild test` (macOS, `ONLY_ACTIVE_ARCH`, `CODE_SIGNING_ALLOWED=NO`) **12/12 green** —
+  `SkyPaletteTests` 8/8 (four new: vivid range, light/horizon/warmth, crest+haze ordering, material luminance,
+  per-scene summits, crag relief) and `SignatureTests` 3/3; the app target compiled with 0 Swift errors. Two defects
+  the new tests caught before the commit: the haze was rendered *brighter* than the horizon it sits in, and `coast`
+  gave two of its three bands the same summit (0.30/0.46/0.30) so they stacked into one fold.
+- **Diff note:** 571 lines in `WallpaperEngine.swift` is over the ~300-line slice budget by design — a painter cannot
+  be half-replaced (the old helpers it calls are gone), and the alternative was two renderers in the file.

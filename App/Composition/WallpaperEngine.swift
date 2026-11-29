@@ -1011,10 +1011,22 @@ enum TerrainWallpaperRenderer {
         let w = CGFloat(width), h = CGFloat(height)
         func color(_ c: SkyRGB, _ alpha: CGFloat = 1) -> CGColor { CGColor(red: c.r, green: c.g, blue: c.b, alpha: alpha) }
 
-        // Sky. CoreGraphics origin is bottom-left: the top stop is drawn at y = height.
-        if let sky = CGGradient(colorsSpace: space, colors: [color(environment.skyTop), color(environment.skyBottom)] as CFArray,
-                                locations: [0, 1]) {
+        // DW-12 — the painted sky. CoreGraphics origin is bottom-left: the top stop is drawn at y = height. Four
+        // stops, not two: a 5K frame is 2880 rows of the same gradient, and only a built gradient reads as air.
+        let light = WallpaperArt.light(for: environment)
+        let sun = SolarGlowPosition.at(date, latitude: latitude, longitude: longitude)
+        if let sky = CGGradient(colorsSpace: space,
+                                colors: [color(light.zenith), color(light.upper), color(light.lower), color(light.horizon)] as CFArray,
+                                locations: [0, 0.44, 0.78, 1]) {
             ctx.drawLinearGradient(sky, start: CGPoint(x: 0, y: h), end: .zero, options: [])
+        }
+        // Sun / moon glow above the horizon, before anything solid, so a ridge cuts it cleanly.
+        if environment.glowStrength > 0 || atmosphere.horizonGlow > 0,
+           let glow = CGGradient(colorsSpace: space,
+                                 colors: [color(environment.glow, CGFloat(max(environment.glowStrength, atmosphere.horizonGlow) * 0.42)),
+                                          color(environment.glow, 0)] as CFArray, locations: [0, 1]) {
+            let center = CGPoint(x: w * sun.x, y: h * sun.y)
+            ctx.drawRadialGradient(glow, startCenter: center, startRadius: 0, endCenter: center, endRadius: h * 0.26, options: [])
         }
         // Stars before the land, so a night sky keeps them and a ridge can cover them. The atmosphere decides how
         // many and how bright; twinkle is baked into each star's static alpha, so a still frame never shimmers.
@@ -1022,46 +1034,134 @@ enum TerrainWallpaperRenderer {
         drawMeteor(ctx, meteor: atmosphere.meteor, width: w, height: h)
         // The moon sits in the glow band, before the land: its azimuth places it across the sky, its altitude
         // lifts it, and its phase decides which side stays dark.
-        drawMoon(ctx, moon: atmosphere.moon, width: w, height: h, color: color(environment.glow))
-        // Sun / moon glow above the horizon.
-        if environment.glowStrength > 0,
-           let glow = CGGradient(colorsSpace: space,
-                                 colors: [color(environment.glow, CGFloat(environment.glowStrength)),
-                                          color(environment.glow, 0)] as CFArray, locations: [0, 1]) {
-            let glowPosition = SolarGlowPosition.at(date, latitude: latitude, longitude: longitude)
-            let center = CGPoint(x: w * glowPosition.x, y: h * glowPosition.y)
-            ctx.drawRadialGradient(glow, startCenter: center, startRadius: 0, endCenter: center, endRadius: h * 0.45, options: [])
-        }
+        drawMoon(ctx, moon: atmosphere.moon, width: w, height: h, color: color(light.light))
+        // The sun is the other horizon body, drawn only when the moon is not the light of the frame.
+        drawSun(ctx, environment: environment, atmosphere: atmosphere, at: sun, width: w, height: h)
         // DW-9 commit B: cloud bands sit above the horizon glow and behind the silhouettes, so a ridge can cover
         // the bottom of a bank exactly as it covers the stars.
-        drawClouds(ctx, atmosphere: atmosphere, width: w, height: h, color: color(environment.glow))
-        // Silhouette bands, farthest first.
-        for (index, layer) in environment.layers.enumerated() {
-            drawLayer(ctx, scene: environment.scene, index: index, of: environment.layers.count,
-                      color: color(layer), width: w, height: h)
-        }
+        drawClouds(ctx, atmosphere: atmosphere, width: w, height: h,
+                   color: color(WallpaperArt.lifted(light.haze, 0.35)))
+        // The land: farthest band first, each one laid in the air in front of the next.
+        drawTerrain(ctx, environment: environment, atmosphere: atmosphere, light: light, sun: sun, width: w, height: h)
+        // One grain pass over the whole frame: 8-bit gradients band across 2880 rows without it.
+        drawGrain(ctx, width: w, height: h)
         return ctx.makeImage()
     }
 
-    /// DW-9 commit A: `starCount` stars at deterministic positions (index-seeded, not per-frame), each one's alpha
-    /// `starOpacity` faded by its own share of `twinkleDepth` — static in the file, so no shimmer on a still frame.
+    /// DW-9 commit A / DW-12: `starCount` stars at deterministic positions (index-seeded, not per-frame), each
+    /// one's alpha `starOpacity` faded by its own share of `twinkleDepth` — static in the file, so no shimmer on a
+    /// still frame. The count follows the frame's area, the radii follow its height, and the brightest few get a
+    /// halo, so the same plan reads as a sky at 1440p and at 5K.
     private static func drawStars(_ ctx: CGContext, atmosphere: SkyAtmosphere, width: CGFloat, height: CGFloat, color: CGColor) {
         guard atmosphere.starOpacity > 0, atmosphere.starCount > 0 else { return }
         let rgb = color.components ?? [1, 1, 1, 1]
-        for index in 0..<atmosphere.starCount {
-            var seed = UInt64(index) &* 0x9E37_79B9_7F4A_7C15 &+ 0x5EED_1234
-            func next() -> UInt64 {
-                seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
-                return seed
-            }
-            let x = CGFloat((next() >> 33) % 1_000) / 1_000 * width
-            let y = height * (0.50 + CGFloat((next() >> 33) % 480) / 1_000)
-            let r = 0.6 + CGFloat((next() >> 40) % 15) / 10
-            let share = Double((next() >> 20) % 1_000) / 1_000
+        let density = min(max(Double(width * height) / (1_920.0 * 1_080.0), 1), 5) * 1.6
+        let total = Int(Double(atmosphere.starCount) * density)
+        let unit = height / 1_080
+        var seed = Seeded(0x5741_2A11)
+        drawMilkyWay(ctx, atmosphere: atmosphere, width: width, height: height, color: color, seed: &seed)
+        for _ in 0..<total {
+            let x = CGFloat(seed.unit()) * width
+            let y = height * (0.42 + CGFloat(seed.unit()) * 0.56)
+            let share = seed.unit()
+            let magnitude = seed.unit()
+            let warm = seed.unit() > 0.72
+            let radius = unit * CGFloat(0.7 + 1.5 * magnitude)
             let alpha = atmosphere.starOpacity * (1 - atmosphere.twinkleDepth * (0.35 + 0.65 * share))
-            ctx.setFillColor(CGColor(red: rgb[0], green: rgb[1], blue: rgb[2], alpha: CGFloat(max(alpha, 0))))
-            ctx.fillEllipse(in: CGRect(x: x, y: y, width: r, height: r))
+            // Three temperatures, as real stars read: white-blue, white, and the warm giants.
+            let tint = warm
+                ? (min(rgb[0] * 1.02 + 0.10, 1), rgb[1] * 0.93, max(rgb[2] * 0.72, 0.5))
+                : (rgb[0] * 0.84, rgb[1] * 0.92, min(rgb[2] + 0.10, 1))
+            ctx.setFillColor(CGColor(red: tint.0, green: tint.1, blue: tint.2, alpha: CGFloat(max(alpha, 0))))
+            ctx.fillEllipse(in: CGRect(x: x, y: y, width: radius, height: radius))
+            if magnitude > 0.965 {
+                drawStarHalo(ctx, at: CGPoint(x: x + radius / 2, y: y + radius / 2),
+                             radius: radius * 3.4, color: tint, alpha: alpha * 0.9)
+            }
         }
+    }
+
+    /// The far side of the galaxy: a few hundred dim points along a diagonal instead of one flat band, which is what
+    /// keeps it reading as dust rather than as a smear at 5K.
+    private static func drawMilkyWay(_ ctx: CGContext, atmosphere: SkyAtmosphere, width: CGFloat, height: CGFloat,
+                                     color: CGColor, seed: inout Seeded) {
+        guard atmosphere.starOpacity > 0.45 else { return }
+        let rgb = color.components ?? [1, 1, 1, 1]
+        let start = CGPoint(x: -width * 0.06, y: height * 0.58)
+        let end = CGPoint(x: width * 1.06, y: height * 0.96)
+        for _ in 0..<620 {
+            let t = seed.unit()
+            let offset = (seed.unit() + seed.unit() + seed.unit() - 1.5) * 0.09
+            let x = start.x + (end.x - start.x) * CGFloat(t) - CGFloat(offset) * (end.y - start.y)
+            let y = start.y + (end.y - start.y) * CGFloat(t) + CGFloat(offset) * (end.x - start.x)
+            guard y > 0, y < height else { continue }
+            let radius = CGFloat(height / 1_080) * CGFloat(0.9 + seed.unit() * 2.6)
+            let alpha = (0.05 + 0.14 * seed.unit()) * atmosphere.starOpacity
+            ctx.setFillColor(CGColor(red: rgb[0], green: rgb[1], blue: rgb[2], alpha: CGFloat(alpha)))
+            ctx.fillEllipse(in: CGRect(x: x, y: y, width: radius, height: radius))
+        }
+    }
+
+    /// A bloom and a soft cross on the brightest stars — the detail that reads as brightness at a glance.
+    private static func drawStarHalo(_ ctx: CGContext, at center: CGPoint, radius: CGFloat,
+                                     color: (CGFloat, CGFloat, CGFloat), alpha: Double) {
+        let strength = CGFloat(min(max(alpha, 0), 1))
+        if let bloom = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [
+            CGColor(red: color.0, green: color.1, blue: color.2, alpha: strength * 0.55),
+            CGColor(red: color.0, green: color.1, blue: color.2, alpha: 0)
+        ] as CFArray, locations: [0, 1]) {
+            ctx.drawRadialGradient(bloom, startCenter: center, startRadius: 0, endCenter: center, endRadius: radius, options: [])
+        }
+        ctx.saveGState()
+        ctx.setLineCap(.round)
+        ctx.setStrokeColor(CGColor(red: color.0, green: color.1, blue: color.2, alpha: strength * 0.45))
+        ctx.setLineWidth(max(radius * 0.10, 1))
+        ctx.move(to: CGPoint(x: center.x - radius * 0.8, y: center.y))
+        ctx.addLine(to: CGPoint(x: center.x + radius * 0.8, y: center.y))
+        ctx.move(to: CGPoint(x: center.x, y: center.y - radius * 0.8))
+        ctx.addLine(to: CGPoint(x: center.x, y: center.y + radius * 0.8))
+        ctx.strokePath()
+        ctx.restoreGState()
+    }
+
+    /// DW-12 — the sun as a body, not only a glow: a warm core inside two blooms. Skipped when the moon is the light
+    /// of the frame, so a night never carries two horizon bodies.
+    private static func drawSun(_ ctx: CGContext, environment: WallpaperEnvironment, atmosphere: SkyAtmosphere,
+                                at sun: SolarGlowPosition, width: CGFloat, height: CGFloat) {
+        guard atmosphere.moon.visibility < 0.35, environment.glowStrength > 0.05 else { return }
+        let center = CGPoint(x: width * CGFloat(sun.x), y: height * CGFloat(sun.y))
+        let radius = height * 0.016
+        let glow = environment.glow
+        let space = CGColorSpaceCreateDeviceRGB()
+        if let bloom = CGGradient(colorsSpace: space, colors: [
+            CGColor(red: glow.r, green: glow.g, blue: glow.b, alpha: CGFloat(0.10 + 0.24 * environment.glowStrength)),
+            CGColor(red: glow.r, green: glow.g, blue: glow.b, alpha: 0)
+        ] as CFArray, locations: [0, 1]) {
+            ctx.drawRadialGradient(bloom, startCenter: center, startRadius: radius * 0.8, endCenter: center,
+                                   endRadius: radius * 9, options: [])
+        }
+        let core = WallpaperArt.lifted(glow, 0.55)
+        if let disc = CGGradient(colorsSpace: space, colors: [
+            CGColor(red: core.r, green: core.g, blue: core.b, alpha: 1),
+            CGColor(red: glow.r, green: glow.g, blue: glow.b, alpha: 0.85),
+            CGColor(red: glow.r, green: glow.g, blue: glow.b, alpha: 0)
+        ] as CFArray, locations: [0, 0.55, 1]) {
+            ctx.drawRadialGradient(disc, startCenter: center, startRadius: 0, endCenter: center,
+                                   endRadius: radius * 2.2, options: [])
+        }
+    }
+
+    /// A deterministic xorshift stream: the same index paints the same star, blade or grain on every machine.
+    private struct Seeded {
+        private var state: UInt64
+        init(_ seed: UInt64) { state = seed == 0 ? 0x9E37_79B9 : seed }
+        mutating func next() -> UInt64 {
+            state ^= state << 13
+            state ^= state >> 7
+            state ^= state << 17
+            return state &* 0x2545_F491_4F6C_DD1D
+        }
+        mutating func unit() -> Double { Double(next() >> 11) / Double(1 << 53) }
     }
 
     /// One seeded streak for the night, never by day (`SkyAtmosphere` already returns `.none` then).
@@ -1120,88 +1220,369 @@ enum TerrainWallpaperRenderer {
         }
     }
 
-    /// DW-9 commit B: one band per plan entry — `cirrus` thin stretched blobs, `wisp` soft ellipses, `bank` stacked
-    /// heavy ellipses — at the band's own opacity, drifting from `CloudBand.drift`. A four-bank storm adds a dark
-    /// veil; fog's flattened bands already sit low and faint.
+    /// DW-9 commit B / DW-12: one band per plan entry — `cirrus` thin wisps, `wisp` drifting puffs, `bank` stacked
+    /// heavy puffs — at the band's own opacity, drifting from `CloudBand.drift`. Each lobe is a soft radial puff with
+    /// no border, so a band reads as water vapour and not as a row of ellipses. A four-bank storm adds a dark veil.
     private static func drawClouds(_ ctx: CGContext, atmosphere: SkyAtmosphere, width: CGFloat, height: CGFloat, color: CGColor) {
         guard !atmosphere.clouds.isEmpty else { return }
         let rgb = color.components ?? [1, 1, 1, 1]
+        let space = CGColorSpaceCreateDeviceRGB()
+        // A storm's banks are shadow, not white: the same plan, read as cloud with no light behind it.
+        let shadow: Double = atmosphere.clouds.count >= 4 ? 0.42 : 1
+        let cr = min(rgb[0] * shadow + (1 - shadow) * 0.03, 1)
+        let cg = min(rgb[1] * shadow + (1 - shadow) * 0.04, 1)
+        let cb = min(rgb[2] * shadow + (1 - shadow) * 0.07, 1)
         if atmosphere.clouds.count >= 4 {
             ctx.setFillColor(CGColor(red: 0.04, green: 0.05, blue: 0.08, alpha: 0.22))
             ctx.fill(CGRect(x: 0, y: height * 0.30, width: width, height: height * 0.70))
         }
+        // A night's cloud is unlit: the same band, at half the weight, or it reads as a grey smudge on the stars.
+        let night = atmosphere.starOpacity > 0.35
         for (index, band) in atmosphere.clouds.enumerated() {
-            let span = width * CGFloat(0.45 + 0.55 * band.coverage)
-            let centerX = width * CGFloat(band.drift) + (index.isMultiple(of: 2) ? 0.18 : 0.62) * width
-            let baseY = height * (0.44 + 0.05 * CGFloat(index) + 0.05 * CGFloat(band.thickness))
-            let heightScale = height * CGFloat(0.010 + 0.030 * band.thickness)
-            let alpha = CGFloat(band.opacity * 0.5)
-            let tint = CGColor(red: min(rgb[0] * 1.1 + 0.08, 1), green: min(rgb[1] * 1.1 + 0.08, 1),
-                               blue: min(rgb[2] * 1.1 + 0.08, 1), alpha: 1)
-            ctx.setFillColor(tint.copy(alpha: alpha) ?? tint)
-            switch band.family {
-            case .cirrus:
-                for lobe in 0..<3 {
-                    let w = span * (0.75 - 0.16 * CGFloat(lobe))
-                    let x = centerX - w / 2 + CGFloat(lobe) * width * 0.05
-                    ctx.fillEllipse(in: CGRect(x: x, y: baseY + CGFloat(lobe) * heightScale * 0.35,
-                                               width: w, height: heightScale * 0.55))
+            let span = width * CGFloat(0.40 + 0.60 * band.coverage)
+            let centerX = width * CGFloat(band.drift) * 0.55 + width * (index.isMultiple(of: 2) ? 0.24 : 0.70)
+            let baseY = height * (0.47 + 0.055 * CGFloat(index) + 0.05 * CGFloat(band.thickness))
+            let puff = height * (0.030 + 0.070 * band.thickness)
+            let alpha = CGFloat(band.opacity * 0.55 * (night ? 0.45 : 1))
+            let lobes = band.family == .cirrus ? 3 : (band.family == .wisp ? 4 : 6)
+            for lobe in 0..<lobes {
+                let share = CGFloat(lobe) / CGFloat(max(lobes - 1, 1))
+                let x = centerX - span * 0.5 + span * share
+                let lift = CGFloat(abs(sin(Double(lobe) * 2.1))) * puff * 0.55
+                let radius = puff * (band.family == .bank ? 1.55 : 1.15)
+                    * CGFloat(0.80 + 0.35 * abs(sin(Double(lobe) * 1.7)))
+                guard let gradient = CGGradient(colorsSpace: space, colors: [
+                    CGColor(red: cr, green: cg, blue: cb, alpha: alpha),
+                    CGColor(red: cr, green: cg, blue: cb, alpha: alpha * 0.45),
+                    CGColor(red: cr, green: cg, blue: cb, alpha: 0)
+                ] as CFArray, locations: [0, 0.55, 1]) else { continue }
+                let center = CGPoint(x: x, y: baseY + lift)
+                ctx.drawRadialGradient(gradient, startCenter: center, startRadius: 0,
+                                       endCenter: center, endRadius: radius, options: [])
+            }
+        }
+    }
+
+    /// DW-12 — the land, painted rather than filled: one gradient body per band (crest lit, foot sunk), the air's
+    /// haze in front of the farther bands, a hairline of sky light on every crest, and the detail that makes a scene a
+    /// place — snow above the snowline, water with a glitter path, grass on the near hill, windows in the city.
+    private static func drawTerrain(_ ctx: CGContext, environment: WallpaperEnvironment, atmosphere: SkyAtmosphere,
+                                    light: WallpaperSkyLight, sun: SolarGlowPosition,
+                                    width: CGFloat, height: CGFloat) {
+        let space = CGColorSpaceCreateDeviceRGB()
+        let count = max(environment.layers.count, 1)
+        let dark = atmosphere.starOpacity > 0.30
+        func color(_ c: SkyRGB, _ alpha: CGFloat = 1) -> CGColor { CGColor(red: c.r, green: c.g, blue: c.b, alpha: alpha) }
+
+        for (index, skyLayer) in environment.layers.enumerated() {
+            let nearest = index == count - 1
+            let sea = environment.scene == .coast && nearest
+            let layer = WallpaperArt.material(skyLayer, scene: environment.scene)
+            let base = height * (0.10 + 0.08 * CGFloat(count - index - 1))
+            let amplitude: CGFloat = environment.scene == .alpine ? 0.55 : environment.scene == .countryside ? 0.28 : 0.42
+            let crest = WallpaperArt.crestStrength(index: index, of: count, glow: environment.glowStrength)
+            let crestColour = layer.mixed(with: light.light, 0.08 + 0.26 * crest)
+            let peakX = WallpaperArt.peakX(scene: environment.scene, layer: index, of: count)
+            func ridgeY(_ t: Double) -> CGFloat {
+                let ridge = SceneGeometry.ridge(x: t, layer: index, peakX: peakX)
+                let detail = WallpaperArt.crag(x: t, layer: index)
+                return base + height * amplitude * (CGFloat(ridge) + 0.16 * CGFloat(detail))
+            }
+
+            let path = CGMutablePath()
+            if sea {
+                path.addRect(CGRect(x: 0, y: 0, width: width, height: height * 0.30))
+            } else if environment.scene == .city {
+                // Pseudo-random skyline: block widths and heights derived, never random per frame.
+                let blocks = 14
+                var x: CGFloat = 0
+                for block in 0..<blocks where x < width {
+                    let seed = (block &* 73 &+ index &* 31) % 97
+                    let blockWidth = width / CGFloat(blocks) * (0.7 + CGFloat(seed % 6) / 10)
+                    let blockHeight = height * (0.10 + CGFloat(seed % 9) / 100) + base
+                    path.addRect(CGRect(x: x, y: 0, width: min(blockWidth, width - x), height: blockHeight))
+                    x += blockWidth
                 }
-            case .wisp:
-                for lobe in 0..<3 {
-                    let w = span * (0.30 + 0.10 * CGFloat(lobe % 2))
-                    let x = centerX - span * 0.25 + CGFloat(lobe) * span * 0.22
-                    ctx.fillEllipse(in: CGRect(x: x, y: baseY + CGFloat(lobe % 2) * heightScale * 0.4,
-                                               width: w, height: heightScale))
+            } else {
+                path.move(to: CGPoint(x: 0, y: 0))
+                let steps = 180
+                for step in 0...steps {
+                    let t = Double(step) / Double(steps)
+                    path.addLine(to: CGPoint(x: CGFloat(t) * width, y: ridgeY(t)))
                 }
-            case .bank:
-                for lobe in 0..<5 {
-                    let w = span * (0.55 - 0.06 * CGFloat(lobe % 3))
-                    let x = centerX - span * 0.36 + CGFloat(lobe) * span * 0.17
-                    ctx.fillEllipse(in: CGRect(x: x, y: baseY + CGFloat(lobe % 2) * heightScale * 0.5,
-                                               width: w, height: heightScale * 1.5))
+                path.addLine(to: CGPoint(x: width, y: 0))
+                path.closeSubpath()
+            }
+
+            ctx.saveGState()
+            ctx.addPath(path)
+            ctx.clip()
+            // Body: the crest takes the light, the middle keeps the band's own colour, the foot sinks.
+            let body = layer.mixed(with: light.haze, 0.10)
+            if let gradient = CGGradient(colorsSpace: space,
+                                         colors: [color(crestColour), color(body),
+                                                  color(WallpaperArt.deepened(layer, 0.55))] as CFArray,
+                                         locations: [0, 0.45, 1]) {
+                let top = sea ? height * 0.30
+                    : (environment.scene == .city ? base + height * 0.20 : ridgeY(0.5) + height * 0.10)
+                ctx.drawLinearGradient(gradient, start: CGPoint(x: 0, y: top), end: .zero,
+                                       options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+            }
+            // Volume: the light comes from the sun's side, so the far flank of every band falls into shadow.
+            if !sea,
+               let shade = CGGradient(colorsSpace: space, colors: [
+                   CGColor(red: 0, green: 0, blue: 0, alpha: 0),
+                   CGColor(red: 0, green: 0.01, blue: 0.03, alpha: 0.30)
+               ] as CFArray, locations: [0, 1]) {
+                let litFromRight = sun.x > 0.5
+                ctx.drawLinearGradient(shade,
+                                       start: CGPoint(x: litFromRight ? width : 0, y: height),
+                                       end: CGPoint(x: litFromRight ? 0 : width, y: 0), options: [])
+            }
+            switch environment.scene {
+            case .alpine where index == 0:
+                // Snow only where the range is high enough to carry it: the farthest band's summits.
+                drawSnow(ctx, dark: dark, height: height)
+            case .coast where sea:
+                drawWater(ctx, atmosphere: atmosphere, light: light, sun: sun, width: width, height: height)
+            case .city:
+                drawCityLights(ctx, dark: dark, width: width, height: height, base: base, layer: index)
+            default:
+                break
+            }
+            ctx.restoreGState()
+
+            // Trees on the crest: the texture that turns a ridge into a landscape. The near band carries a dense
+            // treeline, the band behind it a thinner one, so the hills gain depth without gaining detail noise.
+            if !sea && environment.scene != .city && index >= count - 2 {
+                drawForest(ctx, ridgeY: ridgeY, colour: WallpaperArt.deepened(layer, 0.32),
+                           width: width, height: height,
+                           density: index == count - 1 ? 1.0 : 0.45)
+            }
+
+            // Air in front of the band: the horizon colour pooling on its crest, heaviest on the farthest ridge.
+            // Clipped to the band and faded in from nothing, so it can never draw a straight seam across the sky.
+            if !nearest {
+                let haze = WallpaperArt.hazeStrength(index: index, of: count)
+                let topY = sea ? height * 0.30 : base + height * amplitude
+                if let band = CGGradient(colorsSpace: space,
+                                         colors: [color(light.haze, 0), color(light.haze, CGFloat(haze)),
+                                                  color(light.haze, 0)] as CFArray,
+                                         locations: [0, 0.55, 1]) {
+                    ctx.saveGState()
+                    ctx.addPath(path)
+                    ctx.clip()
+                    ctx.drawLinearGradient(band, start: CGPoint(x: 0, y: topY + height * 0.16),
+                                           end: CGPoint(x: 0, y: topY - height * 0.20), options: [])
+                    ctx.restoreGState()
+                }
+            }
+
+            // Rim light along the ridge: a hairline of the sky's own light, so the silhouette has an edge.
+            if !sea && environment.scene != .city {
+                ctx.saveGState()
+                ctx.setLineCap(.round)
+                ctx.setLineWidth(max(height * 0.0018, 1.2))
+                ctx.setStrokeColor(color(light.light, CGFloat(0.05 + 0.32 * crest)))
+                let rim = CGMutablePath()
+                rim.move(to: CGPoint(x: 0, y: ridgeY(0)))
+                let steps = 180
+                for step in 1...steps {
+                    let t = Double(step) / Double(steps)
+                    rim.addLine(to: CGPoint(x: CGFloat(t) * width, y: ridgeY(t)))
+                }
+                ctx.addPath(rim)
+                ctx.strokePath()
+                ctx.restoreGState()
+            }
+        }
+
+        if environment.scene == .countryside {
+            drawMeadow(ctx, environment: environment, width: width, height: height)
+        }
+    }
+
+    /// Snow on the summits. The ridge is already clipped, so one gradient that fades out just below the snowline
+    /// only lands on the peaks that reach it — caps that follow the shape, not a white band across it.
+    private static func drawSnow(_ ctx: CGContext, dark: Bool, height: CGFloat) {
+        let snowline = height * 0.40
+        let snow = dark ? SkyRGB(r: 0.60, g: 0.66, b: 0.84) : SkyRGB(r: 0.98, g: 0.99, b: 1.0)
+        guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [
+            CGColor(red: snow.r, green: snow.g, blue: snow.b, alpha: dark ? 0.85 : 0.96),
+            CGColor(red: snow.r, green: snow.g, blue: snow.b, alpha: dark ? 0.55 : 0.72),
+            CGColor(red: snow.r, green: snow.g, blue: snow.b, alpha: 0)
+        ] as CFArray, locations: [0, 0.55, 1]) else { return }
+        ctx.drawLinearGradient(gradient, start: CGPoint(x: 0, y: snowline + height * 0.24),
+                               end: CGPoint(x: 0, y: snowline - height * 0.03),
+                               options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+    }
+
+    /// Water: a mirror with a colder, deeper memory of the sky, one bright horizon hairline where it meets the air,
+    /// and the glitter path the sun or moon lays down toward the viewer.
+    private static func drawWater(_ ctx: CGContext, atmosphere: SkyAtmosphere, light: WallpaperSkyLight,
+                                  sun: SolarGlowPosition, width: CGFloat, height: CGFloat) {
+        let seaTop = height * 0.30
+        if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [
+            CGColor(red: light.horizon.r, green: light.horizon.g, blue: light.horizon.b, alpha: 0.92),
+            CGColor(red: light.lower.r, green: light.lower.g, blue: light.lower.b, alpha: 0.80),
+            CGColor(red: light.zenith.r, green: light.zenith.g, blue: light.zenith.b, alpha: 0.95)
+        ] as CFArray, locations: [0, 0.30, 1]) {
+            ctx.drawLinearGradient(gradient, start: CGPoint(x: 0, y: seaTop), end: .zero, options: [])
+        }
+        // The light's own column on the water, before the dashes: a wide, soft reflection under the sun/moon.
+        let column = CGPoint(x: width * CGFloat(sun.x), y: seaTop)
+        if let reflection = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [
+            CGColor(red: light.light.r, green: light.light.g, blue: light.light.b, alpha: 0.42),
+            CGColor(red: light.light.r, green: light.light.g, blue: light.light.b, alpha: 0)
+        ] as CFArray, locations: [0, 1]) {
+            ctx.drawRadialGradient(reflection, startCenter: column, startRadius: 0, endCenter: column,
+                                   endRadius: height * 0.30, options: [])
+        }
+        ctx.setFillColor(CGColor(red: light.light.r, green: light.light.g, blue: light.light.b, alpha: 0.55))
+        ctx.fill(CGRect(x: 0, y: seaTop - height * 0.0018, width: width, height: max(height * 0.0018, 1)))
+
+        // Swell lines: thin horizontal strokes whose spacing opens up toward the viewer, so the water reads as a
+        // surface with distance on it rather than a flat slab of colour.
+        var swell = Seeded(0x51A7_33C1)
+        for _ in 0..<90 {
+            let depth = CGFloat(swell.unit())
+            let y = seaTop * (1 - depth)
+            let startX = CGFloat(swell.unit()) * width
+            let length = width * (0.05 + 0.35 * swell.unit()) * (0.4 + depth)
+            let alpha = (0.08 + 0.20 * swell.unit()) * (0.35 + 0.65 * Double(depth))
+            ctx.setFillColor(CGColor(red: light.haze.r, green: light.haze.g, blue: light.haze.b, alpha: CGFloat(alpha)))
+            ctx.fill(CGRect(x: startX, y: y, width: min(length, width - startX), height: max(height * 0.0012, 1.2)))
+        }
+
+        // Dashes under the light, widening and fading as they come toward the viewer.
+        let shimmer = max(atmosphere.horizonGlow, atmosphere.moon.halo * 0.7)
+        var seed = Seeded(0x0CE4_5A17)
+        let pathX = width * CGFloat(sun.x)
+        for _ in 0..<260 {
+            let depth = CGFloat(seed.unit())
+            let spread = (CGFloat(seed.unit()) - 0.5) * (0.02 + 0.26 * depth)
+            let x = pathX + spread * width
+            let y = seaTop - depth * seaTop
+            let dashWidth = width * (0.004 + 0.028 * depth) * CGFloat(0.5 + seed.unit())
+            let alpha = (1 - depth * 0.72) * 0.60 * shimmer
+            ctx.setFillColor(CGColor(red: light.light.r, green: light.light.g, blue: light.light.b,
+                                     alpha: CGFloat(max(alpha, 0))))
+            ctx.fill(CGRect(x: x - dashWidth / 2, y: y, width: dashWidth, height: max(height * 0.0014, 1.5)))
+        }
+    }
+
+    /// Warm windows on the skyline once the sky is dark enough for them to read: a sparse, seeded grid inside the
+    /// same blocks the silhouette is built from, so the city stays a silhouette with life in it.
+    private static func drawCityLights(_ ctx: CGContext, dark: Bool, width: CGFloat, height: CGFloat,
+                                       base: CGFloat, layer: Int) {
+        guard dark else { return }
+        let blocks = 14
+        let blockWidth = width / CGFloat(blocks)
+        var seed = Seeded(0x51D3_0000 &+ UInt64(max(layer, 0)))
+        for block in 0..<blocks {
+            let stamp = (block &* 73 &+ layer &* 31) % 97
+            let blockHeight = height * (0.10 + CGFloat(stamp % 9) / 100) + base
+            let columns = 4
+            let rows = max(2, Int(blockHeight / (height * 0.026)))
+            for column in 0..<columns {
+                for row in 0..<rows {
+                    guard seed.unit() > 0.80 else { continue }
+                    let x = blockWidth * CGFloat(block) + blockWidth * (0.20 + 0.60 * CGFloat(column) / CGFloat(max(columns - 1, 1)))
+                    // Lit floors sit in the upper half of a block; the street stays dark.
+                    let y = blockHeight * (0.34 + 0.60 * CGFloat(row) / CGFloat(rows))
+                    guard y < blockHeight else { continue }
+                    let warm = seed.unit()
+                    ctx.setFillColor(CGColor(red: 1.0, green: 0.80 + 0.14 * warm, blue: 0.42 + 0.26 * warm,
+                                             alpha: 0.30 + 0.35 * warm))
+                    ctx.fill(CGRect(x: x, y: y, width: blockWidth * 0.038, height: max(height * 0.0026, 1.2)))
                 }
             }
         }
     }
 
-    /// Each scene draws the same three bands differently: skyline steps, rolling hills, jagged peaks, a cliff and
-    /// the water below it.
-    private static func drawLayer(_ ctx: CGContext, scene: WallpaperScene, index: Int, of count: Int,
-                                  color: CGColor, width: CGFloat, height: CGFloat) {
-        let base = height * (0.10 + 0.08 * CGFloat(count - index - 1))
-        ctx.setFillColor(color)
+    /// A conifer treeline along a ridge: seeded triangles of a few sizes, batched into one path and filled once.
+    private static func drawForest(_ ctx: CGContext, ridgeY: (Double) -> CGFloat, colour: SkyRGB,
+                                   width: CGFloat, height: CGFloat, density: Double) {
+        var seed = Seeded(0x7E57_2C19 &+ UInt64(max(Int(density * 10), 1)))
+        let trees = Int(520 * density)
         let path = CGMutablePath()
-        switch scene {
-        case .city:
-            // Pseudo-random skyline: block widths and heights derived, never random per frame.
-            let blocks = 14
-            var x: CGFloat = 0
-            for i in 0..<blocks {
-                let seed = (i &* 73 &+ index &* 31) & 97
-                let bw = width / CGFloat(blocks) * (0.7 + CGFloat(seed % 6) / 10)
-                let bh = height * (0.10 + CGFloat(seed % 9) / 100) + base
-                path.addRect(CGRect(x: x, y: 0, width: min(bw, width - x), height: bh))
-                x += bw
-                if x >= width { break }
-            }
-        default:
-            path.move(to: CGPoint(x: 0, y: 0))
-            let steps = 96
-            for step in 0...steps {
-                let t = CGFloat(step) / CGFloat(steps)
-                let ridge = SceneGeometry.ridge(x: Double(t), layer: index, peakX: scene == .coast ? 0.28 : 0.5)
-                // Coast: the nearest band is the sea, kept low and flat so the cliff reads above it.
-                let amplitude: CGFloat = scene == .alpine ? 0.55 : scene == .countryside ? 0.28 : 0.42
-                let sea = scene == .coast && index == count - 1
-                let y = sea ? height * (0.06 + 0.02 * CGFloat(index)) : base + height * amplitude * CGFloat(ridge)
-                path.addLine(to: CGPoint(x: t * width, y: y))
-            }
-            path.addLine(to: CGPoint(x: width, y: 0))
+        for _ in 0..<trees {
+            let t = seed.unit()
+            let baseY = ridgeY(t) - height * 0.003
+            let treeHeight = height * (0.006 + 0.020 * seed.unit() * seed.unit())
+            let halfWidth = treeHeight * (0.24 + 0.14 * seed.unit())
+            let x = CGFloat(t) * width
+            path.move(to: CGPoint(x: x, y: baseY + treeHeight))
+            path.addLine(to: CGPoint(x: x - halfWidth, y: baseY))
+            path.addLine(to: CGPoint(x: x + halfWidth, y: baseY))
             path.closeSubpath()
         }
+        ctx.saveGState()
+        ctx.setFillColor(CGColor(red: colour.r, green: colour.g, blue: colour.b, alpha: 0.88))
         ctx.addPath(path)
         ctx.fillPath()
+        ctx.restoreGState()
+    }
+
+    /// The near hill's grass: a few hundred seeded blades along the bottom edge, so the closest band has a texture
+    /// the eye can hold on to instead of a flat colour.
+    private static func drawMeadow(_ ctx: CGContext, environment: WallpaperEnvironment, width: CGFloat, height: CGFloat) {
+        let near = environment.layers.last ?? environment.skyBottom
+        let blade = near.mixed(with: SkyRGB(r: 0.02, g: 0.03, b: 0.05), 0.55)
+        var seed = Seeded(0x2A11_9F3D)
+        ctx.saveGState()
+        ctx.setLineCap(.round)
+        ctx.setLineWidth(max(height * 0.0009, 1.2))
+        ctx.setStrokeColor(CGColor(red: blade.r, green: blade.g, blue: blade.b, alpha: 0.75))
+        for _ in 0..<420 {
+            let x = CGFloat(seed.unit()) * width
+            let baseY = CGFloat(seed.unit()) * height * 0.05
+            let bladeHeight = height * (0.012 + 0.045 * CGFloat(seed.unit() * seed.unit()))
+            let lean = width * (CGFloat(seed.unit()) - 0.5) * 0.006
+            ctx.move(to: CGPoint(x: x, y: baseY))
+            ctx.addQuadCurve(to: CGPoint(x: x + lean, y: baseY + bladeHeight),
+                             control: CGPoint(x: x + lean * 0.3, y: baseY + bladeHeight * 0.6))
+            ctx.strokePath()
+        }
+        ctx.restoreGState()
+    }
+
+    /// One grain pass over the whole frame. A 5K sky is 2880 rows of one gradient and 8-bit RGB steps it into bands;
+    /// a whisper of seeded grain is what turns those steps back into air.
+    private static let grainTile: CGImage? = makeGrainTile()
+
+    private static func makeGrainTile() -> CGImage? {
+        let side = 256
+        guard let ctx = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        var seed = Seeded(0x6A17_2E93)
+        for y in 0..<side {
+            for x in 0..<side {
+                let value = seed.unit()
+                let tone = value > 0.5 ? 1.0 : 0.0
+                let alpha = abs(value - 0.5) * 2 * 0.5
+                ctx.setFillColor(CGColor(red: tone, green: tone, blue: tone, alpha: alpha))
+                ctx.fill(CGRect(x: x, y: y, width: 1, height: 1))
+            }
+        }
+        return ctx.makeImage()
+    }
+
+    private static func drawGrain(_ ctx: CGContext, width: CGFloat, height: CGFloat) {
+        guard let tile = grainTile else { return }
+        ctx.saveGState()
+        ctx.setAlpha(0.07)
+        var y: CGFloat = 0
+        while y < height {
+            var x: CGFloat = 0
+            while x < width {
+                ctx.draw(tile, in: CGRect(x: x, y: y, width: 256, height: 256))
+                x += 256
+            }
+            y += 256
+        }
+        ctx.restoreGState()
     }
 }
 

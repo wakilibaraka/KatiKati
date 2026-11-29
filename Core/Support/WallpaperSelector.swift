@@ -425,7 +425,7 @@ enum LunarPosition {
 /// macOS re-showing the old one. Pure and in Core, so the signature itself is unit-tested.
 enum WallpaperFrameSignature {
     /// Bump when the drawing code changes; `version` is part of the digest and its own file-name prefix.
-    static let version = 2
+    static let version = 3
 
     static func of(_ environment: WallpaperEnvironment, _ atmosphere: SkyAtmosphere,
                    version: Int = version) -> String {
