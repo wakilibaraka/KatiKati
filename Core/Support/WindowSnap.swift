@@ -111,6 +111,36 @@ enum GreenButtonBehavior: String, CaseIterable, Codable, Sendable, Identifiable 
     var usesNativeFullscreen: Bool { self == .nativeFullscreen }
 }
 
+/// The green traffic-light button read as a maximize toggle: a plain click fills the work area between
+/// the menu bar and the Dock and stays on the current Space, a second click puts the window back, and
+/// Option-click keeps the system's native full screen. Pure; the tap in `GreenButtonZoomTap` supplies
+/// the click and the Accessibility reads.
+enum GreenButtonZoom {
+    /// Accessibility subrole of the green button itself — what a click has to land on.
+    static let buttonSubrole = "AXFullScreenButton"
+    /// Coverage above which a window counts as filled. Apps clamp sizes they are given (a terminal
+    /// rounds to its cell grid), so frame equality would miss a window that is visually filled.
+    static let fillCoverage: CGFloat = 0.88
+
+    static func isZoomClick(subrole: String?, isNativeFullscreen: Bool, modifiers: CGEventFlags) -> Bool {
+        guard subrole == buttonSubrole, !isNativeFullscreen else { return false }
+        return !modifiers.contains(.maskAlternate)
+    }
+
+    static func isFilled(_ frame: CGRect, in area: CGRect) -> Bool {
+        guard area.width > 0, area.height > 0, !frame.isEmpty else { return false }
+        let overlap = frame.intersection(area)
+        guard !overlap.isNull else { return false }
+        return (overlap.width * overlap.height) / (area.width * area.height) >= fillCoverage
+    }
+
+    /// Where a second click puts a window whose previous frame was never seen (a window that was
+    /// already filled when the first click arrived).
+    static func fallbackRestore(in area: CGRect, fraction: CGFloat = 0.65) -> CGRect {
+        WindowFit.centered(in: area, widthFraction: fraction, heightFraction: fraction)
+    }
+}
+
 /// Drag-snap ghost treatment. `.off` still snaps on release but draws no preview.
 enum SnapPreviewStyle: String, CaseIterable, Codable, Sendable, Identifiable {
     case outline

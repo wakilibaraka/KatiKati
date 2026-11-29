@@ -183,3 +183,14 @@ Verification (single built-in display, tiling on, 15 layer-0 windows):
 - The LG-only parts of AT-9 (external profile geometry, five-window cap spill) were verified on
   2026-11-27 and cannot be re-run on the current single-display setup.
 - The slice table is complete: AT-1 … AT-9 are done, and the launch reshuffle in §8 is fixed.
+
+## 10. Green button maximizes in the current Space (2026-11-29)
+
+Settings → Green Button → "Maximize in Current Space" existed, but it relied on the fullscreen-intent
+tap's *cached* button frame, which lags the window under the pointer; the click then fell through to
+native full screen and a new Space. The new `GreenButtonZoomTap` (`Platform/Windows/WindowSnapService.swift`)
+runs its own `.headInsertEventTap` on a dedicated thread: each click is hit-tested with
+`AXUIElementCopyElementAtPosition`, a click on `AXFullScreenButton` is swallowed, and the window is
+filled to the screen's work area (menu bar to Dock) through `WindowSnapService.place`; a second click
+restores, Option-click stays native full screen. `GreenButtonZoom` holds the pure decisions (subrole,
+Option modifier, 88 % coverage, fallback 65 % centred frame); `GreenButtonZoomTests` covers them.

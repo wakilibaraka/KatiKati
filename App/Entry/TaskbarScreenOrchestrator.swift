@@ -781,6 +781,11 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
             return true
         } : nil
         FullscreenGreenButtonOverride.shared.set(greenButtonHandler)
+        // The green button gets its own click tap: the fullscreen-intent tap decides from a cached
+        // button frame, which lags the window under the pointer, so a click could fall through to
+        // native full screen and a new Space. This tap hit-tests the click itself and is created after
+        // the monitor below, so it sees the click first and can swallow it.
+        if !greenButtonOverride { GreenButtonZoomTap.shared.stop() }
         let enabled = FullscreenIntentDecision.isEnabled(
             settingEnabled: settingsStore.fullscreenIntentEnabled,
             environment: ProcessInfo.processInfo.environment
@@ -789,6 +794,7 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
             fullscreenIntentMonitor?.stop()
             fullscreenIntentMonitor = nil
             fullscreenTapConsumesGreenButton = false
+            GreenButtonZoomTap.shared.stop()
             units.forEach { $0.coordinator.setFullscreenIntentRouting(enabled: false) }
             return
         }
@@ -797,7 +803,10 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
             fullscreenIntentMonitor = nil
             fullscreenTapConsumesGreenButton = false
         }
-        guard fullscreenIntentMonitor == nil else { return }
+        if fullscreenIntentMonitor != nil {
+            GreenButtonZoomTap.shared.start()
+            return
+        }
         fullscreenTapConsumesGreenButton = greenButtonOverride
         let monitor = FullscreenIntentMonitor(
             consumesGreenButton: greenButtonOverride,
@@ -819,6 +828,7 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
         monitor.updatePanelScreens(currentPanelScreenCGFrames)
         monitor.start()
         units.forEach { $0.coordinator.setFullscreenIntentRouting(enabled: true) }
+        GreenButtonZoomTap.shared.start()
     }
 
     /// **不要改回 `Set<CGRect>`**：`CGRect` 的 `Hashable` 一致性是 macOS 15+，编译器只给警告，

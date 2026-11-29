@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import XCTest
 @testable import KatiKati
@@ -641,5 +642,42 @@ final class SnapPickerGeometryTests: XCTestCase {
         XCTAssertEqual(focus.midY, 0.5, accuracy: 0.0001)
         XCTAssertEqual(SnapSizePreset.focus.position, .focus)
         XCTAssertEqual(SnapSizePreset.full.position, .maximize)
+    }
+}
+
+/// The green button as a maximize toggle: fills the work area (menu bar to Dock) instead of moving
+/// the window to its own Space, and puts it back on the next click.
+final class GreenButtonZoomTests: XCTestCase {
+    func testPlainClickOnTheGreenButtonZooms() {
+        XCTAssertTrue(GreenButtonZoom.isZoomClick(subrole: "AXFullScreenButton", isNativeFullscreen: false, modifiers: []))
+    }
+
+    func testOtherClicksKeepTheirOwnBehaviour() {
+        XCTAssertFalse(GreenButtonZoom.isZoomClick(subrole: "AXCloseButton", isNativeFullscreen: false, modifiers: []))
+        XCTAssertFalse(GreenButtonZoom.isZoomClick(subrole: nil, isNativeFullscreen: false, modifiers: []))
+    }
+
+    func testOptionClickAndFullscreenWindowsPassThrough() {
+        // Option-click is the way back to real full screen; a window already in full screen still exits.
+        XCTAssertFalse(GreenButtonZoom.isZoomClick(subrole: "AXFullScreenButton", isNativeFullscreen: false, modifiers: [.maskAlternate]))
+        XCTAssertFalse(GreenButtonZoom.isZoomClick(subrole: "AXFullScreenButton", isNativeFullscreen: true, modifiers: []))
+    }
+
+    func testFilledIsCoverageNotExactFrame() {
+        let area = CGRect(x: 0, y: 0, width: 1000, height: 800)
+        // Terminals round to their cell grid, so a filled window need not match the area exactly.
+        XCTAssertTrue(GreenButtonZoom.isFilled(CGRect(x: 0, y: 0, width: 1000, height: 780), in: area))
+        XCTAssertFalse(GreenButtonZoom.isFilled(CGRect(x: 0, y: 0, width: 700, height: 800), in: area))
+        XCTAssertFalse(GreenButtonZoom.isFilled(CGRect(x: 3000, y: 3000, width: 100, height: 100), in: area))
+        XCTAssertFalse(GreenButtonZoom.isFilled(.zero, in: .zero))
+    }
+
+    func testFallbackRestoreIsCentredAtAFractionOfTheWorkArea() {
+        let area = CGRect(x: 100, y: 50, width: 1000, height: 800)
+        let frame = GreenButtonZoom.fallbackRestore(in: area)
+        XCTAssertEqual(frame.width, 650)
+        XCTAssertEqual(frame.height, 520)
+        XCTAssertEqual(frame.midX, area.midX)
+        XCTAssertEqual(frame.midY, area.midY)
     }
 }
