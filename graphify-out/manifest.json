@@ -450,9 +450,9 @@
     "semantic_hash": "257c404d0125274cc9f11ed78385e0f2"
   },
   "App/Composition/WallpaperEngine.swift": {
-    "mtime": 1795906801.333655,
-    "seen": 1795911528.30895,
-    "ast_hash": "701f951a11c639e10154e78b8871e6cb",
+    "mtime": 1795948292.8428707,
+    "seen": 1795948684.429659,
+    "ast_hash": "6eca7a7da107b7d8996fcefdb608232d",
     "semantic_hash": ""
   },
   "App/Composition/WeatherService.swift": {
