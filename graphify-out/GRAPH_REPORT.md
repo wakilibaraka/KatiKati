@@ -1,7 +1,7 @@
 # Graph Report - KatiKati  (2026-11-29)
 
 ## Corpus Check
-- 1234 files · ~1,359,308 words
+- 1234 files · ~1,359,310 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 29 file(s) not represented in the graph (top: (none) 8, .csv 7, .plist 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `aee4d1ef`
+- Built from commit: `8f0c8b05`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -810,16 +810,16 @@
 10. `AppDelegate` - 209 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Agent approval and restored automation` --references--> `SettingsBackupService`  [INFERRED]
+  Docs/Plans/HYBRID_REMEDIATION_AND_WISHLIST_PLAN.md → Platform/Backup/SettingsBackupService.swift
 - `Defect found and fixed` --references--> `SettingsButtonRow`  [INFERRED]
   Docs/Plans/SIDEDECK_RUNTIME_EVIDENCE.md → App/Scenes/SettingsCard.swift
-- `Advanced is the last tab` --references--> `SettingsTabTests`  [INFERRED]
-  Docs/Archive/Planning/evidence/2026-10-15-advanced-pairs/README.md → Tests/Unit/SettingsTabTests.swift
-- `8.1 Risk register` --references--> `NotchPage`  [INFERRED]
-  Docs/Plans/SIDEDECK_REPLATFORM_PLAN.md → Core/Support/NotchSectionPaging.swift
-- `5.8 Per-surface selection and the match toggle` --references--> `MusicStyleSelection`  [INFERRED]
-  Docs/Plans/MUSIC_WALLPAPER_LOCKSCREEN_PLAN.md → Core/Support/NowPlayingProgress.swift
-- `10.3 Presets (additive; the old ones stay)` --references--> `MusicSurfaceStyle`  [INFERRED]
-  Docs/Plans/MUSIC_WALLPAPER_LOCKSCREEN_PLAN.md → Core/Support/NowPlayingProgress.swift
+- `F3 — minor · two accessibility-tree traps this review had to disprove` --references--> `SettingsEditorRow`  [INFERRED]
+  Docs/Archive/Planning/evidence/2026-10-15-close-out/README.md → App/Scenes/SettingsCard.swift
+- `2. What each page gave up — cards, not controls` --references--> `SettingsRowPair`  [INFERRED]
+  Docs/Archive/Planning/evidence/2026-10-15-page-fit/README.md → App/Scenes/SettingsCard.swift
+- `4. One drift found and fixed (rule 1)` --references--> `SettingsRowPair`  [INFERRED]
+  Docs/Archive/Planning/evidence/2026-10-15-page-fit/README.md → App/Scenes/SettingsCard.swift
 
 ## Import Cycles
 - None detected.
@@ -3547,7 +3547,7 @@ Cohesion: 0.50
 Nodes (4): FailedMoveVerdict, pinnedToTarget, rolledBack, seatGone
 
 ## Knowledge Gaps
-- **5247 isolated node(s):** `.basicAuthorization`, `.basicAuthorization`, `-init`, `-setPlaybackRateelapsedTime`, `-updateMetadataWithTitleartistduration` (+5242 more)
+- **5247 isolated node(s):** `-init`, `-setPlaybackRateelapsedTime`, `-updateMetadataWithTitleartistduration`, `-updateNowPlayingInfo`, `-initWithListener` (+5242 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 8278 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **109 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -3555,15 +3555,15 @@ Nodes (4): FailedMoveVerdict, pinnedToTarget, rolledBack, seatGone
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `CGFloat` connect `CGFloat` to `Binding`, `App Tracker & AX Cache`, `CGRect`, `Drag Controller & Carrier`, `DesktopBoxAppearancePopover`, `AppIconPresentationPreset`, `CalendarService`, `BarMacro`, `PanelCoordinator`, `MenuBarSystemItem`, `AXWindowReader`, `Edge Bar Slots`, `WeatherFullScreenView`, `WindowStripController`, `IslandDisplayTopology`, `WallpaperEngine`, `Identifiable`, `MissionControlReadiness`, `LiveActivityFeed`, `ControlCenterView`, `IconShaderPreset`, `CalendarPanelModels.swift`, `Sendable`, `WidgetEditOverlay`, `DockEvent`, `MusicControlSlot`, `DockAccentSpec`, `WidgetPanelController`, `TileEnv`, `TilingLayoutTests`, `StripDropRouting`, `MusicCardLayout`, `DesktopWidgetPanelController`, `DockStripView`, `StripPointerBoxTests`, `WidgetPagerDotsStrip`, `View`, `WindowIdentityEngine`, `MusicLiveIconOverlay`, `GestureActionTarget`, `WeatherState`, `.shows`, `AIProviderKind`, `DeckViewModel`, `StripDropRoutingTests`, `DockProfileActions`, `DockRGBA`, `.loadedContent`, `DesktopCanvasCoordinator`, `MeetingCallPlatform`, `SystemStatusService`, `MeetingCallPlatform`, `WindowStatus`, `ScrollingStripState`, `RadialDialView`, `TerminalPanelModel`, `NotchPreview`, `TilingTree`, `LiveIslandDockCapsule`, `NSView`, `1. What already exists (grounded, not assumed)`, `WindowLiftAvoidanceController`, `WidgetLayout`, `DiskUsage`, `NativeDockPreferencesService`, `EdgeStyleTokens`, `PermissionOnboardingView`, `AudioOutputSwitcher`, `MenuBarCreativeHubView`, `HoverStyle`, `MusicCardLayout`, `Bool`, `ControlCenterLayout.swift`, `DockHeightDragSession`, `DragLandingPlanTests`, `SettingsWindowContent`, `DesktopResizeHandle`, `.bounds`, `ShelfGridPopupView`, `DockSpacing`, `StripBlockLandingTests`, `HubModule`, `GlobalHotKeyMonitor`, `BarProfile`, `ProductivityServices`, `DockAccentSpec`, `DragConversionPlanTests`, `MusicDesktopWidgetPreset`, `NotchAIPageView`, `StripWheelScroll.swift`, `WeatherIPadChip`, `WindowLiftAvoidanceTests`, `BluetoothDevice`, `.show`, `DockWidgetKit.swift`, `WindowStatus`, `CommandBarResult`, `IslandPrimitives.swift`, `SettingsWallpaperPane`, `NotchContinuousMaskShape`, `Verdict`, `DockWidgetPresetType`, `MusicDesktopWidgetPreset`, `ModernUtilitySquircleIcon`, `.makeCoordinator`, `SkyAtmosphere`, `LauncherIconView`, `WindowLiftAvoidance`, `ClockArtPhase`, `.stripEntryContent`, `IslandContentMeasure`, `.clamp`, `SkyRGB`, `ControlCenterScroll`, `ChipPressGestureModifier`, `.dockPanelRim`, `DockThemeTests`, `steps`, `SideDeckLogicTests`, `WindowSnapTests`, `.islands`, `Multi-Display Optimization Plan — `MD-1` audit → `MD-2`…`MD-6``, `Item`, `ControlCenterPanelController`, `SnapGridDensity`, `PeripheralBadgeState`, `SideDeckConfig`, `StackGridLayout`, `LiveIslandDockCapsule`, `WiFiVolumeFABView`, `LauncherToggleOption`, `SettingsTabTests`, `MonitoredGaugeDiscView`, `MusicScrollCatcher`, `.eventRows`, `WeatherChipPreset`, `NotchLayoutSpecTests`, `ChipView`, `SurfaceTimeTravelCoordinator`, `String`, `TileKind`, `WindowSnapService`, `WebDAVClient`, `RadialDialGeometryTests`, `Task`, `DesktopFolderBoxView`, `QuitAppRules`, `HydrationController`, `WeatherModernChip`, `WarningsTile`, `DockThemeStyle`, `DockAppGroupPopupView`, `WindowTitleTooltip.swift`, `SettingsStageHandle`, `SystemPreviewTabsView`, `CaseIterable`, `TendederoThumbnailView`, `ChipPanelController`, `DesktopWidgetChromeView`, `Text`, `MoveAllWidgetsUndoPlan`, `LauncherChip`, `.resolve`, `String`, `FullscreenIntentDecisionTests`, `.arranged`, `DragLandingPlanTests`, `PinnedFolderChip`, `DrawerCapsuleButton`, `StackPopupChrome`, `DockTelemetryState`, `ShortcutTrigger`, `ObservableObject`, `ResizeCursorGlyph`, `DesktopBoxStore`, `SettingsMusicPane`, `2. Complete 24-Item Code-Grounded Status Matrix`, `DesktopWidgetItem`, `StripContextMenuZoneTests`, `IslandSurfaceView`, `StripDropRouting`, `Target`, `MissionControlWindowFrame`, `DisplayArrangement`, `KeyVisualizerController`, `DockGlassBackdrop`, `FluidRailBody`, `WelcomeGuideView`, `StopwatchModel`, `DesktopWidgetKind`, `.isEnabled`, `DockAppGroupPopupView`, `PanelGeometry`, `NotchMetrics`, `.makeProjection`, `SnapPosition`, `.init`, `String`, `LiveIslandSkin`, `SettingsShell`, `TopProcess`, `DockTelemetryState`, `StripWheelScroll`, `EdgeCounterStore`, `WindowLayoutRestoreController`, `LiveAppActivityProbe`, `IconStudioController`, `ScreenEdgeTopology`, `.mainWindowID`, `SettingsStage`, `StripItem`, `.resolve`, `MissionControlSurface`, `.recognise`, `WindowSwitcherView`, `SnapDragMonitor`, `2026-10-15-tools-page/README.md`, `Sendable`?**
-  _High betweenness centrality (0.113) - this node is a cross-community bridge._
+  _High betweenness centrality (0.128) - this node is a cross-community bridge._
 - **Are the 43 inferred relationships involving `CGFloat` (e.g. with `.renderExampleMoodboardPNG()` and `.pack()`) actually correct?**
   _`CGFloat` has 43 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `.basicAuthorization`, `.basicAuthorization`, `-init` to the rest of the system?**
+- **What connects `-init`, `-setPlaybackRateelapsedTime`, `-updateMetadataWithTitleartistduration` to the rest of the system?**
   _5247 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `CommandBarResult` be split into smaller, more focused modules?**
   _Cohesion score 0.02079596040130224 - nodes in this community are weakly interconnected._
 - **Why does `CGRect` connect `CGRect` to `.installFixtureForTesting`, `SpaceLayoutDirectory`, `PanelCoordinator`, `MenuBarSystemItem`, `AXWindowReader`, `String`, `WeatherFullScreenView`, `IslandDisplayTopology`, `IslandLiveBridge`, `WallpaperEngine`, `Identifiable`, `Sendable`, `FinderP0Tests`, `Foundation`, `MusicControlSlot`, `DockAccentSpec`, `TileEnv`, `TilingLayoutTests`, `LiquidNotchShellView`, `NotchPanelController`, `DesktopWidgetPanelController`, `.resolve`, `DockStripView`, `StripPointerBoxTests`, `GestureActionTarget`, `WindowIdentityEngine`, `.shows`, `AIProviderKind`, `DeckViewModel`, `WelcomeGuideOnboardingTests`, `TerminalPanelController`, `DailyHelpersRules.swift`, `StripDropRoutingTests`, `ScreenTimeController`, `DesktopCanvasCoordinator`, `MeetingCallPlatform`, `ScrollingStripState`, `.isEligible`, `TilingTree`, `LiveIslandDockCapsule`, `WindowLiftAvoidanceController`, `AppInstallLocation`, `HoverStyle`, `DragLandingPlanTests`, `StripBlockLandingTests`, `.bounds`, `AccessibilitySource.swift`, `benchtool.swift`, `DragControllerConversionTests`, `SettingsWallpaperPane`, `FinderTrashTests`, `WeatherIPadChip`, `WindowLiftAvoidanceTests`, `BluetoothDevice`, `.show`, `GreenButtonZoomTap`, `DragShakeWatcher`, `CommandBarResult`, `DictionaryPanelController`, `Verdict`, `NotchContinuousMaskShape`, `MusicDesktopWidgetPreset`, `NativeDockPreferencesService`, `SkyAtmosphere`, `WindowLiftAvoidance`, `PinnedIslandTests`, `ClockArtPhase`, `.stripEntryContent`, `.clamp`, `make_icons.swift`, `String`, `.uuidString`, `WindowSnapTests`, `.islands`, `Multi-Display Optimization Plan — `MD-1` audit → `MD-2`…`MD-6``, `ControlCenterPanelController`, `SideDeckConfig`, `LiveIslandDockCapsule`, `.matchScore`, `AXWindowReadResult`, `TaskbarPerDisplaySeedController`, `MusicScrollCatcher`, `NotchLayoutSpecTests`, `GestureDispatcher`, `SurfaceTimeTravelCoordinator`, `WindowSnapService`, `Task`, `WeatherModernChip`, `DockAppGroupPopupView`, `StayAwakePreset`, `WindowTitleTooltip.swift`, `MusicDesktopPresetView`, `DesktopCapsuleMode`, `ClipEntry`, `ChipPanelController`, `DesktopWidgetChromeView`, `MoveAllWidgetsUndoPlan`, `.buttonTapped`, `String`, `FullscreenIntentDecisionTests`, `DockSnapshot`, `Task`, `ManualPanelHostTests`, `DragLandingPlanTests`, `FullscreenIntentMonitor`, `ShortcutTrigger`, `LayoutCatalog`, `DesktopBoxStore`, `WindowLayoutRestoreController`, `Task`, `NotchHoverMachineTests`, `2. Complete 24-Item Code-Grounded Status Matrix`, `LauncherSearchPosition`, `DesktopWidgetItem`, `StripContextMenuZoneTests`, `MissionControlWindowFrame`, `DisplayArrangement`, `FluidRailBody`, `DesktopWidgetKind`, `CGFloat`, `WidgetMotionPreset`, `NotchGestureTests`, `.fallbacks`, `.isEnabled`, `FullscreenIntentDecision.swift`, `WindowDisplayAttribution`, `PanelGeometry`, `NotchMetrics`, `.makeProjection`, `SkyTint`, `SnapPosition`, `.init`, `DesktopCapsuleView`, `IslandPath.swift`, `VerticalWheelNSView`, `.move`, `SnapPickerController`, `EdgeCounterStore`, `WindowLayoutRestoreController`, `LiveAppActivityProbe`, `IconStudioController`, `NotchTrackPillModel`, `ScreenEdgeTopology`, `SettingsStage`, `.release`, `StripItem`, `MissionControlSurface`, `.recognise`, `SnapDragMonitor`, `2026-10-15-tools-page/README.md`, `String`, `Sendable`, `WindowHandle`?**
-  _High betweenness centrality (0.089) - this node is a cross-community bridge._
+  _High betweenness centrality (0.080) - this node is a cross-community bridge._
 - **Are the 300 inferred relationships involving `CGRect` (e.g. with `.detached()` and `.hostWindow()`) actually correct?**
   _`CGRect` has 300 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Binding` be split into smaller, more focused modules?**
