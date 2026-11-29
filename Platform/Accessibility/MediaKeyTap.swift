@@ -126,11 +126,11 @@ private final class MediaKeyTapShared: @unchecked Sendable {
         recovery.reset()
     }
 
-    func handleDisable(log: Logger) {
+    func handleDisable(type: CGEventType, log: Logger) {
         os_unfair_lock_lock(&lock)
         let port = tap
         os_unfair_lock_unlock(&lock)
-        if !recovery.handleDisable(port: port) {
+        if type != .tapDisabledByTimeout || InputSuspension.shared.isSuspended || !recovery.handleDisable(port: port) {
             log.fault("mediakey-tap-fused")
         }
     }
@@ -159,9 +159,10 @@ private func mediaKeyTapCallback(
     guard let refcon else { return Unmanaged.passUnretained(event) }
     let shared = Unmanaged<MediaKeyTapShared>.fromOpaque(refcon).takeUnretainedValue()
     if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-        shared.handleDisable(log: Logger(subsystem: "com.katikati.app", category: "hud-tap"))
+        shared.handleDisable(type: type, log: Logger(subsystem: "com.katikati.app", category: "hud-tap"))
         return Unmanaged.passUnretained(event)
     }
+    guard !InputSuspension.shared.isSuspended else { return Unmanaged.passUnretained(event) }
     guard type.rawValue == 14 else { return Unmanaged.passUnretained(event) }
     let decoded: MediaKeyEvent? = autoreleasepool {
         guard let nsEvent = NSEvent(cgEvent: event) else { return nil }

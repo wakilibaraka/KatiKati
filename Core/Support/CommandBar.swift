@@ -167,7 +167,6 @@ enum CommandBarActionKind: String, CaseIterable, Sendable {
     case pasteDirectly
     case deleteEntry
     case killProcess
-    case forceKillProcess
     case runAction
 }
 
@@ -227,8 +226,7 @@ enum CommandBarActionResolver {
             }
         case .process:
             return [
-                CommandBarActionItem(id: "kill", title: "Terminate Process", kind: .killProcess, shortcutHint: "⏎"),
-                CommandBarActionItem(id: "forceKill", title: "Force Kill (SIGKILL)", kind: .forceKillProcess, shortcutHint: "⌘⌫", isDestructive: true)
+                CommandBarActionItem(id: "kill", title: "Terminate Process", kind: .killProcess, shortcutHint: "⏎", isDestructive: true)
             ]
         case .action:
             return [

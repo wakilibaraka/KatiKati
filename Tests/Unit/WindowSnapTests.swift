@@ -706,3 +706,15 @@ final class GreenButtonZoomActionTests: XCTestCase {
         XCTAssertEqual(GreenButtonZoom.action(frame: area, area: area, saved: nil), .shrink)
     }
 }
+
+
+final class GreenButtonInputSafetyTests: XCTestCase {
+    func testClickRequiresAnUnexpiredMatchingButton() {
+        let button = CGRect(x: 10, y: 20, width: 14, height: 14)
+        let hit = CGPoint(x: 12, y: 24)
+        XCTAssertTrue(GreenButtonZoom.matchesCachedButton(hit, frame: button, modifiers: [], age: 0.5))
+        XCTAssertFalse(GreenButtonZoom.matchesCachedButton(hit, frame: button, modifiers: [], age: 2))
+        XCTAssertFalse(GreenButtonZoom.matchesCachedButton(hit, frame: button, modifiers: .maskAlternate, age: 0.5))
+        XCTAssertFalse(GreenButtonZoom.matchesCachedButton(.zero, frame: button, modifiers: [], age: 0.5))
+    }
+}

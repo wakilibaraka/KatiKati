@@ -97,9 +97,9 @@ private final class CommandTabShared: @unchecked Sendable {
         recovery.reset()
     }
 
-    func handleDisable(log: Logger) {
+    func handleDisable(type: CGEventType, log: Logger) {
         let port = withLock { tap }
-        if !recovery.handleDisable(port: port) {
+        if type != .tapDisabledByTimeout || InputSuspension.shared.isSuspended || !recovery.handleDisable(port: port) {
             log.fault("commandtab-tap-fused")
         }
     }
@@ -118,9 +118,10 @@ private func commandTabCallback(proxy: CGEventTapProxy, type: CGEventType, event
     guard let refcon else { return Unmanaged.passUnretained(event) }
     let shared = Unmanaged<CommandTabShared>.fromOpaque(refcon).takeUnretainedValue()
     if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-        shared.handleDisable(log: Logger(subsystem: "com.katikati.app", category: "switcher"))
+        shared.handleDisable(type: type, log: Logger(subsystem: "com.katikati.app", category: "switcher"))
         return Unmanaged.passUnretained(event)
     }
+    guard !InputSuspension.shared.isSuspended else { return Unmanaged.passUnretained(event) }
     let flags = event.flags, key = event.getIntegerValueField(.keyboardEventKeycode)
     guard type == .keyDown, key == Int64(kVK_Tab) || key == Int64(kVK_ANSI_Grave),
           flags.contains(.maskCommand), !flags.contains(.maskAlternate), !flags.contains(.maskControl) else {

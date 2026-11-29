@@ -168,27 +168,7 @@ private final class FullscreenIntentAtomicState {
 /// G1 — the one narrow green-button hook. The existing session tap stays the only tap; this box
 /// lets the App layer opt a plain green click into consume-and-maximize without the event thread
 /// touching Accessibility or AppKit. `nil` preserves the original native-fullscreen path.
-final class FullscreenGreenButtonOverride: @unchecked Sendable {
-    static let shared = FullscreenGreenButtonOverride()
-    private var lock = os_unfair_lock_s()
-    private var handler: (() -> Bool)?
 
-    private init() {}
-
-    func set(_ handler: (() -> Bool)?) {
-        os_unfair_lock_lock(&lock)
-        self.handler = handler
-        os_unfair_lock_unlock(&lock)
-    }
-
-    /// Called on the event-tap thread. The handler may only enqueue work and return true.
-    func consume() -> Bool {
-        os_unfair_lock_lock(&lock)
-        let handler = self.handler
-        os_unfair_lock_unlock(&lock)
-        return handler?() ?? false
-    }
-}
 
 private final class FullscreenIntentEventBridge {
     private static let handoffTimeout: DispatchTimeInterval = .milliseconds(150)
@@ -277,9 +257,6 @@ private final class FullscreenIntentEventBridge {
             request = nil
         }
         guard let request else { return false }
-        if request.source == .greenButton, FullscreenGreenButtonOverride.shared.consume() {
-            return true
-        }
         performHandoff(label: request.source.rawValue, pid: request.pid) { [weak self] in
             self?.onIntent(request)
         }
@@ -371,7 +348,6 @@ private final class FullscreenIntentEventTapThread {
     private let logger: Logger
     private let bridge: FullscreenIntentEventBridge
     private let atomicState: FullscreenIntentAtomicState
-    private let consumesGreenButton: Bool
     private var lifecycleLock = os_unfair_lock_s()
     private var recoveryLock = os_unfair_lock_s()
     private var recoveryPolicy = FullscreenEventTapRecoveryPolicy()
@@ -379,18 +355,15 @@ private final class FullscreenIntentEventTapThread {
     private var runLoop: CFRunLoop?
     private var tap: CFMachPort?
     private var stopping = false
-    private let finished = DispatchSemaphore(value: 0)
 
     init(
         logger: Logger,
         bridge: FullscreenIntentEventBridge,
-        atomicState: FullscreenIntentAtomicState,
-        consumesGreenButton: Bool
+        atomicState: FullscreenIntentAtomicState
     ) {
         self.logger = logger
         self.bridge = bridge
         self.atomicState = atomicState
-        self.consumesGreenButton = consumesGreenButton
     }
 
     func start() {
@@ -407,21 +380,17 @@ private final class FullscreenIntentEventTapThread {
 
     func stop() {
         atomicState.setTapEnabled(false)
-        let loop: CFRunLoop? = withLifecycleLock {
+        let (loop, port) = withLifecycleLock {
             stopping = true
-            return runLoop
+            return (runLoop, tap)
         }
+        if let port { CGEvent.tapEnable(tap: port, enable: false) }
         if let loop {
-            CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) { [weak self] in
-                guard let self else { return }
-                if let tap = self.withLifecycleLock({ self.tap }) {
-                    CGEvent.tapEnable(tap: tap, enable: false)
-                    CFMachPortInvalidate(tap)
-                }
+            CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) {
+                if let port { CFMachPortInvalidate(port) }
                 CFRunLoopStop(loop)
             }
             CFRunLoopWakeUp(loop)
-            _ = finished.wait(timeout: .now() + 1)
         }
         withLifecycleLock {
             thread = nil
@@ -441,15 +410,12 @@ private final class FullscreenIntentEventTapThread {
             guard let tap = CGEvent.tapCreate(
                 tap: .cgSessionEventTap,
                 place: .headInsertEventTap,
-                // G1: consume the one green click only when the App opts into that behavior.
-                // Otherwise stay listen-only, which can never stall input.
-                options: consumesGreenButton ? .defaultTap : .listenOnly,
+                options: .listenOnly,
                 eventsOfInterest: mask,
                 callback: Self.callback,
                 userInfo: Unmanaged.passUnretained(self).toOpaque()
             ) else {
                 logger.error("event-tap-create-failed")
-                finished.signal()
                 return
             }
             let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
@@ -461,17 +427,16 @@ private final class FullscreenIntentEventTapThread {
             }
             guard !shouldStop else {
                 CFMachPortInvalidate(tap)
-                finished.signal()
                 return
             }
             CFRunLoopAddSource(currentLoop, source, .commonModes)
-            CGEvent.tapEnable(tap: tap, enable: true)
-            atomicState.setTapEnabled(true)
-            CFRunLoopRun()
+            if !withLifecycleLock({ stopping }) {
+                atomicState.setTapEnabled(true)
+                CFRunLoopRun()
+            }
             atomicState.setTapEnabled(false)
             CGEvent.tapEnable(tap: tap, enable: false)
             CFMachPortInvalidate(tap)
-            finished.signal()
         }
     }
 
@@ -480,8 +445,8 @@ private final class FullscreenIntentEventTapThread {
         let owner = Unmanaged<FullscreenIntentEventTapThread>.fromOpaque(userInfo).takeUnretainedValue()
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             owner.handleDisabled(type: type)
-        } else if owner.bridge.handle(type: type, event: event) {
-            return nil
+        } else if !InputSuspension.shared.isSuspended {
+            _ = owner.bridge.handle(type: type, event: event)
         }
         return Unmanaged.passUnretained(event)
     }
@@ -491,7 +456,8 @@ private final class FullscreenIntentEventTapThread {
         let shouldReenable: Bool = withRecoveryLock {
             recoveryPolicy.recordDisable(at: now)
         }
-        guard shouldReenable, let tap = withLifecycleLock({ self.tap }) else {
+        guard type == .tapDisabledByTimeout, shouldReenable,
+              let tap = withLifecycleLock({ stopping ? nil : self.tap }) else {
             atomicState.setTapEnabled(false)
             logger.fault("event-tap-fused type=\(type.rawValue, privacy: .public)")
             return
@@ -531,6 +497,7 @@ final class FullscreenIntentMonitor {
         let windowFrame: CGRect
         let screenCGFrame: CGRect
         let isFullscreen: Bool
+        let isZoomable: Bool
         let buttonEnabled: Bool
     }
 
@@ -544,7 +511,6 @@ final class FullscreenIntentMonitor {
     private let onSpaceSwitchIntent: (SpaceSwitchDirection, _ displayUUID: String) -> Void
     private let onContextChange: (ContextChange) -> Void
     private let spaceSwitchEnabled: Bool
-    private let consumesGreenButton: Bool
     private lazy var bridge = FullscreenIntentEventBridge(
         state: atomicState,
         logger: logger,
@@ -564,8 +530,7 @@ final class FullscreenIntentMonitor {
     private lazy var tapThread = FullscreenIntentEventTapThread(
         logger: logger,
         bridge: bridge,
-        atomicState: atomicState,
-        consumesGreenButton: consumesGreenButton
+        atomicState: atomicState
     )
 
     private var workspaceActivationObserver: NSObjectProtocol?
@@ -595,16 +560,35 @@ final class FullscreenIntentMonitor {
     private var spaceObserver: NSObjectProtocol?
     private var screenObserver: NSObjectProtocol?
     private var started = false
+    private var greenButtonRefresh: Timer?
+
+    func setGreenButtonCaching(_ enabled: Bool) {
+        if enabled {
+            guard greenButtonRefresh == nil else { return }
+            refreshCache()
+            let timer = Timer(timeInterval: 0.75, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard !InputSuspension.shared.isSuspended else { return }
+                    self?.refreshCache()
+                }
+            }
+            timer.tolerance = 0.1
+            RunLoop.main.add(timer, forMode: .common)
+            greenButtonRefresh = timer
+        } else {
+            greenButtonRefresh?.invalidate()
+            greenButtonRefresh = nil
+            GreenButtonZoomTap.shared.cache(nil)
+        }
+    }
 
     init(
         spaceSwitchEnabled: Bool = DebugSwitch.spaceIntent.isEnabled(in: ProcessInfo.processInfo.environment),
-        consumesGreenButton: Bool = false,
         onIntent: @escaping (FullscreenIntentRequest) -> Void,
         onSpaceSwitchIntent: @escaping (SpaceSwitchDirection, _ displayUUID: String) -> Void,
         onContextChange: @escaping (ContextChange) -> Void
     ) {
         self.spaceSwitchEnabled = spaceSwitchEnabled
-        self.consumesGreenButton = consumesGreenButton
         self.onIntent = onIntent
         self.onSpaceSwitchIntent = onSpaceSwitchIntent
         self.onContextChange = onContextChange
@@ -679,6 +663,7 @@ final class FullscreenIntentMonitor {
     func stop() {
         guard started else { return }
         started = false
+        setGreenButtonCaching(false)
         observationGeneration &+= 1
         cacheGeneration &+= 1
         refreshCoalescer.reset()
@@ -796,6 +781,7 @@ final class FullscreenIntentMonitor {
         observationGeneration &+= 1
         cacheGeneration &+= 1
         atomicState.replaceSnapshot(nil)
+        GreenButtonZoomTap.shared.cache(nil)
         stopAXObservation()
         onContextChange(.activeApplication(pid))
         guard let pid else { return }
@@ -843,8 +829,9 @@ final class FullscreenIntentMonitor {
         let expectedCache = cacheGeneration
         let expectedObservation = observationGeneration
         let screens = Self.screenFrames()
+        let forZoom = greenButtonRefresh != nil
         Task.detached(priority: .userInitiated) {
-            let result = Self.readAXState(pid: pid, screenFrames: screens)
+            let result = Self.readAXState(pid: pid, screenFrames: screens, forZoom: forZoom)
             await MainActor.run { [weak self] in
                 self?.finishCacheRefresh(
                     token: token,
@@ -877,6 +864,12 @@ final class FullscreenIntentMonitor {
             activePID: activePID
         ) {
             if let result {
+                if greenButtonRefresh != nil {
+                    GreenButtonZoomTap.shared.cache(result.isZoomable && result.buttonEnabled && !result.isFullscreen
+                        ? GreenButtonZoomTarget(window: result.element, frame: result.windowFrame,
+                                                buttonFrame: result.buttonFrame, pid: result.pid)
+                        : nil)
+                }
                 registerFocusedElement(result.element, windowID: result.windowID)
                 atomicState.replaceSnapshot(FullscreenIntentSnapshot(
                     generation: expectedCache,
@@ -890,6 +883,7 @@ final class FullscreenIntentMonitor {
                     buttonEnabled: result.buttonEnabled
                 ))
             } else {
+                GreenButtonZoomTap.shared.cache(nil)
                 atomicState.replaceSnapshot(nil)
                 unregisterFocusedElement(observer: axObserver)
             }
@@ -907,6 +901,7 @@ final class FullscreenIntentMonitor {
     private func invalidateCache() {
         cacheGeneration &+= 1
         atomicState.replaceSnapshot(nil)
+        GreenButtonZoomTap.shared.cache(nil)
     }
 
     private func registerFocusedElement(_ element: AXUIElement, windowID: CGWindowID) {
@@ -973,7 +968,8 @@ final class FullscreenIntentMonitor {
 
     nonisolated private static func readAXState(
         pid: pid_t,
-        screenFrames: [CGRect]
+        screenFrames: [CGRect],
+        forZoom: Bool
     ) -> AXReadResult? {
         // Our own windows answer AX in-process, and AppKit asserts main-thread there (crash 2026-10-18).
         guard pid != ProcessInfo.processInfo.processIdentifier else { return nil }
@@ -1022,6 +1018,7 @@ final class FullscreenIntentMonitor {
             windowFrame: windowFrame,
             screenCGFrame: screenFrame,
             isFullscreen: isFullscreen,
+            isZoomable: forZoom && WindowSnapService.isTileable(focused),
             buttonEnabled: reader.boolAttribute(
                 kAXEnabledAttribute as CFString,
                 from: button,

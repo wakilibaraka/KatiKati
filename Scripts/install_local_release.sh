@@ -37,13 +37,14 @@ FALLBACK_IDENTITY="KatiKati Local Code Signing"
 
 # strip_release_binary / verify_release_binary, shared with package_release.sh.
 source "$ROOT/Scripts/lib/release_binary.sh"
+source "$ROOT/Scripts/lib/sign_app.sh"
 source "$ROOT/Scripts/lib/clean_stale_install.sh"
 
 # 回退分支是给没有本项目 Developer ID 证书的人留的（仓库是 GPL 公开的、有 fork），
 # 不是给自己用的 —— 掉进回退分支意味着装出来的包和发布包身份不同，授权会打架。
 IDENTITIES="$(security find-identity -v -p codesigning 2>&1)"
 ENT_SIGN="$ENTITLEMENTS"
-if grep -Fq "\"$DEVELOPER_ID\"" <<<"$IDENTITIES"; then
+if [[ -n "$DEVELOPER_ID" ]] && grep -Fq "\"$DEVELOPER_ID\"" <<<"$IDENTITIES"; then
   IDENTITY="$DEVELOPER_ID"
 elif grep -Fq "\"$FALLBACK_IDENTITY\"" <<<"$IDENTITIES"; then
   IDENTITY="$FALLBACK_IDENTITY"
@@ -67,8 +68,6 @@ if [[ "$IDENTITY" == "$FALLBACK_IDENTITY" ]]; then
   TIMESTAMP_OPT=(--timestamp=none)
 fi
 
-clean_stale_katikati
-
 echo "==> 构建 Release…"
 # Same arch and coverage settings as package_release.sh (see Scripts/lib/release_binary.sh).
 xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release -skipPackagePluginValidation \
@@ -78,7 +77,20 @@ xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release -skipPac
   build >/tmp/katikati-local-install.log 2>&1
 echo "    ok"
 
-STAGE="$(mktemp -d)"
+STAGE="$(mktemp -d "$(dirname "$DEST")/.katikati-install.XXXXXXXX")"
+PREVIOUS="$STAGE/KatiKati.previous"
+cleanup_install() {
+  if [[ -d "$PREVIOUS" && ! -e "$DEST" ]]; then
+    mv "$PREVIOUS" "$DEST" || echo "Previous app remains available at $PREVIOUS" >&2
+  fi
+  if [[ -d "$PREVIOUS" ]]; then
+    echo "Previous app kept at $PREVIOUS"
+  else
+    rm -rf "$STAGE"
+  fi
+}
+trap cleanup_install EXIT
+trap 'exit 1' INT TERM HUP
 APP="$STAGE/$APP_NAME.app"
 cp -R "$PRODUCTS/$BUILT_NAME.app" "$APP"
 cp "$ROOT/LICENSE" "$APP/Contents/Resources/LICENSE"   # 与发布包保持一致
@@ -136,19 +148,23 @@ SIGNED_INFO="$(codesign -dvvv "$APP" 2>&1 || true)"
 grep -q 'flags=.*runtime' <<<"$SIGNED_INFO" \
   || { echo "error: 签名后的 app 没有 hardened runtime 标志" >&2; exit 1; }
 
-echo "==> 退出正在运行的实例…"
-pkill -x "$BUILT_NAME" >/dev/null 2>&1 || true
-for _ in $(seq 1 25); do
-  pgrep -x "$BUILT_NAME" >/dev/null 2>&1 || break
-  sleep 0.2
-done
-
-# 注意花括号：紧跟其后的省略号是多字节字符，写成 $DEST… 会被当成变量名的一部分，
-# 在 set -u 下直接报 unbound variable。
-echo "==> 安装到 ${DEST}…"
-rm -rf "$DEST"
-ditto "$APP" "$DEST"          # 必须用 ditto：普通 cp 不保留符号链接，会破坏签名
-rm -rf "$STAGE"
+codesign --verify --strict "$APP"
+if [[ -e "$DEST" || -L "$DEST" ]]; then
+  [[ -d "$DEST" && ! -L "$DEST" ]] || { echo "Unexpected destination at $DEST" >&2; exit 1; }
+  [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$DEST/Contents/Info.plist")" == com.katikati.app ]] \
+    || { echo "Destination belongs to another app: $DEST" >&2; exit 1; }
+  OLD_REQUIREMENT="$(codesign -d -r- "$DEST" 2>&1 | sed -n 's/^designated => //p')"
+  NEW_REQUIREMENT="$(codesign -d -r- "$APP" 2>&1 | sed -n 's/^designated => //p')"
+  [[ -n "$OLD_REQUIREMENT" && "$OLD_REQUIREMENT" == "$NEW_REQUIREMENT" ]] \
+    || { echo "Signing requirement differs. Keep the installed copy and use its signing identity." >&2; exit 1; }
+fi
+RUNNING="$(katikati_running_executable || true)"
+if [[ -n "$RUNNING" && "$RUNNING" != "$DEST/Contents/MacOS/$BUILT_NAME" ]]; then
+  echo "Quit the other KatiKati copy before installing: $RUNNING" >&2
+  exit 1
+fi
+stop_katikati_at "$DEST/Contents/MacOS/$BUILT_NAME"
+replace_verified_katikati "$APP" "$DEST" "$PREVIOUS"
 
 VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$DEST/Contents/Info.plist")"
 BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$DEST/Contents/Info.plist")"

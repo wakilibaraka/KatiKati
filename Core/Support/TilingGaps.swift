@@ -1,3 +1,4 @@
+import Foundation
 import CoreGraphics
 
 /// Configuration for spacing between and around tiled windows (Phase 26b).
@@ -186,6 +187,8 @@ enum WorkspaceParking {
         /// without a live snapshot. Optional: an older record may not carry them.
         var pid: Int32?
         var cgWindowID: UInt32?
+        var parkedQuartzFrame: CGRect?
+        var processLaunchDate: Date?
 
         init(
             windowID: String,
@@ -194,7 +197,9 @@ enum WorkspaceParking {
             recoveryFrame: CGRect,
             side: StripParking.Side,
             pid: Int32? = nil,
-            cgWindowID: UInt32? = nil
+            cgWindowID: UInt32? = nil,
+            parkedQuartzFrame: CGRect? = nil,
+            processLaunchDate: Date? = nil
         ) {
             self.windowID = windowID
             self.displayKey = displayKey
@@ -203,6 +208,8 @@ enum WorkspaceParking {
             self.side = Self.token(for: side)
             self.pid = pid
             self.cgWindowID = cgWindowID
+            self.parkedQuartzFrame = parkedQuartzFrame
+            self.processLaunchDate = processLaunchDate
         }
 
         var parkingSide: StripParking.Side {

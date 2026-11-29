@@ -10,7 +10,7 @@ extension TilingEngine {
 
     /// Parks one window, persisting its recovery frame *before* moving it.
     func parkWorkspaceWindow(_ id: WindowID, on screen: NSScreen) {
-        guard NSEvent.pressedMouseButtons == 0 else { return }
+        guard NSEvent.pressedMouseButtons == 0, !InputSuspension.shared.isSuspended else { return }
         guard let record = lastWindows[id], let cg = record.cgWindowID, cg != 0 else { return }
         guard record.status == .active || record.status == .inactive else { return }
         guard parkedWorkspaceWindows[cg] == nil else { return }
@@ -35,6 +35,8 @@ extension TilingEngine {
         let side = WorkspaceParking.side(neighbourOnRight: neighbourRight)
         let cocoaRecovery = cocoaFrame(quartzRecovery, primaryMaxY: primaryMaxY)
         let parkedCocoa = WorkspaceParking.parked(cocoaRecovery, in: area, side: side)
+        let requested = quartzFrame(parkedCocoa, primaryMaxY: primaryMaxY)
+        guard let launchDate = NSRunningApplication(processIdentifier: record.pid)?.launchDate else { return }
 
         // The frame to return to when tiling is switched off, for a window tiling has never seen in
         // place (a window that was already parked when the pass first looked at it).
@@ -49,12 +51,18 @@ extension TilingEngine {
             recoveryFrame: cocoaRecovery,
             side: side,
             pid: record.pid,
-            cgWindowID: UInt32(cg)
+            cgWindowID: UInt32(cg),
+            parkedQuartzFrame: requested,
+            processLaunchDate: launchDate
         )
+        guard persistParkedWorkspaceWindows() else {
+            parkedWorkspaceWindows.removeValue(forKey: cg)
+            return
+        }
+        guard let actual = writeFrame(requested, pid: record.pid, cgWindowID: cg) else { return }
+        parkedWorkspaceWindows[cg]?.parkedQuartzFrame = actual
         persistParkedWorkspaceWindows()
-
-        writeFrame(quartzFrame(parkedCocoa, primaryMaxY: primaryMaxY), pid: record.pid, cgWindowID: cg)
-        lastAppliedFrames[cg] = quartzFrame(parkedCocoa, primaryMaxY: primaryMaxY)
+        lastAppliedFrames[cg] = actual
         lastAppliedAt[cg] = ProcessInfo.processInfo.systemUptime
     }
 
@@ -83,8 +91,8 @@ extension TilingEngine {
             guard let pid = record.pid, pid > 0 else { continue }
             let quartz = quartzFrame(WorkspaceParking.revealFrame(record.recoveryFrame, in: area),
                                      primaryMaxY: primaryMaxY)
-            writeFrame(quartz, pid: pid, cgWindowID: cg)
-            lastAppliedFrames[cg] = quartz
+            guard let actual = restoreParked(record, cg: cg, pid: pid, destination: quartz) else { continue }
+            lastAppliedFrames[cg] = actual
             lastAppliedAt[cg] = ProcessInfo.processInfo.systemUptime
             parkedWorkspaceWindows.removeValue(forKey: cg)
         }
@@ -110,8 +118,8 @@ extension TilingEngine {
             guard let pid = record.pid, pid > 0 else { continue }
             let quartz = quartzFrame(WorkspaceParking.revealFrame(record.recoveryFrame, in: area),
                                      primaryMaxY: primaryMaxY)
-            writeFrame(quartz, pid: pid, cgWindowID: cg)
-            lastAppliedFrames[cg] = quartz
+            guard let actual = restoreParked(record, cg: cg, pid: pid, destination: quartz) else { continue }
+            lastAppliedFrames[cg] = actual
             lastAppliedAt[cg] = ProcessInfo.processInfo.systemUptime
             parkedWorkspaceWindows.removeValue(forKey: cg)
         }
@@ -150,30 +158,38 @@ extension TilingEngine {
         let screens = NSScreen.screens
         let primaryMaxY = screens.first?.frame.maxY ?? 0
         for (cg, record) in parkedWorkspaceWindows {
-            guard let pid = lastWindows.values.first(where: { $0.cgWindowID == cg })?.pid ?? record.pid,
-                  pid > 0 else { continue }
-            writeFrame(quartzFrame(record.recoveryFrame, primaryMaxY: primaryMaxY), pid: pid, cgWindowID: cg)
+            guard let pid = record.pid, pid > 0 else { continue }
+            let destination = quartzFrame(record.recoveryFrame, primaryMaxY: primaryMaxY)
+            if let actual = restoreParked(record, cg: cg, pid: pid, destination: destination) {
+                lastAppliedFrames[cg] = actual
+                parkedWorkspaceWindows.removeValue(forKey: cg)
+            }
         }
-        parkedWorkspaceWindows.removeAll()
         persistParkedWorkspaceWindows()
     }
 
-    /// Startup recovery: a parked file with no running session means the last session died after
-    /// parking. Put those windows back before anything else touches them.
     func recoverParkedWorkspacesOnStart() {
         guard let url = parkedWorkspaceFileURL(),
               let data = try? Data(contentsOf: url),
               let records = try? JSONDecoder().decode([WorkspaceParking.Record].self, from: data),
               !records.isEmpty else { return }
-
-        let screens = NSScreen.screens
-        let primaryMaxY = screens.first?.frame.maxY ?? 0
         for record in records {
-            guard let cg = record.cgWindowID, let pid = record.pid, pid > 0 else { continue }
-            writeFrame(quartzFrame(record.recoveryFrame, primaryMaxY: primaryMaxY), pid: pid, cgWindowID: cg)
+            if let cg = record.cgWindowID { parkedWorkspaceWindows[cg] = record }
         }
-        parkedWorkspaceWindows.removeAll()
-        try? FileManager.default.removeItem(at: url)
+        revealAllParkedWorkspaces()
+    }
+
+    private func restoreParked(_ record: WorkspaceParking.Record, cg: CGWindowID,
+                               pid: pid_t, destination: CGRect) -> CGRect? {
+        guard pid != getpid(), record.pid == pid, record.cgWindowID == cg,
+              let launchDate = record.processLaunchDate,
+              NSRunningApplication(processIdentifier: pid)?.launchDate == launchDate,
+              let applied = record.parkedQuartzFrame,
+              let element = AXElementCache.shared.element(pid: pid, cgWindowID: cg) ?? axElement(for: pid, cgWindowID: cg),
+              let current = WindowSnapService.frame(of: AXMessagingPolicy.applyTimeout(element)) else { return nil }
+        if current == destination { return current }
+        guard current == applied else { return nil }
+        return writeFrame(destination, pid: pid, cgWindowID: cg)
     }
 
     // MARK: - Frame conversion
@@ -199,15 +215,18 @@ extension TilingEngine {
 
     /// Mode 0600, like the rest of the app's private state. Written before a window moves and
     /// rewritten after every restore, so the file always matches what is off screen.
-    func persistParkedWorkspaceWindows() {
-        guard let url = parkedWorkspaceFileURL() else { return }
+    @discardableResult
+    func persistParkedWorkspaceWindows() -> Bool {
+        guard let url = parkedWorkspaceFileURL() else { return false }
         do {
             try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             let data = try JSONEncoder().encode(Array(parkedWorkspaceWindows.values))
             try data.write(to: url, options: [.atomic])
             try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+            return true
         } catch {
             log.error("workspace parking persist failed: \(error.localizedDescription, privacy: .public)")
+            return false
         }
     }
 

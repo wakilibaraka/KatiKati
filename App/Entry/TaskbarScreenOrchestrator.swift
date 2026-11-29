@@ -70,7 +70,6 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
     private var greenButtonSubscription: AnyCancellable?
     private var snapSettingsSubscription: AnyCancellable?
     private var fullscreenIntentMonitor: FullscreenIntentMonitor?
-    private var fullscreenTapConsumesGreenButton = false
     private var perDisplaySeedController: TaskbarPerDisplaySeedController?
     private let snapDragMonitor = SnapDragMonitor()
 
@@ -275,6 +274,16 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
     }
 
     /// 权限丢失：拆掉全部单元与共享件。不做对称的 resume（权限恢复后是整个进程重启）。
+    func dismissInputOverlays() {
+        cancelInteractiveHeightResize()
+        dragController.cancelDrag()
+        dragController.closeCarrierSurfaces()
+        units.forEach {
+            $0.coordinator.chipPanelStorage?.hide()
+            $0.coordinator.closeFolderPopup(immediately: true)
+        }
+    }
+
     func suspendAndRelease() {
         guard !isSuspended else { return }
         isSuspended = true
@@ -288,8 +297,6 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
         stopMenuTrackingPoll()
         fullscreenIntentMonitor?.stop()
         fullscreenIntentMonitor = nil
-        fullscreenTapConsumesGreenButton = false
-        FullscreenGreenButtonOverride.shared.set(nil)
         snapDragMonitor.setEnabled(false, style: .off, edgeMargin: 12)
         for unit in units {
             unit.coordinator.setFullscreenIntentRouting(enabled: false)
@@ -770,51 +777,29 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
     // MARK: - 全屏意图 tap（全进程唯一）
 
     private func reconcileFullscreenIntentMonitor() {
-        let greenButtonOverride = settingsStore.greenButtonBehavior == .maximizeInCurrentSpace && !isSuspended
-        // Two taps must not both claim the green click: whichever runs first would swallow it, and the
-        // other would then act on a window it never saw clicked. With Accessibility granted the
-        // dedicated green-button tap owns the click outright; the fullscreen-intent tap stays
-        // listen-only and keeps watching the keyboard shortcut.
-        let dedicatedGreenButtonTap = greenButtonOverride && AXIsProcessTrusted()
-        // Typed, not inferred from the ternary: the CI toolchain reads the closure/nil pair as two
-        // different generic returns (Void vs `WindowSnapService.Outcome`) and refuses the call.
-        let greenButtonHandler: (() -> Bool)? = greenButtonOverride && !dedicatedGreenButtonTap ? {
-            // Event-thread safe: only hop to main; the AX write happens after the click is consumed.
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated { _ = WindowSnapService.apply(.maximize) }
-            }
-            return true
-        } : nil
-        FullscreenGreenButtonOverride.shared.set(greenButtonHandler)
-        // The green button gets its own click tap: the fullscreen-intent tap decides from a cached
-        // button frame, which lags the window under the pointer, so a click could fall through to
-        // native full screen and a new Space. This tap hit-tests the click itself and is created after
-        // the monitor below, so it sees the click first and can swallow it.
-        if !greenButtonOverride { GreenButtonZoomTap.shared.stop() }
-        let enabled = FullscreenIntentDecision.isEnabled(
+        let maximize = settingsStore.greenButtonBehavior == .maximizeInCurrentSpace
+            && !isSuspended && AXIsProcessTrusted()
+        if maximize {
+            GreenButtonZoomTap.shared.start()
+        } else {
+            GreenButtonZoomTap.shared.stop()
+        }
+        let observesFullscreen = FullscreenIntentDecision.isEnabled(
             settingEnabled: settingsStore.fullscreenIntentEnabled,
             environment: ProcessInfo.processInfo.environment
-        ) || greenButtonOverride
-        guard enabled, !isSuspended else {
+        )
+        guard !isSuspended, observesFullscreen || maximize else {
             fullscreenIntentMonitor?.stop()
             fullscreenIntentMonitor = nil
-            fullscreenTapConsumesGreenButton = false
-            GreenButtonZoomTap.shared.stop()
             units.forEach { $0.coordinator.setFullscreenIntentRouting(enabled: false) }
             return
         }
-        if fullscreenIntentMonitor != nil, fullscreenTapConsumesGreenButton != (greenButtonOverride && !dedicatedGreenButtonTap) {
-            fullscreenIntentMonitor?.stop()
-            fullscreenIntentMonitor = nil
-            fullscreenTapConsumesGreenButton = false
-        }
-        if fullscreenIntentMonitor != nil {
-            GreenButtonZoomTap.shared.start()
+        units.forEach { $0.coordinator.setFullscreenIntentRouting(enabled: observesFullscreen) }
+        if let monitor = fullscreenIntentMonitor {
+            monitor.setGreenButtonCaching(maximize)
             return
         }
-        fullscreenTapConsumesGreenButton = greenButtonOverride && !dedicatedGreenButtonTap
         let monitor = FullscreenIntentMonitor(
-            consumesGreenButton: greenButtonOverride && !dedicatedGreenButtonTap,
             // 广播：每个单元用自己的 screenCGFrame 守卫决定动不动手——一块屏进全屏只藏那块屏的条。
             onIntent: { [weak self] request in
                 self?.units.forEach { $0.coordinator.beginFullscreenIntent(request) }
@@ -832,8 +817,7 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
         fullscreenIntentMonitor = monitor
         monitor.updatePanelScreens(currentPanelScreenCGFrames)
         monitor.start()
-        units.forEach { $0.coordinator.setFullscreenIntentRouting(enabled: true) }
-        GreenButtonZoomTap.shared.start()
+        monitor.setGreenButtonCaching(maximize)
     }
 
     /// **不要改回 `Set<CGRect>`**：`CGRect` 的 `Hashable` 一致性是 macOS 15+，编译器只给警告，

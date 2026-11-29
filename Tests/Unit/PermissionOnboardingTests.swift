@@ -649,3 +649,28 @@ private final class PermissionSpy {
         )
     }
 }
+
+
+final class InputSuspensionTests: XCTestCase {
+    func testPermissionTransitionInvalidatesCaptureAndDoesNotClearSessionLock() {
+        let input = InputSuspension()
+        let capture = input.generation
+        input.set(.privacySettings, active: true)
+        input.set(.sessionInactive, active: true)
+        input.set(.privacySettings, active: false)
+        XCTAssertTrue(input.isSuspended)
+        input.set(.sessionInactive, active: false)
+        XCTAssertFalse(input.isSuspended)
+        XCTAssertFalse(input.permits(capture))
+        XCTAssertTrue(input.permits(input.generation))
+    }
+
+    func testStopRejectsAWorkerThatHasNotRegisteredYet() {
+        let lifetime = InputTapLifetime()
+        let old = lifetime.start()
+        lifetime.stop()
+        let current = lifetime.start()
+        XCTAssertFalse(lifetime.isCurrent(old))
+        XCTAssertTrue(lifetime.isCurrent(current))
+    }
+}

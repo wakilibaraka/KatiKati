@@ -34,8 +34,7 @@ final class KeyGuardService: ObservableObject {
     static let finderKeysKey = "com.katikati.keyguard.finderKeys"
     static let passthroughAppsKey = "com.katikati.keyguard.passthroughApps"
     static let snippetExpansionKey = "com.katikati.snippets.expand"
-    /// Phase 12: a cleaning lock's deadline, persisted so a crash mid-lock cannot leave the keyboard
-    /// disabled until ⌃⌥⌘P (see `CleaningLock.launchDecision`).
+    /// Recognizes cleaning locks left by old builds and clears them on launch.
     static let cleaningEndKey = "com.katikati.keyguard.cleaningEnd"
 
     @Published private(set) var isPaused = UserDefaults.standard.bool(forKey: KeyGuardService.pauseKey)
@@ -97,9 +96,10 @@ final class KeyGuardService: ObservableObject {
 
     private let log = Logger(subsystem: "com.katikati.app", category: "keyguard")
     private var tapThread: Thread?
-    private var tapRunLoop: CFRunLoop?
-    private var tap: CFMachPort?
     private let shared = KeyGuardShared()
+    private var focusTimer: Timer?
+    private var focusProbeInFlight = false
+    private var focusGeneration: UInt64 = 0
     private var started = false
     private var frontmostObserver: NSObjectProtocol?
     private var frontmostBundleID: String?
@@ -139,27 +139,19 @@ final class KeyGuardService: ObservableObject {
     /// Seconds left on a timed cleaning lock, nil when none runs.
     @Published private(set) var cleaningRemaining: Int?
     private var cleaningTimer: Timer?
-    private var cleaningEnd: Date?
+    private var cleaningEnd: TimeInterval?
+    private var pauseBeforeCleaning = false
 
-    /// The lock's deadline is the only thing here that is reconciled at launch: the pause it uses is
-    /// persisted, so a crash mid-lock used to come up locked. A window that has already passed
-    /// releases it; a window still running resumes with the time left.
     init() {
-        let stored = UserDefaults.standard.object(forKey: Self.cleaningEndKey) as? Date
-        switch CleaningLock.launchDecision(deadline: stored, now: Date()) {
-        case .resume(let seconds):
-            cleaningEnd = stored
-            cleaningRemaining = seconds
-            startCleaningTimer()
-        case .release:
-            UserDefaults.standard.removeObject(forKey: Self.cleaningEndKey)
-            // Only a deadline we just expired may unpause: with no deadline at all the pause is the
-            // user's own (24b) and stays theirs. `stored == nil` is that case.
-            if stored != nil {
-                isPaused = false
-                UserDefaults.standard.set(false, forKey: Self.pauseKey)
-            }
-        }
+        if Self.clearInterruptedCleaningLock(in: .standard) { isPaused = false }
+    }
+
+    @discardableResult
+    static func clearInterruptedCleaningLock(in defaults: UserDefaults) -> Bool {
+        guard defaults.object(forKey: cleaningEndKey) != nil else { return false }
+        defaults.set(false, forKey: pauseKey)
+        defaults.removeObject(forKey: cleaningEndKey)
+        return true
     }
 
     /// A timed pause for wiping the keyboard. Reuses the Phase 24b swallow-all + fixed ⌃⌥⌘P unlock, and
@@ -179,10 +171,13 @@ final class KeyGuardService: ObservableObject {
             }
             return false
         }
-        let end = Date().addingTimeInterval(CleaningLock.clamped(seconds))
+        let duration = CleaningLock.clamped(seconds)
+        let end = ProcessInfo.processInfo.systemUptime + duration
+        if cleaningEnd == nil { pauseBeforeCleaning = isPaused }
         cleaningEnd = end
-        UserDefaults.standard.set(end, forKey: Self.cleaningEndKey)
-        cleaningRemaining = Int(end.timeIntervalSinceNow.rounded(.up))
+        UserDefaults.standard.set(true, forKey: Self.cleaningEndKey)
+        cleaningRemaining = Int(duration.rounded(.up))
+        shared.setCleaningDeadline(end)
         setPaused(true)
         startCleaningTimer()
         return isPaused
@@ -191,7 +186,7 @@ final class KeyGuardService: ObservableObject {
     func endCleaningLock() {
         guard cleaningEnd != nil else { return }
         cancelCleaningLock()
-        setPaused(false)
+        setPaused(pauseBeforeCleaning)
     }
 
     private func startCleaningTimer() {
@@ -207,6 +202,7 @@ final class KeyGuardService: ObservableObject {
     private func cancelCleaningLock() {
         cleaningTimer?.invalidate(); cleaningTimer = nil
         cleaningEnd = nil
+        shared.setCleaningDeadline(nil)
         cleaningRemaining = nil
         UserDefaults.standard.removeObject(forKey: Self.cleaningEndKey)
     }
@@ -215,7 +211,7 @@ final class KeyGuardService: ObservableObject {
         guard let end = cleaningEnd else { return }
         // Unlocked early by the chord: just clean up the countdown.
         if !isPaused { cancelCleaningLock(); return }
-        let left = Int(end.timeIntervalSinceNow.rounded(.up))
+        let left = Int((end - ProcessInfo.processInfo.systemUptime).rounded(.up))
         if left <= 0 { endCleaningLock() } else { cleaningRemaining = left }
     }
 
@@ -430,6 +426,7 @@ final class KeyGuardService: ObservableObject {
         let anyOn = isPaused || isSlowQuitEnabled || isVisualizerEnabled || isCapsProtectionEnabled
             || isFinderKeysEnabled || isSnippetExpansionEnabled || keyAudioOn || doubleTapCmdOn
         if anyOn, !started { start() } else if !anyOn, started { stop() }
+        configureFocusProbe()
         updateVisualizerTimer()
     }
 
@@ -449,26 +446,49 @@ final class KeyGuardService: ObservableObject {
 
     private func frontmostChanged(_ app: NSRunningApplication?) {
         frontmostBundleID = app?.bundleIdentifier
+        focusGeneration &+= 1
+        shared.cacheFocus(nil)
+        configureFocusProbe()
         guard isSlowQuitEnabled || isFinderKeysEnabled || isSnippetExpansionEnabled else { return }
         shared.update(state: makeState())
+    }
+
+    private func configureFocusProbe() {
+        guard started, isFinderKeysEnabled, frontmostBundleID == "com.apple.finder" else {
+            focusTimer?.invalidate()
+            focusTimer = nil
+            shared.cacheFocus(nil)
+            return
+        }
+        guard focusTimer == nil else { return }
+        probeFinderFocus()
+        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.probeFinderFocus() }
+        }
+        timer.tolerance = 0.05
+        RunLoop.main.add(timer, forMode: .common)
+        focusTimer = timer
+    }
+
+    private func probeFinderFocus() {
+        guard !focusProbeInFlight, !InputSuspension.shared.isSuspended else { return }
+        focusProbeInFlight = true
+        let generation = focusGeneration
+        let session = InputSuspension.shared.generation
+        let start = ProcessInfo.processInfo.systemUptime
+        Task { @MainActor [weak self] in
+            let focused = await Task.detached(priority: .utility) { KeyGuardShared.probeFocusedTextInput() }.value
+            guard let self else { return }
+            self.focusProbeInFlight = false
+            guard self.started, self.focusGeneration == generation, InputSuspension.shared.permits(session),
+                  ProcessInfo.processInfo.systemUptime - start < 0.25 else { return }
+            self.shared.cacheFocus(focused)
+        }
     }
 
     private func start() {
         guard Self.hasPermission else {
             log.warning("KeyGuard needs Input Monitoring; not starting")
-            isPaused = false
-            isSlowQuitEnabled = false
-            isVisualizerEnabled = false
-            isCapsProtectionEnabled = false
-            isFinderKeysEnabled = false
-            isSnippetExpansionEnabled = false
-            UserDefaults.standard.set(false, forKey: Self.pauseKey)
-            UserDefaults.standard.set(false, forKey: Self.slowQuitKey)
-            UserDefaults.standard.set(false, forKey: Self.visualizerKey)
-            UserDefaults.standard.set(false, forKey: Self.capsProtectionKey)
-            UserDefaults.standard.set(false, forKey: Self.finderKeysKey)
-            UserDefaults.standard.set(false, forKey: Self.snippetExpansionKey)
-            shared.update(state: makeState())
             return
         }
         shared.onAction = { [weak self] action in
@@ -487,7 +507,7 @@ final class KeyGuardService: ObservableObject {
         shared.onVisualizerActivity = { [weak self] in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.startVisualizerTimerIfNeeded() } }
         }
-        shared.tapRecovery.reset()
+        let generation = shared.lifetime.start()
         let thread = Thread { [shared, weak self] in
             let mask: CGEventMask = (1 << CGEventType.keyDown.rawValue) |
                                    (1 << CGEventType.keyUp.rawValue) |
@@ -495,15 +515,22 @@ final class KeyGuardService: ObservableObject {
             let refcon = Unmanaged.passUnretained(shared).toOpaque()
             guard let port = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
                                                eventsOfInterest: mask, callback: keyGuardTapCallback, userInfo: refcon) else {
-                DispatchQueue.main.async { MainActor.assumeIsolated { self?.tapFailed() } }
+                DispatchQueue.main.async {
+                    guard shared.lifetime.isCurrent(generation) else { return }
+                    self?.tapFailed()
+                }
                 return
             }
-            shared.port = port
             let source = CFMachPortCreateRunLoopSource(nil, port, 0)
-            let loop = CFRunLoopGetCurrent()
+            guard let loop = CFRunLoopGetCurrent(), let source else {
+                CFMachPortInvalidate(port)
+                return
+            }
             CFRunLoopAddSource(loop, source, .commonModes)
-            DispatchQueue.main.async { MainActor.assumeIsolated { self?.tapRunLoop = loop; self?.tap = port } }
-            CFRunLoopRun()
+            if shared.lifetime.register(port, on: loop, generation: generation) {
+                CFRunLoopRun()
+            }
+            CFMachPortInvalidate(port)
         }
         thread.name = "com.katikati.keyguard"
         thread.qualityOfService = .userInteractive
@@ -521,16 +548,16 @@ final class KeyGuardService: ObservableObject {
         visualizerTimer?.invalidate()
         visualizerTimer = nil
         keyOverlay?.hide()
-        if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
-        if let loop = tapRunLoop { CFRunLoopStop(loop) }
-        tap = nil; tapRunLoop = nil; tapThread = nil; started = false
-        shared.port = nil // a late tapDisabled callback must not revive a tap we stopped
+        shared.lifetime.stop()
+        tapThread = nil
+        started = false
+        focusGeneration &+= 1
+        configureFocusProbe()
         if let frontmostObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(frontmostObserver)
             self.frontmostObserver = nil
         }
         frontmostBundleID = nil
-        shared.tapRecovery.reset()
         shared.reset()
     }
 
@@ -725,6 +752,33 @@ final class KeyGuardShared: @unchecked Sendable {
     private let focusedTextInputProbe: () -> Bool
     private let lock = NSLock()
     private var state = KeyGuardState(unlockKey: keyGuardUnlock)
+    private var cleaningDeadline: TimeInterval?
+    private var cachedFocus: (isTextField: Bool, time: TimeInterval)?
+
+    func cacheFocus(_ isTextField: Bool?) {
+        lock.lock()
+        defer { lock.unlock() }
+        cachedFocus = isTextField.map { ($0, ProcessInfo.processInfo.systemUptime) }
+    }
+
+    func textFocusForTap() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let cachedFocus, ProcessInfo.processInfo.systemUptime - cachedFocus.time < 0.4 else { return true }
+        return cachedFocus.isTextField
+    }
+
+    func setCleaningDeadline(_ deadline: TimeInterval?) {
+        lock.lock()
+        defer { lock.unlock() }
+        cleaningDeadline = deadline
+    }
+
+    func mayFilter(at uptime: TimeInterval) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return cleaningDeadline.map { uptime < $0 } ?? true
+    }
     private var caps = KeyVisualizerBuffer()
     private var capsPrunedAt = Date.distantPast
     private var visualizerOn = false
@@ -745,8 +799,7 @@ final class KeyGuardShared: @unchecked Sendable {
     var isCallActive: Bool = false
     /// Marks the caps events we post ourselves so they pass back through this tap untouched.
     static let syntheticTag: Int64 = 0x4B41544931 // "KATI1"
-    let tapRecovery = EventTapRecoveryBox()
-    var port: CFMachPort?
+    let lifetime = InputTapLifetime()
     var onAction: (KeyGuardAction) -> Void = { _ in }
     var onGlobalPaste: (() -> Void)?
     var onVisualizerActivity: (() -> Void)?
@@ -760,16 +813,16 @@ final class KeyGuardShared: @unchecked Sendable {
     }
 
     nonisolated static func probeFocusedTextInput() -> Bool {
-        guard AXIsProcessTrusted() else { return false }
+        guard AXIsProcessTrusted() else { return true }
         let systemWide = AXUIElementCreateSystemWide()
         AXUIElementSetMessagingTimeout(systemWide, 0.05)
         var focusedRef: CFTypeRef?
         guard AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focusedRef) == .success,
-              let focused = focusedRef else { return false }
+              let focused = focusedRef else { return true }
         let element = focused as! AXUIElement
         var roleRef: CFTypeRef?
         guard AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &roleRef) == .success,
-              let role = roleRef as? String else { return false }
+              let role = roleRef as? String else { return true }
         return ["AXTextField", "AXTextArea", "AXSearchField", "AXComboBox"].contains(role)
     }
 
@@ -1033,7 +1086,14 @@ private func keyGuardTapCallback(proxy: CGEventTapProxy, type: CGEventType, even
     guard let refcon else { return Unmanaged.passUnretained(event) }
     let shared = Unmanaged<KeyGuardShared>.fromOpaque(refcon).takeUnretainedValue()
     if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-        _ = shared.tapRecovery.handleDisable(port: shared.port)
+        shared.lifetime.disable()
+        PermissionBootstrap.log.fault("keyguard tap disabled type=\(type.rawValue)")
+        return Unmanaged.passUnretained(event)
+    }
+    let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
+    guard !InputSuspension.shared.isSuspended,
+          shared.mayFilter(at: ProcessInfo.processInfo.systemUptime),
+          !InputRecoveryChord.isForceQuit(keyCode: keyCode, flags: event.flags) else {
         return Unmanaged.passUnretained(event)
     }
     if type == .flagsChanged {
@@ -1084,7 +1144,7 @@ private func keyGuardTapCallback(proxy: CGEventTapProxy, type: CGEventType, even
         shared.record(symbol: symbol)
     }
     let isRepeat = type == .keyDown && event.getIntegerValueField(.keyboardEventAutorepeat) != 0
-    let outcome = shared.decide(keyEvent, isRepeat: isRepeat)
+    let outcome = shared.decide(keyEvent, isRepeat: isRepeat, isTextFieldFocused: shared.textFocusForTap())
     if DebugSwitch.keyGuardTrace.isEnabled() {
         keyGuardLog.debug("keyguard \(String(describing: keyEvent)) -> \(String(describing: outcome.decision))")
     }
@@ -1190,15 +1250,9 @@ final class GestureDispatcher: ObservableObject {
     private var visualizerConsumers = 0
     private var reducer = GestureClassificationReducer()
     private var snapCycle = SnapCycleState()
-    private var devices: [AnyObject] = []
-    private var stopFn: (@convention(c) (UnsafeMutableRawPointer) -> Void)?
+    private var trackpadSubscription: UUID?
     private var lastRadialEdgeAt: Date = .distantPast
 
-    private typealias Frames = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Int32, Double, Int32) -> Int32
-    private typealias CreateList = @convention(c) () -> Unmanaged<CFArray>
-    private typealias Register = @convention(c) (UnsafeMutableRawPointer, Frames) -> Void
-    private typealias Start = @convention(c) (UnsafeMutableRawPointer, Int32) -> Void
-    private typealias Stop = @convention(c) (UnsafeMutableRawPointer) -> Void
 
     func setEnabled(_ on: Bool) {
         isEnabled = on
@@ -1263,42 +1317,18 @@ final class GestureDispatcher: ObservableObject {
     func endVisualizer() { visualizerConsumers = max(0, visualizerConsumers - 1); if visualizerConsumers == 0 { livePoints = [] }; syncMonitor() }
 
     func syncMonitor() {
-        let needsMonitor = isEnabled || visualizerConsumers > 0 || radialEdgeTrigger != .off
-        if needsMonitor, devices.isEmpty {
-            startMonitor()
-        } else if !needsMonitor, !devices.isEmpty {
-            stopMonitor()
+        let needsMonitor = (isEnabled || visualizerConsumers > 0 || radialEdgeTrigger != .off)
+            && !InputSuspension.shared.isSuspended
+        if needsMonitor, trackpadSubscription == nil {
+            trackpadSubscription = MultitouchFrameStream.shared.subscribe { [weak self] points in
+                self?.handle(points: points)
+            }
+        } else if !needsMonitor, let trackpadSubscription {
+            MultitouchFrameStream.shared.unsubscribe(trackpadSubscription)
+            self.trackpadSubscription = nil
+            reducer = GestureClassificationReducer()
+            livePoints = []
         }
-    }
-
-    private func startMonitor() {
-        guard let h = dlopen("/System/Library/PrivateFrameworks/MultitouchSupport.framework/MultitouchSupport", RTLD_NOW),
-              let create = dlsym(h, "MTDeviceCreateList"),
-              let reg = dlsym(h, "MTRegisterContactFrameCallback"),
-              let startSym = dlsym(h, "MTDeviceStart"),
-              let stopSym = dlsym(h, "MTDeviceStop") else { return }
-        let list = unsafeBitCast(create, to: CreateList.self)().takeRetainedValue() as [AnyObject]
-        guard !list.isEmpty else { return }
-        stopFn = unsafeBitCast(stopSym, to: Stop.self)
-        let callback: Frames = { _, raw, count, _, _ in
-            guard let raw else { return 0 }
-            let pts = MTTouchFrameParser.parse(raw: raw, count: Int(count))
-            Task { @MainActor in GestureDispatcher.shared.handle(points: pts) }
-            return 0
-        }
-        for device in list {
-            let p = Unmanaged.passUnretained(device).toOpaque()
-            unsafeBitCast(reg, to: Register.self)(p, callback)
-            unsafeBitCast(startSym, to: Start.self)(p, 0)
-        }
-        devices = list
-    }
-
-    private func stopMonitor() {
-        for device in devices {
-            stopFn?(Unmanaged.passUnretained(device).toOpaque())
-        }
-        devices = []
     }
 
     private func handle(points: [MultitouchPoint]) {

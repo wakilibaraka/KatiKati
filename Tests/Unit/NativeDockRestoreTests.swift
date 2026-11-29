@@ -51,14 +51,37 @@ final class NativeDockPinnedAppsTests: XCTestCase {
 @MainActor
 final class NativeDockRestoreTests: XCTestCase {
     private var ran: [[String]] = []
+    private final class MockDock: @unchecked Sendable {
+        private let lock = NSLock()
+        private var state: NativeDockAutohideState?
+        init(_ state: NativeDockAutohideState?) { self.state = state }
+        func read() -> NativeDockAutohideState? {
+            lock.lock()
+            defer { lock.unlock() }
+            return state
+        }
+        func apply(_ arguments: [String]) {
+            lock.lock()
+            defer { lock.unlock() }
+            switch arguments.dropFirst(2).first {
+            case "autohide": state?.enabled = arguments.last == "true"
+            case "autohide-delay": state?.delay = arguments.first == "delete" ? nil : arguments.last.flatMap(Double.init)
+            default: break
+            }
+        }
+    }
 
     private func make(initial: NativeDockAutohideState?, sandboxed: Bool = false,
                       mruSpaces: @escaping @Sendable () -> Bool? = { true }) -> NativeDockPreferencesService {
         let defaults = TestDefaults.make("com.katikati.tests.dockrestore", for: self)
+        let dock = MockDock(initial)
         return NativeDockPreferencesService(
             sandbox: SandboxEnvironment(isSandboxed: sandboxed),
-            runner: { [unowned self] exe, args in self.ran.append([exe] + args) },
-            autohideReader: { initial },
+            runner: { [unowned self] exe, args in
+                self.ran.append([exe] + args)
+                dock.apply(args)
+            },
+            autohideReader: { dock.read() },
             spaceOrderReader: mruSpaces,
             defaults: defaults)
     }

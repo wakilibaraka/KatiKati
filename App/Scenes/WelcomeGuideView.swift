@@ -220,7 +220,7 @@ struct WelcomeGuideView: View {
     /// fade + chevron under the footer bar follow the real scroll position rather than the act's name.
     @State private var canScrollFurther = false
     @State private var accessibilityGranted = AXIsProcessTrusted()
-    @State private var screenRecordingGranted = CGPreflightScreenCaptureAccess()
+    @State private var screenRecordingGranted = false
     @State private var inputMonitoringGranted = CGPreflightListenEventAccess()
     @State private var microphoneGranted = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
     @State private var cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
@@ -715,7 +715,7 @@ struct WelcomeGuideView: View {
             PermissionRow(title: Text(String(localized: "Screen Recording")),
                           note: Text(String(localized: "Shows live window thumbnails in hover previews. Without it, previews show titles only.")),
                           isGranted: screenRecordingGranted,
-                          grant: { _ = CGRequestScreenCaptureAccess(); PermissionRow.openPrivacy("Privacy_ScreenCapture") })
+                          grant: { PermissionRow.openPrivacy("Privacy_ScreenCapture") })
             PermissionRow(title: Text(String(localized: "Input Monitoring")),
                           note: Text(String(localized: "Only for the optional Hyper key. Skip it if you won’t use that.")),
                           isGranted: inputMonitoringGranted,
@@ -1049,9 +1049,9 @@ struct WelcomeGuideView: View {
         func pause(_ nanoseconds: UInt64) async { try? await Task.sleep(nanoseconds: nanoseconds) }
 
         PermissionBootstrap.trace("begin")
-        if !CGPreflightScreenCaptureAccess() {
+        if !PermissionBootstrap.hasCompletedInitialRequest, !(await WindowThumbnailCapture.isAuthorized()) {
             PermissionBootstrap.trace("screenRecording: request")
-            _ = CGRequestScreenCaptureAccess()
+            await Task.detached(priority: .userInitiated) { _ = CGRequestScreenCaptureAccess() }.value
             await pause(900_000_000)
         } else {
             PermissionBootstrap.trace("screenRecording: already granted")
@@ -1149,7 +1149,7 @@ struct WelcomeGuideView: View {
     /// `WelcomeGuideLayoutContext.notificationsAuthorized` instead of touching UserNotifications.
     private func refreshGrants() {
         accessibilityGranted = AXIsProcessTrusted()
-        screenRecordingGranted = CGPreflightScreenCaptureAccess()
+        Task { @MainActor in screenRecordingGranted = await WindowThumbnailCapture.isAuthorized() }
         inputMonitoringGranted = CGPreflightListenEventAccess()
         microphoneGranted = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
         cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
@@ -1189,7 +1189,13 @@ struct PermissionRow: View {
 
     /// A denied permission can't re-prompt, so Grant also sends the user to its Privacy pane.
     static func openPrivacy(_ pane: String) {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)") { NSWorkspace.shared.open(url) }
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)") {
+            let center = NotificationCenter.default
+            center.post(name: PermissionBootstrap.privacySettingsWillOpen, object: nil)
+            if !NSWorkspace.shared.open(url) {
+                center.post(name: PermissionBootstrap.privacySettingsOpenFailed, object: nil)
+            }
+        }
     }
 
     var body: some View {

@@ -1,4 +1,5 @@
 import AppKit
+import Security
 import AVFoundation
 import Combine
 import ServiceManagement
@@ -226,7 +227,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Shown from the radial dial / command bar (`AppDelegate.shared?.toggleShelf()`).
     func toggleShelf() { panelCoordinator?.toggleShelf() }
     /// Toggled from double-tap ⌘, shortcut, or search button.
-    func toggleCommandBar() { commandBarPanel.toggle() }
+    func toggleCommandBar() { if !InputSuspension.shared.isSuspended { commandBarPanel.toggle() } }
 
     /// Desktop Search pill → Command Bar with the pill's query already filled in.
     func presentCommandBar(query: String) {
@@ -234,7 +235,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         commandBarPanel.show(prefill: query)
     }
     private func applyPinch(_ on: Bool) {
-        guard on else { pinchMonitor?.stop(); pinchMonitor = nil; return }
+        guard on, !InputSuspension.shared.isSuspended else { pinchMonitor?.stop(); pinchMonitor = nil; return }
         guard pinchMonitor == nil else { return }
         let monitor = MultitouchPinchMonitor()
         monitor.onPinch = { [weak self] in self?.launcherPanel.toggle() }
@@ -436,8 +437,156 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     )
 
+    private let launchToken = UUID().uuidString
+    private var safeLaunch = false
+    private var normalLaunchStarted = false
+    private var ownsSafeLaunchMarker = false
+    private var safetyObservers: [NSObjectProtocol] = []
+    private var privacyObservers: [NSObjectProtocol] = []
+    private static let launchMarker = "com.katikati.input.launchInProgress"
+    private static let safeMarker = "com.katikati.input.safeLaunchInProgress"
+
+    private func suspendInput(_ reason: InputSuspension.Reason) {
+        guard InputSuspension.shared.set(reason, active: true) else { return }
+        permissionLogger.notice("Input paused for \(String(describing: reason), privacy: .public)")
+        panelCoordinator?.dismissInputOverlays()
+        windowSwitcher.close()
+        windowDrawer.close()
+        radialDialPanel.dismiss()
+        commandBarPanel.dismiss()
+        MissionControlSession.shared.stop()
+        CaptureController.cancelInteractiveCapture()
+        spaceTransition.hideOverlay()
+        GestureDispatcher.shared.syncMonitor()
+        SystemResizeCursor.shared.reset()
+        SystemCursorHider.shared.show()
+        KeyGuardService.shared.endCleaningLock()
+        applyPinch(false)
+    }
+
+    private func observeInputSafety() {
+        let center = NSWorkspace.shared.notificationCenter
+        let notifications = NotificationCenter.default
+        privacyObservers = [
+            notifications.addObserver(forName: PermissionBootstrap.privacySettingsWillOpen, object: nil, queue: .main) {
+                [weak self] _ in MainActor.assumeIsolated { self?.suspendInput(.privacySettings) }
+            },
+            notifications.addObserver(forName: PermissionBootstrap.privacySettingsOpenFailed, object: nil, queue: .main) {
+                [weak self] _ in MainActor.assumeIsolated {
+                    if InputSuspension.shared.set(.privacySettings, active: false) { self?.resumeInputOverlays() }
+                }
+            }
+        ]
+        safetyObservers = [
+            center.addObserver(forName: NSWorkspace.sessionDidResignActiveNotification, object: nil, queue: .main) {
+                [weak self] _ in MainActor.assumeIsolated { self?.suspendInput(.sessionInactive) }
+            },
+            center.addObserver(forName: NSWorkspace.sessionDidBecomeActiveNotification, object: nil, queue: .main) {
+                [weak self] _ in MainActor.assumeIsolated {
+                    if InputSuspension.shared.set(.sessionInactive, active: false) { self?.resumeInputOverlays() }
+                }
+            },
+            center.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) {
+                [weak self] note in MainActor.assumeIsolated {
+                    let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                    if app?.bundleIdentifier == "com.apple.systempreferences" {
+                        self?.suspendInput(.privacySettings)
+                    } else {
+                        if InputSuspension.shared.set(.privacySettings, active: false) { self?.resumeInputOverlays() }
+                    }
+                }
+            }
+        ]
+    }
+
+    private func resumeInputOverlays() {
+        guard !InputSuspension.shared.isSuspended else { return }
+        permissionLogger.notice("Input resumed")
+        MissionControlSession.shared.applyEnabled(MissionControlSettings.isEnabled())
+        applyPinch(settingsStore.launcherPinch)
+        GestureDispatcher.shared.syncMonitor()
+    }
+
+    // Safe Launch exits before services, system mutations or permission prompts are initialized.
+    private func presentSafeLaunch() {
+        safeLaunch = true
+        InputSuspension.shared.set(.shutdown, active: true)
+        let defaults = UserDefaults.standard
+        defaults.set(true, forKey: Self.safeMarker)
+        ownsSafeLaunchMarker = true
+        NSApp.setActivationPolicy(.regular)
+        DispatchQueue.main.async {
+            NSApp.activate(ignoringOtherApps: true)
+            let alert = NSAlert()
+            alert.messageText = String(localized: "KatiKati Safe Launch")
+            alert.informativeText = String(localized: "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati.")
+            alert.addButton(withTitle: String(localized: "Quit"))
+            alert.addButton(withTitle: String(localized: "Enable Normal Launch"))
+            if alert.runModal() == .alertSecondButtonReturn {
+                defaults.removeObject(forKey: Self.launchMarker)
+            }
+            NSApp.terminate(nil)
+        }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         Self.shared = self
+        let defaults = UserDefaults.standard
+        let arguments = ProcessInfo.processInfo.arguments
+        let explicitSafe = arguments.contains("--safe-launch")
+        let afterPermission = arguments.contains("--permission-recovery")
+        let siblings = Bundle.main.bundleIdentifier.map {
+            NSRunningApplication.runningApplications(withBundleIdentifier: $0).filter {
+                $0.processIdentifier != getpid() && !$0.isTerminated
+            }
+        } ?? []
+        if let existing = siblings.first {
+            let sameBundle = existing.bundleURL?.standardizedFileURL == Bundle.main.bundleURL.standardizedFileURL
+            guard afterPermission, sameBundle, siblings.count == 1 else {
+                existing.activate()
+                exitBeforeRuntime()
+                return
+            }
+            // The recovery coordinator quits its original process once Launch Services has opened
+            // this one. Until that cleanup finishes, the replacement owns no system resources.
+            Task { @MainActor [weak self] in
+                for _ in 0..<100 where !existing.isTerminated {
+                    try? await Task.sleep(for: .milliseconds(100))
+                }
+                guard let self else { return }
+                if existing.isTerminated {
+                    self.startNormalLaunch()
+                } else {
+                    self.permissionLogger.error("Permission restart stopped because the previous instance is still running")
+                    self.exitBeforeRuntime()
+                }
+            }
+            return
+        }
+        let interrupted = defaults.string(forKey: Self.launchMarker) != nil
+        if explicitSafe || (interrupted && !afterPermission) {
+            if defaults.bool(forKey: Self.safeMarker), !explicitSafe {
+                // A legacy KeepAlive agent treats successful exit as final.
+                defaults.removeObject(forKey: Self.safeMarker)
+                exitBeforeRuntime()
+            } else {
+                presentSafeLaunch()
+            }
+            return
+        }
+        startNormalLaunch()
+    }
+
+    private func exitBeforeRuntime() {
+        safeLaunch = true
+        DispatchQueue.main.async { NSApp.terminate(nil) }
+    }
+
+    private func startNormalLaunch() {
+        normalLaunchStarted = true
+        let defaults = UserDefaults.standard
+        defaults.set(launchToken, forKey: Self.launchMarker)
+        observeInputSafety()
         WallpaperEngine.shared.configure(settings: settingsStore, weather: weatherService)
         ContextPresetController.shared.configure(settings: settingsStore)
         WeatherPanelHost.service = weatherService
@@ -454,6 +603,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             forName: MissionControlSettings.changedNotification, object: nil, queue: .main
         ) { _ in
             MainActor.assumeIsolated {
+                guard !InputSuspension.shared.isSuspended else { return }
                 MissionControlSession.shared.applyEnabled(MissionControlSettings.isEnabled())
             }
         }
@@ -524,8 +674,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         logPermissionLaunch(installLocation: location, isTrusted: trusted)
 
         if !location.isTransient {
-            terminateOtherInstances()
-
             // 先注册热键再建状态菜单：菜单构建时要读注册状态决定是否显示快捷键提示。
             // Carbon 热键不依赖辅助功能权限，不用等权限引导分支。
             // 用户自定义过就用存的组合；坏数据在 store 读入时已回落 nil（= 默认 ⌥⇧⌘D）。
@@ -538,7 +686,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             registerEdgeToggleHotKeyWithRetry(hotKey, remainingAttempts: 8)
 
             shortcutService.onAction = { [weak self] action in
-                guard let self else { return }
+                guard let self, !InputSuspension.shared.isSuspended else { return }
                 switch action {
                 case .launcher: self.launcherPanel.toggle()
                 case .commandBar: self.commandBarPanel.toggle()
@@ -879,6 +1027,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidBecomeActive(_ notification: Notification) {
         // 用户从系统设置切回来时立刻复检，不用等下一次轮询。
+        guard normalLaunchStarted else { return }
+        if InputSuspension.shared.set(.privacySettings, active: false) { resumeInputOverlays() }
         permissionCoordinator?.applicationDidBecomeActive()
         if !installLocation.isTransient {
             Task { @MainActor [weak self] in
@@ -891,45 +1041,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "unknown"
         let build = info?["CFBundleVersion"] as? String ?? "unknown"
+        var code: SecCode?
+        var staticCode: SecStaticCode?
+        var signature: CFDictionary?
+        if SecCodeCopySelf([], &code) == errSecSuccess, let code,
+           SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode {
+            SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &signature)
+        }
+        let signingInfo = signature as? [String: Any]
+        let signingID = signingInfo?[kSecCodeInfoIdentifier as String] as? String ?? "unknown"
+        let team = signingInfo?[kSecCodeInfoTeamIdentifier as String] as? String ?? "none"
         permissionLogger.info("""
             permission launch version=\(version, privacy: .public) \
             build=\(build, privacy: .public) \
             location=\(installLocation.rawValue, privacy: .public) \
             trusted=\(isTrusted, privacy: .public) \
-            bundlePath=\(Bundle.main.bundleURL.path, privacy: .private(mask: .hash))
+            signingID=\(signingID, privacy: .public) team=\(team, privacy: .public) \
+            bundlePath=\(Bundle.main.bundleURL.path, privacy: .private)
             """)
-    }
-
-    /// 同一个 bundle id 的另一份包（`/Applications` 正式包 vs 构建目录里的开发包）可以
-    /// 同时运行，屏幕上就会出现两条一模一样的任务条，测到的是哪个版本谁也说不清——
-    /// 2026-07-21 因此把一个其实没验证过的修复判成「不行」并整个回退。
-    ///
-    /// 采取「后启动的接管」：新实例踢掉旧实例。反过来（新的自己退出）会挡住开发时的
-    /// 验证构建，也和 `Scripts/build_and_run.sh` 先 pkill 再启动的既有行为矛盾。
-    /// 用礼貌的 `terminate()` 而不是强杀，让旧实例的 `stopAndRestore` 把被抬起的窗口
-    /// 还原回去；只有它迟迟不退时才强制结束，避免"两个任务条"这个原始症状复发。
-    private func terminateOtherInstances() {
-        guard let bundleID = Bundle.main.bundleIdentifier else { return }
-        let myPID = ProcessInfo.processInfo.processIdentifier
-        let others = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
-            .filter { $0.processIdentifier != myPID && !$0.isTerminated }
-        guard !others.isEmpty else { return }
-
-        let logger = Logger(subsystem: "com.katikati.app", category: "instance")
-        for app in others {
-            logger.warning("""
-                发现另一个 KatiKati 实例，终止它：pid=\(app.processIdentifier, privacy: .public) \
-                path=\(app.bundleURL?.path ?? "(unknown)", privacy: .public)
-                """)
-            app.terminate()
-        }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-            for app in others where !app.isTerminated {
-                logger.error("旧实例 pid=\(app.processIdentifier, privacy: .public) 3 秒内未退出，强制结束")
-                app.forceTerminate()
-            }
-        }
     }
 
     /// Retries Carbon hotkey registration briefly when an outgoing sibling instance still holds `⌥⇧⌘D` (`-9878`).
@@ -966,6 +1095,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard normalLaunchStarted else { return .terminateNow }
+        suspendInput(.shutdown)
+        KeyGuardService.shared.tearDown()
+        hyperkeyService.tearDown()
         // 收尾等待（stopAndRestore）期间事件循环还在跑：先切断热键输入，避免设置被继续切换，
         // 并让协调器取消在飞的恢复任务——光设阶段拦不住已经进了 await 的 Task，
         // 那会在退出之后还去拉起一个新实例。
@@ -975,25 +1108,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         scrollReverserMonitor = nil
         permissionCoordinator?.terminationRequested()
 
-        guard let controller = windowLiftAvoidanceController else { return .terminateNow }
-        // 没有权限时 AX 写不动窗口，等 stopAndRestore 只是白等。
-        guard permissionService.hasRequiredPermissions() else { return .terminateNow }
         guard terminationTask == nil else { return .terminateLater }
 
         terminationTask = Task { @MainActor [weak self] in
-            await controller.stopAndRestore()
-            self?.terminationTask = nil
+            guard let self else { sender.reply(toApplicationShouldTerminate: true); return }
+            async let remap: Void = self.hyperkeyService.awaitRemapCleanup()
+            await KeepAwakeService.shared.shutdown()
+            await remap
+            await self.nativeDockPreferencesService.awaitPendingStartupWrite()
+            if self.cachedAccessibilityTrusted {
+                await self.windowLiftAvoidanceController?.stopAndRestore()
+            }
+            self.terminationTask = nil
             sender.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        let defaults = UserDefaults.standard
+        if safeLaunch {
+            if ownsSafeLaunchMarker { defaults.removeObject(forKey: Self.safeMarker) }
+            return
+        }
+        safetyObservers.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
+        privacyObservers.forEach { NotificationCenter.default.removeObserver($0) }
+        defer {
+            if defaults.string(forKey: Self.launchMarker) == launchToken {
+                defaults.removeObject(forKey: Self.launchMarker)
+            }
+        }
         // Ribbon-only restore (RT-4): the strip parks columns off screen, so give those windows back
         // before the process goes. This used to hang off `suspendPanelsAndStores()`, which nothing
         // calls — the strip's windows stayed parked after a quit.
         TilingEngine.shared.restoreOnQuitIfNeeded()
-        KeepAwakeService.shared.shutdown()
         // Give the system Dock back as the user had it before KatiKati hid it (next launch re-hides it).
         nativeDockPreferencesService.restoreOriginal()
         WallpaperEngine.shared.restoreForQuit()
@@ -1772,10 +1920,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Settings › Restore Dock: show the system Dock again and stop re-hiding it at launch.
     func restoreNativeDock() {
-        if !nativeDockPreferencesService.restoreOriginal(forget: true) {
-            try? nativeDockPreferencesService.apply(delay: AppSettingsStore.neverHideDelay)
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            await nativeDockPreferencesService.awaitPendingStartupWrite()
+            if nativeDockPreferencesService.hasCapturedOriginal {
+                guard nativeDockPreferencesService.restoreOriginal(forget: true) else {
+                    permissionLogger.error("Native Dock restoration skipped; retaining original")
+                    return
+                }
+            } else {
+                try? nativeDockPreferencesService.apply(delay: AppSettingsStore.neverHideDelay)
+            }
+            settingsStore.setNativeDockAutoHideDelay(AppSettingsStore.neverHideDelay)
         }
-        settingsStore.setNativeDockAutoHideDelay(AppSettingsStore.neverHideDelay)
     }
 
     /// 文件夹 chip / 中转格右键的「添加固定文件夹…」入口。
@@ -1894,6 +2051,7 @@ extension AppDelegate: PermissionEffectHandler {
     private func relaunchIntoFullMode() {
         let config = NSWorkspace.OpenConfiguration()
         config.createsNewApplicationInstance = true
+        config.arguments = ["--permission-recovery"]
         // The new instance terminates the other instances itself at launch; quit as a fallback if it failed to start.
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: config) { _, error in
             if error != nil { return }
@@ -2016,6 +2174,8 @@ extension AppDelegate: PermissionEffectHandler {
 
     func suspendPanelsAndStores() {
         guard !skipsPermissionGate else { return }
+        suspendInput(.accessibilityRecovery)
+        GestureDispatcher.shared.syncMonitor()
         trashSettingSubscription = nil
         TrashStateStore.shared.stop()
         // 设置窗口也要一起收：权限一丢任务条整条被拆掉，留着一扇改任务条外观的窗
@@ -2125,6 +2285,7 @@ extension AppDelegate: PermissionEffectHandler {
         // 和「build_and_run.sh 里禁用 open -n」那条护栏不是一回事——那条禁的是构建脚本
         // 不等旧进程退出就凭空多开一份，制造出两条一模一样的任务条。
         configuration.createsNewApplicationInstance = true
+        configuration.arguments = ["--permission-recovery"]
         configuration.activates = true
         let url = Bundle.main.bundleURL
 

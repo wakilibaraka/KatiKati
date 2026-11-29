@@ -14,48 +14,67 @@ final class CaptureController: ObservableObject {
     }
 
     @Published private(set) var state: State = .idle
+    private static var interactiveProcess: Process?
+    private var generation: UInt64 = 0
 
     /// Runs the selector; `completion` fires on the main actor once there is something to show (or the user cancelled).
     func start(completion: @escaping () -> Void) {
         guard state != .working else { return }
-        state = .working
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("katikati-capture-\(UUID().uuidString).png")
-        Task.detached(priority: .userInitiated) {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-            process.arguments = ["-i", "-x", "-t", "png", file.path]
-            do { try process.run() } catch {
-                await MainActor.run { [weak self] in
-                    self?.state = .cancelled
+        let generation = self.generation
+        let inputGeneration = InputSuspension.shared.generation
+        guard Self.run(["-i", "-x", "-t", "png", file.path], completion: { [weak self] succeeded in
+            Task {
+                let result = await Task.detached(priority: .userInitiated) {
+                    defer { try? FileManager.default.removeItem(at: file) }
+                    return succeeded ? Self.recognise(file) : nil
+                }.value
+                guard let self, self.generation == generation else { return }
+                guard InputSuspension.shared.permits(inputGeneration) else {
+                    self.state = .cancelled
                     completion()
+                    return
                 }
-                return
-            }
-            process.waitUntilExit()
-            let result = Self.recognise(file)
-            try? FileManager.default.removeItem(at: file)
-            await MainActor.run { [weak self] in
-                self?.state = result.map { .done(text: $0.text, codes: $0.codes) } ?? .cancelled
+                self.state = result.map { .done(text: $0.text, codes: $0.codes) } ?? .cancelled
                 if result != nil { NotificationCenter.default.post(name: .dockScreenshotCaptured, object: nil) }
                 completion()
             }
-        }
+        }) else { return }
+        state = .working
     }
 
-    func reset() { state = .idle }
+    func reset() {
+        generation &+= 1
+        state = .idle
+    }
 
-    // MARK: 55b — the dial's and the shortcut's shared screencapture runner
+    static func captureAreaToClipboard() { _ = run(["-i", "-c"]) }
+    static func captureWindowToClipboard() { _ = run(["-i", "-w", "-c"]) }
 
-    /// Interactive area selector straight to the clipboard. It waits for the drag, so it never blocks the caller.
-    nonisolated static func captureAreaToClipboard() { run(["-i", "-c"]) }
-    nonisolated static func captureWindowToClipboard() { run(["-i", "-w", "-c"]) }
+    static func cancelInteractiveCapture() {
+        if let interactiveProcess, interactiveProcess.isRunning { interactiveProcess.terminate() }
+    }
 
-    nonisolated private static func run(_ arguments: [String]) {
-        Task.detached(priority: .userInitiated) {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-            process.arguments = arguments
-            try? process.run()
+    @discardableResult
+    private static func run(_ arguments: [String], completion: ((Bool) -> Void)? = nil) -> Bool {
+        guard interactiveProcess == nil, !InputSuspension.shared.isSuspended else { return false }
+        let generation = InputSuspension.shared.generation
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+        process.arguments = arguments
+        process.terminationHandler = { process in
+            let succeeded = process.terminationStatus == 0
+            Task { @MainActor in
+                interactiveProcess = nil
+                completion?(succeeded && InputSuspension.shared.permits(generation))
+            }
+        }
+        do {
+            try process.run()
+            interactiveProcess = process
+            return true
+        } catch {
+            return false
         }
     }
 

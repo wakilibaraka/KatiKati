@@ -1161,20 +1161,23 @@ struct SettingsMissionControlPane: View {
     }
 
     private func refreshReadiness() {
-        let probe = MissionControlDockProbe.probe()
-        let listenAccess = IOHIDCheckAccess(kIOHIDRequestTypeListenEvent)
-        readiness = MissionControlReadiness(
-            accessibility: AXIsProcessTrusted() ? .granted : .denied,
-            screenRecording: CGPreflightScreenCaptureAccess() ? .granted : .denied,
-            detection: probe.dockReadable ? .granted : .unsupported,
-            inputMonitoring: {
-                switch listenAccess {
-                case kIOHIDAccessTypeGranted: return .granted
-                case kIOHIDAccessTypeDenied: return .denied
-                default: return .unknown
-                }
-            }()
-        )
+        Task { @MainActor in
+            let screenRecording = await WindowThumbnailCapture.isAuthorized()
+            let probe = MissionControlDockProbe.probe()
+            let listenAccess = IOHIDCheckAccess(kIOHIDRequestTypeListenEvent)
+            readiness = MissionControlReadiness(
+                accessibility: AXIsProcessTrusted() ? .granted : .denied,
+                screenRecording: screenRecording ? .granted : .denied,
+                detection: probe.dockReadable ? .granted : .unsupported,
+                inputMonitoring: {
+                    switch listenAccess {
+                    case kIOHIDAccessTypeGranted: return .granted
+                    case kIOHIDAccessTypeDenied: return .denied
+                    default: return .unknown
+                    }
+                }()
+            )
+        }
     }
 
 }

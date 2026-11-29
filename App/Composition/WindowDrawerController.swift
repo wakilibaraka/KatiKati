@@ -28,6 +28,8 @@ final class WindowDrawerController: ObservableObject {
     @Published var query = "" { didSet { selectionChanged() } }
     @Published private(set) var items: [Item] = []
     @Published private(set) var thumbnails: [String: NSImage] = [:]
+    private var captureGeneration: UInt64 = 0
+    private var captures: Task<Void, Never>?
     /// SD-2: the bell tab's All/Unread pill, plus one keyboard selection per navigable list.
     @Published var notificationsUnreadOnly = false
     @Published private(set) var windowSelection = SideDeckSelection()
@@ -337,13 +339,17 @@ final class WindowDrawerController: ObservableObject {
     }
 
     private func loadThumbnails() {
-        guard WindowThumbnailCapture.isAuthorized else { return }
-        for item in items {
-            guard let cg = item.cgWindowID, !item.isMinimized else { continue }
-            Task { @MainActor [weak self] in
-                let image = await WindowThumbnailCapture.capture(windowID: cg, maxPixelSize: CGSize(width: 420, height: 260))
-                guard let self, self.panel != nil, let image else { return }
-                self.thumbnails[item.id] = image
+        captures?.cancel()
+        let generation = captureGeneration
+        let windows = items.filter { !$0.isMinimized }
+        captures = Task { [weak self] in
+            await WindowThumbnailCapture.capture(
+                windowIDs: windows.compactMap(\.cgWindowID), maxPixelSize: CGSize(width: 420, height: 260)
+            ) { cg, image in
+                guard let self, self.captureGeneration == generation, self.panel != nil else { return }
+                for window in windows where window.cgWindowID == cg {
+                    self.thumbnails[window.id] = image
+                }
             }
         }
     }
@@ -354,6 +360,8 @@ final class WindowDrawerController: ObservableObject {
     /// settled. Window frames are never animated — only content is.
     func close() {
         guard let panel, !isClosing else { return }
+        captureGeneration &+= 1
+        captures?.cancel()
         peekWork?.cancel()
         peekWork = nil
         if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }

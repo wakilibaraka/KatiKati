@@ -498,11 +498,7 @@ final class CommandBarPanelController {
                 dismiss()
                 confirmKill(entry)
             }
-        case .forceKillProcess:
-            if case .process(let entry) = result {
-                dismiss()
-                kill(pid_t(entry.pid), SIGKILL)
-            }
+
         }
     }
 
@@ -661,7 +657,7 @@ final class CommandBarPanelController {
 
     private func confirmKill(_ entry: ProcessEntry) {
         // Phase 48d: the one shared flow (Top Apps tile uses it too) — same buttons, same signals.
-        ProcessKillConfirm.confirm(name: entry.name, pid: entry.pid)
+        ProcessKillConfirm.confirm(name: entry.name, pid: entry.pid, expectedPath: entry.path)
     }
 
     private func confirmQuit(_ ref: RunningAppRef) {

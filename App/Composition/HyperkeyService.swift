@@ -21,11 +21,7 @@ final class HyperkeyService {
     private var excludedBundleIDs: Set<String> = []
     private var bindings: [UInt16: ShortcutAction] = [:]
     private var tapThread: Thread?
-    private var tapRunLoop: CFRunLoop?
-    private var tap: CFMachPort?
     private let shared = HyperkeyShared()
-    private var remapApplied = false
-    private var appliedSourceKey: HyperkeySourceKey?
     private var frontmostObserver: NSObjectProtocol?
 
     static var hasPermission: Bool { CGPreflightListenEventAccess() }
@@ -48,12 +44,14 @@ final class HyperkeyService {
         shared.setConfig(config)
         shared.setFrontmostExcluded(excludedBundleIDs.contains(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? ""))
 
-        if !enabled, !checkedStaleRemap { clearStaleRemap() }
+        if !checkedStaleRemap {
+            checkedStaleRemap = true
+            restoreRemap()
+        }
 
         if enabled, self.enabled, sourceChanged {
-            restoreRemap()
-            applyRemap()
-            shared.reset()
+            stop()
+            start()
         }
 
         guard enabled != self.enabled else { return }
@@ -61,24 +59,19 @@ final class HyperkeyService {
         if enabled { start() } else { stop() }
     }
 
-    /// `kill -9` skips `restoreRemap`, and `hidutil` keeps the `→ F18` entry until logout; with Hyperkey
-    /// off nothing would handle F18, so the key would stay dead. Checked once per launch, only while off.
     private var checkedStaleRemap = false
     private let hidutilQueue = DispatchQueue(label: "com.katikati.hyperkey.hidutil", qos: .userInitiated)
-
-    private func clearStaleRemap() {
-        checkedStaleRemap = true
-        hidutilQueue.async {
-            let current = Self.currentMapping()
-            let cleaned = HyperkeyRemap.removing(from: current)
-            guard cleaned != current else { return }
-            _ = Self.setMapping(cleaned)
-        }
-    }
+    nonisolated private static let remapKey = "com.katikati.hyperkey.ownedMapping"
 
     func tearDown() {
         enabled = false
-        stop(synchronousRemapRestore: true)
+        stop()
+    }
+
+    func awaitRemapCleanup() async {
+        await withCheckedContinuation { continuation in
+            hidutilQueue.async { continuation.resume() }
+        }
     }
 
     // MARK: start / stop
@@ -89,30 +82,43 @@ final class HyperkeyService {
             enabled = false
             return
         }
-        applyRemap()
         observeFrontmostApp()
-        shared.tapRecovery.reset()
         shared.onFire = { [weak self] code in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.fire(code) } }
         }
         shared.onTapAlone = { [weak self] action in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.emitTapAction(action) } }
         }
+        shared.onDisable = { [weak self] in
+            DispatchQueue.main.async { self?.tearDown() }
+        }
+        let generation = shared.lifetime.start()
         let thread = Thread { [shared, weak self] in
             let mask: CGEventMask = (1 << CGEventType.keyDown.rawValue) | (1 << CGEventType.keyUp.rawValue)
             let refcon = Unmanaged.passUnretained(shared).toOpaque()
             guard let port = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap,
                                                options: .defaultTap, eventsOfInterest: mask,
                                                callback: hyperkeyTapCallback, userInfo: refcon) else {
-                DispatchQueue.main.async { MainActor.assumeIsolated { self?.tapFailed() } }
+                DispatchQueue.main.async {
+                    guard shared.lifetime.isCurrent(generation) else { return }
+                    self?.tapFailed()
+                }
                 return
             }
-            shared.port = port
             let source = CFMachPortCreateRunLoopSource(nil, port, 0)
-            let loop = CFRunLoopGetCurrent()
+            guard let loop = CFRunLoopGetCurrent(), let source else {
+                CFMachPortInvalidate(port)
+                return
+            }
             CFRunLoopAddSource(loop, source, .commonModes)
-            DispatchQueue.main.async { MainActor.assumeIsolated { self?.tapRunLoop = loop; self?.tap = port } }
-            CFRunLoopRun()
+            if shared.lifetime.register(port, on: loop, generation: generation) {
+                DispatchQueue.main.async {
+                    guard shared.lifetime.isCurrent(generation) else { return }
+                    self?.applyRemap(generation: generation)
+                }
+                CFRunLoopRun()
+            }
+            CFMachPortInvalidate(port)
         }
         thread.name = "com.katikati.hyperkey"
         thread.qualityOfService = .userInteractive
@@ -120,18 +126,15 @@ final class HyperkeyService {
         thread.start()
     }
 
-    private func stop(synchronousRemapRestore: Bool = false) {
+    private func stop() {
         if let obs = frontmostObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(obs)
             frontmostObserver = nil
         }
-        if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
-        if let loop = tapRunLoop { CFRunLoopStop(loop) }
-        tap = nil; tapRunLoop = nil; tapThread = nil
-        shared.port = nil // a late tapDisabled callback must not revive a tap we stopped
-        shared.tapRecovery.reset()
+        shared.lifetime.stop()
+        tapThread = nil
         shared.reset()
-        restoreRemap(synchronous: synchronousRemapRestore)
+        restoreRemap()
     }
 
     private func tapFailed() {
@@ -179,68 +182,51 @@ final class HyperkeyService {
 
     // MARK: Source key → F18 (`hidutil`), reversible
 
-    private var originalMapping: [HyperkeyRemap.Mapping] = []
-
-    private func applyRemap() {
-        guard !remapApplied else { return }
-        remapApplied = true
-        let chosenKey = sourceKey
-        appliedSourceKey = chosenKey
-        hidutilQueue.async { [weak self] in
-            let current = Self.currentMapping()
-            let ok = Self.setMapping(HyperkeyRemap.adding(source: chosenKey.hidUsage, to: current))
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                self.originalMapping = current
-                if !ok {
-                    self.remapApplied = false
-                    self.appliedSourceKey = nil
-                }
+    private func applyRemap(generation: UInt64) {
+        let source = sourceKey.hidUsage
+        let lifetime = shared.lifetime
+        hidutilQueue.async {
+            let defaults = UserDefaults.standard
+            guard lifetime.isCurrent(generation), !InputSuspension.shared.isSuspended,
+                  defaults.object(forKey: Self.remapKey) == nil,
+                  let current = Self.currentMapping(),
+                  let next = HyperkeyRemap.installingIfUnmapped(source: source, in: current),
+                  lifetime.isCurrent(generation), !InputSuspension.shared.isSuspended else { return }
+            defaults.set(NSNumber(value: source), forKey: Self.remapKey)
+            if !Self.setMapping(next) {
+                PermissionBootstrap.log.error("Hyperkey apply failed; retaining ownership record")
             }
         }
     }
 
-    /// Puts back what was there before (minus our entry). Safe to call repeatedly; `synchronous`
-    /// flushes `hidutilQueue` on quit so Caps Lock is never left remapped.
-    func restoreRemap(synchronous: Bool = false) {
-        let work: @Sendable () -> Void = {
-            let current = Self.currentMapping()
-            let cleaned = HyperkeyRemap.removing(from: current)
-            guard cleaned != current else { return }
-            _ = Self.setMapping(cleaned)
+    private func restoreRemap() {
+        hidutilQueue.async {
+            let defaults = UserDefaults.standard
+            guard let owned = defaults.object(forKey: Self.remapKey) as? NSNumber,
+                  let current = Self.currentMapping() else { return }
+            let cleaned = HyperkeyRemap.removingOwned(source: owned.uint64Value, from: current)
+            guard current == cleaned || Self.setMapping(cleaned) else {
+                PermissionBootstrap.log.error("Hyperkey restore failed; retaining ownership record")
+                return
+            }
+            defaults.removeObject(forKey: Self.remapKey)
         }
-        if synchronous {
-            remapApplied = false
-            appliedSourceKey = nil
-            hidutilQueue.sync(execute: work)
-            return
-        }
-        guard remapApplied else { return }
-        remapApplied = false
-        appliedSourceKey = nil
-        hidutilQueue.async(execute: work)
     }
 
-    nonisolated private static func run(_ args: [String]) -> String? {
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/bin/hidutil")
-        p.arguments = args
-        let out = Pipe()
-        p.standardOutput = out
-        p.standardError = FileHandle.nullDevice
-        do { try p.run() } catch { return nil }
-        let data = out.fileHandleForReading.readDataToEndOfFile()
-        p.waitUntilExit()
-        return String(data: data, encoding: .utf8)
-    }
-
-    nonisolated private static func currentMapping() -> [HyperkeyRemap.Mapping] {
-        run(["property", "--get", "UserKeyMapping"]).map(HyperkeyRemap.parse) ?? []
+    nonisolated private static func currentMapping() -> [HyperkeyRemap.Mapping]? {
+        guard let data = BoundedSystemCommand.run("/usr/bin/hidutil", ["property", "--get", "UserKeyMapping"]),
+              let text = String(data: data, encoding: .utf8) else { return nil }
+        guard let mappings = HyperkeyRemap.mappingForGlobalWrite(text) else {
+            PermissionBootstrap.log.notice("Hyperkey left an ambiguous or per-device mapping untouched")
+            return nil
+        }
+        return mappings
     }
 
     nonisolated private static func setMapping(_ mappings: [HyperkeyRemap.Mapping]) -> Bool {
-        run(["property", "--set", HyperkeyRemap.json(mappings)]) != nil
+        BoundedSystemCommand.run("/usr/bin/hidutil", ["property", "--set", HyperkeyRemap.json(mappings)]) != nil
     }
+
 }
 
 /// State shared with the tap thread. Everything the callback touches is lock-protected and O(1).
@@ -250,8 +236,8 @@ final class HyperkeyShared: @unchecked Sendable {
     private var boundKeys = Set<UInt16>()
     private var config = HyperkeyConfig(forwardToSystem: true)
     private var frontmostExcluded = false
-    let tapRecovery = EventTapRecoveryBox()
-    var port: CFMachPort?
+    let lifetime = InputTapLifetime()
+    var onDisable: (() -> Void)?
     var onFire: (UInt16) -> Void = { _ in }
     var onTapAlone: (HyperkeyTapAction) -> Void = { _ in }
 
@@ -282,7 +268,14 @@ private func hyperkeyTapCallback(proxy: CGEventTapProxy, type: CGEventType, even
     guard let refcon else { return Unmanaged.passUnretained(event) }
     let shared = Unmanaged<HyperkeyShared>.fromOpaque(refcon).takeUnretainedValue()
     if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-        _ = shared.tapRecovery.handleDisable(port: shared.port)
+        shared.lifetime.disable()
+        shared.onDisable?()
+        PermissionBootstrap.log.fault("hyperkey tap disabled type=\(type.rawValue)")
+        return Unmanaged.passUnretained(event)
+    }
+    let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
+    guard !InputSuspension.shared.isSuspended,
+          !InputRecoveryChord.isForceQuit(keyCode: keyCode, flags: event.flags) else {
         return Unmanaged.passUnretained(event)
     }
     guard type == .keyDown || type == .keyUp else { return Unmanaged.passUnretained(event) }

@@ -112,7 +112,7 @@ enum WindowSnapService {
     /// Writes a Quartz frame, reads back what the app really took, and shifts it inside `area` if it clamped past the edge.
     /// Returns the frame the window ended up with.
     @discardableResult
-    static func place(_ window: AXUIElement, quartzFrame: CGRect, within area: CGRect?) -> CGRect? {
+    nonisolated static func place(_ window: AXUIElement, quartzFrame: CGRect, within area: CGRect?) -> CGRect? {
         var point = quartzFrame.origin
         var size = quartzFrame.size
         guard let pointValue = AXValueCreate(.cgPoint, &point), let sizeValue = AXValueCreate(.cgSize, &size) else { return nil }
@@ -496,18 +496,11 @@ private final class SnapPreviewView: NSView {
 struct GreenButtonZoomTarget: @unchecked Sendable {
     let window: AXUIElement
     let frame: CGRect
+    let buttonFrame: CGRect
+    let pid: pid_t
 }
 
-/// Turns the green traffic-light button into a maximize toggle that stays on the current Space.
-///
-/// A click-level event tap: each click is hit-tested with the Accessibility API, and when it lands on
-/// the window's `AXFullScreenButton` the event is swallowed before AppKit sees it — so no full-screen
-/// Space is created — and the window is resized to the screen's work area (menu bar to Dock) instead.
-/// A second click puts the window back. Option-click is passed through, so real full screen is still
-/// one modifier away.
-///
-/// The tap reads the clicked element directly rather than a cached button frame: the cache is written
-/// by the snapshot stream and lags behind the window the user is actually clicking.
+/// Maximizes from a focused-window snapshot. The tap never asks another process to resolve a click.
 @MainActor
 final class GreenButtonZoomTap {
     static let shared = GreenButtonZoomTap()
@@ -515,21 +508,34 @@ final class GreenButtonZoomTap {
     private var thread: GreenButtonZoomTapThread?
     /// Frames to return to after a maximize, keyed by the AX element's hash (in memory, lost on relaunch).
     private var savedFrames: [Int: CGRect] = [:]
+    private var disabledForSession = false
+    private var applying = false
 
     private init() {}
 
     var isRunning: Bool { thread != nil }
 
     func start() {
-        guard thread == nil, AXIsProcessTrusted() else { return }
-        let thread = GreenButtonZoomTapThread { [weak self] target in
+        guard thread == nil, !disabledForSession, AXIsProcessTrusted() else { return }
+        let thread = GreenButtonZoomTapThread(onDisable: { [weak self] in
             DispatchQueue.main.async {
-                MainActor.assumeIsolated { self?.apply(target) }
+                self?.disabledForSession = true
+                self?.stop()
+            }
+        }) { [weak self] target, generation in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard InputSuspension.shared.permits(generation),
+                          NSWorkspace.shared.frontmostApplication?.processIdentifier == target.pid else { return }
+                    self?.apply(target, generation: generation)
+                }
             }
         }
         self.thread = thread
         thread.start()
     }
+
+    func cache(_ target: GreenButtonZoomTarget?) { thread?.cache(applying ? nil : target) }
 
     func stop() {
         thread?.stop()
@@ -538,8 +544,8 @@ final class GreenButtonZoomTap {
     }
 
     /// The maximize/restore half, on the main thread: screen geometry, the AX write and tiling.
-    fileprivate func apply(_ target: GreenButtonZoomTarget) {
-        guard let primary = NSScreen.screens.first?.frame else { return }
+    fileprivate func apply(_ target: GreenButtonZoomTarget, generation: UInt64) {
+        guard !applying, let primary = NSScreen.screens.first?.frame else { return }
         let cocoaCenter = CGPoint(x: target.frame.midX, y: primary.maxY - target.frame.midY)
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(cocoaCenter) }) ?? NSScreen.main else { return }
         let area = WindowSnapService.workArea(of: screen)
@@ -547,18 +553,29 @@ final class GreenButtonZoomTap {
                                 size: area.size)
         let key = Int(bitPattern: CFHash(target.window))
 
-        if GreenButtonZoom.isFilled(target.frame, in: quartzArea) {
-            let restored = savedFrames.removeValue(forKey: key) ?? GreenButtonZoom.fallbackRestore(in: quartzArea)
-            WindowSnapService.place(target.window, quartzFrame: restored, within: quartzArea)
-            return
-        }
-
-        savedFrames[key] = target.frame
-        if savedFrames.count > 64, let oldest = savedFrames.keys.first { savedFrames.removeValue(forKey: oldest) }
-        WindowSnapService.place(target.window, quartzFrame: quartzArea, within: quartzArea)
-        // Tiling would put the window straight back into its zone on the next reconcile.
-        if let cgWindowID = AXWindowReader.cgWindowID(for: target.window) {
-            TilingEngine.shared.releaseWindow(cgWindowID: cgWindowID)
+        let filled = GreenButtonZoom.isFilled(target.frame, in: quartzArea)
+        let destination = filled
+            ? (savedFrames[key] ?? GreenButtonZoom.fallbackRestore(in: quartzArea))
+            : quartzArea
+        applying = true
+        thread?.cache(nil)
+        Task { @MainActor [weak self] in
+            let result = await Task.detached(priority: .userInitiated) {
+                guard InputSuspension.shared.permits(generation),
+                      WindowSnapService.frame(of: AXMessagingPolicy.applyTimeout(target.window)) == target.frame,
+                      InputSuspension.shared.permits(generation),
+                      WindowSnapService.place(target.window, quartzFrame: destination, within: quartzArea) != nil
+                else { return nil as CGWindowID? }
+                return AXWindowReader.cgWindowID(for: target.window)
+            }.value
+            guard let self else { return }
+            self.applying = false
+            guard let result, InputSuspension.shared.permits(generation) else { return }
+            self.savedFrames[key] = filled ? nil : target.frame
+            if self.savedFrames.count > 64, let oldest = self.savedFrames.keys.first {
+                self.savedFrames.removeValue(forKey: oldest)
+            }
+            if !filled { TilingEngine.shared.releaseWindow(cgWindowID: result) }
         }
     }
 }
@@ -566,19 +583,33 @@ final class GreenButtonZoomTap {
 /// Owns the tap and its thread. The repo's input-hygiene rule keeps an active tap off the main run
 /// loop, so the click is detected here and only the resize hops to the main thread.
 final class GreenButtonZoomTapThread: @unchecked Sendable {
-    private let onClick: @Sendable (GreenButtonZoomTarget) -> Void
+    private let onClick: @Sendable (GreenButtonZoomTarget, UInt64) -> Void
+    private let onDisable: @Sendable () -> Void
+    private var candidate: GreenButtonZoomTarget?
+    private var candidateTime: TimeInterval = 0
+    private var candidateGeneration: UInt64 = 0
+    private var disabled = false
     private let logger = Logger(subsystem: "com.katikati.app", category: "green-button")
     private var lifecycleLock = os_unfair_lock_s()
     private var thread: Thread?
     private var runLoop: CFRunLoop?
     private var tap: CFMachPort?
     private var stopping = false
-    private let finished = DispatchSemaphore(value: 0)
     /// Only touched on the tap thread.
-    private var swallowMouseUp = false
+    private var swallowedClickGeneration: UInt64?
 
-    init(onClick: @escaping @Sendable (GreenButtonZoomTarget) -> Void) {
+    init(onDisable: @escaping @Sendable () -> Void,
+         onClick: @escaping @Sendable (GreenButtonZoomTarget, UInt64) -> Void) {
+        self.onDisable = onDisable
         self.onClick = onClick
+    }
+
+    func cache(_ target: GreenButtonZoomTarget?) {
+        withLock {
+            candidate = target
+            candidateTime = ProcessInfo.processInfo.systemUptime
+            candidateGeneration = InputSuspension.shared.generation
+        }
     }
 
     func start() {
@@ -594,19 +625,17 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
     }
 
     func stop() {
-        let loop: CFRunLoop? = withLock {
+        let (loop, port) = withLock {
             stopping = true
-            return runLoop
+            return (runLoop, tap)
         }
+        if let port { CGEvent.tapEnable(tap: port, enable: false) }
         if let loop {
-            CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) { [weak self] in
-                guard let self, let tap = self.withLock({ self.tap }) else { return }
-                CGEvent.tapEnable(tap: tap, enable: false)
-                CFMachPortInvalidate(tap)
+            CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) {
+                if let port { CFMachPortInvalidate(port) }
                 CFRunLoopStop(loop)
             }
             CFRunLoopWakeUp(loop)
-            _ = finished.wait(timeout: .now() + 1)
         }
         withLock {
             thread = nil
@@ -629,7 +658,6 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
                 userInfo: Unmanaged.passUnretained(self).toOpaque()
             ) else {
                 logger.error("green-button event-tap-create-failed")
-                finished.signal()
                 return
             }
             let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
@@ -641,14 +669,12 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
             }
             guard !shouldStop else {
                 CFMachPortInvalidate(tap)
-                finished.signal()
                 return
             }
             CFRunLoopAddSource(currentLoop, source, .commonModes)
-            CGEvent.tapEnable(tap: tap, enable: true)
             logger.info("green-button tap active")
-            CFRunLoopRun()
-            finished.signal()
+            if !withLock({ stopping }) { CFRunLoopRun() }
+            CFMachPortInvalidate(tap)
         }
     }
 
@@ -658,45 +684,41 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
         return owner.handle(type: type, event: event) ? nil : Unmanaged.passUnretained(event)
     }
 
-    /// Runs on the tap thread: decide from the element under the pointer, never from a cache.
     private func handle(type: CGEventType, event: CGEvent) -> Bool {
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
-            if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
-            return false
-
+            let wasActive = withLock {
+                guard !stopping, !disabled else { return false }
+                disabled = true
+                return true
+            }
+            guard wasActive else { return false }
+            swallowedClickGeneration = nil
+            logger.fault("green-button tap disabled type=\(type.rawValue)")
+            onDisable()
         case .leftMouseDown:
-            swallowMouseUp = false
-            guard let target = zoomTarget(at: event.location, flags: event.flags) else { return false }
-            swallowMouseUp = true
-            onClick(target)
-            return true
-
+            swallowedClickGeneration = nil
+            let target = withLock { () -> (GreenButtonZoomTarget, UInt64)? in
+                guard !disabled, !stopping, let candidate,
+                      InputSuspension.shared.permits(candidateGeneration),
+                      GreenButtonZoom.matchesCachedButton(
+                          event.location, frame: candidate.buttonFrame, modifiers: event.flags,
+                          age: ProcessInfo.processInfo.systemUptime - candidateTime
+                      ) else { return nil }
+                return (candidate, candidateGeneration)
+            }
+            if let (target, generation) = target {
+                swallowedClickGeneration = generation
+                onClick(target, generation)
+                return true
+            }
         case .leftMouseUp:
-            guard swallowMouseUp else { return false }
-            swallowMouseUp = false
-            return true
-
+            defer { swallowedClickGeneration = nil }
+            return swallowedClickGeneration.map(InputSuspension.shared.permits) ?? false
         default:
-            return false
+            break
         }
-    }
-
-    private func zoomTarget(at point: CGPoint, flags: CGEventFlags) -> GreenButtonZoomTarget? {
-        let system = AXUIElementCreateSystemWide()
-        _ = AXUIElementSetMessagingTimeout(system, 0.2)
-        var element: AXUIElement?
-        guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &element) == .success,
-              let element,
-              let window = Self.windowElement(startingAt: element),
-              GreenButtonZoom.isZoomClick(
-                subrole: Self.stringValue(element, kAXSubroleAttribute as CFString),
-                isNativeFullscreen: Self.boolValue(window, "AXFullScreen"),
-                modifiers: flags
-              ),
-              WindowSnapService.isTileable(window),
-              let frame = WindowSnapService.frame(of: window) else { return nil }
-        return GreenButtonZoomTarget(window: window, frame: frame)
+        return false
     }
 
     private func withLock<T>(_ body: () -> T) -> T {
@@ -705,30 +727,4 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
         return body()
     }
 
-    private static func stringValue(_ element: AXUIElement, _ attribute: CFString) -> String? {
-        var ref: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, attribute, &ref) == .success else { return nil }
-        return ref as? String
-    }
-
-    private static func boolValue(_ element: AXUIElement, _ attribute: String) -> Bool {
-        var ref: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &ref) == .success else { return false }
-        return (ref as? Bool) ?? false
-    }
-
-    /// The window a clicked control belongs to: the element itself, or its nearest window ancestor.
-    private static func windowElement(startingAt element: AXUIElement) -> AXUIElement? {
-        if stringValue(element, kAXRoleAttribute as CFString) == kAXWindowRole { return element }
-        var current = element
-        for _ in 0..<10 {
-            var ref: CFTypeRef?
-            guard AXUIElementCopyAttributeValue(current, kAXParentAttribute as CFString, &ref) == .success,
-                  let value = ref, CFGetTypeID(value) == AXUIElementGetTypeID() else { return nil }
-            let parent = value as! AXUIElement
-            if stringValue(parent, kAXRoleAttribute as CFString) == kAXWindowRole { return parent }
-            current = parent
-        }
-        return nil
-    }
 }

@@ -829,37 +829,5 @@ public final class DockWindowManager: ObservableObject {
         }
     }
 
-    public static func installKeepAliveLaunchAgent(bundleIdentifier: String = "com.katikati.app", executablePath: String) throws {
-        let plistContent = """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-        <plist version="1.0">
-        <dict>
-            <key>Label</key>
-            <string>\(bundleIdentifier).keepalive</string>
-            <key>ProgramArguments</key>
-            <array>
-                <string>\(executablePath)</string>
-            </array>
-            <key>RunAtLoad</key>
-            <true/>
-            <key>KeepAlive</key>
-            <dict>
-                <key>SuccessfulExit</key>
-                <false/>
-            </dict>
-            <key>ProcessType</key>
-            <string>Interactive</string>
-            <key>ThrottleInterval</key>
-            <integer>1</integer>
-        </dict>
-        </plist>
-        """
 
-        let launchAgentsDir = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/LaunchAgents")
-        try FileManager.default.createDirectory(at: launchAgentsDir, withIntermediateDirectories: true)
-        let plistURL = launchAgentsDir.appendingPathComponent("\(bundleIdentifier).keepalive.plist")
-        try plistContent.write(to: plistURL, atomically: true, encoding: .utf8)
-    }
 }

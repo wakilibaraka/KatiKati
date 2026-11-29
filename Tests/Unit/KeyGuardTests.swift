@@ -355,6 +355,31 @@ final class SlowQuitTests: XCTestCase {
 }
 
 final class KeyGuardSharedTests: XCTestCase {
+    @MainActor
+    func testCleaningLockNeverResumesAfterCrash() {
+        let defaults = TestDefaults.make("com.katikati.tests.cleaning-lock", for: self)
+        defaults.set(true, forKey: KeyGuardService.pauseKey)
+        XCTAssertFalse(KeyGuardService.clearInterruptedCleaningLock(in: defaults))
+        XCTAssertTrue(defaults.bool(forKey: KeyGuardService.pauseKey))
+        defaults.set(Date().addingTimeInterval(30), forKey: KeyGuardService.cleaningEndKey)
+        XCTAssertTrue(KeyGuardService.clearInterruptedCleaningLock(in: defaults))
+        XCTAssertFalse(defaults.bool(forKey: KeyGuardService.pauseKey))
+        XCTAssertNil(defaults.object(forKey: KeyGuardService.cleaningEndKey))
+    }
+
+    func testDeadlinePassesKeysWithoutWaitingForTheUI() {
+        let shared = KeyGuardShared()
+        shared.setCleaningDeadline(50)
+        XCTAssertTrue(shared.mayFilter(at: 49.999))
+        XCTAssertFalse(shared.mayFilter(at: 50))
+        XCTAssertFalse(shared.mayFilter(at: 100))
+    }
+
+    func testForceQuitAlwaysHasABypass() {
+        XCTAssertTrue(InputRecoveryChord.isForceQuit(keyCode: 53, flags: [.maskAlternate, .maskCommand]))
+        XCTAssertFalse(InputRecoveryChord.isForceQuit(keyCode: 53, flags: .maskCommand))
+    }
+
     private let q = KeyGuardPipeline.quitKeyCode
 
     /// A settings/frontmost push in the middle of a hold must not cancel the keyUp that fires the quit.

@@ -116,6 +116,12 @@ enum GreenButtonBehavior: String, CaseIterable, Codable, Sendable, Identifiable 
 /// Option-click keeps the system's native full screen. Pure; the tap in `GreenButtonZoomTap` supplies
 /// the click and the Accessibility reads.
 enum GreenButtonZoom {
+    static func matchesCachedButton(_ point: CGPoint, frame: CGRect, modifiers: CGEventFlags,
+                                    age: TimeInterval) -> Bool {
+        age >= 0 && age <= 1.5 && frame.contains(point)
+            && isZoomClick(subrole: "AXFullScreenButton", isNativeFullscreen: false, modifiers: modifiers)
+    }
+
     /// Accessibility subrole of the green button itself — what a click has to land on.
     static let buttonSubrole = "AXFullScreenButton"
     /// Slack when asking whether a window already fills the work area. Apps clamp sizes they are given

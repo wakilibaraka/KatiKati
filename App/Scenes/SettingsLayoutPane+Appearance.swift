@@ -201,13 +201,11 @@ extension SettingsLayoutPane {
                         Text("Large").tag(240)
                     }
                 
-                    if !CGPreflightScreenCaptureAccess() {
-                        SettingsDivider()
-                        SettingsButtonRow(
-                            Text("Allow Screen Recording"),
-                            note: Text("Window previews need Screen Recording permission. Without it, previews show titles only.")
-                        ) { _ = CGRequestScreenCaptureAccess() }
-                    }
+                    SettingsDivider()
+                    SettingsButtonRow(
+                        Text("Screen Recording Settings"),
+                        note: Text("Window previews use Screen Recording for live thumbnails.")
+                    ) { PermissionRow.openPrivacy("Privacy_ScreenCapture") }
                 }
                 SettingsDivider()
                 SettingsToggleRow(

@@ -26,7 +26,6 @@ final class SpaceTransitionController {
         if #available(macOS 26.0, *) { return true } else { return false }
     }
 
-    static var canCaptureScreen: Bool { CGPreflightScreenCaptureAccess() }
     static var canPostEvents: Bool { AXIsProcessTrusted() }
 
     private var overlay: NSPanel?
@@ -39,7 +38,8 @@ final class SpaceTransitionController {
     }
 
     func perform(_ direction: SpaceSwitchDirection) async {
-        guard !switching else { return }
+        guard !switching, !InputSuspension.shared.isSuspended else { return }
+        let generation = InputSuspension.shared.generation
         switching = true
         defer { switching = false }
 
@@ -54,12 +54,13 @@ final class SpaceTransitionController {
             return
         }
 
-        guard effect == .fade, Self.isSupported, Self.canPostEvents, Self.canCaptureScreen,
+        guard effect == .fade, Self.isSupported, Self.canPostEvents, await WindowThumbnailCapture.isAuthorized(),
               let before = await Self.capture(screen) else {
-            DockSwipeEventPoster.post(plan.direction, steps: plan.steps)
+            if InputSuspension.shared.permits(generation) { DockSwipeEventPoster.post(plan.direction, steps: plan.steps) }
             return
         }
 
+        guard InputSuspension.shared.permits(generation) else { return }
         let panel = makeOverlay(on: screen, before: before)
         overlay = panel
         panel.orderFrontRegardless()
@@ -72,7 +73,8 @@ final class SpaceTransitionController {
             return
         }
 
-        guard let after = await Self.capture(screen), let imageView = panel.contentView?.subviews.last as? NSImageView else {
+        guard InputSuspension.shared.permits(generation), await WindowThumbnailCapture.isAuthorized(),
+              let after = await Self.capture(screen), InputSuspension.shared.permits(generation), let imageView = panel.contentView?.subviews.last as? NSImageView else {
             hideOverlay()
             return
         }
@@ -92,7 +94,7 @@ final class SpaceTransitionController {
         hideOverlay()
     }
 
-    private func hideOverlay() {
+    func hideOverlay() {
         overlay?.orderOut(nil)
         overlay = nil
     }

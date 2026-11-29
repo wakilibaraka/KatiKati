@@ -176,11 +176,6 @@ struct DockLayeringSettingsBlock: View {
             )
 
             SettingsDivider()
-            SettingsButtonRow(Text("Install Keep-Alive Watchdog")) {
-                try? DockWindowManager.installKeepAliveLaunchAgent(executablePath: Bundle.main.executablePath ?? "")
-            }
-
-            SettingsDivider()
             SettingsButtonRow(Text("Suppress Native macOS Dock")) {
                 DockWindowManager.suppressNativeMacDock(suppress: true)
             }

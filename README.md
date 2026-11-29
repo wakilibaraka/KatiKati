@@ -233,6 +233,23 @@ Code-signing certificates, notarization credentials and other secrets are never 
 
 ---
 
+### Recover from an input lockup
+
+Try Option–Command–Escape and quit KatiKati. With the app closed, you can start **Safe Launch**
+using `open -a /Applications/KatiKati.app --args --safe-launch` (use the actual app path if
+it lives elsewhere). Safe Launch also opens after an interrupted session. It leaves global
+input hooks, capture, window management, and privileged changes off. Choose **Enable Normal
+Launch**, then reopen KatiKati when ready.
+
+Change Screen Recording for the same app copy in **System Settings → Privacy & Security →
+Screen & System Audio Recording**. Reopen KatiKati when macOS asks.
+
+On an isolated test Mac, verify revoke, deny, regrant, and reopen with window previews open.
+Check pointer movement, clicks, dragging, scrolling, trackpad gestures, and Force Quit with
+both a mouse and the built-in trackpad. Repeat with an external display and a busy app.
+For installation rollback, run `bash Scripts/test_install_rollback.sh`. It uses signed fixtures
+in a temporary directory.
+
 ## Developers
 
 Release notes for each version are kept under [`Docs/Releases/`](Docs/Releases); the running log of decisions and slices is [`HYBRID_PLAN.md`](HYBRID_PLAN.md),

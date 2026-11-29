@@ -135,12 +135,14 @@ final class NativeDockPreferencesService: NativeDockPreferencesServicing {
     /// The user's own orientation / autohide / tile size / magnification before the piggyback layering
     /// mode first changed them; leaving the mode writes them back (kept until then, so a crash or quit
     /// in between loses nothing).
+    private static let piggybackTargetKey = "com.katikati.nativeDock.piggybackTarget"
     static let piggybackOriginalKey = "com.katikati.nativeDock.piggybackOriginal"
     /// 54d — the user's own `mru-spaces` before the fixed-order switch was turned on, so turning it off
     /// puts their setting back instead of guessing.
     static let spaceOrderOriginalKey = "com.katikati.nativeDock.mruSpacesOriginal"
     /// The slider delay KatiKati last applied; re-applied on the next launch (the Dock is given back on quit).
     static let desiredDelayKey = "com.katikati.nativeDock.desiredDelay"
+    private var startupWrite: Task<Void, Never>?
     private let readerQueue = DispatchQueue(label: "com.katikati.app.native-dock-reader", qos: .userInitiated)
 
     init(sandbox: SandboxEnvironment = .current,
@@ -241,7 +243,9 @@ final class NativeDockPreferencesService: NativeDockPreferencesServicing {
 
     /// 滑块：整档写入。常驻档只关 `autohide`，不写延迟——延迟此时无意义，写了反而覆盖用户原值。
     func apply(delay: Double) throws {
+        guard startupWrite == nil else { throw NativeDockPreferencesError.operationInProgress }
         guard isAvailable else { throw NativeDockPreferencesError.sandboxed }
+        if delay > AppSettingsStore.neverHideDelay, !hasCapturedOriginal, autohideReader() == nil { return }
         recordBeforeWrite(delay: delay)
         for command in Self.commands(for: delay) {
             try runner(command.executable, command.arguments)
@@ -249,6 +253,7 @@ final class NativeDockPreferencesService: NativeDockPreferencesServicing {
     }
 
     func apply(recommendations: NativeDockRecommendations) throws {
+        guard startupWrite == nil else { throw NativeDockPreferencesError.operationInProgress }
         guard isAvailable else { throw NativeDockPreferencesError.sandboxed }
         if let delay = recommendations.autoHideDelay { recordBeforeWrite(delay: delay) }
         for command in Self.commands(for: recommendations) {
@@ -285,13 +290,25 @@ final class NativeDockPreferencesService: NativeDockPreferencesServicing {
     /// - Parameter forget: also drop the re-apply on next launch (the explicit button).
     @discardableResult
     func restoreOriginal(forget: Bool = false) -> Bool {
-        guard isAvailable else { return false }
-        defer { if forget { defaults.removeObject(forKey: Self.desiredDelayKey) } }
-        guard let original = loadOriginal() else { return false }
-        for command in original.restoreCommands() {
-            do { try runner(command.executable, command.arguments) } catch { return false }
+        guard isAvailable, startupWrite == nil else { return false }
+        if forget, !hasCapturedOriginal { defaults.removeObject(forKey: Self.desiredDelayKey) }
+        guard let original = loadOriginal(), let current = autohideReader() else { return false }
+        let before = NativeDockAutohideState(enabled: original.autohide, delay: original.delay)
+        guard let requested = defaults.object(forKey: Self.desiredDelayKey) as? Double else { return false }
+        let appliedDelay = requested >= AppSettingsStore.neverWakeDelay
+            ? Self.noWakeDelay
+            : AppSettingsStore.snapDelay(requested, fallbackForNonFinite: AppSettingsStore.defaultNativeDockAutoHideDelay)
+        if current != before {
+            // A partial restore has only original and applied values. Other values belong to macOS or the user.
+            guard (current.enabled || current.enabled == before.enabled),
+                  current.delay == appliedDelay || current.delay == before.delay else { return false }
+            for command in original.restoreCommands() {
+                if command.arguments.first == "delete", current.delay == nil { continue }
+                do { try runner(command.executable, command.arguments) } catch { return false }
+            }
         }
         defaults.removeObject(forKey: Self.originalKey)
+        if forget { defaults.removeObject(forKey: Self.desiredDelayKey) }
         return true
     }
 
@@ -303,26 +320,35 @@ final class NativeDockPreferencesService: NativeDockPreferencesServicing {
         try? apply(delay: delay)
     }
 
-    /// Runs launch-time Dock autohide re-application (`defaults write` + `killall Dock`) off the main thread.
+    /// Keep startup I/O off main. Explicit writes and quit restoration wait for or defer to this batch.
     func scheduleReapplyDesiredIfNeeded() {
-        guard isAvailable, !hasCapturedOriginal,
+        guard isAvailable, startupWrite == nil, !hasCapturedOriginal,
               let delay = defaults.object(forKey: Self.desiredDelayKey) as? Double else { return }
-        let autohideReader = autohideReader
-        let readerQueue = readerQueue
-        let commands = Self.commands(for: delay)
-        readerQueue.async { [weak self] in
-            let original = delay <= AppSettingsStore.neverHideDelay ? nil : autohideReader()
-            if let original,
-               let data = try? JSONEncoder().encode(NativeDockOriginal(original)) {
-                DispatchQueue.main.async {
-                    guard let self, !self.hasCapturedOriginal else { return }
-                    self.defaults.set(data, forKey: Self.originalKey)
+        let generation = InputSuspension.shared.generation
+        let reader = autohideReader
+        startupWrite = Task { [weak self] in
+            guard let self else { return }
+            defer { self.startupWrite = nil }
+            guard let before = await Task.detached(priority: .utility, operation: reader).value,
+                  InputSuspension.shared.permits(generation),
+                  let original = try? JSONEncoder().encode(NativeDockOriginal(before)) else { return }
+            self.defaults.set(original, forKey: Self.originalKey)
+            let commands = Self.commands(for: delay)
+            await Task.detached(priority: .utility) {
+                guard InputSuspension.shared.permits(generation) else { return }
+                for command in commands {
+                    do { try Self.runProcess(executable: command.executable, arguments: command.arguments) }
+                    catch {
+                        PermissionBootstrap.log.error("Native Dock startup write failed; retaining original")
+                        return
+                    }
                 }
-            }
-            for command in commands {
-                try? Self.runProcess(executable: command.executable, arguments: command.arguments)
-            }
+            }.value
         }
+    }
+
+    func awaitPendingStartupWrite() async {
+        await startupWrite?.value
     }
 
     static let restartDockCommand: (executable: String, arguments: [String]) = ("/usr/bin/killall", ["Dock"])
@@ -335,6 +361,7 @@ final class NativeDockPreferencesService: NativeDockPreferencesServicing {
     /// - Returns: whether anything was written.
     @discardableResult
     func applyPiggyback(height: Int) throws -> Bool {
+        guard startupWrite == nil else { throw NativeDockPreferencesError.operationInProgress }
         guard isAvailable else { throw NativeDockPreferencesError.sandboxed }
         let target = NativeDockPiggybackKeys.target(height: height)
         let current = piggybackReader()
@@ -344,6 +371,7 @@ final class NativeDockPreferencesService: NativeDockPreferencesServicing {
             guard let current, let data = try? JSONEncoder().encode(current) else { return false }
             defaults.set(data, forKey: Self.piggybackOriginalKey)
         }
+        if let data = try? JSONEncoder().encode(target) { defaults.set(data, forKey: Self.piggybackTargetKey) }
         for command in target.commands() {
             try runner(command.executable, command.arguments)
         }
@@ -354,10 +382,18 @@ final class NativeDockPreferencesService: NativeDockPreferencesServicing {
     /// - Returns: whether there was anything to restore.
     @discardableResult
     func restorePiggyback() -> Bool {
-        guard isAvailable,
+        guard isAvailable, startupWrite == nil,
               let data = defaults.data(forKey: Self.piggybackOriginalKey),
-              let original = try? JSONDecoder().decode(NativeDockPiggybackKeys.self, from: data) else { return false }
-        for command in original.commands() {
+              let original = try? JSONDecoder().decode(NativeDockPiggybackKeys.self, from: data),
+              let targetData = defaults.data(forKey: Self.piggybackTargetKey),
+              let target = try? JSONDecoder().decode(NativeDockPiggybackKeys.self, from: targetData),
+              let current = piggybackReader() else { return false }
+        guard current.orientation == original.orientation || current.orientation == target.orientation,
+              current.autohide == original.autohide || current.autohide == target.autohide,
+              current.tilesize == original.tilesize || current.tilesize == target.tilesize,
+              current.magnification == original.magnification || current.magnification == target.magnification
+        else { return false }
+        for command in original.commands() where current != original {
             if command.arguments.first == "delete" {
                 try? runner(command.executable, command.arguments)
             } else {
@@ -365,6 +401,7 @@ final class NativeDockPreferencesService: NativeDockPreferencesServicing {
             }
         }
         defaults.removeObject(forKey: Self.piggybackOriginalKey)
+        defaults.removeObject(forKey: Self.piggybackTargetKey)
         return true
     }
 
@@ -391,14 +428,20 @@ final class NativeDockPreferencesService: NativeDockPreferencesServicing {
     /// Fixed order on: remember the user's `mru-spaces` once, then write ours. Off: write that value
     /// back and forget it. With nothing remembered there is nothing to put back, so nothing runs.
     func setFixedSpaceOrder(_ fixed: Bool) throws {
+        guard startupWrite == nil else { throw NativeDockPreferencesError.operationInProgress }
         guard isAvailable else { throw NativeDockPreferencesError.sandboxed }
         let remembered = defaults.object(forKey: Self.spaceOrderOriginalKey) as? Bool
+        guard let current = spaceOrderReader() else { return }
         if fixed {
-            if remembered == nil, let current = spaceOrderReader() {
-                defaults.set(current, forKey: Self.spaceOrderOriginalKey)
+            if remembered == nil { defaults.set(current, forKey: Self.spaceOrderOriginalKey) }
+            guard current else { return }
+        } else {
+            guard let remembered else { return }
+            if current == remembered {
+                defaults.removeObject(forKey: Self.spaceOrderOriginalKey)
+                return
             }
-        } else if remembered == nil {
-            return
+            guard !current else { return }
         }
         for command in Self.spaceOrderCommands(fixed: fixed, original: remembered) {
             try runner(command.executable, command.arguments)
@@ -482,13 +525,8 @@ final class NativeDockPreferencesService: NativeDockPreferencesServicing {
     }
 
     nonisolated private static func runProcess(executable: String, arguments: [String]) throws {
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: executable)
-        process.arguments = arguments
-        try process.run()
-        process.waitUntilExit()
-        guard process.terminationStatus == 0 else {
-            throw NativeDockPreferencesError.commandFailed(executable: executable, status: process.terminationStatus)
+        guard BoundedSystemCommand.run(executable, arguments, timeout: 1.5) != nil else {
+            throw NativeDockPreferencesError.commandFailed(executable: executable, status: -1)
         }
     }
 
@@ -559,11 +597,13 @@ enum NativeDockPinnedApps {
 }
 
 enum NativeDockPreferencesError: LocalizedError {
+    case operationInProgress
     case sandboxed
     case commandFailed(executable: String, status: Int32)
 
     var errorDescription: String? {
         switch self {
+        case .operationInProgress: return String(localized: "The Dock is applying a previous change. Try again after it finishes.")
         case .sandboxed:
             return String(localized: "Dock settings can’t be changed directly from a sandboxed environment.")
         case .commandFailed(let executable, let status):

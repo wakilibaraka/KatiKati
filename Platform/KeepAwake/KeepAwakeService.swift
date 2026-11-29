@@ -50,6 +50,8 @@ final class KeepAwakeService: ObservableObject {
     private var timer: Timer?
     private var scanning = false
     private var lidEngaged = false
+    private var lidGeneration: UInt64 = 0
+    private let lidQueue = DispatchQueue(label: "com.katikati.lid-sleep", qos: .utility)
     @Published private(set) var lidGuardInstalled = false
 
     private init() {
@@ -63,10 +65,10 @@ final class KeepAwakeService: ObservableObject {
     func start() {
         guard timer == nil else { return }
         AgentUsageService.shared.startMonitoring()
-        Task.detached(priority: .utility) {
+        lidQueue.async {
             LidSleepGuard.revertLeftover()
             let installed = LidSleepGuard.isInstalled()
-            await MainActor.run { KeepAwakeService.shared.lidGuardInstalled = installed }
+            Task { @MainActor in KeepAwakeService.shared.lidGuardInstalled = installed }
         }
         timer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
@@ -93,10 +95,19 @@ final class KeepAwakeService: ObservableObject {
     }
 
     /// Releases everything (quit): the assertion dies with the process anyway, this keeps the state honest.
-    func shutdown() {
+    func shutdown() async {
         timer?.invalidate(); timer = nil
         apply(nil)
-        if lidEngaged { LidSleepGuard.set(false); lidEngaged = false }
+        lidGeneration &+= 1
+        lidEngaged = false
+        await withCheckedContinuation { continuation in
+            lidQueue.async {
+                if !LidSleepGuard.set(false) {
+                    PermissionBootstrap.log.error("Lid sleep restore failed; retaining ownership record")
+                }
+                continuation.resume()
+            }
+        }
     }
 
     private func tick() {
@@ -110,7 +121,7 @@ final class KeepAwakeService: ObservableObject {
             let working = Set(found.filter { AgentProcessScan.isWorking($0, previousCPU: before) }.map(\.pid))
             let cpu = Dictionary(found.map { ($0.pid, $0.cpuSeconds) }, uniquingKeysWith: { a, _ in a })
             await MainActor.run { [weak self] in
-                guard let self else { return }
+                guard let self, self.timer != nil else { return }
                 self.scanning = false
                 self.previousCPU = cpu
                 self.processWorking = !working.isEmpty
@@ -151,10 +162,16 @@ final class KeepAwakeService: ObservableObject {
     private func applyLid(_ on: Bool) {
         guard on != lidEngaged else { return }
         lidEngaged = on
-        Task.detached(priority: .userInitiated) {
-            if !LidSleepGuard.set(on) && on {
-                // sudo refused (rule removed): fall back to "not engaged" so the next tick retries honestly.
-                await MainActor.run { KeepAwakeService.shared.lidEngaged = false; KeepAwakeService.shared.lidGuardInstalled = false }
+        lidGeneration &+= 1
+        let generation = lidGeneration
+        lidQueue.async {
+            let success = LidSleepGuard.set(on)
+            guard !success else { return }
+            PermissionBootstrap.log.error("Lid sleep change failed; retaining any ownership record")
+            Task { @MainActor [weak self] in
+                guard let self, self.lidGeneration == generation else { return }
+                // A failed restore remains engaged so the next poll can retry it.
+                self.lidEngaged = !on
             }
         }
     }

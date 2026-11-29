@@ -14,14 +14,8 @@ APP_EXECUTABLE="$APP_BUNDLE/Contents/MacOS/$APP_NAME"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/sign_app.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/clean_stale_install.sh"
 
-# One KatiKati on disk: other copies share the bundle id and fight over the same permission record.
-remove_other_copies() {
-  pkill -x "$APP_NAME" >/dev/null 2>&1 || true
-  remove_other_katikati_copies "$APP_BUNDLE"
-}
-
 build_app() {
-  remove_other_copies
+  stop_katikati_at "$APP_EXECUTABLE"
   # Force the universal product to be re-created on every build. After an `xcodebuild test` has
   # already relinked the per-arch binaries, a plain build can skip CreateUniversalBinary and leave
   # the previous executable in the .app (re-signed below, so its mtime looks fresh) — the launched
@@ -48,22 +42,14 @@ run_cli() {
   "$DERIVED_DATA_DIR/Build/Products/Debug/$CLI_NAME" "$@"
 }
 
-# 先确认旧进程真的退干净了再启动。原先这里用 `open -n`（强制再开一个新实例），
-# 只要 pkill 慢一拍或有别处启动的实例没被 pkill 覆盖到，屏幕上就会出现两条一模一样
-# 的任务条，验收时根本分不清测的是哪个版本。
-wait_for_exit() {
-  local attempt
-  for attempt in $(seq 1 25); do
-    pgrep -x "$APP_NAME" >/dev/null 2>&1 || return 0
-    sleep 0.2
-  done
-  echo "warning: 旧实例 5 秒内未退出，强制结束" >&2
-  pkill -9 -x "$APP_NAME" >/dev/null 2>&1 || true
-  sleep 0.3
-}
-
 open_app() {
-  wait_for_exit
+  local process
+  process="$(katikati_running_executable || true)"
+  if [[ -n "$process" && "$process" != "$APP_EXECUTABLE" ]]; then
+    echo "Quit the other KatiKati copy before launching this build: $process" >&2
+    return 1
+  fi
+  stop_katikati_at "$APP_EXECUTABLE"
   /usr/bin/open "$APP_BUNDLE"
 }
 
@@ -76,7 +62,7 @@ file_time() {
 wait_for_app() {
   local attempt
   for attempt in $(seq 1 20); do
-    if pgrep -x "$APP_NAME" >/dev/null 2>&1; then
+    if [[ -n "$(katikati_pids_at "$APP_EXECUTABLE")" ]]; then
       return 0
     fi
     sleep 0.2
@@ -86,7 +72,6 @@ wait_for_app() {
 
 case "$MODE" in
   run)
-    pkill -x "$APP_NAME" >/dev/null 2>&1 || true
     build_app
     sign_app
     open_app
@@ -96,30 +81,26 @@ case "$MODE" in
     lldb -- "$APP_EXECUTABLE"
     ;;
   --logs|logs)
-    pkill -x "$APP_NAME" >/dev/null 2>&1 || true
     build_app
     sign_app
     open_app
     /usr/bin/log stream --info --style compact --predicate "process == \"$APP_NAME\""
     ;;
   --telemetry|telemetry)
-    pkill -x "$APP_NAME" >/dev/null 2>&1 || true
     build_app
     sign_app
     open_app
     /usr/bin/log stream --info --style compact --predicate "subsystem == \"com.katikati.app\""
     ;;
   --launch-trace|launch-trace)
-    pkill -x "$APP_NAME" >/dev/null 2>&1 || true
     build_app
     sign_app
-    wait_for_exit
+    stop_katikati_at "$APP_EXECUTABLE"
     DOCK_LAUNCH_TRACE=1 "$APP_EXECUTABLE" > /tmp/launch-trace.log 2>&1 &
     wait_for_app
     echo "launch trace: /tmp/launch-trace.log"
     ;;
   --verify|verify)
-    pkill -x "$APP_NAME" >/dev/null 2>&1 || true
     build_app
     sign_app
     open_app
@@ -147,7 +128,7 @@ case "$MODE" in
     # on, printing the verdict for both. Extra arguments pass through, so -only-testing filters and
     # other xcodebuild flags work unchanged:
     #   Scripts/build_and_run.sh --test -only-testing:KatiKatiTests/WallpaperMoodTests
-    pkill -x "$APP_NAME" >/dev/null 2>&1 || true
+    stop_katikati_at "$APP_EXECUTABLE"
     test_log="${KATIKATI_TEST_LOG:-/tmp/katikati-test.log}"
     # Read the build time *before* xcodebuild relinks the product: afterwards every timestamp on disk belongs
     # to the untested build, and the stale process's own executable image is no longer readable.
@@ -181,14 +162,14 @@ case "$MODE" in
       # this run — exactly the thing a live pass would measure believing it is the new code. Name it (pid,
       # start time, executable path and its build time, next to the on-disk build time it differs from), then
       # quit it, so the trap cannot be read past.
-      if stale_pid="$(pgrep -x "$APP_NAME" | head -1)"; then
+      stale_pid="$(katikati_pids_at "$APP_EXECUTABLE" | head -1)"
+      if [[ -n "$stale_pid" ]]; then
         stale_exe="$(ps -o comm= -p "$stale_pid" | sed 's/^ *//')"
         stale_started="$(ps -o lstart= -p "$stale_pid" | sed 's/^ *//; s/ *$//')"
         echo "live: ⚠️  $APP_NAME (pid $stale_pid) is still on screen: started $stale_started, running $stale_exe" >&2
         echo "live: its build was $pre_run_build (the executable's time before the tests); this red run rebuilt it at $(file_time "$APP_EXECUTABLE") and never launched that build" >&2
-        pkill -x "$APP_NAME" >/dev/null 2>&1 || true
-        wait_for_exit
-        if pgrep -x "$APP_NAME" >/dev/null 2>&1; then
+        stop_katikati_at "$APP_EXECUTABLE"
+        if [[ -n "$(katikati_pids_at "$APP_EXECUTABLE")" ]]; then
           echo "live: ❌ $APP_NAME is still running after the quit — do not live-check it, it is the pre-run build" >&2
         else
           echo "live: quit the stale instance — nothing is left on screen to mistake for the failed build" >&2
@@ -212,7 +193,7 @@ case "$MODE" in
     # 写成 if 而不是 `[[ … ]] && echo`：没有实例在跑时那个复合命令返回 1，脚本会带着 1 退出，
     # 调用方（例如 Scripts/live_check_tiling_presets.py）就会把「没在跑」读成「签名不对」而拒绝开工。
     if [[ -n "$running" ]]; then
-      echo "signing: running instance is this bundle (pid $(pgrep -x "$APP_NAME" | head -1))"
+      echo "signing: running instance is this bundle (pid $(katikati_pids_at "$APP_EXECUTABLE" | head -1))"
     fi
     ;;
   --lab|lab)

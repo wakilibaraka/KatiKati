@@ -37,7 +37,7 @@ final class ChipPanelController {
     private var pollTimer: Timer?
     private var captureTimer: Timer?
     /// Windows whose capture has not returned yet (see `ChipPanelCapturePolicy.dueWindowIDs`).
-    private var inFlight: Set<String> = []
+    private var captures: Task<Void, Never>?
     /// Bumped whenever results from the current capture epoch become stale (hide, pause, revoke).
     private var captureGeneration: UInt64 = 0
     /// Cached TCC verdict. Refreshed off-main at a bounded cadence, never in a hover tick.
@@ -332,24 +332,18 @@ final class ChipPanelController {
             if pixelsByID[window.id] == nil { orderedIDs.append(window.id) }
             pixelsByID[window.id] = cg
         }
-        // On-screen order, so the first card is the first to paint.
-        let due = ChipPanelCapturePolicy.dueWindowIDs(orderedIDs, inFlight: inFlight)
-        for id in due {
-            guard let cg = pixelsByID[id] else { continue }
-            inFlight.insert(id)
-            let generation = captureGeneration
-            Task { @MainActor [weak self] in
-                let image = await WindowThumbnailCapture.captureAuthorized(windowID: cg, maxPixelSize: px)
-                guard let self else { return }
-                // Released only when this window's own capture returns, so a capture that
-                // hangs keeps that window out of the queue instead of stacking behind it.
-                self.inFlight.remove(id)
-                guard ChipPanelCapturePolicy.mayApplyCapture(
+        guard captures == nil else { return }
+        let generation = captureGeneration
+        let ids = orderedIDs.compactMap { pixelsByID[$0] }
+        captures = Task { [weak self] in
+            defer { self?.captures = nil }
+            await WindowThumbnailCapture.capture(windowIDs: ids, maxPixelSize: px) { cg, image in
+                guard let self, ChipPanelCapturePolicy.mayApplyCapture(
                     isOpen: self.isVisible,
                     isAuthorized: self.screenAccessAuthorized,
                     startedGeneration: generation,
                     currentGeneration: self.captureGeneration
-                ), let image else { return }
+                ), let id = orderedIDs.first(where: { pixelsByID[$0] == cg }) else { return }
                 self.model.thumbnails[id] = image
             }
         }
@@ -407,9 +401,9 @@ final class ChipPanelController {
         }
         authorizationCheckInFlight = true
         let checkGeneration = authorizationCheckGeneration
-        Task.detached(priority: .utility) { [weak self] in
-            let authorized = WindowThumbnailCapture.isAuthorized
-            await MainActor.run {
+        Task { @MainActor [weak self] in
+            let authorized = await WindowThumbnailCapture.isAuthorized()
+            do {
                 guard let self else { return }
                 self.authorizationCheckInFlight = false
                 self.lastAuthorizationCheck = ProcessInfo.processInfo.systemUptime
@@ -445,6 +439,7 @@ final class ChipPanelController {
     }
 
     private func invalidateCaptureResults() {
+        captures?.cancel()
         captureGeneration &+= 1
     }
 

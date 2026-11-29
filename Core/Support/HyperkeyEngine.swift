@@ -142,6 +142,17 @@ enum HyperkeyRemap {
         current.filter { $0["HIDKeyboardModifierMappingDst"] != f18 }
     }
 
+    static func installingIfUnmapped(source: UInt64, in current: [Mapping]) -> [Mapping]? {
+        guard !current.contains(where: {
+            $0["HIDKeyboardModifierMappingSrc"] == source || $0["HIDKeyboardModifierMappingDst"] == f18
+        }) else { return nil }
+        return current + [mapping(for: source)]
+    }
+
+    static func removingOwned(source: UInt64, from current: [Mapping]) -> [Mapping] {
+        current.filter { $0 != mapping(for: source) }
+    }
+
     /// Reads `hidutil property --get UserKeyMapping`. Older macOS prints one bare plist; newer macOS prints a
     /// `RegistryID  Key  Value` table with one `UserKeyMapping ( … )` block per HID service (`(null)` when empty).
     /// Every block is parsed and duplicates are dropped, so a mapping set on any service is seen once.
@@ -170,6 +181,26 @@ enum HyperkeyRemap {
             }
         }
         return result
+    }
+
+    // An unscoped HID write would flatten different per-device mappings.
+    static func mappingForGlobalWrite(_ text: String) -> [Mapping]? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed == "(null)" || trimmed == "()" { return [] }
+        let pattern = #/UserKeyMapping\s+(\([^)]*\))/#
+        let rows = text.matches(of: pattern).map { String($0.1) }
+        if rows.isEmpty {
+            let value = parse(trimmed)
+            return value.isEmpty ? nil : value
+        }
+        guard rows.count == text.components(separatedBy: "UserKeyMapping").count - 1 else { return nil }
+        let baselines = rows.map { row -> [Mapping]? in
+            if row == "(null)" || row == "()" { return [] }
+            let value = parse(row)
+            return value.isEmpty ? nil : value
+        }
+        guard let first = baselines.first ?? nil, baselines.allSatisfy({ $0 == first }) else { return nil }
+        return first
     }
 
     static func json(_ mappings: [Mapping]) -> String {

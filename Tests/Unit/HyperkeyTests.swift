@@ -41,6 +41,16 @@ final class HyperkeyEngineTests: XCTestCase {
 }
 
 final class HyperkeyRemapTests: XCTestCase {
+    func testRemapPreservesOtherToolsAndOnlyRemovesTheOwnedEntry() {
+        let user: [HyperkeyRemap.Mapping] = [
+            ["HIDKeyboardModifierMappingSrc": 1, "HIDKeyboardModifierMappingDst": HyperkeyRemap.f18]
+        ]
+        let source = HyperkeyRemap.capsLock
+        XCTAssertNil(HyperkeyRemap.installingIfUnmapped(source: source, in: user))
+        XCTAssertEqual(HyperkeyRemap.removingOwned(source: source, from: user + [HyperkeyRemap.ours]), user)
+        XCTAssertEqual(HyperkeyRemap.removingOwned(source: source, from: user), user)
+    }
+
     func testAddingKeepsUserMappingsAndReplacesCapsLock() {
         let user: [HyperkeyRemap.Mapping] = [["HIDKeyboardModifierMappingSrc": 1, "HIDKeyboardModifierMappingDst": 2],
                                              ["HIDKeyboardModifierMappingSrc": HyperkeyRemap.capsLock, "HIDKeyboardModifierMappingDst": 9]]
@@ -75,6 +85,8 @@ final class HyperkeyRemapTests: XCTestCase {
         100000b70   UserKeyMapping   (null)
         """
         XCTAssertEqual(HyperkeyRemap.parse(table), ours)
+        XCTAssertNil(HyperkeyRemap.mappingForGlobalWrite(table))
+        XCTAssertEqual(HyperkeyRemap.mappingForGlobalWrite("1 UserKeyMapping (null)\n2 UserKeyMapping (null)"), [])
         XCTAssertEqual(HyperkeyRemap.parse("(\n    {\n    HIDKeyboardModifierMappingDst = 30064771181;\n    HIDKeyboardModifierMappingSrc = 30064771129;\n    }\n)"), ours)
         XCTAssertEqual(HyperkeyRemap.parse("RegistryID  Key  Value\n1  UserKeyMapping   (null)"), [])
         XCTAssertEqual(HyperkeyRemap.parse(""), [])

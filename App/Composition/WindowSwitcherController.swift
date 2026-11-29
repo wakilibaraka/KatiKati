@@ -54,6 +54,7 @@ final class WindowSwitcherController: ObservableObject {
     private var panel: SwitcherPanel?
     private var modifierTimer: Timer?
     private var captureGeneration: UInt64 = 0
+    private var captures: Task<Void, Never>?
     private var lastRankedWindowID: String?
     private let log = Logger(subsystem: "com.katikati.app", category: "switcher")
 
@@ -82,6 +83,7 @@ final class WindowSwitcherController: ObservableObject {
 
     /// Gesture entry point: opens the switcher without a held modifier, pinned so it waits for a pick.
     func show() {
+        guard !InputSuspension.shared.isSuspended else { return }
         open(reverse: false)
         if panel != nil { pinned = true }
     }
@@ -244,6 +246,7 @@ final class WindowSwitcherController: ObservableObject {
     // MARK: - Showing
 
     private func pressed(reverse: Bool, trigger: NSEvent.ModifierFlags = .option, currentAppOnly: Bool = false) {
+        guard !InputSuspension.shared.isSuspended else { return }
         if panel != nil {
             selection = WindowSwitcherModel.step(selection: selection, count: tiles.count, reverse: reverse)
             return
@@ -253,6 +256,7 @@ final class WindowSwitcherController: ObservableObject {
     }
 
     private func pressedForApp(bundleID: String) {
+        guard !InputSuspension.shared.isSuspended else { return }
         guard panel == nil else { return }
         trigger = .option
         open(reverse: false, bundleID: bundleID)
@@ -343,16 +347,18 @@ final class WindowSwitcherController: ObservableObject {
     }
 
     private func loadThumbnails() {
-        guard style.usesLiveThumbnails, WindowThumbnailCapture.isAuthorized else { return }
+        guard style.usesLiveThumbnails else { return }
+        captures?.cancel()
         let generation = captureGeneration
-        for tile in tiles {
-            guard let cg = tile.cgWindowID, !tile.isMinimized else { continue }
-            Task { @MainActor [weak self] in
-                let image = await WindowThumbnailCapture.capture(
-                    windowID: cg, maxPixelSize: CGSize(width: 520, height: 320))
-                guard let self, self.captureGeneration == generation, self.panel != nil,
-                      self.thumbnails[tile.id] == nil, let image else { return }
-                self.thumbnails[tile.id] = image
+        let windows = tiles.filter { !$0.isMinimized }
+        captures = Task { [weak self] in
+            await WindowThumbnailCapture.capture(
+                windowIDs: windows.compactMap(\.cgWindowID), maxPixelSize: CGSize(width: 520, height: 320)
+            ) { cg, image in
+                guard let self, self.captureGeneration == generation, self.panel != nil else { return }
+                for window in windows where window.cgWindowID == cg {
+                    self.thumbnails[window.id] = image
+                }
             }
         }
     }
@@ -454,7 +460,8 @@ final class WindowSwitcherController: ObservableObject {
 
     private func cancel() { close() }
 
-    private func close() {
+    func close() {
+        captures?.cancel()
         modifierTimer?.invalidate(); modifierTimer = nil
         captureGeneration &+= 1
         panel?.orderOut(nil); panel = nil

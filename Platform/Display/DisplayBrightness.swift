@@ -350,10 +350,7 @@ final class DisplayBrightness {
         let target = screens[DisplayMove.destination(from: index, count: screens.count, step: step)]
         let cocoa = CursorCrossingPlan.jump(from: cursor, current: screens[index].frame, target: target.frame)
         let quartz = CGPoint(x: cocoa.x, y: primary.frame.maxY - cocoa.y)
-        CGAssociateMouseAndMouseCursorPosition(0)
-        CGWarpMouseCursorPosition(quartz)
-        CGAssociateMouseAndMouseCursorPosition(1)
-        return true
+        return CGWarpMouseCursorPosition(quartz) == .success
     }
 
     // MARK: DDC

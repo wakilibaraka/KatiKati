@@ -9,14 +9,16 @@ import SwiftUI
 /// `PermissionRow` already shows `Grant` → `Granted ✓` (rule 7), so the state is never implied.
 struct PermissionsSettingsBlock: View {
     @State private var accessibilityGranted = AXIsProcessTrusted()
-    @State private var screenRecordingGranted = CGPreflightScreenCaptureAccess()
+    @State private var screenRecordingGranted = false
     @State private var inputMonitoringGranted = CGPreflightListenEventAccess()
     @State private var microphoneGranted = AVAudioApplication.shared.recordPermission == .granted
     @State private var cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
 
     private func refreshGrants() {
         accessibilityGranted = AXIsProcessTrusted()
-        screenRecordingGranted = CGPreflightScreenCaptureAccess()
+        Task { @MainActor in
+            screenRecordingGranted = await WindowThumbnailCapture.isAuthorized()
+        }
         inputMonitoringGranted = CGPreflightListenEventAccess()
         microphoneGranted = AVAudioApplication.shared.recordPermission == .granted
         cameraGranted = AVCaptureDevice.authorizationStatus(for: .video) == .authorized
@@ -34,9 +36,9 @@ struct PermissionsSettingsBlock: View {
                 .padding(.vertical, SettingsMetrics.rowVerticalPadding)
             SettingsDivider()
             PermissionRow(title: Text("Screen Recording"),
-                          note: Text("Shows live window thumbnails in hover previews. Without it, previews show titles only."),
+                          note: Text("Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."),
                           isGranted: screenRecordingGranted,
-                          grant: { _ = CGRequestScreenCaptureAccess(); PermissionRow.openPrivacy("Privacy_ScreenCapture") })
+                          grant: { PermissionRow.openPrivacy("Privacy_ScreenCapture") })
                 .padding(.vertical, SettingsMetrics.rowVerticalPadding)
             SettingsDivider()
             PermissionRow(title: Text("Camera"),

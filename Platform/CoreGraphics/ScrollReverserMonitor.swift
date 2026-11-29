@@ -41,7 +41,6 @@ private final class ScrollReverserEventTapThread {
     private var runLoop: CFRunLoop?
     private var tap: CFMachPort?
     private var stopping = false
-    private let finished = DispatchSemaphore(value: 0)
 
     /// 机制探针（`DOCK_SCROLL_REVERSER_TRACE=1`，默认关）：打前 10 条事件的连续标志与
     /// delta，用来在真机上确认「鼠标滚轮 cont=0、触控板 cont=1」。只在 tap 线程碰它。
@@ -66,21 +65,17 @@ private final class ScrollReverserEventTapThread {
     }
 
     func stop() {
-        let loop: CFRunLoop? = withLifecycleLock {
+        let (loop, port) = withLifecycleLock {
             stopping = true
-            return runLoop
+            return (runLoop, tap)
         }
+        if let port { CGEvent.tapEnable(tap: port, enable: false) }
         if let loop {
-            CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) { [weak self] in
-                guard let self else { return }
-                if let tap = self.withLifecycleLock({ self.tap }) {
-                    CGEvent.tapEnable(tap: tap, enable: false)
-                    CFMachPortInvalidate(tap)
-                }
+            CFRunLoopPerformBlock(loop, CFRunLoopMode.commonModes.rawValue) {
+                if let port { CFMachPortInvalidate(port) }
                 CFRunLoopStop(loop)
             }
             CFRunLoopWakeUp(loop)
-            _ = finished.wait(timeout: .now() + 1)
         }
         withLifecycleLock {
             thread = nil
@@ -101,7 +96,6 @@ private final class ScrollReverserEventTapThread {
                 userInfo: Unmanaged.passUnretained(self).toOpaque()
             ) else {
                 logger.error("scroll-tap-create-failed")
-                finished.signal()
                 return
             }
             let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
@@ -113,15 +107,12 @@ private final class ScrollReverserEventTapThread {
             }
             guard !shouldStop else {
                 CFMachPortInvalidate(tap)
-                finished.signal()
                 return
             }
             CFRunLoopAddSource(currentLoop, source, .commonModes)
-            CGEvent.tapEnable(tap: tap, enable: true)
-            CFRunLoopRun()
+            if !withLifecycleLock({ stopping }) { CFRunLoopRun() }
             CGEvent.tapEnable(tap: tap, enable: false)
             CFMachPortInvalidate(tap)
-            finished.signal()
         }
     }
 
@@ -130,7 +121,7 @@ private final class ScrollReverserEventTapThread {
         let owner = Unmanaged<ScrollReverserEventTapThread>.fromOpaque(userInfo).takeUnretainedValue()
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             owner.handleDisabled(type: type)
-        } else if type == .scrollWheel {
+        } else if type == .scrollWheel, !InputSuspension.shared.isSuspended {
             owner.reverseIfNeeded(event)
         }
         return Unmanaged.passUnretained(event)
@@ -171,7 +162,8 @@ private final class ScrollReverserEventTapThread {
         let shouldReenable: Bool = withRecoveryLock {
             recoveryPolicy.recordDisable(at: now)
         }
-        guard shouldReenable, let tap = withLifecycleLock({ self.tap }) else {
+        guard type == .tapDisabledByTimeout, shouldReenable,
+              let tap = withLifecycleLock({ stopping ? nil : self.tap }) else {
             logger.fault("scroll-tap-fused type=\(type.rawValue, privacy: .public)")
             return
         }

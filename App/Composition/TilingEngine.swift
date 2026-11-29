@@ -846,6 +846,7 @@ final class TilingEngine: ObservableObject {
     }
 
     private func reconcile(with snapshot: DockSnapshot) {
+        guard !InputSuspension.shared.isSuspended else { return }
         guard isEnabled, AXIsProcessTrusted() else { return }
 
         let screens = NSScreen.screens
@@ -1201,29 +1202,22 @@ final class TilingEngine: ObservableObject {
 
     private func restorePreTilingFrames() {
         guard AXIsProcessTrusted() else { return }
-        let screens = NSScreen.screens
-        let primaryMaxY = screens.first?.frame.maxY ?? 0
 
         isApplyingLayout = true
         defer { isApplyingLayout = false }
-
+        let records = lastSnapshot?.windows.values
         for (cg, originalQuartz) in preTilingFrames {
-            var point = originalQuartz.origin
-            var size = originalQuartz.size
-            guard let pointVal = AXValueCreate(.cgPoint, &point),
-                  let sizeVal = AXValueCreate(.cgSize, &size) else { continue }
-
-            // Find matching element
-            for running in NSWorkspace.shared.runningApplications {
-                if let el = AXElementCache.shared.element(pid: running.processIdentifier, cgWindowID: cg) {
-                    AXUIElementSetAttributeValue(el, kAXSizeAttribute as CFString, sizeVal)
-                    AXUIElementSetAttributeValue(el, kAXPositionAttribute as CFString, pointVal)
-                    AXUIElementSetAttributeValue(el, kAXSizeAttribute as CFString, sizeVal)
-                    break
-                }
+            guard let applied = lastAppliedFrames[cg],
+                  let record = records?.first(where: { $0.cgWindowID == cg }),
+                  record.pid != getpid(),
+                  let element = AXElementCache.shared.element(pid: record.pid, cgWindowID: cg),
+                  let current = WindowSnapService.frame(of: AXMessagingPolicy.applyTimeout(element)),
+                  current == applied else { continue }
+            if let restored = WindowSnapService.place(element, quartzFrame: originalQuartz, within: nil),
+               restored == originalQuartz {
+                preTilingFrames.removeValue(forKey: cg)
             }
         }
-        preTilingFrames.removeAll()
     }
 
     // MARK: - Helpers
@@ -1363,24 +1357,26 @@ final class TilingEngine: ObservableObject {
 
     /// Writes one Quartz frame to one window. Used when a window leaves the tiling set and has to go
     /// back to the frame tiling found it in.
-    func writeFrame(_ quartz: CGRect, pid: pid_t, cgWindowID: CGWindowID) {
+    @discardableResult
+    func writeFrame(_ quartz: CGRect, pid: pid_t, cgWindowID: CGWindowID) -> CGRect? {
         guard let element = AXElementCache.shared.element(pid: pid, cgWindowID: cgWindowID)
-                ?? axElement(for: pid, cgWindowID: cgWindowID) else { return }
+                ?? axElement(for: pid, cgWindowID: cgWindowID) else { return nil }
         AXMessagingPolicy.applyTimeout(element)
         var origin = quartz.origin
         var size = quartz.size
         guard let point = AXValueCreate(.cgPoint, &origin),
-              let sizeValue = AXValueCreate(.cgSize, &size) else { return }
+              let sizeValue = AXValueCreate(.cgSize, &size) else { return nil }
         // Size first, then position: the other order clamps a tall window against the bottom edge.
-        AXUIElementSetAttributeValue(element, kAXSizeAttribute as CFString, sizeValue)
-        AXUIElementSetAttributeValue(element, kAXPositionAttribute as CFString, point)
-        AXUIElementSetAttributeValue(element, kAXSizeAttribute as CFString, sizeValue)
+        _ = AXUIElementSetAttributeValue(element, kAXSizeAttribute as CFString, sizeValue)
+        guard AXUIElementSetAttributeValue(element, kAXPositionAttribute as CFString, point) == .success else { return nil }
+        _ = AXUIElementSetAttributeValue(element, kAXSizeAttribute as CFString, sizeValue)
         // This write did not come from `applyFrames`, so its last request no longer describes where
         // the window is. Leaving it made a revealed catalogue extra un-parkable: the switch moved it
         // on screen, the layout asked for the same park frame it had asked for before the switch,
         // and the parked-repeat shortcut skipped the write — the extra sat on top of the grid for
         // every later pass (found live 2026-11-27).
         lastRequestedFrames.removeValue(forKey: cgWindowID)
+        return WindowSnapService.frame(of: element)
     }
 
     func axElement(for pid: pid_t, cgWindowID: CGWindowID) -> AXUIElement? {

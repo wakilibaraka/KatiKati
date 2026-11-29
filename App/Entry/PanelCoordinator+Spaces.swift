@@ -145,7 +145,7 @@ final class MissionControlSession {
     }
 
     func start() {
-        guard MissionControlSettings.isEnabled(), !isActive else { return }
+        guard !InputSuspension.shared.isSuspended, MissionControlSettings.isEnabled(), !isActive else { return }
         isEnabled = true
         // Loaded before the line so the log states the configuration this session actually started
         // with; `Logger.info` takes an autoclosure, so every member read needs `self.`.
@@ -260,6 +260,7 @@ final class MissionControlSession {
     }
 
     private func refresh() {
+        guard !InputSuspension.shared.isSuspended else { return }
         if let suspendedUntil, Date() < suspendedUntil { return }
         guard isEnabled, MissionControlSettings.isEnabled() else {
             stop()

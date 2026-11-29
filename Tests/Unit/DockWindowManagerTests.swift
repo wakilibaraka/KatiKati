@@ -1,3 +1,4 @@
+import os
 import AppKit
 import SwiftUI
 import XCTest
@@ -222,7 +223,7 @@ final class DockWindowManagerTests: XCTestCase {
     // MARK: - Piggyback mode: confirm-and-restore
 
     private func piggybackService(
-        current: NativeDockPiggybackKeys?,
+        current: @escaping @Sendable () -> NativeDockPiggybackKeys?,
         defaults: UserDefaults,
         record: @escaping @MainActor ([String]) -> Void
     ) -> NativeDockPreferencesService {
@@ -230,7 +231,7 @@ final class DockWindowManagerTests: XCTestCase {
             sandbox: SandboxEnvironment(isSandboxed: false),
             runner: { _, arguments in record(arguments) },
             defaults: defaults,
-            piggybackReader: { current }
+            piggybackReader: current
         )
     }
 
@@ -239,7 +240,13 @@ final class DockWindowManagerTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: defaults.description) }
         var ran: [[String]] = []
         let user = NativeDockPiggybackKeys(orientation: "left", autohide: true, tilesize: 64, magnification: nil)
-        let service = piggybackService(current: user, defaults: defaults) { ran.append($0) }
+        let written = OSAllocatedUnfairLock(initialState: false)
+        let service = piggybackService(current: {
+            written.withLock { $0 } ? NativeDockPiggybackKeys.target(height: 52) : user
+        }, defaults: defaults) { args in
+            ran.append(args)
+            if args == ["Dock"] { written.withLock { $0.toggle() } }
+        }
 
         XCTAssertTrue(try service.applyPiggyback(height: 52))
         XCTAssertTrue(ran.contains(["write", "com.apple.dock", "orientation", "-string", "bottom"]))
@@ -260,7 +267,7 @@ final class DockWindowManagerTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: defaults.description) }
         var ran: [[String]] = []
         let matching = NativeDockPiggybackKeys(orientation: nil, autohide: nil, tilesize: 44, magnification: false)
-        let service = piggybackService(current: matching, defaults: defaults) { ran.append($0) }
+        let service = piggybackService(current: { matching }, defaults: defaults) { ran.append($0) }
         XCTAssertFalse(try service.applyPiggyback(height: 52))
         XCTAssertTrue(ran.isEmpty)
     }
@@ -269,7 +276,7 @@ final class DockWindowManagerTests: XCTestCase {
         let defaults = UserDefaults(suiteName: "DockWindowManagerTests_\(UUID().uuidString)")!
         defer { defaults.removePersistentDomain(forName: defaults.description) }
         var ran: [[String]] = []
-        let service = piggybackService(current: nil, defaults: defaults) { ran.append($0) }
+        let service = piggybackService(current: { nil }, defaults: defaults) { ran.append($0) }
         XCTAssertFalse(try service.applyPiggyback(height: 52))
         XCTAssertTrue(ran.isEmpty)
     }

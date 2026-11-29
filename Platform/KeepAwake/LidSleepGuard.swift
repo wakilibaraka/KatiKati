@@ -9,7 +9,7 @@ enum LidSleepGuard {
 
     /// True once the sudoers rule exists and allows the command without a password.
     static func isInstalled() -> Bool {
-        run("/usr/bin/sudo", ["-n", "-l", pmset, "-a", "disablesleep", "1"]) == 0
+        BoundedSystemCommand.run("/usr/bin/sudo", ["-n", "-l", pmset, "-a", "disablesleep", "1"]) != nil
     }
 
     /// One admin-password prompt; the rule is validated with `visudo -c` before it is installed.
@@ -22,43 +22,70 @@ enum LidSleepGuard {
         return run("/usr/bin/osascript", ["-e", apple]) == 0 && isInstalled()
     }
 
-    /// Turns the guard on or off. Returns false when sudo refused (rule missing).
+    private static let ownershipKey = "com.katikati.lidSleep.ownedOverride"
+
+    /// A true baseline belongs to somebody else. Record ownership before changing a false baseline.
     @discardableResult
     static func set(_ on: Bool) -> Bool {
-        let ok = run("/usr/bin/sudo", ["-n", pmset, "-a", "disablesleep", on ? "1" : "0"]) == 0
-        if ok && on { startWatchdog() } else { stopWatchdog() }
-        return ok
-    }
-
-    /// A previous run may have died with the guard on; sleep must not stay disabled forever.
-    static func revertLeftover() {
-        guard isEngaged(), isInstalled() else { return }
-        set(false)
-    }
-
-    static func isEngaged() -> Bool {
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: pmset)
-        p.arguments = ["-g"]
-        let pipe = Pipe()
-        p.standardOutput = pipe
-        p.standardError = FileHandle.nullDevice
-        guard (try? p.run()) != nil else { return false }
-        let out = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-        p.waitUntilExit()
-        return out.split(separator: "\n").contains { $0.contains("SleepDisabled") && $0.hasSuffix("1") }
-    }
-
-    // A detached shell outlives a force-quit of KatiKati and restores sleep a few seconds after we are gone.
-    private static func startWatchdog() {
+        let defaults = UserDefaults.standard
+        guard let engaged = readState() else { return false }
+        if on {
+            guard !engaged, defaults.string(forKey: ownershipKey) == nil else { return false }
+            let token = UUID().uuidString
+            defaults.set(token, forKey: ownershipKey)
+            guard startWatchdog(token: token) else {
+                defaults.removeObject(forKey: ownershipKey)
+                return false
+            }
+            return write(true)
+        }
+        guard defaults.string(forKey: ownershipKey) != nil else { return true }
+        guard !engaged || write(false) else { return false }
         stopWatchdog()
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/bin/sh")
-        p.arguments = ["-c", "while /bin/kill -0 \(getpid()) 2>/dev/null; do /bin/sleep 3; done; /usr/bin/sudo -n \(pmset) -a disablesleep 0"]
-        p.standardOutput = FileHandle.nullDevice
-        p.standardError = FileHandle.nullDevice
-        try? p.run()
-        watchdog = p
+        defaults.removeObject(forKey: ownershipKey)
+        return true
+    }
+
+    /// Only a journal entry from this feature is evidence that an interrupted write belongs to us.
+    static func revertLeftover() {
+        guard UserDefaults.standard.string(forKey: ownershipKey) != nil else { return }
+        _ = set(false)
+    }
+
+    private static func write(_ on: Bool) -> Bool {
+        BoundedSystemCommand.run("/usr/bin/sudo", ["-n", pmset, "-a", "disablesleep", on ? "1" : "0"]) != nil
+    }
+
+    private static func readState() -> Bool? {
+        guard let data = BoundedSystemCommand.run(pmset, ["-g"]), !data.isEmpty else { return nil }
+        let output = String(decoding: data, as: UTF8.self)
+        guard let line = output.split(whereSeparator: \.isNewline).first(where: { $0.contains("SleepDisabled") })
+        else { return false }
+        switch line.split(whereSeparator: \.isWhitespace).last {
+        case "1": return true
+        case "0": return false
+        default: return nil
+        }
+    }
+
+    // The old watchdog must never undo a newer session's override.
+    private static func startWatchdog(token: String) -> Bool {
+        stopWatchdog()
+        guard let bundleID = Bundle.main.bundleIdentifier else { return false }
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = ["-c", """
+            while /bin/kill -0 "$1" 2>/dev/null; do /bin/sleep 3; done
+            [ "$(/usr/bin/defaults read "$2" "$3" 2>/dev/null)" = "$4" ] || exit 0
+            /usr/bin/sudo -n /usr/bin/pmset -a disablesleep 0 || exit 1
+            [ "$(/usr/bin/defaults read "$2" "$3" 2>/dev/null)" = "$4" ] &&
+              /usr/bin/defaults delete "$2" "$3"
+            """, "katikati-lid-watchdog", String(getpid()), bundleID, ownershipKey, token]
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        do { try process.run() } catch { return false }
+        watchdog = process
+        return true
     }
 
     private static func stopWatchdog() {
