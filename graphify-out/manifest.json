@@ -300,9 +300,9 @@
     "semantic_hash": "5ef9cb50c7ed733f8775e5bf8540686c"
   },
   "App/Composition/NativeDockPreferencesService.swift": {
-    "mtime": 1795991490.195423,
-    "seen": 1795994960.228488,
-    "ast_hash": "e74c3b16cf2478342a2fdbd54214eec0",
+    "mtime": 1795994999.2560916,
+    "seen": 1795995056.614927,
+    "ast_hash": "c8495955ac7b848edae47b616fc63f54",
     "semantic_hash": ""
   },
   "App/Composition/NotificationMirrorService.swift": {
@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "App/Composition/WallpaperEngine.swift": {
-    "mtime": 1795994932.226811,
-    "seen": 1795994960.228724,
-    "ast_hash": "fb98bd4e26a46e2b059cc064972e4ad7",
+    "mtime": 1795994982.2908792,
+    "seen": 1795995056.614989,
+    "ast_hash": "b29907565eac911ed4b4bfa74d38bbe8",
     "semantic_hash": ""
   },
   "App/Composition/WeatherService.swift": {
@@ -6839,9 +6839,9 @@
     "semantic_hash": "4f77e0f5541bd3dff141341582b33ad5"
   },
   "Tests/Unit/DockWindowManagerTests.swift": {
-    "mtime": 1795991174.8984318,
-    "seen": 1795994960.2308888,
-    "ast_hash": "cbe11d9c33dc0e16df876ab2171d67bb",
+    "mtime": 1795994999.256714,
+    "seen": 1795995056.6173298,
+    "ast_hash": "accfd9dd980be0ca0ab65cebd31ddec1",
     "semantic_hash": ""
   },
   "App/Scenes/FluidRailBody.swift": {
@@ -7583,10 +7583,10 @@
     "semantic_hash": "41228edb7fbec3bec0103545e61cff2d"
   },
   "App/Entry/DesktopWidgetPanelController.swift": {
-    "mtime": 1795977540.2658985,
-    "seen": 1795977608.370328,
-    "ast_hash": "44935e7b238b945135bc14e9bf323e15",
-    "semantic_hash": "44935e7b238b945135bc14e9bf323e15"
+    "mtime": 1795995024.75826,
+    "seen": 1795995056.6150122,
+    "ast_hash": "f971a6ed3c523a15b8644d9367fd41c5",
+    "semantic_hash": ""
   },
   "App/Composition/DesktopCanvasCoordinator.swift": {
     "mtime": 1795695824.6226385,
