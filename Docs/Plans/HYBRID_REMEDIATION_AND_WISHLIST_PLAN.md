@@ -2,7 +2,7 @@
 
 **Purpose:** A code-verified implementation plan that joins the product wishlist with the repository quality audit. Existing shipped work stays the foundation; verified data-loss, execution, and reliability defects take precedence over additional surface area.
 
-**Status:** Active; Phases 0–4 remediation and consolidated wishlist slices (Slices A–H: `bdc67c76`–`14509653`) are landed and tested on `main`, and documentation/README reconciliation is current. Remaining Phase 5 release/UI items (live URLSession delegate test harness, signed-build README screenshots, and external Google Home/Cast protocol discovery) stay explicitly tracked below. Preserve dated release notes and historical plan snapshots; update only current status claims when source code proves them stale.
+**Status:** Active; Phases 0–4 remediation and consolidated wishlist slices (Slices A–H: `bdc67c76`–`14509653`) are landed and tested on `main`, and documentation/README reconciliation is current. The follow-up remediation and Google platform discovery are recorded below. Signed-build README screenshots and device validation remain open. Preserve dated release notes and historical plan snapshots; update only current status claims when source code proves them stale.
 
 ## Operating rules
 
@@ -39,48 +39,48 @@
 - [x] Reject empty, malformed, system/self, slash-containing, and traversal-like app identities before standard candidate construction.
 - [x] Constrain returned standard candidates to the user's `Library` subtree.
 - [x] Add a regression test for empty and traversal identities.
-- [ ] Inspect symlink behavior at the actual Trash boundary and verify UI cannot bypass the planner.
+- [x] Verify the Trash boundary. The Hub reviews the bundle and its data together and executes their plans separately. Data candidates are checked again before Trash, including symlinked Library roots and parent directories.
 
 ### Download completion and resume
 
 - [x] Harden `DownloadManagerService` and `DownloadEnginePolicy`: move URLSession's temporary download file into a durable staged file, clean `.pending` artifacts via `defer`, sanitize filenames, guard task context access, fix relative segment resume offsets, cancel per-download non-206 responses, handle `didCompleteWithError`, and keep existing destinations until replacement succeeds.
 - [x] Replace integer-truncated segment speed division with floating-point elapsed-time math and add regression coverage for policy/math, staging/resume offsets, and error paths in `Tests/Unit/DownloadManagerTests.swift`.
-- [ ] Add end-to-end live `URLSession` delegate integration tests (beyond pure `DownloadTransferMath`/`DownloadEnginePolicy` seams).
+- [x] Exercise real `URLSession` delegate callbacks over loopback HTTP for a successful replacement, an HTTP error, and a truncated body. Install completed files with a same-volume atomic rename.
 
 ### Agent approval and restored automation
 
 - [x] Replace Bash prefix-based auto-approval with a command/subcommand allowlist and reject shell metacharacters, newlines, and ambiguous prefixes.
 - [x] Add bypass regression cases.
 - [x] Exclude executable Menu Bar evolutions/schedules and command/tool/script paths (`com.katikati.menuBarHub.evolutions.v1`, `com.katikati.menuBarHub.schedules.v1`, `com.katikati.mediaResolver.tool`, `com.katikati.torrent.enginePath`, `com.katikati.commandbar.custom`, `com.katikati.launcher.scripts.enabled`) from `SettingsBackup` capture/restore so a restored snapshot cannot auto-run scripts or arbitrary binaries; handle duplicate safety backup filenames safely with `(n)` suffixes in `SettingsBackupService`.
-- [ ] Audit WebDAV settings restoration and schedule/evolution execution end-to-end; validate scripts and require clear opt-in before restored executable automation can run.
+- [x] Audit WebDAV settings restoration and schedule/evolution execution. Restore excludes executable preferences in both merge and snapshot modes, including the live unversioned keys and legacy versioned keys. Creating or running an evolution remains an explicit local action.
 
 ### WebDAV merge and note-key preservation
 
 - [x] Merge object-contained `items` and `entries` arrays by stable `id`, retaining local-only rows and merging remote-only rows.
 - [x] Preserve local-only object fields while applying remote field updates.
 - [x] Add a task-shaped nested merge regression test.
-- [ ] Add a capture-log nested merge case and verify actual restore write ordering/rollback behavior.
+- [x] Cover capture-log merges (local rows win on duplicate IDs), invalid note destinations, and restore rollback through the WebDAV service. Restore prepares payloads before writing, rolls back completed file writes in reverse order on failure, and applies defaults after file writes.
 - [x] Change file-key loading so read failures propagate; create with exclusive file creation and reread a concurrently-created key instead of overwriting it.
 
 ## Phase 2 — P1 runtime and interaction reliability
 
 - [x] `control.sock`: bound client reads, handle short reads/writes and disconnects, move blocking `send()`/`close(client)` off `@MainActor`, set `SO_NOSIGPIPE` on the listening socket before `bind`/`listen` (closing clients if `setsockopt` fails), release lock files on startup failures, and serialize stop with queued accepts.
 - [x] Add socket disconnect and split-write coverage (`testEarlyDisconnectDoesNotCrashAndSplitWriteSucceeds` in `Tests/Unit/WorkspaceControlServerTests.swift`).
-- [ ] Review whether the two-second client timeout is appropriate for slow target actions and add stalled-client timeout tests.
+- [x] Keep the two-second idle timeout on socket I/O. Target actions run after the read and before the timed send. Test that a stalled client closes without executing its partial command and the next client succeeds.
 - [x] Clipboard: gate concealed/ignored types, `IsSecureEventInputEnabled()`, `skipNextCopy` before `ClipboardPasteboardProcessor`, and text patterns before callbacks or link rewriting; track `lastCopiedOriginBundleID` and `lastCopyWasBlocked`.
 - [x] Add monitor-level clipboard privacy tests (`ClipboardMonitorPrivacyTests` in `Tests/Unit/ClipboardHistoryTests.swift`) and register `ClipboardMonitor.swift` in `KatiKatiTests`.
 - [x] Finder cut/copy: exact Command chord; Command-C cancels pending cut; modified paste passes through. Add regression coverage.
-- [ ] Review Finder text-field focus filtering and add F2 only if the existing shortcut policy can do so without stealing native text editing.
+- [x] Verify the existing Finder F2 mapping and Accessibility text-field focus guard. `FinderKeyMapTests` covers focused text input and modifier pass-through.
 - [x] Fix Dock window AppleScript targeting to use the numeric process ID instead of interpolated localized app names.
 - [x] Correct the Settings Option-click explanation to state native Zoom behavior, with all 12 catalog translations updated.
-- [ ] Check status-script restore path, authorization defaults, and schedule execution against current backup model and UI.
+- [x] Trace Hub script execution. The Run button executes the saved run script and the scheduler dispatches locally configured targets. The Hub has no status-script execution caller. Both executable preference families are excluded at restore.
 
 ## Phase 3 — Complete and polish shipped features
 
 - [x] Wire the Side Deck weather-handle preference into the rendered handle, or remove/migrate the preference if a weather-aware visual is no longer a product decision (`f86277b7`).
 - [x] Wire live Dock density into widgets that currently use hardcoded heights; confirm `.active` Icon Studio trigger reaches Dock/Launcher render paths (`f86277b7`).
 - [x] Make the README match current shipped Side Deck/EasyDict/Workspaces/Menu Bar surfaces and remove the retired Notch Downloads/Storage pages from its description.
-- [ ] Refresh README screenshots after a current signed app build can be captured and reviewed.
+- [ ] Refresh README screenshots from a current signed build in a clean desktop session. Running the same app bundle identifier takes over the current instance.
 - [x] Consolidate experimental/private API settings and terminology after checking the current Settings IA; retain the native Option-click behavior above (`9c7949fc`).
 - [x] Add the missing keyboard/accessibility states on shipped Side Deck pages; ensure labels describe the action (including “Open Side Deck”) (`558c352f`, `9c7949fc`).
 - [x] Verify groups and profile controls in current UI before adding editors or onboarding defaults (`558c352f`).
@@ -95,13 +95,13 @@ Deliver independently, with existing APIs and narrow acceptance criteria:
 4. **Weather/date tools:** pure `DateCalculator` + `DateCalculatorView` wired into Calendar tiles/popovers (`DateCalculatorTests`) plus `.samsung`, `.orion`, and `.notBoring` weather skins in `WeatherChipPreset` / `WeatherChip` (`341cf7ef`).
 5. **Terminal:** persistent drag-resize (`TerminalPanelSizeBounds`), Finder CWD sync, snippets menu, `TerminalThemePreset` palettes, and `TerminalBufferSearch` find bar shipped with `TerminalSupportTests` (`341cf7ef`).
 6. **DMG installer artwork:** Finder-styled DMG layout with generated dark slate backdrop, CI/headless fallback (`KATIKATI_PLAIN_DMG=1`), and detach cleanup added to `Scripts/package_release.sh` (`14509653`).
-7. **Google Home/Cast/Android:** separate discovery/permission/design investigation deferred before implementation because the platform and device protocol surface is broad.
+7. **Google Home/Cast/Android:** platform discovery complete. Google documents a Cast Web Sender in supported macOS browsers over HTTPS. Native Sender SDKs target Android and iOS. Start device validation with a user-initiated Cast session in a supported browser, one Cast receiver, and media the receiver can reach. Google Home device control and Matter commissioning are separate mobile SDK work. Their discovery and authorization flow requires user-granted home/device access, and iOS commissioning requires the local network usage description. Receiver hardware, Android companion scope, and release integration remain open. [Cast platforms](https://developers.google.com/cast/docs/overview) [Web Sender setup](https://developers.google.com/cast/docs/web_sender) [Home access permissions](https://developers.home.google.com/apis/android/permissions) [iOS Matter commissioning](https://developers.home.google.com/apis/ios/commissioning)
 8. **Menu Bar illustration work:** multi-layer SF-Symbol badge illustrations and per-slot accents added to `MenuBarCreativeHubView` 2×2 action tiles while keeping dynamic text contrast and localization intact (`14509653`).
 
 ## Phase 5 — Cleanup and release readiness
 
 - [x] Prove every claimed dead symbol has zero production and test references; move or remove code in small slices (`28f8cc35`).
-- [ ] Do not delete tracked archive evidence or change history without an explicit retention decision; document storage impact separately.
+- [x] Measure working-tree archive storage. `Docs/Archive` contains 384 tracked files totaling 485,362,135 bytes (463 MiB). Archive deletion and Git history cleanup require an explicit retention decision.
 - [x] Deduplicate battery, clipboard, and process readers only after confirming ownership and poll lifetimes (`e79697f9`).
 - [x] Audit main-thread DDC/HID/process calls with call-site/isolation evidence; move blocking work off the UI actor without changing hardware calibration (`e79697f9`).
 - [x] Check translation key parity for any changed UI copy and register all added tests/sources in the manually maintained Xcode project.
@@ -112,11 +112,12 @@ Deliver independently, with existing APIs and narrow acceptance criteria:
 
 - Uninstaller continues to use Trash and a review sheet; it must not hard-delete.
 - WebDAV-encrypted note payloads remain local-key encrypted and are not readable on another Mac unless the owner deliberately changes the key-sharing model.
-- Menu Bar Hub evolutions/schedules (`com.katikati.menuBarHub.evolutions.v1`, `com.katikati.menuBarHub.schedules.v1`) and command/script/tool paths (`com.katikati.mediaResolver.tool`, `com.katikati.torrent.enginePath`, `com.katikati.commandbar.custom`, `com.katikati.launcher.scripts.enabled`) are intentionally omitted from `SettingsBackup` capture/restore until imported commands/scripts have a safe, explicit review and opt-in flow; those user settings currently require separate recreation after restore.
+- Menu Bar Hub evolutions/schedules (`com.katikati.menuBarHub.evolutions`, `com.katikati.menuBarHub.schedules`, and their versioned variants) and command/script/tool paths (`com.katikati.mediaResolver.tool`, `com.katikati.torrent.enginePath`, `com.katikati.commandbar.custom`, `com.katikati.launcher.scripts.enabled`) are intentionally omitted from `SettingsBackup` capture/restore until imported commands/scripts have a safe, explicit review and opt-in flow; those user settings currently require separate recreation after restore.
 - `HydrationController.startTimer()` now guards `timer == nil` instead of invalidating an active timer before restarting (covered by `SydedockControllersTests`).
 - Option-click on the green button remains native macOS Zoom when KatiKati's maximize interception is enabled; Settings copy was updated instead of inventing a new gesture.
-- A restored executable schedule is a real risk to assess. The investigation does not support the broader claim that `statusScript` runs automatically when the Hub opens.
+- The scheduler can dispatch local evolutions. Restore excludes the schedule records and the evolution definitions, and opening the Hub does not invoke `statusScript`.
 - Preserve existing graph outputs and clean working-tree state (`default.profraw` / `replica/` / `screenshots/` remain untracked local artifacts).
+- WebDAV file rollback covers errors reported during restore. An interrupted app process can leave a partially applied restore. The Settings backup stays available for file categories it includes.
 
 ## Progress log
 

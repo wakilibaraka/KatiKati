@@ -1,8 +1,80 @@
 import Foundation
+import Network
 import XCTest
 @testable import KatiKati
 
 final class DownloadManagerTests: XCTestCase {
+
+    @MainActor
+    func testLiveURLSessionReplacesSuccessfulDownloadAndPreservesFailedDestination() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let successful = directory.appendingPathComponent("success.txt")
+        let failed = directory.appendingPathComponent("failure.txt")
+        let interrupted = directory.appendingPathComponent("interrupted.txt")
+        let original = Data("previous".utf8)
+        for url in [successful, failed, interrupted] { try original.write(to: url) }
+
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+        let listener = try NWListener(using: parameters)
+        defer { listener.cancel() }
+        let queue = DispatchQueue(label: "KatiKatiTests.download-loopback")
+        let ready = XCTestExpectation(description: "Loopback HTTP listener is ready")
+        listener.stateUpdateHandler = { if case .ready = $0 { ready.fulfill() } }
+        listener.newConnectionHandler = { connection in
+            connection.start(queue: queue)
+            Self.serveHTTP(connection)
+        }
+        listener.start(queue: queue)
+        await fulfillment(of: [ready], timeout: 5)
+        let port = try XCTUnwrap(listener.port?.rawValue)
+        let service = DownloadManagerService(downloadsDirectory: directory)
+        for url in [successful, failed, interrupted] {
+            XCTAssertTrue(service.addDownload(input: "http://127.0.0.1:\(port)/\(url.lastPathComponent)"))
+        }
+        for _ in 0..<200 {
+            if service.items.filter({ $0.type == .directUrl && $0.state.isTerminal }).count == 3 { break }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        XCTAssertEqual(service.items.first { $0.name == successful.lastPathComponent }?.state, .completed)
+        for url in [failed, interrupted] {
+            guard case .failed? = service.items.first(where: { $0.name == url.lastPathComponent })?.state else {
+                XCTFail("Expected a failed transfer for \(url.lastPathComponent)")
+                continue
+            }
+            XCTAssertEqual(try Data(contentsOf: url), original)
+        }
+        XCTAssertEqual(try Data(contentsOf: successful), Data("new payload".utf8))
+        XCTAssertEqual(Set(try FileManager.default.contentsOfDirectory(atPath: directory.path)),
+                       Set([successful, failed, interrupted].map(\.lastPathComponent)))
+    }
+
+    private static func serveHTTP(_ connection: NWConnection, request: Data = Data()) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 4_096) { data, _, complete, error in
+            var request = request
+            request.append(data ?? Data())
+            guard let end = request.range(of: Data("\r\n\r\n".utf8)) else {
+                if complete || error != nil || request.count > 16_384 {
+                    connection.cancel()
+                } else {
+                    serveHTTP(connection, request: request)
+                }
+                return
+            }
+            let headers = String(decoding: request[..<end.lowerBound], as: UTF8.self)
+            let head = headers.hasPrefix("HEAD ")
+            let failed = headers.contains(" /failure.txt ")
+            let interrupted = headers.contains(" /interrupted.txt ")
+            let status = failed ? "404 Not Found" : "200 OK"
+            let body = "new payload"
+            let length = interrupted ? body.utf8.count + 100 : body.utf8.count
+            let response = "HTTP/1.1 \(status)\r\nContent-Length: \(length)\r\nConnection: close\r\n\r\n" + (head ? "" : body)
+            connection.send(content: Data(response.utf8), contentContext: .finalMessage, isComplete: true,
+                            completion: .contentProcessed { _ in connection.cancel() })
+        }
+    }
 
     func testSegmentPlannerSplitsContiguouslyAndDeterministically() {
         let plan = DownloadSegmentPlanner.plan(contentLength: 10_000_000, acceptRanges: true, segmentCount: 4)

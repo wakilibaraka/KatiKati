@@ -21,6 +21,31 @@ final class AppRemovalPlannerTests: XCTestCase {
         XCTAssertEqual(plan.paths, [candidates[0], candidates[2]])
     }
 
+    @MainActor
+    func testTrashRevalidatesReviewedPathsAndRejectsUnplannedPaths() throws {
+        let fm = FileManager.default
+        let home = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let caches = home.appendingPathComponent("Library/Caches")
+        let candidate = caches.appendingPathComponent("com.x.Y")
+        let unrelated = home.appendingPathComponent("Library/unrelated")
+        let documents = home.appendingPathComponent("Documents")
+        let external = documents.appendingPathComponent("com.x.Y")
+        for directory in [candidate, unrelated, external] {
+            try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+        }
+        defer { try? fm.removeItem(at: home) }
+        var plan = AppRemovalPlanner.plan(bundleID: "com.x.Y", name: "Y", appPath: "", removal: .deleteData,
+                                          home: home.path, exists: { fm.fileExists(atPath: $0) })
+        XCTAssertEqual(plan.paths, [candidate.path])
+        try fm.removeItem(at: caches)
+        try fm.createSymbolicLink(at: caches, withDestinationURL: documents)
+        plan.paths.append(unrelated.path)
+
+        XCTAssertEqual(AppRemovalService.perform(plan, home: home), 0)
+        XCTAssertTrue(fm.fileExists(atPath: external.path))
+        XCTAssertTrue(fm.fileExists(atPath: unrelated.path))
+    }
+
     func testDeleteDataWithNothingOnDiskIsEmpty() {
         let plan = AppRemovalPlanner.plan(bundleID: "com.x.Y", name: "Y", appPath: "/Applications/Y.app",
                                           removal: .deleteData, exists: { _ in false })
@@ -66,6 +91,24 @@ final class UninstallerCatalogTests: XCTestCase {
         XCTAssertEqual(entries.map(\.name), ["alpha", "Zeta"])
         XCTAssertEqual(UninstallerCatalog.filter(entries, query: "com.x.Z").map(\.name), ["Zeta"])
         XCTAssertEqual(UninstallerCatalog.filter(entries, query: "  ").count, 2)
+    }
+
+    func testTrashBoundaryRejectsSymlinkedLibraryAndIntermediateDirectories() throws {
+        let fm = FileManager.default
+        let home = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let library = home.appendingPathComponent("Library")
+        let documents = home.appendingPathComponent("Documents")
+        try fm.createDirectory(at: library, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: home) }
+        try fm.createDirectory(at: documents, withIntermediateDirectories: true)
+        try fm.createDirectory(at: documents.appendingPathComponent("com.x.Y"), withIntermediateDirectories: true)
+        let caches = library.appendingPathComponent("Caches")
+        try fm.createSymbolicLink(at: caches, withDestinationURL: documents)
+        XCTAssertFalse(AppRemovalPlanner.isSafeDataPath(caches.appendingPathComponent("com.x.Y"), home: home))
+
+        try fm.removeItem(at: library)
+        try fm.createSymbolicLink(at: library, withDestinationURL: documents)
+        XCTAssertFalse(AppRemovalPlanner.isSafeDataPath(library.appendingPathComponent("com.x.Y"), home: home))
     }
 
     func testBoundaryCheckRejectsSymlinkEscapingAllowedRoot() throws {

@@ -166,10 +166,10 @@ final class WorkspaceControlServer: @unchecked Sendable {
         let wholeSeconds = Int(clientReadTimeout)
         let micros = Int32(((clientReadTimeout - Double(wholeSeconds)) * 1_000_000).rounded())
         var timeout = timeval(tv_sec: wholeSeconds, tv_usec: micros)
-        _ = setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
-        _ = setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
         var noSignal: Int32 = 1
-        if setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &noSignal, socklen_t(MemoryLayout<Int32>.size)) != 0 {
+        guard setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size)) == 0,
+              setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size)) == 0,
+              setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &noSignal, socklen_t(MemoryLayout<Int32>.size)) == 0 else {
             close(client)
             return
         }
@@ -191,6 +191,10 @@ final class WorkspaceControlServer: @unchecked Sendable {
         // than acting on a truncated command.
         let hasTerminator = buffer.contains(UInt8(ascii: "\n"))
         let tooLarge = buffer.count >= Self.maxRequestBytes && !hasTerminator
+        guard hasTerminator || tooLarge else {
+            close(client)
+            return
+        }
         let request = String(decoding: buffer, as: UTF8.self)
             .trimmingCharacters(in: .whitespacesAndNewlines)
 

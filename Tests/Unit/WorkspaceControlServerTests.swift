@@ -204,26 +204,35 @@ final class WorkspaceControlServerTests: XCTestCase {
         defer { harness.stop() }
 
         let path = harness.socketURL.path
-        await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+        let received = await withCheckedContinuation { (cont: CheckedContinuation<Int, Never>) in
             DispatchQueue.global().async {
                 let fd = socket(AF_UNIX, SOCK_STREAM, 0)
-                guard fd >= 0 else { cont.resume(); return }
+                guard fd >= 0 else { cont.resume(returning: -1); return }
+                defer { close(fd) }
                 var addr = sockaddr_un()
                 addr.sun_family = sa_family_t(AF_UNIX)
                 let pathBytes = Array(path.utf8)
                 withUnsafeMutableBytes(of: &addr.sun_path) { raw in raw.copyBytes(from: pathBytes) }
-                _ = withUnsafePointer(to: &addr) {
+                let connected = withUnsafePointer(to: &addr) {
                     $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
                         connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
                     }
                 }
-                // Hold connection open without sending any bytes past timeout
-                usleep(350_000)
-                close(fd)
-                cont.resume()
+                guard connected == 0 else { cont.resume(returning: -1); return }
+                var deadline = timeval(tv_sec: 2, tv_usec: 0)
+                _ = setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &deadline, socklen_t(MemoryLayout<timeval>.size))
+                let partial = Array("status".utf8)
+                guard partial.withUnsafeBytes({ write(fd, $0.baseAddress, $0.count) }) == partial.count else {
+                    cont.resume(returning: -1)
+                    return
+                }
+                var byte: UInt8 = 0
+                cont.resume(returning: recv(fd, &byte, 1, 0))
             }
         }
 
+        XCTAssertEqual(received, 0, "the server should close a stalled partial request")
+        XCTAssertTrue(harness.target.commands.isEmpty)
         let reply = try await harness.send("status")
         XCTAssertEqual(reply, "ok status=stubbed")
     }

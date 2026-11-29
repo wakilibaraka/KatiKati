@@ -58,6 +58,13 @@ enum AppRemovalPlanner {
         return combined
     }
 
+    static func isSafeDataPath(_ url: URL, home: URL) -> Bool {
+        let library = home.appendingPathComponent("Library", isDirectory: true)
+        let expected = home.resolvingSymlinksInPath().appendingPathComponent("Library", isDirectory: true)
+        return library.resolvingSymlinksInPath().path == expected.path
+            && isWithinAllowedBoundary(url, allowedRoots: [library])
+    }
+
     /// Resolves symlinks and checks that both lexical and resolved paths sit strictly inside one of `allowedRoots`.
     static func isWithinAllowedBoundary(_ url: URL, allowedRoots: [URL], strictChild: Bool = true) -> Bool {
         let lexical = url.standardizedFileURL.path

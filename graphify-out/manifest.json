@@ -18,9 +18,9 @@
     "semantic_hash": "3b0f91089169420f3a65ff74994191a4"
   },
   "App/Composition/AppRemovalService.swift": {
-    "mtime": 1795778588.4659693,
-    "seen": 1795779139.0632372,
-    "ast_hash": "2f3a4b7c57575e060c95541a81b09233",
+    "mtime": 1795977161.1629045,
+    "seen": 1795977247.388698,
+    "ast_hash": "a49c7dad8c8049606ab7a8192ddf6fd2",
     "semantic_hash": ""
   },
   "App/Composition/AppSettingsStore.swift": {
@@ -126,9 +126,9 @@
     "semantic_hash": "c84fb33438a81505f3f392f06a84bb7f"
   },
   "App/Composition/DownloadManagerService.swift": {
-    "mtime": 1795772835.7593472,
-    "seen": 1795773767.703381,
-    "ast_hash": "fb1f78826b4440431f55c71ad33e5e91",
+    "mtime": 1795976839.698938,
+    "seen": 1795977126.665953,
+    "ast_hash": "a6605387ee228232dbad048399c859f0",
     "semantic_hash": ""
   },
   "App/Composition/DownloadsMonitor.swift": {
@@ -438,10 +438,10 @@
     "semantic_hash": ""
   },
   "App/Composition/TrashStateStore+Live.swift": {
-    "mtime": 1791999130.8095756,
-    "seen": 1795606909.6220312,
-    "ast_hash": "27f7e0683fbd50cfac97e2ca3e03003c",
-    "semantic_hash": "27f7e0683fbd50cfac97e2ca3e03003c"
+    "mtime": 1795977161.1633208,
+    "seen": 1795977247.388875,
+    "ast_hash": "8ff80006bf6b5bb2059dd42cf67186fb",
+    "semantic_hash": ""
   },
   "App/Composition/TrashStateStore.swift": {
     "mtime": 1791999130.8144164,
@@ -1494,9 +1494,9 @@
     "semantic_hash": "ab8394bb3161ce0954942c5428306d3a"
   },
   "Core/Support/AppRemoval.swift": {
-    "mtime": 1795778473.8337843,
-    "seen": 1795779139.064517,
-    "ast_hash": "7801a2da62c587058680a397b9c2e49f",
+    "mtime": 1795976906.376226,
+    "seen": 1795977126.666879,
+    "ast_hash": "31da03b194794c016249bb98ace9cf7f",
     "semantic_hash": ""
   },
   "Core/Support/AppleScriptNowPlaying.swift": {
@@ -3157,9 +3157,9 @@
     "semantic_hash": "edef81a6b10e8f2c77818eef3ff5d501"
   },
   "Tests/Unit/AppRemovalPlannerTests.swift": {
-    "mtime": 1795778551.7739873,
-    "seen": 1795779139.067838,
-    "ast_hash": "7d1aa92b7927bd11304a9a4a62abc637",
+    "mtime": 1795976987.0766993,
+    "seen": 1795977126.667417,
+    "ast_hash": "cfb4a02ceacf5bc4f9a0e99c50585e9f",
     "semantic_hash": ""
   },
   "Tests/Unit/AppSettingsStoreTests.swift": {
@@ -3397,9 +3397,9 @@
     "semantic_hash": "e08effb34589eadcd21fc39644e435ba"
   },
   "Tests/Unit/DownloadManagerTests.swift": {
-    "mtime": 1795772858.2452946,
-    "seen": 1795773767.704843,
-    "ast_hash": "07509b9ae99cf5f1f5f251c2206ead2a",
+    "mtime": 1795976839.6994224,
+    "seen": 1795977126.6675332,
+    "ast_hash": "a4801f0e3e3a4c32954ad75a7567f968",
     "semantic_hash": ""
   },
   "Tests/Unit/DragCarrierGeometryTests.swift": {
@@ -7907,10 +7907,10 @@
     "semantic_hash": ""
   },
   "Platform/Backup/WebDAVBackupService.swift": {
-    "mtime": 1795094202.6496975,
-    "seen": 1795752234.522401,
-    "ast_hash": "b04a9ad9e4f21ba46ec0a7940bb1a9af",
-    "semantic_hash": "b04a9ad9e4f21ba46ec0a7940bb1a9af"
+    "mtime": 1795977063.3759644,
+    "seen": 1795977126.6672692,
+    "ast_hash": "fa37bcbd271e90c0ce6cf409970b16a7",
+    "semantic_hash": ""
   },
   "Platform/Backup/WebDAVClient.swift": {
     "mtime": 1795778471.5683603,
@@ -7943,10 +7943,10 @@
     "semantic_hash": ""
   },
   "Tests/Unit/WebDAVClientTests.swift": {
-    "mtime": 1795094380.946762,
-    "seen": 1795752234.5319302,
-    "ast_hash": "dcbe66e5eb54b0996baf799494a5c9f2",
-    "semantic_hash": "dcbe66e5eb54b0996baf799494a5c9f2"
+    "mtime": 1795977161.1636417,
+    "seen": 1795977247.389995,
+    "ast_hash": "b260fe91f26186078204c14bbe94469a",
+    "semantic_hash": ""
   },
   "window_management_revamp_plan.md": {
     "mtime": 1795195634.8932762,
@@ -9293,9 +9293,9 @@
     "semantic_hash": "857119ee451803c01e2dbfcecda049b6"
   },
   "App/Composition/WorkspaceControlServer.swift": {
-    "mtime": 1795819305.3462627,
-    "seen": 1795820345.231055,
-    "ast_hash": "49740c8eb538fb3ea1d67594adc73f0c",
+    "mtime": 1795976950.3888543,
+    "seen": 1795977126.6661088,
+    "ast_hash": "6a0ca870904af587a1014246baeab28d",
     "semantic_hash": ""
   },
   "App/Entry/WorkspaceHUDController.swift": {
@@ -9419,9 +9419,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/WorkspaceControlServerTests.swift": {
-    "mtime": 1795819318.8830132,
-    "seen": 1795820345.232244,
-    "ast_hash": "9f1022c37b41cd42acacbcda8666dcde",
+    "mtime": 1795976950.3905337,
+    "seen": 1795977126.667883,
+    "ast_hash": "63bc6827c7855b97cff87ff2900d0ece",
     "semantic_hash": ""
   },
   "App/Composition/MusicQueueFetcher.swift": {
@@ -9533,9 +9533,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/HYBRID_REMEDIATION_AND_WISHLIST_PLAN.md": {
-    "mtime": 1795804762.2388732,
-    "seen": 1795805509.9057002,
-    "ast_hash": "454d535bb94b8f31b852624dc61a5f8b",
+    "mtime": 1795977109.7715409,
+    "seen": 1795977126.6680782,
+    "ast_hash": "7cb8785ee529f0f5d30894f3c3cb6f2f",
     "semantic_hash": ""
   },
   "Core/Support/DisplayArrangement.swift": {
@@ -9551,9 +9551,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Edge/MenuBarCreativeHubView.swift": {
-    "mtime": 1795804376.4903395,
-    "seen": 1795804457.652311,
-    "ast_hash": "6b8f94ff7dab937f7e35ee9279166109",
+    "mtime": 1795976987.071692,
+    "seen": 1795977126.666332,
+    "ast_hash": "7edb20a6704dc91df0937e768f398ab7",
     "semantic_hash": ""
   },
   "App/Scenes/ExperimentalSettingsBlock.swift": {

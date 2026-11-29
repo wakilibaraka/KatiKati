@@ -5,24 +5,27 @@ import AppKit
 @MainActor
 enum AppRemovalService {
     static func plan(bundleID: String, name: String, appPath: String, removal: AppRemoval) -> AppRemovalPlan {
-        AppRemovalPlanner.plan(bundleID: bundleID, name: name, appPath: appPath, removal: removal,
-                               exists: { FileManager.default.fileExists(atPath: $0) })
+        AppRemovalPlanner.plan(bundleID: bundleID, name: name, appPath: appPath, removal: removal) { path in
+            FileManager.default.fileExists(atPath: path)
+                && AppRemovalPlanner.isSafeDataPath(URL(fileURLWithPath: path), home: URL(fileURLWithPath: NSHomeDirectory()))
+        }
     }
 
     @discardableResult
-    static func perform(_ plan: AppRemovalPlan) -> Int {
+    static func perform(_ plan: AppRemovalPlan, home: URL, onMoved: () -> Void = {}) -> Int {
         if plan.removal.needsQuitFirst {
             for app in NSRunningApplication.runningApplications(withBundleIdentifier: plan.bundleID) {
                 app.terminate()
             }
         }
-        let homeURL = URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
-        let libraryRoot = homeURL.appendingPathComponent("Library", isDirectory: true)
+        let dataPaths = plan.removal == .deleteData
+            ? Set(AppRemovalPlanner.dataPaths(bundleID: plan.bundleID, name: plan.name, home: home.path)) : []
         var moved = 0
         for path in plan.paths {
             let url = URL(fileURLWithPath: path)
             if plan.removal == .deleteData {
-                guard AppRemovalPlanner.isWithinAllowedBoundary(url, allowedRoots: [libraryRoot]) else {
+                guard dataPaths.contains(path),
+                      AppRemovalPlanner.isSafeDataPath(url, home: home) else {
                     NSSound.beep()
                     continue
                 }
@@ -40,12 +43,13 @@ enum AppRemovalService {
                 NSSound.beep()   // permission / read-only volume: silently refuse, like Finder
             }
         }
-        if moved > 0 { TrashStateStore.shared.noteTrashedInApp() }
+        if moved > 0 { onMoved() }
         return moved
     }
 
     /// Confirm (listing what will go) then perform. Shared by the launcher and the command bar.
-    static func confirmAndPerform(bundleID: String, name: String, appPath: String, removal: AppRemoval) {
+    static func confirmAndPerform(bundleID: String, name: String, appPath: String, removal: AppRemoval,
+                                  execute: (AppRemovalPlan) -> Int) {
         let plan = plan(bundleID: bundleID, name: name, appPath: appPath, removal: removal)
         guard !plan.paths.isEmpty else { NSSound.beep(); return }
         let alert = NSAlert()
@@ -54,6 +58,6 @@ enum AppRemovalService {
         alert.alertStyle = .warning
         alert.addButton(withTitle: String(localized: "Move to Trash"))
         alert.addButton(withTitle: String(localized: "Cancel"))
-        if alert.runModal() == .alertFirstButtonReturn { perform(plan) }
+        if alert.runModal() == .alertFirstButtonReturn { _ = execute(plan) }
     }
 }

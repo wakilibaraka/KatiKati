@@ -495,6 +495,128 @@ final class WebDAVBackupServiceTests: XCTestCase {
         XCTAssertTrue(MockWebDAVURLProtocol.recorded.allSatisfy { $0.authorization == basicAuthorization })
     }
 
+    func testCaptureMergeAndSettingsRestoreProtectLocalAutomationAndNoteKey() async throws {
+        let environment = try makeEnvironment()
+        defer { cleanUp(environment) }
+        environment.service.settings.enabledDomains = [.quickCaptureAndNotes, .settingsAndShortcuts]
+        await environment.service.backupNow()
+        guard case .success = environment.service.status else { return XCTFail("\(environment.service.status)") }
+
+        let capture = environment.directory.appendingPathComponent("desktop-capture.json")
+        let sharedID = UUID()
+        let localID = UUID()
+        let remoteID = UUID()
+        try Data("""
+            {"entries":[{"id":"\(sharedID)","text":"old","created":0},{"id":"\(localID)","text":"local","created":0}],"version":1}
+            """.utf8).write(to: capture)
+        let notes = environment.directory.appendingPathComponent("Notes")
+        try FileManager.default.createDirectory(at: notes, withIntermediateDirectories: true)
+        let key = notes.appendingPathComponent("note.key")
+        let localKey = Data("local key".utf8)
+        try localKey.write(to: key)
+        let keys = ["com.katikati.menuBarHub.evolutions", "com.katikati.menuBarHub.schedules",
+                    "com.katikati.menuBarHub.evolutions.v1", "com.katikati.menuBarHub.schedules.v1",
+                    "com.katikati.commandbar.custom", "com.katikati.launcher.scripts.enabled"]
+        environment.defaults.set("local", forKey: keys[0])
+        let preference = "com.katikati.appearance.test"
+        var incoming = Dictionary(uniqueKeysWithValues: keys.map { ($0, BackupValue.string("remote")) })
+        incoming[preference] = .string("remote")
+        let settings = SettingsBackupFile(appVersion: "test", created: Date(), categories: [.settingsAndShortcuts, .barAndLauncher],
+                                          defaults: incoming, files: ["desktop-capture.json": Data("wrong domain".utf8)])
+        let captureEnvelope = WebDAVSyncEnvelope(domain: .quickCaptureAndNotes, deviceName: "Test Mac", files: [
+            "desktop-capture.json": Data("""
+                {"entries":[{"id":"\(sharedID)","text":"new","created":1},{"id":"\(remoteID)","text":"remote","created":1}]}
+                """.utf8),
+            "Notes/note.key": Data("remote key".utf8),
+        ])
+        try seed(captureEnvelope, in: environment)
+        try seed(WebDAVSyncEnvelope(domain: .settingsAndShortcuts, deviceName: "Test Mac",
+                                    files: ["settings.katikati": try settings.encoded()]), in: environment)
+
+        await environment.service.restoreNow()
+
+        guard case .success = environment.service.status else { return XCTFail("\(environment.service.status)") }
+        let merged = try Data(contentsOf: capture)
+        let log = try JSONDecoder().decode(DesktopCaptureLog.self, from: merged)
+        XCTAssertEqual(log.entries.map(\.id), [sharedID, localID, remoteID])
+        XCTAssertEqual(log.entries.map(\.text), ["old", "local", "remote"])
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: merged) as? [String: Any])
+        XCTAssertEqual(object["version"] as? Int, 1)
+        XCTAssertEqual(environment.defaults.string(forKey: preference), "remote")
+        XCTAssertEqual(environment.defaults.string(forKey: keys[0]), "local")
+        for key in keys.dropFirst() { XCTAssertNil(environment.defaults.object(forKey: key)) }
+        XCTAssertEqual(try Data(contentsOf: key), localKey)
+
+        environment.service.settings.restoreMode = .snapshotFaithful
+        await environment.service.restoreNow()
+        guard case .success = environment.service.status else { return XCTFail("\(environment.service.status)") }
+        XCTAssertEqual(try Data(contentsOf: key), localKey)
+        XCTAssertEqual(environment.defaults.string(forKey: keys[0]), "local")
+        for key in keys.dropFirst() { XCTAssertNil(environment.defaults.object(forKey: key)) }
+    }
+
+    func testRestoreRollsBackEarlierWritesWhenLaterFileCannotBeReplaced() async throws {
+        let environment = try makeEnvironment(restoreMode: .snapshotFaithful)
+        defer { cleanUp(environment) }
+        environment.service.settings.enabledDomains = [.todos, .quickCaptureAndNotes]
+        await environment.service.backupNow()
+        guard case .success = environment.service.status else { return XCTFail("\(environment.service.status)") }
+
+        let tasks = environment.directory.appendingPathComponent("tasks.json")
+        let original = Data("[]".utf8)
+        try original.write(to: tasks)
+        let notes = environment.directory.appendingPathComponent("Notes")
+        try FileManager.default.createDirectory(at: notes, withIntermediateDirectories: true)
+        let blocked = notes.appendingPathComponent("z.note")
+        try original.write(to: blocked)
+        XCTAssertEqual(chflags(blocked.path, UInt32(UF_IMMUTABLE)), 0)
+        defer { _ = chflags(blocked.path, 0) }
+        try seed(WebDAVSyncEnvelope(domain: .todos, deviceName: "Test Mac",
+                                    files: ["tasks.json": Data(#"[{"id":"remote"}]"#.utf8)]), in: environment)
+        try seed(WebDAVSyncEnvelope(domain: .quickCaptureAndNotes, deviceName: "Test Mac", files: [
+            "Notes/a.note": Data("new".utf8), "Notes/z.note": Data("replacement".utf8),
+        ]), in: environment)
+
+        await environment.service.restoreNow()
+
+        guard case .failure = environment.service.status else { return XCTFail("\(environment.service.status)") }
+        XCTAssertEqual(try Data(contentsOf: tasks), original)
+        XCTAssertEqual(try Data(contentsOf: blocked), original)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: notes.appendingPathComponent("a.note").path))
+        XCTAssertFalse(try FileManager.default.contentsOfDirectory(atPath: environment.directory
+            .appendingPathComponent("Backups").path).isEmpty)
+    }
+
+    func testRestoreRejectsNewNoteThroughSymlinkedNotesDirectory() async throws {
+        let environment = try makeEnvironment()
+        defer { cleanUp(environment) }
+        environment.service.settings.enabledDomains = [.quickCaptureAndNotes]
+        await environment.service.backupNow()
+        guard case .success = environment.service.status else { return XCTFail("\(environment.service.status)") }
+
+        let outside = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: outside) }
+        try FileManager.default.createSymbolicLink(at: environment.directory.appendingPathComponent("Notes"),
+                                                   withDestinationURL: outside)
+        try seed(WebDAVSyncEnvelope(domain: .quickCaptureAndNotes, deviceName: "Test Mac",
+                                    files: ["Notes/new.note": Data("remote".utf8)]), in: environment)
+
+        await environment.service.restoreNow()
+
+        guard case .failure = environment.service.status else { return XCTFail("\(environment.service.status)") }
+        XCTAssertTrue(try FileManager.default.contentsOfDirectory(atPath: outside.path).isEmpty)
+    }
+
+    private func seed(_ envelope: WebDAVSyncEnvelope, in environment: Environment) throws {
+        let path = "/dav/KatiKatiSync/test-mac/" + envelope.domain.remoteFileName
+        var request = URLRequest(url: try XCTUnwrap(URL(string: "https://dav.example.test" + path)))
+        request.httpMethod = "PUT"
+        request.setValue(basicAuthorization, forHTTPHeaderField: "Authorization")
+        let response = environment.server.handle(request, body: try JSONEncoder().encode(envelope))
+        XCTAssertEqual(response.status, 201)
+    }
+
     func testRestoreWithNoRemoteFilesFailsBeforeWritingLocally() async throws {
         let environment = try makeEnvironment()
         defer { cleanUp(environment) }

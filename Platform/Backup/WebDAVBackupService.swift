@@ -25,6 +25,7 @@ final class WebDAVBackupService: ObservableObject {
         case noRemoteData
         case badPayload
         case missingSystemSettingsFile
+        case rollbackFailed(URL)
 
         var errorDescription: String? {
             switch self {
@@ -33,6 +34,7 @@ final class WebDAVBackupService: ObservableObject {
             case .noRemoteData: return "No KatiKati sync files were found on the server."
             case .badPayload: return "A sync file on the server is damaged."
             case .missingSystemSettingsFile: return "A KatiKati backup inside the sync file is missing."
+            case .rollbackFailed(let backup): return "Restore could not roll back every file. Safety backup: \(backup.path)"
             }
         }
     }
@@ -173,13 +175,16 @@ final class WebDAVBackupService: ObservableObject {
             let client = try makeClient()
             let plan = WebDAVSyncPlan.restore(settings)
             // Download everything before touching local data, so a dropped connection changes nothing.
-            var envelopes: [WebDAVSyncDomain: WebDAVSyncEnvelope] = [:]
+            var envelopes: [WebDAVSyncEnvelope] = []
+            let mode = settings.restoreMode
             for item in plan.items {
                 do {
                     let data = try await client.get(item.remotePath)
                     let envelope = try JSONDecoder().decode(WebDAVSyncEnvelope.self, from: data)
-                    guard envelope.schema <= WebDAVSyncEnvelope.currentSchema else { throw ServiceError.badPayload }
-                    envelopes[item.domain] = envelope
+                    guard envelope.schema <= WebDAVSyncEnvelope.currentSchema, envelope.domain == item.domain else {
+                        throw ServiceError.badPayload
+                    }
+                    envelopes.append(envelope)
                 } catch WebDAVError.notFound {
                     continue
                 } catch WebDAVError.status(404) {
@@ -187,14 +192,7 @@ final class WebDAVBackupService: ObservableObject {
                 }
             }
             guard !envelopes.isEmpty else { throw ServiceError.noRemoteData }
-            // Automatic local safety backup before anything is overwritten.
-            _ = try backupService.writeSafetyBackup(
-                categories: [.settingsAndShortcuts, .barAndLauncher, .tasks],
-                notesPassword: nil
-            )
-            for (domain, envelope) in envelopes {
-                try apply(envelope, domain: domain)
-            }
+            try apply(envelopes, mode: mode)
             status = .success(String(localized: "Restored from the WebDAV server. Restart KatiKati to finish applying the settings."))
         } catch {
             status = .failure(error.localizedDescription)
@@ -273,89 +271,135 @@ final class WebDAVBackupService: ObservableObject {
     }
 
     private func noteFiles() -> [URL] {
-        let directory = NotesStore.defaultDirectory()
-        guard let entries = try? FileManager.default.contentsOfDirectory(
+        let directory = supportDirectory.appendingPathComponent("Notes", isDirectory: true)
+        guard AppRemovalPlanner.isWithinAllowedBoundary(directory, allowedRoots: [supportDirectory]),
+              (try? FileManager.default.destinationOfSymbolicLink(atPath: directory.path)) == nil,
+              let entries = try? FileManager.default.contentsOfDirectory(
             at: directory,
             includingPropertiesForKeys: [.isRegularFileKey],
             options: [.skipsHiddenFiles]
         ) else { return [] }
         return entries.filter { url in
-            let name = url.lastPathComponent
-            guard name != "note.key", !name.hasSuffix(".key") else { return false }
+            guard Self.isNoteFile("Notes/" + url.lastPathComponent) else { return false }
             return (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
         }
     }
 
     // MARK: - Applying
 
-    private func apply(_ envelope: WebDAVSyncEnvelope, domain: WebDAVSyncDomain) throws {
-        let home = NSHomeDirectory()
-        switch domain {
-        case .desktopBoxesAndStyles:
-            if let raw = envelope.files["desktop-boxes.json"] {
-                let remapped = WebDAVSyncPlanner.remapHomePaths(
-                    in: raw, from: envelope.homeDirectory, to: home
-                ) ?? raw
-                let local = try? Data(contentsOf: supportDirectory.appendingPathComponent("desktop-boxes.json"))
-                if let data = WebDAVSyncPlanner.mergedFileData(local: local, remote: remapped, mode: settings.restoreMode) {
-                    try write(data, name: "desktop-boxes.json")
+    private func apply(_ envelopes: [WebDAVSyncEnvelope], mode: WebDAVRestoreMode) throws {
+        var files: [(target: URL, original: Data?, replacement: Data)] = []
+        var desktop: [String: BackupValue]?
+        var settingsBackup: SettingsBackupFile?
+
+        for envelope in envelopes {
+            let file: String?
+            switch envelope.domain {
+            case .desktopBoxesAndStyles:
+                file = "desktop-boxes.json"
+                desktop = envelope.defaults
+            case .todos:
+                file = "tasks.json"
+            case .quickCaptureAndNotes:
+                file = "desktop-capture.json"
+                for (name, data) in envelope.files.sorted(by: { $0.key < $1.key }) where Self.isNoteFile(name) {
+                    let target = supportDirectory.appendingPathComponent(name)
+                    // Foundation can leave parent symlinks unresolved when the leaf does not exist yet.
+                    guard (try? FileManager.default.destinationOfSymbolicLink(atPath: target.deletingLastPathComponent().path)) == nil else {
+                        throw ServiceError.badPayload
+                    }
+                    let original = try readOriginal(target)
+                    if mode == .merge, original != nil { continue }
+                    files.append((target, original, data))
+                }
+            case .settingsAndShortcuts:
+                guard let data = envelope.files["settings.katikati"] else { throw ServiceError.missingSystemSettingsFile }
+                var backup = try SettingsBackupFile.decode(data)
+                backup.files = [:]
+                backup.defaults = backup.defaults.filter { !$0.key.hasPrefix("com.katikati.desktop.") }
+                settingsBackup = backup
+                file = nil
+            }
+
+            if let file, let raw = envelope.files[file] {
+                let target = supportDirectory.appendingPathComponent(file)
+                let original = try readOriginal(target)
+                let remote = envelope.domain == .desktopBoxesAndStyles
+                    ? WebDAVSyncPlanner.remapHomePaths(in: raw, from: envelope.homeDirectory, to: NSHomeDirectory()) ?? raw
+                    : raw
+                if let data = WebDAVSyncPlanner.mergedFileData(local: original, remote: remote, mode: mode) {
+                    files.append((target, original, data))
                 }
             }
-            applyDefaults(envelope.defaults, prefixes: ["com.katikati.desktop."])
-        case .todos:
-            guard let remote = envelope.files["tasks.json"] else { return }
-            let local = try? Data(contentsOf: supportDirectory.appendingPathComponent("tasks.json"))
-            if let data = WebDAVSyncPlanner.mergedFileData(local: local, remote: remote, mode: settings.restoreMode) {
-                try write(data, name: "tasks.json")
+        }
+
+        let safety = try backupService.writeSafetyBackup(
+            categories: [.settingsAndShortcuts, .barAndLauncher, .tasks], notesPassword: nil
+        )
+        var written = 0
+        do {
+            for file in files {
+                try FileManager.default.createDirectory(at: file.target.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try file.replacement.write(to: file.target, options: .atomic)
+                written += 1
             }
-        case .quickCaptureAndNotes:
-            if let remote = envelope.files["desktop-capture.json"] {
-                let local = try? Data(contentsOf: supportDirectory.appendingPathComponent("desktop-capture.json"))
-                if let data = WebDAVSyncPlanner.mergedFileData(local: local, remote: remote, mode: settings.restoreMode) {
-                    try write(data, name: "desktop-capture.json")
+            if var backup = settingsBackup {
+                for (key, value) in desktopDefaults() { backup.defaults[key] = value }
+                let categories: Set<BackupCategory> = [.settingsAndShortcuts, .barAndLauncher]
+                switch mode {
+                case .merge: try backupService.merge(backup, categories: categories)
+                case .snapshotFaithful: try backupService.restore(backup, categories: categories)
                 }
             }
-            for (name, data) in envelope.files where name.hasPrefix("Notes/") {
-                guard SettingsBackupFile.isSafeFileName(name) else { continue }
-                let target = supportDirectory.appendingPathComponent(name)
-                if settings.restoreMode == .merge, FileManager.default.fileExists(atPath: target.path) { continue }
-                try write(data, name: name)
+            if let desktop { applyDefaults(desktop, prefixes: ["com.katikati.desktop."], mode: mode) }
+        } catch {
+            var rollbackFailed = false
+            for file in files.prefix(written).reversed() {
+                do {
+                    if let original = file.original {
+                        try original.write(to: file.target, options: .atomic)
+                    } else {
+                        try FileManager.default.removeItem(at: file.target)
+                    }
+                } catch {
+                    rollbackFailed = true
+                }
             }
-        case .settingsAndShortcuts:
-            guard let data = envelope.files["settings.katikati"] else { throw ServiceError.missingSystemSettingsFile }
-            var backup = try SettingsBackupFile.decode(data)
-            // `settingsAndShortcuts` also classifies `com.katikati.desktop.*` keys. Carry the current
-            // desktop values through both restore modes so the Desktop Boxes domain stays authoritative.
-            for (key, value) in desktopDefaults() { backup.defaults[key] = value }
-            let categories: Set<BackupCategory> = [.settingsAndShortcuts, .barAndLauncher]
-            switch settings.restoreMode {
-            case .merge:
-                try backupService.merge(backup, categories: categories)
-            case .snapshotFaithful:
-                try backupService.restore(backup, categories: categories, notesPassword: nil)
-            }
+            if rollbackFailed { throw ServiceError.rollbackFailed(safety) }
+            throw error
         }
     }
 
-    private func applyDefaults(_ incoming: [String: BackupValue], prefixes: [String]) {
+    private static func isNoteFile(_ name: String) -> Bool {
+        let parts = name.split(separator: "/", omittingEmptySubsequences: false)
+        return parts.count == 2 && parts.first == "Notes" && SettingsBackupFile.isSafeFileName(name)
+            && (name as NSString).pathExtension == NotesStore.fileExtension
+    }
+
+    private func readOriginal(_ target: URL) throws -> Data? {
+        guard AppRemovalPlanner.isWithinAllowedBoundary(target, allowedRoots: [supportDirectory]),
+              (try? FileManager.default.destinationOfSymbolicLink(atPath: target.path)) == nil else {
+            throw ServiceError.badPayload
+        }
+        do {
+            return try Data(contentsOf: target)
+        } catch CocoaError.fileReadNoSuchFile {
+            return nil
+        }
+    }
+
+    private func applyDefaults(_ incoming: [String: BackupValue], prefixes: [String], mode: WebDAVRestoreMode) {
         let domain = Bundle.main.bundleIdentifier ?? "com.katikati.app"
         let existing = defaults.persistentDomain(forName: domain) ?? [:]
         let remote = incoming.filter { key, _ in
             prefixes.contains(where: key.hasPrefix) && !SettingsBackupKeys.isExcluded(key)
         }
-        if settings.restoreMode == .snapshotFaithful {
+        if mode == .snapshotFaithful {
             for key in existing.keys where prefixes.contains(where: key.hasPrefix) && !SettingsBackupKeys.isExcluded(key) {
                 if remote[key] == nil { defaults.removeObject(forKey: key) }
             }
         }
         for (key, value) in remote { defaults.set(value.propertyList, forKey: key) }
-    }
-
-    private func write(_ data: Data, name: String) throws {
-        guard SettingsBackupFile.isSafeFileName(name) else { throw ServiceError.badPayload }
-        let target = supportDirectory.appendingPathComponent(name)
-        try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try data.write(to: target, options: .atomic)
     }
 }
 

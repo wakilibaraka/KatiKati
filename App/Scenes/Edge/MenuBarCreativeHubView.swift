@@ -1433,19 +1433,30 @@ struct HubUninstallerSheet: View {
     }
 
     private func confirmCard(_ entry: UninstallerEntry) -> some View {
-        let plan = removalPlan(entry)
+        let app = AppRemovalService.plan(bundleID: entry.bundleID, name: entry.name,
+                                         appPath: entry.path, removal: .uninstall)
+        let data = AppRemovalService.plan(bundleID: entry.bundleID, name: entry.name,
+                                          appPath: entry.path, removal: .deleteData)
         return VStack(alignment: .leading, spacing: 6) {
             Text(verbatim: entry.name).font(.system(size: 11.5, weight: .semibold))
-            ForEach(plan.paths.prefix(6), id: \.self) { path in
-                Text(verbatim: path).font(.system(size: 9)).foregroundStyle(.secondary).lineLimit(1)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(app.paths + data.paths, id: \.self) { path in
+                        Text(verbatim: path).font(.system(size: 9)).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .frame(maxHeight: 140)
             HStack {
                 Spacer()
                 Button("Cancel") { pending = nil }.font(.system(size: 10.5))
                 Button("Move to Trash") {
-                    let count = AppRemovalService.perform(plan)
+                    let count = AppRemovalService.perform(app) + AppRemovalService.perform(data)
                     moved += count
-                    entries.removeAll { $0.id == entry.id }
+                    if !FileManager.default.fileExists(atPath: entry.path) {
+                        entries.removeAll { $0.id == entry.id }
+                    }
                     pending = nil
                 }
                 .font(.system(size: 10.5, weight: .semibold))
@@ -1453,15 +1464,6 @@ struct HubUninstallerSheet: View {
         }
         .padding(9)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.06)))
-    }
-
-    private func removalPlan(_ entry: UninstallerEntry) -> AppRemovalPlan {
-        var plan = AppRemovalService.plan(bundleID: entry.bundleID, name: entry.name,
-                                          appPath: entry.path, removal: .uninstall)
-        let residue = AppRemovalService.plan(bundleID: entry.bundleID, name: entry.name,
-                                             appPath: entry.path, removal: .deleteData)
-        plan.paths += residue.paths.filter { !plan.paths.contains($0) }
-        return plan
     }
 }
 

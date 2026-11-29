@@ -1474,6 +1474,7 @@
 		A0000000000000000000A1B2 /* FileQuery.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000A1B0 /* FileQuery.swift */; };
 		A0000000000000000000A1C1 /* FileSearchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000A1C0 /* FileSearchService.swift */; };
 		A0000000000000000000A1F1 /* AppRemovalService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000A1F0 /* AppRemovalService.swift */; };
+		A0000000000000000000A1F2 /* AppRemovalService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000A1F0 /* AppRemovalService.swift */; };
 		A0000000000000000000A201 /* EmojiCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000A200 /* EmojiCatalog.swift */; };
 		A0000000000000000000A202 /* EmojiCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000A200 /* EmojiCatalog.swift */; };
 		FB00000000000000000000C1 /* QuicklinkTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB00000000000000000000C0 /* QuicklinkTemplate.swift */; };
@@ -4985,6 +4986,7 @@
 				A0000000000000000000A192 /* CommandBarKeywords.swift in Sources */,
 				A0000000000000000000A1B2 /* FileQuery.swift in Sources */,
 				A0000000000000000000A1D2 /* AppRemoval.swift in Sources */,
+				A0000000000000000000A1F2 /* AppRemovalService.swift in Sources */,
 				A0000000000000000000A202 /* EmojiCatalog.swift in Sources */,
 				A0000000000000000000A212 /* Bookmarks.swift in Sources */,
 				FB00000000000000000000C2 /* QuicklinkTemplate.swift in Sources */,

@@ -59,12 +59,14 @@ public final class DownloadManagerService: NSObject, ObservableObject {
             ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Downloads")
     }
 
-    private var downloadsDirectory: URL { Self.defaultDownloadsDirectory }
+    private let downloadsDirectory: URL
 
     /// `torrent` is injectable so tests can drive the hub with a fake engine instead of spawning one.
-    init(torrent: TorrentEngineClient? = nil, sessionDefaults: UserDefaults = .standard) {
+    init(torrent: TorrentEngineClient? = nil, sessionDefaults: UserDefaults = .standard,
+         downloadsDirectory: URL? = nil) {
         self.torrent = torrent ?? TorrentEngine.shared
         self.sessionDefaults = sessionDefaults
+        self.downloadsDirectory = downloadsDirectory ?? Self.defaultDownloadsDirectory
         super.init()
         let config = URLSessionConfiguration.default
         self.urlSession = URLSession(configuration: config, delegate: self, delegateQueue: nil)
@@ -114,10 +116,16 @@ public final class DownloadManagerService: NSObject, ObservableObject {
 
     // MARK: - Periodic Tick & Browser Downloads Scan
 
+    private static func installDownload(_ staged: URL, at destination: URL) throws {
+        // Same-volume rename either replaces the directory entry atomically or leaves it intact.
+        if rename(staged.path, destination.path) != 0 {
+            throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+        }
+    }
+
     private func finaliseFlat(id: UUID, destination: URL, part: URL, plan: DownloadSegmentPlan) {
         do {
-            try? FileManager.default.removeItem(at: destination)
-            try FileManager.default.moveItem(at: part, to: destination)
+            try Self.installDownload(part, at: destination)
             if let idx = items.firstIndex(where: { $0.id == id }) {
                 items[idx].totalBytes = plan.totalBytes
                 items[idx].bytesDownloaded = plan.totalBytes
@@ -379,7 +387,7 @@ public final class DownloadManagerService: NSObject, ObservableObject {
         request.timeoutInterval = 15
         let length: Int64?
         let acceptsRanges: Bool
-        if let (_, response) = try? await URLSession.shared.data(for: request),
+        if let (_, response) = try? await urlSession.data(for: request),
            let http = response as? HTTPURLResponse,
            http.statusCode == 200 || http.statusCode == 206 {
             length = http.value(forHTTPHeaderField: "Content-Length").flatMap(Int64.init)
@@ -538,8 +546,7 @@ public final class DownloadManagerService: NSObject, ObservableObject {
                 }
             }
             try output.synchronize()
-            try? FileManager.default.removeItem(at: destination)
-            try FileManager.default.moveItem(at: part, to: destination)
+            try Self.installDownload(part, at: destination)
             for file in files.values { try? FileManager.default.removeItem(at: file) }
             if let first = files.values.first {
                 try? FileManager.default.removeItem(at: first.deletingLastPathComponent())
@@ -758,7 +765,7 @@ extension DownloadManagerService: URLSessionDownloadDelegate {
     ) {
         let taskID = downloadTask.taskIdentifier
         if let owner = taskContexts.takeSegment(taskID: taskID) {
-            let dir = Self.defaultDownloadsDirectory
+            let dir = downloadsDirectory
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             let staged = dir.appendingPathComponent(".katikati-segment-\(UUID().uuidString).pending")
             let stagedSuccessfully = (try? FileManager.default.moveItem(at: location, to: staged)) != nil
@@ -843,11 +850,11 @@ extension DownloadManagerService: URLSessionDownloadDelegate {
                 let dest = self.items[idx].destinationURL ?? single.destination
                 do {
                     guard stagedSuccessfully else { throw CocoaError(.fileNoSuchFile) }
-                    if FileManager.default.fileExists(atPath: dest.path) {
-                        _ = try FileManager.default.replaceItemAt(dest, withItemAt: staged)
-                    } else {
-                        try FileManager.default.moveItem(at: staged, to: dest)
+                    if let http = downloadTask.response as? HTTPURLResponse,
+                       !(200..<300).contains(http.statusCode) {
+                        throw URLError(.badServerResponse)
                     }
+                    try Self.installDownload(staged, at: dest)
                     installed = true
                     self.items[idx].state = .completed
                     self.items[idx].bytesDownloaded = self.items[idx].totalBytes

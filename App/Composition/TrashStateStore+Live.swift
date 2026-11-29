@@ -80,3 +80,14 @@ extension TrashWindowLookup {
         )
     )
 }
+
+extension AppRemovalService {
+    @discardableResult
+    static func perform(_ plan: AppRemovalPlan) -> Int {
+        perform(plan, home: URL(fileURLWithPath: NSHomeDirectory())) { TrashStateStore.shared.noteTrashedInApp() }
+    }
+
+    static func confirmAndPerform(bundleID: String, name: String, appPath: String, removal: AppRemoval) {
+        confirmAndPerform(bundleID: bundleID, name: name, appPath: appPath, removal: removal, execute: perform)
+    }
+}
