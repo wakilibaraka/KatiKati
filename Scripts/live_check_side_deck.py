@@ -323,6 +323,7 @@ def reopen_deck(binary: pathlib.Path, handle_point, app: str, pid: int) -> tuple
             time.sleep(0.5)
             deck = deck_window(binary, pid)
             if deck:
+                time.sleep(0.85)  # wait for SideDeckMorph spring (settleDelay 0.756s) before clicking clipped edges
                 return deck
     return None
 
