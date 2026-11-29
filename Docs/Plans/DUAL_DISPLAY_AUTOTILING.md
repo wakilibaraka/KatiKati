@@ -84,7 +84,7 @@ The three TextEdit frames are the previous session's two-half layout plus the pa
 | AT-6 | Settings: separate multi-display card, per-display rows, preset button, names table | `App/Scenes/SettingsTilingPane.swift`, `Resources/Localizable.xcstrings` | done |
 | AT-7 | snApp core: placement, density, size cards, expanded catalog | `Core/Support/WindowSnap.swift` | done |
 | AT-8 | snApp UI: labelled adaptive grid, placement math, settings rows | `App/Entry/SnapPickerController.swift`, `App/Scenes/BehaviourSettingsBlock.swift` | done |
-| AT-9 | live tuning on the LG + full gates | — | done 2026-11-27 (§6), cold-launch gap fixed 2026-11-28 (`2775cd6d`) |
+| AT-9 | live tuning on the LG + full gates | — | done 2026-11-27 (§6), cold-launch gap fixed 2026-11-28 (`2775cd6d`), launch reshuffle fixed 2026-11-29 (§8) |
 
 ## 5. Verification contract
 
@@ -140,21 +140,46 @@ the hardware notch outranks the rule. The notchless hide path could not be exerc
 display is connected on this machine, so `@media=hideIsland` driving a hide is covered by unit tests
 only.
 
-## 8. Open: windows reshuffle ~25 s after launch (attributed 2026-11-28)
+## 8. Fixed: windows reshuffled ~25 s after launch (2026-11-29)
 
-Measured on a cold launch with tiling on: launch `23:53:44`, then
-`layout-restore: restoring 4 window(s)` at `23:54:08.74` — **+24.7 s** — after which remembered frames
-replace the tiling layout. `WindowLayoutRestoreController.scheduleRestore()` is the only automatic
-caller (sleep/wake and `didChangeScreenParametersNotification`), and its wait is 1 s hot-plug debounce
-+ 3 s settle from the *last* event, so the notification must keep re-arming for ~20 s after launch.
-Hypothesis (not yet instrumented to the notification count): macOS emits a stream of screen-parameter
-notifications while the launch settles, and the restore then lands on top of the tiling engine's
-frames. Not fixed here — a fix belongs with the layout-restore/tiling interaction, not AT-4.
+Measured 2026-11-28: launch `23:53:44` → `layout-restore: restoring 4 window(s)` at `23:54:08.74`
+(**+24.7 s**). `WindowLayoutRestoreController.scheduleRestore()` is the only automatic caller, and every
+triggering notification restarted its 1 s hot-plug debounce + 3 s settle — so macOS's stream of
+launch-time `didChangeScreenParametersNotification`s kept pushing the restore ~25 s out, and the
+remembered frames then landed on top of the tiling layout.
+
+Fix — arm once per launch, keyed on the display set:
+
+- `LayoutRestoreTrigger` (pure, `Core/Support/WindowLayoutMemory.swift`): the launch signature is each
+  screen's UUID plus its device frame, order-independent. It deliberately excludes `visibleFrame`, so
+  moving or resizing the Dock is not a display change, and it uses `NSScreen` rather than the taskbar's
+  attribution table, which can briefly list an extra display while the session settles. A screen-parameter
+  notification restores only when the current signature differs from launch's **and** from the last one
+  acted on; a set that returns to the launch signature (a phantom display) restores nothing.
+- `WindowLayoutRestoreController` records the signature in `start()` and routes the screen-parameters
+  observer through `screenParametersChanged()`; the wake notifications still restore, unchanged. No new
+  timers, no new monitors.
+
+Verification (single built-in display, tiling on, 15 layer-0 windows):
+
+- Cold launch `01:55:01` (pid 9429): two `screen-params: display set changed=false` (`01:55:05`,
+  `01:55:08`), **zero** `restoring` lines, and the frames sampled at `t+10` (`01:55:11`) and `t+70`
+  (`01:56:11`) are identical — `ChatGPT 0,110 1710×954`, `Google Chrome 64,46 898×1010`,
+  `Finder 288,130 1191×841`, `Dictionary 968,46 734×1010`, `Messages 288,130 1191×841`.
+- Cold launch `01:56:18` (pid 9920): two `changed=false` (`01:56:22`, `01:56:26`), zero restores, and the
+  `t+10` / `t+70` samples are again identical (15 windows each).
+- A restore-eligible event still restores: with a remembered layout in place, `pmset displaysleepnow` and a
+  wake produced `layout-restore: restoring 12 window(s)` at `01:58:35` — the wake path is untouched by the
+  gate.
+- Tests: `WindowLayoutMemoryTests` 13 (5 new — repeated launch churn schedules nothing, one change
+  schedules exactly once, returning to the launch set is not a restore, distinct changes each schedule,
+  signature order/size/UUID), written first and failing with `cannot find 'LayoutRestoreTrigger' in scope`.
 
 ## 9. What remains
 
-- `live_check_input_hygiene.py` (gate) cannot run here: PyObjC Quartz is not installed.
+- `live_check_input_hygiene.py` (the live gate) cannot run here: PyObjC Quartz is not installed. The
+  static gate `check_input_hygiene.py` passes.
 - The notchless island hide path of AT-4 is unit-tested only (no external display connected).
-- The post-launch reshuffle in §8 is attributed but not fixed.
 - The LG-only parts of AT-9 (external profile geometry, five-window cap spill) were verified on
   2026-11-27 and cannot be re-run on the current single-display setup.
+- The slice table is complete: AT-1 … AT-9 are done, and the launch reshuffle in §8 is fixed.

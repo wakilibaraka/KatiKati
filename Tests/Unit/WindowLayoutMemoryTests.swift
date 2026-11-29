@@ -52,6 +52,45 @@ final class WindowLayoutMemoryTests: XCTestCase {
         XCTAssertEqual(memory.plan(topology: "AB", current: [win(1, 0, 0)]).count, 1)
     }
 
+    // MARK: - LayoutRestoreTrigger (launch arm-once gate)
+
+    func testLaunchSignatureRepeatsScheduleNothing() {
+        var trigger = LayoutRestoreTrigger(launchSignature: "A")
+        for _ in 0..<12 {
+            XCTAssertFalse(trigger.shouldRestore(for: "A"))
+        }
+    }
+
+    func testOneGenuineChangeSchedulesExactlyOneRestore() {
+        var trigger = LayoutRestoreTrigger(launchSignature: "A")
+        XCTAssertTrue(trigger.shouldRestore(for: "AB"))
+        for _ in 0..<5 { XCTAssertFalse(trigger.shouldRestore(for: "AB")) }
+    }
+
+    func testReturningToTheLaunchSetIsNotARestore() {
+        var trigger = LayoutRestoreTrigger(launchSignature: "A")
+        XCTAssertTrue(trigger.shouldRestore(for: "AB"))
+        // A phantom screen that appears at launch and disappears again must not restore anything.
+        XCTAssertFalse(trigger.shouldRestore(for: "A"))
+    }
+
+    func testDistinctChangesEachSchedule() {
+        var trigger = LayoutRestoreTrigger(launchSignature: "A")
+        XCTAssertTrue(trigger.shouldRestore(for: "AB"))
+        XCTAssertTrue(trigger.shouldRestore(for: "ABC"))
+        XCTAssertFalse(trigger.shouldRestore(for: "ABC"))
+    }
+
+    func testSignatureIsOrderIndependentAndTracksSizeAndUUID() {
+        let a = LayoutRestoreTrigger.Display(uuid: "a", frame: CGRect(x: 0, y: 0, width: 1920, height: 1080))
+        let b = LayoutRestoreTrigger.Display(uuid: "b", frame: CGRect(x: 1920, y: 0, width: 1710, height: 1112))
+        XCTAssertEqual(LayoutRestoreTrigger.signature(displays: [a, b]), LayoutRestoreTrigger.signature(displays: [b, a]))
+
+        let resized = LayoutRestoreTrigger.Display(uuid: "b", frame: CGRect(x: 1920, y: 0, width: 1280, height: 800))
+        XCTAssertNotEqual(LayoutRestoreTrigger.signature(displays: [a, b]), LayoutRestoreTrigger.signature(displays: [a, resized]))
+        XCTAssertNotEqual(LayoutRestoreTrigger.signature(displays: [a]), LayoutRestoreTrigger.signature(displays: [a, b]))
+    }
+
     func testCodableRoundTripPreservesLayoutsAndRecencyOrder() throws {
         var memory = WindowLayoutMemory()
         for i in 0..<WindowLayoutMemory.topologyLimit {

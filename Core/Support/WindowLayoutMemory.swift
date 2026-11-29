@@ -144,3 +144,46 @@ struct WindowLayoutMemory: Equatable, Codable, Sendable {
             && abs(a.width - b.width) <= tolerance && abs(a.height - b.height) <= tolerance
     }
 }
+
+/// Launch-time arm-once gate for the layout restore.
+///
+/// A screen-parameter notification is only worth acting on when the connected display set has genuinely
+/// changed since launch. macOS emits a stream of them while a cold launch settles, and each one used to
+/// re-arm the 1 s hot-plug debounce + 3 s settle, so a remembered layout landed on top of the tiling
+/// engine's frames ~25 s after launch. The signature is display identity plus device frame (not the
+/// visible area), so moving or resizing the Dock is not a display change; and a set that returns to the
+/// launch signature (a phantom display that appears and disappears) restores nothing.
+struct LayoutRestoreTrigger: Equatable, Sendable {
+    struct Display: Equatable, Sendable {
+        let uuid: String
+        let frame: CGRect
+    }
+
+    /// One canonical string for the connected displays, order-independent.
+    static func signature(displays: [Display]) -> String {
+        displays
+            .map { d in
+                let f = d.frame
+                return "\(d.uuid)@\(Int(f.minX.rounded())),\(Int(f.minY.rounded())),"
+                    + "\(Int(f.width.rounded()))x\(Int(f.height.rounded()))"
+            }
+            .sorted()
+            .joined(separator: "|")
+    }
+
+    private let launchSignature: String
+    private var lastSignature: String
+
+    init(launchSignature: String) {
+        self.launchSignature = launchSignature
+        self.lastSignature = launchSignature
+    }
+
+    /// True exactly once for each display set that differs from launch's and from the one last acted on —
+    /// a change the user made (unplug, replug, a different monitor), never launch-time churn.
+    mutating func shouldRestore(for signature: String) -> Bool {
+        defer { lastSignature = signature }
+        guard signature != launchSignature else { return false }
+        return signature != lastSignature
+    }
+}

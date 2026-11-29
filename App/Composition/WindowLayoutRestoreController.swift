@@ -21,6 +21,9 @@ final class WindowLayoutRestoreController {
     private var isFrozen = false
     private var settleTask: Task<Void, Never>?
     private var saveTask: Task<Void, Never>?
+    /// Arm-once gate: screen-parameter notifications only restore after a real display-set change, so the
+    /// launch-time stream of them can no longer re-arm the settle and overwrite the tiling layout.
+    private var restoreTrigger: LayoutRestoreTrigger?
     /// MD-4: a rapid unplug/replug must not race the wake path — wait out the storm, then settle.
     private static let hotPlugDebounceNanoseconds: UInt64 = 1_000_000_000
     private static let settleNanoseconds: UInt64 = 3_000_000_000
@@ -47,6 +50,7 @@ final class WindowLayoutRestoreController {
     private var isEnabled: Bool { UserDefaults.standard.object(forKey: Self.enabledKey) as? Bool ?? true }
 
     func start() {
+        restoreTrigger = LayoutRestoreTrigger(launchSignature: displaySignature())
         snapshotSink = runtime.$snapshot.sink { [weak self] snapshot in self?.record(snapshot) }
         let workspace = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification] {
@@ -61,8 +65,27 @@ final class WindowLayoutRestoreController {
         }
         observers.append(NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.scheduleRestore() }
+            Task { @MainActor in self?.screenParametersChanged() }
         })
+    }
+
+    /// The connected display set as the hardware reports it: identity plus device frame. Deliberately not
+    /// `visibleFrame`, so a Dock move is not a display change, and not the taskbar's attribution table,
+    /// which can briefly list an extra display while the session settles.
+    private func displaySignature() -> String {
+        LayoutRestoreTrigger.signature(displays: NSScreen.screens.compactMap { screen in
+            guard let uuid = DisplayIdentity.uuidString(for: screen) else { return nil }
+            return LayoutRestoreTrigger.Display(uuid: uuid, frame: screen.frame)
+        })
+    }
+
+    private func screenParametersChanged() {
+        guard var gate = restoreTrigger else { return }
+        let changed = gate.shouldRestore(for: displaySignature())
+        restoreTrigger = gate
+        log.info("screen-params: display set changed=\(changed, privacy: .public)")
+        guard changed else { return }
+        scheduleRestore()
     }
 
     // MARK: - Recording
