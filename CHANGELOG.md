@@ -437,6 +437,10 @@ space-switch transitions and the Drives widget; see `Docs/Releases/RELEASE_NOTES
 ### Changed
 - Clearing clipboard history and clearing unpinned shelf items now ask for confirmation first.
 
+## [0.17.0 beta 4] — 2026-10-30
+
+Drawer pop, Dock layering fixes, Command Bar menu search and profiles, settings backup, and Claude Code approvals. See the [release notes](Docs/Releases/RELEASE_NOTES_v0.17.0-beta.4.md).
+
 ## [0.17.0 beta 3] — 2026-10-19
 
 Notch redesign, Settings redesign and stability fixes; see `Docs/Releases/RELEASE_NOTES_v0.17.0-beta.3.md`.
