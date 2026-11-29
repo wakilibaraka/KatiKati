@@ -41,6 +41,64 @@ extension EnvironmentValues {
     }
 }
 
+/// RS-2: the deck's shell — one owner for the panel's weight.
+///
+/// The deck painted `.regularMaterial` plus an ad-hoc tint inside its own view. The shell is the heaviest
+/// surface in the deck, so it gets a type like every other surface: full-strength material, the theme's plate
+/// tint, a 0.75 rim that becomes 1 pt at Increase Contrast, and a solid stand-in under Reduce Transparency —
+/// the same ladder `EdgeGlassSurface` walks, one weight up from the cards.
+struct SideDeckPanelSurface<S: Shape>: View {
+    let shape: S
+    var tint: Color? = nil
+    var rimTint: Color? = nil
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        let tokens = EdgeStyleTokens(style: .liquidGlass, isDark: scheme == .dark, reduceTransparency: reduceTransparency)
+        ZStack {
+            if reduceTransparency {
+                shape.fill(tokens.solid)
+                if let tint { shape.fill(tint.opacity(0.18)) }
+            } else {
+                shape.fill(.regularMaterial)
+                if let tint { shape.fill(tint.opacity(scheme == .dark ? 0.34 : 0.24)) }
+            }
+        }
+        .overlay(shape.stroke(rimTint ?? tokens.rim, lineWidth: contrast == .increased ? 1 : 0.75))
+        .compositingGroup()
+    }
+}
+
+/// RS-3: the rail's material, one weight heavier than the shell it sits on.
+///
+/// Apple's rule the rail used to break: never stack a lighter translucent surface on another. The rail is the
+/// structural column, so it takes `.thickMaterial` and a deeper tint than the panel behind it, and a touch of
+/// black so it never reads as a second light sheet floating on the glass.
+struct SideDeckRailSurface<S: Shape>: View {
+    let shape: S
+    var tint: Color? = nil
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        let tokens = EdgeStyleTokens(style: .liquidGlass, isDark: scheme == .dark, reduceTransparency: reduceTransparency)
+        ZStack {
+            if reduceTransparency {
+                shape.fill(tokens.solid)
+            } else {
+                shape.fill(.thickMaterial)
+            }
+            if let tint { shape.fill(tint.opacity(scheme == .dark ? 0.34 : 0.22)) }
+            shape.fill(Color.black.opacity(scheme == .dark ? 0.16 : 0.05))
+        }
+        .overlay(shape.stroke(tokens.rim, lineWidth: contrast == .increased ? 1 : 0.75))
+        .compositingGroup()
+    }
+}
+
 /// A glass surface in `shape`, tinted by `tint`: system Liquid Glass on macOS 26, frosted material below it, a solid fill under
 /// Reduce Transparency. Always carries a hairline rim so it reads on any wallpaper.
 struct EdgeGlassSurface<S: Shape>: View {

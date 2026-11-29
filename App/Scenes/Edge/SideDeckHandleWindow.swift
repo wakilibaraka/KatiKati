@@ -18,6 +18,9 @@ final class SideDeckHandleWindow {
     private var currentScreen: NSScreen?
     private var currentSide: SideDeckConfig.Side = .left
     private var currentMergedWeatherHandle = false
+    /// RS-3: the handle's hover state. The tracking area owns the pointer facts; this carries them to the
+    /// capsule that draws the ink, so the handle answers before the dwell lets the deck in.
+    private let hover = SideDeckHandleHover()
     private let onOpen: () -> Void
 
     static let inkWidth: CGFloat = 4
@@ -50,9 +53,17 @@ final class SideDeckHandleWindow {
         self.panel = panel
 
         let content = HandleTrackingView(frame: NSRect(origin: .zero, size: frame.size))
-        content.onEnter = { [weak self] in self?.scheduleOpen() }
-        content.onExit = { [weak self] in self?.cancelOpen() }
-        let hosting = NSHostingView(rootView: SideDeckHandleCapsule(mergedWeatherHandle: mergedWeatherHandle))
+        // The handle hints in the direction of the gesture: the ink grows on enter, before the dwell elapses.
+        content.onEnter = { [weak self] in
+            self?.hover.isHovered = true
+            self?.scheduleOpen()
+        }
+        content.onExit = { [weak self] in
+            self?.hover.isHovered = false
+            self?.cancelOpen()
+        }
+        let hosting = NSHostingView(rootView: SideDeckHandleCapsule(mergedWeatherHandle: mergedWeatherHandle,
+                                                                    side: side, hover: hover))
         hosting.frame = content.bounds
         hosting.autoresizingMask = [.width, .height]
         content.addSubview(hosting)
@@ -78,6 +89,7 @@ final class SideDeckHandleWindow {
 
     func hide() {
         cancelOpen()
+        hover.isHovered = false
         weatherSink = nil
         currentScreen = nil
         panel?.orderOut(nil)
@@ -122,10 +134,19 @@ final class SideDeckHandleWindow {
     }
 }
 
+/// RS-3: the resting handle's hover state, published from the tracking area so the capsule can draw the answer.
+@MainActor
+final class SideDeckHandleHover: ObservableObject {
+    @Published var isHovered = false
+}
+
 private struct SideDeckHandleCapsule: View {
     let mergedWeatherHandle: Bool
+    let side: SideDeckConfig.Side
+    @ObservedObject var hover: SideDeckHandleHover
     @ObservedObject private var weather = WeatherService.shared
     @AppStorage(WeatherUnits.temperatureKey) private var tempUnit: TemperatureUnit = .celsius
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let state = weather.currentState
@@ -148,10 +169,17 @@ private struct SideDeckHandleCapsule: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accessibilityLabel(Text("Open Side Deck"))
         } else {
+            // 4 x 44 pt of ink, padded to the tracking area's 14 x 54 pt target. On hover it becomes 6 x 48,
+            // deepens its accent and leans one point toward the deck, so the extra ink appears on the side the
+            // deck grows out of — a hint that points at where it is about to open, in the same language as the
+            // rail's hover plate. Reduce Motion keeps the colour change and drops the growth and the lean.
             Capsule(style: .continuous)
-                .fill(Color.accentColor.opacity(0.25))
-                .frame(width: SideDeckHandleWindow.inkWidth, height: SideDeckHandleWindow.inkHeight)
+                .fill(Color.accentColor.opacity(hover.isHovered ? 0.45 : 0.25))
+                .frame(width: SideDeckHandleWindow.inkWidth + (hover.isHovered && !reduceMotion ? 2 : 0),
+                       height: SideDeckHandleWindow.inkHeight + (hover.isHovered && !reduceMotion ? 4 : 0))
+                .offset(x: hover.isHovered && !reduceMotion ? (side == .left ? 1 : -1) : 0)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .animation(.spring(response: 0.2, dampingFraction: 0.9), value: hover.isHovered)
                 .accessibilityLabel(Text("Open Side Deck"))
         }
     }

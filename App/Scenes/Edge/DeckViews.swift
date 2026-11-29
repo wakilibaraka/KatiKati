@@ -1815,26 +1815,97 @@ struct SideDeckNotificationsView: View {
 
 /// One button of the Left Edge Bar's Side Deck rail, with an optional count badge: unread notifications
 /// under the bell, staged items under the paperclip.
+///
+/// RS-3: the button answers on pointer-down (the plate appears and the glyph settles to 0.94), keeps a hover
+/// plate while the pointer crosses it, and hands its selection plate to the rail's shared namespace so the
+/// plate slides from the old item to the new one instead of blinking from one to the other.
 struct SideDeckRailButton: View {
     let symbol: String
     let title: Text
     let selected: Bool
     var badge = 0
+    let selectionNamespace: Namespace.ID
+    /// RS-6: which selection plate this button answers to. Every rail destination shares the rail's plate — one
+    /// plate travels between them — while Pin owns its own, so pinning never drags the plate off a destination.
+    var plateID: String = SideDeckSelectionPlate.rail
     let action: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 16))
+            Image(systemName: symbol)
+                .font(.system(size: 16, weight: selected || hovering ? .medium : .regular))
+                .foregroundStyle(Color.primary.opacity(selected ? 1 : (hovering ? 0.94 : 0.72)))
                 .frame(width: 36, height: 36)
-                .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(selected ? Color.accentColor.opacity(0.28) : Color.clear))
+                .background { plate }
                 .overlay(alignment: .topTrailing) {
                     if badge > 0 { SideDeckBadgeCount(count: badge).offset(x: 4, y: -3) }
                 }
+                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(SideDeckRailButtonStyle(reduceMotion: reduceMotion))
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.14), value: hovering)
         .help(title)
         .accessibilityLabel(title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// The selection plate lives in the rail's namespace; the hover plate is local, because a pointer crossing
+    /// the column is not a state change the rest of the deck should animate.
+    @ViewBuilder private var plate: some View {
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        if selected {
+            shape.fill(Color.accentColor.opacity(0.26))
+                .matchedGeometryEffect(id: plateID, in: selectionNamespace)
+        } else {
+            shape.fill(Color.primary.opacity(hovering ? 0.10 : 0))
+        }
+    }
+}
+
+/// The shared ids the rail and the page dock match their selection plates on.
+enum SideDeckSelectionPlate {
+    static let rail = "sideDeck.rail.selection"
+    static let pageDock = "sideDeck.pageDock.selection"
+    /// RS-6: the Pin toggle's own plate. Sharing the rail's id would make one button's plate fly to the other.
+    static let pin = "sideDeck.rail.pin"
+}
+
+/// RS-3: press on pointer-down, settle on release. Springs, so a second press or a pointer that leaves mid-press
+/// retargets instead of restarting a fixed-duration animation.
+struct SideDeckRailButtonStyle: ButtonStyle {
+    var reduceMotion = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(Color.primary.opacity(configuration.isPressed ? 0.12 : 0)))
+            .scaleEffect(configuration.isPressed && !reduceMotion ? SideDeckMotion.standard.pressScale : 1)
+            .animation(configuration.isPressed
+                       ? .spring(response: SideDeckMotion.standard.pressResponse,
+                                 dampingFraction: SideDeckMotion.standard.pressDamping)
+                       : .spring(response: SideDeckMotion.standard.releaseResponse,
+                                 dampingFraction: SideDeckMotion.standard.releaseDamping),
+                       value: configuration.isPressed)
+    }
+}
+
+/// RS-4: the page dock's press state — the same pointer-down rule as the rail, a lighter touch.
+struct SideDeckDockButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
+            .animation(configuration.isPressed
+                       ? .spring(response: SideDeckMotion.standard.pressResponse,
+                                 dampingFraction: SideDeckMotion.standard.pressDamping)
+                       : .spring(response: SideDeckMotion.standard.releaseResponse,
+                                 dampingFraction: SideDeckMotion.standard.releaseDamping),
+                       value: configuration.isPressed)
     }
 }
 
