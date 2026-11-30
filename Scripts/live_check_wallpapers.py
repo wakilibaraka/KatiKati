@@ -42,8 +42,13 @@ DOMAIN = "com.katikati.app"
 
 PHASES = ["dawn", "day", "golden", "dusk", "night"]
 SKIES = ["clear", "cloudy", "rain", "snow", "storm", "fog"]
-ENVIRONMENTS = ["auto", "city", "countryside", "terrain"]
-SCENES = {"city": "city", "countryside": "countryside"}
+ENVIRONMENTS = ["auto", "city", "countryside", "terrain",
+                "forest", "river", "mountain", "hill", "plain", "grass", "flower"]
+SCENES = {"city": "city", "countryside": "countryside",
+          "forest": "forest", "river": "river", "mountain": "mountain", "hill": "hill",
+          "plain": "plain", "grass": "grass", "flower": "flower"}
+# Every scene the renderer can name. Auto rotates the nature list per display, so its first screen can be any of them.
+ALL_SCENES = "city|countryside|alpine|coast|forest|river|mountain|hill|plain|grass|flower"
 
 
 def run(cmd, **kwargs):
@@ -80,11 +85,16 @@ def quit_app(timeout=12.0) -> bool:
 
 
 def launch(extra_env=None):
+    # Launch through LaunchServices (`open --env`), not by exec'ing the binary: the app's single-instance
+    # and permission-recovery guards treat a direct exec as "another copy" and terminate before the
+    # wallpaper engine starts. `open --env` keeps both the environment override and the normal launch path.
     env = dict(os.environ)
     env.pop("DOCK_WALLPAPER_PHASE", None)
     env.pop("DOCK_WALLPAPER_ANIMATE", None)
-    env.update(extra_env or {})
-    subprocess.Popen([str(BIN)], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    command = ["/usr/bin/open", "-n", str(APP)]
+    for key, value in (extra_env or {}).items():
+        command += ["--env", f"{key}={value}"]
+    subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                      start_new_session=True)
     deadline = time.monotonic() + 15
     while time.monotonic() < deadline and not pids():
@@ -92,8 +102,8 @@ def launch(extra_env=None):
     time.sleep(3.0)
 
 
-def desktop_picture() -> str:
-    result = run(["osascript", "-e", 'tell application "System Events" to get picture of desktop 1'])
+def desktop_picture(index: int = 1) -> str:
+    result = run(["osascript", "-e", f'tell application "System Events" to get picture of desktop {index}'])
     return result.stdout.strip() if result.returncode == 0 else ""
 
 
@@ -198,13 +208,18 @@ def main() -> int:
         quit_app()
         launch({"DOCK_WALLPAPER_PHASE": f"{phase}:{sky}", "DOCK_WALLPAPER_ANIMATE": "pause"})
         expected_scene = SCENES.get(environment)
-        pattern = (f"terrain-{expected_scene if expected_scene else r'(?:city|countryside|alpine|coast)'}"
+        pattern = (f"terrain-{expected_scene if expected_scene else f'(?:{ALL_SCENES})'}"
                    f"-{phase}-{sky}-")
         found = wait_for_picture(pattern, timeout=25)
         shot = OUT / f"{environment}-{phase}-{sky}.png"
         run(["screencapture", "-x", str(shot)])
         ok = bool(re.search(pattern, found)) and str(GENERATED) in found
+        second = desktop_picture(2)
+        distinct = not second or second != found
+        if environment == "auto" and second:
+            ok = ok and distinct and str(GENERATED) in second
         rows.append({"environment": environment, "phase": phase, "sky": sky, "picture": found,
+                     "second_display": second, "distinct_displays": distinct,
                      "screenshot": str(shot.relative_to(ROOT)), "ok": ok})
         print(("ok   " if ok else "FAIL ") + f"{environment}/{phase}/{sky} -> {pathlib.Path(found).name}")
         if not ok:

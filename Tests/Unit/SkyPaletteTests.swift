@@ -97,4 +97,97 @@ final class SkyPaletteTests: XCTestCase {
         }
         XCTAssertNotEqual(WallpaperArt.crag(x: 0.42, layer: 0), WallpaperArt.crag(x: 0.42, layer: 1))
     }
+    // MARK: - DW-13 · nature scenes, per-display rotation and the clock widget
+
+    func testEveryPinnedNatureSceneResolvesToItsOwnPicture() {
+        let pins: [(WallpaperTerrain, WallpaperScene)] = [
+            (.forest, .forest), (.river, .river), (.mountain, .mountain), (.hill, .hill),
+            (.plain, .plain), (.grass, .grass), (.flower, .flower)
+        ]
+        for (pin, scene) in pins {
+            XCTAssertEqual(TerrainMimicCatalog.resolve(pin), scene)
+        }
+    }
+
+    func testAutoResolvesPlaceNamesToNatureScenes() {
+        XCTAssertEqual(TerrainMimicCatalog.resolve(.auto, cityName: "Black Forest"), .forest)
+        XCTAssertEqual(TerrainMimicCatalog.resolve(.auto, cityName: "River Nile Camp"), .river)
+        XCTAssertEqual(TerrainMimicCatalog.resolve(.auto, cityName: "Mountain View"), .mountain)
+        XCTAssertEqual(TerrainMimicCatalog.resolve(.auto, cityName: "Lavender Fields"), .flower)
+    }
+
+    func testDisplaysRotateThroughTheNatureListByDefault() {
+        let scenes = TerrainMimicCatalog.scenes(for: .auto, latitude: 0, cityName: "Nairobi", displayCount: 3)
+        XCTAssertEqual(scenes.count, 3)
+        XCTAssertEqual(Set(scenes).count, 3, "each display must get a different scene")
+        XCTAssertTrue(scenes.allSatisfy { TerrainMimicCatalog.natureRotation.contains($0) })
+    }
+
+    func testAPinnedSceneStaysOnEveryDisplay() {
+        XCTAssertEqual(TerrainMimicCatalog.scenes(for: .forest, displayCount: 2), [.forest, .forest])
+        XCTAssertEqual(TerrainMimicCatalog.scenes(for: .flower, displayCount: 1), [.flower])
+    }
+
+    func testEverySceneProducesThreeLayersAndAccentHues() {
+        for scene in WallpaperScene.allCases {
+            for phase in SolarPhase.allCases {
+                let environment = TerrainMimicCatalog.environment(scene: scene, phase: phase, sky: .clear)
+                XCTAssertEqual(environment.layers.count, 3)
+                XCTAssertEqual(environment.accent.count, 3)
+                for colour in environment.layers + environment.accent + [environment.skyTop, environment.skyBottom, environment.glow] {
+                    XCTAssertTrue((0...1).contains(colour.r) && (0...1).contains(colour.g) && (0...1).contains(colour.b))
+                }
+            }
+        }
+    }
+
+    func testSceneSignatureSeparatesNatureScenes() {
+        let atmosphere = SkyAtmosphere.plan(phase: .day, sky: .clear, date: Date(timeIntervalSince1970: 0), seed: 1)
+        let signatures = WallpaperScene.allCases.map {
+            WallpaperFrameSignature.of(TerrainMimicCatalog.environment(scene: $0, phase: .day, sky: .clear), atmosphere)
+        }
+        XCTAssertEqual(Set(signatures).count, WallpaperScene.allCases.count)
+    }
+
+    private func fixedDate() -> Date {
+        var components = DateComponents()
+        components.year = 2026; components.month = 11; components.day = 29
+        components.hour = 18; components.minute = 5
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar.date(from: components)!
+    }
+
+    func testClockFormatterIsLocaleAndTimeZoneStable() throws {
+        let date = fixedDate()
+        let utc = try XCTUnwrap(TimeZone(identifier: "UTC"))
+        let locale = Locale(identifier: "en_US_POSIX")
+        XCTAssertEqual(WallpaperClockFormatter.time(date, uses24Hour: false, locale: locale, timeZone: utc), "6:05")
+        XCTAssertEqual(WallpaperClockFormatter.time(date, uses24Hour: true, locale: locale, timeZone: utc), "18:05")
+        XCTAssertEqual(WallpaperClockFormatter.meridiem(date, uses24Hour: false, locale: locale, timeZone: utc), "PM")
+        XCTAssertEqual(WallpaperClockFormatter.meridiem(date, uses24Hour: true, locale: locale, timeZone: utc), "")
+        XCTAssertEqual(WallpaperClockFormatter.day(date, locale: locale, timeZone: utc), "Sunday, 29 November")
+    }
+
+    func testWeatherLineReadsLikeTheWidget() {
+        XCTAssertEqual(WallpaperClockFormatter.weather(temperatureCelsius: 18.4, condition: "Partly cloudy"),
+                       "18° · Partly cloudy")
+        XCTAssertEqual(WallpaperClockFormatter.weather(temperatureCelsius: 18.4, condition: ""), "18°")
+        XCTAssertNil(WallpaperClockFormatter.weather(temperatureCelsius: nil, condition: "Rain"))
+    }
+
+    func testWidgetConfigRoundTripsThroughUserDefaults() throws {
+        let suite = "wallpaper.widgets.tests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertEqual(WallpaperWidgetStore.load(defaults: defaults), .default)
+        var config = WallpaperWidgetConfig.default
+        config.lockScreenClock = false
+        config.uses24Hour = true
+        config.showsWeather = false
+        config.style = .bold
+        WallpaperWidgetStore.save(config, defaults: defaults)
+        XCTAssertEqual(WallpaperWidgetStore.load(defaults: defaults), config)
+    }
+
 }

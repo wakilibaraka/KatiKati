@@ -285,6 +285,7 @@ final class DesktopCanvasCoordinator {
         case .storageGlance: title = String(localized: "Storage"); size = CGSize(width: 240, height: 190)
         case .pinnedNote: title = String(localized: "Pinned Note"); size = CGSize(width: 260, height: 220)
         case .quickPasteClipboard: title = String(localized: "Quick-Paste Clipboard"); size = CGSize(width: 260, height: 230)
+        case .clock: title = String(localized: "Clock"); size = CGSize(width: 260, height: 200)
         case .folder: return
         }
         let target = screenContaining(point: NSEvent.mouseLocation)

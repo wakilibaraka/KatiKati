@@ -1421,6 +1421,7 @@
 		EE0000000000000000000024 /* ScreenTimeAlertPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000023 /* ScreenTimeAlertPresenter.swift */; };
 		EE000000000000000000002B /* QuickToggleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE000000000000000000002A /* QuickToggleEngine.swift */; };
 		FA030000000000000000002 /* MultitouchPinchMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA030000000000000000001 /* MultitouchPinchMonitor.swift */; };
+		FA030000000000000000003 /* MultitouchPinchMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA030000000000000000001 /* MultitouchPinchMonitor.swift */; };
 		EE0000000000000000000037 /* Shortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000036 /* Shortcuts.swift */; };
 		FA010000000000000000002 /* PinchGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA010000000000000000001 /* PinchGesture.swift */; };
 		EE0000000000000000000038 /* Shortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000036 /* Shortcuts.swift */; };
@@ -4994,6 +4995,7 @@
 				A0000000000000000000A262 /* KeyGuard.swift in Sources */,
 				A0000000000000000000A312 /* NotificationPlacement.swift in Sources */,
 				A0000000000000000000A282 /* KeyGuardService.swift in Sources */,
+				FA030000000000000000003 /* MultitouchPinchMonitor.swift in Sources */,
 				B70000000000000000000102 /* QuitOnLastWindow.swift in Sources */,
 				B70000000000000000000111 /* QuitOnLastWindowService.swift in Sources */,
 				98E8EBA98C3757EB1083EE57 /* IdleAppNotifier.swift in Sources */,

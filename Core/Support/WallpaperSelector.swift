@@ -99,12 +99,17 @@ enum WallpaperMood: String, CaseIterable, Codable, Sendable {
 /// latitude, so the wallpaper fits the place without another permission, network call or prompt.
 enum WallpaperTerrain: String, CaseIterable, Codable, Sendable {
     case auto, city, countryside, terrain
+    // DW-13 · the nature rotation. Each is a full painted scene (not a photo) that follows the clock,
+    // the forecast and the moon; Auto distributes them across displays so every screen gets its own.
+    case forest, river, mountain, hill, plain, grass, flower
 }
 
 /// A resolved scene. Terrain splits in two because "mountains" and "coast" are different pictures, and the
 /// plan names both (`alpine`, `coast`); the pin stays the coarse three-way `WallpaperTerrain`.
 enum WallpaperScene: String, CaseIterable, Sendable {
     case city, countryside, alpine, coast
+    // DW-13 · nature scenes. The older four stay for stored settings and the Auto name/latitude rules.
+    case forest, river, mountain, hill, plain, grass, flower
 }
 
 /// Everything a renderer needs for one frame: the sky, the light, the layered silhouettes and the three
@@ -134,6 +139,14 @@ enum TerrainMimicCatalog {
                              "sea", "seaside", "shore", "marina", "lido", "riviera"]
     static let countrysideWords = ["farm", "field", "meadow", "valley", "village", "rural", "country",
                                    "hill", "hills", "pasture", "prairie", "vineyard", "ridge"]
+    // DW-13 · a place name can now pick a nature scene, not only city/coast/countryside.
+    static let forestWords = ["forest", "wood", "woods", "woodland", "pine", "timber", "jungle", "grove"]
+    static let riverWords = ["river", "lake", "stream", "creek", "brook", "water", "falls", "rapids", "delta"]
+    static let mountainWords = ["mountain", "mount", "peak", "alpine", "summit", "sierra", "andes", "himalaya"]
+    static let hillWords = ["hill", "hills", "foothill", "knoll", "downs", "moor"]
+    static let plainWords = ["plain", "plains", "prairie", "steppe", "tundra", "flatland", "savanna", "savannah"]
+    static let grassWords = ["grass", "grassland", "meadow", "pasture", "green", "field"]
+    static let flowerWords = ["flower", "flowers", "bloom", "blossom", "garden", "tulip", "lavender", "rose"]
 
     /// The scene to draw for a pin, the weather location's latitude and its name.
     static func resolve(_ terrain: WallpaperTerrain, latitude: Double? = nil, cityName: String = "") -> WallpaperScene {
@@ -143,10 +156,23 @@ enum TerrainMimicCatalog {
         case .city: return .city
         case .countryside: return .countryside
         case .terrain: return names(coastWords) ? .coast : .alpine
+        case .forest: return .forest
+        case .river: return .river
+        case .mountain: return .mountain
+        case .hill: return .hill
+        case .plain: return .plain
+        case .grass: return .grass
+        case .flower: return .flower
         case .auto:
             if names(coastWords) { return .coast }
             if names(cityWords) { return .city }
-            if names(countrysideWords) { return .countryside }
+            if names(forestWords) { return .forest }
+            if names(riverWords) { return .river }
+            if names(mountainWords) { return .mountain }
+            if names(flowerWords) { return .flower }
+            if names(plainWords) { return .plain }
+            if names(grassWords) || names(countrysideWords) { return .grass }
+            if names(hillWords) { return .hill }
             // No word to go on: high latitudes read as mountain country, everything else as countryside.
             if let latitude, abs(latitude) >= 45 { return .alpine }
             return .countryside
@@ -188,7 +214,45 @@ enum TerrainMimicCatalog {
         case .coast:
             let water = sky.mixed(with: SkyRGB(r: 0.04, g: 0.18, b: 0.32), dark ? 0.6 : 0.45)
             return [sky.mixed(with: shade, 0.35), sky.mixed(with: shade, 0.6), water]
+        case .mountain:
+            let snow = dark ? sky.mixed(with: SkyRGB(r: 0.55, g: 0.6, b: 0.75), 0.25) : sky.mixed(with: SkyRGB(r: 1, g: 1, b: 1), 0.24)
+            return [snow, sky.mixed(with: shade, 0.52), sky.mixed(with: shade, 0.80)]
+        case .forest:
+            let green = SkyRGB(r: 0.10, g: 0.30, b: 0.16)
+            return [sky.mixed(with: green, 0.38), sky.mixed(with: green, 0.58), sky.mixed(with: green, 0.80)]
+        case .river:
+            let water = sky.mixed(with: SkyRGB(r: 0.05, g: 0.24, b: 0.38), dark ? 0.55 : 0.42)
+            return [sky.mixed(with: shade, 0.28), sky.mixed(with: shade, 0.46), water]
+        case .hill:
+            let green = SkyRGB(r: 0.16, g: 0.38, b: 0.22)
+            return [sky.mixed(with: green, 0.30), sky.mixed(with: green, 0.52), sky.mixed(with: green, 0.72)]
+        case .plain:
+            let warm = SkyRGB(r: 0.34, g: 0.38, b: 0.20)
+            return [sky.mixed(with: shade, 0.20), sky.mixed(with: warm, 0.42), sky.mixed(with: warm, 0.62)]
+        case .grass:
+            let green = SkyRGB(r: 0.14, g: 0.40, b: 0.18)
+            return [sky.mixed(with: green, 0.34), sky.mixed(with: green, 0.56), sky.mixed(with: green, 0.76)]
+        case .flower:
+            let green = SkyRGB(r: 0.18, g: 0.34, b: 0.20)
+            return [sky.mixed(with: green, 0.30), sky.mixed(with: green, 0.50), sky.mixed(with: green, 0.70)]
         }
+    }
+
+    /// DW-13 · the scenes to paint, one per display. Auto and Terrain rotate the nature list so a two-display desk
+    /// never shows the same picture twice; a pinned scene stays on every display (the pin is an instruction).
+    static let natureRotation: [WallpaperScene] = [
+        .forest, .river, .mountain, .hill, .plain, .grass, .flower, .alpine, .countryside, .coast, .city
+    ]
+
+    static func scenes(for terrain: WallpaperTerrain, latitude: Double? = nil, cityName: String = "",
+                       displayCount: Int) -> [WallpaperScene] {
+        let count = max(displayCount, 1)
+        let base = resolve(terrain, latitude: latitude, cityName: cityName)
+        guard count > 1, terrain == .auto || terrain == .terrain else {
+            return Array(repeating: base, count: count)
+        }
+        let start = natureRotation.firstIndex(of: base) ?? 0
+        return (0..<count).map { natureRotation[(start + $0) % natureRotation.count] }
     }
 }
 
@@ -425,7 +489,7 @@ enum LunarPosition {
 /// macOS re-showing the old one. Pure and in Core, so the signature itself is unit-tested.
 enum WallpaperFrameSignature {
     /// Bump when the drawing code changes; `version` is part of the digest and its own file-name prefix.
-    static let version = 3
+    static let version = 4
 
     static func of(_ environment: WallpaperEnvironment, _ atmosphere: SkyAtmosphere,
                    version: Int = version) -> String {
@@ -538,5 +602,99 @@ extension SkyAtmosphere {
         ]
         return (table[sky] ?? []).map { CloudBand(family: $0.0, coverage: $0.1, opacity: $0.2,
                                                   thickness: $0.3, drift: $0.4, speed: $0.5) }
+    }
+}
+
+// MARK: - DW-13 · layered wallpaper clock widgets
+
+/// How the clock sits on the picture: a frosted glass plate, bare type with a shadow, or heavy display type.
+enum WallpaperClockStyle: String, CaseIterable, Codable, Sendable {
+    case glass, plain, bold
+}
+
+/// The lock-screen clock and the Desktop Clock widget read the same values, so they can never disagree about the
+/// clock a user asked for. The wallpaper itself stays untouched: nothing is drawn on the picture.
+struct WallpaperWidgetConfig: Equatable, Codable, Sendable {
+    var lockScreenClock: Bool
+    var showsDate: Bool
+    var showsWeather: Bool
+    var uses24Hour: Bool
+    var style: WallpaperClockStyle
+
+    static let `default` = WallpaperWidgetConfig(
+        lockScreenClock: true,
+        showsDate: true,
+        showsWeather: true,
+        uses24Hour: false,
+        style: .glass
+    )
+}
+
+/// UserDefaults-backed, like the other surface configs, with one change notification so both layers repaint
+/// without polling.
+enum WallpaperWidgetStore {
+    static let configKey = "com.katikati.wallpaper.widgets.v1"
+    static let didChangeNotification = Notification.Name("com.katikati.wallpaper.widgetsDidChange")
+
+    static func load(defaults: UserDefaults = .standard) -> WallpaperWidgetConfig {
+        guard let data = defaults.data(forKey: configKey),
+              let config = try? JSONDecoder().decode(WallpaperWidgetConfig.self, from: data) else {
+            return .default
+        }
+        return config
+    }
+
+    static func save(_ config: WallpaperWidgetConfig, defaults: UserDefaults = .standard) {
+        guard let data = try? JSONEncoder().encode(config) else { return }
+        defaults.set(data, forKey: configKey)
+        NotificationCenter.default.post(name: didChangeNotification, object: nil)
+    }
+
+    static func update(_ mutate: (inout WallpaperWidgetConfig) -> Void, defaults: UserDefaults = .standard) {
+        var config = load(defaults: defaults)
+        mutate(&config)
+        save(config, defaults: defaults)
+    }
+}
+
+/// Pure time/date text for the widget. A formatter is locale-aware by construction, but the tests pin locale and
+/// time zone so the output is stable on every machine.
+enum WallpaperClockFormatter {
+    static func time(_ date: Date, uses24Hour: Bool,
+                     locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeZone = timeZone
+        formatter.dateFormat = uses24Hour ? "HH:mm" : "h:mm"
+        return formatter.string(from: date)
+    }
+
+    /// AM/PM on its own, so the view can set it smaller beside the digits.
+    static func meridiem(_ date: Date, uses24Hour: Bool,
+                         locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        guard !uses24Hour else { return "" }
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "a"
+        return formatter.string(from: date)
+    }
+
+    static func day(_ date: Date, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "EEEE, d MMMM"
+        return formatter.string(from: date)
+    }
+
+    /// "18° · Partly cloudy" — one line, nil when there is no reading yet.
+    static func weather(temperatureCelsius: Double?, condition: String?) -> String? {
+        guard let temperatureCelsius else { return nil }
+        let degrees = Int(temperatureCelsius.rounded())
+        let text = (condition ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        // The feed's "no reading yet" placeholder is not weather: show the temperature alone, never "0° · ...".
+        guard !text.isEmpty, text != "...", text != "…" else { return "\(degrees)°" }
+        return "\(degrees)° · \(text)"
     }
 }

@@ -135,6 +135,10 @@ private struct DesktopWidgetRootView: View {
                         onAcquireLock: callbacks.onAcquireLock,
                         onReleaseLock: callbacks.onReleaseLock
                     )
+                case .clock:
+                    if let weather = AppDelegate.shared?.weatherService {
+                        DesktopClockBoxView(weather: weather)
+                    }
                 case .quickCapture:
                     DesktopQuickCaptureBoxView(
                         store: DesktopQuickCaptureStore.shared,
@@ -739,14 +743,20 @@ final class LockScreenMusicCardController {
 
     private var panel: NSPanel?
     private var backdropPanel: NSPanel?
+    private var clockPanel: NSPanel?
     private var spaceHost: OverlaySpaceHost?
     private var observers: [NSObjectProtocol] = []
+    private var widgetObserver: NSObjectProtocol?
     private var isRunning = false
+    private var isLocked = false
 
     private init() {}
 
+    /// DW-13: the same controller hosts the clock layer, so a Mac with only the clock enabled still gets a lock
+    /// surface. Each surface is independent: the music card can be off while the clock is on, and vice versa.
     static var isEnabled: Bool {
         UserDefaults.standard.bool(forKey: MusicSurfaceConfig.lockScreenCardKey)
+            || WallpaperWidgetStore.load().lockScreenClock
     }
 
     /// Idempotent. Refuses to run when the private space cannot be created.
@@ -759,25 +769,40 @@ final class LockScreenMusicCardController {
         for (name, locked) in [("com.apple.screenIsLocked", true), ("com.apple.screenIsUnlocked", false)] {
             observers.append(distributed.addObserver(forName: Notification.Name(name), object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in
+                    self?.isLocked = locked
                     if locked { self?.show() } else { self?.hide() }
                 }
             })
+        }
+        widgetObserver = NotificationCenter.default.addObserver(
+            forName: WallpaperWidgetStore.didChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.isLocked else { return }
+                self.show()
+            }
         }
     }
 
     func stop() {
         isRunning = false
+        isLocked = false
         hide()
         let distributed = DistributedNotificationCenter.default()
         observers.forEach { distributed.removeObserver($0) }
         observers = []
+        if let widgetObserver { NotificationCenter.default.removeObserver(widgetObserver) }
+        widgetObserver = nil
         spaceHost?.tearDown()
         spaceHost = nil
     }
 
     private func show() {
         guard isRunning, let screen = NSScreen.main ?? NSScreen.screens.first else { return }
+        isLocked = true
         let defaults = UserDefaults.standard
+        let widgets = WallpaperWidgetStore.load()
+        let musicEnabled = defaults.bool(forKey: MusicSurfaceConfig.lockScreenCardKey)
         let showsCalendar = defaults.bool(forKey: LockScreenPrefs.calendarEnabledKey)
         let showsGlance = defaults.object(forKey: LockScreenPrefs.glanceEnabledKey) as? Bool ?? true
         let showsBackdrop = defaults.bool(forKey: LockScreenPrefs.fullArtBackdropKey)
@@ -800,6 +825,29 @@ final class LockScreenMusicCardController {
         )
 
         var pinNumbers: [Int] = []
+        // DW-13: the clock layer is independent of the music card, so it is drawn first and always at the top.
+        if widgets.lockScreenClock {
+            let clock = clockPanel ?? makePanel(assignToMain: false)
+            clockPanel = clock
+            clock.contentView = NSHostingView(rootView: WallpaperLockClockView(config: widgets))
+            let size = CGSize(width: min(screen.frame.width * 0.60, 780), height: 190)
+            clock.setFrame(CGRect(x: screen.frame.midX - size.width / 2,
+                                  y: screen.frame.maxY - size.height - 110,
+                                  width: size.width, height: size.height), display: true)
+            clock.orderFrontRegardless()
+            if clock.windowNumber > 0 { pinNumbers.append(clock.windowNumber) }
+        } else {
+            clockPanel?.orderOut(nil)
+            clockPanel?.contentView = nil
+        }
+        guard musicEnabled else {
+            panel?.orderOut(nil)
+            panel?.contentView = nil
+            backdropPanel?.orderOut(nil)
+            backdropPanel?.contentView = nil
+            if let spaceHost, !pinNumbers.isEmpty { _ = spaceHost.pin(windowNumbers: pinNumbers) }
+            return
+        }
         if showsBackdrop {
             let bg = backdropPanel ?? makePanel(assignToMain: false)
             backdropPanel = bg
@@ -831,10 +879,13 @@ final class LockScreenMusicCardController {
     }
 
     private func hide() {
+        isLocked = false
         panel?.orderOut(nil)
         panel?.contentView = nil
         backdropPanel?.orderOut(nil)
         backdropPanel?.contentView = nil
+        clockPanel?.orderOut(nil)
+        clockPanel?.contentView = nil
     }
 
     private func makePanel(assignToMain: Bool) -> NSPanel {

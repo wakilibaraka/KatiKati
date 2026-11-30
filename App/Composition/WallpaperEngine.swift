@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import SwiftUI
 import CoreGraphics
 import CoreImage
 import ImageIO
@@ -364,18 +365,23 @@ final class WallpaperEngine: ObservableObject {
         let sky = forced?.sky ?? locked.sky
         armTimer(after: now, times: times)
 
-        let scene = TerrainMimicCatalog.resolve(settings.wallpaperTerrainValue,
-                                                latitude: state.latitude, cityName: state.cityName)
-        let environment = TerrainMimicCatalog.environment(scene: scene, phase: phase, sky: sky)
-        let atmosphere = SkyAtmosphere.plan(phase: phase, sky: sky, date: now, seed: Self.meteorSeed(scene: scene),
+        let screenSpecs = screenTargets()
+        // DW-13: every display gets its own scene. Auto/Terrain rotate the nature list, so a multi-display desk
+        // shows a forest next to a river next to a mountain without the user configuring anything.
+        let primaryScene = TerrainMimicCatalog.resolve(settings.wallpaperTerrainValue,
+                                                       latitude: state.latitude, cityName: state.cityName)
+        let displayScenes = TerrainMimicCatalog.scenes(for: settings.wallpaperTerrainValue,
+                                                       latitude: state.latitude, cityName: state.cityName,
+                                                       displayCount: screenSpecs.count)
+        let environment = TerrainMimicCatalog.environment(scene: primaryScene, phase: phase, sky: sky)
+        let atmosphere = SkyAtmosphere.plan(phase: phase, sky: sky, date: now, seed: Self.meteorSeed(scene: primaryScene),
                                             latitude: state.latitude, longitude: state.longitude)
         accentHexes = environment.accent.map { DockAccentColor(r: CGFloat($0.r), g: CGFloat($0.g), b: CGFloat($0.b)).hex }
         lastAtmosphere = atmosphere
         refreshOverlay()
 
         guard !lease.holders.contains(.music) else { return }
-        let terrainKey = "terrain-\(scene.rawValue)-\(phase.rawValue)-\(sky.rawValue)"
-        let screenSpecs = screenTargets()
+        let terrainKey = "terrain-\(primaryScene.rawValue)-\(phase.rawValue)-\(sky.rawValue)"
         let lastAppliedSnapshot = lastApplied
         let folder = settings.wallpaperFolder
         let lowPower = settings.wallpaperRespectLowPower && ProcessInfo.processInfo.isLowPowerModeEnabled
@@ -387,24 +393,30 @@ final class WallpaperEngine: ObservableObject {
         let rev = refreshRevision
         refreshTask = Task.detached(priority: .utility) { [weak self] in
             let custom = Self.pack(folder: folder)
-            let key = custom.isEmpty ? terrainKey
-                : (WallpaperSelector.pick(phase: phase, sky: sky, mode: mode, available: Set(custom.keys)) ?? terrainKey)
+            // A custom pack is the user's own artwork: one key for every display, exactly as before.
+            let sharedKey = custom.isEmpty ? nil
+                : WallpaperSelector.pick(phase: phase, sky: sky, mode: mode, available: Set(custom.keys))
             let useGeneration = WallpaperRefreshPolicy.nextGeneration(
                 current: currentGen, force: force,
-                keyAlreadyApplied: lastAppliedSnapshot.values.contains(key),
+                keyAlreadyApplied: lastAppliedSnapshot.values.contains(sharedKey ?? terrainKey),
                 lowPower: lowPower
             )
-            var rendered: [(id: String, url: URL)] = []
-            for spec in screenSpecs {
+            var rendered: [(id: String, url: URL, key: String)] = []
+            for (index, spec) in screenSpecs.enumerated() {
                 if Task.isCancelled { return }
+                let scene = displayScenes.isEmpty ? primaryScene : displayScenes[min(index, displayScenes.count - 1)]
+                let key = sharedKey ?? "terrain-\(scene.rawValue)-\(phase.rawValue)-\(sky.rawValue)"
                 if !force, lastAppliedSnapshot[spec.id] == key { continue }
+                let screenEnvironment = index == 0 && scene == primaryScene
+                    ? environment
+                    : TerrainMimicCatalog.environment(scene: scene, phase: phase, sky: sky)
                 let url = custom[key]?()
                     ?? TerrainWallpaperRenderer.materialize(
-                        environment: environment, atmosphere: atmosphere, key: key,
+                        environment: screenEnvironment, atmosphere: atmosphere, key: key,
                         size: spec.size, generation: useGeneration,
                         latitude: lat, longitude: lon, date: now
                     )
-                if let url { rendered.append((spec.id, url)) }
+                if let url { rendered.append((spec.id, url, key)) }
             }
             if !Task.isCancelled { TerrainWallpaperRenderer.prune() }
             guard !Task.isCancelled else { return }
@@ -412,7 +424,10 @@ final class WallpaperEngine: ObservableObject {
                 guard let self, self.isRunning, self.refreshRevision == rev,
                       !self.lease.holders.contains(.music) else { return }
                 self.generation = useGeneration
-                self.applyRendered(rendered, appliedValue: key, label: "setDesktopImageURL")
+                self.applyRendered(rendered.map { ($0.id, $0.url) }, appliedValue: sharedKey ?? terrainKey,
+                                   label: "setDesktopImageURL")
+                // Each display keeps its own scene key, so a later refresh only repaints a screen that changed.
+                for item in rendered { self.lastApplied[item.id] = item.key }
             }
         }
     }
@@ -541,9 +556,13 @@ final class WallpaperEngine: ObservableObject {
     private static func meteorSeed(scene: WallpaperScene) -> UInt64 {
         switch scene {
         case .city: return 0x51D3
-        case .countryside: return 0x2A11
-        case .alpine: return 0x7E57
-        case .coast: return 0x0CE4
+        case .countryside, .grass: return 0x2A11
+        case .alpine, .mountain: return 0x7E57
+        case .coast, .river: return 0x0CE4
+        case .forest: return 0x7E57_0F01
+        case .hill: return 0x2A11_4C02
+        case .plain: return 0x3B02_9A11
+        case .flower: return 0x4F1A_2E03
         }
     }
 
@@ -1316,7 +1335,17 @@ enum TerrainWallpaperRenderer {
             let sea = environment.scene == .coast && nearest
             let layer = WallpaperArt.material(skyLayer, scene: environment.scene)
             let base = height * (0.10 + 0.08 * CGFloat(count - index - 1))
-            let amplitude: CGFloat = environment.scene == .alpine ? 0.55 : environment.scene == .countryside ? 0.28 : 0.42
+            // DW-13: each nature scene has its own horizon — mountains tower, hills roll, plains lie almost flat.
+            let amplitude: CGFloat
+            switch environment.scene {
+            case .alpine, .mountain: amplitude = 0.55
+            case .forest: amplitude = 0.34
+            case .river: amplitude = 0.30
+            case .countryside, .hill: amplitude = 0.28
+            case .grass, .flower: amplitude = 0.20
+            case .plain: amplitude = 0.12
+            case .coast, .city: amplitude = 0.42
+            }
             let crest = WallpaperArt.crestStrength(index: index, of: count, glow: environment.glowStrength)
             let crestColour = layer.mixed(with: light.light, 0.08 + 0.26 * crest)
             let peakX = WallpaperArt.peakX(scene: environment.scene, layer: index, of: count)
@@ -1377,9 +1406,9 @@ enum TerrainWallpaperRenderer {
                                        end: CGPoint(x: litFromRight ? 0 : width, y: 0), options: [])
             }
             switch environment.scene {
-            case .alpine where index == 0:
+            case .alpine, .mountain:
                 // Snow only where the range is high enough to carry it: the farthest band's summits.
-                drawSnow(ctx, dark: dark, height: height)
+                if index == 0 { drawSnow(ctx, dark: dark, height: height) }
             case .coast where sea:
                 drawWater(ctx, atmosphere: atmosphere, light: light, sun: sun, width: width, height: height)
             case .city:
@@ -1391,10 +1420,12 @@ enum TerrainWallpaperRenderer {
 
             // Trees on the crest: the texture that turns a ridge into a landscape. The near band carries a dense
             // treeline, the band behind it a thinner one, so the hills gain depth without gaining detail noise.
-            if !sea && environment.scene != .city && index >= count - 2 {
-                drawForest(ctx, ridgeY: ridgeY, colour: WallpaperArt.deepened(layer, 0.32),
+            let denseForest = environment.scene == .forest
+            if !sea && environment.scene != .city && (index >= count - 2 || denseForest) {
+                drawForest(ctx, ridgeY: ridgeY, colour: WallpaperArt.deepened(layer, denseForest ? 0.42 : 0.32),
                            width: width, height: height,
-                           density: index == count - 1 ? 1.0 : 0.45)
+                           density: denseForest ? (index == count - 1 ? 1.6 : 1.0)
+                                                : (index == count - 1 ? 1.0 : 0.45))
             }
 
             // Air in front of the band: the horizon colour pooling on its crest, heaviest on the farthest ridge.
@@ -1434,8 +1465,18 @@ enum TerrainWallpaperRenderer {
             }
         }
 
-        if environment.scene == .countryside {
-            drawMeadow(ctx, environment: environment, width: width, height: height)
+        switch environment.scene {
+        case .countryside, .forest, .hill, .plain, .grass, .flower, .river:
+            drawMeadow(ctx, environment: environment, width: width, height: height,
+                       density: environment.scene == .grass ? 2.2 : (environment.scene == .flower ? 1.6 : 1.0))
+        default:
+            break
+        }
+        if environment.scene == .flower {
+            drawFlowers(ctx, environment: environment, atmosphere: atmosphere, width: width, height: height)
+        }
+        if environment.scene == .river {
+            drawRiver(ctx, atmosphere: atmosphere, light: light, sun: sun, width: width, height: height)
         }
     }
 
@@ -1563,7 +1604,8 @@ enum TerrainWallpaperRenderer {
 
     /// The near hill's grass: a few hundred seeded blades along the bottom edge, so the closest band has a texture
     /// the eye can hold on to instead of a flat colour.
-    private static func drawMeadow(_ ctx: CGContext, environment: WallpaperEnvironment, width: CGFloat, height: CGFloat) {
+    private static func drawMeadow(_ ctx: CGContext, environment: WallpaperEnvironment, width: CGFloat, height: CGFloat,
+                                   density: Double = 1.0) {
         let near = environment.layers.last ?? environment.skyBottom
         let blade = near.mixed(with: SkyRGB(r: 0.02, g: 0.03, b: 0.05), 0.55)
         var seed = Seeded(0x2A11_9F3D)
@@ -1571,7 +1613,7 @@ enum TerrainWallpaperRenderer {
         ctx.setLineCap(.round)
         ctx.setLineWidth(max(height * 0.0009, 1.2))
         ctx.setStrokeColor(CGColor(red: blade.r, green: blade.g, blue: blade.b, alpha: 0.75))
-        for _ in 0..<420 {
+        for _ in 0..<Int(420 * density) {
             let x = CGFloat(seed.unit()) * width
             let baseY = CGFloat(seed.unit()) * height * 0.05
             let bladeHeight = height * (0.012 + 0.045 * CGFloat(seed.unit() * seed.unit()))
@@ -1581,6 +1623,93 @@ enum TerrainWallpaperRenderer {
                              control: CGPoint(x: x + lean * 0.3, y: baseY + bladeHeight * 0.6))
             ctx.strokePath()
         }
+        ctx.restoreGState()
+    }
+
+    /// DW-13 · a wildflower meadow: seeded colour heads on the near band's grass, warmer where the light falls.
+    /// Deterministic, so a re-render of the same frame is pixel-identical.
+    private static func drawFlowers(_ ctx: CGContext, environment: WallpaperEnvironment, atmosphere: SkyAtmosphere,
+                                    width: CGFloat, height: CGFloat) {
+        let near = environment.layers.last ?? environment.skyBottom
+        let palette: [SkyRGB] = [
+            SkyRGB(r: 0.95, g: 0.82, b: 0.30), // buttercup
+            SkyRGB(r: 0.92, g: 0.44, b: 0.55), // poppy
+            SkyRGB(r: 0.72, g: 0.55, b: 0.95), // lavender
+            SkyRGB(r: 0.96, g: 0.96, b: 0.92), // daisy
+            SkyRGB(r: 0.40, g: 0.62, b: 0.95)  // cornflower
+        ]
+        var seed = Seeded(0x4F1A_2E03)
+        let night = atmosphere.starOpacity > 0.35
+        ctx.saveGState()
+        for _ in 0..<520 {
+            let x = CGFloat(seed.unit()) * width
+            let depth = CGFloat(seed.unit() * seed.unit())
+            let y = depth * height * 0.16 + height * 0.01
+            let radius = height * (0.0012 + 0.0026 * seed.unit()) * (1.4 - depth)
+            let colour = palette[Int(seed.unit() * Double(palette.count)) % palette.count]
+                .mixed(with: near, 0.25)
+            let alpha = night ? 0.35 : 0.72
+            ctx.setFillColor(CGColor(red: colour.r, green: colour.g, blue: colour.b, alpha: CGFloat(alpha)))
+            ctx.fillEllipse(in: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
+        }
+        ctx.restoreGState()
+    }
+
+    /// DW-13 · a river coming toward the viewer: a meandering channel clipped out of the near land, the sky's
+    /// colder mirror inside it, a bright horizon-to-bank highlight and a shimmering path under the sun or moon.
+    private static func drawRiver(_ ctx: CGContext, atmosphere: SkyAtmosphere, light: WallpaperSkyLight,
+                                  sun: SolarGlowPosition, width: CGFloat, height: CGFloat) {
+        let topY = height * 0.17
+        let path = CGMutablePath()
+        path.move(to: CGPoint(x: width * 0.44, y: topY))
+        path.addCurve(to: CGPoint(x: width * 0.02, y: 0),
+                      control1: CGPoint(x: width * 0.30, y: topY * 0.62),
+                      control2: CGPoint(x: width * 0.24, y: height * 0.10))
+        path.addLine(to: CGPoint(x: width * 0.98, y: 0))
+        path.addCurve(to: CGPoint(x: width * 0.56, y: topY),
+                      control1: CGPoint(x: width * 0.78, y: height * 0.10),
+                      control2: CGPoint(x: width * 0.68, y: topY * 0.62))
+        path.closeSubpath()
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+        if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [
+            CGColor(red: light.horizon.r, green: light.horizon.g, blue: light.horizon.b, alpha: 0.95),
+            CGColor(red: light.lower.r, green: light.lower.g, blue: light.lower.b, alpha: 0.88),
+            CGColor(red: light.zenith.r, green: light.zenith.g, blue: light.zenith.b, alpha: 0.92)
+        ] as CFArray, locations: [0, 0.42, 1]) {
+            ctx.drawLinearGradient(gradient, start: CGPoint(x: 0, y: topY), end: .zero,
+                                   options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        }
+        let column = CGPoint(x: width * CGFloat(sun.x), y: topY)
+        if let reflection = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [
+            CGColor(red: light.light.r, green: light.light.g, blue: light.light.b, alpha: 0.40),
+            CGColor(red: light.light.r, green: light.light.g, blue: light.light.b, alpha: 0)
+        ] as CFArray, locations: [0, 1]) {
+            ctx.drawRadialGradient(reflection, startCenter: column, startRadius: 0, endCenter: column,
+                                   endRadius: height * 0.26, options: [])
+        }
+        let shimmer = max(atmosphere.horizonGlow, atmosphere.moon.halo * 0.7)
+        var seed = Seeded(0x0CE4_5A18)
+        let pathX = width * CGFloat(sun.x)
+        for _ in 0..<220 {
+            let depth = CGFloat(seed.unit())
+            let spread = (CGFloat(seed.unit()) - 0.5) * (0.03 + 0.30 * depth)
+            let x = pathX + spread * width
+            let y = depth * height * 0.17
+            let dashWidth = width * (0.004 + 0.026 * depth) * CGFloat(0.5 + seed.unit())
+            let alpha = (1 - depth * 0.75) * 0.55 * shimmer
+            ctx.setFillColor(CGColor(red: light.light.r, green: light.light.g, blue: light.light.b,
+                                     alpha: CGFloat(max(alpha, 0))))
+            ctx.fill(CGRect(x: x - dashWidth / 2, y: y, width: dashWidth, height: max(height * 0.0014, 1.5)))
+        }
+        ctx.restoreGState()
+        // The waterline catches the sky on both banks, so the channel has an edge instead of a cut-out.
+        ctx.saveGState()
+        ctx.setLineWidth(max(height * 0.0018, 1.4))
+        ctx.setStrokeColor(CGColor(red: light.light.r, green: light.light.g, blue: light.light.b, alpha: 0.32))
+        ctx.addPath(path)
+        ctx.strokePath()
         ctx.restoreGState()
     }
 
@@ -1806,5 +1935,58 @@ final class MusicMenuBarLyricsBridge {
         guard line != lastLine else { return }
         lastLine = line
         NotificationCenter.default.post(name: Self.didChange, object: line)
+    }
+}
+
+// MARK: - DW-13 · layered wallpaper clock
+
+/// The clock face shared by the desktop layer and the lock-screen layer. iOS's trick is that the type sits on the
+/// picture rather than in a window frame: a soft shadow, an optional frosted plate, and nothing else competing.
+struct WallpaperClockFace: View {
+    let config: WallpaperWidgetConfig
+    let date: Date
+    var alignment: HorizontalAlignment = .trailing
+
+    private var textAlignment: TextAlignment {
+        switch alignment {
+        case .leading: return .leading
+        case .center: return .center
+        default: return .trailing
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: alignment, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(verbatim: WallpaperClockFormatter.time(date, uses24Hour: config.uses24Hour))
+                    .font(.system(size: 92, weight: config.style == .bold ? .bold : .thin, design: .rounded))
+                if !config.uses24Hour {
+                    Text(verbatim: WallpaperClockFormatter.meridiem(date, uses24Hour: config.uses24Hour))
+                        .font(.system(size: 24, weight: .medium, design: .rounded))
+                        .opacity(0.85)
+                        .padding(.bottom, 14)
+                }
+            }
+            if config.showsDate {
+                Text(verbatim: WallpaperClockFormatter.day(date))
+                    .font(.system(size: 22, weight: .medium, design: .rounded))
+                    .opacity(0.92)
+            }
+        }
+        .foregroundStyle(.white)
+        .shadow(color: .black.opacity(0.42), radius: 14, y: 3)
+        .multilineTextAlignment(textAlignment)
+    }
+}
+
+/// The lock-screen face: centred at the top, larger, no weather card — the glance row already carries the forecast.
+struct WallpaperLockClockView: View {
+    let config: WallpaperWidgetConfig
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 20)) { context in
+            WallpaperClockFace(config: config, date: context.date, alignment: .center)
+                .frame(maxWidth: .infinity)
+        }
     }
 }

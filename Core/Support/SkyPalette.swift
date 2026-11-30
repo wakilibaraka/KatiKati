@@ -137,9 +137,10 @@ enum WallpaperArt {
     /// its bands their own summit and the silhouettes interleave like a real range.
     static func peakX(scene: WallpaperScene, layer: Int, of count: Int) -> Double {
         switch scene {
-        case .coast: return 0.28 + 0.14 * Double(layer % 3)
-        case .alpine: return [0.50, 0.30, 0.68][max(layer, 0) % 3]
-        case .countryside: return [0.38, 0.62, 0.44][max(layer, 0) % 3]
+        case .coast, .river: return 0.28 + 0.14 * Double(layer % 3)
+        case .alpine, .mountain: return [0.50, 0.30, 0.68][max(layer, 0) % 3]
+        case .countryside, .hill, .plain, .grass, .flower, .forest:
+            return [0.38, 0.62, 0.44][max(layer, 0) % 3]
         case .city: return 0.5
         }
     }
@@ -154,6 +155,13 @@ enum WallpaperArt {
         case .alpine: anchor = SkyRGB(r: 0.34, g: 0.36, b: 0.48)
         case .coast: anchor = SkyRGB(r: 0.18, g: 0.34, b: 0.42)
         case .city: anchor = SkyRGB(r: 0.24, g: 0.24, b: 0.31)
+        case .mountain: anchor = SkyRGB(r: 0.30, g: 0.34, b: 0.46)
+        case .forest: anchor = SkyRGB(r: 0.10, g: 0.30, b: 0.16)
+        case .river: anchor = SkyRGB(r: 0.12, g: 0.32, b: 0.36)
+        case .hill: anchor = SkyRGB(r: 0.18, g: 0.40, b: 0.24)
+        case .plain: anchor = SkyRGB(r: 0.36, g: 0.40, b: 0.22)
+        case .grass: anchor = SkyRGB(r: 0.14, g: 0.42, b: 0.18)
+        case .flower: anchor = SkyRGB(r: 0.20, g: 0.36, b: 0.22)
         }
         func luma(_ c: SkyRGB) -> Double { 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b }
         let ratio = luma(band) / max(luma(anchor), 0.001)

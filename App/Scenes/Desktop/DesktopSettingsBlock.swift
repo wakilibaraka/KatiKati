@@ -328,7 +328,8 @@ private struct DesktopFeatureWidgetRows: View {
             Feature(kind: .habitStreak, title: String(localized: "Habit Streak"), hint: String(localized: "Habit Streak: today's habits with a one-click check-off and the streak count.")),
             Feature(kind: .storageGlance, title: String(localized: "Storage"), hint: String(localized: "Storage: free space at rest, live download speed while a transfer runs.")),
             Feature(kind: .pinnedNote, title: String(localized: "Pinned Note"), hint: String(localized: "Pinned Note: the notes you pinned in the edge deck, kept in sight on the desktop.")),
-            Feature(kind: .quickPasteClipboard, title: String(localized: "Quick-Paste Clipboard"), hint: String(localized: "Quick-Paste Clipboard: your latest copies, one click puts one back on the clipboard."))
+            Feature(kind: .quickPasteClipboard, title: String(localized: "Quick-Paste Clipboard"), hint: String(localized: "Quick-Paste Clipboard: your latest copies, one click puts one back on the clipboard.")),
+            Feature(kind: .clock, title: String(localized: "Clock"), hint: String(localized: "Clock: a large time, date and weather face that matches the wallpaper and lock-screen clock."))
         ]
     }
 

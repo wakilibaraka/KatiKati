@@ -58,3 +58,60 @@ struct DesktopWeatherBoxView: View {
         .padding(8)
     }
 }
+
+
+/// Desktop Clock: the same time, date and weather face as the wallpaper and lock-screen clock, hosted as a
+/// draggable desktop box so it shares the To-Do / Quick Capture widget behaviour. It follows the Wallpaper
+/// Widgets settings (12/24-hour, date, weather) and never draws its own card — the desktop chrome provides it.
+struct DesktopClockBoxView: View {
+    @ObservedObject var weather: WeatherService
+    @State private var config = WallpaperWidgetStore.load()
+
+    private var weatherLine: String? {
+        let state = weather.currentState
+        guard state.hasData else { return nil }
+        return WallpaperClockFormatter.weather(
+            temperatureCelsius: state.temperatureCelsius,
+            condition: state.conditionText
+        )
+    }
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 15)) { context in
+            VStack(alignment: .leading, spacing: 2) {
+                Spacer(minLength: 0)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(verbatim: WallpaperClockFormatter.time(context.date, uses24Hour: config.uses24Hour))
+                        .font(.system(size: 54, weight: .thin, design: .rounded))
+                        .minimumScaleFactor(0.4)
+                        .lineLimit(1)
+                    if !config.uses24Hour {
+                        Text(verbatim: WallpaperClockFormatter.meridiem(context.date, uses24Hour: false))
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(Text(verbatim: WallpaperClockFormatter.time(context.date, uses24Hour: config.uses24Hour) + " " + WallpaperClockFormatter.meridiem(context.date, uses24Hour: config.uses24Hour)))
+                if config.showsDate {
+                    Text(verbatim: WallpaperClockFormatter.day(context.date))
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                if config.showsWeather, let line = weatherLine {
+                    Text(verbatim: line)
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: WallpaperWidgetStore.didChangeNotification)) { _ in
+            config = WallpaperWidgetStore.load()
+        }
+        .padding(12)
+    }
+}

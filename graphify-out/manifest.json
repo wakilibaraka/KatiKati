@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "App/Composition/WallpaperEngine.swift": {
-    "mtime": 1795994982.2908792,
-    "seen": 1795995056.614989,
-    "ast_hash": "b29907565eac911ed4b4bfa74d38bbe8",
+    "mtime": 1795999069.7028036,
+    "seen": 1795999546.6417532,
+    "ast_hash": "5908ed1fad335145628be65139b79ef0",
     "semantic_hash": ""
   },
   "App/Composition/WeatherService.swift": {
@@ -1122,9 +1122,9 @@
     "semantic_hash": "336cbfa6769f9a32f2bea78a84b85725"
   },
   "App/Scenes/SettingsAppearancePane.swift": {
-    "mtime": 1795977540.2672439,
-    "seen": 1795977608.3704882,
-    "ast_hash": "f0647d34a85640da1bd7ab7411841b74",
+    "mtime": 1795999098.4610136,
+    "seen": 1795999546.641943,
+    "ast_hash": "21bd41d657442be42e53c49baab38fb3",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsCard.swift": {
@@ -2430,9 +2430,9 @@
     "semantic_hash": "cd97cac05cd3a7f28f954a13e46f8f4c"
   },
   "Core/Support/WallpaperSelector.swift": {
-    "mtime": 1795994837.7523503,
-    "seen": 1795994960.230305,
-    "ast_hash": "5154642ab505fa3558d6e521d25bc8d5",
+    "mtime": 1795999098.460571,
+    "seen": 1795999546.642226,
+    "ast_hash": "559d4fdd913a8e046f947ad73929622e",
     "semantic_hash": ""
   },
   "Core/Support/WeatherCache.swift": {
@@ -3013,9 +3013,9 @@
     "ast_empty": true
   },
   "Scripts/build_and_run.sh": {
-    "mtime": 1795991490.1970448,
-    "seen": 1795994960.2305439,
-    "ast_hash": "2d80b81afbaff565e207891bcb6d04fc",
+    "mtime": 1795997591.666831,
+    "seen": 1795998830.394454,
+    "ast_hash": "873ed26f216339bebc8bebfeac5197f9",
     "semantic_hash": ""
   },
   "Scripts/check_availability_warnings.py": {
@@ -4057,9 +4057,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/SkyPaletteTests.swift": {
-    "mtime": 1795949223.755509,
-    "seen": 1795949366.739817,
-    "ast_hash": "3ea1bbc8b0563b8347b2ac63dd4de58d",
+    "mtime": 1795999098.461298,
+    "seen": 1795999546.6425579,
+    "ast_hash": "6511ab4e98a3bfc1614af78e1a900849",
     "semantic_hash": ""
   },
   "Tests/Unit/SkyTintTests.swift": {
@@ -7499,10 +7499,10 @@
     "semantic_hash": "7aaeedfdd3f22a3eae3b6dc45017a361"
   },
   "Core/Support/Desktop/DesktopBoxModel.swift": {
-    "mtime": 1795977540.2678795,
-    "seen": 1795977608.370592,
-    "ast_hash": "712eecb2d06172c55c266c5e34272def",
-    "semantic_hash": "712eecb2d06172c55c266c5e34272def"
+    "mtime": 1795998617.3315914,
+    "seen": 1795998830.3941388,
+    "ast_hash": "d0acb92720a65a92c188c01b7d1bbe1e",
+    "semantic_hash": ""
   },
   "Core/Support/Desktop/DesktopFolderOrdering.swift": {
     "mtime": 1795038301.8730743,
@@ -7541,10 +7541,10 @@
     "semantic_hash": "75bba765d6e6fdc5c1c530e3420a6845"
   },
   "Tests/Unit/DesktopBoxStoreTests.swift": {
-    "mtime": 1795039092.15089,
-    "seen": 1795752234.5261571,
-    "ast_hash": "b5f4b9d05d9aaa41b2faf7265361b002",
-    "semantic_hash": "b5f4b9d05d9aaa41b2faf7265361b002"
+    "mtime": 1795998794.333694,
+    "seen": 1795998830.394531,
+    "ast_hash": "c1a0c2671e1e41e28bd02a6fd0f93729",
+    "semantic_hash": ""
   },
   "Platform/Desktop/DesktopFileOperations.swift": {
     "mtime": 1795443823.8137894,
@@ -7571,10 +7571,10 @@
     "semantic_hash": "49b4882bab63614c3b35724c0f4d6fb3"
   },
   "App/Scenes/Desktop/DesktopWidgetChromeView.swift": {
-    "mtime": 1795695825.687054,
-    "seen": 1795752234.5091588,
-    "ast_hash": "d6132b43f2bf547c1eb7414d9712d6ac",
-    "semantic_hash": "d6132b43f2bf547c1eb7414d9712d6ac"
+    "mtime": 1795998617.3331323,
+    "seen": 1795998830.39391,
+    "ast_hash": "d0bd53928a96176937c0b814eb12389c",
+    "semantic_hash": ""
   },
   "App/Scenes/Desktop/DesktopFolderBoxView.swift": {
     "mtime": 1795050868.8746645,
@@ -7583,22 +7583,22 @@
     "semantic_hash": "41228edb7fbec3bec0103545e61cff2d"
   },
   "App/Entry/DesktopWidgetPanelController.swift": {
-    "mtime": 1795995024.75826,
-    "seen": 1795995056.6150122,
-    "ast_hash": "f971a6ed3c523a15b8644d9367fd41c5",
+    "mtime": 1795998617.3337357,
+    "seen": 1795998830.393846,
+    "ast_hash": "4a30dcf8df4a9255835b1b53473ea811",
     "semantic_hash": ""
   },
   "App/Composition/DesktopCanvasCoordinator.swift": {
-    "mtime": 1795695824.6226385,
-    "seen": 1795752234.5044658,
-    "ast_hash": "591a594cfb433d62f124448109073832",
-    "semantic_hash": "591a594cfb433d62f124448109073832"
+    "mtime": 1795998617.3322237,
+    "seen": 1795998830.393736,
+    "ast_hash": "3b6f1bf84e21e99373d0b0c20e5355b1",
+    "semantic_hash": ""
   },
   "App/Scenes/Desktop/DesktopSettingsBlock.swift": {
-    "mtime": 1795695826.7555861,
-    "seen": 1795752234.509035,
-    "ast_hash": "ca9b8c0cbfbd0554282948fc88b9c44b",
-    "semantic_hash": "ca9b8c0cbfbd0554282948fc88b9c44b"
+    "mtime": 1795998617.33278,
+    "seen": 1795998830.3939059,
+    "ast_hash": "3107b4cbdcae0b347b317616cedca169",
+    "semantic_hash": ""
   },
   "Core/Support/Desktop/DesktopFileStackModel.swift": {
     "mtime": 1795048014.7521257,
@@ -7745,10 +7745,10 @@
     "semantic_hash": ""
   },
   "App/Scenes/Desktop/DesktopWeatherBoxView.swift": {
-    "mtime": 1795446737.5350895,
-    "seen": 1795752234.5091321,
-    "ast_hash": "035eb3f64f91ed1c01793a3292780a42",
-    "semantic_hash": "035eb3f64f91ed1c01793a3292780a42"
+    "mtime": 1795998617.3341794,
+    "seen": 1795998830.393909,
+    "ast_hash": "af2e5b662f57948fd4109274fb4a2d33",
+    "semantic_hash": ""
   },
   "Core/Support/Desktop/DesktopGlanceNames.swift": {
     "mtime": 1795076912.1392703,
@@ -7787,10 +7787,10 @@
     "semantic_hash": "a384a59a9a068957476f782e0abbe9b6"
   },
   "App/Scenes/Desktop/DesktopCapsuleView.swift": {
-    "mtime": 1795695826.2292042,
-    "seen": 1795752234.508835,
-    "ast_hash": "5db126246c1c5bb58ad068bec7ed6bd6",
-    "semantic_hash": "5db126246c1c5bb58ad068bec7ed6bd6"
+    "mtime": 1795998617.3334718,
+    "seen": 1795998830.393898,
+    "ast_hash": "466f4a2971a2c5d58738ed83ee95d63c",
+    "semantic_hash": ""
   },
   "App/Entry/ScreenIdentifyOverlayController.swift": {
     "mtime": 1795704199.1021864,
@@ -8003,10 +8003,10 @@
     "semantic_hash": "76cd564fc62ce0d44b77e43dc43c4ce3"
   },
   "Scripts/live_check_wallpapers.py": {
-    "mtime": 1795294887.6190636,
-    "seen": 1795752234.5246851,
-    "ast_hash": "3ea94ef00e5497338b15c8f46466309f",
-    "semantic_hash": "3ea94ef00e5497338b15c8f46466309f"
+    "mtime": 1795999110.3860414,
+    "seen": 1795999546.642356,
+    "ast_hash": "fc332bc77f27bc626495dc0a884a805f",
+    "semantic_hash": ""
   },
   "Docs/MissionControlResearch.md": {
     "mtime": 1795308454.5490286,

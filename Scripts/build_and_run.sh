@@ -115,7 +115,7 @@ case "$MODE" in
       echo "signing: ❌ no KatiKati signing identity in this keychain — nothing can restore the grant" >&2
       exit 3
     fi
-    remove_other_copies
+    stop_katikati_at "$APP_EXECUTABLE"
     katikati_sign_bundle "$APP_BUNDLE" "$identity"
     katikati_report_signing "$APP_BUNDLE" || exit 3
     open_app

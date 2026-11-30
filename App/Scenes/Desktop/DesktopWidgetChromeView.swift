@@ -236,6 +236,7 @@ struct DesktopWidgetChromeView<Content: View>: View {
         case .storageGlance: return "internaldrive"
         case .pinnedNote: return "pin.fill"
         case .quickPasteClipboard: return "doc.on.clipboard"
+        case .clock: return "clock.fill"
         }
     }
 

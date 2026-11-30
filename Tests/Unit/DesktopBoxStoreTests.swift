@@ -34,6 +34,16 @@ final class DesktopBoxStoreTests: XCTestCase {
         XCTAssertEqual(reloaded.items.map(\.title), ["One", "Two"])
     }
 
+    func testClockWidgetKindRoundTripsThroughTheArchive() throws {
+        let url = tempDir.appendingPathComponent("desktop-boxes.json")
+        let store = DesktopBoxStore(storageURL: url, debounceInterval: 0.01)
+        store.add(DesktopWidgetItem(kind: .clock, title: "Clock"))
+
+        let reloaded = DesktopBoxStore(storageURL: url)
+        XCTAssertEqual(reloaded.items.first?.kind, .clock)
+        XCTAssertEqual(reloaded.items.first?.title, "Clock")
+    }
+
     func testCorruptedPrimaryRecoversFromBackupAndPreservesCorruptCopy() throws {
         let url = tempDir.appendingPathComponent("desktop-boxes.json")
         let store = DesktopBoxStore(storageURL: url)

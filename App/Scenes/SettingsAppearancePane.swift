@@ -246,6 +246,7 @@ struct SettingsWallpaperPane: View {
     @State private var previewHour = 12.0
     @State private var previewSky: WallpaperSky = .clear
     @State private var draftStops: [String] = []
+    @State private var widgetConfig = WallpaperWidgetStore.load()
 
     private var mode: WallpaperMode { WallpaperMode(rawValue: store.wallpaperMode) ?? .both }
 
@@ -253,6 +254,7 @@ struct SettingsWallpaperPane: View {
         Group {
             previewCard
             dynamicCard
+            widgetsCard
             accentCard
             restoreCard
             musicCard
@@ -338,14 +340,16 @@ struct SettingsWallpaperPane: View {
                 .fixedSize()
             }
             SettingsDivider()
-            SettingsSegmentedRow(
-                Text("Environment"),
-                selection: Binding(get: { store.wallpaperTerrainValue }, set: store.setWallpaperTerrain)
-            ) {
-                Text("Auto").tag(WallpaperTerrain.auto)
-                Text("City").tag(WallpaperTerrain.city)
-                Text("Countryside").tag(WallpaperTerrain.countryside)
-                Text("Terrain").tag(WallpaperTerrain.terrain)
+            // DW-13: the nature rotation is a menu rather than four segments — eleven scenes need the room.
+            SettingsRow(Text("Environment")) {
+                Picker("Environment", selection: Binding(get: { store.wallpaperTerrainValue }, set: store.setWallpaperTerrain)) {
+                    ForEach(WallpaperTerrain.allCases, id: \.self) { terrain in
+                        Self.terrainTitle(terrain).tag(terrain)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .fixedSize()
             }
             SettingsDivider()
             // Rule 7: the source in use is the label; the buttons change it.
@@ -378,6 +382,66 @@ struct SettingsWallpaperPane: View {
                 Text("Tint Dock by Time of Day"),
                 isOn: Binding(get: { store.tintSurfacesByPhase }, set: store.setTintSurfacesByPhase)
             )
+        }
+    }
+
+    /// DW-13 · lock-screen clock settings, shared with the Desktop Clock widget.
+    private var widgetsCard: some View {
+        SettingsCard(
+            Text("Wallpaper Widgets"),
+            note: Text("A clock layered over the lock screen like iOS. The wallpaper stays a clean picture; for the desktop, add the Clock widget under Desktop Widgets. Each display keeps its own scene.")
+        ) {
+            SettingsToggleRow(
+                Text("Lock Screen Clock"),
+                isOn: Binding(get: { widgetConfig.lockScreenClock }, set: { value in setWidget { $0.lockScreenClock = value } })
+            )
+            SettingsDivider()
+            SettingsToggleRow(
+                Text("Show Date"),
+                isOn: Binding(get: { widgetConfig.showsDate }, set: { value in setWidget { $0.showsDate = value } })
+            )
+            SettingsDivider()
+            SettingsToggleRow(
+                Text("Show Weather"),
+                isOn: Binding(get: { widgetConfig.showsWeather }, set: { value in setWidget { $0.showsWeather = value } })
+            )
+            SettingsDivider()
+            SettingsToggleRow(
+                Text("24-Hour Clock"),
+                isOn: Binding(get: { widgetConfig.uses24Hour }, set: { value in setWidget { $0.uses24Hour = value } })
+            )
+            SettingsDivider()
+            SettingsRow(Text("Style")) {
+                Picker("Style", selection: Binding(get: { widgetConfig.style }, set: { value in setWidget { $0.style = value } })) {
+                    Text("Glass").tag(WallpaperClockStyle.glass)
+                    Text("Plain").tag(WallpaperClockStyle.plain)
+                    Text("Bold").tag(WallpaperClockStyle.bold)
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .fixedSize()
+            }
+        }
+    }
+
+    private func setWidget(_ mutate: (inout WallpaperWidgetConfig) -> Void) {
+        WallpaperWidgetStore.update(mutate)
+        widgetConfig = WallpaperWidgetStore.load()
+    }
+
+    private static func terrainTitle(_ terrain: WallpaperTerrain) -> Text {
+        switch terrain {
+        case .auto: return Text("Auto")
+        case .city: return Text("City")
+        case .countryside: return Text("Countryside")
+        case .terrain: return Text("Terrain")
+        case .forest: return Text("Forest")
+        case .river: return Text("River")
+        case .mountain: return Text("Mountain")
+        case .hill: return Text("Hill")
+        case .plain: return Text("Plain")
+        case .grass: return Text("Grass")
+        case .flower: return Text("Flower")
         }
     }
 
