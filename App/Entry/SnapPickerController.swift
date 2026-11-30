@@ -3,7 +3,7 @@ import SwiftUI
 
 /// SN-2: snApp — a small glass grid of window layouts. The panel never activates, so the app the user
 /// was working in stays frontmost and `WindowSnapService.apply` lands on *its* focused window, not on
-/// KatiKati. Keys: ←/→ move, ↑/↓ jump a row, 1–5 pick a card, Return applies, Esc closes.
+/// KatiKati. Keys: ←/→ move, ↑/↓ jump a row, 1–8 pick a card, Return applies, Esc closes.
 @MainActor
 final class SnapPickerModel: ObservableObject {
     let presets = SnapLayoutCatalog.presets
@@ -13,7 +13,7 @@ final class SnapPickerModel: ObservableObject {
     @Published private(set) var hoveredZone: SnapPosition?
     private var selectedAreaIndex: Int?
 
-    /// Flattened list of every individual shape across all five cards so keyboard arrows reach all 12 zones.
+    /// Flattened list of every individual shape across all cards so the arrow keys reach all zones.
     private var allAreas: [(presetIndex: Int, zone: SnapPosition)] {
         presets.enumerated().flatMap { presetIndex, preset in
             preset.areas.map { (presetIndex, $0.zone) }
@@ -51,6 +51,26 @@ final class SnapPickerModel: ObservableObject {
         selectedZone = zones[clamped].zone
     }
 
+    /// ↑/↓: a whole row of cards. The same shape inside the target card stays selected when it has
+    /// one, so a half-window on card 1 stays the matching half on card 5 instead of jumping to a
+    /// different shape. Without a selection this starts at the first card, like ←/→.
+    func moveByRow(_ step: Int) {
+        guard let zone = selectedZone,
+              let current = allAreas.firstIndex(where: { $0.zone == zone }) else {
+            move(by: step > 0 ? 1 : -1)
+            return
+        }
+        let currentCard = allAreas[current].presetIndex
+        let areaIndex = presets[currentCard].areas.firstIndex { $0.zone == zone } ?? 0
+        let targetCard = min(max(currentCard + step * SnapPanelHeader.columns, 0), presets.count - 1)
+        let areas = presets[targetCard].areas
+        guard !areas.isEmpty else { return }
+        let targetArea = areas.indices.contains(areaIndex) ? areas[areaIndex] : areas[0]
+        selected = targetCard
+        selectedZone = targetArea.zone
+        selectedAreaIndex = allAreas.firstIndex { $0.presetIndex == targetCard && $0.zone == targetArea.zone }
+    }
+
     func commit() {
         if let zone = selectedZone {
             pick(zone: zone)
@@ -85,8 +105,8 @@ final class SnapPickerModel: ObservableObject {
         case 53: onDismiss?(); return true                 // esc
         case 123: move(by: -1); return true                // ←
         case 124: move(by: 1); return true                 // →
-        case 126: move(by: -1); return true                // ↑
-        case 125: move(by: 1); return true                 // ↓
+        case 126: moveByRow(-1); return true               // ↑
+        case 125: moveByRow(1); return true                // ↓
         case 36, 76: commit(); return true                 // return / enter
         default:
             guard let digit = Self.digitCodes.firstIndex(of: keyCode), digit < presets.count else { return false }
@@ -118,7 +138,9 @@ final class SnapPickerController: NSObject, NSWindowDelegate {
 
     private let model = SnapPickerModel()
     private var panel: SnapPickerPanel?
-    private var hosting: NSHostingView<SnapPickerView>?
+    /// `AnyView`: the root carries the Hub's theme in its environment, so its concrete type is no
+    /// longer `SnapPickerView`.
+    private var hosting: NSHostingView<AnyView>?
     /// AT-7: a click-through ghost of the target frame, so a card is a picture of the result rather
     /// than a guess. Removed whenever the picker closes.
     private var ghostPanel: NSPanel?
@@ -136,7 +158,9 @@ final class SnapPickerController: NSObject, NSWindowDelegate {
 
     /// Shows the grid at the configured placement (AT-7), clamped to the screen under the pointer or
     /// the anchor. Density and placement are read on every open, so a Settings change applies live.
-    func present(anchor: CGRect? = nil) {
+    /// `themeStyle` comes from the surface that opened the picker (the Hub's own theme), so the plate
+    /// matches its neighbour; the socket and shake entries use the default `.auto`.
+    func present(anchor: CGRect? = nil, themeStyle: DockThemeStyle = .auto) {
         let panel = ensurePanel()
         model.reset()
 
@@ -145,9 +169,12 @@ final class SnapPickerController: NSObject, NSWindowDelegate {
                 ?? NSScreen.main else { return }
         let placement = SnapPanelPlacement.current()
         let density = SnapGridDensity.current()
-        hosting?.rootView = SnapPickerView(model: model, density: density,
-                                           isFullScreen: placement == .fullScreen)
-        var size = hosting?.fittingSize ?? panel.frame.size
+        hosting?.rootView = AnyView(SnapPickerView(model: model, density: density,
+                                                  isFullScreen: placement == .fullScreen)
+            .environment(\.dockThemeStyle, themeStyle))
+        // Pure metrics, not `hosting.fittingSize`: the root was replaced one line ago and SwiftUI
+        // has not laid it out yet, so a density change would size the window from the old card.
+        var size = density.panelSize(cardCount: model.presets.count)
         if placement == .fullScreen {
             let visible = screen.visibleFrame
             size = CGSize(width: max(size.width, visible.width - 48),
@@ -164,6 +191,7 @@ final class SnapPickerController: NSObject, NSWindowDelegate {
             menuBarHeight: screen.frame.maxY - screen.visibleFrame.maxY
         )
         panel.setFrame(frame, display: true)
+        hosting?.setFrameSize(size)
         panel.makeKeyAndOrderFront(nil)
     }
 
@@ -200,9 +228,9 @@ final class SnapPickerController: NSObject, NSWindowDelegate {
         let view = NSView()
         view.wantsLayer = true
         view.layer?.borderColor = NSColor.controlAccentColor.cgColor
-        view.layer?.borderWidth = 2
+        view.layer?.borderWidth = 1.5
         view.layer?.cornerRadius = 8
-        view.layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.10).cgColor
+        view.layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.08).cgColor
         panel.contentView = view
         ghostPanel = panel
         return panel
@@ -211,10 +239,13 @@ final class SnapPickerController: NSObject, NSWindowDelegate {
     private func ensurePanel() -> SnapPickerPanel {
         if let panel { return panel }
 
-        let hosting = NSHostingView(rootView: SnapPickerView(model: model, density: SnapGridDensity.current()))
-        hosting.setFrameSize(hosting.fittingSize)
+        let density = SnapGridDensity.current()
+        let size = density.panelSize(cardCount: model.presets.count)
+        let hosting = NSHostingView(rootView: AnyView(SnapPickerView(model: model, density: density)
+            .environment(\.dockThemeStyle, .auto)))
+        hosting.setFrameSize(size)
         let panel = SnapPickerPanel(
-            contentRect: NSRect(origin: .zero, size: hosting.fittingSize),
+            contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: true
@@ -243,30 +274,55 @@ final class SnapPickerController: NSObject, NSWindowDelegate {
     }
 }
 
+/// The picker's plate: the system popover material, the same one the menu-bar Hub draws on.
+private struct SnapPickerPlate: NSViewRepresentable {
+    nonisolated init() {}
+
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = .popover
+        view.blendingMode = .behindWindow
+        view.state = .active
+        return view
+    }
+
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
+}
+
+/// Scales the shape under the pointer on mouse-down, not on mouse-up: the press has to feel like it
+/// landed before the click resolves (Designing Fluid Interfaces: respond on touch-down).
+private struct SnapShapeButtonStyle: ButtonStyle {
+    let reduceMotion: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(reduceMotion ? nil : .spring(response: 0.14, dampingFraction: 0.7),
+                       value: configuration.isPressed)
+    }
+}
+
 struct SnapPickerView: View {
     @ObservedObject var model: SnapPickerModel
     /// AT-7: cards resize with the density setting; the keyboard model does not change.
     var density: SnapGridDensity = .regular
     var isFullScreen = false
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dockThemeStyle) private var dockThemeStyle
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var ink: Color { scheme == .dark ? .white : .black }
     private var fill: Color { ink.opacity(scheme == .dark ? 0.10 : 0.06) }
     private var stroke: Color { ink.opacity(scheme == .dark ? 0.16 : 0.10) }
     private var accent: Color { .accentColor }
+    private var theme: DockThemeTokens { .resolved(for: scheme, style: dockThemeStyle) }
+    private var stateAnimation: Animation? {
+        reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.82)
+    }
 
     var body: some View {
-        VStack(spacing: density.spacing) {
-            HStack(spacing: 8) {
-                Text(verbatim: "snApp")
-                    .font(.system(size: 10, weight: .bold, design: .rounded))
-                    .foregroundStyle(ink.opacity(0.7))
-                Spacer(minLength: 12)
-                Text(verbatim: "1–8")
-                    .font(.system(size: 9, weight: .medium, design: .rounded))
-                    .foregroundStyle(ink.opacity(0.45))
-            }
-            .padding(.horizontal, 2)
+        VStack(spacing: SnapPanelHeader.gap) {
+            header
             LazyVGrid(
                 columns: Array(repeating: GridItem(.flexible(), spacing: density.spacing), count: density.columns),
                 spacing: density.spacing
@@ -275,98 +331,167 @@ struct SnapPickerView: View {
                     card(index, preset)
                 }
             }
-            .frame(maxWidth: density.cardSize.width * CGFloat(density.columns)
-                + density.spacing * CGFloat(density.columns - 1))
+            .frame(width: density.gridSize(cardCount: model.presets.count).width)
         }
+        // One natural-width group: the title measures with the cards instead of with the plate, so the
+        // full-screen plate has something to centre as a whole. Every other placement is already this
+        // wide, so the frame is a no-op there.
+        .frame(width: density.gridSize(cardCount: model.presets.count).width)
         .padding(density.padding)
         .frame(maxWidth: isFullScreen ? .infinity : nil, maxHeight: isFullScreen ? .infinity : nil)
         .background {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(ink.opacity(scheme == .dark ? 0.04 : 0.02)))
+            // The same popover material the Hub and every other floating popover use. A local
+            // `NSVisualEffectView` keeps this file self-contained (the test target compiles it too,
+            // without the dock's glass layer).
+            ZStack {
+                SnapPickerPlate()
+                    .clipShape(RoundedRectangle(cornerRadius: DockShape.panelCornerRadius, style: .continuous))
+                // A full-screen plate is also the backdrop, so its empty area dismisses like a click
+                // outside the panel does at every other placement. The layer sits behind the cards,
+                // so a card always wins the hit test and this only sees clicks the grid did not take.
+                if isFullScreen {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { model.onDismiss?() }
+                }
+            }
         }
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(stroke, lineWidth: 1))
+        .overlay {
+            RoundedRectangle(cornerRadius: DockShape.panelCornerRadius, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(colors: [theme.panelRimTop.color, theme.panelRimBottom.color],
+                                   startPoint: .top, endPoint: .bottom),
+                    lineWidth: max(1, theme.panelRimLineWidth)
+                )
+        }
+    }
+
+    private var header: some View {
+        HStack(spacing: 8) {
+            Text(SnapPanelHeader.titleKey)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(ink.opacity(0.7))
+            Spacer(minLength: 8)
+        }
+        .frame(height: SnapPanelHeader.height)
+        .padding(.horizontal, 2)
     }
 
     private func card(_ index: Int, _ preset: SnapLayoutPreset) -> some View {
-        let cardHighlighted = model.selected == index || preset.zones.contains(where: { $0 == model.hoveredZone })
-        return VStack(spacing: 3) {
-            GeometryReader { geo in shapes(of: preset, in: geo.size) }
-                .frame(height: density.cardSize.height - 15)
-            HStack(spacing: 3) {
-                Text(SnapLayoutCatalog.titleKey(for: preset))
-                    .font(.system(size: 9, weight: .medium))
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                Text(verbatim: "\(index + 1)")
-                    .font(.system(size: 8, weight: .bold, design: .rounded))
-                    .foregroundStyle(ink.opacity(0.45))
-            }
+        let ownsSelection = model.selectedZone.map { preset.zones.contains($0) } ?? false
+        let isHovered = preset.zones.contains { $0 == model.hoveredZone }
+        return VStack(alignment: .leading, spacing: density.captionGap) {
+            stage(of: preset)
+                .frame(width: density.previewSize.width, height: density.previewSize.height)
+            caption(index, preset, highlighted: ownsSelection)
+                .frame(width: density.previewSize.width, height: density.captionHeight)
         }
-        .padding(6)
-        .frame(width: density.cardSize.width, height: density.cardSize.height)
-        .background(RoundedRectangle(cornerRadius: 11, style: .continuous)
-            .fill(cardHighlighted ? accent.opacity(0.14) : fill))
-        .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous)
-            .strokeBorder(cardHighlighted ? accent.opacity(0.75) : stroke, lineWidth: cardHighlighted ? 1.5 : 1))
+        .padding(density.cardPadding)
+        .frame(width: density.cardSize.width, height: density.cardSize.height, alignment: .topLeading)
+        .background(RoundedRectangle(cornerRadius: SnapPanelHeader.cardCornerRadius, style: .continuous)
+            .fill(fill))
+        .overlay(RoundedRectangle(cornerRadius: SnapPanelHeader.cardCornerRadius, style: .continuous)
+            .strokeBorder(ownsSelection ? accent.opacity(0.55) : (isHovered ? accent.opacity(0.20) : stroke),
+                          lineWidth: ownsSelection ? 1.5 : 1))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(SnapLayoutCatalog.titleKey(for: preset)))
+        .animation(stateAnimation, value: model.selectedZone)
+        .animation(stateAnimation, value: model.hoveredZone)
     }
 
-    /// Draws each selectable area inside the card as its own button so every half, quarter, third,
-    /// ⅔ split, and maximize zone is individually clickable and keyboard-selectable.
-    private func shapes(of preset: SnapLayoutPreset, in size: CGSize) -> some View {
-        ZStack(alignment: .topLeading) {
-            ForEach(Array(preset.areas.enumerated()), id: \.offset) { _, area in
-                let w = area.unit.width * size.width
-                let h = area.unit.height * size.height
-                let x = area.unit.minX * size.width
-                let y = (1 - area.unit.maxY) * size.height
-                let active = model.selectedZone == area.zone || model.hoveredZone == area.zone
-                Button { model.pick(zone: area.zone) } label: {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(active ? accent.opacity(0.55) : ink.opacity(0.24))
-                        .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .strokeBorder(active ? accent : Color.clear, lineWidth: 1))
-                        .overlay(alignment: .center) {
-                            if let label = area.label {
-                                Text(verbatim: label)
-                                    .font(.system(size: 9, weight: .bold, design: .rounded))
-                                    .foregroundStyle(active ? Color.white : ink.opacity(0.75))
-                            }
-                        }
-                        .frame(width: max(3, w - 3), height: max(3, h - 3))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .onHover { inside in
-                    if inside { model.hover(area.zone) }
-                    else if model.hoveredZone == area.zone { model.hover(nil) }
-                }
-                .accessibilityLabel(Self.accessibilityTitle(for: area.zone))
-                .offset(x: x + 1.5, y: y + 1.5)
-            }
+    private func caption(_ index: Int, _ preset: SnapLayoutPreset, highlighted: Bool) -> some View {
+        HStack(spacing: density.captionNumberGap) {
+            Text(SnapLayoutCatalog.titleKey(for: preset))
+                .font(.system(size: density.captionFontSize, weight: .medium))
+                .tracking(density.captionTracking)
+                .foregroundStyle(ink.opacity(0.82))
+                .lineLimit(1)
+                // A safety net for longer translations, not the mechanism: at the base locale every
+                // title already fits the measure this frame hands it.
+                .minimumScaleFactor(0.9)
+                .frame(width: density.captionLabelWidth, alignment: .leading)
+            number(index, highlighted: highlighted)
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: density.previewSize.width, height: density.captionHeight)
     }
 
-    private static func accessibilityTitle(for zone: SnapPosition) -> Text {
-        switch zone {
-        case .leftHalf: return Text("Left Half")
-        case .rightHalf: return Text("Right Half")
-        case .topHalf: return Text("Top Half")
-        case .bottomHalf: return Text("Bottom Half")
-        case .topLeft: return Text("Top Left")
-        case .topRight: return Text("Top Right")
-        case .bottomLeft: return Text("Bottom Left")
-        case .bottomRight: return Text("Bottom Right")
-        case .leftThird: return Text("Left Third")
-        case .centerThird: return Text("Center Third")
-        case .rightThird: return Text("Right Third")
-        case .leftTwoThirds: return Text("Left Two Thirds")
-        case .rightTwoThirds: return Text("Right Two Thirds")
-        case .center: return Text("Center")
-        case .focus: return Text("Focus")
-        case .maximize: return Text("Maximize")
+    /// The 1–8 affordance. A keycap badge where the row has room; at compact the same figure without
+    /// the badge, so the title keeps its full measure and nothing has to be cut off.
+    @ViewBuilder private func number(_ index: Int, highlighted: Bool) -> some View {
+        if density.captionShowsKeycapBadge {
+            Text(verbatim: "\(index + 1)")
+                .font(.system(size: density.captionNumberFontSize, weight: .semibold, design: .rounded))
+                .foregroundStyle(highlighted ? Color.white : ink.opacity(0.55))
+                .frame(width: density.captionNumberWidth, height: SnapPanelHeader.keycapSize)
+                .background(RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(highlighted ? accent : ink.opacity(0.06)))
+                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .strokeBorder(highlighted ? accent : ink.opacity(0.08), lineWidth: 1))
+        } else {
+            Text(verbatim: "\(index + 1)")
+                .font(.system(size: density.captionNumberFontSize, weight: .semibold, design: .rounded))
+                .foregroundStyle(highlighted ? accent : ink.opacity(0.45))
+                .frame(width: density.captionNumberWidth, height: density.captionHeight,
+                       alignment: .trailing)
         }
+    }
+
+    /// The quiet well the schematic sits in. Its size comes from `previewSize`, so the caption below
+    /// it can never be pushed outside the card.
+    private func stage(of preset: SnapLayoutPreset) -> some View {
+        GeometryReader { geo in
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(preset.areas.enumerated()), id: \.offset) { _, area in
+                    shape(area, in: geo.size)
+                }
+            }
+        }
+        .background(RoundedRectangle(cornerRadius: SnapPanelHeader.stageCornerRadius, style: .continuous)
+            .fill(ink.opacity(0.05)))
+        .overlay(RoundedRectangle(cornerRadius: SnapPanelHeader.stageCornerRadius, style: .continuous)
+            .strokeBorder(ink.opacity(0.06), lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: SnapPanelHeader.stageCornerRadius, style: .continuous))
+    }
+
+    /// Draws each selectable area inside the stage as its own button so every half, quarter, third,
+    /// ⅔ band and maximize zone is individually clickable and keyboard-selectable. Hover lights the
+    /// shape; the card rim only brightens enough to say "this card is under the pointer".
+    private func shape(_ area: SnapLayoutPreset.Area, in size: CGSize) -> some View {
+        let cell = SnapStageRect.cell(unit: area.unit, in: size)
+        let track = SnapStageRect.shapeRect(unit: area.unit, in: size, inset: SnapPanelHeader.shapeInset)
+        let band = SnapStageRect.shapeRect(unit: area.displayUnit, in: size, inset: SnapPanelHeader.shapeInset)
+        let isSelected = model.selectedZone == area.zone
+        let isHovered = model.hoveredZone == area.zone
+        let active = isSelected || isHovered
+        let bandFrame = CGRect(x: band.minX - cell.minX, y: band.minY - cell.minY,
+                               width: band.width, height: band.height)
+        let trackFrame = CGRect(x: track.minX - cell.minX, y: track.minY - cell.minY,
+                                width: track.width, height: track.height)
+        return Button { model.pick(zone: area.zone) } label: {
+            ZStack(alignment: .topLeading) {
+                if area.showsTrack {
+                    RoundedRectangle(cornerRadius: SnapPanelHeader.shapeCornerRadius, style: .continuous)
+                        .fill(ink.opacity(0.04))
+                        .frame(width: trackFrame.width, height: trackFrame.height)
+                        .offset(x: trackFrame.minX, y: trackFrame.minY)
+                }
+                RoundedRectangle(cornerRadius: SnapPanelHeader.shapeCornerRadius, style: .continuous)
+                    .fill(active ? accent.opacity(isSelected ? 0.55 : 0.35)
+                                 : ink.opacity(SnapPanelHeader.shapeDefaultOpacity))
+                    .overlay(RoundedRectangle(cornerRadius: SnapPanelHeader.shapeCornerRadius, style: .continuous)
+                        .strokeBorder(active ? accent : Color.clear, lineWidth: 1.25))
+                    .frame(width: bandFrame.width, height: bandFrame.height)
+                    .offset(x: bandFrame.minX, y: bandFrame.minY)
+            }
+            .frame(width: cell.width, height: cell.height)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SnapShapeButtonStyle(reduceMotion: reduceMotion))
+        .onHover { inside in
+            if inside { model.hover(area.zone) }
+            else if model.hoveredZone == area.zone { model.hover(nil) }
+        }
+        .accessibilityLabel(Text(area.zone.localizedTitle))
+        .offset(x: cell.minX, y: cell.minY)
     }
 }

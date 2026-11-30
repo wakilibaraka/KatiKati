@@ -444,7 +444,8 @@ struct MenuBarCreativeHubView: View {
     private var snapPickerRow: some View {
         Button {
             onDismiss()
-            DispatchQueue.main.async { SnapPickerController.shared.present() }
+            // The picker is the Hub's sibling: carry the Hub's own plate theme into its panel.
+            DispatchQueue.main.async { SnapPickerController.shared.present(themeStyle: dockThemeStyle) }
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "square.split.2x2").font(.system(size: 11, weight: .semibold))
