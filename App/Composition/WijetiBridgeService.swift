@@ -76,6 +76,135 @@ final class WijetiBridgeService {
         return true
     }
 
+    /// Taking the surface back. The originals captured at release are put back here, before the
+    /// engine paints again — otherwise its first capture would record a Wijeti-painted frame as
+    /// the user's own wallpaper.
+    func reclaimWallpaper(from engine: WallpaperEngine) {
+        let now = Date().timeIntervalSince1970
+        guard handoff.beginReclaim(at: now) else {
+            engine.resumeAfterReclaim()
+            return
+        }
+        for (uuid, raw) in handoff.handoff.originalURLsByDisplayUUID {
+            guard let url = URL(string: raw) else { continue }
+            for screen in NSScreen.screens where Self.displayUUID(for: screen) == uuid {
+                try? NSWorkspace.shared.setDesktopImageURL(url, for: screen, options: [:])
+            }
+        }
+        handoff.finishReclaim(at: now)
+        publish()
+        engine.resumeAfterReclaim()
+        NSLog("bridge: wallpaper reclaimed from Wijeti (%d display(s) restored)",
+              handoff.displaysAwaitingRestore.count)
+    }
+
+    // MARK: - Live shared data
+
+    private var feedTimer: Timer?
+    private var holdsCalendarFeed = false
+
+    /// Publishes immediately, then every 20 s. Wijeti's lock cards read this file, so a stale file
+    /// means a lock surface that lies about what is playing or what is next.
+    func startSharedDataFeed() {
+        observeDelegation()
+        if !holdsCalendarFeed {
+            // The feed only refreshes while someone retains it.
+            DockCalendarFeed.shared.retain()
+            holdsCalendarFeed = true
+        }
+        publishLive()
+        guard feedTimer == nil else { return }
+        feedTimer = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.publishLive() }
+        }
+    }
+
+    /// Weather, media and the next few events, from the services KatiKati already runs — no second
+    /// network call, no second calendar or media daemon.
+    func liveSharedData() -> SharedData {
+        var data = SharedData()
+
+        let weather = WeatherService.shared.currentState
+        if !weather.cityName.isEmpty {
+            data.weather = WeatherSnapshot(
+                temperatureCelsius: weather.temperatureCelsius,
+                symbol: weather.symbolName,
+                condition: weather.conditionText,
+                place: weather.cityName,
+                units: "metric"
+            )
+        }
+
+        let playing = NowPlayingService.shared.state
+        if playing.title != nil || playing.isPlaying {
+            data.nowPlaying = NowPlayingSnapshot(
+                title: playing.title,
+                artist: playing.artist,
+                album: playing.album,
+                isPlaying: playing.isPlaying,
+                elapsed: playing.elapsed,
+                duration: playing.duration
+            )
+        }
+
+        data.calendarEvents = DockCalendarFeed.shared.upcoming.prefix(5).map { event in
+            CalendarEventSnapshot(
+                id: event.id,
+                title: event.title,
+                start: event.start.timeIntervalSince1970,
+                end: event.end.timeIntervalSince1970,
+                isAllDay: event.isAllDay,
+                colorRGB: event.colorRGB
+            )
+        }
+        return data
+    }
+
+    func publishLive() {
+        let detail = Self.lockScreenDetail()
+        let enabled = LockScreenMusicCardController.isEnabled
+            || UserDefaults.standard.bool(forKey: LockScreenPrefs.calendarEnabledKey)
+        publish(sharedData: liveSharedData(),
+                lockScreen: LockScreenState(enabled: enabled, detail: detail))
+    }
+
+    static func lockScreenDetail() -> LockScreenDetail {
+        let raw = UserDefaults.standard.string(forKey: LockScreenPrefs.calendarDetailKey) ?? ""
+        let mode = LockScreenPrefs.detailMode(from: raw)
+        return LockScreenDetail(rawValue: mode.rawValue) ?? .busyOnly
+    }
+
+    // MARK: - Delegation changes
+
+    private var delegationObserver: NSObjectProtocol?
+
+    func observeDelegation() {
+        guard delegationObserver == nil else { return }
+        delegationObserver = NotificationCenter.default.addObserver(
+            forName: .surfaceDelegationChanged, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.reconcileDelegation() }
+        }
+    }
+
+    /// The one place that answers "who renders this surface now?". Cells, panels and cards are
+    /// stopped and started here rather than in each settings row.
+    func reconcileDelegation() {
+        if SurfaceDelegation.isDelegated(.wallpaper) {
+            releaseWallpaper(from: WallpaperEngine.shared)
+        } else {
+            reclaimWallpaper(from: WallpaperEngine.shared)
+        }
+
+        if SurfaceDelegation.isDelegated(.lockScreen) {
+            LockScreenMusicCardController.shared.stop()
+        } else if LockScreenMusicCardController.isEnabled {
+            LockScreenMusicCardController.shared.start()
+        }
+
+        publishLive()
+    }
+
     // MARK: - Publishing
 
     /// Writes the whole state file. `sharedData` is stored redacted: a lock surface must never be

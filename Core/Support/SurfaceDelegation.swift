@@ -12,18 +12,26 @@ enum DelegatedSurface: String, CaseIterable, Codable, Sendable {
     /// screen as well.
     var defaultsKey: String { "com.katikati.wijeti.delegated.\(rawValue)" }
 
+    /// Titles reuse existing catalog keys where they already exist, so a hand-off row costs a
+    /// translation only when it introduces a word.
     var title: String {
         switch self {
-        case .wallpaper: return "Wallpaper"
-        case .desktopWidgets: return "Desktop widgets"
-        case .lockScreen: return "Lock screen"
-        case .displayAppearance: return "Display & appearance"
+        case .wallpaper: return String(localized: "Wallpaper")
+        case .desktopWidgets: return String(localized: "Desktop")
+        case .lockScreen: return String(localized: "Lock screen")
+        case .displayAppearance: return String(localized: "Appearance")
         }
     }
 
     var bridgeSurface: BridgeSurface {
         BridgeSurface(rawValue: rawValue) ?? .wallpaper
     }
+}
+
+extension Notification.Name {
+    /// Posted whenever a surface is handed to Wijeti or taken back. Posted on the main queue by
+    /// the settings rows; readers reconcile their own rendering.
+    static let surfaceDelegationChanged = Notification.Name("com.katikati.surfaceDelegationChanged")
 }
 
 /// Who owns a surface right now.
@@ -53,6 +61,10 @@ enum SurfaceDelegation {
         defaults: UserDefaults = .standard
     ) {
         defaults.set(delegated, forKey: surface.defaultsKey)
+        // Every surface that can start or stop lives somewhere else: the wallpaper engine, the
+        // desktop canvas, the lock cards. One notification lets each of them reconcile itself
+        // instead of every settings row knowing about every subsystem.
+        NotificationCenter.default.post(name: .surfaceDelegationChanged, object: surface)
     }
 
     /// Bridge form, ordered like `allCases` so the published JSON is stable.

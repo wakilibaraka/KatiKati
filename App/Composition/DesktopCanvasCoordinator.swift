@@ -73,6 +73,13 @@ final class DesktopCanvasCoordinator {
     var isQuickRevealed: Bool { revealState.visibility == .quickRevealed }
 
     func start() {
+        observeSurfaceDelegation()
+        // The canvas is the desktop-panel half of the "Desktop" surface: while Wijeti owns it,
+        // KatiKati's boxes, to-dos and notes must not be drawn at all.
+        guard !SurfaceDelegation.isDelegated(.desktopWidgets) else {
+            tearDown()
+            return
+        }
         guard cancellables.isEmpty, defaultObservers.isEmpty else { return }
 
         Publishers.CombineLatest4(
@@ -119,6 +126,26 @@ final class DesktopCanvasCoordinator {
         syncBlankDesktopMonitor()
         syncPanels()
         startIdleCleanupTimer()
+    }
+
+    private var delegationObserver: NSObjectProtocol?
+
+    /// Installed before the delegation guard, so a canvas stopped by delegation still hears the
+    /// switch that turns it back on.
+    private func observeSurfaceDelegation() {
+        guard delegationObserver == nil else { return }
+        delegationObserver = NotificationCenter.default.addObserver(
+            forName: .surfaceDelegationChanged, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if SurfaceDelegation.isDelegated(.desktopWidgets) {
+                    self.tearDown()
+                } else {
+                    self.start()
+                }
+            }
+        }
     }
 
     func tearDown() {

@@ -756,7 +756,10 @@ final class LockScreenMusicCardController {
     /// DW-13: the same controller hosts the clock layer, so a Mac with only the clock enabled still gets a lock
     /// surface. Each surface is independent: the music card can be off while the clock is on, and vice versa.
     static var isEnabled: Bool {
-        UserDefaults.standard.bool(forKey: MusicSurfaceConfig.lockScreenCardKey)
+        // While Wijeti owns the lock screen, KatiKati's cards stay off even with the switch on:
+        // the switch records what the user wants, the delegation decides who draws it.
+        guard !SurfaceDelegation.isDelegated(.lockScreen) else { return false }
+        return UserDefaults.standard.bool(forKey: MusicSurfaceConfig.lockScreenCardKey)
             || WallpaperWidgetStore.load().lockScreenClock
     }
 

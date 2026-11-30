@@ -191,6 +191,14 @@ final class WallpaperEngine: ObservableObject {
     }
 
     /// App quit: restore, but leave the setting on so the next launch resumes.
+    /// The surface came back from Wijeti: paint again if the user's own settings still ask for it.
+    /// The coordinator restores the pre-hand-off pictures first, so the first capture here records
+    /// the user's wallpaper rather than Wijeti's frame.
+    func resumeAfterReclaim() {
+        guard !SurfaceDelegation.isDelegated(.wallpaper, defaults: .standard) else { return }
+        start()
+    }
+
     func restoreForQuit() {
         guard isRunning || lease.isCaptured || musicArtworkKey != nil else { return }
         isRunning = false

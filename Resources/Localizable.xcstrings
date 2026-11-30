@@ -219906,6 +219906,39 @@
         }
       }
     }
+  ,
+    "Lock screen" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Sperrbildschirm" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Lock screen" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Pantalla de bloqueo" } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Pantalla de bloqueo" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Écran de verrouillage" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Schermata di blocco" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ロック画面" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "잠금 화면" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Tela de bloqueio" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Ecrã de bloqueio" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "锁屏" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "鎖定畫面" } }
+      }
+    },
+    "Wijeti can take over these surfaces. Turning one off gives it back to KatiKati." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti kann diese Oberflächen übernehmen. Ausschalten gibt eine davon an KatiKati zurück." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti can take over these surfaces. Turning one off gives it back to KatiKati." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti puede encargarse de estas superficies. Al desactivar una, vuelve a KatiKati." } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti puede encargarse de estas superficies. Al desactivar una, vuelve a KatiKati." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti peut prendre en charge ces surfaces. En désactiver une la rend à KatiKati." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti può occuparsi di queste superfici. Disattivarne una la restituisce a KatiKati." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti がこれらの画面を引き受けます。オフにすると KatiKati に戻ります。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti가 이 화면들을 대신 관리합니다. 끄면 KatiKati로 돌아갑니다." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O Wijeti pode cuidar destas superfícies. Desativar uma devolve o controle ao KatiKati." } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "O Wijeti pode assumir estas superfícies. Desativar uma devolve-a ao KatiKati." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti 可以接管这些界面。关闭其中一项就把它交还给 KatiKati。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti 可以接管這些介面。關閉其中一項就把它交還給 KatiKati。" } }
+      }
+    }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

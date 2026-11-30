@@ -264,6 +264,7 @@ struct SettingsWindowContent: View {
             diagnosticsRow
         }
         welcomeGuideButton
+        WijetiHandoffSettingsBlock()
         BackupSettingsBlock()
         WebDAVSettingsCard()
     }

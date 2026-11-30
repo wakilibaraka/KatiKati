@@ -587,6 +587,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let defaults = UserDefaults.standard
         defaults.set(launchToken, forKey: Self.launchMarker)
         observeInputSafety()
+        // The surface Wijeti may own is decided here, from the same keys the engine reads, before
+        // the engine and the bridge start:
+        //   • the shared-data feed publishes real weather / media / calendar, then every 20 s;
+        //   • the delegation observer tears down or restarts the wallpaper engine, the lock cards
+        //     and the desktop canvas the moment a Settings row flips.
+        WijetiBridgeService.shared.startSharedDataFeed()
         WallpaperEngine.shared.configure(settings: settingsStore, weather: weatherService)
         ContextPresetController.shared.configure(settings: settingsStore)
         WeatherPanelHost.service = weatherService
