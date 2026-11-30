@@ -17,6 +17,10 @@ enum DesktopCanvasConfig {
     static let panoramaScaleModeKey = "com.katikati.desktop.panoramaScaleMode"
     static let seededDefaultsKey = "com.katikati.desktop.seededDefaults"
     static let defaultCapsuleModeKey = "com.katikati.desktop.defaultCapsuleMode"
+    /// Placement policy, shared with Wijeti through the bridge: `keepClear` / `allowUnderDock`.
+    static let dockClearanceKey = "com.katikati.desktop.dockClearance"
+    /// `spread` / `stack`. `stack` is the user forcing boxes to overlap, warned about in Settings.
+    static let overlapKey = "com.katikati.desktop.widgetOverlap"
 
     static let defaultSnapGap: Double = 12
     static let defaultEdgeMargin: Double = 12

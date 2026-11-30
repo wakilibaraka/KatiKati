@@ -4,6 +4,19 @@ All notable changes to KatiKati are documented in this file.
 
 ## [Unreleased]
 
+### Added — dock clearance shared with Wijeti
+- Dock II publishes its strip on each display into `katikati-state.json` (`dockBands`) together with the
+  placement policy the desktop boxes run (`widgetLayout`) — on the 20 s live feed, on display changes and
+  whenever the bar's geometry changes. `DesktopDockClearance` is the one adapter: the bands it publishes are
+  the bands the boxes are laid out against, and Wijeti trims the same bands for its widgets, so the two apps
+  cannot disagree about where the free desktop ends.
+- Desktop boxes are laid out inside that work area — `NSScreen.visibleFrame` trimmed clear of Dock II plus
+  8 pt — so a new box never opens behind the bar, and a restored or re-flowed layout stays out of it too.
+- Settings › Desktop Layout gained **Dock Clearance** (Keep Clear / Under Dock) and **Widget Overlap**
+  (Spread / Stack). The forced modes carry their warning in the row and raise a toast when picked:
+  Under Dock is all-or-nothing, and Stack drops new boxes on the cascade origin instead of searching for a
+  free slot. Both choices persist and are re-applied on the next layout and reflow.
+
 ### Changed — Green button maximizes by default (MX-1–MX-4)
 - **Maximize windows** is on by default (`GreenButtonBehavior.defaultValue = .maximizeInCurrentSpace`) and the two-option picker is a single switch, so `.nativeFullscreen` is simply the off state and stored choices keep working.
 - The click is hit-tested at press time instead of against a cached button frame: `GreenButtonZoomTapThread` gates on the traffic-light zone of the top window at the pointer, resolves `AXZoomButton` then `AXFullScreenButton` through `AXUIElementCopyElementAtPosition`, swallows the press and acts on `mouseUp` within 8 pt. Resting the pointer on the button or resizing the window no longer lets the click fall through to native full screen.

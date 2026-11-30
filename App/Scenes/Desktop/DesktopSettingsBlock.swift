@@ -17,6 +17,8 @@ struct DesktopSettingsBlock: View {
     @AppStorage(DesktopCanvasConfig.panoramaImagePathKey) private var panoramaImagePath = ""
     @AppStorage(DesktopCanvasConfig.panoramaOpacityKey) private var panoramaOpacity = DesktopCanvasConfig.defaultPanoramaOpacity
     @AppStorage(DesktopCanvasConfig.panoramaBlurKey) private var panoramaBlur = DesktopCanvasConfig.defaultPanoramaBlur
+    @AppStorage(DesktopCanvasConfig.dockClearanceKey) private var dockClearanceRaw = DockClearance.keepClear.rawValue
+    @AppStorage(DesktopCanvasConfig.overlapKey) private var overlapRaw = WidgetOverlap.spread.rawValue
     @AppStorage(DesktopCanvasConfig.defaultCapsuleModeKey) private var defaultCapsuleModeRaw = "expanded"
     @AppStorage(DesktopCanvasConfig.panoramaScaleModeKey) private var panoramaScaleModeRaw = DesktopPanoramaScaleMode.aspectFill.rawValue
 
@@ -76,6 +78,40 @@ struct DesktopSettingsBlock: View {
                 ) { edgeMargin = $0 }
                 SettingsDivider()
                 SettingsToggleRow(Text("Show on All Spaces"), isOn: $showOnAllSpaces)
+                SettingsDivider()
+                // The default keeps boxes and Wijeti widgets out from behind Dock II. The forced
+                // mode is all-or-nothing and says so, in the note and in a toast when it is picked.
+                SettingsSegmentedRow(
+                    Text("Dock Clearance"),
+                    selection: $dockClearanceRaw,
+                    note: dockClearanceRaw == DockClearance.allowUnderDock.rawValue
+                        ? Text("Boxes may sit behind Dock II and be covered while it is visible.")
+                        : nil
+                ) {
+                    Text("Keep Clear").tag(DockClearance.keepClear.rawValue)
+                    Text("Under Dock").tag(DockClearance.allowUnderDock.rawValue)
+                }
+                .onChange(of: dockClearanceRaw) { _, raw in
+                    AppDelegate.shared?.applyPlacementPolicy(
+                        dockClearance: raw, overlap: overlapRaw, announce: true
+                    )
+                }
+                SettingsDivider()
+                SettingsSegmentedRow(
+                    Text("Widget Overlap"),
+                    selection: $overlapRaw,
+                    note: overlapRaw == WidgetOverlap.stack.rawValue
+                        ? Text("New boxes land on top of the existing ones instead of finding a free spot.")
+                        : nil
+                ) {
+                    Text("Spread").tag(WidgetOverlap.spread.rawValue)
+                    Text("Stack").tag(WidgetOverlap.stack.rawValue)
+                }
+                .onChange(of: overlapRaw) { _, raw in
+                    AppDelegate.shared?.applyPlacementPolicy(
+                        dockClearance: dockClearanceRaw, overlap: raw, announce: true
+                    )
+                }
             }
 
             SettingsCard(Text("Desktop Appearance & Panorama")) {
