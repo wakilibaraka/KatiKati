@@ -2958,9 +2958,9 @@
     "semantic_hash": "ff91fe3d118e3cb16a04b0c1664b293c"
   },
   "Platform/Windows/WindowSnapService.swift": {
-    "mtime": 1796040427.5870266,
-    "seen": 1796041613.419064,
-    "ast_hash": "394facb4145205e39e1b9506f66551c9",
+    "mtime": 1796041853.9199114,
+    "seen": 1796042079.260892,
+    "ast_hash": "a20a1db2ee38ab3602b56f837bd3e09c",
     "semantic_hash": ""
   },
   "Resources/AppIcon.icon/icon.json": {
@@ -8075,9 +8075,9 @@
     "semantic_hash": "aba21168650bc70ac9a306b22d134036"
   },
   "Scripts/live_check_input_hygiene.py": {
-    "mtime": 1796040330.23592,
-    "seen": 1796041613.419086,
-    "ast_hash": "1535bf6e941bb23015c963e897db5d6b",
+    "mtime": 1796042005.5548759,
+    "seen": 1796042079.260916,
+    "ast_hash": "9533a862103d9f2c4a88073f62839566",
     "semantic_hash": ""
   },
   "Docs/Archive/Planning/evidence/2026-11-25-control-center/01-settings-control-center.png": {
@@ -9611,9 +9611,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/DUAL_DISPLAY_AUTOTILING.md": {
-    "mtime": 1796041345.6004288,
-    "seen": 1796041613.419528,
-    "ast_hash": "e6f8d9d108d3e57667133588499074d6",
+    "mtime": 1796042015.5304928,
+    "seen": 1796042079.26139,
+    "ast_hash": "a119cb466c2cb8147f2e68c4a935c4d8",
     "semantic_hash": ""
   },
   "Wallpapers/Aesthetic/README.md": {
