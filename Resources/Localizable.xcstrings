@@ -1,6 +1,294 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Advanced & Diagnostics": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Erweitert und Diagnose" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Advanced & Diagnostics" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Avanzado y diagnóstico" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Avanzado y diagnóstico" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Options avancées et diagnostic" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Avanzate e diagnostica" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "詳細設定と診断" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "고급 및 진단" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Avançado e diagnóstico" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Avançado e diagnóstico" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "高级与诊断" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "進階與診斷" } }
+      }
+    },
+    "Appearance & Themes": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Darstellung und Designs" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Appearance & Themes" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Apariencia y temas" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Apariencia y temas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Apparence et thèmes" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Aspetto e temi" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "外観とテーマ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "모양 및 테마" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Aparência e temas" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Aspeto e temas" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "外观与主题" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "外觀與主題" } }
+      }
+    },
+    "Apps, Folders & Groups": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Apps, Ordner und Gruppen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Apps, Folders & Groups" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Apps, carpetas y grupos" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Apps, carpetas y grupos" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Apps, dossiers et groupes" } },
+        "it": { "stringUnit": { "state": "translated", "value": "App, cartelle e gruppi" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "アプリ、フォルダ、グループ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "앱, 폴더 및 그룹" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Apps, pastas e grupos" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Apps, pastas e grupos" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "应用、文件夹与分组" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "App、檔案夾與群組" } }
+      }
+    },
+    "Backup & Sync": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Backup und Synchronisierung" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Backup & Sync" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copia de seguridad y sincronización" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Respaldo y sincronización" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Sauvegarde et synchronisation" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Backup e sincronizzazione" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "バックアップと同期" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "백업 및 동기화" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Backup e sincronização" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Cópia de segurança e sincronização" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "备份与同步" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "備份與同步" } }
+      }
+    },
+    "Clear Finish": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Klare Oberfläche" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Clear Finish" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Acabado transparente" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Acabado transparente" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Finition transparente" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Finitura trasparente" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "透明仕上げ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "투명 마감" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Acabamento transparente" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Acabamento transparente" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "透明饰面" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "透明表面" } }
+      }
+    },
+    "Colors": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Farben" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Colors" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Colores" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Colores" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Couleurs" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Colori" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "カラー" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "색상" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Cores" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Cores" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "颜色" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "顏色" } }
+      }
+    },
+    "Compact Notch": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Kompakte Notch" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Compact Notch" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Notch compacto" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Notch compacto" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Encoche compacte" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Notch compatto" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "コンパクトノッチ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "컴팩트 노치" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Notch compacto" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Notch compacto" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "紧凑刘海" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "精簡瀏海" } }
+      }
+    },
+    "Control Center is now in the Menu Bar": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Control Center ist jetzt in der Menüleiste" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Control Center is now in the Menu Bar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "El Centro de Control ahora está en la barra de menús" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "El Centro de Control ahora está en la barra de menús" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le Centre de contrôle est maintenant dans la barre des menus" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Il Centro di Controllo ora è nella barra dei menu" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "コントロールセンターがメニューバーに移動しました" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "제어 센터가 이제 메뉴 막대에 있습니다" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "O Centro de Controlo está agora na barra de menus" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "O Centro de Controlo está agora na barra de menus" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "控制中心现在位于菜单栏" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "控制中心現在位於選單列" } }
+      }
+    },
+    "Creative Hub": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Creative Hub" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Creative Hub" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Creative Hub" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Creative Hub" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Creative Hub" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Creative Hub" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "Creative Hub" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "Creative Hub" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Creative Hub" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Creative Hub" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "创意中心" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "創意中心" } }
+      }
+    },
+    "Creative Hub is paused while Control Center is in the Menu Bar.": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Der Kreativ-Hub pausiert, solange die Kontrollzentrale in der Menüleiste ist." } },
+        "en": { "stringUnit": { "state": "translated", "value": "Creative Hub is paused while Control Center is in the Menu Bar." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El Centro creativo está en pausa mientras el Centro de control está en la barra de menús." } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "El Centro creativo está en pausa mientras el Centro de control está en la barra de menús." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le Hub créatif est en pause tant que le Centre de contrôle est dans la barre des menus." } },
+        "it": { "stringUnit": { "state": "translated", "value": "Il Creative Hub è in pausa finché il Centro di Controllo è nella barra dei menu." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "コントロールセンターがメニューバーにある間、クリエイティブハブは一時停止します。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "제어 센터가 메뉴 막대에 있는 동안 크리에이티브 허브가 일시 중지됩니다." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "O Hub criativo fica pausado enquanto o Centro de Controle está na barra de menus." } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "O Hub criativo fica em pausa enquanto o Centro de Controlo está na barra de menus." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "当控制中心位于菜单栏时，创意中心会暂停。" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "當控制中心位於選單列時，創意中心會暫停。" } }
+      }
+    },
+    "Desktop & Wallpaper": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Schreibtisch und Hintergrundbild" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Desktop & Wallpaper" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Escritorio y fondo de pantalla" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Escritorio y fondo de pantalla" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Bureau et fond d’écran" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Scrivania e sfondo" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "デスクトップと壁紙" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "데스크탑 및 배경화면" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Mesa e papel de parede" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Secretária e papel de parede" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "桌面与墙纸" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "桌面與背景圖片" } }
+      }
+    },
+    "Displays & Spaces": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Displays und Spaces" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Displays & Spaces" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pantallas y espacios" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Pantallas y espacios" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Écrans et espaces" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Schermi e spazi" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ディスプレイと操作スペース" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "디스플레이 및 Spaces" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Monitores e Spaces" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Monitores e Spaces" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "显示器与空间" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "顯示器與空間" } }
+      }
+    },
+    "Dock Widgets": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Dock-Widgets" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Dock Widgets" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Widgets del Dock" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Widgets del Dock" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Widgets du Dock" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Widget del Dock" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "Dockウィジェット" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "Dock 위젯" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Widgets do Dock" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Widgets da Dock" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "程序坞小组件" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "Dock 小工具" } }
+      }
+    },
+    "Dock Windows & Hover Previews": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Dock-Fenster und Zeigervorschauen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Dock Windows & Hover Previews" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ventanas del Dock y vistas previas al posar el puntero" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Ventanas del Dock y vistas previas al pasar el puntero" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Fenêtres du Dock et aperçus au survol" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Finestre del Dock e anteprime al passaggio" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "Dockウインドウとホバープレビュー" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "Dock 윈도우 및 포인터 미리보기" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Janelas do Dock e prévias ao passar o cursor" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Janelas da Dock e pré-visualizações ao passar o cursor" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "程序坞窗口与悬停预览" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "Dock 視窗與停留預覽" } }
+      }
+    },
+    "Edge Bar": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Randleiste" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Edge Bar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Barra de borde" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Barra de borde" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Barre de bord" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Barra sul bordo" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "エッジバー" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "가장자리 막대" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Barra de borda" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Barra de margem" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "边缘栏" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "邊緣列" } }
+      }
+    },
+    "Focus & Quit Behavior": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fokus und Beenden" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Focus & Quit Behavior" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Foco y cierre de apps" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Enfoque y cierre de apps" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Focus et fermeture des apps" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Attivazione e uscita" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フォーカスと終了" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "포커스 및 종료 동작" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Foco e encerramento" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Foco e saída" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "焦点与退出行为" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "焦點與結束行為" } }
+      }
+    },
+    "Frosted Finish": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Mattierte Oberfläche" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Frosted Finish" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Acabado esmerilado" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Acabado esmerilado" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Finition dépolie" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Finitura satinata" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "すりガラス仕上げ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "반투명 마감" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Acabamento fosco" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Acabamento fosco" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "磨砂饰面" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "霧面表面" } }
+      }
+    },
+    "Full Notch": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Große Notch" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Full Notch" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Notch completo" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Notch completo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Encoche complète" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Notch esteso" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フルノッチ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "전체 노치" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Notch completo" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Notch completo" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "完整刘海" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "完整瀏海" } }
+      }
+    },
     "\n\nIf simply turning the switch back on works, KatiKati restarts itself and there is nothing else to do; going through the cleanup above means reopening it manually afterwards.\nAlso, windows the taskbar had moved out of its way may sit one taskbar height short — maximizing them once puts them back.": {
       "localizations": {
         "de": {
