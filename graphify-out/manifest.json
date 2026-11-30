@@ -690,9 +690,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/ChipBadgeView.swift": {
-    "mtime": 1795989121.7840316,
-    "seen": 1795994960.229609,
-    "ast_hash": "28d90c8cacd8855966c2098bfafb3436",
+    "mtime": 1796063850.2997055,
+    "seen": 1796064179.159062,
+    "ast_hash": "f20460af106611fc7de2b69941fbc5b3",
     "semantic_hash": ""
   },
   "App/Scenes/ChipPanel/ChipPanelModel.swift": {
@@ -1878,9 +1878,9 @@
     "semantic_hash": ""
   },
   "Core/Support/IconSet.swift": {
-    "mtime": 1795988798.87846,
-    "seen": 1795994960.230133,
-    "ast_hash": "0b7843b14750c1dd61bd96577fd838e5",
+    "mtime": 1796063850.2927644,
+    "seen": 1796064179.159491,
+    "ast_hash": "8b793ca48307e4e798f322561880bde3",
     "semantic_hash": ""
   },
   "Core/Support/InstallLineage.swift": {
@@ -3559,9 +3559,9 @@
     "semantic_hash": "2ee58def8ee01d13235ff328416461cc"
   },
   "Tests/Unit/IconSetTests.swift": {
-    "mtime": 1795988798.8793187,
-    "seen": 1795994960.230983,
-    "ast_hash": "5c60f483521067942b8d84a4f2b7741d",
+    "mtime": 1796063850.3009694,
+    "seen": 1796064179.16005,
+    "ast_hash": "cad72d20d185a479f280fa2238587b57",
     "semantic_hash": ""
   },
   "Tests/Unit/InstallLineageTests.swift": {
