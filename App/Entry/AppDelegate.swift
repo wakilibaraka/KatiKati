@@ -2002,18 +2002,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// The forced modes are warned about as well as labelled: a toast the moment the switch flips.
-    func announcePlacementPolicy(_ policy: DockClearance, overlap: WidgetOverlap) {
-        if policy == .allowUnderDock {
+    private func showPlacementWarning(_ warning: DesktopPlacementSwitch.Warning) {
+        switch warning {
+        case .behindDock:
             shortcutToast.show(
                 String(localized: "Widgets can now sit behind Dock II"),
-                symbol: "exclamationmark.triangle.fill",
+                symbol: warning.symbol,
                 seconds: 2.6
             )
-        }
-        if overlap == .stack {
+        case .overlapping:
             shortcutToast.show(
                 String(localized: "Widgets may now overlap each other"),
-                symbol: "square.stack.3d.down.right.fill",
+                symbol: warning.symbol,
                 seconds: 2.6
             )
         }
@@ -2022,20 +2022,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Settings › Desktop Layout: one call for both rows, so the reflow and the republish always
     /// happen together and the peer never reads a policy the boxes are not running.
     func applyPlacementPolicy(dockClearance raw: String, overlap overlapRaw: String, announce: Bool) {
-        UserDefaults.standard.set(raw, forKey: DesktopCanvasConfig.dockClearanceKey)
-        UserDefaults.standard.set(overlapRaw, forKey: DesktopCanvasConfig.overlapKey)
-        let policy = DesktopDockClearance.policy(raw: raw)
-        if announce { announcePlacementPolicy(policy, overlap: DesktopDockClearance.overlap(raw: overlapRaw)) }
+        let outcome = DesktopPlacementSwitch(defaults: .standard)
+            .apply(dockClearance: raw, overlap: overlapRaw)
+        if announce {
+            for warning in outcome.warnings { showPlacementWarning(warning) }
+        }
         refreshWidgetPlacement()
         NSLog(
-            "desktop placement: policy=%@ overlap=%@ bands=%d work=%@",
-            policy.rawValue,
-            DesktopDockClearance.overlap(raw: overlapRaw).rawValue,
+            "desktop placement: policy=%@ overlap=%@ bands=%d work=%@ warnings=%@",
+            outcome.publication.dockClearance,
+            outcome.publication.overlap,
             dockBands().count,
             NSScreen.screens.map {
                 let area = desktopCanvasCoordinator?.workArea(for: $0) ?? $0.visibleFrame
                 return "\(Int(area.width))x\(Int(area.height))"
-            }.joined(separator: ",")
+            }.joined(separator: ","),
+            outcome.warnings.map(\.rawValue).joined(separator: ",")
         )
     }
 

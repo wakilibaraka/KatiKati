@@ -267,14 +267,14 @@ final class DesktopCanvasCoordinator {
         in area: CGRect,
         size: CGSize? = nil
     ) -> CGRect {
-        var frame = DesktopLayoutEngine.initialPlacement(
-            existing: overlapPolicy == .stack ? [] : siblings,
-            visibleFrame: area,
+        DesktopDockClearance.initialPlacement(
+            existing: siblings,
+            in: area,
+            overlap: overlapPolicy,
+            size: size ?? DesktopWidgetItem.defaultFolderSize,
             gap: snapGap,
             edgeMargin: edgeMargin
         )
-        if let size { frame.size = size }
-        return frame
     }
 
     func addFolderBox(at url: URL) {

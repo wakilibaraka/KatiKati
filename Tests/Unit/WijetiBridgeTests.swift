@@ -239,6 +239,144 @@ final class WijetiBridgeTests: XCTestCase {
         XCTAssertEqual(read.widgetLayout.dockClearance, "allowUnderDock")
     }
 
+    // MARK: - The Settings › Desktop Layout switches
+
+    /// A scratch suite, so the test never reads or writes the user's real policy keys.
+    private func scratchDefaults() -> (suite: UserDefaults, name: String) {
+        let name = "com.katikati.placement.action.\(UUID().uuidString)"
+        let suite = UserDefaults(suiteName: name)!
+        suite.removePersistentDomain(forName: name)
+        return (suite, name)
+    }
+
+    private var bottomBand: DockBand {
+        band(CGRect(x: 0, y: 0, width: 1440, height: 74))
+    }
+
+    private func workArea(_ policy: DockClearance) -> CGRect {
+        DesktopDockClearance.workArea(
+            visibleFrame: visible, screenFrame: screen, bands: [bottomBand], policy: policy
+        )
+    }
+
+    /// The real handler behind the Dock Clearance row: persist, warn once, and the next layout
+    /// pass (which reads the persisted value, as `AppDelegate` and the bridge do) stops trimming.
+    func testPlacementSwitchPutsBoxesUnderTheDockAndWarnsOnce() throws {
+        let (defaults, name) = scratchDefaults()
+        defer { defaults.removePersistentDomain(forName: name) }
+
+        let before = workArea(DesktopDockClearance.policy(defaults: defaults))
+        let outcome = DesktopPlacementSwitch(defaults: defaults)
+            .apply(dockClearance: "allowUnderDock", overlap: "spread")
+
+        XCTAssertEqual(outcome.warnings, [.behindDock])
+        XCTAssertEqual(defaults.string(forKey: DesktopCanvasConfig.dockClearanceKey), "allowUnderDock")
+
+        let policy = DesktopDockClearance.policy(defaults: defaults)
+        let overlap = DesktopDockClearance.overlap(defaults: defaults)
+        let after = workArea(policy)
+        let underDock = CGRect(x: 200, y: 0, width: 320, height: 200)
+        let coveredBefore = DesktopDockClearance.isCovered(underDock, screenFrame: screen, bands: [bottomBand])
+        let forced = DesktopDockClearance.initialPlacement(
+            existing: [], in: after, overlap: overlap, gap: 12, edgeMargin: 12
+        )
+
+        print("desktop action: apply(dockClearance: allowUnderDock) persisted=\(policy.rawValue) "
+            + "warnings=\(outcome.warnings.count) copy=\"\(outcome.warnings.map(\.rawValue).joined(separator: " / "))\" "
+            + "workBefore=\(Int(before.width))x\(Int(before.height)) workAfter=\(Int(after.width))x\(Int(after.height)) "
+            + "published=\(outcome.publication.dockClearance)/\(outcome.publication.overlap) "
+            + "boxAtBottomCoveredByBand=\(coveredBefore) "
+            + "newBoxInside=\(after.contains(forced))")
+
+        XCTAssertEqual(policy, .allowUnderDock)
+        XCTAssertEqual(after, visible, "forced mode keeps the whole visible frame")
+        XCTAssertEqual(before.height, visible.height - 74 - DesktopDockClearance.gap, accuracy: 0.001)
+        XCTAssertTrue(coveredBefore, "a box at the bottom is behind the band once cleared to it")
+        XCTAssertTrue(after.contains(forced), "a new box still lands inside the work area")
+    }
+
+    func testPlacementSwitchStacksInsideTheWorkAreaAndWarnsOnce() throws {
+        let (defaults, name) = scratchDefaults()
+        defer { defaults.removePersistentDomain(forName: name) }
+
+        let outcome = DesktopPlacementSwitch(defaults: defaults)
+            .apply(dockClearance: "keepClear", overlap: "stack")
+        XCTAssertEqual(outcome.warnings, [.overlapping])
+        XCTAssertEqual(defaults.string(forKey: DesktopCanvasConfig.overlapKey), "stack")
+
+        let area = workArea(DesktopDockClearance.policy(defaults: defaults))
+        let overlap = DesktopDockClearance.overlap(defaults: defaults)
+        let first = DesktopDockClearance.initialPlacement(
+            existing: [], in: area, overlap: .spread, gap: 12, edgeMargin: 12
+        )
+        let spreadSecond = DesktopDockClearance.initialPlacement(
+            existing: [first], in: area, overlap: .spread, gap: 12, edgeMargin: 12
+        )
+        let stackedSecond = DesktopDockClearance.initialPlacement(
+            existing: [first], in: area, overlap: overlap, gap: 12, edgeMargin: 12
+        )
+
+        let overlapPairs = first.intersects(stackedSecond) ? 1 : 0
+        let inside = [first, stackedSecond].filter { area.contains($0) }.count
+
+        print("desktop action: apply(overlap: stack) persisted=\(overlap.rawValue) "
+            + "warnings=\(outcome.warnings.count) copy=\"\(outcome.warnings.map(\.rawValue).joined(separator: " / "))\" "
+            + "work=\(Int(area.width))x\(Int(area.height)) boxes=2 overlaps=\(overlapPairs) "
+            + "inside=\(inside)/2 spreadSecondOverlaps=\(spreadSecond.intersects(first))")
+
+        XCTAssertEqual(overlap, .stack)
+        XCTAssertEqual(stackedSecond, first, "stacking drops every new box on the same origin")
+        XCTAssertGreaterThan(overlapPairs, 0)
+        XCTAssertEqual(inside, 2)
+        XCTAssertFalse(spreadSecond.intersects(first), "spread still avoids the first box")
+    }
+
+    func testPlacementSwitchDoesNotWarnTwiceForTheSameMode() {
+        let (defaults, name) = scratchDefaults()
+        defer { defaults.removePersistentDomain(forName: name) }
+        let action = DesktopPlacementSwitch(defaults: defaults)
+
+        let first = action.apply(dockClearance: "allowUnderDock", overlap: "stack")
+        let second = action.apply(dockClearance: "allowUnderDock", overlap: "stack")
+
+        print("desktop action: repeat apply warnings=\(first.warnings.count) then \(second.warnings.count)")
+        XCTAssertEqual(first.warnings, [.behindDock, .overlapping])
+        XCTAssertTrue(second.warnings.isEmpty, "re-selecting the active modes must stay silent")
+    }
+
+    /// The shared-state half: what the switch publishes survives the bridge file and comes back as
+    /// the policy a relaunched app would run.
+    func testPlacementSwitchPublicationRoundTripsThroughTheBridgeFile() throws {
+        let (defaults, name) = scratchDefaults()
+        defer { defaults.removePersistentDomain(forName: name) }
+
+        let outcome = DesktopPlacementSwitch(defaults: defaults)
+            .apply(dockClearance: "allowUnderDock", overlap: "stack")
+        let state = KatiKatiBridgeState(
+            peer: peer(41, BridgeContract.katiKatiBundleID),
+            delegatedSurfaces: [],
+            dockBands: [bottomBand],
+            widgetLayout: outcome.publication
+        )
+        let file = BridgeFile(url: paths.katiKatiState)
+        try file.write(state)
+        let read = try XCTUnwrap(file.read(KatiKatiBridgeState.self))
+
+        defaults.synchronize()
+        let relaunched = UserDefaults(suiteName: name)!
+
+        print("desktop action: published=\(read.widgetLayout.dockClearance)/\(read.widgetLayout.overlap) "
+            + "reloaded=\(DesktopDockClearance.policy(defaults: relaunched).rawValue)"
+            + "/\(DesktopDockClearance.overlap(defaults: relaunched).rawValue) "
+            + "bands=\(read.dockBands.count)")
+
+        XCTAssertEqual(read.widgetLayout, outcome.publication)
+        XCTAssertEqual(DesktopDockClearance.policy(raw: read.widgetLayout.dockClearance), .allowUnderDock)
+        XCTAssertEqual(DesktopDockClearance.overlap(raw: read.widgetLayout.overlap), .stack)
+        XCTAssertEqual(DesktopDockClearance.policy(defaults: relaunched), .allowUnderDock)
+        XCTAssertEqual(DesktopDockClearance.overlap(defaults: relaunched), .stack)
+    }
+
     func testStateWrittenBeforePlacementExistedStillLoads() throws {
         let state = KatiKatiBridgeState(peer: peer(41, BridgeContract.katiKatiBundleID),
                                         delegatedSurfaces: [])

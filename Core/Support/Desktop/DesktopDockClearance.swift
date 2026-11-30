@@ -88,6 +88,28 @@ enum DesktopDockClearance {
         WidgetPlacementRules.isCovered(bridge(frame), by: bands, on: bridge(screenFrame))
     }
 
+    // MARK: - Placement
+
+    /// Where a new box lands. `spread` asks the layout engine for a free slot; `stack` hands it an
+    /// empty desktop, so every new box drops on the cascade origin the user asked for instead of
+    /// hunting for a gap that keeps them apart.
+    static func initialPlacement(
+        existing: [CGRect],
+        in workArea: CGRect,
+        overlap: WidgetOverlap,
+        size: CGSize = DesktopWidgetItem.defaultFolderSize,
+        gap: CGFloat,
+        edgeMargin: CGFloat
+    ) -> CGRect {
+        DesktopLayoutEngine.initialPlacement(
+            existing: overlap == .stack ? [] : existing,
+            size: size,
+            visibleFrame: workArea,
+            gap: gap,
+            edgeMargin: edgeMargin
+        )
+    }
+
     // MARK: - Rect conversion
 
     static func bridge(_ rect: CGRect) -> BridgeRect {
@@ -105,6 +127,59 @@ enum DesktopDockClearance {
             y: CGFloat(rect.y),
             width: CGFloat(rect.width),
             height: CGFloat(rect.height)
+        )
+    }
+}
+
+/// What the two rows in Settings › Desktop Layout do, in one place.
+///
+/// `AppDelegate` calls this and the tests call the same thing, so the path that ships is the path
+/// that is proven: both policies are written under the keys the layout and the bridge read, and a
+/// forced mode that was just switched *on* is reported once, so the caller can raise the warning
+/// toast exactly once. Re-selecting the mode already in force reports nothing.
+struct DesktopPlacementSwitch {
+    /// A forced mode the user just turned on. The raw value is the toast copy, so the warning the
+    /// user reads and the warning the test asserts on are the same string.
+    enum Warning: String, CaseIterable, Equatable {
+        case behindDock = "Widgets can now sit behind Dock II"
+        case overlapping = "Widgets may now overlap each other"
+
+        var symbol: String {
+            switch self {
+            case .behindDock: return "exclamationmark.triangle.fill"
+            case .overlapping: return "square.stack.3d.down.right.fill"
+            }
+        }
+    }
+
+    struct Outcome: Equatable {
+        /// At most one entry per forced mode, and only for a mode this call switched on.
+        var warnings: [Warning] = []
+        /// Exactly what the bridge publishes for the peer, built from the persisted values.
+        var publication = WidgetLayoutPublication()
+    }
+
+    var defaults: UserDefaults = .standard
+
+    func apply(dockClearance rawDock: String, overlap rawOverlap: String) -> Outcome {
+        let wasBehindDock = DesktopDockClearance.policy(defaults: defaults) == .allowUnderDock
+        let wasStacked = DesktopDockClearance.overlap(defaults: defaults) == .stack
+
+        defaults.set(rawDock, forKey: DesktopCanvasConfig.dockClearanceKey)
+        defaults.set(rawOverlap, forKey: DesktopCanvasConfig.overlapKey)
+
+        let policy = DesktopDockClearance.policy(raw: rawDock)
+        let overlap = DesktopDockClearance.overlap(raw: rawOverlap)
+        var warnings: [Warning] = []
+        if policy == .allowUnderDock, !wasBehindDock { warnings.append(.behindDock) }
+        if overlap == .stack, !wasStacked { warnings.append(.overlapping) }
+
+        return Outcome(
+            warnings: warnings,
+            publication: WidgetLayoutPublication(
+                dockClearance: policy.rawValue,
+                overlap: overlap.rawValue
+            )
         )
     }
 }
