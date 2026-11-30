@@ -34,6 +34,12 @@ final class DesktopBoxStoreTests: XCTestCase {
         XCTAssertEqual(reloaded.items.map(\.title), ["One", "Two"])
     }
 
+    func testDefaultLayoutSeedsOnlyTodoAndQuickCapture() {
+        // The Clock is opt-in: a fresh desktop must stay "just the wallpaper" until the user adds a widget.
+        XCTAssertFalse(DesktopCanvasConfig.defaultSeedKinds.contains(.clock))
+        XCTAssertEqual(DesktopCanvasConfig.defaultSeedKinds, [.todo, .quickCapture])
+    }
+
     func testClockWidgetKindRoundTripsThroughTheArchive() throws {
         let url = tempDir.appendingPathComponent("desktop-boxes.json")
         let store = DesktopBoxStore(storageURL: url, debounceInterval: 0.01)

@@ -1940,8 +1940,8 @@ final class MusicMenuBarLyricsBridge {
 
 // MARK: - DW-13 · layered wallpaper clock
 
-/// The clock face shared by the desktop layer and the lock-screen layer. iOS's trick is that the type sits on the
-/// picture rather than in a window frame: a soft shadow, an optional frosted plate, and nothing else competing.
+/// The lock-screen clock face. Nothing here is ever composited into the wallpaper image: the picture is painted by
+/// the CoreGraphics renderers alone, and the time is drawn by this view over the lock screen only.
 struct WallpaperClockFace: View {
     let config: WallpaperWidgetConfig
     let date: Date

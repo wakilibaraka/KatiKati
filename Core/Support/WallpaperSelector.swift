@@ -605,9 +605,10 @@ extension SkyAtmosphere {
     }
 }
 
-// MARK: - DW-13 · layered wallpaper clock widgets
+// MARK: - DW-13 · clock widget settings
 
-/// How the clock sits on the picture: a frosted glass plate, bare type with a shadow, or heavy display type.
+/// How the time is set: light type, or heavy display type. These values ride on the lock screen and the Clock
+/// desktop widget only — the wallpaper picture itself is never drawn on.
 enum WallpaperClockStyle: String, CaseIterable, Codable, Sendable {
     case glass, plain, bold
 }
@@ -630,8 +631,8 @@ struct WallpaperWidgetConfig: Equatable, Codable, Sendable {
     )
 }
 
-/// UserDefaults-backed, like the other surface configs, with one change notification so both layers repaint
-/// without polling.
+/// UserDefaults-backed, like the other surface configs, with one change notification so the lock-screen clock and
+/// the Clock desktop widget repaint without polling.
 enum WallpaperWidgetStore {
     static let configKey = "com.katikati.wallpaper.widgets.v1"
     static let didChangeNotification = Notification.Name("com.katikati.wallpaper.widgetsDidChange")

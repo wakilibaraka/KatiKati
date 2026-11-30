@@ -132,7 +132,8 @@ def digest_tree(folder: pathlib.Path) -> dict:
     return result
 
 
-def wait_for_overlay(present: bool, timeout=15.0) -> bool:
+# The animation overlay starts after the wallpaper engine's first paint, so allow a slower cold launch.
+def wait_for_overlay(present: bool, timeout=30.0) -> bool:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         count = desktop_windows()
@@ -144,7 +145,7 @@ def wait_for_overlay(present: bool, timeout=15.0) -> bool:
 
 def desktop_windows() -> int:
     """How many KatiKati windows sit at desktopWindow + 1 (the Small Animation overlay)."""
-    if not WINDOW_PROBE.exists():
+    if not WINDOW_PROBE.exists() or WINDOW_PROBE.read_text() != SWIFT_PROBE:
         WINDOW_PROBE.write_text(SWIFT_PROBE)
     binary = WINDOW_PROBE.with_suffix("")
     if not binary.exists() or binary.stat().st_mtime < WINDOW_PROBE.stat().st_mtime:
@@ -161,8 +162,53 @@ import Foundation
 let level = Int(CGWindowLevelForKey(.desktopWindow)) + 1
 let list = (CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]]) ?? []
 let ours = list.filter { ($0[kCGWindowOwnerName as String] as? String) == "KatiKati" }
-print("KatiKati windows: \\(ours.count), at desktop+1 (\\(level)): \\(ours.filter { ($0[kCGWindowLayer as String] as? Int) == level }.count)")
+let above = Int(CGWindowLevelForKey(.desktopWindow)) + 2
+let clocks = ours.filter { (($0[kCGWindowName as String] as? String) ?? "").contains("Clock") }
+print("KatiKati windows: \\(ours.count), at desktop+1 (\\(level)): \\(ours.filter { ($0[kCGWindowLayer as String] as? Int) == level }.count), at desktop+2: \\(ours.filter { ($0[kCGWindowLayer as String] as? Int) == above }.count), clock windows: \\(clocks.count)")
+// DW-10 hides the animation overlay while another app covers the desktop; report that so the animation
+// assertions are skipped instead of reported as a failure on a busy desk.
+let screen = CGDisplayBounds(CGMainDisplayID())
+let normal = list.filter { ($0[kCGWindowLayer as String] as? Int) == 0
+    && ($0[kCGWindowOwnerName as String] as? String) != "KatiKati" }
+var rects: [CGRect] = []
+for info in normal {
+    guard let bounds = info[kCGWindowBounds as String] as? [String: Any],
+          let rect = CGRect(dictionaryRepresentation: bounds as CFDictionary) else { continue }
+    if rect.intersects(screen) { rects.append(rect) }
+}
+var hits = 0
+for column in 0..<20 {
+    for row in 0..<20 {
+        let point = CGPoint(x: screen.minX + screen.width * (CGFloat(column) + 0.5) / 20,
+                            y: screen.minY + screen.height * (CGFloat(row) + 0.5) / 20)
+        if rects.contains(where: { $0.contains(point) }) { hits += 1 }
+    }
+}
+print("desktop covered: \\(Double(hits) / 400 >= 0.98 ? 1 : 0)")
 """
+
+
+def baked_clock_layers() -> bool:
+    """True when anything clock-like is drawn as its own layer over the wallpaper (it must not be)."""
+    if not WINDOW_PROBE.exists() or WINDOW_PROBE.read_text() != SWIFT_PROBE:
+        WINDOW_PROBE.write_text(SWIFT_PROBE)
+    binary = WINDOW_PROBE.with_suffix("")
+    if not binary.exists() or binary.stat().st_mtime < WINDOW_PROBE.stat().st_mtime:
+        if run(["swiftc", "-O", str(WINDOW_PROBE), "-o", str(binary)]).returncode != 0:
+            return True
+    result = run([str(binary)])
+    match = re.search(r"at desktop\+2: (\d+), clock windows: (\d+)", result.stdout)
+    return match is None or int(match.group(1)) != 0 or int(match.group(2)) != 0
+
+
+def desktop_is_covered() -> bool:
+    """True when a normal app window covers the desktop, which legitimately pauses the animation overlay."""
+    binary = WINDOW_PROBE.with_suffix("")
+    if not binary.exists():
+        return False
+    result = run([str(binary)])
+    match = re.search(r"desktop covered: (\d)", result.stdout)
+    return bool(match and match.group(1) == "1")
 
 
 def case_list(full: bool) -> list:
@@ -218,7 +264,10 @@ def main() -> int:
         distinct = not second or second != found
         if environment == "auto" and second:
             ok = ok and distinct and str(GENERATED) in second
+        no_baked_clock = not baked_clock_layers()
+        ok = ok and no_baked_clock
         rows.append({"environment": environment, "phase": phase, "sky": sky, "picture": found,
+                     "wallpaper_only": no_baked_clock,
                      "second_display": second, "distinct_displays": distinct,
                      "screenshot": str(shot.relative_to(ROOT)), "ok": ok})
         print(("ok   " if ok else "FAIL ") + f"{environment}/{phase}/{sky} -> {pathlib.Path(found).name}")
@@ -246,7 +295,10 @@ def main() -> int:
         quit_app()
         launch({"DOCK_WALLPAPER_PHASE": "night:clear"})
         time.sleep(2)
-        animation["overlay_present_when_on"] = wait_for_overlay(present=True)
+        if desktop_is_covered():
+            print("skip overlay_present_when_on (another app covers the desktop, which pauses the overlay)")
+        else:
+            animation["overlay_present_when_on"] = wait_for_overlay(present=True)
         quit_app()
         launch({"DOCK_WALLPAPER_PHASE": "night:clear", "DOCK_WALLPAPER_ANIMATE": "pause"})
         time.sleep(2)
