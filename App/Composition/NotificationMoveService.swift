@@ -45,6 +45,15 @@ final class NotificationMoveService: ObservableObject {
         refresh()
     }
 
+    func resetPlacementSettings() {
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: Self.positionKey)
+        defaults.removeObject(forKey: NotificationPlacementRule.storageKey)
+        rule = NotificationPlacementRule(global: .topCenter)
+        setEnabled(WellnessDefaults.Item.moveBanners.defaultEnabled)
+        if isEnabled { moveAll() }
+    }
+
     func setGlobalSlot(_ new: NotificationSlot) {
         guard new != rule.global else { return }
         rule = rule.withGlobal(new)

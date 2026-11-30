@@ -81,6 +81,15 @@ enum MusicSurfaceConfig {
     static let favoritesKey = "com.katikati.music.favorites"
     /// Same stored key the notch track uses for its lock-screen extra, so there is one switch in the app.
     static let lockScreenCardKey = "com.katikati.liquid.lockScreenEnabled"
+
+    static func resetExperimentalPreferences(defaults: UserDefaults = .standard) {
+        for key in [wallpaperEnabledKey, wallpaperClassicKey, wallpaperAnimatedKey, lockScreenCardKey,
+                    lockVolumeKey, LockScreenPrefs.calendarEnabledKey, LockScreenPrefs.calendarDetailKey,
+                    LockScreenPrefs.glanceEnabledKey, LockScreenPrefs.fullArtBackdropKey] {
+            defaults.removeObject(forKey: key)
+        }
+        WallpaperWidgetStore.update({ $0.lockScreenClock = WallpaperWidgetConfig.default.lockScreenClock }, defaults: defaults)
+    }
     /// Posted after any of the keys above changes, so the wallpaper source and cards repaint without polling.
     static let didChangeNotification = Notification.Name("com.katikati.music.surfaceDidChange")
 
