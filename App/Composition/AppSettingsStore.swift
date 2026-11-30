@@ -210,6 +210,10 @@ final class AppSettingsStore: ObservableObject {
     @Published private(set) var switcherFilterPolicy = WindowFilterPolicy()
     @Published private(set) var pinnedAppHotkeys: [PinnedAppHotkey] = []
     @Published private(set) var greenButtonBehavior = GreenButtonBehavior.defaultValue
+    /// Bundle ids whose green button keeps the native full screen: games, emulators, players.
+    @Published private(set) var greenButtonKeepFullscreenApps: [String] = []
+    /// Reserve the Stage Manager strip beside every maximized or tiled window.
+    @Published private(set) var greenButtonReserveStageManager = false
     @Published private(set) var snapDragEnabled = false
     @Published private(set) var snapPreviewStyle = SnapPreviewStyle.outline
     @Published private(set) var snapEdgeMargin = 12.0
@@ -601,6 +605,8 @@ final class AppSettingsStore: ObservableObject {
         pinnedAppHotkeys = PinnedAppHotkeyValidation.validated(
             Self.decoded([PinnedAppHotkey].self, forKey: Keys.pinnedAppHotkeys, defaults: defaults) ?? [])
         greenButtonBehavior = GreenButtonBehavior(rawValue: defaults.string(forKey: Keys.greenButtonBehavior) ?? "") ?? .defaultValue
+        greenButtonKeepFullscreenApps = GreenButtonExceptions.stored(defaults)
+        greenButtonReserveStageManager = defaults.bool(forKey: Keys.greenButtonReserveStageManager)
         snapDragEnabled = defaults.bool(forKey: Keys.snapDragEnabled)
         snapPreviewStyle = SnapPreviewStyle(rawValue: defaults.string(forKey: Keys.snapPreviewStyle) ?? "") ?? .outline
         let storedSnapMargin = defaults.double(forKey: Keys.snapEdgeMargin)
@@ -1546,6 +1552,19 @@ final class AppSettingsStore: ObservableObject {
         guard greenButtonBehavior != behavior else { return }
         greenButtonBehavior = behavior
         defaults.set(behavior.rawValue, forKey: Keys.greenButtonBehavior)
+    }
+
+    func setGreenButtonKeepFullscreenApps(_ bundleIDs: [String]) {
+        let sanitized = GreenButtonExceptions.sanitized(bundleIDs)
+        guard sanitized != greenButtonKeepFullscreenApps else { return }
+        greenButtonKeepFullscreenApps = sanitized
+        defaults.set(sanitized, forKey: Keys.greenButtonKeepFullscreenApps)
+    }
+
+    func setGreenButtonReserveStageManager(_ value: Bool) {
+        guard greenButtonReserveStageManager != value else { return }
+        greenButtonReserveStageManager = value
+        defaults.set(value, forKey: Keys.greenButtonReserveStageManager)
     }
 
     func setSnapDragEnabled(_ value: Bool) {
@@ -2510,6 +2529,8 @@ private enum Keys {
     static let switcherFilterPolicy = "com.katikati.switcher.filterPolicy"
     static let pinnedAppHotkeys = "com.katikati.switcher.pinnedAppHotkeys"
     static let greenButtonBehavior = "com.katikati.greenButton.behavior"
+    static let greenButtonKeepFullscreenApps = GreenButtonExceptions.defaultsKey
+    static let greenButtonReserveStageManager = StageManagerReserve.enabledKey
     static let snapDragEnabled = "com.katikati.snap.dragEnabled"
     static let snapPreviewStyle = "com.katikati.snap.previewStyle"
     static let snapEdgeMargin = "com.katikati.snap.edgeMargin"

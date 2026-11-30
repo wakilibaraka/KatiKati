@@ -35816,82 +35816,6 @@
         }
       }
     },
-    "Clicking the green button": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klick auf den grünen Button"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clicking the green button"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Al hacer clic en el botón verde"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Al hacer clic en el botón verde"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clic sur le bouton vert"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clic sul pulsante verde"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "緑のボタンをクリックしたとき"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "초록색 버튼 클릭 시"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ao clicar no botão verde"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ao clicar no botão verde"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "点击绿色按钮时"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按下綠色按鈕時"
-          }
-        }
-      }
-    },
     "Clipboard": {
       "extractionState": "manual",
       "localizations": {
@@ -103810,82 +103734,6 @@
         }
       }
     },
-    "Maximize in Current Space": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im aktuellen Space maximieren"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maximize in Current Space"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maximizar en el espacio actual"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maximizar en el espacio actual"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agrandir dans l’espace actuel"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ingrandisci nello spazio attuale"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "現在のスペースで最大化"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "현재 Space에서 최대화"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maximizar no Espaço atual"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maximizar no Espaço atual"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在当前空间最大化"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在目前空間最大化"
-          }
-        }
-      }
-    },
     "Maximize quick action": {
       "localizations": {
         "de": {
@@ -112235,82 +112083,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "借助系統 Dock 預留可用區（免權限支撐）"
-          }
-        }
-      }
-    },
-    "Native Full Screen": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Natives Vollbild"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Native Full Screen"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pantalla completa nativa"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pantalla completa nativa"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plein écran natif"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schermo intero nativo"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ネイティブ全画面"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기본 전체 화면"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tela cheia nativa"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ecrã inteiro nativo"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "原生全屏"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "原生全螢幕"
           }
         }
       }
@@ -129935,82 +129707,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Option-Tab 視窗切換器"
-          }
-        }
-      }
-    },
-    "Option-click uses the native macOS Zoom behaviour.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Option-Klick verwendet das native macOS-Zoomverhalten."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Option-click uses the native macOS Zoom behaviour."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Option-clic usa el comportamiento de zoom nativo de macOS."
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Option-clic usa el comportamiento de zoom nativo de macOS."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Option-clic utilise le zoom natif de macOS."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Option-clic usa il comportamento di zoom nativo di macOS."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Option を押しながらクリックすると、macOS 標準のズーム動作になります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Option-클릭은 macOS 기본 확대 동작을 사용합니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Option-clique usa o comportamento nativo de zoom do macOS."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Option-clique usa o comportamento de zoom nativo do macOS."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按住 Option 点击会使用 macOS 原生缩放行为。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按住 Option 點擊會使用 macOS 原生縮放行為。"
           }
         }
       }
@@ -196175,83 +195871,6 @@
         }
       }
     },
-    "This mode watches the green button through a global click observer. If a click ever feels delayed, switch back to Native Full Screen.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieser Modus beobachtet den grünen Button über einen globalen Klick-Listener. Falls sich ein Klick verzögert anfühlt, wechsle zurück zu „Natives Vollbild“."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This mode watches the green button through a global click observer. If a click ever feels delayed, switch back to Native Full Screen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este modo observa el botón verde mediante un monitor global de clics. Si algún clic se siente lento, vuelve a «Pantalla completa nativa»."
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este modo observa el botón verde mediante un monitor global de clics. Si algún clic se siente lento, vuelve a «Pantalla completa nativa»."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce mode surveille le bouton vert via un observateur de clics global. Si un clic semble ralenti, revenez à « Plein écran natif »."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Questa modalità osserva il pulsante verde tramite un monitor globale dei clic. Se un clic sembra lento, torna a «Schermo intero nativo»."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このモードはグローバルなクリック監視で緑色のボタンを扱います。クリックに遅れを感じたら「ネイティブ全画面」に戻してください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 모드는 전역 클릭 감시로 녹색 버튼을 처리합니다. 클릭이 느리게 느껴지면 ‘기본 전체 화면’으로 되돌리세요."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este modo observa o botão verde por meio de um monitor global de cliques. Se algum clique parecer lento, volte para “Tela Cheia Nativa”."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Este modo observa o botão verde através de um monitor global de cliques. Se algum clique parecer lento, volte para «Ecrã Inteiro Nativo»."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此模式通过全局点击监听来接管绿色按钮。如果感觉点击有延迟，请切回“原生全屏”。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此模式透過全域點擊監聽來接管綠色按鈕。如果感覺點擊有延遲，請切回「原生全螢幕」。"
-          }
-        }
-      }
-    },
     "This page can't be read here — it may need JavaScript or a subscription.": {
       "extractionState": "manual",
       "localizations": {
@@ -219904,6 +219523,261 @@
             "value": "像 iOS 一樣疊加在鎖定畫面上的時鐘。桌布維持純淨的畫面；桌面端可在「桌面小工具」中加入時鐘小工具。每塊顯示器保留各自的場景。"
           }
         }
+      }
+    },
+    "Maximize windows" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Fenster maximieren" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Maximize windows" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Maximizar ventanas" } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Maximizar ventanas" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Maximiser les fenêtres" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Ingrandisci le finestre" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ウインドウを最大化" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "윈도우 최대화" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Maximizar janelas" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Maximizar janelas" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "最大化窗口" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "最大化視窗" } }
+      }
+    },
+    "The green button maximizes without creating another Space." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Der grüne Button maximiert, ohne einen weiteren Schreibtisch anzulegen." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The green button maximizes without creating another Space." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El botón verde maximiza sin crear otro espacio." } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "El botón verde maximiza sin crear otro espacio." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le bouton vert agrandit la fenêtre sans créer un autre espace." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Il pulsante verde ingrandisce senza creare un altro spazio." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "緑のボタンで、別のスペースを作らずに最大化します。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "초록색 버튼으로 다른 Space를 만들지 않고 최대화합니다." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O botão verde maximiza sem criar outro espaço." } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "O botão verde maximiza sem criar outro espaço." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "绿色按钮会将窗口最大化，而不会新建一个空间。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "綠色按鈕會將視窗最大化，而不會新增一個空間。" } }
+      }
+    },
+    "Override status" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Status der Übersteuerung" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Override status" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Estado del control" } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Estado del reemplazo" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "État du remplacement" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Stato della sostituzione" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "オーバーライドの状態" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "재정의 상태" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Estado da substituição" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Estado da substituição" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "覆盖状态" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "覆寫狀態" } }
+      }
+    },
+    "Accessibility required" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Bedienungshilfen erforderlich" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Accessibility required" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Se requiere Accesibilidad" } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Se requiere Accesibilidad" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Accessibilité requise" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Accessibilità richiesta" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アクセシビリティが必要です" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "손쉬운 사용 권한 필요" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Acessibilidade necessária" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Acessibilidade necessária" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "需要辅助功能权限" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "需要輔助使用權限" } }
+      }
+    },
+    "Paused" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Pausiert" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paused" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "En pausa" } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "En pausa" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "En pause" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "In pausa" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "一時停止中" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "일시 정지됨" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Em pausa" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Em pausa" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已暂停" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "已暫停" } }
+      }
+    },
+    "Starting…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Wird gestartet…" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Starting…" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Iniciando…" } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Iniciando…" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Démarrage…" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Avvio…" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "起動中…" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "시작 중…" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Iniciando…" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "A iniciar…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在启动…" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "正在啟動…" } }
+      }
+    },
+    "Green button override active" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Grüner-Button-Übersteuerung aktiv" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Green button override active" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Control del botón verde activo" } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Reemplazo del botón verde activo" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Remplacement du bouton vert actif" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Sostituzione del pulsante verde attiva" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "緑のボタンのオーバーライドが有効" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "초록색 버튼 재정의 활성화됨" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Substituição do botão verde ativa" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Substituição do botão verde ativa" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "绿色按钮覆盖已启用" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "綠色按鈕覆寫已啟用" } }
+      }
+    },
+    "Reserve space for Stage Manager" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Platz für Stage Manager reservieren" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reserve space for Stage Manager" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Reservar espacio para Stage Manager" } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Reservar espacio para Stage Manager" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Réserver de l’espace pour Stage Manager" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Riserva spazio per Stage Manager" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Stage Manager用のスペースを確保" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Stage Manager 공간 확보" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Reservar espaço para o Stage Manager" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Reservar espaço para o Stage Manager" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "为 Stage Manager 预留空间" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "為 Stage Manager 預留空間" } }
+      }
+    },
+    "Keep full screen in these apps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Vollbild in diesen Apps beibehalten" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep full screen in these apps" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mantener pantalla completa en estas apps" } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Mantener pantalla completa en estas apps" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Conserver le plein écran dans ces apps" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Mantieni schermo intero in queste app" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "これらのアプリではフルスクリーンを維持" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 앱에서는 전체 화면 유지" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Manter tela cheia nestes apps" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Manter ecrã inteiro nestas apps" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在这些应用中保留全屏" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "在這些 App 中保留全螢幕" } }
+      }
+    },
+    "No apps yet." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Noch keine Apps." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No apps yet." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aún no hay apps." } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Aún no hay apps." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Aucune app pour l’instant." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Ancora nessuna app." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アプリはまだありません。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "아직 앱이 없습니다." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Nenhum app ainda." } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Ainda não há apps." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "还没有应用。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "尚無 App。" } }
+      }
+    },
+    "Add an app" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "App hinzufügen" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add an app" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Añadir una app" } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Agregar una app" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ajouter une app" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Aggiungi un’app" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アプリを追加" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "앱 추가" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar um app" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Adicionar uma app" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "添加应用" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "加入 App" } }
+      }
+    },
+    "Browse…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Durchsuchen…" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Browse…" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Examinar…" } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Examinar…" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Parcourir…" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Sfoglia…" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "参照…" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "찾아보기…" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Procurar…" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Procurar…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "浏览…" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "瀏覽…" } }
+      }
+    },
+    "The green button keeps its macOS behaviour in these apps, so games, emulators and video players can still enter full screen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Der grüne Button behält in diesen Apps das macOS-Verhalten, sodass Spiele, Emulatoren und Videoplayer weiterhin ins Vollbild wechseln können." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The green button keeps its macOS behaviour in these apps, so games, emulators and video players can still enter full screen." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El botón verde conserva el comportamiento de macOS en estas apps, para que juegos, emuladores y reproductores de vídeo puedan seguir entrando en pantalla completa." } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "El botón verde conserva el comportamiento de macOS en estas apps, para que los juegos, emuladores y reproductores de video puedan seguir entrando en pantalla completa." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le bouton vert conserve son comportement macOS dans ces apps, afin que les jeux, émulateurs et lecteurs vidéo puissent toujours passer en plein écran." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Il pulsante verde mantiene il comportamento di macOS in queste app, così giochi, emulatori e lettori video possono ancora passare a schermo intero." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "これらのアプリでは緑のボタンがmacOS本来の動作を保つため、ゲーム、エミュレーター、動画プレーヤーはこれまでどおりフルスクリーンに切り替えられます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 앱에서는 초록색 버튼이 macOS의 원래 동작을 유지하므로 게임, 에뮬레이터, 동영상 플레이어가 계속 전체 화면으로 전환될 수 있습니다." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O botão verde mantém o comportamento do macOS nestes apps, para que jogos, emuladores e reprodutores de vídeo ainda possam entrar em tela cheia." } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "O botão verde mantém o comportamento do macOS nestas apps, para que jogos, emuladores e leitores de vídeo possam continuar a entrar em ecrã inteiro." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在这些应用中，绿色按钮仍保持 macOS 原本的行为，因此游戏、模拟器和视频播放器仍可进入全屏。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "在這些 App 中，綠色按鈕仍保持 macOS 原本的行為，因此遊戲、模擬器和影片播放器仍可進入全螢幕。" } }
+      }
+    },
+    "Keeps recent apps visible when maximizing or arranging windows, while Stage Manager and Show recent apps are on." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Hält zuletzt verwendete Apps sichtbar, wenn Fenster maximiert oder angeordnet werden, solange Stage Manager und „Zuletzt verwendete Apps anzeigen“ aktiv sind." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keeps recent apps visible when maximizing or arranging windows, while Stage Manager and Show recent apps are on." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mantiene visibles las apps recientes al maximizar u organizar ventanas, mientras Stage Manager y «Mostrar apps recientes» estén activados." } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Mantiene visibles las apps recientes al maximizar u organizar ventanas, mientras Stage Manager y «Mostrar apps recientes» estén activados." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Garde les apps récentes visibles lors de l’agrandissement ou de l’organisation des fenêtres, tant que Stage Manager et « Afficher les apps récentes » sont activés." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Mantiene visibili le app recenti quando ingrandisci o disponi le finestre, finché Stage Manager e «Mostra app recenti» sono attivi." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Stage Managerと「最近使ったアプリを表示」がオンのとき、ウインドウを最大化・整列しても最近使ったアプリが見える状態を保ちます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Stage Manager와 '최근 사용한 앱 보기'가 켜져 있을 때 윈도우를 최대화하거나 정렬해도 최근 사용한 앱이 보이게 유지합니다." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Mantém os apps recentes visíveis ao maximizar ou organizar janelas, enquanto o Stage Manager e «Mostrar apps recentes» estiverem ativados." } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Mantém as apps recentes visíveis ao maximizar ou organizar janelas, enquanto o Stage Manager e «Mostrar apps recentes» estiverem ativados." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在 Stage Manager 和“显示最近使用的应用”开启时，最大化或排列窗口也会让最近使用的应用保持可见。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "在 Stage Manager 和「顯示最近使用的 App」開啟時，最大化或排列視窗也會讓最近使用的 App 保持可見。" } }
+      }
+    },
+    "This mode watches the green button through a global click observer. If a click ever feels delayed, switch it off to get Native Full Screen back. Option-click always uses the native macOS full screen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Dieser Modus beobachtet den grünen Button über einen globalen Klick-Beobachter. Fühlt sich ein Klick verzögert an, schalte ihn aus, um wieder „Natives Vollbild“ zu erhalten. ⌥-Klick verwendet immer das native macOS-Vollbild." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This mode watches the green button through a global click observer. If a click ever feels delayed, switch it off to get Native Full Screen back. Option-click always uses the native macOS full screen." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Este modo observa el botón verde mediante un observador de clics global. Si algún clic se siente lento, desactívalo para recuperar la pantalla completa nativa. ⌥-clic siempre usa la pantalla completa nativa de macOS." } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Este modo observa el botón verde mediante un observador de clics global. Si algún clic se siente lento, desactívalo para recuperar la pantalla completa nativa. ⌥-clic siempre usa la pantalla completa nativa de macOS." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Ce mode observe le bouton vert via un observateur de clics global. Si un clic semble ralenti, désactivez-le pour retrouver le plein écran natif. ⌥-clic utilise toujours le plein écran natif de macOS." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Questa modalità osserva il pulsante verde tramite un osservatore di clic globale. Se un clic sembra rallentato, disattivala per tornare allo schermo intero nativo. ⌥-clic usa sempre lo schermo intero nativo di macOS." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "このモードではグローバルなクリック監視で緑のボタンを検出します。クリックが遅く感じる場合はオフにすると、macOS本来のフルスクリーンに戻ります。⌥キーを押しながらのクリックは常にmacOS本来のフルスクリーンになります。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 모드는 전역 클릭 감지로 초록색 버튼을 지켜봅니다. 클릭이 느리게 느껴지면 끄면 macOS의 전체 화면 동작으로 돌아갑니다. ⌥ 클릭은 항상 macOS의 전체 화면을 사용합니다." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Este modo observa o botão verde por meio de um observador de cliques global. Se algum clique parecer lento, desative-o para voltar à tela cheia nativa. ⌥-clique sempre usa a tela cheia nativa do macOS." } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Este modo observa o botão verde através de um observador de cliques global. Se algum clique parecer lento, desative-o para voltar ao ecrã inteiro nativo. ⌥-clique usa sempre o ecrã inteiro nativo do macOS." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此模式通过全局点击监听来识别绿色按钮。如果觉得点击有延迟，可关闭它恢复原生全屏。按住 ⌥ 点击始终使用 macOS 原生全屏。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "此模式透過全域點擊監聽來辨識綠色按鈕。如果覺得點擊有延遲，可關閉它回復原生全螢幕。按住 ⌥ 點擊一律使用 macOS 原生全螢幕。" } }
       }
     }
   },

@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Phase 12b/35 — the behaviour switches that used to sit on the Appearance tab (they change what
 /// the app does, not how it looks). Same keys, same copy; only the home moved to Advanced.
@@ -190,6 +191,186 @@ struct DockLayeringSettingsBlock: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This mode keeps Apple's Dock visible at the bottom, under KatiKati: it turns off Dock auto-hide and magnification, sets the Dock's icon size, and restarts the Dock. KatiKati puts your Dock settings back when you choose another mode.")
+        }
+    }
+}
+
+/// The Vorssaint-style **Maximize windows** card: one switch, a live status line, the per-app native
+/// full-screen list and the Stage Manager reserve. The switch replaces the old two-option picker —
+/// `.nativeFullscreen` is simply the off state, and stored values keep working.
+@MainActor
+struct GreenButtonSettingsBlock: View {
+    @ObservedObject var store: AppSettingsStore
+    @ObservedObject private var tap = GreenButtonZoomTap.shared
+    @State private var accessibilityGranted = AXIsProcessTrusted()
+    @State private var showsKeepFullscreen = true
+    @State private var pickedApp = ""
+
+    private var maximize: Bool { store.greenButtonBehavior == .maximizeInCurrentSpace }
+
+    private var status: GreenButtonOverrideStatus {
+        guard maximize else { return .off }
+        guard accessibilityGranted else { return .needsAccessibility }
+        if tap.isPaused { return .paused }
+        return tap.isRunning ? .active : .starting
+    }
+
+    var body: some View {
+        SettingsCard(Text("Green Button")) {
+            SettingsToggleRow(
+                Text("Maximize windows"),
+                isOn: Binding(
+                    get: { maximize },
+                    set: { store.setGreenButtonBehavior($0 ? .maximizeInCurrentSpace : .nativeFullscreen) }
+                ),
+                note: Text("The green button maximizes without creating another Space."),
+                info: greenButtonNote
+            )
+            SettingsDivider()
+            SettingsRow(Text("Override status")) { statusBadge }
+            SettingsDivider()
+            keepFullscreenList
+            SettingsDivider()
+            SettingsToggleRow(
+                Text("Reserve space for Stage Manager"),
+                isOn: Binding(get: { store.greenButtonReserveStageManager },
+                              set: store.setGreenButtonReserveStageManager),
+                note: Text("Keeps recent apps visible when maximizing or arranging windows, while Stage Manager and Show recent apps are on.")
+            )
+        }
+        .onAppear(perform: refreshPermission)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            refreshPermission()
+        }
+    }
+
+    private var statusBadge: some View {
+        HStack(spacing: 6) {
+            Image(systemName: status.symbol)
+                .font(.system(size: 11, weight: .semibold))
+            Text(status.title)
+                .font(.system(size: 12, weight: .medium))
+        }
+        .foregroundStyle(status.tint)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var keepFullscreenList: some View {
+        DisclosureGroup(isExpanded: $showsKeepFullscreen) {
+            VStack(alignment: .leading, spacing: 0) {
+                if store.greenButtonKeepFullscreenApps.isEmpty {
+                    Text("No apps yet.")
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, 6)
+                }
+                ForEach(store.greenButtonKeepFullscreenApps, id: \.self) { bundleID in
+                    SettingsRow(Text(verbatim: AppDisplayNameResolver.displayName(for: bundleID))) {
+                        Button { remove(bundleID) } label: {
+                            Image(systemName: "trash")
+                        }
+                        .buttonStyle(.plain)
+                        .help(Text("Remove"))
+                    }
+                }
+                SettingsRow(Text("Add an app")) {
+                    HStack(spacing: 8) {
+                        Picker(selection: $pickedApp) {
+                            Text("Choose App").tag("")
+                            ForEach(addableApps, id: \.bundleID) { app in
+                                Text(verbatim: app.name).tag(app.bundleID)
+                            }
+                        } label: { Text("App") }
+                        .labelsHidden()
+                        .frame(maxWidth: 160)
+                        Button("Add") { add(pickedApp) }
+                            .disabled(pickedApp.isEmpty)
+                        // Games often live outside /Applications, so browsing is offered beside the
+                        // running-app list.
+                        Button("Browse…") { browse() }
+                    }
+                }
+                SettingsNote(Text("The green button keeps its macOS behaviour in these apps, so games, emulators and video players can still enter full screen."))
+            }
+        } label: {
+            Text("Keep full screen in these apps").font(.system(size: 13, weight: .semibold))
+        }
+    }
+
+    private var greenButtonNote: String {
+        String(localized: "This mode watches the green button through a global click observer. If a click ever feels delayed, switch it off to get Native Full Screen back. Option-click always uses the native macOS full screen.")
+    }
+
+    private var addableApps: [(bundleID: String, name: String)] {
+        NSWorkspace.shared.runningApplications
+            .filter { $0.activationPolicy == .regular }
+            .compactMap { app in
+                guard let bundleID = app.bundleIdentifier,
+                      !store.greenButtonKeepFullscreenApps.contains(where: {
+                          $0.caseInsensitiveCompare(bundleID) == .orderedSame
+                      }) else { return nil }
+                return (bundleID, app.localizedName ?? bundleID)
+            }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    private func add(_ bundleID: String) {
+        guard !bundleID.isEmpty else { return }
+        store.setGreenButtonKeepFullscreenApps(store.greenButtonKeepFullscreenApps + [bundleID])
+        pickedApp = ""
+    }
+
+    private func remove(_ bundleID: String) {
+        store.setGreenButtonKeepFullscreenApps(
+            store.greenButtonKeepFullscreenApps.filter { $0 != bundleID }
+        )
+    }
+
+    private func browse() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        panel.allowedContentTypes = [.applicationBundle]
+        guard panel.runModal() == .OK,
+              let url = panel.url,
+              let bundleID = Bundle(url: url)?.bundleIdentifier else { return }
+        add(bundleID)
+    }
+
+    private func refreshPermission() {
+        accessibilityGranted = AXIsProcessTrusted()
+        guard maximize, accessibilityGranted, !tap.isRunning else { return }
+        tap.start()
+    }
+}
+
+private enum GreenButtonOverrideStatus {
+    case off, needsAccessibility, paused, starting, active
+
+    var title: String {
+        switch self {
+        case .off: return String(localized: "Off")
+        case .needsAccessibility: return String(localized: "Accessibility required")
+        case .paused: return String(localized: "Paused")
+        case .starting: return String(localized: "Starting…")
+        case .active: return String(localized: "Green button override active")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .off: return "minus.circle"
+        case .needsAccessibility, .paused, .starting: return "exclamationmark.circle"
+        case .active: return "checkmark.circle.fill"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .off: return .secondary
+        case .active: return .green
+        case .needsAccessibility, .paused, .starting: return .orange
         }
     }
 }
@@ -486,25 +667,7 @@ struct WindowManagementSettingsPane: View {
     private var windowsSection: some View {
         VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
             WindowFrameSettingsBlock()
-            SettingsCard(Text("Green Button")) {
-                SettingsPickerRow(
-                    Text("Clicking the green button"),
-                    selection: Binding(get: { store.greenButtonBehavior },
-                                       set: store.setGreenButtonBehavior),
-                    note: Text("Option-click uses the native macOS Zoom behaviour.")
-                ) {
-                    Text("Native Full Screen").tag(GreenButtonBehavior.nativeFullscreen)
-                    Text("Maximize in Current Space").tag(GreenButtonBehavior.maximizeInCurrentSpace)
-                }
-                // SN-5: maximize-in-place is the one setting that arms a global click tap, so the
-                // caveat sits where the choice is made instead of in a release note.
-                if store.greenButtonBehavior == .maximizeInCurrentSpace {
-                    Text("This mode watches the green button through a global click observer. If a click ever feels delayed, switch back to Native Full Screen.")
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+            GreenButtonSettingsBlock(store: store)
             SettingsCard {
                 DisclosureGroup(isExpanded: $showsDockLayering) {
                     DockLayeringSettingsBlock(store: store)
