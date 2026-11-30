@@ -171,7 +171,10 @@ enum TerrainMimicCatalog {
             if names(mountainWords) { return .mountain }
             if names(flowerWords) { return .flower }
             if names(plainWords) { return .plain }
-            if names(grassWords) || names(countrysideWords) { return .grass }
+            // DW-13 added grass; it must not swallow the DW-1 countryside rule: "Somerset Valley" is a
+            // valley, and only a word that names grass itself resolves to the grass scene.
+            if names(grassWords) { return .grass }
+            if names(countrysideWords) { return .countryside }
             if names(hillWords) { return .hill }
             // No word to go on: high latitudes read as mountain country, everything else as countryside.
             if let latitude, abs(latitude) >= 45 { return .alpine }

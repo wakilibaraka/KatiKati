@@ -755,7 +755,9 @@ final class AppSettingsStoreTests: XCTestCase {
                     throw NativeDockPreferencesError.commandFailed(executable: executable, status: 1)
                 }
             },
-            autohideReader: { nil }
+            // A readable state, so this exercises the stop-at-first-failure rule rather than the
+            // "cannot record what the user had, so do not hide the Dock" guard above it.
+            autohideReader: { NativeDockAutohideState(enabled: true, delay: 0.5) }
         )
 
         XCTAssertThrowsError(try service.apply(delay: 0.5))
