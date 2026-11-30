@@ -21,15 +21,6 @@ extension SettingsLayoutPane {
                 SettingsDivider()
                 // Three full-width rows, label left and control right, so the edges line up
                 // (a side-by-side pair left two unequal controls squeezed against each other).
-                SettingsSegmentedRow(Text("Position"), selection: Binding(
-                    get: { store.stripPlacementMap.global },
-                    set: { store.setStripPlacement($0) }
-                )) {
-                    Text("Bottom").tag(StripPlacement.bottom)
-                    Text("Left").tag(StripPlacement.left)
-                    Text("Right").tag(StripPlacement.right)
-                }
-                SettingsDivider()
                 SettingsSegmentedRow(Text("Bar Height"), selection: Binding(
                     get: { DockSizeClass.nearest(to: store.dockPanelHeight.points) },
                     set: { store.setDockPanelHeight(DockPanelHeight(clamping: $0.barHeight)) }
@@ -112,6 +103,11 @@ extension SettingsLayoutPane {
                     .padding(.top, 8)
                 } label: {
                     Text("Fine-tune").font(.headline)
+                }
+                .onChange(of: settingsFindQuery, initial: true) { _, query in
+                    if ["Section Gap", "Side Margin", "Centered Width", "Distance From Edge"].contains(query) {
+                        showsFineTune = true
+                    }
                 }
             }
     }
