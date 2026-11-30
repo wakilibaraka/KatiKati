@@ -272,9 +272,7 @@ final class TerrainMimicCatalogTests: XCTestCase {
     func testAutoPicksFromThePlaceNameFirst() {
         XCTAssertEqual(TerrainMimicCatalog.resolve(.auto, latitude: 40, cityName: "New York"), .city)
         XCTAssertEqual(TerrainMimicCatalog.resolve(.auto, latitude: 45, cityName: "Monterey Bay"), .coast)
-        // DW-13: the nature rotation widened the countryside words onto the painted `grass` scene, so a
-        // valley/meadow name resolves there instead of the older `countryside` silhouette.
-        XCTAssertEqual(TerrainMimicCatalog.resolve(.auto, latitude: 42, cityName: "Somerset Valley"), .grass)
+        XCTAssertEqual(TerrainMimicCatalog.resolve(.auto, latitude: 42, cityName: "Somerset Valley"), .countryside)
     }
 
     func testAutoFallsBackToLatitudeThenCountryside() {
