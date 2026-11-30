@@ -249,6 +249,16 @@ final class WijetiBridgeTests: XCTestCase {
         return (suite, name)
     }
 
+    /// Removing the domain empties the scratch suite but leaves its plist husk in the user's
+    /// Preferences folder, so drop that too: a test run must leave no mark on the machine.
+    private func discardScratchDefaults(_ suite: UserDefaults, named name: String) {
+        suite.removePersistentDomain(forName: name)
+        suite.synchronize()
+        let plist = URL(fileURLWithPath: NSHomeDirectory())
+            .appendingPathComponent("Library/Preferences/\(name).plist")
+        try? FileManager.default.removeItem(at: plist)
+    }
+
     private var bottomBand: DockBand {
         band(CGRect(x: 0, y: 0, width: 1440, height: 74))
     }
@@ -263,7 +273,7 @@ final class WijetiBridgeTests: XCTestCase {
     /// pass (which reads the persisted value, as `AppDelegate` and the bridge do) stops trimming.
     func testPlacementSwitchPutsBoxesUnderTheDockAndWarnsOnce() throws {
         let (defaults, name) = scratchDefaults()
-        defer { defaults.removePersistentDomain(forName: name) }
+        defer { discardScratchDefaults(defaults, named: name) }
 
         let before = workArea(DesktopDockClearance.policy(defaults: defaults))
         let outcome = DesktopPlacementSwitch(defaults: defaults)
@@ -297,7 +307,7 @@ final class WijetiBridgeTests: XCTestCase {
 
     func testPlacementSwitchStacksInsideTheWorkAreaAndWarnsOnce() throws {
         let (defaults, name) = scratchDefaults()
-        defer { defaults.removePersistentDomain(forName: name) }
+        defer { discardScratchDefaults(defaults, named: name) }
 
         let outcome = DesktopPlacementSwitch(defaults: defaults)
             .apply(dockClearance: "keepClear", overlap: "stack")
@@ -333,7 +343,7 @@ final class WijetiBridgeTests: XCTestCase {
 
     func testPlacementSwitchDoesNotWarnTwiceForTheSameMode() {
         let (defaults, name) = scratchDefaults()
-        defer { defaults.removePersistentDomain(forName: name) }
+        defer { discardScratchDefaults(defaults, named: name) }
         let action = DesktopPlacementSwitch(defaults: defaults)
 
         let first = action.apply(dockClearance: "allowUnderDock", overlap: "stack")
@@ -348,7 +358,7 @@ final class WijetiBridgeTests: XCTestCase {
     /// the policy a relaunched app would run.
     func testPlacementSwitchPublicationRoundTripsThroughTheBridgeFile() throws {
         let (defaults, name) = scratchDefaults()
-        defer { defaults.removePersistentDomain(forName: name) }
+        defer { discardScratchDefaults(defaults, named: name) }
 
         let outcome = DesktopPlacementSwitch(defaults: defaults)
             .apply(dockClearance: "allowUnderDock", overlap: "stack")
