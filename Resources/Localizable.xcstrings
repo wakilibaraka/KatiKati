@@ -577,6 +577,118 @@
         "zh-Hant": { "stringUnit": { "state": "translated", "value": "狀態、音訊與磁碟" } }
       }
     },
+    "System Glass": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Systemglas" } },
+        "en": { "stringUnit": { "state": "translated", "value": "System Glass" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cristal del sistema" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Cristal del sistema" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Verre système" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Vetro di sistema" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "システムガラス" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "시스템 글래스" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Vidro do sistema" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Vidro do sistema" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "系统玻璃" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "系統玻璃" } }
+      }
+    },
+    "The edge Control Panel now shows Background Apps. Open Control Center from the menu bar icon.": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Das seitliche Control Panel zeigt jetzt Hintergrund-Apps. Öffne das Control Center über das Menüleisten-Symbol." } },
+        "en": { "stringUnit": { "state": "translated", "value": "The edge Control Panel now shows Background Apps. Open Control Center from the menu bar icon." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El panel lateral ahora muestra Apps en segundo plano. Abre el Centro de Control desde el icono de la barra de menús." } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "El panel lateral ahora muestra Apps en segundo plano. Abre el Centro de Control desde el icono de la barra de menús." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Le panneau latéral affiche maintenant les apps en arrière-plan. Ouvrez le Centre de contrôle depuis l'icône de la barre des menus." } },
+        "it": { "stringUnit": { "state": "translated", "value": "Il pannello laterale ora mostra le app in background. Apri il Centro di Controllo dall'icona della barra dei menu." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "サイドパネルにはバックグラウンドアプリが表示されます。メニューバーのアイコンからコントロールセンターを開けます。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "사이드 패널에는 이제 백그라운드 앱이 표시됩니다. 메뉴 막대 아이콘에서 제어 센터를 여세요." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "O painel lateral mostra agora Apps em segundo plano. Abre o Centro de Controlo pelo ícone da barra de menus." } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "O painel lateral mostra agora Apps em segundo plano. Abre o Centro de Controlo pelo ícone da barra de menus." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "侧边面板现在显示后台应用。从菜单栏图标打开控制中心。" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "側邊面板現在顯示背景應用程式。從選單列圖示開啟控制中心。" } }
+      }
+    },
+    "The matching control is currently unavailable.": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Das passende Steuerelement ist derzeit nicht verfügbar." } },
+        "en": { "stringUnit": { "state": "translated", "value": "The matching control is currently unavailable." } },
+        "es": { "stringUnit": { "state": "translated", "value": "El control encontrado no está disponible en este momento." } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "El control encontrado no está disponible en este momento." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "La commande correspondante est actuellement indisponible." } },
+        "it": { "stringUnit": { "state": "translated", "value": "Il controllo corrispondente non è disponibile al momento." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "一致する項目は現在利用できません。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "일치하는 제어 항목을 현재 사용할 수 없습니다." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "O controle encontrado não está disponível no momento." } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "O controlo encontrado não está disponível de momento." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "匹配的控件当前不可用。" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "符合的控制項目前無法使用。" } }
+      }
+    },
+    "Tinted Finish": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Getönte Oberfläche" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Tinted Finish" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Acabado tintado" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Acabado tintado" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Finition teintée" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Finitura colorata" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "カラー仕上げ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "색조 마감" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Acabamento colorido" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Acabamento colorido" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "着色饰面" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "著色表面" } }
+      }
+    },
+    "Widget Wings": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Widget-Flügel" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Widget Wings" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Alas de widgets" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Alas de widgets" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ailes de widgets" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Ali dei widget" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウィジェットウイング" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "위젯 날개" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Asas de widgets" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Asas de widgets" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "小组件双翼" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "小工具側翼" } }
+      }
+    },
+    "Window Borders": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fensterrahmen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Window Borders" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Bordes de ventana" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Bordes de ventana" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Bordures de fenêtres" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Bordi delle finestre" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウの枠線" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 테두리" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Bordas das janelas" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Limites das janelas" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "窗口边框" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "視窗邊框" } }
+      }
+    },
+    "Windows & Workspaces": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster und Arbeitsbereiche" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Windows & Workspaces" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ventanas y espacios de trabajo" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Ventanas y espacios de trabajo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Fenêtres et espaces de travail" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Finestre e aree di lavoro" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウとワークスペース" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 및 작업 공간" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Janelas e áreas de trabalho" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Janelas e áreas de trabalho" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "窗口与工作区" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "視窗與工作區" } }
+      }
+    },
     "\n\nIf simply turning the switch back on works, KatiKati restarts itself and there is nothing else to do; going through the cleanup above means reopening it manually afterwards.\nAlso, windows the taskbar had moved out of its way may sit one taskbar height short — maximizing them once puts them back.": {
       "localizations": {
         "de": {
@@ -15918,82 +16030,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "應用程式圖示"
-          }
-        }
-      }
-    },
-    "App Icons & Hover": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App-Symbole & Hover"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App Icons & Hover"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Iconos y al pasar el cursor"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Íconos y al pasar el cursor"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icônes d’apps et survol"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Icone app e passaggio"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アプリアイコンとホバー"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "앱 아이콘 및 호버"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ícones e Foco ao Passar"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ícones e Passagem do Rato"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "应用图标与悬停"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "應用程式圖示與懸停"
           }
         }
       }
