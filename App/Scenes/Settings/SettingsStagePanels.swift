@@ -109,12 +109,18 @@ struct StageRadialDial: View {
 
 /// Window Management: four sample windows laid out by the chosen preset, with the inner and outer gap.
 struct StageTiling: View {
+    @ObservedObject var store: AppSettingsStore
     @ObservedObject private var engine = TilingEngine.shared
+    @AppStorage(SnapGaps.outerKey) private var snapOuter = 0.0
+    @AppStorage(SnapGaps.innerKey) private var snapInner = 0.0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var zone: SnapPosition?
+    @State private var shake = false
 
     var body: some View {
         GeometryReader { proxy in
-            let outer = engine.gaps.outer * 0.25
-            let inner = engine.gaps.inner * 0.25
+            let outer = (zone == nil ? engine.gaps.outer : snapOuter) * 0.25
+            let inner = (zone == nil ? engine.gaps.inner : snapInner) * 0.25
             let area = CGRect(origin: .zero, size: proxy.size).insetBy(dx: outer + 10, dy: outer + 22)
             ZStack(alignment: .topLeading) {
                 ForEach(Array(Self.rects(preset: engine.preset, area: area, gap: inner).enumerated()), id: \.offset) { _, r in
@@ -124,16 +130,301 @@ struct StageTiling: View {
                         .frame(width: max(2, r.width), height: max(2, r.height))
                         .offset(x: r.minX, y: r.minY)
                 }
+                if let zone, store.snapPreviewStyle != .off {
+                    let rect = zone.frame(in: area).insetBy(dx: inner / 2, dy: inner / 2)
+                    RoundedRectangle(cornerRadius: 5)
+                        .fill(Color.accentColor.opacity(store.snapPreviewStyle == .filled ? 0.55 : 0))
+                        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.accentColor, lineWidth: 2))
+                        .frame(width: max(0, rect.width), height: max(0, rect.height))
+                        .offset(x: rect.minX, y: rect.minY)
+                }
+                if shake {
+                    HStack(spacing: 4) {
+                        snapButton(.leftHalf, title: Text("Left Half"), symbol: "rectangle.lefthalf.filled")
+                        snapButton(.rightHalf, title: Text("Right Half"), symbol: "rectangle.righthalf.filled")
+                        snapButton(.topLeft, title: Text("Top Left"), symbol: "rectangle.inset.topleft.filled")
+                        snapButton(.maximize, title: Text("Maximize"), symbol: "rectangle.fill")
+                    }
+                    .padding(4)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 5))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .bottom) {
+                HStack {
+                    snapButton(.leftHalf, title: Text("Left Half"), symbol: "rectangle.lefthalf.filled")
+                    snapButton(.rightHalf, title: Text("Right Half"), symbol: "rectangle.righthalf.filled")
+                    Button("Shake to Snap") { shake.toggle() }
+                }
+                .controlSize(.mini)
+                .padding(4)
             }
         }
-        .animation(.spring(response: 0.34, dampingFraction: 0.86), value: engine.preset)
-        .animation(.spring(response: 0.34, dampingFraction: 0.86), value: engine.gaps)
+        .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: engine.preset)
+        .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: engine.gaps)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: zone)
+    }
+
+    private func snapButton(_ candidate: SnapPosition, title: Text, symbol: String) -> some View {
+        Button {
+            zone = zone == candidate ? nil : candidate
+            shake = false
+        } label: {
+            Image(systemName: symbol)
+        }
+        .controlSize(.mini)
+        .accessibilityLabel(title)
     }
 
     /// Four sample windows from the engine's own solver; the maths lives in Core so the gesture
     /// preview, which the unit-test target also compiles, can draw the same picture.
     static func rects(preset: TilingLayoutPreset, area: CGRect, gap: CGFloat) -> [CGRect] {
         TilingPreview.rects(preset: preset, area: area, gap: gap)
+    }
+}
+
+struct StageGreenButton: View {
+    @ObservedObject var store: AppSettingsStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var active = false
+    @State private var option = false
+    @State private var exception: String?
+
+    private var fullscreen: Bool {
+        active && (option || exception != nil || store.greenButtonBehavior != .maximizeInCurrentSpace)
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            VStack(spacing: 3) {
+                ZStack {
+                    if !fullscreen {
+                        VStack {
+                            Rectangle().fill(.thinMaterial).frame(height: 6)
+                            Spacer()
+                            Capsule().fill(.regularMaterial).frame(width: 48, height: 7)
+                        }
+                    }
+                    RoundedRectangle(cornerRadius: 5)
+                        .fill(.regularMaterial)
+                        .overlay(alignment: .topLeading) {
+                            Button { active.toggle() } label: {
+                                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                    .font(.system(size: 7, weight: .bold))
+                                    .padding(4)
+                                    .background(.green, in: Circle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text("Green Button"))
+                            .padding(5)
+                        }
+                        .frame(width: proxy.size.width * (active ? (fullscreen ? 1 : 0.88) : 0.58),
+                               height: proxy.size.height * (active ? (fullscreen ? 0.78 : 0.65) : 0.46))
+                }
+                HStack(spacing: 6) {
+                    Toggle(isOn: $option) { Text(verbatim: "⌥") }.toggleStyle(.button)
+                    if !store.greenButtonKeepFullscreenApps.isEmpty {
+                        Picker("Keep full screen in these apps", selection: $exception) {
+                            Text("None").tag(String?.none)
+                            ForEach(store.greenButtonKeepFullscreenApps, id: \.self) { app in
+                                Text(AppDisplayNameResolver.displayName(for: app)).tag(Optional(app))
+                            }
+                        }
+                        .labelsHidden()
+                    }
+                }
+                .controlSize(.mini)
+                .padding(.bottom, 4)
+            }
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: active)
+        .onChange(of: store.greenButtonKeepFullscreenApps) { _, apps in
+            if let exception, !apps.contains(exception) { self.exception = nil }
+        }
+    }
+}
+
+struct StageWindowSwitcher: View {
+    @ObservedObject var store: AppSettingsStore
+    @AppStorage(CommandTabTakeover.enabledKey) private var usesCommandTab = false
+    @State private var selected = 0
+    private let symbols = ["doc.text", "globe", "photo"]
+
+    var body: some View {
+        let config = store.switcherStyleConfig
+        let layout = store.switcherStyle == .list ? AnyLayout(VStackLayout(spacing: 2))
+            : AnyLayout(HStackLayout(spacing: config.spacing * 0.4))
+        VStack(spacing: 4) {
+            if store.switcherStyle == .disabled {
+                Text("Off").padding(8).background(.regularMaterial, in: Capsule())
+            } else {
+                layout {
+                    ForEach(Array(symbols.enumerated()), id: \.offset) { index, icon in
+                        Button { selected = index } label: {
+                            VStack(spacing: 2) {
+                                if store.switcherStyle.usesLiveThumbnails {
+                                    RoundedRectangle(cornerRadius: 3).fill(.background.opacity(0.45))
+                                        .frame(height: 20)
+                                }
+                                Image(systemName: icon).font(.system(size: min(28, config.iconSize * 0.38)))
+                            }
+                            .frame(minWidth: 22)
+                            .padding(3)
+                            .background(selected == index ? Color.accentColor.opacity(0.3) : .clear,
+                                        in: RoundedRectangle(cornerRadius: 4))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Window") + Text(verbatim: " \(index + 1)"))
+                        .accessibilityAddTraits(selected == index ? .isSelected : [])
+                        .scaleEffect(store.switcherStyle == .carousel && selected != index ? 0.8 : 1)
+                    }
+                }
+                .padding(6)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                .opacity(config.opacity)
+                Button { selected = (selected + 1) % symbols.count } label: {
+                    Text(verbatim: usesCommandTab ? "⌘⇥" : ((store.shortcutBindings[.windowSwitcher]
+                        ?? ShortcutAction.windowSwitcher.defaultTrigger).displayGlyphs ?? "⌥⇥"))
+                }
+                .controlSize(.mini)
+                .accessibilityLabel(Text("Window Switcher"))
+            }
+        }
+        .padding(5)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+struct StageDockHover: View {
+    @ObservedObject var store: AppSettingsStore
+    @State private var wantsPreview = false
+    @State private var showing = false
+    @State private var minimized = false
+    @State private var zoomed = false
+    private var canShow: Bool { store.chipPreviewEnabled && wantsPreview }
+
+    var body: some View {
+        let preset = store.chipPreviewPreset
+        VStack(spacing: 4) {
+            if showing && canShow {
+                let shape = RoundedRectangle(cornerRadius: preset.cornerRadius * 0.5)
+                VStack(spacing: 4) {
+                    if !minimized {
+                        Image(systemName: "macwindow").font(.system(size: zoomed ? 29 : 19))
+                    }
+                    if preset.showsQuickActions {
+                        HStack {
+                            if preset.showsMinimizeQuickAction { Button("Minimize") { minimized.toggle() } }
+                            if preset.showsMaximizeQuickAction { Button("Maximize") { zoomed.toggle() } }
+                        }
+                        .controlSize(.mini)
+                    }
+                }
+                .padding(6)
+                .frame(width: max(100, CGFloat(preset.thumbWidth) * 0.52))
+                .background(.regularMaterial, in: shape)
+                .overlay(shape.fill(preset.tint == .appAccent ? Color.accentColor.opacity(0.16)
+                                    : preset.tint == .darkObsidian ? Color.black.opacity(0.20) : .clear))
+                .overlay(shape.strokeBorder(.primary.opacity(preset.shape.hasBorder ? 0.18 : 0)))
+            }
+            Button { wantsPreview.toggle() } label: { Image(systemName: "macwindow.on.rectangle") }
+                .controlSize(.small)
+                .accessibilityLabel(Text("Hover Preview"))
+                .disabled(!store.chipPreviewEnabled)
+        }
+        .padding(5)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onHover { wantsPreview = $0 }
+        .task(id: "\(canShow)-\(store.chipPreviewDelayMs)") {
+            showing = false
+            guard canShow else { return }
+            try? await Task.sleep(for: .milliseconds(store.chipPreviewDelayMs))
+            guard !Task.isCancelled else { return }
+            showing = true
+        }
+    }
+}
+
+struct StageDisplaySpaces: View {
+    @ObservedObject private var engine = TilingEngine.shared
+    @State private var selectedDisplay: NSScreen?
+
+    var body: some View {
+        let screens = NSScreen.screens
+        let display = screens.first { $0 == selectedDisplay } ?? screens.first
+        VStack(spacing: 5) {
+            HStack {
+                ForEach(screens, id: \.self) { screen in
+                    Button { selectedDisplay = screen } label: {
+                        VStack(spacing: 2) {
+                            Image(systemName: "display").font(.title2)
+                            Text(screen.localizedName).font(.caption2).lineLimit(1)
+                        }
+                    }
+                    .accessibilityAddTraits(screen == display ? .isSelected : [])
+                }
+            }
+            if let display {
+                Text(engine.preset(for: display).describedName).lineLimit(1)
+                let names = engine.workspaceLabels(on: engine.screenKey(for: display))
+                    .sorted { String(describing: $0.key) < String(describing: $1.key) }
+                if !names.isEmpty {
+                    Text(names.prefix(3).map(\.value).joined(separator: " · ")).lineLimit(1)
+                }
+                if let cap = engine.profile(for: display)?.maxWindowsPerSpace {
+                    Text("Limit Windows per Space") + Text(verbatim: " · \(cap)")
+                }
+            }
+        }
+        .font(.caption)
+        .padding(6)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+struct StageFocusQuit: View {
+    @AppStorage(FocusFollowService.enabledKey) private var focusFollowsMouse = false
+    @ObservedObject private var keyGuard = KeyGuardService.shared
+    @ObservedObject private var quit = QuitOnLastWindowService.shared
+    @State private var selected = 0
+    @State private var isOpen = true
+
+    var body: some View {
+        VStack(spacing: 6) {
+            if isOpen {
+                HStack {
+                    ForEach(0..<2) { window in
+                        Button { selected = window } label: {
+                            Image(systemName: selected == window ? "macwindow.badge.plus" : "macwindow")
+                                .font(.title2).padding(5)
+                        }
+                        .accessibilityLabel(Text("Window") + Text(verbatim: " \(window + 1)"))
+                        .accessibilityAddTraits(selected == window ? .isSelected : [])
+                        .onHover { if $0 && focusFollowsMouse { selected = window } }
+                    }
+                }
+            } else {
+                Text(quit.isEnabled ? "Quit on Last Window Close" : "Closed").font(.caption)
+            }
+            HStack {
+                Button(isOpen ? "Close" : "Open") { isOpen.toggle() }
+                if keyGuard.isSlowQuitEnabled && isOpen {
+                    Text("Hold ⌘Q to Quit")
+                        .font(.caption2)
+                        .padding(4)
+                        .background(.primary.opacity(0.08), in: Capsule())
+                        .onLongPressGesture(minimumDuration: keyGuard.slowQuitDuration) { isOpen = false }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { isOpen = false }
+                }
+            }
+            .controlSize(.mini)
+        }
+        .padding(6)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
