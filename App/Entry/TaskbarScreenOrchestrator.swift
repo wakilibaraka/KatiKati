@@ -788,17 +788,17 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
             settingEnabled: settingsStore.fullscreenIntentEnabled,
             environment: ProcessInfo.processInfo.environment
         )
-        guard !isSuspended, observesFullscreen || maximize else {
+        // Maximize no longer borrows this monitor to learn where the green button is: its own tap
+        // resolves the button from the window under the pointer, so it needs no second tap on the
+        // main run loop and none of the 0.75 s AX polling that fed the stale cache.
+        guard !isSuspended, observesFullscreen else {
             fullscreenIntentMonitor?.stop()
             fullscreenIntentMonitor = nil
             units.forEach { $0.coordinator.setFullscreenIntentRouting(enabled: false) }
             return
         }
-        units.forEach { $0.coordinator.setFullscreenIntentRouting(enabled: observesFullscreen) }
-        if let monitor = fullscreenIntentMonitor {
-            monitor.setGreenButtonCaching(maximize)
-            return
-        }
+        units.forEach { $0.coordinator.setFullscreenIntentRouting(enabled: true) }
+        if let monitor = fullscreenIntentMonitor { return }
         let monitor = FullscreenIntentMonitor(
             // 广播：每个单元用自己的 screenCGFrame 守卫决定动不动手——一块屏进全屏只藏那块屏的条。
             onIntent: { [weak self] request in
@@ -817,7 +817,7 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
         fullscreenIntentMonitor = monitor
         monitor.updatePanelScreens(currentPanelScreenCGFrames)
         monitor.start()
-        monitor.setGreenButtonCaching(maximize)
+        monitor.setGreenButtonCaching(false)
     }
 
     /// **不要改回 `Set<CGRect>`**：`CGRect` 的 `Hashable` 一致性是 macOS 15+，编译器只给警告，

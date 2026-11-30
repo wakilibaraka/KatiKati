@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import Combine
 import OSLog
 import os.lock
 
@@ -13,6 +14,42 @@ enum AXMessagingPolicy {
     }
 }
 
+/// Stage Manager and Dock facts from the system's own domains. The strip list is cached for 0.25 s
+/// because edge-snap previews ask for the work area on every pointer sample.
+@MainActor
+private enum SystemWindowManagerFacts {
+    private static let windowManager = UserDefaults(suiteName: "com.apple.WindowManager")
+    private static let dock = UserDefaults(suiteName: "com.apple.dock")
+    private static var sampledAt: TimeInterval = -.infinity
+    private static var sampledFrames: [CGRect] = []
+
+    static func stageManagerEnabled() -> Bool {
+        windowManager?.bool(forKey: "GloballyEnabled") == true
+    }
+
+    /// An unset key is not proof that the strip is pinned; `adjustedFrame` treats nil as hiding.
+    static func autoHide() -> Bool? {
+        windowManager?.object(forKey: "AutoHide") as? Bool
+    }
+
+    static func dockPosition() -> String? {
+        dock?.string(forKey: "orientation")
+    }
+
+    static func stripFrames() -> [CGRect] {
+        guard StageManagerReserve.isEnabled() else { return [] }
+        let now = ProcessInfo.processInfo.systemUptime
+        if now - sampledAt >= 0.25 {
+            sampledAt = now
+            let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
+                                                     kCGNullWindowID) as? [[String: Any]] ?? []
+            sampledFrames = StageManagerReserve.stripFrames(from: windows,
+                                                            screenTop: NSScreen.screens.first?.frame.maxY ?? 0)
+        }
+        return sampledFrames
+    }
+}
+
 /// Moves the frontmost other app's focused window into a zone through the Accessibility API. The deck panels are
 /// non-activating, so the app the user was working in is still frontmost when a zone button is pressed.
 @MainActor
@@ -23,7 +60,17 @@ enum WindowSnapService {
     static var dockFrame: (NSScreen) -> CGRect? = { _ in nil }
 
     static func workArea(of screen: NSScreen) -> CGRect {
-        DockReserve.workArea(visible: screen.visibleFrame, screen: screen.frame, dock: dockFrame(screen))
+        let reserved = StageManagerReserve.adjustedFrame(
+            visibleFrame: screen.visibleFrame,
+            screenFrame: screen.frame,
+            enabled: StageManagerReserve.isEnabled(),
+            stageManagerEnabled: SystemWindowManagerFacts.stageManagerEnabled(),
+            autoHide: SystemWindowManagerFacts.autoHide(),
+            dockPosition: SystemWindowManagerFacts.dockPosition(),
+            rightToLeft: NSApp.userInterfaceLayoutDirection == .rightToLeft,
+            stripFrames: SystemWindowManagerFacts.stripFrames()
+        )
+        return DockReserve.workArea(visible: reserved, screen: screen.frame, dock: dockFrame(screen))
     }
 
     @discardableResult
@@ -490,92 +537,166 @@ private final class SnapPreviewView: NSView {
 
 // MARK: - Green button
 
-/// A green-button click that should become a maximize: the window it belongs to and its frame.
-/// The AX element is not `Sendable`, but it crosses from the tap thread to the main thread exactly
-/// once and Accessibility calls are themselves thread-safe.
+/// A press that resolved to a green button: the window, the button, where they were when the press
+/// landed, and the input generation it belongs to. The AX element is not `Sendable`, but it crosses
+/// from the tap thread to the main thread once and Accessibility calls are themselves thread-safe.
+struct GreenButtonPress: @unchecked Sendable {
+    let target: GreenButtonZoomTarget
+    let generation: UInt64
+    let flags: CGEventFlags
+}
+
 struct GreenButtonZoomTarget: @unchecked Sendable {
     let window: AXUIElement
     let frame: CGRect
     let buttonFrame: CGRect
     let pid: pid_t
+    let button: AXUIElement?
+    let windowID: CGWindowID?
+    /// A zoom button may still do the app's own zoom when a frame write is refused; a fullscreen
+    /// button must not be pressed, because that creates the Space this feature exists to avoid.
+    let allowsNativeFallback: Bool
+
+    /// The press resolver fills every field. The defaults keep the frozen fullscreen-intent monitor's
+    /// cached-snapshot constructor compiling; the tap no longer consults that cache.
+    init(window: AXUIElement, frame: CGRect, buttonFrame: CGRect, pid: pid_t,
+         button: AXUIElement? = nil, windowID: CGWindowID? = nil, allowsNativeFallback: Bool = true) {
+        self.window = window
+        self.frame = frame
+        self.buttonFrame = buttonFrame
+        self.pid = pid
+        self.button = button
+        self.windowID = windowID
+        self.allowsNativeFallback = allowsNativeFallback
+    }
 }
 
-/// Maximizes from a focused-window snapshot. The tap never asks another process to resolve a click.
+/// Maximizes a pressed green button, resolved from the window under the pointer at press time —
+/// never from a cached snapshot, which is what used to let a click fall through or vanish.
 @MainActor
-final class GreenButtonZoomTap {
+final class GreenButtonZoomTap: ObservableObject {
     static let shared = GreenButtonZoomTap()
 
+    @Published private(set) var isRunning = false
+    /// The system disabled the tap, or Accessibility was revoked. A relaunch (or granting the
+    /// permission again) clears it.
+    @Published private(set) var isPaused = false
+
+    private struct RememberedFrame {
+        let original: CGRect
+        var maximized: CGRect
+    }
+
     private var thread: GreenButtonZoomTapThread?
-    /// Frames to return to after a maximize, keyed by the AX element's hash (in memory, lost on relaunch).
-    private var savedFrames: [Int: CGRect] = [:]
-    private var disabledForSession = false
+    /// Frames to return to after a maximize, keyed by the window server's id (in memory, lost on relaunch).
+    private var remembered: [CGWindowID: RememberedFrame] = [:]
     private var applying = false
+    private let writer = DispatchQueue(label: "com.katikati.app.green-button-write", qos: .userInitiated)
 
     private init() {}
 
-    var isRunning: Bool { thread != nil }
-
     func start() {
-        guard thread == nil, !disabledForSession, AXIsProcessTrusted() else { return }
-        let thread = GreenButtonZoomTapThread(onDisable: { [weak self] in
-            DispatchQueue.main.async {
-                self?.disabledForSession = true
-                self?.stop()
-            }
-        }) { [weak self] target, generation in
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    guard InputSuspension.shared.permits(generation),
-                          NSWorkspace.shared.frontmostApplication?.processIdentifier == target.pid else { return }
-                    self?.apply(target, generation: generation)
+        guard thread == nil, !isPaused else { return }
+        guard AXIsProcessTrusted() else {
+            isRunning = false
+            return
+        }
+        let thread = GreenButtonZoomTapThread(
+            onDisable: { [weak self] in
+                DispatchQueue.main.async {
+                    self?.isPaused = true
+                    self?.stop()
+                }
+            },
+            onPress: { [weak self] press in
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated { self?.apply(press) }
                 }
             }
-        }
+        )
         self.thread = thread
         thread.start()
+        isRunning = true
     }
-
-    func cache(_ target: GreenButtonZoomTarget?) { thread?.cache(applying ? nil : target) }
 
     func stop() {
         thread?.stop()
         thread = nil
-        savedFrames.removeAll()
+        remembered.removeAll()
+        isRunning = false
     }
 
-    /// The maximize/restore half, on the main thread: screen geometry, the AX write and tiling.
-    fileprivate func apply(_ target: GreenButtonZoomTarget, generation: UInt64) {
+    /// Kept for `FullscreenIntentMonitor`, which still feeds a cached target. The tap resolves the
+    /// button itself at press time, so this is only a hint and a stale one can no longer eat a click.
+    func cache(_ target: GreenButtonZoomTarget?) {}
+
+    /// The maximize/restore half, on the main thread: screen geometry, the write and tiling.
+    fileprivate func apply(_ press: GreenButtonPress) {
         guard !applying, let primary = NSScreen.screens.first?.frame else { return }
+        guard InputSuspension.shared.permits(press.generation) else { return }
+        let target = press.target
+        guard let key = target.windowID else { return }
         let cocoaCenter = CGPoint(x: target.frame.midX, y: primary.maxY - target.frame.midY)
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(cocoaCenter) }) ?? NSScreen.main else { return }
         let area = WindowSnapService.workArea(of: screen)
         let quartzArea = CGRect(origin: SnapPosition.accessibilityOrigin(of: area, primaryMaxY: primary.maxY),
                                 size: area.size)
-        let key = Int(bitPattern: CFHash(target.window))
-
-        let filled = GreenButtonZoom.isFilled(target.frame, in: quartzArea)
-        let destination = filled
-            ? (savedFrames[key] ?? GreenButtonZoom.fallbackRestore(in: quartzArea))
-            : quartzArea
+        let previous = remembered[key]
+        let action = GreenButtonZoom.toggle(current: target.frame, area: quartzArea,
+                                           original: previous?.original, maximized: previous?.maximized)
+        let destination: CGRect
+        switch action {
+        case .fill:
+            remembered[key] = RememberedFrame(original: target.frame, maximized: quartzArea)
+            destination = quartzArea
+        case .restore(let frame):
+            remembered[key] = nil
+            destination = WindowFit.fitted(frame, into: quartzArea)
+        case .shrink:
+            destination = GreenButtonZoom.fallbackRestore(in: quartzArea)
+        }
+        if remembered.count > 64, let oldest = remembered.keys.first { remembered.removeValue(forKey: oldest) }
         applying = true
-        thread?.cache(nil)
-        Task { @MainActor [weak self] in
-            let result = await Task.detached(priority: .userInitiated) {
-                guard InputSuspension.shared.permits(generation),
-                      WindowSnapService.frame(of: AXMessagingPolicy.applyTimeout(target.window)) == target.frame,
-                      InputSuspension.shared.permits(generation),
-                      WindowSnapService.place(target.window, quartzFrame: destination, within: quartzArea) != nil
-                else { return nil as CGWindowID? }
-                return AXWindowReader.cgWindowID(for: target.window)
-            }.value
-            guard let self else { return }
-            self.applying = false
-            guard let result, InputSuspension.shared.permits(generation) else { return }
-            self.savedFrames[key] = filled ? nil : target.frame
-            if self.savedFrames.count > 64, let oldest = self.savedFrames.keys.first {
-                self.savedFrames.removeValue(forKey: oldest)
+        write(target: target, destination: destination, area: quartzArea,
+              generation: press.generation, action: action)
+    }
+
+    /// Off the main thread: an app that commits its size late must not stall input. Reads back, tries
+    /// once more, then hands the click to the app's own zoom button when the frame was refused.
+    private func write(target: GreenButtonZoomTarget, destination: CGRect, area: CGRect,
+                       generation: UInt64, action: GreenButtonZoom.Action) {
+        writer.async { [weak self] in
+            WindowSnapService.place(target.window, quartzFrame: destination, within: area)
+            var actual = WindowSnapService.frame(of: target.window)
+            if let read = actual, !WindowFit.isNearlyEqual(read, destination, tolerance: GreenButtonZoom.toggleTolerance) {
+                Thread.sleep(forTimeInterval: 0.12)
+                WindowSnapService.place(target.window, quartzFrame: destination, within: area)
+                actual = WindowSnapService.frame(of: target.window)
             }
-            if !filled { TilingEngine.shared.releaseWindow(cgWindowID: result) }
+            let readback = actual
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.applying = false
+                guard InputSuspension.shared.permits(generation) else { return }
+                let took = readback.map { WindowFit.isNearlyEqual($0, destination, tolerance: 12) } ?? false
+                guard let windowID = target.windowID else { return }
+                if took {
+                    guard case .fill = action else { return }
+                    if let readback { self.remembered[windowID]?.maximized = readback }
+                    TilingEngine.shared.releaseWindow(cgWindowID: windowID)
+                    return
+                }
+                // Refused. A zoom button can still zoom itself; a fullscreen button would create the
+                // Space this feature exists to avoid, so it is left alone.
+                if case .fill = action {
+                    self.remembered[windowID] = nil
+                    if target.allowsNativeFallback, let button = target.button {
+                        AXUIElementPerformAction(button, kAXPressAction as CFString)
+                    }
+                } else {
+                    self.remembered[windowID] = nil
+                }
+            }
         }
     }
 }
@@ -583,11 +704,8 @@ final class GreenButtonZoomTap {
 /// Owns the tap and its thread. The repo's input-hygiene rule keeps an active tap off the main run
 /// loop, so the click is detected here and only the resize hops to the main thread.
 final class GreenButtonZoomTapThread: @unchecked Sendable {
-    private let onClick: @Sendable (GreenButtonZoomTarget, UInt64) -> Void
+    private let onPress: @Sendable (GreenButtonPress) -> Void
     private let onDisable: @Sendable () -> Void
-    private var candidate: GreenButtonZoomTarget?
-    private var candidateTime: TimeInterval = 0
-    private var candidateGeneration: UInt64 = 0
     private var disabled = false
     private let logger = Logger(subsystem: "com.katikati.app", category: "green-button")
     private var lifecycleLock = os_unfair_lock_s()
@@ -595,22 +713,18 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
     private var runLoop: CFRunLoop?
     private var tap: CFMachPort?
     private var stopping = false
-    /// Only touched on the tap thread.
-    private var swallowedClickGeneration: UInt64?
+    /// Resolved on the tap thread and consumed by the release.
+    private var pendingPress: GreenButtonPress?
 
     init(onDisable: @escaping @Sendable () -> Void,
-         onClick: @escaping @Sendable (GreenButtonZoomTarget, UInt64) -> Void) {
+         onPress: @escaping @Sendable (GreenButtonPress) -> Void) {
         self.onDisable = onDisable
-        self.onClick = onClick
+        self.onPress = onPress
     }
 
-    func cache(_ target: GreenButtonZoomTarget?) {
-        withLock {
-            candidate = target
-            candidateTime = ProcessInfo.processInfo.systemUptime
-            candidateGeneration = InputSuspension.shared.generation
-        }
-    }
+    /// No longer consulted: the press resolves the button from the window under the pointer. Kept so
+    /// the frozen fullscreen-intent monitor's call sites keep compiling.
+    func cache(_ target: GreenButtonZoomTarget?) {}
 
     func start() {
         withLock {
@@ -693,32 +807,133 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
                 return true
             }
             guard wasActive else { return false }
-            swallowedClickGeneration = nil
+            pendingPress = nil
             logger.fault("green-button tap disabled type=\(type.rawValue)")
             onDisable()
         case .leftMouseDown:
-            swallowedClickGeneration = nil
-            let target = withLock { () -> (GreenButtonZoomTarget, UInt64)? in
-                guard !disabled, !stopping, let candidate,
-                      InputSuspension.shared.permits(candidateGeneration),
-                      GreenButtonZoom.matchesCachedButton(
-                          event.location, frame: candidate.buttonFrame, modifiers: event.flags,
-                          age: ProcessInfo.processInfo.systemUptime - candidateTime
-                      ) else { return nil }
-                return (candidate, candidateGeneration)
-            }
-            if let (target, generation) = target {
-                swallowedClickGeneration = generation
-                onClick(target, generation)
-                return true
-            }
+            pendingPress = nil
+            guard !disabled, !stopping, let target = Self.resolveTarget(at: event.location) else { return false }
+            let generation = InputSuspension.shared.generation
+            guard InputSuspension.shared.permits(generation) else { return false }
+            pendingPress = GreenButtonPress(target: target, generation: generation, flags: event.flags)
+            return true
         case .leftMouseUp:
-            defer { swallowedClickGeneration = nil }
-            return swallowedClickGeneration.map(InputSuspension.shared.permits) ?? false
+            defer { pendingPress = nil }
+            guard let press = pendingPress else { return false }
+            // The release decides whether this was a click: a drag off the button must not maximize.
+            // The press was already swallowed, so the release is swallowed with it.
+            guard GreenButtonZoom.isGreenPress(event.location, buttonFrame: press.target.buttonFrame,
+                                               flags: press.flags),
+                  InputSuspension.shared.permits(press.generation) else { return true }
+            onPress(press)
+            return true
         default:
             break
         }
         return false
+    }
+
+    /// Resolve the green button under a press. The window list is scanned first and costs no
+    /// cross-process wait; only a press in the traffic-light band asks the owning app anything, with
+    /// a short timeout, so an unresponsive app delays this one click and nothing else.
+    private static func resolveTarget(at point: CGPoint) -> GreenButtonZoomTarget? {
+        guard AXIsProcessTrusted() else { return nil }
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
+                                                 kCGNullWindowID) as? [[String: Any]] ?? []
+        guard let front = GreenButtonHitTest.frontWindow(at: point, in: windows,
+                                                        ownPID: ProcessInfo.processInfo.processIdentifier),
+              GreenButtonHitTest.isInZoomArea(point, windowBounds: front.frame),
+              let app = NSRunningApplication(processIdentifier: front.pid),
+              !GreenButtonExceptions.excludes(bundleIdentifier: app.bundleIdentifier,
+                                              in: GreenButtonExceptions.stored()) else { return nil }
+
+        let system = AXUIElementCreateSystemWide()
+        var element: AXUIElement?
+        guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &element) == .success,
+              let element else { return nil }
+        _ = AXUIElementSetMessagingTimeout(element, 0.35)
+        guard let window = topLevelWindow(from: element),
+              pid(of: window) == front.pid else { return nil }
+        _ = AXUIElementSetMessagingTimeout(window, 0.35)
+        guard WindowSnapService.isTileable(window),
+              let button = greenButton(in: window, containing: point),
+              let windowID = AXWindowReader.cgWindowID(for: window),
+              let frame = WindowSnapService.frame(of: window) else { return nil }
+        return GreenButtonZoomTarget(window: window, frame: frame, buttonFrame: button.frame,
+                                     pid: front.pid, button: button.element,
+                                     windowID: windowID, allowsNativeFallback: button.allowsNativeFallback)
+    }
+
+    /// The zoom button leads: it exists on every standard window and can fall back to the app's own
+    /// zoom. Some games and players only expose the fullscreen button, which the frame write avoids
+    /// pressing because that would create a new Space.
+    private static func greenButton(in window: AXUIElement, containing point: CGPoint)
+        -> (element: AXUIElement, frame: CGRect, allowsNativeFallback: Bool)? {
+        let candidates: [(attribute: String, allowsNativeFallback: Bool)] = [
+            (kAXZoomButtonAttribute as String, true),
+            (kAXFullScreenButtonAttribute as String, false),
+        ]
+        for candidate in candidates {
+            guard let button = elementAttribute(window, candidate.attribute),
+                  boolAttribute(button, kAXEnabledAttribute as String, default: true),
+                  let frame = WindowSnapService.frame(of: button),
+                  frame.insetBy(dx: -3, dy: -3).contains(point) else { continue }
+            return (button, frame, candidate.allowsNativeFallback)
+        }
+        return nil
+    }
+
+    /// An application element answers a role query by switching a Chromium app's renderers into full
+    /// accessibility mode for the rest of the process's life, so the walk stops before it.
+    private static func topLevelWindow(from element: AXUIElement) -> AXUIElement? {
+        guard !isApplicationElement(element) else { return nil }
+        if role(of: element) == kAXWindowRole { return element }
+        for attribute in [kAXWindowAttribute as String, kAXTopLevelUIElementAttribute as String] {
+            if let window = elementAttribute(element, attribute), role(of: window) == kAXWindowRole {
+                return window
+            }
+        }
+        var current = element
+        for _ in 0..<8 {
+            guard let parent = elementAttribute(current, kAXParentAttribute as String) else { return nil }
+            if isApplicationElement(parent) { return nil }
+            if role(of: parent) == kAXWindowRole { return parent }
+            current = parent
+        }
+        return nil
+    }
+
+    private static func isApplicationElement(_ element: AXUIElement) -> Bool {
+        var elementPID: pid_t = 0
+        AXUIElementGetPid(element, &elementPID)
+        guard elementPID != 0 else { return false }
+        return CFEqual(element, AXUIElementCreateApplication(elementPID))
+    }
+
+    private static func role(of element: AXUIElement) -> String? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &value) == .success else { return nil }
+        return value as? String
+    }
+
+    private static func pid(of element: AXUIElement) -> pid_t? {
+        var elementPID: pid_t = 0
+        AXUIElementGetPid(element, &elementPID)
+        return elementPID == 0 ? nil : elementPID
+    }
+
+    private static func elementAttribute(_ element: AXUIElement, _ attribute: String) -> AXUIElement? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success,
+              let value, CFGetTypeID(value) == AXUIElementGetTypeID() else { return nil }
+        return (value as! AXUIElement)
+    }
+
+    private static func boolAttribute(_ element: AXUIElement, _ attribute: String, default defaultValue: Bool) -> Bool {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success,
+              let value else { return defaultValue }
+        return (value as? Bool) ?? defaultValue
     }
 
     private func withLock<T>(_ body: () -> T) -> T {
