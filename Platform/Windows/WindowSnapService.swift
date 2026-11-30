@@ -847,14 +847,17 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
               !GreenButtonExceptions.excludes(bundleIdentifier: app.bundleIdentifier,
                                               in: GreenButtonExceptions.stored()) else { return nil }
 
-        let system = AXUIElementCreateSystemWide()
+        // Every call here runs inside the event tap, so an unresponsive app must cost one short
+        // timeout, not the default multi-second messaging wait: the system-wide element carries the
+        // timeout into the hit test itself, and each element the walk touches gets its own.
+        let system = AXMessagingPolicy.applyTimeout(AXUIElementCreateSystemWide(), seconds: 0.25)
         var element: AXUIElement?
         guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &element) == .success,
               let element else { return nil }
-        _ = AXUIElementSetMessagingTimeout(element, 0.35)
+        AXMessagingPolicy.applyTimeout(element, seconds: 0.25)
         guard let window = topLevelWindow(from: element),
               pid(of: window) == front.pid else { return nil }
-        _ = AXUIElementSetMessagingTimeout(window, 0.35)
+        AXMessagingPolicy.applyTimeout(window, seconds: 0.25)
         guard WindowSnapService.isTileable(window),
               let button = greenButton(in: window, containing: point),
               let windowID = AXWindowReader.cgWindowID(for: window),
@@ -874,8 +877,9 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
             (kAXFullScreenButtonAttribute as String, false),
         ]
         for candidate in candidates {
-            guard let button = elementAttribute(window, candidate.attribute),
-                  boolAttribute(button, kAXEnabledAttribute as String, default: true),
+            guard let button = elementAttribute(window, candidate.attribute) else { continue }
+            AXMessagingPolicy.applyTimeout(button, seconds: 0.25)
+            guard boolAttribute(button, kAXEnabledAttribute as String, default: true),
                   let frame = WindowSnapService.frame(of: button),
                   frame.insetBy(dx: -3, dy: -3).contains(point) else { continue }
             return (button, frame, candidate.allowsNativeFallback)
@@ -889,13 +893,15 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
         guard !isApplicationElement(element) else { return nil }
         if role(of: element) == kAXWindowRole { return element }
         for attribute in [kAXWindowAttribute as String, kAXTopLevelUIElementAttribute as String] {
-            if let window = elementAttribute(element, attribute), role(of: window) == kAXWindowRole {
-                return window
+            if let window = elementAttribute(element, attribute) {
+                AXMessagingPolicy.applyTimeout(window, seconds: 0.25)
+                if role(of: window) == kAXWindowRole { return window }
             }
         }
         var current = element
         for _ in 0..<8 {
             guard let parent = elementAttribute(current, kAXParentAttribute as String) else { return nil }
+            AXMessagingPolicy.applyTimeout(parent, seconds: 0.25)
             if isApplicationElement(parent) { return nil }
             if role(of: parent) == kAXWindowRole { return parent }
             current = parent
