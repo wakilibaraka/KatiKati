@@ -329,6 +329,7 @@ struct SettingsLayoutPane: View {
         case .nowPlaying: return Text("Now Playing")
         case .bluetooth: return Text("Bluetooth")
         case .systemMonitor: return Text("System")
+        case .aiUsage: return Text("AI Usage")
         case .reminders: return Text("Reminders")
         case .alarms: return Text("Alarms")
         case .time: return Text("Time")

@@ -189,7 +189,11 @@ extension SettingsLayoutPane {
                     Text("Widgets").font(.headline)
                 }
             }
-        } else if store.edgeBarPreset != .off && store.edgeBarPreset != .sydedock {
+        } else if store.edgeBarPreset == .sydedock {
+            SettingsCard(Text("Widgets")) {
+                SettingsCheckboxRow(Text("AI Usage"), isOn: widgetBinding(.aiUsage))
+            }
+        } else if store.edgeBarPreset != .off {
             SettingsCard(Text("Widgets")) {
                 SettingsRowPair(
                     left: {
@@ -207,6 +211,7 @@ extension SettingsLayoutPane {
                         SettingsCheckboxRow(Text(verbatim: "System & Battery"), isOn: widgetBinding(.systemMonitor))
                     }
                 )
+                SettingsCheckboxRow(Text("AI Usage"), isOn: widgetBinding(.aiUsage))
                 if store.edgeBarPreset == .productivityAndRest {
                     SettingsDivider()
                     Text(verbatim: "Productivity")
@@ -335,7 +340,7 @@ extension SettingsLayoutPane {
             }
             SettingsRow(Text("Edge Bar Style")) {
                 Picker("Edge Bar Style", selection: edgePrefBinding(\.barStyle)) {
-                    Text("Paper").tag(EdgeBarStyle.paper)
+                    Text("Charcoal").tag(EdgeBarStyle.paper)
                     Text(Self.liquidGlassSupported ? "Liquid Glass" : "Liquid Glass (frosted on this macOS)").tag(EdgeBarStyle.liquidGlass)
                     Text("Fluid").tag(EdgeBarStyle.fluid)
                     Text(verbatim: "Bezel Dock").tag(EdgeBarStyle.bezelDock)

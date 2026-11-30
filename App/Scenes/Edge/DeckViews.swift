@@ -1,31 +1,6 @@
 import AppKit
 import SwiftUI
 
-struct SideDeckAIMissionControlView: View {
-    @ObservedObject private var usage = AgentUsageService.shared
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: "sparkles").foregroundStyle(.cyan)
-                Text("AI Mission Control").font(.system(size: 16, weight: .semibold))
-                Spacer()
-                Circle()
-                    .fill(usage.snapshot.activeTurn?.isActive == true ? .green : .secondary.opacity(0.35))
-                    .frame(width: 8, height: 8)
-            }
-            Text(usage.snapshot.activeTurn?.model ?? usage.snapshot.lastMeasuredModel ?? "No AI activity today")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            NotchAIPageView()
-                .frame(minHeight: 190, maxHeight: 230)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-        .padding(12)
-    }
-}
-
 /// Everything the deck draws is driven by this model (Phase 7A-D2); the controller owns panels, timers and
 /// the state machine and just publishes into it.
 @MainActor
@@ -207,6 +182,7 @@ enum DeckButton: Hashable {
         case .widget(.nowPlaying): return "music.note"
         case .widget(.bluetooth): return "wave.3.right.circle.fill"
         case .widget(.systemMonitor): return "cpu"
+        case .widget(.aiUsage): return "chart.donut"
         case .productivity(.reminders): return "checklist"
         case .productivity(.alarms): return "alarm.fill"
         case .productivity(.time): return "timer"
@@ -246,6 +222,7 @@ enum DeckButton: Hashable {
             case .nowPlaying: return .nowPlaying
             case .bluetooth: return .bluetooth
             case .systemMonitor: return .systemMonitor
+            case .aiUsage: return .aiUsage
             }
         case let .productivity(item):
             switch item {
@@ -290,6 +267,7 @@ enum DeckButton: Hashable {
         case .widget(.nowPlaying): return 2
         case .widget(.bluetooth): return 4
         case .widget(.systemMonitor): return 6
+        case .widget(.aiUsage): return 0
         case .productivity(.reminders): return 3
         case .productivity(.alarms): return 6
         case .productivity(.time): return 5
@@ -357,7 +335,9 @@ struct DeckPillView: View {
 
     private var dashes: [Color] {
         let noteColors = model.tabs.map { NotePalette.entry(at: $0.color).dashColor }
-        let buttonColors = model.accentDashes.map(\.dashColor)
+        let buttonColors = model.barStyle == .paper
+            ? model.accentDashes.map { _ in AIUsagePalette.coral }
+            : model.accentDashes.map(\.dashColor)
         let colors = noteColors + buttonColors
         let m = model.collapseToButton ? 3 : DeckGeometry.maxDashes
         return Array(colors.prefix(m)) + (colors.count > m ? [Color.secondary.opacity(0.5)] : [])
@@ -379,8 +359,7 @@ struct DeckPillView: View {
             EdgeGlassSurface(shape: Capsule(style: .continuous))
         } else {
             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(Color.black.opacity(0.55))
-                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(.ultraThinMaterial))
+                .fill(AIUsagePalette.ground)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .shadow(color: .black.opacity(0.22), radius: 6, x: model.onRight ? -2 : 2, y: 1)
         }
@@ -444,7 +423,11 @@ struct DeckFanView: View {
                     .padding(.vertical, model.barStyle == .bezelDock ? 10 * CGFloat(model.scale) : 0)
                     .padding(model.onRight ? .leading : .trailing, model.barStyle == .bezelDock ? 6 * CGFloat(model.scale) : 0)
                     .background(alignment: model.onRight ? .trailing : .leading) {
-                        if model.barStyle == .bezelDock {
+                        if model.barStyle == .paper {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(AIUsagePalette.ground)
+                                .opacity(model.revealed ? 1 : 0)
+                        } else if model.barStyle == .bezelDock {
                             EdgeBezelDockShape(onRight: model.onRight, earRadius: 10, cornerRadius: 13)
                                 .fill(Color(red: 0.05, green: 0.05, blue: 0.06).opacity(0.96))
                                 .overlay(
@@ -592,7 +575,7 @@ struct DeckFanView: View {
     private func spine(_ layout: DeckLayout) -> some View {
         EdgeLine()
             .stroke(style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
-            .foregroundColor(Color.white.opacity(0.35))
+            .foregroundColor(model.barStyle == .paper ? AIUsagePalette.coral.opacity(0.65) : Color.white.opacity(0.35))
             .frame(width: 1, height: layout.stackHeight + 26)
             .padding(model.onRight ? .trailing : .leading, 3)
             .allowsHitTesting(false)
@@ -822,7 +805,9 @@ struct DeckRoundButton: View {
 
     @ViewBuilder
     private var buttonContent: some View {
-        if button.isRichCard {
+        if button == .widget(.aiUsage) {
+            AIUsageEdgeTile(size: size)
+        } else if button.isRichCard {
             DeckRichCardView(button: button, width: max(52, size * 1.85), onRight: onRight, barStyle: barStyle)
                 .scaleEffect(hovering ? 1.03 : 1)
         } else if case let .app(app) = button {
@@ -847,9 +832,7 @@ struct DeckRoundButton: View {
         } else {
             Image(systemName: button.symbol)
                 .font(.system(size: size * 0.43, weight: .semibold))
-                .foregroundColor(barStyle == .fluid || barStyle == .bezelDock ? .white
-                                 : (barStyle == .liquidGlass ? Color.primary.opacity(0.85)
-                                    : (iconSet != .classic || style == .coloured ? .white : Color.primary.opacity(0.78))))
+                .foregroundStyle(barStyle == .liquidGlass ? Color.primary.opacity(0.85) : .white)
                 .shadow(color: .black.opacity(iconSet == .realistic ? 0.35 : 0), radius: 1, y: 1)
                 .frame(width: size, height: size)
                 .background(background)
@@ -906,16 +889,9 @@ struct DeckRoundButton: View {
             }
             .shadow(color: .black.opacity(0.35), radius: 5, y: 2)
         case .classic:
-            classicBackground
-        }
-    }
-
-    @ViewBuilder private var classicBackground: some View {
-        switch style {
-        case .glass:
-            Circle().fill(.regularMaterial).shadow(color: .black.opacity(0.22), radius: 5, y: 1)
-        case .coloured:
-            Circle().fill(NotePalette.entry(at: button.accent).dashColor).shadow(color: .black.opacity(0.28), radius: 5, y: 1)
+            let rim = style == .coloured ? accent : AIUsagePalette.track
+            Circle().fill(hovering ? AIUsagePalette.coral.opacity(0.35) : AIUsagePalette.card)
+                .overlay(Circle().strokeBorder(rim, lineWidth: 1))
         }
     }
 
@@ -975,6 +951,7 @@ extension DeckButton {
         case .widget(.nowPlaying): return Text("Now Playing")
         case .widget(.bluetooth): return Text("Bluetooth")
         case .widget(.systemMonitor): return Text("System")
+        case .widget(.aiUsage): return Text("AI Usage")
         case .productivity(.reminders): return Text("Reminders")
         case .productivity(.alarms): return Text("Alarms")
         case .productivity(.time): return Text("Time")

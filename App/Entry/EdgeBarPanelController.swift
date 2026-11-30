@@ -709,6 +709,8 @@ final class EdgeBarPanelController {
         case let .widget(tile):
             notesPopup.dismiss(notify: false)
             switch tile {
+            case .aiUsage:
+                AppDelegate.shared?.showSideDeck(.aiMissionControl)
             case .weather:
                 popup.dismiss()
                 WidgetPanelController.weather.toggle()

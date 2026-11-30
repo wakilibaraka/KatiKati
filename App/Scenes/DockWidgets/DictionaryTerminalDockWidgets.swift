@@ -269,7 +269,7 @@ enum AIDockPresentation {
         let tokLabel = overhead.totalTokens > 0 ? String(format: "~%.0fk", Double(overhead.totalTokens) / 1000.0) : usage.activeProfile.title
         return Summary(icon: bloated ? "exclamationmark.triangle.fill" : "sparkles", title: usage.snapshot.formattedTodayCost,
                        detail: bloated ? String(format: "Ctx %.0f%% · Lean?", overhead.percent) : tokLabel,
-                       tint: bloated ? .orange : .cyan, isUrgent: bloated, isBloated: bloated, scrubLevel: nil, pendingRequest: nil)
+                       tint: bloated ? .orange : AIUsagePalette.coral, isUrgent: bloated, isBloated: bloated, scrubLevel: nil, pendingRequest: nil)
     }
 }
 
@@ -278,23 +278,36 @@ struct AIDockChip: View {
     @Environment(\.widgetSize) private var size
     @Environment(\.dockPopoverEdge) private var edge
     @ObservedObject private var usage = AgentUsageService.shared
+    @ObservedObject private var accounts = AIUsageAccounts.shared
     @ObservedObject private var approvals = ClaudeApprovalService.shared
     @ObservedObject private var timeTravel = SurfaceTimeTravelCoordinator.shared
     @State private var showPopover = false
 
     var body: some View {
         let state = AIDockPresentation.resolve(usage: usage, approvals: approvals, timeTravel: timeTravel)
+        let headline = state.icon == "sparkles" ? accounts.accounts(local: usage.snapshot).first { $0.headline != nil } : nil
         HStack(spacing: 6) {
             ZStack(alignment: .topTrailing) {
-                Image(systemName: state.icon).font(.system(size: 13, weight: .semibold)).foregroundStyle(state.tint)
+                if let headline {
+                    AIUsageRing(fraction: headline.headline?.fraction, symbol: headline.symbol, compact: true)
+                } else {
+                    Image(systemName: state.icon).font(.system(size: 13, weight: .semibold)).foregroundStyle(state.tint)
+                }
                 if state.isUrgent || state.tint == .green {
                     Circle().fill(state.tint).frame(width: 5, height: 5).offset(x: 2, y: -2)
                 }
-            }.frame(width: 18, height: 18)
+            }.frame(width: headline == nil ? 18 : 26, height: headline == nil ? 18 : 26)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: state.title).font(.system(size: 11.5, weight: .semibold, design: .rounded)).lineLimit(1)
-                if size != .small { Text(verbatim: state.detail).dockCaption().lineLimit(1) }
+                Text(verbatim: headline?.provider ?? state.title)
+                    .font(.system(size: 11.5, weight: .semibold)).lineLimit(1)
+                if size != .small {
+                    if let headline {
+                        Text(AIQuotaText.left(headline.headline?.fraction)).dockCaption().lineLimit(1)
+                    } else {
+                        Text(verbatim: state.detail).dockCaption().lineLimit(1)
+                    }
+                }
             }.layoutPriority(1)
 
             if size == .large, let req = state.pendingRequest {
@@ -324,7 +337,8 @@ struct AIDockChip: View {
         .popover(isPresented: $showPopover, arrowEdge: edge) { AIDockPopoverView() }
         .onAppear { usage.startMonitoring() }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("AI"))
+        .accessibilityLabel(Text("AI Usage"))
+        .accessibilityValue(Text(headline.map { AIQuotaText.summary($0) } ?? state.title))
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -333,14 +347,20 @@ struct AIDockChip: View {
 struct RailAITile: View {
     @Environment(\.dockPopoverEdge) private var edge
     @ObservedObject private var usage = AgentUsageService.shared
+    @ObservedObject private var accounts = AIUsageAccounts.shared
     @ObservedObject private var approvals = ClaudeApprovalService.shared
     @ObservedObject private var timeTravel = SurfaceTimeTravelCoordinator.shared
     @State private var showPopover = false
 
     var body: some View {
         let state = AIDockPresentation.resolve(usage: usage, approvals: approvals, timeTravel: timeTravel)
+        let headline = state.icon == "sparkles" ? accounts.accounts(local: usage.snapshot).first { $0.headline != nil } : nil
         ZStack(alignment: .topTrailing) {
-            Image(systemName: state.icon).font(.system(size: 13, weight: .semibold)).foregroundStyle(state.tint)
+            if let headline {
+                AIUsageRing(fraction: headline.headline?.fraction, symbol: headline.symbol, compact: true)
+            } else {
+                Image(systemName: state.icon).font(.system(size: 13, weight: .semibold)).foregroundStyle(state.tint)
+            }
             if state.isUrgent || state.tint == .green { Circle().fill(state.tint).frame(width: 6, height: 6).offset(x: 3, y: -3) }
         }
         .frame(width: 28, height: 28).dockWidgetRailTile()
@@ -348,7 +368,8 @@ struct RailAITile: View {
         .onTapGesture { showPopover.toggle() }
         .popover(isPresented: $showPopover, arrowEdge: edge) { AIDockPopoverView() }
         .onAppear { usage.startMonitoring() }
-        .accessibilityLabel(Text("AI"))
+        .accessibilityLabel(Text("AI Usage"))
+        .accessibilityValue(Text(headline.map { AIQuotaText.summary($0) } ?? state.title))
         .accessibilityAddTraits(.isButton)
     }
 }

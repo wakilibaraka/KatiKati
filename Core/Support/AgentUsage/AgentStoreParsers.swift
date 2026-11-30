@@ -117,18 +117,28 @@ enum AgentCodexParser {
         return 0
     }
 
-    /// Extracts optional `rate_limits` percentages from Codex rollout events (`primary_used_percent` or `primary.used_percent`).
-    static func parseRateLimit(from line: String) -> (sessionPercent: Double?, weeklyPercent: Double?)? {
+    /// Older rollout events only record percentages. Newer events can include the server's reset epoch.
+    static func parseRateLimit(from line: String) -> (
+        sessionPercent: Double?, weeklyPercent: Double?, sessionReset: Date?, weeklyReset: Date?
+    )? {
         guard line.contains("rate_limits"),
               let data = line.data(using: .utf8),
               let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let rl = findRateLimits(in: json) else { return nil }
+        let primary = rl["primary"] as? [String: Any]
+        let secondary = rl["secondary"] as? [String: Any]
         let p = (rl["primary_used_percent"] as? NSNumber)?.doubleValue
-            ?? ((rl["primary"] as? [String: Any])?["used_percent"] as? NSNumber)?.doubleValue
+            ?? (primary?["used_percent"] as? NSNumber)?.doubleValue
         let s = (rl["secondary_used_percent"] as? NSNumber)?.doubleValue
-            ?? ((rl["secondary"] as? [String: Any])?["used_percent"] as? NSNumber)?.doubleValue
+            ?? (secondary?["used_percent"] as? NSNumber)?.doubleValue
         guard p != nil || s != nil else { return nil }
-        return (p, s)
+        return (p, s, resetDate(primary), resetDate(secondary))
+    }
+
+    private static func resetDate(_ window: [String: Any]?) -> Date? {
+        guard let seconds = (window?["resets_at"] as? NSNumber)?.doubleValue,
+              seconds.isFinite, seconds > 0 else { return nil }
+        return Date(timeIntervalSince1970: seconds)
     }
 
     private static func findRateLimits(in node: [String: Any]) -> [String: Any]? {

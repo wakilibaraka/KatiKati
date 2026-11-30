@@ -125,7 +125,7 @@ final class WindowDrawerController: ObservableObject {
     func showWindows() { show(.windows) }
 
     func show(_ tab: Tab) {
-        if panel == nil { open() }
+        if panel == nil || isClosing { open() }
         select(tab)
     }
 
@@ -197,6 +197,10 @@ final class WindowDrawerController: ObservableObject {
         }
     }
 
+    private var hasAIAccountSheet = false
+
+    func setAIAccountSheetVisible(_ visible: Bool) { hasAIAccountSheet = visible }
+
     var isPinnedOpen: Bool { UserDefaults.standard.bool(forKey: SideDeckPrefs.pinKey) }
 
     // MARK: - Keyboard (SD-2)
@@ -256,6 +260,7 @@ final class WindowDrawerController: ObservableObject {
 
     /// ⌫ and ⏎ stay out of the way while the search field is being edited; ↑/↓ always move the selection.
     func handleKey(_ event: NSEvent) -> Bool {
+        if tab == .aiMissionControl, hasAIAccountSheet || event.keyCode != 53 { return false }
         let editing = panel?.firstResponder is NSTextView
         switch event.keyCode {
         case 126: moveSelection(-1); return true
@@ -326,7 +331,7 @@ final class WindowDrawerController: ObservableObject {
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             Task { @MainActor in
                 guard let self, let current = self.panel, !current.frame.contains(NSEvent.mouseLocation),
-                      !self.isPinnedOpen else { return }
+                      !self.isPinnedOpen, !self.hasAIAccountSheet else { return }
                 self.close()
             }
         }
@@ -458,7 +463,7 @@ private struct WindowDrawerView: View {
             headerCapsule
                 .padding(.horizontal, 4)
                 .padding(.top, 4)
-            if density.isCompact {
+            if density.isCompact && controller.tab != .aiMissionControl {
                 compactStrip
             } else {
                 // SD-1: the rail is a detached capsule, so nothing divides it from the panel and the gap is
@@ -504,15 +509,17 @@ private struct WindowDrawerView: View {
             appeared = true
         }
         .onChange(of: densityRaw) { _ in syncMonitorHold() }
+        .onChange(of: controller.tab) { _ in syncMonitorHold() }
         .onDisappear { releaseMonitorHold() }
     }
 
     /// Compact needs readings, and readings cost a 1 s timer: hold it only while the strip is on screen.
     private func syncMonitorHold() {
-        if density.isCompact, !holdsMonitor {
+        let shouldHold = density.isCompact && controller.tab != .aiMissionControl
+        if shouldHold, !holdsMonitor {
             monitor.acquire()
             holdsMonitor = true
-        } else if !density.isCompact {
+        } else if !shouldHold {
             releaseMonitorHold()
         }
     }
@@ -593,13 +600,15 @@ private struct WindowDrawerView: View {
                 .tracking(-0.01)
                 .lineLimit(1)
             searchPill
-            Button { densityRaw = density.toggled.rawValue } label: {
-                Image(systemName: density.toggleSymbol).font(.system(size: 12, weight: .medium))
-                    .frame(width: 28, height: 28)
-                    .background(Circle().fill(Color.primary.opacity(0.08)))
+            if controller.tab != .aiMissionControl {
+                Button { densityRaw = density.toggled.rawValue } label: {
+                    Image(systemName: density.toggleSymbol).font(.system(size: 12, weight: .medium))
+                        .frame(width: 28, height: 28)
+                        .background(Circle().fill(Color.primary.opacity(0.08)))
+                }
+                .buttonStyle(.plain)
+                .help(density.isCompact ? Text("Expand") : Text("Compact"))
             }
-            .buttonStyle(.plain)
-            .help(density.isCompact ? Text("Expand") : Text("Compact"))
             Button { controller.select(.notifications) } label: {
                 Image(systemName: SideDeckTab.notifications.symbol)
                     .font(.system(size: 12, weight: .medium))
@@ -772,7 +781,9 @@ private struct WindowDrawerView: View {
         case .dashboard: SideDeckDashboardView { controller.select($0) }
         case .storage: SideDeckStorageView()
         case .weather: SideDeckWeatherView()
-        case .aiMissionControl: SideDeckAIMissionControlView()
+        case .aiMissionControl:
+            SideDeckAIMissionControlView(query: controller.query, textScale: textScale,
+                                       onAccountSheetChange: controller.setAIAccountSheetVisible)
         case .quickAccess:
             SideDeckQuickAccessView(
                 onLauncher: controller.runApps,

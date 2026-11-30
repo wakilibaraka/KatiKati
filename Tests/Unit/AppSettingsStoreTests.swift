@@ -176,7 +176,7 @@ final class AppSettingsStoreTests: XCTestCase {
         let store = AppSettingsStore(defaults: defaults)
         XCTAssertEqual(store.edgeBarPreset, .productivityAndRest, "the default layout")
         XCTAssertEqual(store.edgePrimarySide, .right)
-        XCTAssertEqual(store.widgetTiles, WidgetTile.allCases, "everything on by default")
+        XCTAssertEqual(store.widgetTiles, WidgetTile.defaultTiles)
         XCTAssertEqual(store.productivityItems, ProductivityItem.allCases)
         XCTAssertEqual(store.edgeGap, 2)
         XCTAssertEqual(store.edgeMargin, 8)

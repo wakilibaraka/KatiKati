@@ -5,6 +5,23 @@ import XCTest
 
 final class AgentUsageTests: XCTestCase {
 
+    func testAIQuotaPrefersFreshGlobalWindowAndOrdersFutureResets() {
+        let now = Date(timeIntervalSince1970: 1000)
+        let limits = AgentLimits(provider: .claude, windows: [
+            AgentLimitWindow(id: "past", kind: .session, minutes: nil, scope: nil,
+                             usedPercent: 100, resetsAt: now),
+            AgentLimitWindow(id: "weekly", kind: .weekly, minutes: nil, scope: nil,
+                             usedPercent: 50, resetsAt: now.addingTimeInterval(400)),
+            AgentLimitWindow(id: "scoped", kind: .weekly, minutes: nil, scope: "Model",
+                             usedPercent: 100, resetsAt: nil, estimatedResetsAt: now.addingTimeInterval(200))
+        ], observedAt: now)
+        let accounts = AIQuotaAccount.local([.claude: limits], now: now)
+        XCTAssertEqual(accounts.first?.headline?.id, "weekly")
+        let resets = AIQuotaReset.upcoming(accounts, now: now)
+        XCTAssertEqual(resets.map(\.quota.id), ["scoped", "weekly"])
+        XCTAssertEqual(resets.map(\.quota.estimated), [true, false])
+    }
+
     func testTokenAggregationAndHitRate() {
         var t1 = AgentTokens(input: 1000, cacheWrite: 200, cacheRead: 800, output: 500, reasoning: 100)
         let t2 = AgentTokens(input: 500, cacheWrite: 100, cacheRead: 400, output: 250, reasoning: 50)

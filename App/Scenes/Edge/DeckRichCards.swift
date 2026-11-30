@@ -6,7 +6,7 @@ import AppKit
 extension DeckButton {
     var isRichCard: Bool {
         switch self {
-        case .focus, .clock, .batteryWifi, .habits, .hydration, .food, .notesPreview, .counter, .stickyNote, .analogClock:
+        case .focus, .clock, .batteryWifi, .habits, .hydration, .food, .notesPreview, .counter, .stickyNote, .analogClock, .widget(.aiUsage):
             return true
         default:
             return false
@@ -25,6 +25,7 @@ extension DeckButton {
         case .counter: return max(42, unit * 1.6)
         case .stickyNote: return max(64, unit * 2.5)
         case .analogClock: return max(44, unit * 1.7)
+        case .widget(.aiUsage): return max(42, unit * 1.55)
         default: return unit
         }
     }

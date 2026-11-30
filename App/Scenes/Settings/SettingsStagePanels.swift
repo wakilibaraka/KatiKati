@@ -959,6 +959,12 @@ struct StageEdgeBars: View {
             }
             .frame(width: unit * 0.95, height: unit * 1.1)
             .background(RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Color.black.opacity(0.8)))
+        case .widget(.aiUsage):
+            Image(systemName: "chart.donut")
+                .font(.system(size: unit * 0.62, weight: .semibold))
+                .foregroundStyle(AIUsagePalette.coral)
+                .frame(width: unit * 1.15, height: unit * 1.12)
+                .background(AIUsagePalette.card, in: RoundedRectangle(cornerRadius: 3))
         case .counter, .stickyNote, .analogClock, .newNote, .settings, .widget, .productivity:
             let tint = buttonTint(content)
             Circle()
@@ -989,6 +995,7 @@ struct StageEdgeBars: View {
             case .nowPlaying: idx = 2
             case .bluetooth: idx = 4
             case .systemMonitor: idx = 6
+            case .aiUsage: return AIUsagePalette.coral
             }
             return NotePalette.entry(at: idx).dashColor
         case let .productivity(item):

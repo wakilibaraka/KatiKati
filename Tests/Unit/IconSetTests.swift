@@ -250,8 +250,10 @@ final class IconSetTests: XCTestCase {
         let rl1 = AgentCodexParser.parseRateLimit(from: #"{"type":"event_msg","payload":{"type":"token_count","info":null,"rate_limits":{"primary_used_percent":12,"secondary_used_percent":38}}}"#)
         XCTAssertEqual(rl1?.sessionPercent, 12)
         XCTAssertEqual(rl1?.weeklyPercent, 38)
-        let rl2 = AgentCodexParser.parseRateLimit(from: #"{"rate_limits":{"primary":{"used_percent":61}}}"#)
+        let rl2 = AgentCodexParser.parseRateLimit(from: #"{"rate_limits":{"primary":{"used_percent":61,"resets_at":1800000000}}}"#)
         XCTAssertEqual(rl2?.sessionPercent, 61)
+        XCTAssertEqual(rl2?.sessionReset, Date(timeIntervalSince1970: 1_800_000_000))
+        XCTAssertNil(rl1?.weeklyReset)
     }
 
     func testFinderCompanionGeometryPupilClampingAndBlinkWindow() {

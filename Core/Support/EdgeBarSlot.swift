@@ -81,6 +81,9 @@ enum WidgetTile: String, CaseIterable, Sendable {
     case nowPlaying
     case bluetooth
     case systemMonitor
+    case aiUsage
+
+    static let defaultTiles: [WidgetTile] = [.weather, .nowPlaying, .bluetooth, .systemMonitor]
 
     static func parse(_ stored: String?) -> [WidgetTile] { parseIDList(stored) }
     static func serialize(_ tiles: [WidgetTile]) -> String { tiles.map(\.rawValue).joined(separator: ",") }
@@ -154,7 +157,7 @@ enum EdgeItem: String, CaseIterable, Sendable {
     case counter, stickyNote, analogClock
     case notes, newNote
     case reminders, alarms, time, tasks, clipboard, capture, screenshot, windows, screenTime
-    case weather, nowPlaying, bluetooth, systemMonitor
+    case weather, nowPlaying, bluetooth, systemMonitor, aiUsage
     case status
     case settings
 
@@ -179,6 +182,7 @@ enum EdgeItem: String, CaseIterable, Sendable {
         case .nowPlaying: return .widget(.nowPlaying)
         case .bluetooth: return .widget(.bluetooth)
         case .systemMonitor: return .widget(.systemMonitor)
+        case .aiUsage: return .widget(.aiUsage)
         case .reminders: return .productivity(.reminders)
         case .alarms: return .productivity(.alarms)
         case .time: return .productivity(.time)
@@ -243,6 +247,7 @@ enum EdgeBarComposition {
         case .off: break
         case .sydedock:
             put([.focus, .clock, .batteryWifi, .habits, .hydration, .food, .notesPreview, .apps, .settings], main)
+            if widgets.contains(.aiUsage) { put([.aiUsage], main) }
         case .extraDock:
             put([.apps] + widgetItems + [.status, .settings], main)
         case .notes: put(notesGroup + widgetItems, main)
@@ -251,7 +256,7 @@ enum EdgeBarComposition {
         case .productivityAndRest:
             put(notesGroup + productivityItems + [.status] + widgetItems, main)
         case .custom:
-            let fallback = placements(preset: .productivityAndRest, primary: .right, widgets: WidgetTile.allCases,
+            let fallback = placements(preset: .productivityAndRest, primary: .right, widgets: WidgetTile.defaultTiles,
                                       productivity: ProductivityItem.allCases, custom: [:])
             let normalized = custom.mapValues { $0 == .left ? EdgePlacement.right : $0 }
             return fallback.merging(normalized) { _, mine in mine }

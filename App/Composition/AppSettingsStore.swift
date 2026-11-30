@@ -480,7 +480,7 @@ final class AppSettingsStore: ObservableObject {
             Keys.bottomGap: Double(PanelLayoutMetrics.huggingBottomGap),
             Keys.edgePreset: EdgeBarPreset.default.rawValue,
             Keys.edgePrimarySide: EdgeSide.right.rawValue,
-            Keys.widgetTiles: WidgetTile.serialize(WidgetTile.allCases),
+            Keys.widgetTiles: WidgetTile.serialize(WidgetTile.defaultTiles),
             Keys.productivityItems: ProductivityItem.serialize(ProductivityItem.allCases),
             Keys.edgeGap: Double(PanelGeometry.edgeBarDefaultBottomGap),
             Keys.edgeMargin: 8.0,
@@ -1296,7 +1296,7 @@ final class AppSettingsStore: ObservableObject {
         let composed = EdgeBarComposition.resolve(
             preset: EdgeBarPreset(rawValue: stored(Keys.edgePreset, "")) ?? .default,
             primary: EdgeSide(rawValue: stored(Keys.edgePrimarySide, "")) ?? .right,
-            widgets: WidgetTile.parse(stored(Keys.widgetTiles, WidgetTile.serialize(WidgetTile.allCases))),
+            widgets: WidgetTile.parse(stored(Keys.widgetTiles, WidgetTile.serialize(WidgetTile.defaultTiles))),
             productivity: ProductivityItem.parse(stored(Keys.productivityItems, ProductivityItem.serialize(ProductivityItem.allCases))),
             custom: EdgeItem.parsePlacements(defaults.string(forKey: Keys.edgeCustom)))
         let dock = (StripPlacementMap.decode(defaults.data(forKey: StripPlacementMap.defaultsKey)) ?? StripPlacementMap()).global

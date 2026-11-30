@@ -453,3 +453,86 @@ enum AgentLoadoutSummary {
         return all[(index + 1) % all.count]
     }
 }
+
+/// The quota reading shared by the SideDeck and compact AI surfaces.
+struct AIQuota: Equatable, Identifiable {
+    let id: String
+    let title: String
+    let fraction: Double?
+    let reset: Date?
+    let estimated: Bool
+    let scoped: Bool
+    let current: Bool
+}
+
+struct AIQuotaAccount: Equatable, Identifiable {
+    let id: String
+    let provider: String
+    let label: String
+    let symbol: String
+    let observedAt: Date?
+    let needsReconnect: Bool
+    let windows: [AIQuota]
+
+    var headline: AIQuota? {
+        let current = windows.filter { $0.current && $0.fraction != nil }
+        let global = current.filter { !$0.scoped }
+        return (global.isEmpty ? current : global).min { ($0.fraction ?? 1) < ($1.fraction ?? 1) }
+    }
+
+    static func local(_ limits: [AgentProvider: AgentLimits], now: Date) -> [Self] {
+        AgentProvider.allCases.compactMap { provider in
+            guard let reading = limits[provider] else { return nil }
+            return Self(
+                id: "local:" + provider.rawValue, provider: provider.displayName,
+                label: String(localized: "On this Mac"), symbol: provider.symbol,
+                observedAt: reading.observedAt, needsReconnect: false,
+                windows: reading.windows.map { window in
+                    let reset = window.resetsAt ?? window.estimatedResetsAt
+                    let title: String
+                    switch window.kind {
+                    case .session: title = String(localized: "Session")
+                    case .weekly: title = String(localized: "Weekly")
+                    case .other: title = String(localized: "Limit")
+                    }
+                    return AIQuota(
+                        id: window.id, title: window.scope.map { title + " · " + $0 } ?? title,
+                        fraction: window.usedPercent.isFinite ? window.remainingFraction : nil,
+                        reset: reset, estimated: window.estimatedResetsAt != nil && window.estimatedResetsAt == reset,
+                        scoped: window.scope != nil,
+                        current: reset.map { $0 > now } ?? true
+                    )
+                }
+            )
+        }
+    }
+
+    static func ranked(_ accounts: [Self]) -> [Self] {
+        accounts.sorted {
+            let left = $0.headline?.fraction ?? .infinity
+            let right = $1.headline?.fraction ?? .infinity
+            return left == right ? $0.id < $1.id : left < right
+        }
+    }
+}
+
+struct AIQuotaReset: Identifiable {
+    let account: AIQuotaAccount
+    let quota: AIQuota
+    let date: Date
+
+    var id: String { account.id + ":" + quota.id }
+
+    static func upcoming(_ accounts: [AIQuotaAccount], now: Date) -> [Self] {
+        let resets: [Self] = accounts.flatMap { account in
+            account.windows.compactMap { quota -> Self? in
+                guard let date = quota.reset, date > now else { return nil }
+                return Self(account: account, quota: quota, date: date)
+            }
+        }
+        return resets.sorted {
+            if $0.date == $1.date { return $0.id < $1.id }
+            return $0.date < $1.date
+        }
+    }
+}

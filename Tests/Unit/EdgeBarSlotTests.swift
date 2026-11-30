@@ -70,7 +70,7 @@ final class EdgeBarSlotTests: XCTestCase {
     }
 
     func testProductivityAndRestSplitsTheSides() {
-        let r = resolve(.productivityAndRest, widgets: WidgetTile.allCases, productivity: ProductivityItem.allCases,
+        let r = resolve(.productivityAndRest, widgets: WidgetTile.defaultTiles, productivity: ProductivityItem.allCases,
                         built: [.reminders, .time])
         XCTAssertNil(r[.left])
         XCTAssertEqual(r[.right], [.notes, .newNote, .productivity(.reminders), .productivity(.time),
@@ -132,8 +132,15 @@ final class EdgeBarSlotTests: XCTestCase {
         XCTAssertEqual(r[.right], [.notes, .newNote, .productivity(.reminders), .productivity(.alarms), .productivity(.time), .productivity(.tasks), .productivity(.clipboard), .productivity(.capture), .productivity(.screenshot), .productivity(.windows), .productivity(.screenTime), .status, .settings])
     }
 
+    func testAIUsageIsOptInForPresetAndCustomLayouts() {
+        XCTAssertFalse(resolve(.sydedock)[.right, default: []].contains(.widget(.aiUsage)))
+        XCTAssertTrue(resolve(.sydedock, widgets: [.aiUsage])[.right, default: []].contains(.widget(.aiUsage)))
+        XCTAssertFalse(resolve(.custom)[.right, default: []].contains(.widget(.aiUsage)))
+        XCTAssertTrue(resolve(.custom, custom: [.aiUsage: .right])[.right, default: []].contains(.widget(.aiUsage)))
+    }
+
     func testWidgetTileIdsAreFrozenAndParseIsTolerant() {
-        XCTAssertEqual(WidgetTile.allCases.map(\.rawValue), ["weather", "nowPlaying", "bluetooth", "systemMonitor"])
+        XCTAssertEqual(WidgetTile.allCases.map(\.rawValue), ["weather", "nowPlaying", "bluetooth", "systemMonitor", "aiUsage"])
         XCTAssertEqual(WidgetTile.parse("systemMonitor, weather,bogus,weather"), [.systemMonitor, .weather])
         XCTAssertEqual(WidgetTile.parse(""), [])
         XCTAssertEqual(WidgetTile.serialize([.weather, .nowPlaying]), "weather,nowPlaying")
