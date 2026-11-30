@@ -104,7 +104,7 @@ enum GreenButtonBehavior: String, CaseIterable, Codable, Sendable, Identifiable 
     case nativeFullscreen
     case maximizeInCurrentSpace
 
-    static let defaultValue: Self = .nativeFullscreen
+    static let defaultValue: Self = .maximizeInCurrentSpace
 
     var id: String { rawValue }
 
@@ -116,10 +116,18 @@ enum GreenButtonBehavior: String, CaseIterable, Codable, Sendable, Identifiable 
 /// Option-click keeps the system's native full screen. Pure; the tap in `GreenButtonZoomTap` supplies
 /// the click and the Accessibility reads.
 enum GreenButtonZoom {
-    static func matchesCachedButton(_ point: CGPoint, frame: CGRect, modifiers: CGEventFlags,
-                                    age: TimeInterval) -> Bool {
-        age >= 0 && age <= 1.5 && frame.contains(point)
-            && isZoomClick(subrole: "AXFullScreenButton", isNativeFullscreen: false, modifiers: modifiers)
+    /// Vorssaint's slack around a press: a traffic light is 14 pt across and a hand is not precise.
+    /// No age gate: the frame is resolved from the window under the pointer at press time, so it
+    /// cannot go stale the way a cached snapshot did.
+    static let pressTolerance: CGFloat = 8
+
+    /// True when a press at `point` is a plain click on the green button.
+    static func isGreenPress(_ point: CGPoint, buttonFrame: CGRect, flags: CGEventFlags) -> Bool {
+        guard !buttonFrame.isEmpty,
+              buttonFrame.insetBy(dx: -pressTolerance, dy: -pressTolerance).contains(point) else { return false }
+        // Any of the four modifiers belongs to the app or to the system (⌥ is the native-full-screen
+        // escape hatch), so the press must pass through untouched.
+        return flags.intersection([.maskCommand, .maskControl, .maskAlternate, .maskShift]).isEmpty
     }
 
     /// Accessibility subrole of the green button itself — what a click has to land on.
@@ -151,15 +159,6 @@ enum GreenButtonZoom {
         WindowFit.centered(in: area, widthFraction: fraction, heightFraction: fraction)
     }
 
-    /// What a green click does to one window.
-    enum Action: Equatable {
-        case fill
-        case restore(CGRect)
-        /// Already filled and no remembered frame (memory is lost on relaunch): shrink to a
-        /// comfortable centred size so the click still does something visible.
-        case shrink
-    }
-
     /// The remembered frame leads, geometry only decides when there is none. Geometry cannot be the
     /// toggle: a window filled to the Dock-visible work area makes an auto-hiding Dock slide away, which
     /// grows the work area and makes the same window look "not filled" on the next click — it filled
@@ -169,6 +168,195 @@ enum GreenButtonZoom {
         if isFilled(frame, in: area) { return .shrink }
         return .fill
     }
+
+    /// The tap's decision, which also knows the frame the window actually took after it was filled:
+    /// revealing the Dock or the Stage Manager strip can change the work area between two clicks, so
+    /// "is it still filled?" is compared against both today's area and the frame that was applied.
+    static func toggle(current: CGRect, area: CGRect, original: CGRect?, maximized: CGRect?) -> Action {
+        if let original, let maximized,
+           WindowFit.isNearlyEqual(current, maximized, tolerance: toggleTolerance) {
+            return .restore(original)
+        }
+        if let original, WindowFit.isNearlyEqual(current, area, tolerance: toggleTolerance) {
+            return .restore(original)
+        }
+        if original == nil, isFilled(current, in: area) { return .shrink }
+        return .fill
+    }
+
+    /// Apps commit Accessibility size changes with a short delay, so a settle read uses this slack.
+    static let toggleTolerance: CGFloat = 4
+
+    /// What a green click does to one window.
+    enum Action: Equatable {
+        case fill
+        case restore(CGRect)
+        /// Already filled and no remembered frame (memory is lost on relaunch): shrink to a
+        /// comfortable centred size so the click still does something visible.
+        case shrink
+    }
+
+}
+
+/// Bundle ids whose green button keeps its macOS behaviour. Games, emulators and video players enter
+    /// native full screen by design, so a press in one of these passes straight through the override.
+    /// Pure: the tap reads the list at press time, so a change needs no tap restart.
+    enum GreenButtonExceptions {
+        static let defaultsKey = "com.katikati.greenButton.keepFullscreenBundleIDs"
+        static let maximumCount = 64
+
+        /// Trimmed, non-empty, case-insensitively deduplicated (first spelling wins), capped.
+        static func sanitized(_ identifiers: [String]) -> [String] {
+            var seen = Set<String>()
+            var result: [String] = []
+            for identifier in identifiers {
+                let trimmed = identifier.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !trimmed.isEmpty else { continue }
+                let key = trimmed.lowercased()
+                guard seen.insert(key).inserted else { continue }
+                result.append(trimmed)
+                if result.count == maximumCount { break }
+            }
+            return result
+        }
+
+        static func excludes(bundleIdentifier: String?, in identifiers: [String]) -> Bool {
+            guard let bundleIdentifier, !bundleIdentifier.isEmpty, !identifiers.isEmpty else { return false }
+            return identifiers.contains { $0.caseInsensitiveCompare(bundleIdentifier) == .orderedSame }
+        }
+
+        static func stored(_ defaults: UserDefaults = .standard) -> [String] {
+            sanitized(defaults.stringArray(forKey: defaultsKey) ?? [])
+        }
+    }
+
+    /// The cheap half of the green-button hit test, over the window server's on-screen list. Ordinary
+    /// clicks pay for one list scan and no Accessibility call at all: another process is only asked
+    /// about its buttons once the press landed where a traffic light can be.
+    ///
+    /// Ported from Vorssaint's `WindowServerSupport` traffic-light scan (GPL-3.0-or-later). Quartz
+    /// coordinates (origin top-left), like both the window list and `CGEvent.location`.
+    enum GreenButtonHitTest {
+        struct Window: Equatable, Sendable {
+            let pid: pid_t
+            let windowID: CGWindowID
+            let frame: CGRect
+        }
+
+        /// The measured band the traffic lights occupy, from the window's top-left corner.
+        static let zoomRows: ClosedRange<CGFloat> = -6...46
+        static let zoomColumns: ClosedRange<CGFloat> = 42...104
+
+        static func isInZoomArea(_ point: CGPoint, windowBounds: CGRect) -> Bool {
+            guard !windowBounds.isEmpty else { return false }
+            return zoomRows.contains(point.y - windowBounds.minY)
+                && zoomColumns.contains(point.x - windowBounds.minX)
+        }
+
+        /// The window the press reached: front to back, normal layer, visible, big enough to have a title
+        /// bar, and not ours. Once a window contains the point the scan stops, so a click in the front
+        /// window is never handed to the one behind it.
+        static func frontWindow(at point: CGPoint, in windows: [[String: Any]], ownPID: pid_t) -> Window? {
+            for window in windows {
+                guard let frame = bounds(from: window), frame.width >= 80, frame.height >= 80,
+                      frame.contains(point),
+                      (window[kCGWindowLayer as String] as? NSNumber)?.intValue == 0,
+                      (window[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 1 > 0,
+                      let pid = (window[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value,
+                      pid != ownPID,
+                      let number = (window[kCGWindowNumber as String] as? NSNumber)?.uint32Value else { continue }
+                return Window(pid: pid, windowID: CGWindowID(number), frame: frame)
+            }
+            return nil
+        }
+
+        static func bounds(from window: [String: Any]) -> CGRect? {
+            guard let raw = window[kCGWindowBounds as String] as? [String: Any],
+                  let rect = CGRect(dictionaryRepresentation: raw as CFDictionary) else { return nil }
+            return rect
+        }
+    }
+
+    /// Optional Stage Manager reserve for maximize and every other window placement. The strip of recent
+    /// apps lives inside the screen frame, on the side opposite the Dock, so `visibleFrame` still covers
+    /// it and a maximized window would hide it. Pure: the caller supplies the WindowManager strip frames.
+    ///
+    /// Ported from Vorssaint's `WindowStageManagerSupport` (GPL-3.0-or-later). Off by default; the strip
+    /// is only queried when the toggle is on.
+    enum StageManagerReserve {
+        static let enabledKey = "com.katikati.greenButton.reserveStageManager"
+        /// Used when the strip is hidden or temporarily missing from the window list: a restore click
+        /// must still be able to move a window off the strip on its first use.
+        static let fallbackStripWidth: CGFloat = 75
+        /// Breathing room between the strip and the window.
+        static let stripGap: CGFloat = 8
+        /// A window narrower than this is not worth reserving for.
+        static let minimumWidth: CGFloat = 80
+
+        /// The visible frame with the strip's side removed. The menu bar and the Dock are already out
+        /// of `visibleFrame`, so only the strip is ever subtracted here.
+        static func adjustedFrame(
+            visibleFrame: CGRect,
+            screenFrame: CGRect,
+            enabled: Bool,
+            stageManagerEnabled: Bool,
+            autoHide: Bool?,
+            dockPosition: String?,
+            rightToLeft: Bool = false,
+            stripFrames: @autoclosure () -> [CGRect]
+        ) -> CGRect {
+            guard enabled, stageManagerEnabled, autoHide == false,
+                  visibleFrame.width > minimumWidth, visibleFrame.height > 0 else { return visibleFrame }
+            let onRight = dockPosition == "left" || (dockPosition != "right" && rightToLeft)
+            let candidates = stripFrames().filter {
+                isReserveCandidate($0, in: screenFrame, onRight: onRight)
+            }
+            let boundary: CGFloat
+            if onRight {
+                boundary = candidates.map(\.minX).min().map { $0 - stripGap }
+                    ?? (screenFrame.maxX - fallbackStripWidth)
+            } else {
+                boundary = candidates.map(\.maxX).max().map { $0 + stripGap }
+                    ?? (screenFrame.minX + fallbackStripWidth)
+            }
+            let inset = min(max(0, onRight ? visibleFrame.maxX - boundary : boundary - visibleFrame.minX),
+                            visibleFrame.width - minimumWidth)
+            return CGRect(x: visibleFrame.minX + (onRight ? 0 : inset),
+                          y: visibleFrame.minY,
+                          width: visibleFrame.width - inset,
+                          height: visibleFrame.height)
+        }
+
+        /// Only a narrow, on-screen sliver hugging the expected edge can be this display's recent-apps
+        /// strip. WindowManager also owns desktop overlays and a dragged-window proxy, and those must
+        /// never move a window.
+        static func isReserveCandidate(_ frame: CGRect, in screenFrame: CGRect, onRight: Bool) -> Bool {
+            guard !frame.isNull, !frame.isInfinite, !screenFrame.isEmpty,
+                  frame.width >= 16, frame.height >= 32,
+                  frame.width <= screenFrame.width / 4,
+                  frame.minY >= screenFrame.minY, frame.maxY <= screenFrame.maxY else { return false }
+            let distance = onRight ? screenFrame.maxX - frame.maxX : frame.minX - screenFrame.minX
+            return distance >= -1 && distance <= 24
+        }
+
+        /// WindowManager strip windows from `CGWindowListCopyWindowInfo`, converted to Cocoa frames.
+        static func stripFrames(from windows: [[String: Any]], screenTop: CGFloat) -> [CGRect] {
+            windows.compactMap { window in
+                guard window[kCGWindowOwnerName as String] as? String == "WindowManager",
+                      (window[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 1 > 0,
+                      let bounds = window[kCGWindowBounds as String] as? [String: Any],
+                      let frame = CGRect(dictionaryRepresentation: bounds as CFDictionary) else { return nil }
+                return CGRect(x: frame.minX, y: screenTop - frame.maxY,
+                              width: frame.width, height: frame.height)
+            }
+        }
+
+        /// The reserve is a user setting; reading AppKit's screen and the two system domains is the
+        /// caller's job, so this stays free of AppKit and testable.
+        static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
+            defaults.bool(forKey: enabledKey)
+        }
+
 }
 
 /// Drag-snap ghost treatment. `.off` still snaps on release but draws no preview.

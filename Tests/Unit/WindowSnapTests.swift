@@ -132,7 +132,8 @@ final class WindowSnapTests: XCTestCase {
 
     func testGreenButtonBehaviorDefaultsAndRoundTrip() throws {
         XCTAssertEqual(GreenButtonBehavior.allCases.count, 2)
-        XCTAssertEqual(GreenButtonBehavior.defaultValue, .nativeFullscreen)
+        // MX-3: maximize is the shipped default, matching Vorssaint; `.nativeFullscreen` is the opt-out.
+        XCTAssertEqual(GreenButtonBehavior.defaultValue, .maximizeInCurrentSpace)
         XCTAssertTrue(GreenButtonBehavior.nativeFullscreen.usesNativeFullscreen)
         XCTAssertFalse(GreenButtonBehavior.maximizeInCurrentSpace.usesNativeFullscreen)
         let decoded = try JSONDecoder().decode(GreenButtonBehavior.self,
@@ -709,12 +710,259 @@ final class GreenButtonZoomActionTests: XCTestCase {
 
 
 final class GreenButtonInputSafetyTests: XCTestCase {
-    func testClickRequiresAnUnexpiredMatchingButton() {
-        let button = CGRect(x: 10, y: 20, width: 14, height: 14)
-        let hit = CGPoint(x: 12, y: 24)
-        XCTAssertTrue(GreenButtonZoom.matchesCachedButton(hit, frame: button, modifiers: [], age: 0.5))
-        XCTAssertFalse(GreenButtonZoom.matchesCachedButton(hit, frame: button, modifiers: [], age: 2))
-        XCTAssertFalse(GreenButtonZoom.matchesCachedButton(hit, frame: button, modifiers: .maskAlternate, age: 0.5))
-        XCTAssertFalse(GreenButtonZoom.matchesCachedButton(.zero, frame: button, modifiers: [], age: 0.5))
+    private let button = CGRect(x: 10, y: 20, width: 14, height: 14)
+
+    func testAFreshPressOnTheButtonIsOurs() {
+        XCTAssertTrue(GreenButtonZoom.isGreenPress(CGPoint(x: 17, y: 27), buttonFrame: button, flags: []))
+        // The resolved frame is never stale, so there is no age gate to miss (the cached-snapshot bug).
+        XCTAssertTrue(GreenButtonZoom.isGreenPress(CGPoint(x: 10, y: 20), buttonFrame: button, flags: []))
+    }
+
+    func testTheToleranceIsEightPointsAroundTheButton() {
+        XCTAssertTrue(GreenButtonZoom.isGreenPress(CGPoint(x: 3, y: 27), buttonFrame: button, flags: []))
+        XCTAssertTrue(GreenButtonZoom.isGreenPress(CGPoint(x: 31, y: 27), buttonFrame: button, flags: []))
+        XCTAssertFalse(GreenButtonZoom.isGreenPress(CGPoint(x: 1, y: 27), buttonFrame: button, flags: []))
+        XCTAssertFalse(GreenButtonZoom.isGreenPress(CGPoint(x: 33, y: 27), buttonFrame: button, flags: []))
+    }
+
+    func testEveryUserModifierPassesThePressThrough() {
+        for flag in [CGEventFlags.maskAlternate, .maskCommand, .maskControl, .maskShift] {
+            XCTAssertFalse(GreenButtonZoom.isGreenPress(CGPoint(x: 17, y: 27), buttonFrame: button, flags: flag))
+        }
+        // Caps Lock and Fn are not user modifiers here: the press is still a plain green click.
+        XCTAssertTrue(GreenButtonZoom.isGreenPress(CGPoint(x: 17, y: 27), buttonFrame: button, flags: [.maskAlphaShift, .maskSecondaryFn]))
+    }
+
+    func testAnEmptyButtonFrameNeverMatches() {
+        XCTAssertFalse(GreenButtonZoom.isGreenPress(.zero, buttonFrame: .zero, flags: []))
+    }
+}
+
+/// The tap's toggle: the applied maximized frame leads, so revealing the Dock or the Stage Manager
+/// strip between two clicks cannot turn a restore into a second fill.
+final class GreenButtonToggleTests: XCTestCase {
+    private let area = CGRect(x: 0, y: 38, width: 1710, height: 1026)
+    private let original = CGRect(x: 100, y: 200, width: 800, height: 600)
+
+    func testASmallWindowFills() {
+        XCTAssertEqual(GreenButtonZoom.toggle(current: original, area: area, original: nil, maximized: nil), .fill)
+    }
+
+    func testTheAppliedMaximizedFrameRestoresEvenWhenTheWorkAreaGrew() {
+        let applied = CGRect(x: 0, y: 38, width: 1710, height: 1024)
+        let grown = CGRect(x: 0, y: 0, width: 1710, height: 1074)
+        XCTAssertEqual(GreenButtonZoom.toggle(current: applied, area: grown,
+                                              original: original, maximized: applied), .restore(original))
+    }
+
+    func testAFilledWindowWithMemoryRestores() {
+        XCTAssertEqual(GreenButtonZoom.toggle(current: area, area: area,
+                                              original: original, maximized: nil), .restore(original))
+    }
+
+    func testResizingAfterAFillFillsAgain() {
+        let maximized = CGRect(x: 0, y: 38, width: 1710, height: 1024)
+        XCTAssertEqual(GreenButtonZoom.toggle(current: original, area: area,
+                                              original: CGRect(x: 10, y: 10, width: 400, height: 300),
+                                              maximized: maximized), .fill)
+    }
+
+    func testAnAlreadyFilledWindowWithoutMemoryShrinks() {
+        XCTAssertEqual(GreenButtonZoom.toggle(current: area, area: area, original: nil, maximized: nil), .shrink)
+    }
+}
+
+/// The cheap half of the press: one window-list scan, no Accessibility call unless the press landed
+/// in the traffic-light band of the window under the pointer.
+final class GreenButtonHitTestTests: XCTestCase {
+    private func window(x: CGFloat, y: CGFloat, width: CGFloat, height: CGFloat,
+                        pid: Int32 = 1234, layer: Int = 0, alpha: Double = 1,
+                        number: UInt32 = 7) -> [String: Any] {
+        [
+            kCGWindowBounds as String: ["X": x, "Y": y, "Width": width, "Height": height],
+            kCGWindowOwnerPID as String: NSNumber(value: pid),
+            kCGWindowLayer as String: NSNumber(value: layer),
+            kCGWindowAlpha as String: NSNumber(value: alpha),
+            kCGWindowNumber as String: NSNumber(value: number),
+        ]
+    }
+
+    func testTheZoomAreaIsMeasuredFromTheTopLeft() {
+        let bounds = CGRect(x: 100, y: 50, width: 900, height: 700)
+        // The green button of a standard title bar, about 60 pt in and 20 pt down.
+        XCTAssertTrue(GreenButtonHitTest.isInZoomArea(CGPoint(x: 160, y: 70), windowBounds: bounds))
+        XCTAssertTrue(GreenButtonHitTest.isInZoomArea(CGPoint(x: 142, y: 44), windowBounds: bounds))
+        XCTAssertTrue(GreenButtonHitTest.isInZoomArea(CGPoint(x: 204, y: 96), windowBounds: bounds))
+        // The close button, the minimise button and the title bar body are not ours.
+        XCTAssertFalse(GreenButtonHitTest.isInZoomArea(CGPoint(x: 120, y: 70), windowBounds: bounds))
+        XCTAssertFalse(GreenButtonHitTest.isInZoomArea(CGPoint(x: 300, y: 70), windowBounds: bounds))
+        XCTAssertFalse(GreenButtonHitTest.isInZoomArea(CGPoint(x: 160, y: 300), windowBounds: bounds))
+        XCTAssertFalse(GreenButtonHitTest.isInZoomArea(CGPoint(x: 160, y: 70), windowBounds: .zero))
+    }
+
+    func testTheFrontWindowIsTheOneUnderThePoint() {
+        let windows = [
+            window(x: 0, y: 0, width: 300, height: 200, number: 1),
+            window(x: 0, y: 0, width: 900, height: 700, pid: 99, number: 2),
+        ]
+        let front = GreenButtonHitTest.frontWindow(at: CGPoint(x: 500, y: 400), in: windows, ownPID: 1)
+        XCTAssertEqual(front?.pid, 99)
+        XCTAssertEqual(front?.windowID, 2)
+    }
+
+    func testOurOwnWindowsInvisibleWindowsAndOverlaysAreSkipped() {
+        let own = window(x: 0, y: 0, width: 900, height: 700, pid: 42)
+        let invisible = window(x: 0, y: 0, width: 900, height: 700, alpha: 0)
+        let overlay = window(x: 0, y: 0, width: 900, height: 700, layer: 25)
+        let real = window(x: 0, y: 0, width: 900, height: 700, pid: 99)
+        let front = GreenButtonHitTest.frontWindow(at: CGPoint(x: 400, y: 300),
+                                                   in: [own, invisible, overlay, real], ownPID: 42)
+        XCTAssertEqual(front?.pid, 99)
+    }
+
+    func testTinyWindowsAndPointsOutsideEveryWindowAreNotCandidates() {
+        let tiny = window(x: 0, y: 0, width: 60, height: 40)
+        XCTAssertNil(GreenButtonHitTest.frontWindow(at: CGPoint(x: 10, y: 10), in: [tiny], ownPID: 1))
+        let big = window(x: 0, y: 0, width: 900, height: 700)
+        XCTAssertNil(GreenButtonHitTest.frontWindow(at: CGPoint(x: 1200, y: 900), in: [big], ownPID: 1))
+    }
+}
+
+/// The per-app pass-through list: games, emulators and players keep the native full screen.
+final class GreenButtonExceptionTests: XCTestCase {
+    func testSanitizingTrimsDeduplicatesAndKeepsOrder() {
+        let sanitized = GreenButtonExceptions.sanitized([
+            " com.valvesoftware.steam ", "", "   ", "com.apple.QuickTimePlayerX",
+            "COM.VALVESOFTWARE.STEAM", "tv.plex.desktop",
+        ])
+        XCTAssertEqual(sanitized, ["com.valvesoftware.steam", "com.apple.QuickTimePlayerX", "tv.plex.desktop"])
+    }
+
+    func testSanitizingIsCapped() {
+        let many = (0..<100).map { "com.example.app\($0)" }
+        XCTAssertEqual(GreenButtonExceptions.sanitized(many).count, GreenButtonExceptions.maximumCount)
+    }
+
+    func testExclusionMatchesCaseInsensitivelyAndIgnoresEmptyInput() {
+        let excluded = ["com.valvesoftware.steam"]
+        XCTAssertTrue(GreenButtonExceptions.excludes(bundleIdentifier: "com.valvesoftware.steam", in: excluded))
+        XCTAssertTrue(GreenButtonExceptions.excludes(bundleIdentifier: "COM.ValveSoftware.Steam", in: excluded))
+        XCTAssertFalse(GreenButtonExceptions.excludes(bundleIdentifier: "com.apple.Safari", in: excluded))
+        XCTAssertFalse(GreenButtonExceptions.excludes(bundleIdentifier: nil, in: excluded))
+        XCTAssertFalse(GreenButtonExceptions.excludes(bundleIdentifier: "", in: excluded))
+        XCTAssertFalse(GreenButtonExceptions.excludes(bundleIdentifier: "com.valvesoftware.steam", in: []))
+    }
+
+    func testStoredListIsSanitized() {
+        let defaults = UserDefaults(suiteName: "green-button-exceptions-\(UUID().uuidString)")!
+        defaults.set([" com.example.game ", "", "com.example.game"], forKey: GreenButtonExceptions.defaultsKey)
+        XCTAssertEqual(GreenButtonExceptions.stored(defaults), ["com.example.game"])
+        defaults.removePersistentDomain(forName: defaults.description)
+    }
+}
+
+/// The Stage Manager strip sits inside `visibleFrame`, so maximize has to take its side away itself.
+final class StageManagerReserveTests: XCTestCase {
+    private let screen = CGRect(x: 0, y: 0, width: 1710, height: 1110)
+    private let visible = CGRect(x: 0, y: 0, width: 1710, height: 1074)
+
+    func testDisabledToggleLeavesTheWorkAreaUntouched() {
+        XCTAssertEqual(StageManagerReserve.adjustedFrame(
+            visibleFrame: visible, screenFrame: screen, enabled: false, stageManagerEnabled: true,
+            autoHide: false, dockPosition: "bottom", stripFrames: [CGRect(x: 1626, y: 0, width: 84, height: 1074)]
+        ), visible)
+    }
+
+    func testStageManagerOffOrAutoHiddenLeavesTheWorkAreaUntouched() {
+        let strip = [CGRect(x: 1626, y: 0, width: 84, height: 1074)]
+        XCTAssertEqual(StageManagerReserve.adjustedFrame(
+            visibleFrame: visible, screenFrame: screen, enabled: true, stageManagerEnabled: false,
+            autoHide: false, dockPosition: "bottom", stripFrames: strip
+        ), visible)
+        XCTAssertEqual(StageManagerReserve.adjustedFrame(
+            visibleFrame: visible, screenFrame: screen, enabled: true, stageManagerEnabled: true,
+            autoHide: true, dockPosition: "bottom", stripFrames: strip
+        ), visible)
+        // An unset AutoHide key is not proof that the strip is pinned: it may still be hiding.
+        XCTAssertEqual(StageManagerReserve.adjustedFrame(
+            visibleFrame: visible, screenFrame: screen, enabled: true, stageManagerEnabled: true,
+            autoHide: nil, dockPosition: "bottom", stripFrames: strip
+        ), visible)
+    }
+
+    func testAMeasuredStripOnTheRightMovesTheTrailingEdge() {
+        // The strip sits opposite the Dock, so a left Dock puts it on the right of the display.
+        let frame = StageManagerReserve.adjustedFrame(
+            visibleFrame: visible, screenFrame: screen, enabled: true, stageManagerEnabled: true,
+            autoHide: false, dockPosition: "left", stripFrames: [CGRect(x: 1626, y: 0, width: 84, height: 1074)]
+        )
+        XCTAssertEqual(frame.maxX, 1618)
+        XCTAssertEqual(frame.minX, visible.minX)
+        XCTAssertEqual(frame.height, visible.height)
+    }
+
+    func testARightDockPutsTheStripOnTheLeft() {
+        let frame = StageManagerReserve.adjustedFrame(
+            visibleFrame: visible, screenFrame: screen, enabled: true, stageManagerEnabled: true,
+            autoHide: false, dockPosition: "right", stripFrames: [CGRect(x: 0, y: 0, width: 84, height: 1074)]
+        )
+        XCTAssertEqual(frame.minX, 92)
+        XCTAssertEqual(frame.maxX, visible.maxX)
+    }
+
+    func testAMissingStripFallsBackToSeventyFivePoints() {
+        let right = StageManagerReserve.adjustedFrame(
+            visibleFrame: visible, screenFrame: screen, enabled: true, stageManagerEnabled: true,
+            autoHide: false, dockPosition: "left", stripFrames: []
+        )
+        XCTAssertEqual(right.maxX, screen.maxX - StageManagerReserve.fallbackStripWidth)
+
+        let left = StageManagerReserve.adjustedFrame(
+            visibleFrame: visible, screenFrame: screen, enabled: true, stageManagerEnabled: true,
+            autoHide: false, dockPosition: "right", stripFrames: []
+        )
+        XCTAssertEqual(left.minX, screen.minX + StageManagerReserve.fallbackStripWidth)
+    }
+
+    func testTheReserveNeverEatsMoreThanEightPointsOfWidth() {
+        let frame = StageManagerReserve.adjustedFrame(
+            visibleFrame: CGRect(x: 0, y: 0, width: 90, height: 400), screenFrame: CGRect(x: 0, y: 0, width: 90, height: 400),
+            enabled: true, stageManagerEnabled: true, autoHide: false, dockPosition: "left", stripFrames: []
+        )
+        XCTAssertEqual(frame.width, StageManagerReserve.minimumWidth)
+    }
+
+    func testOnlyANarrowSliverBesideTheExpectedEdgeIsAStrip() {
+        // The real strip: narrow, on screen, flush with the right edge.
+        XCTAssertTrue(StageManagerReserve.isReserveCandidate(
+            CGRect(x: 1626, y: 0, width: 84, height: 1074), in: screen, onRight: true))
+        // Too wide to be the strip (a drag proxy or desktop overlay).
+        XCTAssertFalse(StageManagerReserve.isReserveCandidate(
+            CGRect(x: 900, y: 0, width: 810, height: 1074), in: screen, onRight: true))
+        // Flush with the other edge, while the strip is expected on the right.
+        XCTAssertFalse(StageManagerReserve.isReserveCandidate(
+            CGRect(x: 1626, y: 0, width: 84, height: 1074), in: screen, onRight: false))
+        XCTAssertTrue(StageManagerReserve.isReserveCandidate(
+            CGRect(x: 0, y: 0, width: 84, height: 1074), in: screen, onRight: false))
+        // Off the screen.
+        XCTAssertFalse(StageManagerReserve.isReserveCandidate(
+            CGRect(x: 1710, y: 0, width: 84, height: 1074), in: screen, onRight: true))
+        // Vertical debris.
+        XCTAssertFalse(StageManagerReserve.isReserveCandidate(
+            CGRect(x: 1626, y: 0, width: 84, height: 20), in: screen, onRight: true))
+    }
+
+    func testStripFramesComeOnlyFromVisibleWindowManagerWindows() {
+        let bounds: [String: Any] = ["X": 1626, "Y": 36, "Width": 84, "Height": 1074]
+        let windows: [[String: Any]] = [
+            [kCGWindowOwnerName as String: "WindowManager", kCGWindowAlpha as String: 1,
+             kCGWindowBounds as String: bounds],
+            [kCGWindowOwnerName as String: "WindowManager", kCGWindowAlpha as String: 0,
+             kCGWindowBounds as String: bounds],
+            [kCGWindowOwnerName as String: "Dock", kCGWindowAlpha as String: 1,
+             kCGWindowBounds as String: bounds],
+        ]
+        let frames = StageManagerReserve.stripFrames(from: windows, screenTop: 1110)
+        XCTAssertEqual(frames, [CGRect(x: 1626, y: 0, width: 84, height: 1074)])
     }
 }
