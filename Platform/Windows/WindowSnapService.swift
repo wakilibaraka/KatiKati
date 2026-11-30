@@ -556,11 +556,15 @@ struct GreenButtonZoomTarget: @unchecked Sendable {
     /// A zoom button may still do the app's own zoom when a frame write is refused; a fullscreen
     /// button must not be pressed, because that creates the Space this feature exists to avoid.
     let allowsNativeFallback: Bool
+    /// The window's own full-screen control, when it has one. ⌥-click is the native escape hatch and
+    /// presses this instead of the frame write, which is the only press that should create a Space.
+    let fullScreenButton: AXUIElement?
 
     /// The press resolver fills every field. The defaults keep the frozen fullscreen-intent monitor's
     /// cached-snapshot constructor compiling; the tap no longer consults that cache.
     init(window: AXUIElement, frame: CGRect, buttonFrame: CGRect, pid: pid_t,
-         button: AXUIElement? = nil, windowID: CGWindowID? = nil, allowsNativeFallback: Bool = true) {
+         button: AXUIElement? = nil, windowID: CGWindowID? = nil, allowsNativeFallback: Bool = true,
+         fullScreenButton: AXUIElement? = nil) {
         self.window = window
         self.frame = frame
         self.buttonFrame = buttonFrame
@@ -568,6 +572,7 @@ struct GreenButtonZoomTarget: @unchecked Sendable {
         self.button = button
         self.windowID = windowID
         self.allowsNativeFallback = allowsNativeFallback
+        self.fullScreenButton = fullScreenButton
     }
 }
 
@@ -592,6 +597,7 @@ final class GreenButtonZoomTap: ObservableObject {
     private var remembered: [CGWindowID: RememberedFrame] = [:]
     private var applying = false
     private let writer = DispatchQueue(label: "com.katikati.app.green-button-write", qos: .userInitiated)
+    private let logger = Logger(subsystem: "com.katikati.app", category: "green-button")
 
     private init() {}
 
@@ -657,6 +663,7 @@ final class GreenButtonZoomTap: ObservableObject {
         }
         if remembered.count > 64, let oldest = remembered.keys.first { remembered.removeValue(forKey: oldest) }
         applying = true
+        logger.info("green-button act window=\(key) action=\(Self.name(of: action), privacy: .public) from=\(Self.rect(target.frame), privacy: .public) to=\(Self.rect(destination), privacy: .public) area=\(Self.rect(quartzArea), privacy: .public)")
         write(target: target, destination: destination, area: quartzArea,
               generation: press.generation, action: action)
     }
@@ -680,6 +687,7 @@ final class GreenButtonZoomTap: ObservableObject {
                 guard InputSuspension.shared.permits(generation) else { return }
                 let took = readback.map { WindowFit.isNearlyEqual($0, destination, tolerance: 12) } ?? false
                 guard let windowID = target.windowID else { return }
+                self.logger.info("green-button settled window=\(windowID) took=\(took) readback=\(readback.map(Self.rect) ?? "none", privacy: .public)")
                 if took {
                     guard case .fill = action else { return }
                     if let readback { self.remembered[windowID]?.maximized = readback }
@@ -691,13 +699,29 @@ final class GreenButtonZoomTap: ObservableObject {
                 if case .fill = action {
                     self.remembered[windowID] = nil
                     if target.allowsNativeFallback, let button = target.button {
+                        self.logger.info("green-button fallback-press window=\(windowID)")
                         AXUIElementPerformAction(button, kAXPressAction as CFString)
+                    } else {
+                        self.logger.info("green-button refused window=\(windowID) no-fallback")
                     }
                 } else {
                     self.remembered[windowID] = nil
                 }
             }
         }
+    }
+
+    private static func name(of action: GreenButtonZoom.Action) -> String {
+        switch action {
+        case .fill: return "fill"
+        case .restore: return "restore"
+        case .shrink: return "shrink"
+        }
+    }
+
+    /// `x,y wxh` with whole points, so a log line can be compared with an AX frame read by hand.
+    private static func rect(_ frame: CGRect) -> String {
+        "\(Int(frame.origin.x.rounded())),\(Int(frame.origin.y.rounded())) \(Int(frame.width.rounded()))x\(Int(frame.height.rounded()))"
     }
 }
 
@@ -708,6 +732,7 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
     private let onDisable: @Sendable () -> Void
     private var disabled = false
     private let logger = Logger(subsystem: "com.katikati.app", category: "green-button")
+    private static let log = Logger(subsystem: "com.katikati.app", category: "green-button")
     private var lifecycleLock = os_unfair_lock_s()
     private var thread: Thread?
     private var runLoop: CFRunLoop?
@@ -799,6 +824,15 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
     }
 
     private func handle(type: CGEventType, event: CGEvent) -> Bool {
+        // Measured here, so the log answers "did our callback stall input?" itself: CGGetEventTapList
+        // reports event age, which a sleep/wake or a queued synthetic event inflates.
+        let started = DispatchTime.now().uptimeNanoseconds
+        defer {
+            let micros = (DispatchTime.now().uptimeNanoseconds - started) / 1_000
+            if micros > 20_000 {
+                logger.info("green-button callback type=\(type.rawValue) took \(micros) µs")
+            }
+        }
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             let wasActive = withLock {
@@ -812,7 +846,14 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
             onDisable()
         case .leftMouseDown:
             pendingPress = nil
-            guard !disabled, !stopping, let target = Self.resolveTarget(at: event.location) else { return false }
+            guard !disabled, !stopping else { return false }
+            guard let target = Self.resolveTarget(at: event.location) else { return false }
+            // ⌥ is the native-full-screen escape hatch; the other three modifiers belong to the app.
+            // Either way a modifier press is handed to macOS rather than maximized — except ⌥ on a
+            // window that really has a full-screen control, which the release presses (see below).
+            if GreenButtonZoom.isModifierPress(event.flags) {
+                guard event.flags.contains(.maskAlternate), target.fullScreenButton != nil else { return false }
+            }
             let generation = InputSuspension.shared.generation
             guard InputSuspension.shared.permits(generation) else { return false }
             pendingPress = GreenButtonPress(target: target, generation: generation, flags: event.flags)
@@ -822,9 +863,19 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
             guard let press = pendingPress else { return false }
             // The release decides whether this was a click: a drag off the button must not maximize.
             // The press was already swallowed, so the release is swallowed with it.
-            guard GreenButtonZoom.isGreenPress(event.location, buttonFrame: press.target.buttonFrame,
-                                               flags: press.flags),
+            guard GreenButtonZoom.isWithinPressTolerance(event.location, buttonFrame: press.target.buttonFrame),
                   InputSuspension.shared.permits(press.generation) else { return true }
+            if press.flags.contains(.maskAlternate), let fullScreen = press.target.fullScreenButton {
+                logger.info("green-button native-fullscreen window=\(press.target.windowID ?? 0)")
+                // Off the tap thread: entering full screen animates for about a second, and the tap
+                // must return its event immediately or every click on the system waits with it.
+                Self.log.info("green-button native-fullscreen dispatched window=\(press.target.windowID ?? 0)")
+                DispatchQueue.global(qos: .userInitiated).async {
+                    AXUIElementPerformAction(fullScreen, kAXPressAction as CFString)
+                }
+                return true
+            }
+            guard !GreenButtonZoom.isModifierPress(press.flags) else { return true }
             onPress(press)
             return true
         default:
@@ -841,30 +892,59 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
         let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
                                                  kCGNullWindowID) as? [[String: Any]] ?? []
         guard let front = GreenButtonHitTest.frontWindow(at: point, in: windows,
-                                                        ownPID: ProcessInfo.processInfo.processIdentifier),
-              GreenButtonHitTest.isInZoomArea(point, windowBounds: front.frame),
-              let app = NSRunningApplication(processIdentifier: front.pid),
-              !GreenButtonExceptions.excludes(bundleIdentifier: app.bundleIdentifier,
-                                              in: GreenButtonExceptions.stored()) else { return nil }
+                                                        ownPID: ProcessInfo.processInfo.processIdentifier) else {
+            log.debug("green-button miss at \(Int(point.x)),\(Int(point.y)): no window there")
+            return nil
+        }
+        guard GreenButtonHitTest.isInZoomArea(point, windowBounds: front.frame) else { return nil }
+        guard let app = NSRunningApplication(processIdentifier: front.pid) else {
+            log.debug("green-button miss window=\(front.windowID): no running application")
+            return nil
+        }
+        let bundle = app.bundleIdentifier
+        if GreenButtonExceptions.excludes(bundleIdentifier: bundle, in: GreenButtonExceptions.stored()) {
+            log.info("green-button excluded window=\(front.windowID) bundle=\(bundle ?? "unknown", privacy: .public)")
+            return nil
+        }
 
         // Every call here runs inside the event tap, so an unresponsive app must cost one short
         // timeout, not the default multi-second messaging wait: the system-wide element carries the
         // timeout into the hit test itself, and each element the walk touches gets its own.
         let system = AXMessagingPolicy.applyTimeout(AXUIElementCreateSystemWide(), seconds: 0.25)
         var element: AXUIElement?
-        guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &element) == .success,
-              let element else { return nil }
+        let hitError = AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &element)
+        guard hitError == .success, let element else {
+            log.debug("green-button miss window=\(front.windowID): hit test error \(hitError.rawValue)")
+            return nil
+        }
         AXMessagingPolicy.applyTimeout(element, seconds: 0.25)
-        guard let window = topLevelWindow(from: element),
-              pid(of: window) == front.pid else { return nil }
+        guard let window = topLevelWindow(from: element) else {
+            log.debug("green-button miss window=\(front.windowID): no window above the element")
+            return nil
+        }
+        guard pid(of: window) == front.pid else {
+            log.debug("green-button miss window=\(front.windowID): element belongs to another process")
+            return nil
+        }
         AXMessagingPolicy.applyTimeout(window, seconds: 0.25)
-        guard WindowSnapService.isTileable(window),
-              let button = greenButton(in: window, containing: point),
-              let windowID = AXWindowReader.cgWindowID(for: window),
-              let frame = WindowSnapService.frame(of: window) else { return nil }
+        guard WindowSnapService.isTileable(window) else {
+            log.debug("green-button miss window=\(front.windowID): window is not tileable")
+            return nil
+        }
+        guard let button = greenButton(in: window, containing: point) else {
+            log.debug("green-button miss window=\(front.windowID): no green button at the press")
+            return nil
+        }
+        guard let windowID = AXWindowReader.cgWindowID(for: window),
+              let frame = WindowSnapService.frame(of: window) else {
+            log.debug("green-button miss window=\(front.windowID): no window id or frame")
+            return nil
+        }
+        log.info("green-button hit window=\(windowID) bundle=\(bundle ?? "unknown", privacy: .public) button=\(button.allowsNativeFallback ? "zoom" : "fullscreen", privacy: .public) frame=\(Int(frame.origin.x)),\(Int(frame.origin.y)) \(Int(frame.width))x\(Int(frame.height))")
         return GreenButtonZoomTarget(window: window, frame: frame, buttonFrame: button.frame,
                                      pid: front.pid, button: button.element,
-                                     windowID: windowID, allowsNativeFallback: button.allowsNativeFallback)
+                                     windowID: windowID, allowsNativeFallback: button.allowsNativeFallback,
+                                     fullScreenButton: nativeFullScreenButton(in: window))
     }
 
     /// The zoom button leads: it exists on every standard window and can fall back to the app's own
@@ -885,6 +965,15 @@ final class GreenButtonZoomTapThread: @unchecked Sendable {
             return (button, frame, candidate.allowsNativeFallback)
         }
         return nil
+    }
+
+    /// The window's full-screen control, which ⌥-click presses so the native path still enters full
+    /// screen (macOS alone would only zoom the window).
+    private static func nativeFullScreenButton(in window: AXUIElement) -> AXUIElement? {
+        guard let button = elementAttribute(window, kAXFullScreenButtonAttribute as String) else { return nil }
+        AXMessagingPolicy.applyTimeout(button, seconds: 0.25)
+        guard boolAttribute(button, kAXEnabledAttribute as String, default: true) else { return nil }
+        return button
     }
 
     /// An application element answers a role query by switching a Chromium app's renderers into full

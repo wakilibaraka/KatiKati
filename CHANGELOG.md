@@ -10,6 +10,7 @@ All notable changes to KatiKati are documented in this file.
 - Each `CGWindowID` remembers both its original and its applied maximized frame; the resize settles with re-reads, and an app that refuses the AX frame gets its own green button pressed instead.
 - **Keep full screen in these apps** (`com.katikati.greenButton.keepFullscreenBundleIDs`) leaves games, emulators and video players their native full screen, and **Reserve space for Stage Manager** (`com.katikati.greenButton.reserveStageManager`, off by default) keeps the recent-apps strip clear through `StageManagerReserve`, which snaps and tiles share.
 - The maximize tap no longer drags `FullscreenIntentMonitor` along: intent prediction keeps its tap only while it is enabled, so maximize alone owns one `.defaultTap` on its dedicated thread. `live_check_input_hygiene.py` LR2 now counts the green tap when its flag is on and reports tap latency in µs, judged on the fastest callback so a sleep/wake timestamp cannot read as a stall.
+- ⌥-click enters native full screen through the window's own full-screen control (macOS alone would only zoom it), pressed off the tap thread so the ~1 s animation cannot stall input; ⌘⌃⇧ presses are still handed to macOS untouched. Each press logs its resolve, action, settle frame and callback duration (`subsystem == "com.katikati.app" AND category == "green-button"`).
 - 15 new strings in all 12 gate locales; five dead green-button entries removed from the catalog.
 
 ### Fixed — wallpaper clock cleanup (DW-13)

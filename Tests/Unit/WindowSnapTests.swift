@@ -728,7 +728,12 @@ final class GreenButtonInputSafetyTests: XCTestCase {
     func testEveryUserModifierPassesThePressThrough() {
         for flag in [CGEventFlags.maskAlternate, .maskCommand, .maskControl, .maskShift] {
             XCTAssertFalse(GreenButtonZoom.isGreenPress(CGPoint(x: 17, y: 27), buttonFrame: button, flags: flag))
+            // The tap asks this before it swallows anything: a modifier press must reach macOS, not
+            // disappear (an ⌥-click that did nothing was the live bug this pins down).
+            XCTAssertTrue(GreenButtonZoom.isModifierPress(flag))
         }
+        XCTAssertFalse(GreenButtonZoom.isModifierPress([]))
+        XCTAssertFalse(GreenButtonZoom.isModifierPress([.maskAlphaShift, .maskSecondaryFn]))
         // Caps Lock and Fn are not user modifiers here: the press is still a plain green click.
         XCTAssertTrue(GreenButtonZoom.isGreenPress(CGPoint(x: 17, y: 27), buttonFrame: button, flags: [.maskAlphaShift, .maskSecondaryFn]))
     }

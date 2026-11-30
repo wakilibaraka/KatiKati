@@ -121,13 +121,24 @@ enum GreenButtonZoom {
     /// cannot go stale the way a cached snapshot did.
     static let pressTolerance: CGFloat = 8
 
+    /// True when a press carries a modifier. Any of the four belongs to the app or to the system (⌥ is
+    /// the native-full-screen escape hatch), so the tap must hand the press to macOS untouched — the
+    /// check lives here so the tap and the click decision cannot drift apart.
+    static func isModifierPress(_ flags: CGEventFlags) -> Bool {
+        !flags.intersection([.maskCommand, .maskControl, .maskAlternate, .maskShift]).isEmpty
+    }
+
+    /// True when a press at `point` landed on the button, whatever modifiers are held (the release of
+    /// an ⌥-click still has to know it was released on the button, not dragged off it).
+    static func isWithinPressTolerance(_ point: CGPoint, buttonFrame: CGRect) -> Bool {
+        guard !buttonFrame.isEmpty else { return false }
+        return buttonFrame.insetBy(dx: -pressTolerance, dy: -pressTolerance).contains(point)
+    }
+
     /// True when a press at `point` is a plain click on the green button.
     static func isGreenPress(_ point: CGPoint, buttonFrame: CGRect, flags: CGEventFlags) -> Bool {
-        guard !buttonFrame.isEmpty,
-              buttonFrame.insetBy(dx: -pressTolerance, dy: -pressTolerance).contains(point) else { return false }
-        // Any of the four modifiers belongs to the app or to the system (⌥ is the native-full-screen
-        // escape hatch), so the press must pass through untouched.
-        return flags.intersection([.maskCommand, .maskControl, .maskAlternate, .maskShift]).isEmpty
+        guard isWithinPressTolerance(point, buttonFrame: buttonFrame) else { return false }
+        return !isModifierPress(flags)
     }
 
     /// Accessibility subrole of the green button itself — what a click has to land on.
