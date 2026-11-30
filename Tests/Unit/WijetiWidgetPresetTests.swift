@@ -78,6 +78,42 @@ final class WijetiWidgetPresetTests: XCTestCase {
         XCTAssertNil(installed)
     }
 
+    // MARK: - Cold-launch queue
+
+    func testQueuedURLWaitsForTheCanvas() throws {
+        let url = try XCTUnwrap(URL(string: "wijeti://add-widget?id=clock-paper"))
+        var queue = WijetiURLQueue()
+        XCTAssertTrue(queue.isEmpty)
+        queue.enqueue(url)
+        XCTAssertFalse(queue.isEmpty)
+        // Nothing was applied before the drain: a cold start does not touch the store early.
+        XCTAssertEqual(queue.pending, [url])
+
+        var applied: [URL] = []
+        queue.drain { applied.append($0); return true }
+        XCTAssertEqual(applied, [url])
+        XCTAssertTrue(queue.isEmpty)
+    }
+
+    func testDrainKeepsOrderAndDropsRefusedLinks() throws {
+        let first = try XCTUnwrap(URL(string: "wijeti://add-widget?id=weather-glass"))
+        let bad = try XCTUnwrap(URL(string: "wijeti://add-widget?id=nope"))
+        let last = try XCTUnwrap(URL(string: "wijeti://add-widget?id=clock-paper"))
+        var queue = WijetiURLQueue()
+        [first, bad, last].forEach { queue.enqueue($0) }
+
+        var applied: [String] = []
+        queue.drain { url in
+            guard case .success(.addWidget(let preset)) = WijetiWidgetCommandRouter.command(from: url) else {
+                return false
+            }
+            applied.append(preset.id)
+            return true
+        }
+        XCTAssertEqual(applied, ["weather-glass", "clock-paper"])
+        XCTAssertTrue(queue.isEmpty, "a refused link must not stay queued and block the next one")
+    }
+
     // MARK: - What a preset writes
 
     func testPresetLookOverridesTheAppearance() throws {

@@ -450,6 +450,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @discardableResult
     func handleWijetiURL(_ url: URL) -> Bool {
+        // A link that *launched* the app arrives before the desktop canvas exists, so there is no
+        // coordinator to add to yet. Queue it (and drain once the canvas is up) instead of
+        // refusing it: a cold launch and a warm launch must behave the same.
+        guard normalLaunchStarted, DesktopCanvasManager.shared.activeCoordinator != nil else {
+            pendingWijetiURLs.enqueue(url)
+            NSLog("wijeti: queued %@ until the desktop canvas is up", url.absoluteString)
+            return true
+        }
+        return applyWijetiURL(url)
+    }
+
+    /// The queued links, in arrival order. Empty in the normal case.
+    private func drainPendingWijetiURLs() {
+        guard !pendingWijetiURLs.isEmpty else { return }
+        pendingWijetiURLs.drain { [weak self] url in
+            self?.handleWijetiURL(url) ?? false
+        }
+    }
+
+    private func applyWijetiURL(_ url: URL) -> Bool {
         switch WijetiWidgetCommandRouter.command(from: url) {
         case .success(.addWidget(let preset)):
             let installed = WijetiWidgetInstaller.install(preset)
@@ -464,6 +484,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private var pendingWijetiURLs = WijetiURLQueue()
     private var normalLaunchStarted = false
     private var ownsSafeLaunchMarker = false
     private var safetyObservers: [NSObjectProtocol] = []
@@ -1898,6 +1919,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 coordinator.start()
                 desktopCanvasCoordinator = coordinator
                 DesktopCanvasManager.shared.setActive(coordinator)
+                // A wijeti:// link that launched the app waited for exactly this moment.
+                drainPendingWijetiURLs()
             }
         } else if let existing = desktopCanvasCoordinator {
             existing.tearDown()
