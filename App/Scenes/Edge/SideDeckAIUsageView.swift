@@ -126,18 +126,23 @@ struct SideDeckAIMissionControlView: View {
                 TimelineView(.everyMinute) { context in
                     let all = accounts.accounts(local: usage.snapshot, at: context.date)
                     let shown = all.filter(matches)
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 14) {
-                            if let selected = shown.first(where: { $0.id == selectedID }) {
-                                details(selected)
+                    ScrollViewReader { scroll in
+                        ScrollView {
+                            LazyVStack(alignment: .leading, spacing: 14) {
+                                if let selected = shown.first(where: { $0.id == selectedID }) {
+                                    details(selected).id("quota-details")
+                                }
+                                quotaCards(shown, width: geometry.size.width - 22)
+                                resets(shown, now: context.date)
+                                creditBalances(now: context.date)
+                                if query.isEmpty { localActivity }
                             }
-                            quotaCards(shown, width: geometry.size.width - 22)
-                            resets(shown, now: context.date)
-                            creditBalances(now: context.date)
-                            if query.isEmpty { localActivity }
+                            .padding(.horizontal, 10)
+                            .padding(.bottom, 10)
                         }
-                        .padding(.horizontal, 10)
-                        .padding(.bottom, 10)
+                        .onChange(of: selectedID) { _, selection in
+                            if selection != nil { scroll.scrollTo("quota-details", anchor: .top) }
+                        }
                     }
                 }
             }

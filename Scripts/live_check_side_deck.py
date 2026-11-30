@@ -423,6 +423,7 @@ def main() -> int:
                     failures.append(label)
 
             for step, label, needles in (
+                ('ai', 'AI Mission Control', ('Upcoming Resets', 'Local Activity', 'Add credit balance')),
                 ('storage', 'Storage', ('Developer & Cache', 'Move to Trash', 'used')),
                 ('downloads', 'Downloads', ('URL RESOLVER', 'IN-FLIGHT TRANSFERS', 'TORRENT HUB')),
             ):
@@ -446,7 +447,7 @@ def main() -> int:
                         break
                     time.sleep(0.8)
                 shot(f'rail-{step}')
-                ok = bool(hits)
+                ok = len(hits) == len(needles) if step == "ai" else bool(hits)
                 print(f'  {"✅" if ok else "❌"} {label:<14} click {spot[0]},{spot[1]} renders '
                       + (', '.join(repr(h) for h in hits) if hits else 'none of ' + ', '.join(needles)))
                 if not ok:
