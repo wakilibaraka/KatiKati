@@ -98,7 +98,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             save: { [weak self] name in self?.barProfileService.saveCurrent(named: name) },
             apply: { [weak self] id in _ = self?.barProfileService.apply(id: id) },
             delete: { [weak self] id in self?.barProfileService.delete(id: id) }
-        )
+        ),
+        dockFrame: { [weak self] screen in
+            guard let uuid = DisplayIdentity.uuidString(for: screen) else { return nil }
+            return self?.panelCoordinator?.boundingFrame(forDisplayUUID: uuid)
+        }
     )
     /// 常驻切换全局快捷键。回调只切设置（经 settingsStore），不经过 panelCoordinator——
     /// 后者在权限引导完成前是 nil，settingsStore 从 AppDelegate 构造起即存在。
@@ -215,6 +219,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }()
     /// Shown from the edge deck's wifi button (`AppDelegate.shared?.toggleControlCenter()`).
     func toggleControlCenter() { controlCenterPanel.toggle() }
+
+    func openSettingsPreview(_ tab: SettingsTab) {
+        guard !InputSuspension.shared.isSuspended else { return }
+        switch tab {
+        case .launcher: launcherPanel.show()
+        case .commandBar: presentCommandBar(query: "")
+        case .sideDeck: showSideDeck(.windows)
+        case .controlCenter:
+            let mode = ControlCenterSurfaceMode.parse(UserDefaults.standard.string(forKey: ControlCenterSurfaceMode.storageKey))
+            if !ControlCenterHosting.resolve(mode).standaloneShowsBackgroundActivity { controlCenterPanel.show() }
+        default: break
+        }
+    }
 
     /// The menu-bar item hosts the Creative Hub or Control Centre, never both. Switching the
     /// Control Centre home closes whichever menu-bar surface and standalone panel are open, so the

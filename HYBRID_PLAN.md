@@ -1,5 +1,13 @@
 # KatiKati — Hybrid Plan (Tungsten Edge core)
 
+## Settings revamp review branch
+
+- Established the [Settings taxonomy](Docs/SETTINGS_TAXONOMY.md) and identified route, preference, and preview owners. The review branch is the delivery endpoint.
+- Settings presentation now uses the display work area and KatiKati's visible Dock geometry. Placement tests cover bottom and side reservations.
+- Grouped destinations, split Window Management, and moved the experimental controls with their original bindings and lifecycle actions.
+- Added section-aware search results, narrowed Dock Layout to four sections, and connected the preview stage to display-specific wing settings and window configuration.
+- Split the longer Desktop, Wallpaper, Menu Bar, Launcher, Notifications and Mission Control pages. Updated theme names, Control Center spelling and the twelve-locale catalog.
+
 > **Current execution status:** See [Hybrid Remediation and Wishlist Plan](Docs/Plans/HYBRID_REMEDIATION_AND_WISHLIST_PLAN.md) for code-verified present-state corrections and active remediation. The dated snapshot and release history below are retained as historical context.
 
 - 2026-11-27: Remediation/wishlist tracker updated; Slices 1–3 and consolidated Slices A–H (`bdc67c76`–`14509653`: P0/P1 safety, runtime/timer optimization, dead code pruning, widget wiring, Settings IA & fuzzy search, `followDockTheme` & keyboard nav, App Groups editor, embedded CommandBar/Launcher, Samsung/Orion/NotBoring weather skins, DateCalculator, Terminal upgrades, Hub card illustrations, and styled DMG packaging) landed on `main` (see [HYBRID_REMEDIATION_AND_WISHLIST_PLAN.md](Docs/Plans/HYBRID_REMEDIATION_AND_WISHLIST_PLAN.md)).

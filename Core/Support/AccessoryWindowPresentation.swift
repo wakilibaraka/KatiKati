@@ -3,7 +3,6 @@ import CoreGraphics
 enum AccessoryWindowPresentation {
     static func repairedFrame(
         windowFrame: CGRect,
-        titlebarHeight: CGFloat,
         visibleFrames: [CGRect],
         preferredVisibleFrame: CGRect?,
         isFirstPresentation: Bool
@@ -24,21 +23,8 @@ enum AccessoryWindowPresentation {
             return centeredFrame(size: size, in: target)
         }
 
-        let titlebar = CGRect(
-            x: windowFrame.minX,
-            y: windowFrame.maxY - max(1, titlebarHeight),
-            width: windowFrame.width,
-            height: max(1, titlebarHeight)
-        )
-        let minimumReachableHeight = min(max(1, titlebarHeight), 16)
-        let titlebarReachable = visibleFrames.contains {
-            titlebar.intersection($0).height >= minimumReachableHeight
-        }
-        let intersectsAnyScreen = visibleFrames.contains { windowFrame.intersects($0) }
-        let fitsTarget = windowFrame.width <= target.width && windowFrame.height <= target.height
-        if titlebarReachable && intersectsAnyScreen && fitsTarget { return nil }
-
-        return clampedFrame(origin: windowFrame.origin, size: size, in: target)
+        guard !target.contains(windowFrame) else { return nil }
+        return WindowFit.fitted(windowFrame, into: target)
     }
 
     private static func targetFrame(
@@ -76,12 +62,4 @@ enum AccessoryWindowPresentation {
         )
     }
 
-    private static func clampedFrame(origin: CGPoint, size: CGSize, in bounds: CGRect) -> CGRect {
-        CGRect(
-            x: min(max(origin.x, bounds.minX), bounds.maxX - size.width),
-            y: min(max(origin.y, bounds.minY), bounds.maxY - size.height),
-            width: size.width,
-            height: size.height
-        )
-    }
 }
