@@ -44,6 +44,30 @@ final class DesktopCanvasCoordinator {
     private var canvasTheme = DesktopCanvasThemeState.load()
 
     private let topologyArchive: DesktopTopologyArchiveStore
+
+    /// Where Dock II is on each display, and the placement policy the user chose. Injected by
+    /// `AppDelegate` (which owns the panels); the defaults keep the pre-clearance behaviour in
+    /// previews and tests that never inject anything.
+    var dockBandsProvider: (() -> [DockBand])?
+    var dockClearanceProvider: (() -> DockClearance)?
+
+    /// Same strips Wijeti receives: one dock band per display that has a bar.
+    var dockBands: [DockBand] { dockBandsProvider?() ?? [] }
+    var dockClearance: DockClearance { dockClearanceProvider?() ?? .keepClear }
+    var overlapPolicy: WidgetOverlap {
+        DesktopDockClearance.overlap(defaults: .standard)
+    }
+
+    /// The area boxes are allowed to live in: the screen's visible frame trimmed clear of Dock II
+    /// under the default policy, the whole visible frame when the user forced cards under it.
+    func workArea(for screen: NSScreen, bands: [DockBand]? = nil) -> CGRect {
+        DesktopDockClearance.workArea(
+            visibleFrame: screen.visibleFrame,
+            screenFrame: screen.frame,
+            bands: bands ?? dockBands,
+            policy: dockClearance
+        )
+    }
     private var lastTopologyDisplays: [TopologyDisplay] = []
     private var lastTopologySignature = ""
     private var pendingDisconnectWork: DispatchWorkItem?
@@ -236,6 +260,23 @@ final class DesktopCanvasCoordinator {
         addFolderBox(at: url)
     }
 
+    /// A new box's frame: `spread` looks for a free slot, `stack` drops it on the cascade origin so
+    /// the deliberate overlap the user forced is visible immediately.
+    private func initialPlacement(
+        existing siblings: [CGRect],
+        in area: CGRect,
+        size: CGSize? = nil
+    ) -> CGRect {
+        DesktopDockClearance.initialPlacement(
+            existing: siblings,
+            in: area,
+            overlap: overlapPolicy,
+            size: size ?? DesktopWidgetItem.defaultFolderSize,
+            gap: snapGap,
+            edgeMargin: edgeMargin
+        )
+    }
+
     func addFolderBox(at url: URL) {
         let normalized = FilePathNormalization.normalized(url.path)
         if var existing = store.items.first(where: { $0.backingPath == normalized }) {
@@ -247,9 +288,7 @@ final class DesktopCanvasCoordinator {
         }
         let target = screenContaining(point: NSEvent.mouseLocation)
         let siblings = store.items.filter { !$0.isHidden }.map(\.frame)
-        let frame = DesktopLayoutEngine.initialPlacement(
-            existing: siblings, visibleFrame: target.visibleFrame, gap: snapGap, edgeMargin: edgeMargin
-        )
+        let frame = initialPlacement(existing: siblings, in: target.visibleFrame)
         let item = DesktopWidgetItem(
             kind: .folder,
             title: url.lastPathComponent,
@@ -332,10 +371,7 @@ final class DesktopCanvasCoordinator {
         }
         let target = screenContaining(point: NSEvent.mouseLocation)
         let siblings = store.items.filter { !$0.isHidden }.map(\.frame)
-        var frame = DesktopLayoutEngine.initialPlacement(
-            existing: siblings, visibleFrame: target.visibleFrame, gap: snapGap, edgeMargin: edgeMargin
-        )
-        frame.size = size
+        let frame = initialPlacement(existing: siblings, in: target.visibleFrame, size: size)
         store.add(DesktopWidgetItem(
             kind: kind,
             title: title,
@@ -356,9 +392,7 @@ final class DesktopCanvasCoordinator {
         guard let url = try? DesktopManagedStorage.createManagedBoxDirectory(for: boxID) else { return }
         let target = screenContaining(point: NSEvent.mouseLocation)
         let siblings = store.items.filter { !$0.isHidden }.map(\.frame)
-        let frame = DesktopLayoutEngine.initialPlacement(
-            existing: siblings, visibleFrame: target.visibleFrame, gap: snapGap, edgeMargin: edgeMargin
-        )
+        let frame = initialPlacement(existing: siblings, in: target.visibleFrame)
         let item = DesktopWidgetItem(
             id: boxID,
             kind: .folder,
@@ -598,6 +632,14 @@ final class DesktopCanvasCoordinator {
                 created.applyVisibility(revealState.visibility, isWidgetHidden: group.activeItem.isHidden)
             }
         }
+    }
+
+    /// Re-lays every box inside the current work area and re-presents it. Called when the placement
+    /// policy changes or Dock II moves, so a forced-under-the-dock layout snaps back out the moment
+    /// the user returns to Keep Clear.
+    func reapplyPlacementPolicy() {
+        reflowForDisplayChange()
+        syncPanels()
     }
 
     private func reflowForDisplayChange() {
@@ -844,12 +886,15 @@ final class DesktopCanvasCoordinator {
     }
 
     private func currentTopologyDisplays() -> [TopologyDisplay] {
-        NSScreen.screens.compactMap { screen in
+        let bands = dockBands
+        return NSScreen.screens.compactMap { screen in
             guard let uuid = DisplayIdentity.uuidString(for: screen) else { return nil }
             return TopologyDisplay(
                 uuid: uuid,
                 screenFrame: screen.frame,
-                visibleFrame: screen.visibleFrame
+                // Placements are normalized against the work area, so the archive has to remember
+                // that same rectangle or a restored layout lands back under Dock II.
+                visibleFrame: workArea(for: screen, bands: bands)
             )
         }
     }
@@ -1114,18 +1159,20 @@ final class DesktopCanvasCoordinator {
     private func fallbackPrimaryScreen() -> (uuid: String?, visibleFrame: CGRect, screenFrame: CGRect) {
         let primary = NSScreen.screens.first
         let fallback = CGRect(x: 0, y: 0, width: 1440, height: 900)
+        let bands = dockBands
         return (
             primary.flatMap { DisplayIdentity.uuidString(for: $0) },
-            primary?.visibleFrame ?? fallback,
+            primary.map { workArea(for: $0, bands: bands) } ?? fallback,
             primary?.frame ?? fallback
         )
     }
 
     private func targetScreen(for item: DesktopWidgetItem) -> (uuid: String?, visibleFrame: CGRect, screenFrame: CGRect) {
         var byUUID: [String: (visibleFrame: CGRect, screenFrame: CGRect)] = [:]
+        let bands = dockBands
         for screen in NSScreen.screens {
             if let uuid = DisplayIdentity.uuidString(for: screen) {
-                byUUID[uuid] = (screen.visibleFrame, screen.frame)
+                byUUID[uuid] = (workArea(for: screen, bands: bands), screen.frame)
             }
         }
         if let resolved = DesktopLayoutEngine.resolveDisplay(
@@ -1140,8 +1187,10 @@ final class DesktopCanvasCoordinator {
     }
 
     private func screenContaining(point: CGPoint) -> (uuid: String?, visibleFrame: CGRect, screenFrame: CGRect) {
+        let bands = dockBands
         for screen in NSScreen.screens where screen.frame.contains(point) {
-            return (DisplayIdentity.uuidString(for: screen), screen.visibleFrame, screen.frame)
+            return (DisplayIdentity.uuidString(for: screen), workArea(for: screen, bands: bands),
+                    screen.frame)
         }
         return fallbackPrimaryScreen()
     }

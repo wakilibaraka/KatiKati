@@ -8,7 +8,8 @@ final class ShortcutToastPresenter {
     private var panel: NSPanel?
     private var hideWork: DispatchWorkItem?
 
-    func show(_ message: String, symbol: String) {
+    /// `seconds` lets a warning linger long enough to be read; confirmations keep the default.
+    func show(_ message: String, symbol: String, seconds: TimeInterval = 1.1) {
         guard let screen = NSScreen.screens.first(where: { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) }) ?? NSScreen.main else { return }
         let host = NSHostingView(rootView: ToastView(message: message, symbol: symbol))
         let size = host.fittingSize
@@ -34,7 +35,7 @@ final class ShortcutToastPresenter {
             NSAnimationContext.runAnimationGroup({ $0.duration = 0.25; panel?.animator().alphaValue = 0 }, completionHandler: { panel?.orderOut(nil) })
         }
         hideWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.1, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + max(0.4, seconds), execute: work)
     }
 }
 
