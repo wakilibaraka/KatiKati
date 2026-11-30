@@ -155,6 +155,8 @@ final class WindowStashService {
 
     /// Restore every stashed window. Called when the feature is switched off and on quit.
     func restoreAll() {
+        // Keep the persisted records if Accessibility was revoked; the next authorized launch can recover them.
+        guard AXIsProcessTrusted() else { return }
         for key in Array(records.keys) { restore(key: key) }
     }
 
@@ -181,6 +183,8 @@ final class WindowStashService {
 
     private func installMonitor() {
         guard monitor == nil else { return }
+        // INPUT-HYGIENE: ALLOW_RESIDENT_MONITOR
+        // Installed only while at least one window is stashed; removed as soon as the last is restored.
         monitor = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved]) { [weak self] _ in
             Task { @MainActor in self?.handleMouseMove() }
         }
@@ -247,6 +251,7 @@ final class WindowStashService {
     // MARK: - Restore and lookup
 
     private func restore(key: Int) {
+        guard AXIsProcessTrusted() else { return }
         guard let record = records[key] else { return }
         if let window = element(pid: record.pid, windowID: record.windowID) {
             WindowSnapService.place(window, quartzFrame: quartz(record.revealedFrame), within: nil)

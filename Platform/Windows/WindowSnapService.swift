@@ -103,7 +103,9 @@ enum WindowSnapService {
             return .moved
         }
         if let current { frameHistory.record(window: key, frame: current) }
-        place(window, quartzFrame: quartzTarget, within: quartzArea)
+        if let applied = place(window, quartzFrame: quartzTarget, within: quartzArea) {
+            frameHistory.record(window: key, frame: applied)
+        }
         if let cgID = AXWindowReader.cgWindowID(for: window) {
             TilingEngine.shared.releaseWindow(cgWindowID: cgID)
         }
@@ -124,7 +126,11 @@ enum WindowSnapService {
         pruneHistory()
         let key = historyKey(for: context.window)
         if let current = frame(of: context.window) { frameHistory.record(window: key, frame: current) }
-        place(context.window, quartzFrame: context.quartz(target), within: context.quartz(context.workArea))
+        if let applied = place(context.window,
+                               quartzFrame: context.quartz(target),
+                               within: context.quartz(context.workArea)) {
+            frameHistory.record(window: key, frame: applied)
+        }
         if let cgID = AXWindowReader.cgWindowID(for: context.window) {
             TilingEngine.shared.releaseWindow(cgWindowID: cgID)
         }
@@ -138,7 +144,9 @@ enum WindowSnapService {
         guard let context = focusedWindowContext() else { return .noWindow }
         pruneHistory()
         guard let previous = frameHistory.undo(window: historyKey(for: context.window)) else { return .noWindow }
-        place(context.window, quartzFrame: previous, within: nil)
+        if let applied = place(context.window, quartzFrame: previous, within: nil) {
+            frameHistory.synchronizeCurrentFrame(window: historyKey(for: context.window), frame: applied)
+        }
         if let cgID = AXWindowReader.cgWindowID(for: context.window) {
             TilingEngine.shared.releaseWindow(cgWindowID: cgID)
         }
@@ -154,7 +162,9 @@ enum WindowSnapService {
         let key = historyKey(for: context.window)
         guard let initial = frameHistory.initialFrame(for: key) else { return .noWindow }
         frameHistory.clearUndoTrail(window: key)
-        place(context.window, quartzFrame: initial, within: nil)
+        if let applied = place(context.window, quartzFrame: initial, within: nil) {
+            frameHistory.synchronizeCurrentFrame(window: key, frame: applied)
+        }
         if let cgID = AXWindowReader.cgWindowID(for: context.window) {
             TilingEngine.shared.releaseWindow(cgWindowID: cgID)
         }

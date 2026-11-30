@@ -51,6 +51,8 @@ enum SettingsBackupKeys {
         "com.katikati.menuBarHub.evolutions", "com.katikati.menuBarHub.schedules",
         "com.katikati.mediaResolver.tool", "com.katikati.torrent.enginePath",
         "com.katikati.commandbar.custom", "com.katikati.launcher.scripts.enabled",
+        // Window IDs and frames are local recovery state; importing them could move unrelated windows.
+        "com.katikati.windowStash.entries",
     ]
 
     /// A key whose name says it holds a credential is never exported, whatever family it is in.

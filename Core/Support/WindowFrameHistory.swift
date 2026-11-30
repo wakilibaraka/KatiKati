@@ -60,6 +60,13 @@ struct WindowFrameHistory: Sendable {
         undoStacks[window] = nil
     }
 
+    /// Synchronize a frame after an OS restore/clamp without adding an undo step.
+    mutating func synchronizeCurrentFrame(window: Int, frame: CGRect) {
+        guard frame.width > 0, frame.height > 0 else { return }
+        initialFrames[window] = initialFrames[window] ?? frame
+        currentFrames[window] = frame
+    }
+
     mutating func forget(window: Int) {
         currentFrames[window] = nil
         initialFrames[window] = nil

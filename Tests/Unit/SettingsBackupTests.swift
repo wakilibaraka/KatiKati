@@ -28,6 +28,7 @@ final class SettingsBackupTests: XCTestCase {
         XCTAssertNil(SettingsBackupKeys.category(of: "com.katikati.torrent.enginePath"))
         XCTAssertNil(SettingsBackupKeys.category(of: "com.katikati.commandbar.custom"))
         XCTAssertNil(SettingsBackupKeys.category(of: "com.katikati.launcher.scripts.enabled"))
+        XCTAssertNil(SettingsBackupKeys.category(of: "com.katikati.windowStash.entries"))
         XCTAssertNil(SettingsBackupKeys.category(of: "com.katikati.launchAtLogin"))
     }
 

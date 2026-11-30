@@ -65,6 +65,16 @@ final class WindowFrameHistoryTests: XCTestCase {
         XCTAssertEqual(history.currentFrame(for: 2), b)
     }
 
+    func testSynchronizingAfterRestoreDoesNotCreateAnUndoStep() {
+        var history = WindowFrameHistory()
+        history.record(window: 2, frame: a)
+        history.record(window: 2, frame: b)
+        XCTAssertEqual(history.undo(window: 2), a)
+        history.synchronizeCurrentFrame(window: 2, frame: a)
+        XCTAssertNil(history.undo(window: 2))
+        XCTAssertEqual(history.currentFrame(for: 2), a)
+    }
+
     func testForgetDropsEverythingForOneWindow() {
         var history = WindowFrameHistory()
         history.record(window: 1, frame: a)
