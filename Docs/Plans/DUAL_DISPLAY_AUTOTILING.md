@@ -194,3 +194,31 @@ runs its own `.headInsertEventTap` on a dedicated thread: each click is hit-test
 filled to the screen's work area (menu bar to Dock) through `WindowSnapService.place`; a second click
 restores, Option-click stays native full screen. `GreenButtonZoom` holds the pure decisions (subrole,
 Option modifier, 88 % coverage, fallback 65 % centred frame); `GreenButtonZoomTests` covers them.
+
+## 11. Green button maximizer, default ON (2026-11-30, MX-1–MX-4)
+
+§10 described an implementation that only *sometimes* worked: it accepted a click only inside the
+fullscreen-intent tap's **cached** `AXFullScreenButton` frame, and `GreenButtonZoom.matchesCachedButton`
+dropped every snapshot older than 1.5 s, so resting the pointer on the button (or moving/resizing the
+window) sent the click to native full screen. It also swallowed the press whenever the frame had gone
+stale, looked only for `AXFullScreenButton`, kept no exclusion list, no native fallback, no Stage
+Manager reserve and no status readout — and, with the feature on, it force-started
+`FullscreenIntentMonitor` purely to feed that cache, which put a second `.defaultTap` on the main run
+loop.
+
+The new implementation follows Vorssaint's `WindowMaximizer` without porting its main-run-loop tap or
+its 60 Hz animation timers:
+
+- **Press-time hit test (MX-1/MX-2).** `GreenButtonHitTest` is pure: the pure `isGreenPress(location:buttonFrame:flags:)` (8 pt tolerance, no age, modifier clicks rejected) and the traffic-light band (`GreenButtonHitTest.isInZoomArea`, dx 42…104, dy −6…46) gate the expensive AX work. `GreenButtonZoomTapThread` checks the on-screen window list for that band first, then `AXUIElementCopyElementAtPosition` → window → `AXZoomButton`, then `AXFullScreenButton`; the press is swallowed and the action runs on `mouseUp` inside tolerance.
+- **Frames per `CGWindowID` (MX-2).** `GreenButtonZoomTap` remembers the original *and* the applied maximized frame, re-reads the window while the resize settles, and restores from the applied frame; if the app refuses the AX frame the app's own green button is pressed through `AXUIElementPerformAction(kAXPressAction)`.
+- **One tap.** `TaskbarScreenOrchestrator.reconcileFullscreenIntentMonitor` no longer starts the monitor for maximize, and `setGreenButtonCaching(false)` keeps its cache path idle, so maximize owns exactly one `.defaultTap` on its own thread; `GreenButtonZoomTap.cache(_:)` survives only as a no-op for the frozen monitor's call sites.
+- **Exclusions and Stage Manager (MX-1/MX-3).** `GreenButtonExceptions` sanitizes and matches bundle IDs (`com.katikati.greenButton.keepFullscreenBundleIDs`), and `StageManagerReserve.adjustedFrame` ports the 75 pt fallback / 8 pt gap / 80 pt minimum-width inset math; `WindowSnapService.workArea` applies it whenever `com.katikati.greenButton.reserveStageManager` is on, reading `com.apple.WindowManager` and `com.apple.dock` behind a 0.25 s cache, so snaps and tiles clear the strip too.
+- **Settings (MX-3).** Settings → Behaviour → **Green Button** is one **Maximize windows** switch (default ON, `.nativeFullscreen` is the off state), an **Override status** line (active / starting / Accessibility required / paused / off) fed by `GreenButtonZoomTap.isRunning`, the `Keep full screen in these apps` disclosure with a running-app picker plus `Browse…` (`NSOpenPanel`, `.application`), and `Reserve space for Stage Manager`.
+- **Gates (MX-4).** `live_check_input_hygiene.py` LR2 counts the green tap while the flag is on instead of assuming one default tap, and reports the average tap latency so a main-run-loop regression shows up as µs instead of a stall.
+
+Verification: 179 focused unit tests green (`GreenButtonToggleTests`, `GreenButtonHitTestTests`,
+`GreenButtonExceptionTests`, `StageManagerReserveTests`, `GreenButtonZoomTests`, `AppSettingsStoreTests`);
+`check_localization.py`, `check_debug_switches.py`, `check_input_hygiene.py` and
+`check_availability_warnings.py` pass. The live pass (real green-button clicks, menu-bar/Dock clearance,
+an excluded app still entering native full screen, ⌥-click) still needs the owner's UI: PyObjC Quartz is
+not installed here, so `live_check_input_hygiene.py` cannot probe this machine.

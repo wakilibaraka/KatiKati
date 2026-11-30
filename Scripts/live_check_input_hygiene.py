@@ -263,11 +263,26 @@ def check_windows(pid: int, violations: list[str]) -> None:
               + ", ".join(f"{labels[did]}={count}" for did, count in counts.items()))
 
 
+def pref_flag(prefs: dict[str, Any], name: str, default: bool = False) -> bool:
+    """A feature flag from the exported defaults, under its stored or its short key."""
+    for key in (f"com.katikati.{name}", name):
+        if key in prefs:
+            return bool(prefs[key])
+    return default
+
+
 def check_taps(pid: int, prefs: dict[str, Any], violations: list[str]) -> None:
-    """LR2 – the tap list must match the feature flags."""
-    expected_max = 1  # FullscreenIntentMonitor is always present (behaviour-frozen)
+    """LR2 – the tap list must match the feature flags.
+
+    The green-button override runs its own tap on a dedicated thread, so it is one expected entry
+    whenever it is on (and it is on by default since 2026-11-30). The fullscreen-intent monitor is
+    the other permanent one; the remaining features add a tap each only while enabled.
+    """
+    expected_max = 1 if pref_flag(prefs, "fullscreenIntentEnabled", True) else 0
+    if prefs.get("com.katikati.greenButton.behavior", "maximizeInCurrentSpace") == "maximizeInCurrentSpace":
+        expected_max += 1
     for key in ("hyperkeyEnabled", "commandTabEnabled", "slowQuitEnabled", "scrollReverserEnabled"):
-        if prefs.get(key, False):
+        if pref_flag(prefs, key, False):
             expected_max += 1
 
     try:
@@ -303,6 +318,15 @@ def check_taps(pid: int, prefs: dict[str, Any], violations: list[str]) -> None:
             )
         else:
             print(f"  LR2: {len(default_taps)} active .defaultTap(s) (expected <= {expected_max}) ✓")
+        for tap in default_taps:
+            print(f"  LR2: tap {tap.eventTapID} latency avg={tap.avgUsecLatency:.0f} µs "
+                  f"max={tap.maxUsecLatency:.0f} µs")
+            # A tap that blocks the HID pipeline shows up as milliseconds, not microseconds.
+            if tap.avgUsecLatency > 5000:
+                violations.append(
+                    f"[LR2] tap {tap.eventTapID} averages {tap.avgUsecLatency:.0f} µs inside the "
+                    "callback — input is being stalled."
+                )
     except Exception as error:  # pragma: no cover - environment dependent
         violations.append(f"[LR2] CGGetEventTapList probe failed ({error}).")
 

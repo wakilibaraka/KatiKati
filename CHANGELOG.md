@@ -4,6 +4,14 @@ All notable changes to KatiKati are documented in this file.
 
 ## [Unreleased]
 
+### Changed — Green button maximizes by default (MX-1–MX-4)
+- **Maximize windows** is on by default (`GreenButtonBehavior.defaultValue = .maximizeInCurrentSpace`) and the two-option picker is a single switch, so `.nativeFullscreen` is simply the off state and stored choices keep working.
+- The click is hit-tested at press time instead of against a cached button frame: `GreenButtonZoomTapThread` gates on the traffic-light zone of the top window at the pointer, resolves `AXZoomButton` then `AXFullScreenButton` through `AXUIElementCopyElementAtPosition`, swallows the press and acts on `mouseUp` within 8 pt. Resting the pointer on the button or resizing the window no longer lets the click fall through to native full screen.
+- Each `CGWindowID` remembers both its original and its applied maximized frame; the resize settles with re-reads, and an app that refuses the AX frame gets its own green button pressed instead.
+- **Keep full screen in these apps** (`com.katikati.greenButton.keepFullscreenBundleIDs`) leaves games, emulators and video players their native full screen, and **Reserve space for Stage Manager** (`com.katikati.greenButton.reserveStageManager`, off by default) keeps the recent-apps strip clear through `StageManagerReserve`, which snaps and tiles share.
+- The maximize tap no longer drags `FullscreenIntentMonitor` along: intent prediction keeps its tap only while it is enabled, so maximize alone owns one `.defaultTap` on its dedicated thread. `live_check_input_hygiene.py` LR2 now counts the green tap when its flag is on and reports tap latency in µs.
+- 15 new strings in all 12 gate locales; five dead green-button entries removed from the catalog.
+
 ### Fixed — wallpaper clock cleanup (DW-13)
 - `DOCK_WALLPAPER_OVERLAY=on|off` pins the Small Animation overlay so a probe proves its presence independently of desktop coverage, Reduce Motion, Low Power or lock state.
 - The lock-screen clock's **Glass** style draws a real frosted plate again, so Glass / Plain / Bold are visually distinct rather than two identical options.
