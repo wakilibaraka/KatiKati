@@ -208,6 +208,9 @@ enum DebugSwitch: String, CaseIterable, Sendable {
     case wallpaperPhase = "DOCK_WALLPAPER_PHASE"
     /// Small Animation live check: `pause` forces the overlay off without touching the user setting.
     case wallpaperAnimate = "DOCK_WALLPAPER_ANIMATE"
+    /// Small Animation live check: `on` / `off` pins the overlay regardless of the user setting, Reduce Motion,
+    /// Low Power, a locked screen or a covered desktop. Unset in normal use.
+    case wallpaperOverlay = "DOCK_WALLPAPER_OVERLAY"
 
     /// Phase 32d, packed (owner 2026-10-16): the dock app icons' frame, `circle` or unset for the
     /// squircle every icon wears today. Value switch; read once by `DockIconShape.packed`.
@@ -272,7 +275,7 @@ enum DebugSwitch: String, CaseIterable, Sendable {
              .liquidGlassBorderCut, .liquidGlassBorderSpread, .liquidGlassBorderWidth, .liquidGlassBorderInner,
              .liquidGlassBackgroundOpacity, .liquidGlassWindowBlur, .liquidGlassContentInset,
              .liquidGlassSystemVariant, .stackPopupSnapshot, .stackPopupMode, .stackPopupTheme,
-             .chipFramesOut, .dockTheme, .wallpaperPhase, .wallpaperAnimate, .dockIconFrame, .openSettings,
+             .chipFramesOut, .dockTheme, .wallpaperPhase, .wallpaperAnimate, .wallpaperOverlay, .dockIconFrame, .openSettings,
              .powerNotificationDemo, .settingsPageHeight, .cheatSheetCheck, .permissionProbe,
              .welcomeStep:
             return .value

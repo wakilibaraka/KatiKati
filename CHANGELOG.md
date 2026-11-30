@@ -4,6 +4,12 @@ All notable changes to KatiKati are documented in this file.
 
 ## [Unreleased]
 
+### Fixed — wallpaper clock cleanup (DW-13)
+- `DOCK_WALLPAPER_OVERLAY=on|off` pins the Small Animation overlay so a probe proves its presence independently of desktop coverage, Reduce Motion, Low Power or lock state.
+- The lock-screen clock's **Glass** style draws a real frosted plate again, so Glass / Plain / Bold are visually distinct rather than two identical options.
+- A captured "original" wallpaper that points into the generated cache is copied once into `DynamicWallpapers/Originals`, so quitting restores a real file after cache pruning instead of silently keeping the last render; restore now skips URLs that no longer exist.
+- Desktop widget panels carry their widget's title, so the Clock box can be identified by a window probe.
+
 ### Added — Desktop Clock widget (DW-13)
 - A Clock desktop box (`DesktopWidgetKind.clock`) that joins To-Do and Quick Capture: same chrome, drag, resize,
   capsule and Settings › Desktop Widgets toggle. It shares `WallpaperClockFormatter` with the wallpaper and

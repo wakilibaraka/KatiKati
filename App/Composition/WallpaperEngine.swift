@@ -448,10 +448,18 @@ final class WallpaperEngine: ObservableObject {
     private func captureOriginalIfNeeded() {
         // A persisted capture means a previous run changed the wallpaper and never restored (crash): keep it.
         guard defaults.data(forKey: Self.savedKey) == nil else { return }
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? URL(fileURLWithPath: NSTemporaryDirectory())
+        let generated = WallpaperCache.generatedDirectory(in: base)
+        let originals = WallpaperCache.originalsDirectory(in: base)
         let saved: [Saved] = NSScreen.screens.compactMap { screen in
             guard let url = NSWorkspace.shared.desktopImageURL(for: screen) else { return nil }
             let options = NSWorkspace.shared.desktopImageOptions(for: screen)
-            return Saved(screenKey: Self.screenKey(screen), url: url.absoluteString,
+            let key = Self.screenKey(screen)
+            let persistent = WallpaperOriginalArchive.preserve(
+                url, screenKey: key, generatedDirectory: generated, originalsDirectory: originals
+            )
+            return Saved(screenKey: key, url: persistent.absoluteString,
                          scaling: (options?[.imageScaling] as? NSNumber)?.intValue,
                          allowClipping: (options?[.allowClipping] as? NSNumber)?.boolValue)
         }
@@ -465,7 +473,8 @@ final class WallpaperEngine: ObservableObject {
         for screen in NSScreen.screens {
             let key = Self.screenKey(screen)
             guard let item = saved.first(where: { $0.screenKey == key }),
-                  let url = URL(string: item.url) else { continue }
+                  let url = URL(string: item.url),
+                  WallpaperOriginalArchive.isRestorable(url) else { continue }
             var options: [NSWorkspace.DesktopImageOptionKey: Any] = [:]
             if let s = item.scaling, let scaling = NSImageScaling(rawValue: UInt(s)) { options[.imageScaling] = scaling.rawValue }
             if let c = item.allowClipping { options[.allowClipping] = c }
@@ -488,6 +497,20 @@ final class WallpaperEngine: ObservableObject {
         guard isRunning, let atmosphere = lastAtmosphere, let settings else {
             WallpaperOverlay.shared.hide()
             return
+        }
+        // A probe pins the overlay so its presence is a fact of the build, not of the desk: no desktop-coverage
+        // sampling, no Reduce Motion, no Low Power, no lingering lock state.
+        switch DebugSwitch.wallpaperOverlay.value() {
+        case "on":
+            desktopCovered = false
+            WallpaperOverlay.shared.update(atmosphere: atmosphere, active: true)
+            return
+        case "off":
+            desktopCovered = false
+            WallpaperOverlay.shared.hide()
+            return
+        default:
+            break
         }
         let forcedPause = DebugSwitch.wallpaperAnimate.value() == "pause"
         let isEnabled = settings.wallpaperAnimate
@@ -1974,7 +1997,19 @@ struct WallpaperClockFace: View {
             }
         }
         .foregroundStyle(.white)
-        .shadow(color: .black.opacity(0.42), radius: 14, y: 3)
+        .shadow(color: .black.opacity(config.style == .glass ? 0.24 : 0.42), radius: 14, y: 3)
+        .padding(.horizontal, config.style == .glass ? 22 : 0)
+        .padding(.vertical, config.style == .glass ? 14 : 0)
+        .background {
+            if config.style == .glass {
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 28, style: .continuous)
+                            .strokeBorder(.white.opacity(0.22), lineWidth: 1)
+                    )
+            }
+        }
         .multilineTextAlignment(textAlignment)
     }
 }

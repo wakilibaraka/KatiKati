@@ -269,6 +269,7 @@ final class DesktopWidgetPanelController: NSObject, QLPreviewPanelDataSource, QL
         panel.becomesKeyOnlyIfNeeded = true
         panel.isFloatingPanel = false
         panel.level = Self.desktopLayerLevel
+        panel.title = group.activeItem.title
         panel.isMovable = false
         panel.isOpaque = false
         panel.backgroundColor = .clear

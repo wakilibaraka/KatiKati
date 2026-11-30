@@ -176,6 +176,40 @@ final class SkyPaletteTests: XCTestCase {
         XCTAssertNil(WallpaperClockFormatter.weather(temperatureCelsius: nil, condition: "Rain"))
     }
 
+    func testGeneratedCaptureSurvivesPruningViaTheOriginalsArchive() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("wallpaper-original-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let generated = WallpaperCache.generatedDirectory(in: root)
+        try FileManager.default.createDirectory(at: generated, withIntermediateDirectories: true)
+        let frame = generated.appendingPathComponent("terrain-mountain-dawn-clear-100x100-abc123.png")
+        try Data([1, 2, 3]).write(to: frame)
+        let originals = WallpaperCache.originalsDirectory(in: root)
+
+        let saved = WallpaperOriginalArchive.preserve(
+            frame, screenKey: "screen-1", generatedDirectory: generated, originalsDirectory: originals
+        )
+        XCTAssertNotEqual(saved, frame)
+        XCTAssertTrue(WallpaperOriginalArchive.isRestorable(saved))
+
+        try FileManager.default.removeItem(at: frame) // the cache rotation prunes it
+        XCTAssertFalse(WallpaperOriginalArchive.isRestorable(frame))
+        XCTAssertTrue(WallpaperOriginalArchive.isRestorable(saved))
+        XCTAssertEqual(try Data(contentsOf: saved), Data([1, 2, 3]))
+    }
+
+    func testUserFileOutsideTheCacheIsReferencedInPlace() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("wallpaper-original-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let generated = WallpaperCache.generatedDirectory(in: root)
+        let userPicture = root.appendingPathComponent("me.jpg")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try Data([9]).write(to: userPicture)
+        XCTAssertEqual(WallpaperOriginalArchive.preserve(
+            userPicture, screenKey: "screen-1",
+            generatedDirectory: generated, originalsDirectory: WallpaperCache.originalsDirectory(in: root)
+        ), userPicture)
+    }
+
     func testWidgetConfigRoundTripsThroughUserDefaults() throws {
         let suite = "wallpaper.widgets.tests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

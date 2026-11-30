@@ -281,6 +281,8 @@ enum WallpaperCache {
     static let skyPackPath = "KatiKati/Wallpapers/sky"
 
     static func generatedDirectory(in base: URL) -> URL { base.appendingPathComponent(generatedPath, isDirectory: true) }
+    static let originalsPath = "KatiKati/DynamicWallpapers/Originals"
+    static func originalsDirectory(in base: URL) -> URL { base.appendingPathComponent(originalsPath, isDirectory: true) }
     static func legacyDirectory(in base: URL) -> URL { base.appendingPathComponent(legacyPath, isDirectory: true) }
     static func skyPackDirectory(in base: URL) -> URL { base.appendingPathComponent(skyPackPath, isDirectory: true) }
 
@@ -363,6 +365,42 @@ enum WallpaperCache {
             if (try? fileManager.removeItem(at: url)) != nil { removed.append(url) }
         }
         return removed
+    }
+}
+
+/// DW-13 · the captured "original" wallpaper must outlive the generated cache it may point at.
+///
+/// macOS is told to show whatever `NSWorkspace.desktopImageURL` reports, and after a previous KatiKati run that can
+/// be one of our own generated frames. Those frames are pruned, so restoring from their path silently failed. A
+/// generated capture is copied once into `DynamicWallpapers/Originals`, which no rotation touches; every other file
+/// is referenced in place.
+enum WallpaperOriginalArchive {
+    static func preserve(_ url: URL, screenKey: String,
+                         generatedDirectory: URL, originalsDirectory: URL,
+                         fileManager: FileManager = .default) -> URL {
+        let generated = generatedDirectory.standardizedFileURL.path
+        guard url.standardizedFileURL.path.hasPrefix(generated) else { return url }
+        try? fileManager.createDirectory(at: originalsDirectory, withIntermediateDirectories: true)
+        let ext = url.pathExtension.isEmpty ? "png" : url.pathExtension
+        let destination = originalsDirectory.appendingPathComponent("original-\(digest(screenKey + "|" + url.lastPathComponent)).\(ext)")
+        if !fileManager.fileExists(atPath: destination.path) {
+            try? fileManager.copyItem(at: url, to: destination)
+        }
+        return fileManager.fileExists(atPath: destination.path) ? destination : url
+    }
+
+    static func isRestorable(_ url: URL, fileManager: FileManager = .default) -> Bool {
+        fileManager.fileExists(atPath: url.path)
+    }
+
+    /// FNV-1a over the screen and frame name: stable across launches, no framework hash seeding to drift.
+    private static func digest(_ string: String) -> String {
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in string.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 0x0000_0100_0000_01b3
+        }
+        return String(hash, radix: 16)
     }
 }
 

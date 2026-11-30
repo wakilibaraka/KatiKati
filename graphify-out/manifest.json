@@ -450,9 +450,9 @@
     "semantic_hash": ""
   },
   "App/Composition/WallpaperEngine.swift": {
-    "mtime": 1795999696.6366036,
-    "seen": 1796000676.0165162,
-    "ast_hash": "0fbf8809fcca76b83a5ba18cb663fac6",
+    "mtime": 1796001072.4200552,
+    "seen": 1796001905.200234,
+    "ast_hash": "f47755453485dd613186460660da5801",
     "semantic_hash": ""
   },
   "App/Composition/WeatherService.swift": {
@@ -1662,10 +1662,10 @@
     "semantic_hash": ""
   },
   "Core/Support/DebugSwitch.swift": {
-    "mtime": 1795728712.3254938,
-    "seen": 1795752234.515692,
-    "ast_hash": "cb0409eaa0f3bfb4da25e0317e89cd55",
-    "semantic_hash": "cb0409eaa0f3bfb4da25e0317e89cd55"
+    "mtime": 1796001324.2706149,
+    "seen": 1796001905.200883,
+    "ast_hash": "eb35fc58b76fefe618dc63b6eb6b1430",
+    "semantic_hash": ""
   },
   "Core/Support/DeckGeometry.swift": {
     "mtime": 1795557391.6197886,
@@ -2430,9 +2430,9 @@
     "semantic_hash": "cd97cac05cd3a7f28f954a13e46f8f4c"
   },
   "Core/Support/WallpaperSelector.swift": {
-    "mtime": 1795999696.636079,
-    "seen": 1796000676.017552,
-    "ast_hash": "8154dd2c2614a7811ff99a35cf52d463",
+    "mtime": 1796001072.4196954,
+    "seen": 1796001905.201277,
+    "ast_hash": "ba401dbeef18fd317788367df3e3d9a9",
     "semantic_hash": ""
   },
   "Core/Support/WeatherCache.swift": {
@@ -4057,9 +4057,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/SkyPaletteTests.swift": {
-    "mtime": 1795999098.461298,
-    "seen": 1795999546.6425579,
-    "ast_hash": "6511ab4e98a3bfc1614af78e1a900849",
+    "mtime": 1796001450.1272645,
+    "seen": 1796001905.2019331,
+    "ast_hash": "8c08264e537b181df6bf1ac02bd91ed0",
     "semantic_hash": ""
   },
   "Tests/Unit/SkyTintTests.swift": {
@@ -7583,9 +7583,9 @@
     "semantic_hash": "41228edb7fbec3bec0103545e61cff2d"
   },
   "App/Entry/DesktopWidgetPanelController.swift": {
-    "mtime": 1795998617.3337357,
-    "seen": 1795998830.393846,
-    "ast_hash": "4a30dcf8df4a9255835b1b53473ea811",
+    "mtime": 1796001072.4192145,
+    "seen": 1796001905.2002602,
+    "ast_hash": "b7917f79a3d31e3393a499f7b5d3df2e",
     "semantic_hash": ""
   },
   "App/Composition/DesktopCanvasCoordinator.swift": {
