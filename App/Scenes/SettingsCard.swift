@@ -25,6 +25,10 @@ private struct SettingsPulseRowKey: EnvironmentKey {
     static let defaultValue: String? = nil
 }
 
+private struct SettingsFindQueryKey: EnvironmentKey {
+    static let defaultValue = ""
+}
+
 /// Titles of the rows on screen, so the shell can scroll to the one a sidebar search asked for.
 struct SettingsRowTitlesKey: PreferenceKey {
     static var defaultValue: [String] = []
@@ -49,6 +53,10 @@ extension Text {
 }
 
 extension EnvironmentValues {
+    var settingsFindQuery: String {
+        get { self[SettingsFindQueryKey.self] }
+        set { self[SettingsFindQueryKey.self] = newValue }
+    }
     /// The row title the shell is pulsing after a search jump.
     var settingsPulseRow: String? {
         get { self[SettingsPulseRowKey.self] }
@@ -388,6 +396,7 @@ struct SettingsCard<Content: View>: View {
                     header
                         .font(.system(size: 13.5, weight: .semibold))
                         .foregroundStyle(Color.primary)
+                        .settingsFindable(header)
                 }
             }
             VStack(alignment: .leading, spacing: 0) {
@@ -485,6 +494,7 @@ struct SettingsRow<Control: View>: View {
 private struct SettingsFindable: ViewModifier {
     let label: Text
     @Environment(\.settingsPulseRow) private var pulseRow
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var title: String? { label.searchableTitle }
 
     func body(content: Content) -> some View {
@@ -493,7 +503,7 @@ private struct SettingsFindable: ViewModifier {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(Color.accentColor.opacity(title != nil && title == pulseRow ? 0.22 : 0))
                     .padding(.horizontal, -6)
-                    .animation(.easeInOut(duration: 0.35), value: pulseRow)
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: pulseRow)
             )
             .background(alignment: .top) { if let title { Color.clear.frame(height: 1).id(title) } }
             .preference(key: SettingsRowTitlesKey.self, value: title.map { [$0] } ?? [])
@@ -548,6 +558,7 @@ struct SettingsCheckboxRow: View {
             .toggleStyle(.checkbox)
             .accessibilityLabel(label)
             .padding(.vertical, SettingsMetrics.gridRowVerticalPadding)
+            .settingsFindable(label)
     }
 }
 
@@ -859,6 +870,7 @@ struct SettingsButtonRow: View {
         }
         .padding(.vertical, SettingsMetrics.rowVerticalPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .settingsFindable(title)
     }
 }
 
