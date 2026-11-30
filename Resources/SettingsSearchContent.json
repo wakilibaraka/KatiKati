@@ -716,9 +716,6 @@
     {"label": "Tiling", "section": "tiling"},
     {"label": "Enable Auto-Tiling", "section": "tiling", "captions": ["Arranges your open windows on this screen without overlap. Turning it off puts every window back where it was."]},
     {"label": "Allow Accessibility", "section": "tiling", "captions": ["macOS needs this before KatiKati can move other apps' windows."]},
-    {"label": "Enable Workspaces", "section": "tiling", "captions": ["Ten workspaces per display. Switching parks the windows you leave and brings back the ones you enter."]},
-    {"label": "Only the Active Workspace in the Bar", "section": "tiling", "captions": ["The bar lists the workspace you are on. Turn this off to keep every window on the bar."]},
-    {"label": "Workspace HUD", "section": "tiling", "captions": ["Shows the workspace strip for a moment after a switch."]},
     {"label": "Column Width", "section": "tiling"},
     {"label": "Scroll the Strip with ⌥-Scroll", "section": "tiling", "captions": ["Holding Option, a two-finger scroll steps to the next or previous column. Off by default: the app under the pointer still scrolls, because the gesture does not take the event away from it.", "Set from the Windows flyout. Resetting returns this display to its preset."]},
     {"label": "Main Window Size", "section": "tiling"},
@@ -773,6 +770,9 @@
     {"label": "Open Side Deck at Screen Edge", "section": "desktop", "captions": ["Rest the pointer on the left edge of a display for a moment to open the Side Deck. ⌃⌥W always works."]}
   ],
   "displaysSpaces": [
+    {"label": "Enable Workspaces", "captions": ["Ten workspaces per display. Switching parks the windows you leave and brings back the ones you enter."]},
+    {"label": "Only the Active Workspace in the Bar", "captions": ["The bar lists the workspace you are on. Turn this off to keep every window on the bar."]},
+    {"label": "Workspace HUD", "captions": ["Shows the workspace strip for a moment after a switch."]},
     {"label": "Manage Displays Separately"},
     {"label": "Apply Power-User Dual-Display Preset"},
     {"label": "Limit Windows per Space"},

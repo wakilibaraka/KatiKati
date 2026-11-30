@@ -89,10 +89,12 @@ struct SettingsShell: View {
             .environment(\.settingsFindQuery, tabState.findQuery)
             .onChange(of: tabState.selected) { _, _ in
                 unavailableRow = nil
+                pulseRow = nil
                 reader.scrollTo("settings-page-start", anchor: .top)
             }
             .onChange(of: tabState.subsections[tabState.selected]) { _, _ in
                 unavailableRow = nil
+                pulseRow = nil
                 reader.scrollTo("settings-page-start", anchor: .top)
             }
             .task(id: tabState.findQuery) {

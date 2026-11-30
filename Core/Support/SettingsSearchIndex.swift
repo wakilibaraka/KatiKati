@@ -4,7 +4,7 @@ import Foundation
 enum SettingsSearchIndex {
     private static let synonyms: [String: [String]] = [
         "autohide": ["hide dock", "dock position", "edge auto hide", "reveal delay"],
-        "auto-hide": ["hide dock", "dock position", "reveal delay"],
+        "auto hide": ["hide dock", "dock position", "reveal delay"],
         "tile": ["tiling", "snap", "gaps", "bsp", "monocle"],
         "snap": ["tiling", "zones", "shortcuts", "aero"],
         "aero": ["tiling", "snap", "window management"],
@@ -123,7 +123,7 @@ enum SettingsSearchIndex {
             "search": ["Search & Curation", "Hidden Apps", "Reset App Order", "Global Search", "File Indexing", "Result Limit"]
         ],
         .menuBar: [
-            "hub": ["Left-Click Creative Hub", "Slot 1", "Slot 2", "Slot 3", "Slot 4", "Agents", "Audio Mixer", "Uninstaller"],
+            "hub": ["Left-Click Creative Hub", "Slot 1", "Slot 2", "Slot 3", "Slot 4", "Keep Awake", "Agents", "Audio Mixer", "Uninstaller"],
             "menu": ["Right-Click Menu"]
         ],
         .wallpaper: ["accent": ["Dock Accent"], "music": ["Album Art Wallpaper & Lock Screen"]],

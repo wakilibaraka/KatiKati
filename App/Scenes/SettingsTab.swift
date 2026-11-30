@@ -1,9 +1,7 @@
 import Combine
 import Foundation
 
-/// 设置窗口的二十九个标签页（2026-11：Shortcuts 按输入设备拆成键盘快捷键 / 键盘 /
-/// 按键浮层 / 鼠标 / 触控板手势五页，退出保护单独成页）。
-/// 纯 Foundation/Combine——测试 target 也编译它，别引 AppKit。
+/// Stable Settings destinations shared by the app and unit tests.
 enum SettingsTab: String, CaseIterable {
     case general
     case menuBar
@@ -390,9 +388,10 @@ final class SettingsTabState: ObservableObject {
 
     init() {
         let defaults = UserDefaults.standard
+        let stored = defaults.string(forKey: Self.defaultsKey)
         let legacySection = defaults.string(forKey: "com.katikati.windowManagement.section")
-        selected = SettingsTab.restored(rawValue: defaults.string(forKey: Self.defaultsKey), legacyWindowSection: legacySection)
-        if let legacySection {
+        selected = SettingsTab.restored(rawValue: stored, legacyWindowSection: legacySection)
+        if stored == SettingsTab.windowManagement.rawValue, let legacySection {
             subsections[selected] = legacySection
             defaults.set(selected.rawValue, forKey: Self.defaultsKey)
             defaults.removeObject(forKey: "com.katikati.windowManagement.section")
