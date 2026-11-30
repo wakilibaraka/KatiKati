@@ -8,10 +8,10 @@ import SwiftUI
 /// pane whose headers had no card around them at all.
 struct SettingsTilingPane: View {
     @ObservedObject var store: AppSettingsStore
+    var showsDisplays = false
     @ObservedObject private var engine = TilingEngine.shared
     @State private var floatingAppsDraft: String = ""
     @State private var workspaceRulesDraft: String = ""
-    @AppStorage(FocusFollowService.enabledKey) private var focusFollow = false
     @AppStorage(StripScrollService.enabledKey) private var stripScroll = false
 
     /// The strip's own rows only make sense when a display is actually drawing the ribbon.
@@ -20,6 +20,15 @@ struct SettingsTilingPane: View {
     }
 
     var body: some View {
+        if showsDisplays {
+            SettingsCard { multiDisplayBlock }
+        } else {
+            tilingSettings
+        }
+    }
+
+    @ViewBuilder
+    private var tilingSettings: some View {
         // One card, not four. Window Management carried **six** sections — Tiling, Layout, Floating
         // Applications, Tiling Shortcuts, Window Chips, Window Behaviour — against rule 5's three,
         // and the extra headers plus their gaps are exactly what ran the page past the window.
@@ -171,9 +180,6 @@ struct SettingsTilingPane: View {
                         action: { engine.setLayout(nil, for: primary) }
                     )
                 }
-                // AT-6: the multi-display layer has its own switch, separate from the Mac-wide one.
-                multiDisplayBlock
-
                 if engine.preset == .mainStack || engine.preset == .centeredMain {
                     SettingsDivider()
                     SettingsSliderRow(
@@ -243,18 +249,6 @@ struct SettingsTilingPane: View {
                 }
             }
 
-            // 53d's quit-on-last-window list is not a tiling setting: it now shares the app-rules
-            // table on Settings › Shortcuts with the two SlowQuit lists (2026-10-25), so this page
-            // no longer carries a field for it.
-            SettingsDivider()
-            // 54e — off by default: it moves another app's window without a click, so it is opt-in and
-            // does nothing at all until Accessibility is granted.
-            SettingsToggleRow(
-                Text("Focus Follows the Mouse"),
-                isOn: $focusFollow,
-                note: Text("Raises the window under the pointer, at most once every 120 ms. It never acts while you drag, while a KatiKati panel has the keyboard, or for the app already in front. Needs Accessibility; off by default.")
-            )
-            .onChange(of: focusFollow) { _, on in FocusFollowService.shared.setEnabled(on) }
         }
 
         SettingsCard(Text("How It Works")) {
@@ -280,9 +274,6 @@ struct SettingsTilingPane: View {
 
     @ViewBuilder
     private var multiDisplayBlock: some View {
-        SettingsDivider()
-        Text("Multi-Display Tiling")
-            .font(.subheadline)
         SettingsToggleRow(
             Text("Manage Displays Separately"),
             isOn: Binding(
@@ -530,18 +521,19 @@ struct SettingsMissionControlPane: View {
     @State private var readiness = MissionControlReadiness.unknown
     /// Supplied by the App-only caller (the test target compiles this pane but not `ManagedSpaceLayoutReader`).
     var spaces: [(id: String, index: Int)] = []
+    var section: SettingsPageSection = .status
     @State private var newBundleID = ""
     @State private var newRuleColor = MissionControlColor.orange
 
     var body: some View {
         SettingsPane {
-            statusCard
-            researchNote
-            namingCard
-            framingCard
-            presentationCard
-            colouringCard
-            actionsCard
+            switch section {
+            case .names: namingCard
+            case .framing: framingCard; presentationCard
+            case .colors: colouringCard
+            case .actions: actionsCard
+            default: statusCard; researchNote
+            }
         }
         .onAppear {
             configuration = MissionControlSettings.load()
@@ -549,6 +541,9 @@ struct SettingsMissionControlPane: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             refreshReadiness()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: MissionControlSettings.changedNotification)) { _ in
+            configuration = MissionControlSettings.load()
         }
     }
 
