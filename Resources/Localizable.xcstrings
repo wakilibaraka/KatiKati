@@ -218124,101 +218124,6 @@
         }
       }
     },
-    "Enable Normal Launch": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Enable Normal Launch"
-          }
-        }
-      }
-    },
     "KatiKati Safe Launch": {
       "extractionState": "manual",
       "localizations": {
@@ -218979,101 +218884,6 @@
         }
       }
     },
-    "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati.": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati."
-          }
-        }
-      }
-    },
     "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))": {
       "extractionState": "manual",
       "localizations": {
@@ -219659,6 +219469,40 @@
         "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Reservar espaço para o Stage Manager" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "为 Stage Manager 预留空间" } },
         "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "為 Stage Manager 預留空間" } }
+      }
+    },
+    "Continue to KatiKati" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Weiter zu KatiKati" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue to KatiKati" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Continuar a KatiKati" } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Continuar a KatiKati" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Continuer vers KatiKati" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Continua con KatiKati" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "KatiKatiに進む" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "KatiKati 계속" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Continuar para o KatiKati" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Continuar para o KatiKati" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "继续使用 KatiKati" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "繼續使用 KatiKati" } }
+      }
+    },
+    "KatiKati did not record a normal shutdown. Input hooks, capture, and system adjustments are paused until you continue." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "KatiKati hat kein normales Beenden aufgezeichnet. Eingabe-Hooks, Aufzeichnung und Systemanpassungen bleiben pausiert, bis du fortfährst." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "KatiKati did not record a normal shutdown. Input hooks, capture, and system adjustments are paused until you continue." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "KatiKati no registró un cierre normal. Los hooks de entrada, la captura y los ajustes del sistema están en pausa hasta que continúes." } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "KatiKati no registró un cierre normal. Los hooks de entrada, la captura y los ajustes del sistema están en pausa hasta que continúes." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "KatiKati n’a pas enregistré d’arrêt normal. Les hooks d’entrée, la capture et les réglages système restent en pause jusqu’à ce que vous continuiez." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "KatiKati non ha registrato una chiusura normale. Gli hook di input, la cattura e le modifiche di sistema restano in pausa finché non continui." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "KatiKatiは正常終了を記録していません。続行するまで、入力フック・キャプチャ・システム調整は停止したままです。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "KatiKati가 정상 종료를 기록하지 못했습니다. 계속하기 전까지 입력 후크, 캡처, 시스템 조정이 일시 중지됩니다." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "O KatiKati não registrou um encerramento normal. Os hooks de entrada, a captura e os ajustes do sistema ficam em pausa até você continuar." } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "O KatiKati não registou um encerramento normal. Os hooks de entrada, a captura e os ajustes do sistema ficam em pausa até continuar." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "KatiKati 没有记录到正常退出。继续之前，输入钩子、捕捉和系统调整都保持暂停。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "KatiKati 沒有記錄到正常結束。繼續之前，輸入鉤子、擷取和系統調整都保持暫停。" } }
       }
     },
     "Keep full screen in these apps" : {

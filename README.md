@@ -238,8 +238,7 @@ Code-signing certificates, notarization credentials and other secrets are never 
 Try Option–Command–Escape and quit KatiKati. With the app closed, you can start **Safe Launch**
 using `open -a /Applications/KatiKati.app --args --safe-launch` (use the actual app path if
 it lives elsewhere). Safe Launch also opens after an interrupted session. It leaves global
-input hooks, capture, window management, and privileged changes off. Choose **Enable Normal
-Launch**, then reopen KatiKati when ready.
+input hooks, capture, window management, and privileged changes off. Choose **Continue to KatiKati** to retry normal startup in the current launch.
 
 Change Screen Recording for the same app copy in **System Settings → Privacy & Security →
 Screen & System Audio Recording**. Reopen KatiKati when macOS asks.

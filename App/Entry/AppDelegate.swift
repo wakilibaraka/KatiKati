@@ -553,25 +553,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         GestureDispatcher.shared.syncMonitor()
     }
 
-    // Safe Launch exits before services, system mutations or permission prompts are initialized.
+    // Keep system integrations stopped until the user explicitly retries normal launch.
     private func presentSafeLaunch() {
         safeLaunch = true
         InputSuspension.shared.set(.shutdown, active: true)
         let defaults = UserDefaults.standard
         defaults.set(true, forKey: Self.safeMarker)
         ownsSafeLaunchMarker = true
+        installTerminationSignalHandlers()
         NSApp.setActivationPolicy(.regular)
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
             NSApp.activate(ignoringOtherApps: true)
             let alert = NSAlert()
             alert.messageText = String(localized: "KatiKati Safe Launch")
-            alert.informativeText = String(localized: "Input hooks, capture, and system adjustments are paused. To try normal mode, choose Enable Normal Launch, then reopen KatiKati.")
-            alert.addButton(withTitle: String(localized: "Quit"))
-            alert.addButton(withTitle: String(localized: "Enable Normal Launch"))
-            if alert.runModal() == .alertSecondButtonReturn {
-                defaults.removeObject(forKey: Self.launchMarker)
+            alert.informativeText = String(localized: "KatiKati did not record a normal shutdown. Input hooks, capture, and system adjustments are paused until you continue.")
+            alert.addButton(withTitle: String(localized: "Continue to KatiKati"))
+            alert.addButton(withTitle: String(localized: "Quit")).keyEquivalent = "\u{1b}"
+            guard alert.runModal() == .alertFirstButtonReturn else {
+                NSApp.terminate(nil)
+                return
             }
-            NSApp.terminate(nil)
+            // A retry keeps the interrupted-run marker until normal shutdown succeeds.
+            defaults.removeObject(forKey: Self.safeMarker)
+            self.ownsSafeLaunchMarker = false
+            self.safeLaunch = false
+            InputSuspension.shared.set(.shutdown, active: false)
+            self.startNormalLaunch()
         }
     }
 
