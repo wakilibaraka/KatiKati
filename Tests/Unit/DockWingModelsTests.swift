@@ -287,7 +287,7 @@ final class DockWingModelsTests: XCTestCase {
         XCTAssertTrue(reloaded.dockWingGeoIPEnabled)
     }
 
-    func testV2DefaultOffMigrationRunsOnceAndPreservesLaterSelections() {
+    func testDefaultOffMigrationPreservesExistingAssignments() {
         let suiteName = "com.katikati.tests.dockWings.migration.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suiteName)!
         defer { defaults.removePersistentDomain(forName: suiteName) }
@@ -300,8 +300,7 @@ final class DockWingModelsTests: XCTestCase {
         defaults.set(legacy.encoded(), forKey: DockWingsConfiguration.defaultsKey)
 
         let migrated = DockWingsConfiguration.resolvedInitialConfig(defaults: defaults)
-        XCTAssertFalse(migrated.hasAnyActiveWing)
-        XCTAssertEqual(migrated.gap, 6)
+        XCTAssertEqual(migrated, legacy)
         XCTAssertTrue(defaults.bool(forKey: DockWingsConfiguration.wingsDefaultOffMigrationKey))
 
         let custom = DockWingsConfiguration(
@@ -344,7 +343,7 @@ final class DockWingModelsTests: XCTestCase {
         let rec = DockWingsConfiguration.recommendedDefault
         XCTAssertEqual(rec, .default)
         XCTAssertFalse(rec.hasAnyActiveWing)
-        XCTAssertEqual(rec.gap, 6)
+        XCTAssertEqual(rec.gap, DockWingsConfiguration.defaultGap)
 
         XCTAssertEqual(DockWidgetPresetType.ram.symbolName, "memorychip")
         XCTAssertEqual(DockWidgetPresetType.network.symbolName, "network")

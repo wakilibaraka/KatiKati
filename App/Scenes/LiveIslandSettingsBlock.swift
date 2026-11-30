@@ -1124,7 +1124,6 @@ private struct IslandPlaygroundSheet: View {
 private struct LiquidExtrasSettingsRows: View {
     @AppStorage(LiquidExtrasKeys.sportsEnabled) private var sportsEnabled = false
     @AppStorage(LiquidExtrasKeys.videoInIslandEnabled) private var videoInIslandEnabled = true
-    @AppStorage(LiquidExtrasKeys.lockScreenEnabled) private var lockScreenEnabled = false
     @AppStorage(LiquidExtrasKeys.notificationsEnabled) private var notificationsEnabled = true
 
     var body: some View {
@@ -1135,18 +1134,6 @@ private struct LiquidExtrasSettingsRows: View {
         SettingsDivider()
         SettingsToggleRow(Text("Video in Island"), isOn: $videoInIslandEnabled)
             .help(Text("Allow mirroring browser video inside the Liquid Notch."))
-        SettingsDivider()
-        SettingsToggleRow(
-            Text("Lock Screen Card"),
-            isOn: Binding(
-                get: { lockScreenEnabled },
-                set: { on in
-                    lockScreenEnabled = on
-                    if on { LockScreenMusicCardController.shared.start() } else { LockScreenMusicCardController.shared.stop() }
-                }
-            )
-        )
-            .help(Text("Show Now Playing on the lock screen with automatic wallpaper backup."))
         SettingsDivider()
         SettingsToggleRow(Text("Notch Notifications"), isOn: $notificationsEnabled)
             .help(Text("Show transient event alerts inside the Liquid Notch."))
@@ -1194,14 +1181,8 @@ private struct NotchStylePreviewGallery: View {
         .padding(.top, 4)
     }
 
-    @ViewBuilder
     private func titleText(for skin: LiveIslandSkin) -> some View {
-        switch skin {
-        case .liquid: Text("Liquid")
-        case .boring: Text("Full")
-        case .classic: Text("Compact")
-        case .dynamicIsland: Text("Dynamic Island")
-        }
+        Text(skin.title)
     }
 
     @ViewBuilder

@@ -14,10 +14,14 @@ struct SettingsShell: View {
     @State private var confirmRevert = false
     @State private var rowTitles: [String] = []
     @State private var pulseRow: String?
+    @State private var unavailableRow: String?
     @State private var notchPreviewDisplayID: CGDirectDisplayID?
+    @State private var wingDisplayUUID: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("com.katikati.settings.sidebarCompact") private var forcedCompact = false
     @AppStorage("com.katikati.settings.stage") private var stageRaw = SettingsStagePreference.top.rawValue
     @AppStorage("com.katikati.settings.stageFraction") private var stageFraction = Double(SettingsStageSize.defaultFraction)
+    @AppStorage(ControlCenterSurfaceMode.storageKey) private var controlCenterSurface = ControlCenterSurfaceMode.default.rawValue
 
     private var stagePreference: SettingsStagePreference { SettingsStagePreference(rawValue: stageRaw) ?? .top }
 
@@ -43,6 +47,7 @@ struct SettingsShell: View {
             }
         }
         .background(keyboardShortcuts)
+        .environment(\.settingsWingDisplay, $wingDisplayUUID)
         .alert(Text("Revert all changes?"), isPresented: $confirmRevert) {
             Button("Revert and Restart", role: .destructive) { draft.revertAndRelaunch() }
             Button("Cancel", role: .cancel) {}
@@ -51,11 +56,11 @@ struct SettingsShell: View {
         }
     }
 
-    /// ⌘F focuses the sidebar search; ⌘1…⌘9 jump to the first nine sections.
+    /// ⌘F focuses search and ⌘1…⌘8 jump to the sidebar groups.
     private var keyboardShortcuts: some View {
         ZStack {
             Button { forcedCompact = false; focusSearch += 1 } label: { EmptyView() }.keyboardShortcut("f", modifiers: .command)
-            ForEach(Array(SettingsTab.allCases.prefix(9).enumerated()), id: \.offset) { index, tab in
+            ForEach(Array(SettingsGroup.allCases.compactMap { $0.tabs.first }.enumerated()), id: \.offset) { index, tab in
                 Button { tabState.selected = tab } label: { EmptyView() }
                     .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .command)
             }
@@ -68,7 +73,7 @@ struct SettingsShell: View {
         let page = ScrollViewReader { reader in
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
-                    header
+                    Color.clear.frame(height: 0).id("settings-page-start")
                     SettingsPageColumn(
                         store: store,
                         coordinator: coordinator,
@@ -81,12 +86,40 @@ struct SettingsShell: View {
             }
             .environment(\.settingsPulseRow, pulseRow)
             .onPreferenceChange(SettingsRowTitlesKey.self) { rowTitles = $0 }
-            // A page that changes the stage layout is a new view, so it sees the query on appear, not as a change.
-            .onAppear { scheduleJump(reader) }
-            .onChange(of: tabState.findQuery) { _ in scheduleJump(reader) }
+            .environment(\.settingsFindQuery, tabState.findQuery)
+            .onChange(of: tabState.selected) { _, _ in
+                unavailableRow = nil
+                pulseRow = nil
+                reader.scrollTo("settings-page-start", anchor: .top)
+            }
+            .onChange(of: tabState.subsections[tabState.selected]) { _, _ in
+                unavailableRow = nil
+                pulseRow = nil
+                reader.scrollTo("settings-page-start", anchor: .top)
+            }
+            .task(id: tabState.findQuery) {
+                await jumpToFoundRow(reader, query: tabState.findQuery)
+            }
         }
-        Group { stageLayout(layout: layout, page: page, pageWidth: pageWidth, size: size) }
-            .background(SettingsTimeGlow())
+        VStack(spacing: 10) {
+            header
+            if let unavailableRow {
+                HStack {
+                    Text("The matching control is currently unavailable.")
+                    Text(unavailableRow).fontWeight(.semibold)
+                    Spacer(minLength: 0)
+                    Button { self.unavailableRow = nil } label: { Image(systemName: "xmark.circle") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Dismiss"))
+                }
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, SettingsMetrics.paneMargin)
+            }
+            stageLayout(layout: layout, page: page, pageWidth: pageWidth,
+                        size: CGSize(width: size.width, height: max(0, size.height - 62)))
+        }
+        .background(SettingsTimeGlow())
     }
 
     @ViewBuilder
@@ -96,7 +129,7 @@ struct SettingsShell: View {
             let length = SettingsStageSize.length(fraction: stageFraction, available: size.height)
             VStack(spacing: 0) {
                 SettingsStage(store: store, expandsNotch: tabState.selected == .notch, tab: tabState.selected, notchPreviewDisplayID: notchPreviewDisplayID) {
-                    tabState.findQuery = $0
+                    selectPreviewControl($0)
                 }.frame(height: length)
                 SettingsStageHandle(axis: .horizontal, fraction: $stageFraction, available: size.height, length: length)
                 page.environment(\.settingsLiveWindowWidth, pageWidth).environment(\.settingsStageVisible, true)
@@ -107,7 +140,7 @@ struct SettingsShell: View {
                 page.environment(\.settingsLiveWindowWidth, pageWidth - stageWidth).environment(\.settingsStageVisible, true)
                 SettingsStageHandle(axis: .vertical, fraction: $stageFraction, available: size.width, length: stageWidth)
                 SettingsStage(store: store, expandsNotch: tabState.selected == .notch, tab: tabState.selected, notchPreviewDisplayID: notchPreviewDisplayID) {
-                    tabState.findQuery = $0
+                    selectPreviewControl($0)
                 }.frame(width: stageWidth)
             }
         case .hidden:
@@ -115,20 +148,32 @@ struct SettingsShell: View {
         }
     }
 
-    /// Waits for the new page to lay out so its row titles have been reported.
-    private func scheduleJump(_ reader: ScrollViewProxy) {
-        guard !tabState.findQuery.isEmpty else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { jumpToFoundRow(reader) }
+    private func selectPreviewControl(_ label: String) {
+        if let result = SettingsSearchIndex.results(for: label, in: [tabState.selected]).first(where: { $0.row != nil }),
+           let section = result.section {
+            tabState.subsections[result.tab] = section
+        }
+        tabState.findQuery = label
     }
 
-    /// Scrolls to and pulses the first row whose title matches the query that opened this page.
-    private func jumpToFoundRow(_ reader: ScrollViewProxy) {
-        let query = tabState.findQuery
+    private func jumpToFoundRow(_ reader: ScrollViewProxy, query: String) async {
+        guard !query.isEmpty else { return }
+        try? await Task.sleep(for: .milliseconds(220))
+        guard !Task.isCancelled else { return }
+        let title = rowTitles.first {
+            $0.caseInsensitiveCompare(query) == .orderedSame
+                || Bundle.main.localizedString(forKey: $0, value: $0, table: nil).caseInsensitiveCompare(query) == .orderedSame
+        } ?? rowTitles.first { $0.localizedCaseInsensitiveContains(query) }
+        unavailableRow = title == nil ? Bundle.main.localizedString(forKey: query, value: query, table: nil) : nil
+        let prerequisite = SettingsSearchIndex.prerequisite(for: query, on: tabState.selected)
+        guard let target = title ?? rowTitles.first(where: { $0 == prerequisite }) else {
+            tabState.findQuery = ""
+            return
+        }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.4)) { reader.scrollTo(target, anchor: .center) }
+        pulseRow = target
         tabState.findQuery = ""
-        guard !query.isEmpty, let title = rowTitles.first(where: { $0.localizedCaseInsensitiveContains(query) }) else { return }
-        withAnimation(.easeInOut(duration: 0.4)) { reader.scrollTo(title, anchor: .center) }
-        pulseRow = title
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { if pulseRow == title { pulseRow = nil } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { if pulseRow == target { pulseRow = nil } }
     }
 
     private var header: some View {
@@ -144,14 +189,19 @@ struct SettingsShell: View {
                     .font(.system(size: 24, weight: .bold))
                     .accessibilityAddTraits(.isHeader)
                 // Resolved in `SettingsTab.subtitle`; drawn verbatim, never re-localized.
-                Text(tab.subtitle)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                if !tab.subtitle.isEmpty {
+                    Text(tab.subtitle).font(.callout).foregroundStyle(.secondary)
+                }
             }
             Spacer(minLength: 0)
             if !draft.changedKeys.isEmpty {
                 Button("Revert Changes") { confirmRevert = true }
                     .help(Text("Undo every change made since Settings opened"))
+            }
+            if [.launcher, .commandBar, .sideDeck].contains(tab)
+                || (tab == .controlCenter && !ControlCenterHosting.resolve(ControlCenterSurfaceMode.parse(controlCenterSurface)).standaloneShowsBackgroundActivity) {
+                Button("Open") { AppDelegate.shared?.openSettingsPreview(tab) }
+                    .help(tab.title)
             }
             if tab.showsStage { stagePicker }
         }
@@ -174,6 +224,39 @@ struct SettingsShell: View {
         .labelsHidden()
         .frame(width: 120)
         .help(Text("Preview position"))
+    }
+}
+
+struct SettingsSubsections<Section: RawRepresentable & Hashable, Content: View>: View where Section.RawValue == String {
+    @ObservedObject var tabState: SettingsTabState
+    let sections: [Section]
+    let title: (Section) -> Text
+    @ViewBuilder let content: (Section) -> Content
+
+    var body: some View {
+        let tab = tabState.selected
+        if let first = sections.first {
+            let selection = Binding<Section>(
+                get: { sections.first { $0.rawValue == tabState.subsections[tab] } ?? first },
+                set: { tabState.subsections[tab] = $0.rawValue }
+            )
+            VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
+                ViewThatFits(in: .horizontal) {
+                    picker(selection).pickerStyle(.segmented)
+                    picker(selection).pickerStyle(.menu)
+                }
+                content(selection.wrappedValue)
+            }
+        }
+    }
+
+    private func picker(_ selection: Binding<Section>) -> some View {
+        Picker(selection: selection) {
+            ForEach(sections, id: \.self) { title($0).tag($0) }
+        } label: {
+            Text("Sections")
+        }
+        .labelsHidden()
     }
 }
 

@@ -801,6 +801,15 @@ final class LockScreenMusicCardController {
         spaceHost = nil
     }
 
+    func refresh() {
+        if Self.isEnabled {
+            start()
+            if isLocked { show() }
+        } else {
+            stop()
+        }
+    }
+
     private func show() {
         guard isRunning, let screen = NSScreen.main ?? NSScreen.screens.first else { return }
         isLocked = true

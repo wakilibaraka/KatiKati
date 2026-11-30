@@ -4,6 +4,12 @@ import SwiftUI
 extension SettingsLayoutPane {
     @ViewBuilder
     var launcherSections: some View {
+        if detailSection == nil || detailSection == .placement { launcherPlacement }
+        if detailSection == nil || detailSection == .layout { launcherGrid }
+        if detailSection == nil || detailSection == .search { launcherCuration }
+    }
+
+    private var launcherPlacement: some View {
         SettingsCard(Text("Preset & Placement")) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Preset")
@@ -55,6 +61,9 @@ extension SettingsLayoutPane {
             .settingsFindable(Text("Launcher Icon"))
         }
 
+    }
+
+    private var launcherGrid: some View {
         SettingsCard(Text("Grid, Sections & Footer")) {
             SettingsSegmentedRow(Text("Navigation"), selection: Binding(
                 get: { store.launcherScrollDirection },
@@ -119,6 +128,9 @@ extension SettingsLayoutPane {
             }
         }
 
+    }
+
+    private var launcherCuration: some View {
         SettingsCard(Text("Search & Curation")) {
             SettingsGrid(LauncherScopeOption.allCases, id: \.self) { scope in
                 SettingsCheckboxRow(scope.label, isOn: scopeBinding(for: scope))

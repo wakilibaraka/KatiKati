@@ -4,49 +4,6 @@ extension SettingsTab {
     var hueColor: Color { Color(red: hue.red, green: hue.green, blue: hue.blue) }
 }
 
-private enum SidebarSection: Identifiable {
-    case system([SettingsTab])
-    case surfaces([SettingsTab])
-    case workspace([SettingsTab])
-    case input([SettingsTab])
-    case productivity([SettingsTab])
-    case advanced([SettingsTab])
-
-    var id: String {
-        switch self {
-        case .system: return "system"
-        case .surfaces: return "surfaces"
-        case .workspace: return "workspace"
-        case .input: return "input"
-        case .productivity: return "productivity"
-        case .advanced: return "advanced"
-        }
-    }
-
-    var tabs: [SettingsTab] {
-        switch self {
-        case .system(let tabs),
-             .surfaces(let tabs),
-             .workspace(let tabs),
-             .input(let tabs),
-             .productivity(let tabs),
-             .advanced(let tabs):
-            return tabs
-        }
-    }
-
-    var headerText: Text? {
-        switch self {
-        case .system: return Text("System & Bars")
-        case .surfaces: return Text("Surfaces & Shelves")
-        case .workspace: return Text("Window & Workspace")
-        case .input: return Text("Input & Shortcuts")
-        case .productivity: return Text("Productivity & AI")
-        case .advanced: return Text("Advanced")
-        }
-    }
-}
-
 /// The Settings window's only navigation (macOS System Settings style): search first, then one row
 /// per section with a hue-coloured icon. Icons-only when the window is narrow or the user collapses it.
 struct SettingsSidebar: View {
@@ -60,18 +17,12 @@ struct SettingsSidebar: View {
     @FocusState private var searchFocused: Bool
     @State private var isToggleHovered = false
     @State private var hoveredTab: SettingsTab?
+    @State private var expandedGroups: Set<SettingsGroup> = [.system]
+    @State private var showCompactSearch = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let sections: [SidebarSection] = [
-        .system([.general, .menuBar, .appearance, .wallpaper, .dockItems, .appIcons]),
-        .surfaces([.barWidgets, .shelf, .desktop, .weather, .music, .notch, .notifications, .sideDeck, .edgeBars]),
-        .workspace([.tiling, .windowManagement, .launcher, .commandBar, .controlCenter]),
-        .input([.shortcuts, .keyboard, .keyVisualizer, .mouse, .mouseGestures, .radialDial, .quitApps]),
-        .productivity([.aiTracking, .downloads, .clipboard, .tools]),
-        .advanced([.experimental, .advanced])
-    ]
-
-    private var visibleTabs: [SettingsTab] {
-        SettingsSearchIndex.matchingTabs(for: query, in: SettingsTab.allCases)
+    private var results: [SettingsSearchIndex.Result] {
+        SettingsSearchIndex.results(for: query)
     }
 
     var body: some View {
@@ -83,35 +34,29 @@ struct SettingsSidebar: View {
             }
 
             ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 2) {
-                    if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isCompact {
-                        ForEach(Self.sections) { section in
-                            if let header = section.headerText {
-                                HStack(spacing: 6) {
-                                    header
-                                        .font(.system(size: 9.5, weight: .bold))
-                                        .foregroundStyle(.secondary)
-                                        .textCase(.uppercase)
-                                    Spacer()
+                VStack(spacing: 4) {
+                    if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isCompact {
+                        ForEach(SettingsGroup.allCases) { group in
+                            if isCompact {
+                                compactGroup(group)
+                            } else {
+                                DisclosureGroup(isExpanded: Binding(
+                                    get: { expandedGroups.contains(group) },
+                                    set: { expanded in
+                                        if expanded { expandedGroups.insert(group) }
+                                        else { expandedGroups.remove(group) }
+                                    }
+                                )) {
+                                    ForEach(group.tabs, id: \.self) { row($0) }
+                                } label: {
+                                    Text(group.title).font(.callout.weight(.semibold))
+                                        .accessibilityAddTraits(.isHeader)
                                 }
-                                .padding(.horizontal, 10)
-                                .padding(.top, 14)
-                                .padding(.bottom, 2)
-                            }
-                            ForEach(section.tabs, id: \.self) { tab in
-                                row(tab)
+                                .padding(.vertical, 4)
                             }
                         }
                     } else {
-                        ForEach(visibleTabs, id: \.self) { tab in
-                            row(tab)
-                        }
-                        if visibleTabs.isEmpty {
-                            Text("No matching section")
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                                .padding(.top, 12)
-                        }
+                        searchResults
                     }
                 }
                 .padding(.horizontal, 8)
@@ -120,7 +65,14 @@ struct SettingsSidebar: View {
             }
         }
         .padding(.top, 0)
-        .onChange(of: focusSearch) { _ in searchFocused = true }
+        .onChange(of: focusSearch) { _ in
+            if isCompact { showCompactSearch = true } else { searchFocused = true }
+        }
+        .onChange(of: tabState.selected, initial: true) { _, tab in
+            if let group = SettingsGroup.allCases.first(where: { $0.tabs.contains(tab) }) {
+                expandedGroups.insert(group)
+            }
+        }
         .frame(width: isCompact ? SettingsMetrics.sidebarCollapsedWidth : SettingsMetrics.sidebarWidth)
         .background(.ultraThinMaterial)
     }
@@ -132,6 +84,28 @@ struct SettingsSidebar: View {
                 // Reserves top space for macOS traffic lights in fullSizeContentView
                 Color.clear.frame(height: 32)
                 toggleButton
+                Button { showCompactSearch.toggle() } label: {
+                    Image(systemName: "magnifyingglass").frame(width: 28, height: 24)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Search settings"))
+                .popover(isPresented: $showCompactSearch, arrowEdge: .trailing) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        searchField
+                        if !query.isEmpty {
+                            ScrollView {
+                                VStack(alignment: .leading) {
+                                    searchResults
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .frame(height: 200)
+                        }
+                    }
+                    .padding(12)
+                    .frame(width: 280)
+                    .onAppear { searchFocused = true }
+                }
             }
             .padding(.top, 4)
         } else {
@@ -148,7 +122,7 @@ struct SettingsSidebar: View {
 
     private var toggleButton: some View {
         Button {
-            withAnimation(.snappy(duration: 0.25)) { forcedCompact.toggle() }
+            withAnimation(reduceMotion ? nil : .snappy(duration: 0.25)) { forcedCompact.toggle() }
         } label: {
             Image(systemName: "sidebar.left")
                 .font(.system(size: 13, weight: .medium))
@@ -175,7 +149,7 @@ struct SettingsSidebar: View {
                 .textFieldStyle(.plain)
                 .font(.system(size: 12.5))
                 .focused($searchFocused)
-                .onSubmit { if let first = visibleTabs.first, !query.isEmpty { open(first) } }
+                .onSubmit { if let first = results.first { open(first) } }
                 .accessibilityLabel(Text("Search settings"))
 
             if !query.isEmpty {
@@ -212,8 +186,58 @@ struct SettingsSidebar: View {
     }
 
     private func open(_ tab: SettingsTab) {
-        tabState.findQuery = SettingsSearchIndex.resolvedRowQuery(for: tab, userQuery: query)
+        tabState.findQuery = ""
         tabState.selected = tab
+        showCompactSearch = false
+    }
+
+    private func open(_ result: SettingsSearchIndex.Result) {
+        open(result.tab)
+        if let section = result.section { tabState.subsections[result.tab] = section }
+        tabState.findQuery = result.row ?? ""
+    }
+
+    @ViewBuilder
+    private var searchResults: some View {
+        let matches = results
+        ForEach(matches) { result in
+            Button { open(result) } label: {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: result.tab.symbolName).foregroundStyle(.secondary).frame(width: 14)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(result.title).font(.callout)
+                        if result.row != nil { Text(result.tab.title).font(.caption).foregroundStyle(.secondary) }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(7)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(result.title)
+        }
+        if matches.isEmpty {
+            Text("No matching section").font(.callout).foregroundStyle(.secondary).padding(.top, 12)
+        }
+    }
+
+    private func compactGroup(_ group: SettingsGroup) -> some View {
+        Menu {
+            ForEach(group.tabs, id: \.self) { tab in
+                Button(tab.title) {
+                    query = ""
+                    open(tab)
+                }
+            }
+        } label: {
+            Image(systemName: group.tabs.first?.symbolName ?? "gearshape")
+                .foregroundStyle(group.tabs.contains(tabState.selected) ? Color.accentColor : Color.primary)
+                .frame(width: 28, height: 28)
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .help(group.title)
+        .accessibilityLabel(group.title)
     }
 
     private func row(_ tab: SettingsTab) -> some View {
@@ -222,7 +246,7 @@ struct SettingsSidebar: View {
         let isHovered = hoveredTab == tab && !selected
 
         return Button {
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.85)) { open(tab) }
+            withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.85)) { open(tab) }
         } label: {
             HStack(spacing: 9) {
                 Image(systemName: tab.symbolName)

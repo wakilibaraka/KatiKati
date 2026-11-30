@@ -1,5 +1,19 @@
 import SwiftUI
 
+enum DockLayoutSection: String {
+    case position, layout, items, wings, profiles
+
+    var title: Text {
+        switch self {
+        case .position: Text("Position")
+        case .layout: Text("Layout")
+        case .items: Text("Dock Items")
+        case .wings: Text("Widget Wings")
+        case .profiles: Text("Dock Profiles")
+        }
+    }
+}
+
 /// Slice B (OpenTaskbar behavior, MIT): the app injects the Dock-pin importer once at the Settings root, so this
 /// pane (which also compiles into the test target) never needs `KeptAppStore` — nil hides the row.
 struct SettingsImportDockPinsKey: EnvironmentKey {
@@ -73,6 +87,15 @@ extension EnvironmentValues {
 extension SettingsLayoutPane {
     @ViewBuilder
     var widgetSections: some View {
+        if dockSection == nil || dockSection == .position { dockPositionCard }
+        if dockSection == nil || dockSection == .profiles, let actions = dockProfileActions {
+            DockProfilesCard(actions: actions)
+        }
+        if dockSection == .layout { geometrySections }
+        if dockSection == nil || dockSection == .items { dockLayoutCard }
+    }
+
+    private var dockPositionCard: some View {
         // The dock's own four choices, in one card (2026-10-26, Dockey-shaped): position, hide,
         // reveal delay and animation speed used to be spread over Appearance, the status menu's
         // auto-hide slider and this page's motion row. Same setters, no new engine — the dock is on
@@ -131,10 +154,9 @@ extension SettingsLayoutPane {
             }
         }
 
-        if let actions = dockProfileActions {
-            DockProfilesCard(actions: actions)
-        }
+    }
 
+    private var dockLayoutCard: some View {
         // The widget-look block is composed by the Widgets tab instead: its controls live in the
         // app-only `SettingsWindowView`, and this pane also compiles into the test target.
         SettingsCard(Text("Dock Layout")) {
@@ -223,6 +245,7 @@ extension SettingsLayoutPane {
                     .buttonStyle(.borderless)
                     .disabled(index == slotEntries.count - 1)
                 }
+                .settingsFindable(Text(entry.item.title))
             }
             // Slice B: the system Dock's pinned apps, adopted into the bar's kept list.
             if let importDockPins {

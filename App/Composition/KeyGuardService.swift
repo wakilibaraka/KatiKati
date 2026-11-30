@@ -1313,6 +1313,18 @@ final class GestureDispatcher: ObservableObject {
         UserDefaults.standard.set(raw, forKey: Self.ignoredAppsKey)
     }
 
+    func resetSettings() {
+        setEnabled(false)
+        let configuration = GestureClassificationConfig()
+        setSwipeThreshold(configuration.swipeThreshold)
+        setFlickVelocityThreshold(configuration.flickVelocityThreshold)
+        setIgnoredApps("")
+        rules = [:]
+        rulesLoadError = nil
+        UserDefaults.standard.removeObject(forKey: Self.mappingsKey)
+        persistRules()
+    }
+
     func beginVisualizer() { visualizerConsumers += 1; syncMonitor() }
     func endVisualizer() { visualizerConsumers = max(0, visualizerConsumers - 1); if visualizerConsumers == 0 { livePoints = [] }; syncMonitor() }
 

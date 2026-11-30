@@ -113,7 +113,7 @@ struct DockWingSlotConfig: Codable, Equatable, Sendable {
 /// Persisted left & right Dock II wing configuration (with optional per-display UUID overrides).
 struct DockWingsConfiguration: Codable, Equatable, Sendable {
     static let defaultsKey = "com.katikati.dockII.wings.v1"
-    static let defaultGap: CGFloat = 6
+    static let defaultGap: CGFloat = 4
     static let minGap: CGFloat = 4
     static let maxGap: CGFloat = 24
 
@@ -249,18 +249,11 @@ struct DockWingsConfiguration: Codable, Equatable, Sendable {
     }
 
     static func resolvedInitialConfig(defaults: UserDefaults) -> DockWingsConfiguration {
-        guard let stored = decode(defaults.data(forKey: defaultsKey)) else {
-            defaults.set(true, forKey: cpuRamMigrationKey)
-            defaults.set(true, forKey: wingsDefaultOffMigrationKey)
-            return .recommendedDefault
-        }
         if !defaults.bool(forKey: wingsDefaultOffMigrationKey) {
             defaults.set(true, forKey: cpuRamMigrationKey)
             defaults.set(true, forKey: wingsDefaultOffMigrationKey)
-            defaults.set(recommendedDefault.encoded(), forKey: defaultsKey)
-            return .recommendedDefault
         }
-        return stored
+        return decode(defaults.data(forKey: defaultsKey)) ?? .recommendedDefault
     }
 
     func encoded() -> Data? {

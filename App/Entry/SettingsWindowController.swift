@@ -12,10 +12,10 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     /// Slice B (OpenTaskbar behavior, MIT): copies the system Dock's pins into the kept apps.
     private let onImportDockPins: (() -> Int)?
     private let dockProfileActions: DockProfileActions?
+    private let dockFrame: (NSScreen) -> CGRect?
     private var window: NSWindow?
     private var hostingView: NSHostingView<SettingsWindowView>?
     private var sessionSubscriptions: Set<AnyCancellable> = []
-    private var hasPresented = false
     /// The selected section; persisted by `SettingsTabState`, so a relaunch reopens on it.
     private let tabState = SettingsTabState()
     private static let frameAutosaveName = "KatiKatiSettings"
@@ -25,17 +25,25 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         coordinator: SettingsCoordinator,
         onShowWelcomeGuide: @escaping () -> Void,
         onImportDockPins: (() -> Int)?,
-        dockProfileActions: DockProfileActions?
+        dockProfileActions: DockProfileActions?,
+        dockFrame: @escaping (NSScreen) -> CGRect?
     ) {
         self.store = store
         self.coordinator = coordinator
         self.onShowWelcomeGuide = onShowWelcomeGuide
         self.onImportDockPins = onImportDockPins
         self.dockProfileActions = dockProfileActions
+        self.dockFrame = dockFrame
     }
 
     func present() {
         let window = window ?? makeWindow()
+        if window.isVisible && hostingView != nil {
+            repairPlacement(center: false)
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+            return
+        }
         let host = NSHostingView(
             rootView: SettingsWindowView(
                 store: store,
@@ -49,8 +57,14 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         // The sidebar draws under the titlebar; the hosting view's safe area keeps content clear of it.
         window.contentView = host
         hostingView = host
-        repairPlacement(isFirstPresentation: !hasPresented)
-        hasPresented = true
+        repairPlacement(center: true)
+        NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
+            .sink { [weak self] _ in self?.repairPlacement(center: false) }
+            .store(in: &sessionSubscriptions)
+        store.objectWillChange
+            .debounce(for: .milliseconds(120), scheduler: RunLoop.main)
+            .sink { [weak self] _ in self?.repairPlacement(center: false) }
+            .store(in: &sessionSubscriptions)
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }
@@ -62,8 +76,13 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         guard let window, notification.object as? NSWindow === window else { return }
+        sessionSubscriptions.removeAll()
         window.contentView = NSView()
         hostingView = nil
+    }
+
+    func windowDidEndLiveResize(_ notification: Notification) {
+        repairPlacement(center: false)
     }
 
     /// Opens on `tab`: switches in place if the window is up, otherwise primes the shared state.
@@ -96,20 +115,21 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
         return window
     }
 
-    private func repairPlacement(isFirstPresentation: Bool) {
-        guard let window else { return }
-        let screens = NSScreen.screens
-        let visibleFrames = screens.map(\.visibleFrame)
-        let preferred = preferredScreen()?.visibleFrame
-        let titlebarHeight = max(1, window.frame.height - window.contentLayoutRect.height)
+    private func repairPlacement(center: Bool) {
+        guard let window, !window.inLiveResize else { return }
+        let visibleFrames = NSScreen.screens.map(workArea)
+        let preferred = preferredScreen().map(workArea)
         guard let repaired = AccessoryWindowPresentation.repairedFrame(
             windowFrame: window.frame,
-            titlebarHeight: titlebarHeight,
             visibleFrames: visibleFrames,
             preferredVisibleFrame: preferred,
-            isFirstPresentation: isFirstPresentation
+            isFirstPresentation: center
         ) else { return }
         window.setFrame(repaired, display: false)
+    }
+
+    private func workArea(on screen: NSScreen) -> CGRect {
+        DockReserve.workArea(visible: screen.visibleFrame, screen: screen.frame, dock: dockFrame(screen))
     }
 
     private func preferredScreen() -> NSScreen? {

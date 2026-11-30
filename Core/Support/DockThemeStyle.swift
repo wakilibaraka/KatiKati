@@ -79,10 +79,10 @@ enum DockThemeStyle: Equatable, Codable {
     var menuTitle: String {
         switch self {
         case .auto: return String(localized: "Auto")
-        case .system: return String(localized: "System")
-        case .translucent: return String(localized: "Translucent")
-        case .crystalClear: return String(localized: "Crystal Clear")
-        case .obsidianDark: return String(localized: "Obsidian Dark")
+        case .system: return String(localized: "System Glass")
+        case .translucent: return String(localized: "Frosted Glass")
+        case .crystalClear: return String(localized: "Clear Glass")
+        case .obsidianDark: return String(localized: "Obsidian")
         case .monochrome: return String(localized: "Monochrome")
         case .titaniumFrost: return String(localized: "Titanium Frost")
         case .auroraGlow: return String(localized: "Aurora Glow")

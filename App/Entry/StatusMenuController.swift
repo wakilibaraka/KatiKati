@@ -280,7 +280,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         // by the test target, which has no scene layer. Same grammar — symbol plus a gray row.
         if menuBarSurface == .menuBar {
             let paused = NSMenuItem(
-                title: String(localized: "Creative Hub is paused while Control Centre is in the Menu Bar."),
+                title: String(localized: "Creative Hub is paused while Control Center is in the Menu Bar."),
                 action: nil,
                 keyEquivalent: ""
             )
@@ -289,7 +289,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
             menuBarContextMenu.addItem(paused)
         }
         let hubTitle = menuBarSurface == .menuBar
-            ? String(localized: "Control Centre")
+            ? String(localized: "Control Center")
             : String(localized: "Open Creative Hub")
         let hubItem = NSMenuItem(title: hubTitle, action: #selector(openCreativeHubFromMenu), keyEquivalent: "")
         hubItem.target = self

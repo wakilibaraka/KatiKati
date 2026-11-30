@@ -60,6 +60,29 @@ struct SnapGaps: Equatable, Sendable {
 }
 
 extension SnapPosition {
+    /// The zone's user-facing name. Lives in Core so the picker's shapes and its accessibility
+    /// labels cannot drift apart, and localized here so every key is in the string catalog.
+    var localizedTitle: String {
+        switch self {
+        case .leftHalf: return String(localized: "Left Half")
+        case .rightHalf: return String(localized: "Right Half")
+        case .topHalf: return String(localized: "Top Half")
+        case .bottomHalf: return String(localized: "Bottom Half")
+        case .topLeft: return String(localized: "Top Left")
+        case .topRight: return String(localized: "Top Right")
+        case .bottomLeft: return String(localized: "Bottom Left")
+        case .bottomRight: return String(localized: "Bottom Right")
+        case .leftThird: return String(localized: "Left Third")
+        case .centerThird: return String(localized: "Center Third")
+        case .rightThird: return String(localized: "Right Third")
+        case .leftTwoThirds: return String(localized: "Left Two Thirds")
+        case .rightTwoThirds: return String(localized: "Right Two Thirds")
+        case .center: return String(localized: "Center")
+        case .focus: return String(localized: "Focus")
+        case .maximize: return String(localized: "Maximize")
+        }
+    }
+
     /// Target frame inside `visible` (Cocoa coordinates, bottom-left origin), whole points.
     func frame(in visible: CGRect, gaps: SnapGaps = .zero) -> CGRect {
         let u = unit
@@ -594,21 +617,27 @@ enum DisplayMove {
 // MARK: - SN-1: snApp layout catalog
 
 /// One card in the snApp picker: the shapes it draws inside a unit square, and the zone each shape
-/// snaps to. A card is a *drawing* first: the ⅔ pair is drawn as two halves so the eye reads the split,
-/// while each half applies the wider real frame its zone names.
+/// snaps to. A card is a *drawing* first, but the picture never disagrees with the result: where a
+/// click target is a whole row (the ⅔ tracks) `displayUnit` draws the part of the screen the click
+/// actually fills.
 struct SnapLayoutPreset: Identifiable, Equatable, Sendable {
     struct Area: Equatable, Sendable {
         /// What the shape snaps the window to when clicked.
         let zone: SnapPosition
-        /// Where the shape is drawn, in the card's unit square (bottom-left origin).
+        /// The click target's cell, in the card's unit square (bottom-left origin).
         let unit: CGRect
-        /// Optional label drawn inside the shape, e.g. "⅔".
-        let label: String?
+        /// What the silhouette draws, in the same unit square. Defaults to `unit`.
+        let displayUnit: CGRect
+        /// Draw a faint work-area plate behind the silhouette — the ⅔ tracks fill only part of a row,
+        /// so the rest of the row has to read as "the screen" rather than empty card.
+        let showsTrack: Bool
 
-        init(zone: SnapPosition, unit: CGRect? = nil, label: String? = nil) {
+        init(zone: SnapPosition, unit: CGRect? = nil, displayUnit: CGRect? = nil, showsTrack: Bool = false) {
+            let resolved = unit ?? zone.unit
             self.zone = zone
-            self.unit = unit ?? zone.unit
-            self.label = label
+            self.unit = resolved
+            self.displayUnit = displayUnit ?? resolved
+            self.showsTrack = showsTrack
         }
     }
 
@@ -645,7 +674,27 @@ enum SnapPanelPlacement: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 }
 
-/// How large the picker's cards are. Density changes the card and padding, never the keyboard model.
+/// The picker's chrome metrics and the one column count the grid and the arrow keys share.
+enum SnapPanelHeader {
+    /// Localized through `String(localized:)` so the title is in the string catalog, not a verbatim
+    /// brand mark. The Hub row that opens the picker already speaks the same words.
+    static let titleKey = String(localized: "Window Layouts")
+    static let height: CGFloat = 16
+    static let gap: CGFloat = 10
+    /// Four cards per row at every density; `SnapPickerModel.moveByRow` jumps by this many cards.
+    static let columns = 4
+
+    static let cardCornerRadius: CGFloat = 11
+    static let stageCornerRadius: CGFloat = 7
+    static let shapeCornerRadius: CGFloat = 3
+    /// Half the gutter between neighbouring shapes: two cells inset by this keep 3 pt apart.
+    static let shapeInset: CGFloat = 1.5
+    static let shapeDefaultOpacity: Double = 0.16
+    static let keycapSize: CGFloat = 14
+}
+
+/// How large the picker's cards are, down to the caption band. Density changes the card and the
+/// stage, never the keyboard model; the view reads these numbers instead of deriving its own.
 enum SnapGridDensity: String, CaseIterable, Codable, Sendable, Identifiable {
     case compact, regular, large
 
@@ -655,9 +704,9 @@ enum SnapGridDensity: String, CaseIterable, Codable, Sendable, Identifiable {
 
     var cardSize: CGSize {
         switch self {
-        case .compact: return CGSize(width: 78, height: 56)
-        case .regular: return CGSize(width: 94, height: 66)
-        case .large: return CGSize(width: 118, height: 82)
+        case .compact: return CGSize(width: 82, height: 62)
+        case .regular: return CGSize(width: 100, height: 72)
+        case .large: return CGSize(width: 126, height: 88)
         }
     }
 
@@ -678,7 +727,64 @@ enum SnapGridDensity: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 
     /// Eight cards, two rows: four columns at every density.
-    var columns: Int { 4 }
+    var columns: Int { SnapPanelHeader.columns }
+
+    /// The card's own inset, the caption band and the gap above it. Together with
+    /// `previewSize.height` these add up to exactly `cardSize.height` — a card that miscalculates
+    /// here draws its caption outside its own border.
+    var cardPadding: CGFloat { 7 }
+    var captionHeight: CGFloat { 12 }
+    var captionGap: CGFloat { 5 }
+
+    /// Caption typography: one size per density, chosen so the longest title in the catalog fits the
+    /// label's own measure instead of ellipsizing. Compact is the only density that has to step down,
+    /// because an 82 pt card cannot hold a full title and a 14 pt keycap side by side.
+    var captionFontSize: CGFloat {
+        switch self {
+        case .compact: return 9
+        case .regular, .large: return 10.5
+        }
+    }
+
+    var captionTracking: CGFloat { 0.1 }
+
+    /// The shortcut digit beside the caption. Regular and large have room for the keycap badge;
+    /// compact does not — the badge would leave the label 50 pt and clip "Comfortable" — so it draws
+    /// the figure alone and hands the rest of the row back to the title.
+    var captionShowsKeycapBadge: Bool { self != .compact }
+
+    var captionNumberWidth: CGFloat { captionShowsKeycapBadge ? SnapPanelHeader.keycapSize : 5 }
+    var captionNumberGap: CGFloat { captionShowsKeycapBadge ? 4 : 2 }
+    var captionNumberFontSize: CGFloat { captionShowsKeycapBadge ? 9 : 8 }
+
+    /// The room the label itself gets. The caption row is exactly `captionLabelWidth + gap + number`
+    /// wide, and the unit test measures every catalog title against it, so a longer title or a wider
+    /// digit fails the suite rather than truncating in the picker.
+    var captionLabelWidth: CGFloat {
+        previewSize.width - captionNumberGap - captionNumberWidth
+    }
+
+    /// The well the layout schematic is drawn in: full card width, whatever height remains.
+    var previewSize: CGSize {
+        CGSize(width: cardSize.width - cardPadding * 2,
+               height: cardSize.height - cardPadding * 2 - captionHeight - captionGap)
+    }
+
+    /// Two rows of four with the same gutter as the cards.
+    func gridSize(cardCount: Int = 8) -> CGSize {
+        guard cardCount > 0 else { return .zero }
+        let rows = (cardCount + columns - 1) / columns
+        return CGSize(width: CGFloat(columns) * cardSize.width + spacing * CGFloat(columns - 1),
+                      height: CGFloat(rows) * cardSize.height + spacing * CGFloat(rows - 1))
+    }
+
+    /// The whole panel: the grid plus the titled header, padding and gutters. The controller sizes
+    /// the window from this instead of asking a just-replaced SwiftUI root for a fitting size.
+    func panelSize(cardCount: Int = 8) -> CGSize {
+        let grid = gridSize(cardCount: cardCount)
+        return CGSize(width: grid.width + padding * 2,
+                      height: grid.height + padding * 2 + SnapPanelHeader.height + SnapPanelHeader.gap)
+    }
 
     var localizedTitleKey: String {
         switch self {
@@ -690,6 +796,30 @@ enum SnapGridDensity: String, CaseIterable, Codable, Sendable, Identifiable {
 
     static func current(_ defaults: UserDefaults = .standard) -> SnapGridDensity {
         defaults.string(forKey: defaultsKey).flatMap(SnapGridDensity.init(rawValue:)) ?? .regular
+    }
+}
+
+/// Pure unit-square → stage mapping for the picker's schematic. Unit rectangles come from
+/// `SnapPosition.unit` with a bottom-left origin; the view draws in a top-left SwiftUI space.
+enum SnapStageRect {
+    /// The whole cell an area owns, with no inset. This is the button's hit target and the ⅔ track.
+    static func cell(unit: CGRect, in size: CGSize) -> CGRect {
+        guard size.width > 0, size.height > 0 else { return .zero }
+        return CGRect(x: unit.minX * size.width,
+                      y: (1 - unit.maxY) * size.height,
+                      width: unit.width * size.width,
+                      height: unit.height * size.height)
+    }
+
+    /// The drawn silhouette inside a cell, inset uniformly so neighbouring shapes keep an equal
+    /// gutter. Never degenerates below 2 pt, or a third would vanish in a narrow card.
+    static func shapeRect(unit: CGRect, in size: CGSize, inset: CGFloat) -> CGRect {
+        let cell = cell(unit: unit, in: size)
+        guard !cell.isEmpty else { return .zero }
+        let rect = cell.insetBy(dx: max(0, inset), dy: max(0, inset))
+        guard rect.width > 0, rect.height > 0 else { return cell }
+        return CGRect(x: rect.minX, y: rect.minY,
+                      width: max(2, rect.width), height: max(2, rect.height))
     }
 }
 
@@ -789,11 +919,18 @@ enum SnapLayoutCatalog {
             SnapLayoutPreset.Area(zone: .centerThird),
             SnapLayoutPreset.Area(zone: .rightThird),
         ]),
+        // Two stacked tracks, each showing the ⅔ band it applies: the top row fills the left two
+        // thirds, the bottom row the right two thirds. Two half-width bars could not tell the truth
+        // (each click fills ⅔ of the screen), so the picture is the real frame now.
         SnapLayoutPreset(id: "twoThirds", areas: [
             SnapLayoutPreset.Area(zone: .leftTwoThirds,
-                                  unit: CGRect(x: 0, y: 0, width: 0.5, height: 1), label: "⅔"),
+                                  unit: CGRect(x: 0, y: 0.5, width: 1, height: 0.5),
+                                  displayUnit: CGRect(x: 0, y: 0.5, width: 2.0 / 3.0, height: 0.5),
+                                  showsTrack: true),
             SnapLayoutPreset.Area(zone: .rightTwoThirds,
-                                  unit: CGRect(x: 0.5, y: 0, width: 0.5, height: 1), label: "⅔"),
+                                  unit: CGRect(x: 0, y: 0, width: 1, height: 0.5),
+                                  displayUnit: CGRect(x: 1.0 / 3.0, y: 0, width: 2.0 / 3.0, height: 0.5),
+                                  showsTrack: true),
         ]),
         SnapLayoutPreset(id: "vertical", areas: [
             SnapLayoutPreset.Area(zone: .topHalf),

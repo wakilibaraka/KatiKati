@@ -8,10 +8,10 @@ import SwiftUI
 /// pane whose headers had no card around them at all.
 struct SettingsTilingPane: View {
     @ObservedObject var store: AppSettingsStore
+    var showsDisplays = false
     @ObservedObject private var engine = TilingEngine.shared
     @State private var floatingAppsDraft: String = ""
     @State private var workspaceRulesDraft: String = ""
-    @AppStorage(FocusFollowService.enabledKey) private var focusFollow = false
     @AppStorage(StripScrollService.enabledKey) private var stripScroll = false
 
     /// The strip's own rows only make sense when a display is actually drawing the ribbon.
@@ -20,6 +20,16 @@ struct SettingsTilingPane: View {
     }
 
     var body: some View {
+        if showsDisplays {
+            workspaceSettings
+            SettingsCard { multiDisplayBlock }
+        } else {
+            tilingSettings
+        }
+    }
+
+    @ViewBuilder
+    private var tilingSettings: some View {
         // One card, not four. Window Management carried **six** sections — Tiling, Layout, Floating
         // Applications, Tiling Shortcuts, Window Chips, Window Behaviour — against rule 5's three,
         // and the extra headers plus their gaps are exactly what ran the page past the window.
@@ -40,50 +50,6 @@ struct SettingsTilingPane: View {
                     Text("Allow Accessibility"),
                     note: Text("macOS needs this before KatiKati can move other apps' windows."),
                     action: { AccessibilitySettingsLink.url.map { NSWorkspace.shared.open($0) } }
-                )
-            }
-
-            // W-9: workspaces live on the Tiling page as their own section. Off by default, so the
-            // page reads exactly as it did before unless someone turns them on.
-            SettingsDivider()
-            SettingsToggleRow(
-                Text("Enable Workspaces"),
-                isOn: Binding(
-                    get: { engine.workspacesEnabled },
-                    set: { engine.setWorkspacesEnabled($0) }
-                ),
-                note: Text("Ten workspaces per display. Switching parks the windows you leave and brings back the ones you enter.")
-            )
-            if engine.workspacesEnabled {
-                SettingsDivider()
-                Text("Workspace Rules")
-                    .font(.subheadline)
-                TextEditor(text: Binding(
-                    get: { workspaceRulesDraft.isEmpty ? engine.workspaceRules.serialized : workspaceRulesDraft },
-                    set: {
-                        workspaceRulesDraft = $0
-                        engine.setWorkspaceRules(WorkspaceRules.parse($0))
-                    }
-                ))
-                .font(.system(.body, design: .monospaced))
-                .frame(height: 80)
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.2), lineWidth: 1))
-                SettingsNote(Text("One rule per line: a bundle id, then =float, =tile, =pin, =ignore or =route:2. Use |Title for an exact title and |~text for part of one."))
-                SettingsToggleRow(
-                    Text("Only the Active Workspace in the Bar"),
-                    isOn: Binding(
-                        get: { engine.showsOnlyActiveWorkspace },
-                        set: { UserDefaults.standard.set($0, forKey: TilingEngine.workspaceBarFilterKey) }
-                    ),
-                    note: Text("The bar lists the workspace you are on. Turn this off to keep every window on the bar.")
-                )
-                SettingsToggleRow(
-                    Text("Workspace HUD"),
-                    isOn: Binding(
-                        get: { UserDefaults.standard.object(forKey: WorkspaceHUDController.enabledKey) as? Bool ?? true },
-                        set: { UserDefaults.standard.set($0, forKey: WorkspaceHUDController.enabledKey) }
-                    ),
-                    note: Text("Shows the workspace strip for a moment after a switch.")
                 )
             }
 
@@ -171,9 +137,6 @@ struct SettingsTilingPane: View {
                         action: { engine.setLayout(nil, for: primary) }
                     )
                 }
-                // AT-6: the multi-display layer has its own switch, separate from the Mac-wide one.
-                multiDisplayBlock
-
                 if engine.preset == .mainStack || engine.preset == .centeredMain {
                     SettingsDivider()
                     SettingsSliderRow(
@@ -243,18 +206,6 @@ struct SettingsTilingPane: View {
                 }
             }
 
-            // 53d's quit-on-last-window list is not a tiling setting: it now shares the app-rules
-            // table on Settings › Shortcuts with the two SlowQuit lists (2026-10-25), so this page
-            // no longer carries a field for it.
-            SettingsDivider()
-            // 54e — off by default: it moves another app's window without a click, so it is opt-in and
-            // does nothing at all until Accessibility is granted.
-            SettingsToggleRow(
-                Text("Focus Follows the Mouse"),
-                isOn: $focusFollow,
-                note: Text("Raises the window under the pointer, at most once every 120 ms. It never acts while you drag, while a KatiKati panel has the keyboard, or for the app already in front. Needs Accessibility; off by default.")
-            )
-            .onChange(of: focusFollow) { _, on in FocusFollowService.shared.setEnabled(on) }
         }
 
         SettingsCard(Text("How It Works")) {
@@ -276,13 +227,56 @@ struct SettingsTilingPane: View {
         }
     }
 
+    private var workspaceSettings: some View {
+        SettingsCard {
+            SettingsToggleRow(
+                Text("Enable Workspaces"),
+                isOn: Binding(
+                    get: { engine.workspacesEnabled },
+                    set: { engine.setWorkspacesEnabled($0) }
+                ),
+                note: Text("Ten workspaces per display. Switching parks the windows you leave and brings back the ones you enter.")
+            )
+            if engine.workspacesEnabled {
+                SettingsDivider()
+                Text("Workspace Rules")
+                    .font(.subheadline)
+                    .settingsFindable(Text("Workspace Rules"))
+                TextEditor(text: Binding(
+                    get: { workspaceRulesDraft.isEmpty ? engine.workspaceRules.serialized : workspaceRulesDraft },
+                    set: {
+                        workspaceRulesDraft = $0
+                        engine.setWorkspaceRules(WorkspaceRules.parse($0))
+                    }
+                ))
+                .font(.system(.body, design: .monospaced))
+                .frame(height: 80)
+                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.2), lineWidth: 1))
+                SettingsNote(Text("One rule per line: a bundle id, then =float, =tile, =pin, =ignore or =route:2. Use |Title for an exact title and |~text for part of one."))
+                SettingsToggleRow(
+                    Text("Only the Active Workspace in the Bar"),
+                    isOn: Binding(
+                        get: { engine.showsOnlyActiveWorkspace },
+                        set: { UserDefaults.standard.set($0, forKey: TilingEngine.workspaceBarFilterKey) }
+                    ),
+                    note: Text("The bar lists the workspace you are on. Turn this off to keep every window on the bar.")
+                )
+                SettingsToggleRow(
+                    Text("Workspace HUD"),
+                    isOn: Binding(
+                        get: { UserDefaults.standard.object(forKey: WorkspaceHUDController.enabledKey) as? Bool ?? true },
+                        set: { UserDefaults.standard.set($0, forKey: WorkspaceHUDController.enabledKey) }
+                    ),
+                    note: Text("Shows the workspace strip for a moment after a switch.")
+                )
+            }
+        }
+    }
+
     // MARK: - AT-6: multi-display settings
 
     @ViewBuilder
     private var multiDisplayBlock: some View {
-        SettingsDivider()
-        Text("Multi-Display Tiling")
-            .font(.subheadline)
         SettingsToggleRow(
             Text("Manage Displays Separately"),
             isOn: Binding(
@@ -530,18 +524,19 @@ struct SettingsMissionControlPane: View {
     @State private var readiness = MissionControlReadiness.unknown
     /// Supplied by the App-only caller (the test target compiles this pane but not `ManagedSpaceLayoutReader`).
     var spaces: [(id: String, index: Int)] = []
+    var section: SettingsPageSection = .status
     @State private var newBundleID = ""
     @State private var newRuleColor = MissionControlColor.orange
 
     var body: some View {
         SettingsPane {
-            statusCard
-            researchNote
-            namingCard
-            framingCard
-            presentationCard
-            colouringCard
-            actionsCard
+            switch section {
+            case .names: namingCard
+            case .framing: framingCard; presentationCard
+            case .colors: colouringCard
+            case .actions: actionsCard
+            default: statusCard; researchNote
+            }
         }
         .onAppear {
             configuration = MissionControlSettings.load()
@@ -549,6 +544,9 @@ struct SettingsMissionControlPane: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             refreshReadiness()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: MissionControlSettings.changedNotification)) { _ in
+            configuration = MissionControlSettings.load()
         }
     }
 

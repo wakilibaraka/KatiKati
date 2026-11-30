@@ -1,9 +1,7 @@
 import Combine
 import Foundation
 
-/// 设置窗口的二十九个标签页（2026-11：Shortcuts 按输入设备拆成键盘快捷键 / 键盘 /
-/// 按键浮层 / 鼠标 / 触控板手势五页，退出保护单独成页）。
-/// 纯 Foundation/Combine——测试 target 也编译它，别引 AppKit。
+/// Stable Settings destinations shared by the app and unit tests.
 enum SettingsTab: String, CaseIterable {
     case general
     case menuBar
@@ -38,83 +36,76 @@ enum SettingsTab: String, CaseIterable {
     case tools
     case experimental
     case advanced
+    case permissions
+    case backupSync
+    case statusAudioDrives
+    case iconStudio
+    case maximize
+    case dockWindows
+    case displaysSpaces
+    case lockScreenWidgets
+    case liveMusicWallpaper
+    case labs
 
     init?(rawValue: String) {
         switch rawValue {
-        case "general": self = .general
-        case "menuBar": self = .menuBar
-        case "appearance": self = .appearance
-        case "wallpaper": self = .wallpaper
-        case "dockItems", "widgets": self = .dockItems
-        case "appIcons": self = .appIcons
+        case "widgets": self = .dockItems
         case "drawer": self = .launcher
-        case "shelf", "drawerShelf": self = .shelf
-        case "barWidgets": self = .barWidgets
-        case "desktop": self = .desktop
-        case "weather": self = .weather
-        case "music": self = .music
-        case "notch": self = .notch
-        case "notifications": self = .notifications
-        case "sideDeck": self = .sideDeck
-        case "edgeBars": self = .edgeBars
-        case "tiling": self = .tiling
-        case "windowManagement": self = .windowManagement
-        case "missionControl", "mission-control", "experimental": self = .experimental
-        case "launcher": self = .launcher
-        case "commandBar": self = .commandBar
-        case "controlCenter": self = .controlCenter
-        case "shortcuts": self = .shortcuts
-        case "keyboard": self = .keyboard
-        case "keyVisualizer": self = .keyVisualizer
-        case "mouse": self = .mouse
-        case "mouseGestures": self = .mouseGestures
-        case "quitApps", "quit": self = .quitApps
-        case "radialDial": self = .radialDial
-        case "aiTracking": self = .aiTracking
-        case "downloads": self = .downloads
-        case "clipboard": self = .clipboard
-        case "tools": self = .tools
-        case "advanced": self = .advanced
+        case "drawerShelf": self = .shelf
+        case "missionControl", "mission-control": self = .experimental
+        case "quit": self = .quitApps
         case "info": self = .general
-        default: return nil
+        default:
+            guard let tab = Self.allCases.first(where: { $0.rawValue == rawValue }) else { return nil }
+            self = tab
         }
     }
 
     var title: String {
         switch self {
-        case .general: return String(localized: "General")
-        case .menuBar: return String(localized: "Menu Bar")
-        case .appearance: return String(localized: "Appearance")
+        case .general: return String(localized: "General & Language")
+        case .menuBar: return String(localized: "Menu Bar & Creative Hub")
+        case .appearance: return String(localized: "Appearance & Themes")
         case .wallpaper: return String(localized: "Wallpaper")
         case .dockItems: return String(localized: "Dock Layout")
-        case .appIcons: return String(localized: "App Icons & Hover")
+        case .appIcons: return String(localized: "Apps, Folders & Groups")
         case .shelf: return String(localized: "Shelf")
-        case .barWidgets: return String(localized: "Bar Widgets")
-        case .desktop: return String(localized: "Desktop")
+        case .barWidgets: return String(localized: "Dock Widgets")
+        case .desktop: return String(localized: "Desktop & Wallpaper")
         case .weather: return String(localized: "Weather")
         case .music: return String(localized: "Music")
-        case .notch: return String(localized: "Notch")
+        case .notch: return String(localized: "Notch & Live Island")
         case .notifications: return String(localized: "Notifications")
-        case .sideDeck: return String(localized: "Side Deck")
-        case .edgeBars: return String(localized: "Edge Bars")
-        case .tiling: return String(localized: "Tiling")
-        case .windowManagement: return String(localized: "Window Management")
+        case .sideDeck: return String(localized: "SideDeck")
+        case .edgeBars: return String(localized: "Edge Bar")
+        case .tiling: return String(localized: "Snap Layouts & Tiling")
+        case .windowManagement: return String(localized: "Window Switcher")
         case .launcher: return String(localized: "Launcher")
         case .commandBar: return String(localized: "Command Bar")
         case .controlCenter: return String(localized: "Control Center")
-        case .shortcuts: return String(localized: "Keyboard Shortcuts")
+        case .shortcuts: return String(localized: "Shortcuts & Input")
         case .keyboard: return String(localized: "Keyboard")
         case .keyVisualizer: return String(localized: "Key Visualizer")
         case .mouse: return String(localized: "Mouse")
         case .mouseGestures: return String(localized: "Trackpad Gestures")
-        case .quitApps: return String(localized: "Quit & Close")
+        case .quitApps: return String(localized: "Focus & Quit Behavior")
         case .radialDial: return String(localized: "Radial Dial")
         case .aiTracking: return String(localized: "AI Tracking")
         case .downloads: return String(localized: "Downloads")
         case .clipboard: return String(localized: "Clipboard")
         case .tools: return String(localized: "Tools")
-        case .experimental: return String(localized: "Experimental")
-        case .advanced: return String(localized: "Advanced")
+        case .experimental: return String(localized: "Mission Control Overlay")
+        case .advanced: return String(localized: "Advanced & Diagnostics")
+        case .permissions: return String(localized: "Permissions")
+        case .backupSync: return String(localized: "Backup & Sync")
+        case .statusAudioDrives: return String(localized: "Status, Audio & Drives")
+        case .iconStudio: return String(localized: "Icon Studio")
+        case .maximize: return String(localized: "Maximize & Green Button")
+        case .dockWindows: return String(localized: "Dock Windows & Hover Previews")
+        case .displaysSpaces: return String(localized: "Displays & Spaces")
+        case .lockScreenWidgets: return String(localized: "Lock Screen Widgets")
+        case .liveMusicWallpaper: return String(localized: "Live Music Wallpaper")
+        case .labs: return String(localized: "Private-API & Beta Labs")
         }
     }
 
@@ -122,8 +113,10 @@ enum SettingsTab: String, CaseIterable {
     /// the localizer sees each key, and the header renders the resolved value verbatim.
     var subtitle: String {
         switch self {
-        case .general: return String(localized: "Language, startup, permissions, and about.")
-        case .menuBar: return String(localized: "System metrics, drive capacity, and status items.")
+        case .general, .menuBar, .windowManagement, .experimental, .permissions, .backupSync,
+             .iconStudio, .maximize, .dockWindows, .displaysSpaces, .lockScreenWidgets,
+             .liveMusicWallpaper, .labs: return ""
+        case .statusAudioDrives: return String(localized: "System metrics, drive capacity, and status items.")
         case .appearance: return String(localized: "Themes, icons, and bar layout.")
         case .wallpaper: return String(localized: "Dynamic scenes, daylight and weather, and the dock accent.")
         case .dockItems: return String(localized: "Dock position, modular slots, detached capsule, utilities, and flanking wings.")
@@ -138,7 +131,6 @@ enum SettingsTab: String, CaseIterable {
         case .sideDeck: return String(localized: "Placement, width, and how the deck opens.")
         case .edgeBars: return String(localized: "Side bars: preset, placement, widgets, and size.")
         case .tiling: return String(localized: "Auto-tiling, presets, gaps, and floating apps.")
-        case .windowManagement: return String(localized: "Window chips and window behaviors.")
         case .launcher: return String(localized: "Search, results, and hidden apps.")
         case .commandBar: return String(localized: "Command hints and the command bar.")
         case .controlCenter: return String(localized: "Tiles, quick settings, and placement.")
@@ -153,7 +145,6 @@ enum SettingsTab: String, CaseIterable {
         case .downloads: return String(localized: "Torrents: speed, schedule, and quiet hours.")
         case .clipboard: return String(localized: "History, privacy, storage, and the popup.")
         case .tools: return String(localized: "Commands, snippets, and the shortcut cheat sheet.")
-        case .experimental: return String(localized: "Mission Control overlay, Lock Screen Card, Album Art Wallpaper, and private macOS APIs.")
         case .advanced: return String(localized: "Rarely touched switches that need extra powers.")
         }
     }
@@ -193,6 +184,16 @@ enum SettingsTab: String, CaseIterable {
         case .tools: return "hammer"
         case .experimental: return "flask"
         case .advanced: return "wrench.and.screwdriver"
+        case .permissions: return "hand.raised"
+        case .backupSync: return "arrow.trianglehead.clockwise.rotate.90"
+        case .statusAudioDrives: return "gauge.with.dots.needle.50percent"
+        case .iconStudio: return "app.dashed"
+        case .maximize: return "arrow.up.left.and.arrow.down.right"
+        case .dockWindows: return "macwindow.on.rectangle"
+        case .displaysSpaces: return "display.2"
+        case .lockScreenWidgets: return "lock"
+        case .liveMusicWallpaper: return "music.note.house"
+        case .labs: return "testtube.2"
         }
     }
 
@@ -232,13 +233,18 @@ enum SettingsTab: String, CaseIterable {
         case .tools: return (0.20, 0.78, 0.35)
         case .experimental: return (0.74, 0.36, 0.68)
         case .advanced: return (0.42, 0.46, 0.54)
+        case .permissions, .backupSync: return Self.general.hue
+        case .statusAudioDrives: return Self.menuBar.hue
+        case .iconStudio: return Self.appIcons.hue
+        case .maximize, .dockWindows, .displaysSpaces: return Self.windowManagement.hue
+        case .lockScreenWidgets, .liveMusicWallpaper, .labs: return Self.experimental.hue
         }
     }
 
     /// Words a reader might search for besides the title (not localized; matched as typed).
     var searchTerms: String {
         switch self {
-        case .general: return "launch login language updates about permissions reset"
+        case .general: return "general launch login language updates about reset"
         case .menuBar: return "menu bar cpu memory gpu storage battery network disk drives"
         case .appearance: return "theme layout mode position bar height spacing icons dark light colour accent"
         case .wallpaper: return "wallpaper dynamic time solar daylight weather terrain city countryside mountains coast gradient mesh accent scene"
@@ -254,7 +260,7 @@ enum SettingsTab: String, CaseIterable {
         case .sideDeck: return "side deck edge width hover activation dwell identity strip weather handle swap"
         case .edgeBars: return "dock side bar auto hide edge"
         case .tiling: return "tiling snap gaps preset layout bsp monocle"
-        case .windowManagement: return "window chips floating apps behaviour"
+        case .windowManagement: return "window management switcher alt-tab cmd-tab option-tab alttab cmdtab swicher"
         case .launcher: return "search apps files spotlight"
         case .commandBar: return "command bar hints script commands"
         case .controlCenter: return "panel tiles toggles anchor width"
@@ -269,8 +275,100 @@ enum SettingsTab: String, CaseIterable {
         case .downloads: return "torrent bittorrent seed upload quiet hours aria2"
         case .clipboard: return "clipboard history pin paste plain privacy ignore retention popup shortcuts"
         case .tools: return "color picker teleprompter calculator snippets keycastr keyclu visualizer cheat sheet"
-        case .experimental: return "experimental mission control overview spaces names labels badges borders colours colors tint wash hover close minimize zoom hide quit actions lock screen album art wallpaper private api"
+        case .experimental: return "mission control overview spaces labels badges borders tint wash hover actions"
         case .advanced: return "reset debug permissions accessibility screen recording"
+        case .permissions: return "accessibility screen recording input monitoring grant privacy"
+        case .backupSync: return "backup sync webdav import export restore wijeti"
+        case .statusAudioDrives: return "status battery cpu gpu ram storage drives audio volume"
+        case .iconStudio: return "custom icon icons artwork shaders"
+        case .maximize: return "maximize maximise zoom green button full screen fullscreen exceptions"
+        case .dockWindows: return "hover previews peek thumbnails chips desktop window box delay"
+        case .displaysSpaces: return "display displays monitor spaces workspace profiles cap overflow"
+        case .lockScreenWidgets: return "lock screen locksreen lockscreen music clock"
+        case .liveMusicWallpaper: return "album art music wallpaper animated artwork"
+        case .labs: return "experimental beta labs private api skylight gesture pinch sensor"
+        }
+    }
+
+    static func restored(rawValue: String?, legacyWindowSection: String?) -> SettingsTab {
+        guard let rawValue, let tab = Self(rawValue: rawValue) else { return .general }
+        guard tab == .windowManagement else { return tab }
+        switch legacyWindowSection {
+        case "hover", "desktop": return .dockWindows
+        case "windows": return .maximize
+        case "snapping": return .tiling
+        default: return .windowManagement
+        }
+    }
+}
+
+enum SettingsGroup: String, CaseIterable, Identifiable {
+    case system, dock, menuBar, notch, sidebar, quickAccess, windows, experimental
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .system: String(localized: "System")
+        case .dock: String(localized: "Dock")
+        case .menuBar: String(localized: "Menu Bar")
+        case .notch: String(localized: "Notch")
+        case .sidebar: String(localized: "Sidebar")
+        case .quickAccess: String(localized: "Quick Access")
+        case .windows: String(localized: "Windows & Workspaces")
+        case .experimental: String(localized: "Experimental")
+        }
+    }
+
+    var tabs: [SettingsTab] {
+        switch self {
+        case .system: [.general, .permissions, .shortcuts, .keyboard, .keyVisualizer, .mouse, .backupSync, .notifications, .advanced, .aiTracking]
+        case .dock: [.dockItems, .appIcons, .appearance, .iconStudio, .barWidgets, .weather, .music, .shelf]
+        case .menuBar: [.menuBar, .statusAudioDrives]
+        case .notch: [.notch]
+        case .sidebar: [.sideDeck, .edgeBars]
+        case .quickAccess: [.controlCenter, .commandBar, .launcher, .radialDial, .clipboard, .downloads, .tools]
+        case .windows: [.tiling, .maximize, .windowManagement, .dockWindows, .displaysSpaces, .quitApps, .desktop, .wallpaper]
+        case .experimental: [.experimental, .lockScreenWidgets, .liveMusicWallpaper, .labs, .mouseGestures]
+        }
+    }
+}
+
+enum SettingsPageSection: String {
+    case startup, language, icon, hub, menu, layout, items, profiles, themes, desktop, wallpaper
+    case widgets, displays, search, performance, music, accent, alerts, history, status, names, framing, colors, actions
+    case groups, feedback, placement, shortcuts
+
+    var title: String {
+        switch self {
+        case .startup: String(localized: "Startup")
+        case .language: String(localized: "App language")
+        case .icon: String(localized: "Menu Bar Icon")
+        case .hub: String(localized: "Creative Hub")
+        case .menu: String(localized: "Right-Click Menu")
+        case .layout: String(localized: "Layout")
+        case .items: String(localized: "Dock Items")
+        case .profiles: String(localized: "Dock Profiles")
+        case .themes: String(localized: "Theme")
+        case .desktop: String(localized: "Desktop")
+        case .wallpaper: String(localized: "Wallpaper")
+        case .widgets: String(localized: "Widgets")
+        case .displays: String(localized: "Displays")
+        case .search: String(localized: "Search")
+        case .performance: String(localized: "Performance")
+        case .music: String(localized: "Music")
+        case .accent: String(localized: "Dock Accent")
+        case .alerts: String(localized: "Event Alerts")
+        case .history: String(localized: "Notification History")
+        case .status: String(localized: "Status")
+        case .names: String(localized: "Space Names")
+        case .framing: String(localized: "Window Borders")
+        case .colors: String(localized: "Colors")
+        case .actions: String(localized: "Actions")
+        case .groups: String(localized: "App Groups")
+        case .feedback: String(localized: "Icon Feedback & Hover")
+        case .placement: String(localized: "Position")
+        case .shortcuts: String(localized: "Shortcuts")
         }
     }
 }
@@ -286,8 +384,17 @@ final class SettingsTabState: ObservableObject {
 
     /// The sidebar query that opened this page; the shell scrolls to the first row matching it.
     @Published var findQuery = ""
+    @Published var subsections: [SettingsTab: String] = [:]
 
     init() {
-        selected = UserDefaults.standard.string(forKey: Self.defaultsKey).flatMap(SettingsTab.init(rawValue:)) ?? .general
+        let defaults = UserDefaults.standard
+        let stored = defaults.string(forKey: Self.defaultsKey)
+        let legacySection = defaults.string(forKey: "com.katikati.windowManagement.section")
+        selected = SettingsTab.restored(rawValue: stored, legacyWindowSection: legacySection)
+        if stored == SettingsTab.windowManagement.rawValue, let legacySection {
+            subsections[selected] = legacySection
+            defaults.set(selected.rawValue, forKey: Self.defaultsKey)
+            defaults.removeObject(forKey: "com.katikati.windowManagement.section")
+        }
     }
 }

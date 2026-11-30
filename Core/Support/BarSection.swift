@@ -567,7 +567,7 @@ enum DockSlotItem: String, CaseIterable, Codable, Identifiable, Sendable {
         case .backgroundApps: return String(localized: "Background Apps")
         case .music: return String(localized: "Now Playing")
         case .clockCalendar: return String(localized: "Clock & Date")
-        case .controlCenter: return String(localized: "Control Centre")
+        case .controlCenter: return String(localized: "Control Center")
         case .screenshots: return String(localized: "Screenshots")
         case .clipboard: return String(localized: "Clipboard")
         case .dictionary: return String(localized: "Dictionary")

@@ -377,37 +377,17 @@ private enum GreenButtonOverrideStatus {
 
 // MARK: - Window Management revamp (WM-5)
 
-/// Window Management is two surfaces, not five sub-tabs of one list: the **Window Switcher** the
-/// hotkeys open, and the **Dock & Desktop** surfaces drawn around windows.
-enum WindowManagementPane: String, CaseIterable, Identifiable {
-    case switcher, dock
-
-    var id: String { rawValue }
-
-    var title: Text {
-        switch self {
-        case .switcher: return Text("Window Switcher")
-        case .dock: return Text("Dock & Desktop")
-        }
-    }
-
-    var sections: [WindowManagementSection] {
-        WindowManagementSection.allCases.filter { $0.pane == self }
-    }
-}
-
 enum WindowManagementSection: String, CaseIterable, Identifiable {
-    // Window Switcher — everything the Option-Tab / ⌘Tab surface answers to.
     case style, hotkeys, filtering, ordering
-    // Dock & Desktop — the surfaces drawn around windows, plus snapping.
-    case hover, desktop, windows, snapping
+    case hover, desktop, snapping, tiling
 
     var id: String { rawValue }
 
-    var pane: WindowManagementPane {
-        switch self {
-        case .style, .hotkeys, .filtering, .ordering: return .switcher
-        case .hover, .desktop, .windows, .snapping: return .dock
+    static func sections(for tab: SettingsTab) -> [Self] {
+        switch tab {
+        case .tiling: [.snapping, .tiling]
+        case .dockWindows: [.hover, .desktop]
+        default: [.style, .hotkeys, .filtering, .ordering]
         }
     }
 
@@ -419,86 +399,39 @@ enum WindowManagementSection: String, CaseIterable, Identifiable {
         case .ordering: return Text("Ordering")
         case .hover: return Text("Hover Preview")
         case .desktop: return Text("Desktop")
-        case .windows: return Text("Windows")
         case .snapping: return Text("Snap Preview")
+        case .tiling: return Text("Tiling")
         }
     }
 }
 
-/// The Window Management page: one pane picker, one section picker for that pane, cards below.
 struct WindowManagementSettingsPane: View {
     @ObservedObject var store: AppSettingsStore
-    @AppStorage("com.katikati.windowManagement.pane") private var paneRaw = WindowManagementPane.switcher.rawValue
-    @AppStorage("com.katikati.windowManagement.section") private var sectionRaw = WindowManagementSection.style.rawValue
+    @ObservedObject var tabState: SettingsTabState
     @AppStorage(SnapGaps.outerKey) private var snapOuterGap = 0.0
     @AppStorage(SnapGaps.innerKey) private var snapInnerGap = 0.0
     @AppStorage(SnapPanelPlacement.defaultsKey) private var snapPlacement = SnapPanelPlacement.followPointer.rawValue
     @AppStorage(SnapGridDensity.defaultsKey) private var snapDensity = SnapGridDensity.regular.rawValue
     @State private var showsStyleSettings = false
-    @State private var showsDockLayering = false
-
-    private var pane: WindowManagementPane {
-        WindowManagementPane(rawValue: paneRaw) ?? .switcher
-    }
-
-    /// A section left over from the other pane is never shown: the picker always agrees with the
-    /// content below it.
-    private var section: WindowManagementSection {
-        let stored = WindowManagementSection(rawValue: sectionRaw) ?? .style
-        return stored.pane == pane ? stored : (pane.sections.first ?? .style)
-    }
-
-    private var paneBinding: Binding<WindowManagementPane> {
-        Binding(get: { pane }, set: { next in
-            paneRaw = next.rawValue
-            if section.pane != next {
-                sectionRaw = (next.sections.first ?? .style).rawValue
-            }
-        })
-    }
-
-    private var sectionBinding: Binding<WindowManagementSection> {
-        Binding(get: { section }, set: { next in
-            sectionRaw = next.rawValue
-            paneRaw = next.pane.rawValue
-        })
-    }
-
+    @Environment(\.settingsFindQuery) private var searchQuery
     var body: some View {
-        VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
-            Picker(selection: paneBinding) {
-                ForEach(WindowManagementPane.allCases) { pane in
-                    pane.title.tag(pane)
-                }
-            } label: {
-                Text("Window Management")
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-
-            Picker(selection: sectionBinding) {
-                ForEach(pane.sections) { section in
-                    section.title.tag(section)
-                }
-            } label: {
-                Text("Window Management")
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-
+        SettingsSubsections(tabState: tabState, sections: WindowManagementSection.sections(for: tabState.selected),
+                            title: { $0.title }) { section in
             switch section {
             case .style: styleSection
             case .hotkeys: hotkeysSection
             case .filtering: filteringSection
             case .ordering: orderingSection
             case .hover: hoverSection
-            case .desktop: desktopSection
-            case .windows: windowsSection
+            case .desktop:
+                DesktopWindowSettingsBlock()
             case .snapping: snappingSection
+            case .tiling: SettingsTilingPane(store: store)
             }
         }
     }
 
+    @ViewBuilder
     private var styleSection: some View {
         SettingsCard(Text("Switcher Style")) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
@@ -517,6 +450,18 @@ struct WindowManagementSettingsPane: View {
                 note: Text("Return, a click or Esc still closes it.")
             )
         }
+        if store.switcherStyle != .disabled {
+            DisclosureGroup(isExpanded: $showsStyleSettings) {
+                WindowSwitcherStyleEditor(store: store)
+            } label: {
+                Text("Style settings")
+            }
+            .onChange(of: searchQuery, initial: true) { _, query in
+                if ["Icon Size", "Spacing", "Opacity", "Animation Speed", "Rows", "Columns", "Accent"].contains(query) {
+                    showsStyleSettings = true
+                }
+            }
+        }
     }
 
     private func styleCard(_ style: WindowSwitcherStyle) -> some View {
@@ -534,21 +479,7 @@ struct WindowManagementSettingsPane: View {
                 .strokeBorder(selected ? Color.accentColor : Color.primary.opacity(0.10), lineWidth: selected ? 1.5 : 1))
         }
         .buttonStyle(.plain)
-        .overlay(alignment: .topTrailing) {
-            if selected, style != .disabled {
-                Button { showsStyleSettings = true } label: {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 10))
-                        .foregroundStyle(.secondary)
-                        .padding(6)
-                }
-                .buttonStyle(.plain)
-                .help(Text("Style settings"))
-                .popover(isPresented: $showsStyleSettings, arrowEdge: .trailing) {
-                    WindowSwitcherStyleEditor(store: store)
-                }
-            }
-        }
+        .settingsFindable(style.title)
     }
 
     private var hotkeysSection: some View {
@@ -657,24 +588,6 @@ struct WindowManagementSettingsPane: View {
                               isOn: Binding(get: { store.chipPreviewPreset.showsMaximizeQuickAction },
                                             set: { value in updatePreset { $0.showsMaximizeQuickAction = value } }))
                 .disabled(!store.chipPreviewPreset.showsQuickActions)
-        }
-    }
-
-    private var desktopSection: some View {
-        DesktopWindowSettingsBlock()
-    }
-
-    private var windowsSection: some View {
-        VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
-            WindowFrameSettingsBlock()
-            GreenButtonSettingsBlock(store: store)
-            SettingsCard {
-                DisclosureGroup(isExpanded: $showsDockLayering) {
-                    DockLayeringSettingsBlock(store: store)
-                } label: {
-                    Text("Dock Window Layering").font(.system(size: 13, weight: .semibold))
-                }
-            }
         }
     }
 
@@ -796,8 +709,7 @@ private struct WindowSwitcherStyleEditor: View {
                 }
             }
         }
-        .padding(14)
-        .frame(width: 340)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var accentBinding: Binding<Color> {

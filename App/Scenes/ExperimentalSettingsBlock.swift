@@ -6,14 +6,12 @@ struct ExperimentalSettingsBlock: View {
     @ObservedObject var tabState: SettingsTabState
 
     @AppStorage(MusicSurfaceConfig.wallpaperEnabledKey) private var wallpaperEnabled = false
-    @AppStorage(MusicSurfaceConfig.wallpaperClassicKey) private var wallpaperClassic = false
+    @AppStorage(MusicSurfaceConfig.wallpaperClassicKey) private var wallpaperClassic = true
     @AppStorage(MusicSurfaceConfig.wallpaperAnimatedKey) private var wallpaperAnimated = false
-    @AppStorage(MusicSurfaceConfig.lockScreenCardKey) private var lockScreenCard = false
 
     var body: some View {
         SettingsCard(
-            Text("Experimental Surface Controls"),
-            note: Text("Features below use undocumented WindowServer APIs, private Spaces, or full-screen layers that can break or need adjustment after macOS updates.")
+            Text("Album Art Wallpaper")
         ) {
             SettingsToggleRow(
                 Text("Album Art Wallpaper"),
@@ -39,7 +37,7 @@ struct ExperimentalSettingsBlock: View {
                         get: { wallpaperClassic },
                         set: { on in
                             wallpaperClassic = on
-                            UserDefaults.standard.set(on, forKey: MusicSurfaceConfig.wallpaperClassicKey)
+                            MusicSurfaceConfig.notifyChange()
                         }
                     ),
                     note: Text("One cached frame per track, no timers — no idle CPU.")
@@ -51,7 +49,6 @@ struct ExperimentalSettingsBlock: View {
                         get: { wallpaperAnimated },
                         set: { on in
                             wallpaperAnimated = on
-                            UserDefaults.standard.set(on, forKey: MusicSurfaceConfig.wallpaperAnimatedKey)
                             MusicSurfaceConfig.notifyChange()
                         }
                     ),
@@ -59,24 +56,58 @@ struct ExperimentalSettingsBlock: View {
                 )
             }
             SettingsDivider()
-            SettingsToggleRow(
-                Text("Lock Screen Card"),
-                isOn: Binding(
-                    get: { lockScreenCard },
-                    set: { on in
-                        lockScreenCard = on
-                        if on { LockScreenMusicCardController.shared.start() } else { LockScreenMusicCardController.shared.stop() }
-                    }
-                ),
-                note: Text("Uses a private macOS space; hidden automatically when the system does not allow it.")
-            )
-            SettingsDivider()
             SettingsRow(Text("Desktop & Music Styles")) {
                 Button("Open Music") { tabState.selected = .music }
                     .buttonStyle(SettingsGelButtonStyle())
             }
         }
 
-        SettingsLockScreenMusicCard()
+    }
+}
+
+struct ExperimentalResetCard: View {
+    @ObservedObject var store: AppSettingsStore
+    @State private var asksToReset = false
+
+    var body: some View {
+        SettingsCard {
+            Label("Mac updates can interrupt these features.", systemImage: "exclamationmark.triangle")
+                .foregroundStyle(.secondary)
+            SettingsButtonRow(Text("Reset Experimental Defaults")) { asksToReset = true }
+        }
+        .confirmationDialog(Text("Reset Experimental Defaults"), isPresented: $asksToReset) {
+            Button("Reset", role: .destructive, action: reset)
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    private func reset() {
+        MissionControlSettings.setEnabled(false)
+        MissionControlSettings.save(MissionControlConfiguration())
+        NotificationCenter.default.post(name: MissionControlSettings.changedNotification, object: nil)
+        MusicSurfaceConfig.resetExperimentalPreferences()
+        MusicWallpaperController.shared.stop()
+        LockScreenMusicCardController.shared.refresh()
+        MusicSurfaceConfig.notifyChange()
+        store.setDockLayeringMode(.alwaysOnTop)
+        store.setDockSkyLightReinforcement(true)
+        store.setDockAppleScriptFallback(false)
+        store.setDockWingTelemetryIOHIDEnabled(false)
+        store.setLauncherPinch(false)
+        NotificationMoveService.shared.resetPlacementSettings()
+        GestureDispatcher.shared.resetSettings()
+    }
+}
+
+struct ExperimentalLabsSettingsBlock: View {
+    @ObservedObject var store: AppSettingsStore
+
+    var body: some View {
+        SettingsCard {
+            SettingsToggleRow(Text("Apple Silicon Thermal Sensors (IOHID)"), isOn: Binding(
+                get: { store.dockWingTelemetryIOHIDEnabled },
+                set: store.setDockWingTelemetryIOHIDEnabled
+            ))
+        }
     }
 }

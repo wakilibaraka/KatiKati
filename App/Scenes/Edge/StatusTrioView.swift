@@ -302,7 +302,7 @@ struct BackgroundActivityDeckView: View {
             Image(systemName: "menubar.rectangle")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(inkSoft)
-            Text("Control Centre is now in the Menu Bar")
+            Text("Control Center is now in the Menu Bar")
                 .font(.system(size: 10.5, weight: .medium))
                 .foregroundStyle(inkSoft)
                 .lineLimit(2)

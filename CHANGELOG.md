@@ -17,6 +17,14 @@ All notable changes to KatiKati are documented in this file.
   Under Dock is all-or-nothing, and Stack drops new boxes on the cascade origin instead of searching for a
   free slot. Both choices persist and are re-applied on the next layout and reflow.
 
+### Changed — Settings
+
+- Organized Settings into eight sidebar groups and broke Windows & Workspaces into focused pages with interactive examples.
+- Added live previews to more Settings surfaces and arranged the window inside the display’s usable area, clear of the Dock.
+- Settings search now shows matched controls. It accepts common names and typos and opens the relevant section.
+- Dock Layout includes Widget Wings with a tighter default gap. Upgrades preserve existing wing choices.
+- Moved fragile controls into Experimental and added a reset for those preferences.
+
 ### Changed — Green button maximizes by default (MX-1–MX-4)
 - **Maximize windows** is on by default (`GreenButtonBehavior.defaultValue = .maximizeInCurrentSpace`) and the two-option picker is a single switch, so `.nativeFullscreen` is simply the off state and stored choices keep working.
 - The click is hit-tested at press time instead of against a cached button frame: `GreenButtonZoomTapThread` gates on the traffic-light zone of the top window at the pointer, resolves `AXZoomButton` then `AXFullScreenButton` through `AXUIElementCopyElementAtPosition`, swallows the press and acts on `mouseUp` within 8 pt. Resting the pointer on the button or resizing the window no longer lets the click fall through to native full screen.

@@ -240,6 +240,14 @@ enum ControlCenterGlassStyle: String, CaseIterable, Sendable {
     static let `default`: ControlCenterGlassStyle = .semi
     static let storageKey = "com.katikati.controlcenter.glass"
 
+    var title: String {
+        switch self {
+        case .clear: String(localized: "Clear Finish")
+        case .semi: String(localized: "Frosted Finish")
+        case .tinted: String(localized: "Tinted Finish")
+        }
+    }
+
     var cardAlpha: Double {
         switch self {
         case .clear: return 0.05

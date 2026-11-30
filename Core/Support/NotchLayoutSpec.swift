@@ -15,6 +15,15 @@ enum LiveIslandSkin: String, CaseIterable, Sendable {
     case liquid
     case dynamicIsland
 
+    var title: String {
+        switch self {
+        case .boring: String(localized: "Full Notch")
+        case .classic: String(localized: "Compact Notch")
+        case .liquid: String(localized: "Liquid Notch")
+        case .dynamicIsland: String(localized: "Dynamic Island")
+        }
+    }
+
     init?(rawValue: String) {
         switch rawValue {
         case "boring": self = .boring

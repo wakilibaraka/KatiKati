@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Foundation
 import XCTest
@@ -35,6 +36,32 @@ final class SnapPickerModelTests: XCTestCase {
         model.pick(zone: .centerThird)
         XCTAssertEqual(order, ["dismiss", "apply", "dismiss", "apply", "dismiss", "apply", "dismiss", "apply"])
         XCTAssertEqual(picked, [.leftThird, .rightHalf, .bottomRight, .centerThird])
+    }
+
+    func testArrowRowsJumpFourCardsAndKeepTheSubSelection() {
+        let model = SnapPickerModel()
+        model.move(by: 1)                       // halves, left
+        model.moveByRow(1)
+        XCTAssertEqual(model.selected, 4)        // the vertical pair's card lives a row down
+        XCTAssertEqual(model.selectedZone, .topHalf)
+        model.moveByRow(-1)
+        XCTAssertEqual(model.selected, 0)
+        XCTAssertEqual(model.selectedZone, .leftHalf)
+    }
+
+    func testArrowRowsClampAtTheEdgesAndFallBackToTheFirstShape() {
+        let model = SnapPickerModel()
+        model.moveByRow(-1)                     // nothing selected yet: first card, first shape
+        XCTAssertEqual(model.selected, 0)
+        XCTAssertEqual(model.selectedZone, .leftHalf)
+        model.move(by: 4)                       // quarters, bottom-left
+        XCTAssertEqual(model.selectedZone, .bottomLeft)
+        model.moveByRow(1)                      // card 5 has a single shape
+        XCTAssertEqual(model.selected, 5)
+        XCTAssertEqual(model.selectedZone, .center)
+        model.moveByRow(1)                      // 5 + 4 is past the last card: clamped
+        XCTAssertEqual(model.selected, 7)
+        XCTAssertEqual(model.selectedZone, .maximize)
     }
 }
 
@@ -521,13 +548,17 @@ extension WindowSnapTests {
         }
     }
 
-    func testSnapCatalogTwoThirdsCardIsDrawnAsTwoLabelledHalves() throws {
+    func testSnapCatalogTwoThirdsCardDrawsTheBandsItApplies() throws {
         let card = try XCTUnwrap(SnapLayoutCatalog.preset(id: "twoThirds"))
         XCTAssertEqual(card.zones, [.leftTwoThirds, .rightTwoThirds])
-        XCTAssertEqual(card.areas.map(\.label), ["⅔", "⅔"])
-        XCTAssertEqual(card.areas.map(\.unit), [CGRect(x: 0, y: 0, width: 0.5, height: 1),
-                                               CGRect(x: 0.5, y: 0, width: 0.5, height: 1)],
-                       "the drawing splits, the frame does not")
+        XCTAssertEqual(card.areas.map(\.unit), [CGRect(x: 0, y: 0.5, width: 1, height: 0.5),
+                                               CGRect(x: 0, y: 0, width: 1, height: 0.5)],
+                       "each stacked track is a whole row you can click")
+        XCTAssertEqual(card.areas.map(\.displayUnit),
+                       [CGRect(x: 0, y: 0.5, width: 2.0 / 3.0, height: 0.5),
+                        CGRect(x: 1.0 / 3.0, y: 0, width: 2.0 / 3.0, height: 0.5)],
+                       "the drawing is the ⅔ frame each track applies, mirrored")
+        XCTAssertEqual(card.areas.map(\.showsTrack), [true, true])
         XCTAssertNil(SnapLayoutCatalog.preset(id: "no-such-card"))
     }
 
@@ -618,11 +649,85 @@ final class SnapPickerGeometryTests: XCTestCase {
     }
 
     func testDensityChangesCardSizeButNotTheColumnCount() {
-        XCTAssertEqual(SnapGridDensity.compact.cardSize, CGSize(width: 78, height: 56))
-        XCTAssertEqual(SnapGridDensity.regular.cardSize, CGSize(width: 94, height: 66))
-        XCTAssertEqual(SnapGridDensity.large.cardSize, CGSize(width: 118, height: 82))
+        XCTAssertEqual(SnapGridDensity.compact.cardSize, CGSize(width: 82, height: 62))
+        XCTAssertEqual(SnapGridDensity.regular.cardSize, CGSize(width: 100, height: 72))
+        XCTAssertEqual(SnapGridDensity.large.cardSize, CGSize(width: 126, height: 88))
         XCTAssertEqual(Set(SnapGridDensity.allCases.map(\.columns)), [4])
         XCTAssertLessThan(SnapGridDensity.compact.spacing, SnapGridDensity.large.spacing)
+    }
+
+    /// The bug behind the cramped cards: content was 11 pt taller than the card at every density,
+    /// so the caption and the shortcut digit drew outside the card's own background.
+    func testCardContentFitsExactlyAtEveryDensity() {
+        for density in SnapGridDensity.allCases {
+            XCTAssertEqual(density.cardPadding * 2 + density.previewSize.height
+                           + density.captionGap + density.captionHeight,
+                           density.cardSize.height, "\(density) overflows its card")
+            XCTAssertEqual(density.previewSize.width,
+                           density.cardSize.width - density.cardPadding * 2)
+            XCTAssertGreaterThan(density.previewSize.height, 0)
+            XCTAssertGreaterThan(density.previewSize.width, density.previewSize.height,
+                                 "the stage reads as a screen, not a square")
+        }
+    }
+
+    /// The compact card clipped "Comfortable", "Two Thirds" and "Full Screen" because the keycap
+    /// badge ate 18 of the 68 pt caption row. Every title must fit the measure the card gives it at
+    /// every density, so this measures the real font instead of trusting the layout.
+    func testEveryCatalogTitleFitsItsCaptionMeasure() {
+        XCTAssertEqual(SnapLayoutCatalog.presets.count, 8)
+        for density in SnapGridDensity.allCases {
+            for preset in SnapLayoutCatalog.presets {
+                let title = SnapLayoutCatalog.titleKey(for: preset)
+                let width = (title as NSString).size(withAttributes: [
+                    .font: NSFont.systemFont(ofSize: density.captionFontSize, weight: .medium),
+                    .kern: density.captionTracking
+                ]).width
+                XCTAssertLessThanOrEqual(width, density.captionLabelWidth,
+                                         "\"\(title)\" needs \(width) pt at \(density) but the caption gives it \(density.captionLabelWidth)")
+            }
+        }
+    }
+
+    func testCaptionRowFillsTheCardAndCompactDropsTheBadge() {
+        for density in SnapGridDensity.allCases {
+            XCTAssertEqual(density.captionLabelWidth + density.captionNumberGap + density.captionNumberWidth,
+                           density.previewSize.width, accuracy: 0.0001)
+            XCTAssertEqual(density.captionShowsKeycapBadge, density != .compact)
+            XCTAssertGreaterThan(density.captionFontSize, 8, "\(density) caption must stay legible")
+            XCTAssertLessThanOrEqual(density.captionNumberWidth, density.captionHeight * 2)
+        }
+    }
+
+    func testPanelSizeIsTheGridPlusHeaderAndPadding() {
+        for density in SnapGridDensity.allCases {
+            let grid = density.gridSize(cardCount: 8)
+            XCTAssertEqual(grid.width, 4 * density.cardSize.width + 3 * density.spacing)
+            XCTAssertEqual(grid.height, 2 * density.cardSize.height + density.spacing)
+            let panel = density.panelSize(cardCount: 8)
+            XCTAssertEqual(panel.width, grid.width + density.padding * 2)
+            XCTAssertEqual(panel.height, grid.height + density.padding * 2
+                           + SnapPanelHeader.height + SnapPanelHeader.gap)
+        }
+    }
+
+    func testStageRectsTileWithUniformGuttersAndStayInside() {
+        let size = CGSize(width: 86, height: 41)
+        let inset = SnapPanelHeader.shapeInset
+        let left = SnapStageRect.shapeRect(unit: SnapPosition.leftHalf.unit, in: size, inset: inset)
+        let right = SnapStageRect.shapeRect(unit: SnapPosition.rightHalf.unit, in: size, inset: inset)
+        XCTAssertEqual(right.minX - left.maxX, inset * 2, accuracy: 0.0001)
+        XCTAssertEqual(left.minX, inset, accuracy: 0.0001)
+        XCTAssertEqual(right.maxX, size.width - inset, accuracy: 0.0001)
+        for zone in SnapPosition.allCases {
+            let rect = SnapStageRect.shapeRect(unit: zone.unit, in: size, inset: inset)
+            XCTAssertGreaterThanOrEqual(rect.width, 2, "\(zone)")
+            XCTAssertGreaterThanOrEqual(rect.height, 2, "\(zone)")
+            XCTAssertGreaterThanOrEqual(rect.minX, 0, "\(zone)")
+            XCTAssertGreaterThanOrEqual(rect.minY, 0, "\(zone)")
+            XCTAssertLessThanOrEqual(rect.maxX, size.width + 0.0001, "\(zone)")
+            XCTAssertLessThanOrEqual(rect.maxY, size.height + 0.0001, "\(zone)")
+        }
     }
 
     func testCatalogHasTwoRowsOfFourLabelledCards() {

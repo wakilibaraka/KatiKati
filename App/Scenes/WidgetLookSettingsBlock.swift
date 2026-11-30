@@ -162,13 +162,15 @@ struct WidgetLookSettingsBlock: View {
 struct WidgetWingsSettingsBlock: View {
     @ObservedObject var store: AppSettingsStore
     @State private var showDockIISheet = false
-    @State private var selectedDisplayUUID: String?
+    @Environment(\.settingsWingDisplay) private var display
+
+    private var selectedDisplayUUID: String? { display.wrappedValue }
 
     var body: some View {
-        SettingsCard(Text("Dock II Wings & Widgets")) {
+        SettingsCard(Text("Widget Wings")) {
             if NSScreen.screens.count > 1 {
                 SettingsRow(Text("Desktop")) {
-                    Picker("Desktop", selection: $selectedDisplayUUID) {
+                    Picker("Desktop", selection: display) {
                         Text("All").tag(String?.none)
                         ForEach(NSScreen.screens, id: \.self) { screen in
                             Text(screen.localizedName).tag(DisplayIdentity.uuidString(for: screen))
@@ -242,10 +244,22 @@ struct WidgetWingsSettingsBlock: View {
     }
 }
 
+private struct SettingsWingDisplayKey: EnvironmentKey {
+    static let defaultValue: Binding<String?> = .constant(nil)
+}
+
+extension EnvironmentValues {
+    var settingsWingDisplay: Binding<String?> {
+        get { self[SettingsWingDisplayKey.self] }
+        set { self[SettingsWingDisplayKey.self] = newValue }
+    }
+}
+
 /// Dedicated App Icons & Hover tab: instance presets, symmetrical spacing, anti-overflow resizing,
 /// Dock App Groups, icon animations/running indicators, hover previews, and Pin-as-App-Icon menu toggle.
 struct AppIconsSettingsBlock: View {
     @ObservedObject var store: AppSettingsStore
+    var section: SettingsPageSection = .layout
     @ObservedObject private var appGroupStore = DockAppGroupStore.shared
     @State private var newGroupName = ""
     @AppStorage(DockHoverAnimationStyle.defaultsKey) private var hoverAnimationRaw = DockHoverAnimationStyle.none.rawValue
@@ -253,16 +267,15 @@ struct AppIconsSettingsBlock: View {
     @AppStorage(DockRunningIndicatorStyle.defaultsKey) private var runningIndicatorRaw = DockRunningIndicatorStyle.macDot.rawValue
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
-            SettingsCard(Text("Icon Studio")) {
-                SettingsButtonRow(
-                    Text("Custom & Live Icons"),
-                    note: Text("Style Dock and Command-Tab icons with custom artwork, shaders, badge effects, and live data.")
-                ) {
-                    IconStudioWindowController.shared.open()
-                }
-            }
+        switch section {
+        case .groups: appGroups
+        case .feedback: iconFeedback
+        default: iconLayout
+        }
+    }
 
+    @ViewBuilder
+    private var iconLayout: some View {
             SettingsCard(Text("App Icon Presets")) {
                 SettingsPickerRow(
                     Text("Running Apps Style"),
@@ -324,6 +337,9 @@ struct AppIconsSettingsBlock: View {
                 }
             }
 
+    }
+
+    private var appGroups: some View {
             SettingsCard(Text("App Groups")) {
                 SettingsToggleRow(
                     Text("Enable App Groups"),
@@ -354,7 +370,7 @@ struct AppIconsSettingsBlock: View {
                 }
                 ForEach(appGroupStore.groups) { group in
                     SettingsDivider()
-                    VStack(alignment: .leading, spacing: 6) {
+                    DisclosureGroup(group.name) {
                         HStack(spacing: 8) {
                             TextField(
                                 String(localized: "Group Name"),
@@ -409,6 +425,10 @@ struct AppIconsSettingsBlock: View {
                 }
             }
 
+    }
+
+    @ViewBuilder
+    private var iconFeedback: some View {
             SettingsCard(Text("Icon Feedback & Hover")) {
                 SettingsSegmentedRow(Text("Icon Set"), selection: Binding(get: { store.iconSet }, set: store.setIconSet)) {
                     Text("System").tag(IconSet.system)
@@ -447,11 +467,6 @@ struct AppIconsSettingsBlock: View {
                     Text("Show app name on hover"),
                     isOn: Binding(get: { store.hoverStyle.isExpressive }, set: { store.setHoverStyle($0 ? .standard : .quiet) })
                 )
-                SettingsDivider()
-                SettingsToggleRow(
-                    Text("Show window previews on hover"),
-                    isOn: Binding(get: { store.chipPreviewEnabled }, set: { store.setChipPreviewEnabled($0) })
-                )
             }
 
             SettingsCard(Text("App Context Menu")) {
@@ -461,7 +476,6 @@ struct AppIconsSettingsBlock: View {
                     note: Text("Keep in Dock is the default. Enable this legacy option to also show separate icon pinning.")
                 )
             }
-        }
     }
 }
 
@@ -712,11 +726,6 @@ private struct DockIIConfigureSheet: View {
                 set: { store.setDockWingGeoIPEnabled($0) }
             ))
 
-            Toggle("Apple Silicon Thermal Sensors (IOHID)", isOn: Binding(
-                get: { store.dockWingTelemetryIOHIDEnabled },
-                set: { store.setDockWingTelemetryIOHIDEnabled($0) }
-            ))
-
             Toggle("Contacts Access (Friends HUD)", isOn: Binding(
                 get: { store.dockWingFriendsContactsEnabled },
                 set: { store.setDockWingFriendsContactsEnabled($0) }
@@ -749,6 +758,19 @@ private struct DockIIConfigureSheet: View {
                         .font(.caption)
                         .foregroundStyle(.red)
                 }
+            }
+        }
+    }
+}
+
+struct IconStudioSettingsBlock: View {
+    var body: some View {
+        SettingsCard {
+            SettingsButtonRow(
+                Text("Custom & Live Icons"),
+                note: Text("Style Dock and Command-Tab icons with custom artwork, shaders, badge effects, and live data.")
+            ) {
+                IconStudioWindowController.shared.open()
             }
         }
     }

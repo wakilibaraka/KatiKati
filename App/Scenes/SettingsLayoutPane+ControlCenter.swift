@@ -5,6 +5,11 @@ import SwiftUI
 extension SettingsLayoutPane {
     @ViewBuilder
     var controlCenterSections: some View {
+        if detailSection == nil || detailSection == .placement { controlCenterLayout }
+        if detailSection == nil || detailSection == .widgets { controlCenterTiles }
+    }
+
+    private var controlCenterLayout: some View {
             SettingsCard(Text("Control Center")) {
                 // Four segmented rows in a row: two per line (`Docs/SETTINGS.md` rule 5).
                 SettingsSegmentedRow(Text("Style"), selection: Binding(
@@ -56,8 +61,11 @@ extension SettingsLayoutPane {
                     Text("Fade").tag(ControlCenterAnimation.fade)
                     Text("Slide").tag(ControlCenterAnimation.slide)
                 }
-            
-                Text("Widgets").font(.subheadline).padding(.top, 6)
+            }
+    }
+
+    private var controlCenterTiles: some View {
+            SettingsCard(Text("Widgets")) {
                 SettingsGrid(TileKind.controlCenterDefault, id: \.self) { kind in
                     SettingsCheckboxRow(controlCenterWidgetTitle(kind), isOn: Binding(
                         get: { store.controlCenterWidgets.contains(kind) },
@@ -201,9 +209,9 @@ private struct ControlCenterAppearanceSettings: View {
                 get: { ControlCenterGlassStyle.parse(glassRaw) },
                 set: { glassRaw = $0.rawValue }
             )) {
-                Text("Clear").tag(ControlCenterGlassStyle.clear)
-                Text("Semi").tag(ControlCenterGlassStyle.semi)
-                Text("Tinted").tag(ControlCenterGlassStyle.tinted)
+                ForEach(ControlCenterGlassStyle.allCases, id: \.self) { style in
+                    Text(style.title).tag(style)
+                }
             }
 
             // The Hub is the other tenant of that icon, so choosing this home is also the moment
@@ -225,8 +233,8 @@ private struct ControlCenterAppearanceSettings: View {
                     guard ControlCenterEdgeRole.implied(by: next, hasBeenTold: told).needsPrompt else { return }
                     UserDefaults.standard.set(true, forKey: ControlCenterEdgeRole.promptSeenKey)
                     let alert = NSAlert()
-                    alert.messageText = String(localized: "Control Centre is now in the Menu Bar")
-                    alert.informativeText = String(localized: "The edge Control Panel now shows Background Apps. Open the Control Centre from the menu bar icon.")
+                    alert.messageText = String(localized: "Control Center is now in the Menu Bar")
+                    alert.informativeText = String(localized: "The edge Control Panel now shows Background Apps. Open Control Center from the menu bar icon.")
                     alert.addButton(withTitle: String(localized: "Keep in Menu Bar"))
                     let revert = alert.addButton(withTitle: String(localized: "Use Edge Instead"))
                     revert.keyEquivalent = "\u{1b}"
@@ -237,7 +245,7 @@ private struct ControlCenterAppearanceSettings: View {
                     }
                 }
             ), note: ControlCenterSurfaceMode.parse(surfaceRaw) == .menuBar
-                ? Text("Creative Hub is paused while Control Centre is in the Menu Bar.")
+                ? Text("Creative Hub is paused while Control Center is in the Menu Bar.")
                 : nil) {
                 Text("Edge").tag(ControlCenterSurfaceMode.edge)
                 Text("Menu Bar").tag(ControlCenterSurfaceMode.menuBar)

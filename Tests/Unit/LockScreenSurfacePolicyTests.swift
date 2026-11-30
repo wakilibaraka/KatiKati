@@ -2,6 +2,29 @@ import XCTest
 @testable import KatiKati
 
 final class LockScreenSurfacePolicyTests: XCTestCase {
+    func testExperimentalResetKeepsDesktopMusicAndSharedClockPreferences() throws {
+        let suite = "com.katikati.tests.experimental.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: MusicSurfaceConfig.wallpaperEnabledKey)
+        defaults.set(true, forKey: MusicSurfaceConfig.lockScreenCardKey)
+        defaults.set(true, forKey: LockScreenPrefs.calendarEnabledKey)
+        defaults.set(false, forKey: MusicSurfaceConfig.desktopEnabledKey)
+        WallpaperWidgetStore.update({
+            $0.lockScreenClock = false
+            $0.uses24Hour = true
+        }, defaults: defaults)
+
+        MusicSurfaceConfig.resetExperimentalPreferences(defaults: defaults)
+
+        XCTAssertFalse(defaults.bool(forKey: MusicSurfaceConfig.wallpaperEnabledKey))
+        XCTAssertFalse(defaults.bool(forKey: MusicSurfaceConfig.lockScreenCardKey))
+        XCTAssertFalse(defaults.bool(forKey: LockScreenPrefs.calendarEnabledKey))
+        XCTAssertEqual(defaults.object(forKey: MusicSurfaceConfig.desktopEnabledKey) as? Bool, false)
+        let clock = WallpaperWidgetStore.load(defaults: defaults)
+        XCTAssertEqual(clock.lockScreenClock, WallpaperWidgetConfig.default.lockScreenClock)
+        XCTAssertTrue(clock.uses24Hour)
+    }
     private func makeEvent(id: String, title: String, offsetMinutes: TimeInterval, durationMinutes: TimeInterval = 30, now: Date) -> DockEvent {
         let start = now.addingTimeInterval(offsetMinutes * 60)
         return DockEvent(

@@ -2372,9 +2372,14 @@ final class AppSettingsStore: ObservableObject {
         setDockWings(.recommendedDefault)
     }
 
-    func swapDockWings() {
+    func swapDockWings(forDisplay displayUUID: String? = nil) {
         var next = dockWings
-        swap(&next.left, &next.right)
+        if let displayUUID {
+            let current = next.resolved(displayUUID: displayUUID)
+            next.perDisplay[displayUUID] = DockWingPair(left: current.right, right: current.left)
+        } else {
+            swap(&next.left, &next.right)
+        }
         setDockWings(next)
     }
 
