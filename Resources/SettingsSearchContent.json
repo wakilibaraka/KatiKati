@@ -938,5 +938,19 @@
     {"label": "Animated Album Art", "captions": ["Slides and zooms the art on a slow loop while playing."]},
     {"label": "Desktop & Music Styles"},
     {"label": "Open Music"}
+  ],
+  "labs": [
+    {"label": "Apple Silicon Thermal Sensors (IOHID)"},
+    {"label": "Dock Window Layering"},
+    {"label": "Layering Mode"},
+    {"label": "SkyLight Compositor Fast Path", "captions": ["Instructs WindowServer to commit window level changes in the same screen refresh frame."]},
+    {"label": "AppleScript Window Resize Fallback", "captions": ["Uses System Events automation to resize non-standard or Electron application windows when direct Accessibility fails."]},
+    {"label": "Suppress Native macOS Dock"},
+    {"label": "Restore Native macOS Dock"},
+    {"label": "Change Dock Settings"},
+    {"label": "Cancel"},
+    {"label": "Banners"},
+    {"label": "Move Notification Banners", "captions": ["KatiKati moves each notification banner to the position you pick with the Accessibility API. Notification Center's private interface changes between macOS updates: when the layout looks unfamiliar, KatiKati leaves notifications alone, and only the first banner of a burst moves. Turning this off restores the macOS default immediately."]},
+    {"label": "This Display"}
   ]
 }
