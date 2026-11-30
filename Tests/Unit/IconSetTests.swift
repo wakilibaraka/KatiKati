@@ -302,9 +302,19 @@ final class IconSetTests: XCTestCase {
     func testAntigravityQuotaRequiresAnUnambiguousPercentage() {
         XCTAssertEqual(LiveIconKind.dockAIKind(bundleID: "com.google.antigravity"), .antigravity)
         XCTAssertEqual(LiveIconConfig.default(for: .antigravity).usageMode, .remaining)
-        XCTAssertEqual(AppActivityLiveMetrics.singleRemainingQuota(["37% remaining"]), 37)
-        XCTAssertNil(AppActivityLiveMetrics.singleRemainingQuota(["37% remaining", "92% remaining"]))
-        XCTAssertNil(AppActivityLiveMetrics.singleRemainingQuota(["101% remaining", "12% used"]))
+        let gemini = ["Gemini Models",
+                      "Weekly Limit Remaining You have hit your weekly limit, it refreshes in 3 days. 0%",
+                      "Five Hour Limit Remaining Your weekly limit will fully refresh in 3 days."]
+        let weekly = AppActivityLiveMetrics.antigravityQuotas(gemini)
+        XCTAssertEqual(AppActivityLiveMetrics.singleRemainingQuota(weekly), 0)
+        let bothPools = AppActivityLiveMetrics.antigravityQuotas(gemini + [
+            "Claude and GPT models", "Weekly Limit Remaining You have hit your weekly limit. 0%"
+        ])
+        XCTAssertEqual(bothPools.map(\.pool), ["Gemini Models", "Claude and GPT models"])
+        XCTAssertNil(AppActivityLiveMetrics.singleRemainingQuota(bothPools))
+        let active = AppActivityLiveMetrics.antigravityQuotas(gemini + ["Five Hour Limit Remaining 37%"])
+        XCTAssertEqual(AppActivityLiveMetrics.singleRemainingQuota(active), 37)
+        XCTAssertTrue(AppActivityLiveMetrics.antigravityQuotas(["Gemini Models", "Weekly Limit Remaining 101%"]).isEmpty)
     }
 
     func testAppActivityLiveMetricsZeroDefaultAndDownloads() {

@@ -166,6 +166,7 @@ enum LiveIconKind: String, CaseIterable, Identifiable, Codable, Sendable {
         if id == Self.codex.defaultBundleID || id == "com.openai.codex" { return .codex }
         if id == Self.cursor.defaultBundleID { return .cursor }
         if id == Self.antigravity.defaultBundleID { return .antigravity }
+        if ["com.freebuff.desktop", "ai.opencode.desktop"].contains(id) { return .customAI }
         return nil
     }
 
@@ -486,15 +487,45 @@ enum AppActivityLiveMetrics {
         return value / maximum
     }
 
-    static func singleRemainingQuota(_ labels: [String]) -> Double? {
-        let readings = labels.compactMap { label -> String? in
+    struct AntigravityQuota: Equatable, Sendable {
+        let pool: String
+        let window: String
+        let remaining: Int
+    }
+
+    static func antigravityQuotas(_ labels: [String]) -> [AntigravityQuota] {
+        var pool = ""
+        var quotas: [AntigravityQuota] = []
+        for label in labels {
             let text = label.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard text.range(of: #"^[0-9]{1,3}% remaining$"#, options: [.regularExpression, .caseInsensitive]) != nil else { return nil }
-            return text.lowercased()
+            switch text.lowercased() {
+            case "gemini models", "claude and gpt models", "model quota":
+                pool = text
+            default:
+                guard !pool.isEmpty else { continue }
+                let window: String
+                if text.hasPrefix("Weekly Limit Remaining") {
+                    window = "Weekly"
+                } else if text.hasPrefix("Five Hour Limit Remaining") {
+                    window = "Five hour"
+                } else {
+                    continue
+                }
+                guard let match = text.range(of: #"(?<![0-9.,-])[0-9]{1,3}%$"#, options: .regularExpression),
+                      let remaining = Int(text[match].dropLast()), remaining <= 100 else { continue }
+                let quota = AntigravityQuota(pool: pool, window: window, remaining: remaining)
+                if !quotas.contains(quota) { quotas.append(quota) }
+            }
         }
-        guard readings.count == 1, let label = readings.first,
-              let percentage = Double(label.prefix(while: \.isNumber)), percentage <= 100 else { return nil }
-        return percentage
+        return quotas
+    }
+
+    static func singleRemainingQuota(_ quotas: [AntigravityQuota]) -> Double? {
+        guard Set(quotas.map(\.pool)).count == 1 else { return nil }
+        let active = quotas.filter { $0.window == "Five hour" }
+        let applicable = active.isEmpty ? quotas : active
+        guard applicable.count == 1, let quota = applicable.first else { return nil }
+        return Double(quota.remaining)
     }
 
     static func messagesBubbleCount(unreadCount: Int) -> Int {

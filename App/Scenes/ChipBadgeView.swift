@@ -636,7 +636,7 @@ final class LiveAppActivityProbe: ObservableObject {
     @Published private(set) var installProgress: Double?
     @Published private(set) var installCompleted = 0
     @Published private(set) var antigravityRemaining: Double?
-    @Published private(set) var lastAntigravityQuota: (remaining: Double, date: Date)?
+    @Published private(set) var lastAntigravityQuota: (readings: [AppActivityLiveMetrics.AntigravityQuota], date: Date)?
 
 
     private var watchedBundleIDs: Set<String> = []
@@ -653,7 +653,7 @@ final class LiveAppActivityProbe: ObservableObject {
         var browserFocus: String?
         var installProgress: Double?
         var installSucceeded = false
-        var antigravityRemaining: Double?
+        var antigravityQuotas: [AppActivityLiveMetrics.AntigravityQuota] = []
 
     }
 
@@ -714,9 +714,10 @@ final class LiveAppActivityProbe: ObservableObject {
         if browserFocus != s.browserFocus { browserFocus = s.browserFocus }
         if s.installSucceeded, s.installProgress == nil, installProgress != nil { installCompleted += 1 }
         if installProgress != s.installProgress { installProgress = s.installProgress }
-        if antigravityRemaining != s.antigravityRemaining {
-            antigravityRemaining = s.antigravityRemaining
-            if let remaining = s.antigravityRemaining { lastAntigravityQuota = (remaining, Date()) }
+        let remaining = AppActivityLiveMetrics.singleRemainingQuota(s.antigravityQuotas)
+        if antigravityRemaining != remaining { antigravityRemaining = remaining }
+        if !s.antigravityQuotas.isEmpty, lastAntigravityQuota?.readings != s.antigravityQuotas {
+            lastAntigravityQuota = (s.antigravityQuotas, Date())
         }
     }
 
@@ -807,10 +808,16 @@ final class LiveAppActivityProbe: ObservableObject {
             }
         }
         if frontmostBundleID == "com.google.antigravity", let pid = pids["com.google.antigravity"] {
-            let labels = statusElements(pid).flatMap { el -> [String] in
-                Array(Set([kAXTitleAttribute, kAXDescriptionAttribute].compactMap { axAttr(el, $0) as? String }))
+            let labels = statusElements(pid).compactMap { el -> String? in
+                let role = axAttr(el, kAXRoleAttribute) as? String
+                guard role == kAXStaticTextRole || role == "AXHeading" else { return nil }
+                return (axAttr(el, kAXTitleAttribute) as? String).flatMap { $0.isEmpty ? nil : $0 }
+                    ?? (axAttr(el, kAXValueAttribute) as? String)
+                    ?? (axAttr(el, kAXDescriptionAttribute) as? String)
             }
-            out.antigravityRemaining = AppActivityLiveMetrics.singleRemainingQuota(labels)
+            if labels.contains(where: { $0.hasPrefix("Models & Usage") }) {
+                out.antigravityQuotas = AppActivityLiveMetrics.antigravityQuotas(labels)
+            }
         }
         return out
     }
@@ -822,10 +829,10 @@ final class LiveAppActivityProbe: ObservableObject {
         var pending = [focused as! AXUIElement]
         var result: [AXUIElement] = []
         let deadline = ProcessInfo.processInfo.systemUptime + 0.35
-        while let element = pending.popLast(), result.count < 100,
+        while let element = pending.popLast(), result.count < 180,
               ProcessInfo.processInfo.systemUptime < deadline {
             result.append(element)
-            pending.append(contentsOf: (axAttr(element, kAXChildrenAttribute) as? [AXUIElement]) ?? [])
+            pending.append(contentsOf: ((axAttr(element, kAXChildrenAttribute) as? [AXUIElement]) ?? []).reversed())
         }
         return result
     }
@@ -1134,7 +1141,10 @@ struct AIQuotaDetails: View {
     var body: some View {
         if kind == .antigravity {
             if let quota = probe.lastAntigravityQuota {
-                Text("\(Int((100 - quota.remaining).rounded()))% used · \(Int(quota.remaining.rounded()))% remaining")
+                ForEach(Array(quota.readings.enumerated()), id: \.offset) { _, reading in
+                    Text("\(reading.pool) · \(reading.window)")
+                    Text("\(100 - reading.remaining)% used · \(reading.remaining)% remaining")
+                }
                 Text(quota.date, format: .dateTime.month().day().hour().minute()).foregroundStyle(.secondary)
             }
         } else if let limits = usage.snapshot.limits[kind == .claude ? .claude : .codex] {
