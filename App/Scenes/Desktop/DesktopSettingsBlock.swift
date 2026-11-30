@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 /// Desktop Folder Boxes configuration block mounted under Settings › Widgets.
 struct DesktopSettingsBlock: View {
     @ObservedObject var store: AppSettingsStore
+    var section: SettingsPageSection = .desktop
     @ObservedObject private var manager = DesktopCanvasManager.shared
 
     @AppStorage(DesktopCanvasConfig.enabledKey) private var enabled = true
@@ -21,6 +22,32 @@ struct DesktopSettingsBlock: View {
     @AppStorage(DesktopCanvasConfig.panoramaScaleModeKey) private var panoramaScaleModeRaw = DesktopPanoramaScaleMode.aspectFill.rawValue
 
     var body: some View {
+        switch section {
+        case .desktop:
+            boxesSettings
+            if enabled { DesktopHowToCard() }
+        case .widgets:
+            if enabled, let coordinator = manager.activeCoordinator {
+                DesktopFeatureWidgetRows(boxStore: coordinator.store, coordinator: coordinator)
+            }
+            if enabled { capsuleSettings }
+        case .search:
+            if enabled { DesktopSearchSettingsCard() }
+        case .performance:
+            if enabled { DesktopPerformanceSettingsCard() }
+        case .displays:
+            if enabled, let coordinator = manager.activeCoordinator {
+                DesktopDisplaysSettingsCard(boxStore: coordinator.store, coordinator: coordinator)
+            }
+        default:
+            if enabled { layoutSettings }
+        }
+        if !enabled && section != .desktop {
+            SettingsCard { SettingsNote(Text("Enable Desktop Boxes")) }
+        }
+    }
+
+    private var boxesSettings: some View {
         SettingsCard(Text("Desktop Boxes")) {
             SettingsToggleRow(
                 Text("Enable Desktop Boxes"),
@@ -36,15 +63,10 @@ struct DesktopSettingsBlock: View {
                 DesktopBoxesManageRows(boxStore: coordinator.store, coordinator: coordinator)
             }
         }
+    }
 
-        if enabled {
-            if let coordinator = manager.activeCoordinator {
-                DesktopFeatureWidgetRows(boxStore: coordinator.store, coordinator: coordinator)
-            }
-            DesktopHowToCard()
-            DesktopSearchSettingsCard()
-            DesktopPerformanceSettingsCard()
-
+    @ViewBuilder
+    private var layoutSettings: some View {
             let duplicated = ShortcutConflicts.duplicated(store.shortcutBindings)
             SettingsCard(Text("Quick Reveal & Shortcuts")) {
                 SettingsRow(Text(verbatim: SettingsLayoutPane.shortcutActionName(.desktopQuickReveal))) {
@@ -139,10 +161,9 @@ struct DesktopSettingsBlock: View {
                 )
             }
 
-            if let coordinator = manager.activeCoordinator {
-                DesktopDisplaysSettingsCard(boxStore: coordinator.store, coordinator: coordinator)
-            }
+    }
 
+    private var capsuleSettings: some View {
             SettingsCard(Text("Capsule Mode")) {
                 SettingsPickerRow(Text("New Widget Default"), selection: $defaultCapsuleModeRaw) {
                     Text("Full Window").tag("expanded")
@@ -160,7 +181,6 @@ struct DesktopSettingsBlock: View {
                     }
                 }
             }
-        }
     }
 
     private func pickPanoramaImage() {

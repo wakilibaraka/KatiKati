@@ -6,6 +6,7 @@ import SwiftUI
 /// behaviour: they fire on a crossing, not on a state, so a battery sitting at 20 % notifies once.
 struct SettingsNotificationsPane: View {
     @ObservedObject var store: AppSettingsStore
+    var section: SettingsPageSection = .alerts
     @ObservedObject private var center = PowerNotificationCenter.shared
     @ObservedObject private var mirror = NotificationMirrorService.shared
     @AppStorage(NotificationHistoryStore.StorageKey.quietMode) private var quietMode = false
@@ -13,6 +14,14 @@ struct SettingsNotificationsPane: View {
     @AppStorage(NotificationHistoryStore.StorageKey.sensitiveBundles) private var sensitiveBundles = ""
 
     var body: some View {
+        switch section {
+        case .history: historySettings
+        default: alertSettings
+        }
+    }
+
+    @ViewBuilder
+    private var alertSettings: some View {
         SettingsCard(
             Text("Battery"),
             note: Text("Alerts fire when a level is crossed, not while it sits there.")
@@ -76,6 +85,11 @@ struct SettingsNotificationsPane: View {
             ))
         }
 
+        eventSettings
+    }
+
+    @ViewBuilder
+    private var historySettings: some View {
         SettingsCard(Text("Notification History")) {
             SettingsSegmentedRow(Text("Retention"), selection: Binding(
                 get: { center.rules.retentionHours },
@@ -90,8 +104,10 @@ struct SettingsNotificationsPane: View {
                 SettingsNote(Text("No Notifications Yet"))
                     .padding(.vertical, SettingsMetrics.rowVerticalPadding)
             } else {
-                ForEach(center.history.prefix(30)) { notification in
-                    historyRow(notification)
+                DisclosureGroup("History") {
+                    ForEach(center.history.prefix(30)) { notification in
+                        historyRow(notification)
+                    }
                 }
             }
 
@@ -99,7 +115,6 @@ struct SettingsNotificationsPane: View {
             SettingsButtonRow(Text("Clear History")) { center.clearHistory() }
                 .disabled(center.history.isEmpty)
         }
-
         SettingsCard(Text("System Notifications")) {
             SettingsSegmentedRow(Text("History Capacity"), selection: Binding(
                 get: { mirror.historyStore.maxCapacity },
@@ -152,7 +167,9 @@ struct SettingsNotificationsPane: View {
                 }
             }
         }
+    }
 
+    private var eventSettings: some View {
         // Where macOS puts its own banners — the section the Notch page used to carry.
         SettingsCard(Text("Event Alerts")) {
             SettingsRow(Text("Event Alerts")) {
@@ -169,7 +186,6 @@ struct SettingsNotificationsPane: View {
             )
             .help(Text("Also show Dynamic Notch alerts as macOS notifications."))
         }
-        SettingsLayoutPane(store: store, mode: .notifications)
     }
 
     private static func title(for route: LiveEventRoute) -> Text {

@@ -71,6 +71,7 @@ struct SettingsLayoutPane: View {
     @Environment(\.importDockPins) var importDockPins
     @Environment(\.dockProfileActions) var dockProfileActions
     @Environment(\.settingsStageVisible) var stageVisible
+    @Environment(\.settingsFindQuery) var settingsFindQuery
 
 
 
@@ -86,6 +87,8 @@ struct SettingsLayoutPane: View {
         case widgets, barWidgets, edgeBars, geometry, chips, launcher, controlCenter, notifications
     }
     var mode: Mode = .shortcuts
+    var dockSection: DockLayoutSection? = nil
+    var detailSection: SettingsPageSection? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {

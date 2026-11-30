@@ -29,33 +29,48 @@ extension SettingsLayoutPane {
                 .fixedSize()
             }
             SettingsDivider()
-            shortcutGroupTitle(Text("Shortcuts"), shown: filteredFeatureShortcuts.count)
-            ForEach(filteredFeatureShortcuts, id: \.self) { action in
-                shortcutRow(action, duplicated: duplicated)
-                SettingsDivider()
+            if !filteredFeatureShortcuts.isEmpty {
+                DisclosureGroup(isExpanded: expandedWhileFiltering($showsFeatureShortcuts)) {
+                    ForEach(filteredFeatureShortcuts, id: \.self) { action in
+                        shortcutRow(action, duplicated: duplicated)
+                        SettingsDivider()
+                    }
+                } label: {
+                    shortcutGroupTitle(Text("Shortcuts"), shown: filteredFeatureShortcuts.count)
+                }
             }
             if hasVisibleSnapHotkeys {
-                HStack(spacing: 6) {
-                Text("Snap Hotkeys").font(.headline)
-                SettingsInfoButton(text: String(localized: "Snap hotkeys default to Off, except Maximize (⌃⌥M). Press Record and type a key combination with ⌃, ⌥, ⇧ or ⌘."))
-                Spacer(minLength: 0)
-            }
-            .padding(.top, 10)
-            .padding(.bottom, 2)
-                snapHotkeyGroup(title: Text("Halves"), actions: Self.snapHotkeyGroups[0], duplicated: duplicated)
-                snapHotkeyGroup(title: Text("Quarters"), actions: Self.snapHotkeyGroups[1], duplicated: duplicated)
-                snapHotkeyGroup(title: Text("Thirds"), actions: Self.snapHotkeyGroups[2], duplicated: duplicated)
-                snapHotkeyGroup(title: Text("Full"), actions: Self.snapHotkeyGroups[3], duplicated: duplicated)
+                DisclosureGroup(isExpanded: expandedWhileFiltering($showsSnapHotkeys)) {
+                    snapHotkeyGroup(title: Text("Halves"), actions: Self.snapHotkeyGroups[0], duplicated: duplicated)
+                    snapHotkeyGroup(title: Text("Quarters"), actions: Self.snapHotkeyGroups[1], duplicated: duplicated)
+                    snapHotkeyGroup(title: Text("Thirds"), actions: Self.snapHotkeyGroups[2], duplicated: duplicated)
+                    snapHotkeyGroup(title: Text("Full"), actions: Self.snapHotkeyGroups[3], duplicated: duplicated)
+                } label: {
+                    HStack(spacing: 6) {
+                        Text("Snap Hotkeys").font(.headline).settingsFindable(Text("Snap Hotkeys"))
+                        SettingsInfoButton(text: String(localized: "Snap hotkeys default to Off, except Maximize (⌃⌥M). Press Record and type a key combination with ⌃, ⌥, ⇧ or ⌘."))
+                    }
+                }
             }
             if !filteredTilingShortcuts.isEmpty {
-                shortcutGroupTitle(Text("Tiling Shortcuts"), shown: filteredTilingShortcuts.count)
-                ForEach(filteredTilingShortcuts, id: \.self) { action in
-                    shortcutRow(action, duplicated: duplicated)
-                    SettingsDivider()
+                DisclosureGroup(isExpanded: expandedWhileFiltering($showsTilingShortcuts)) {
+                    ForEach(filteredTilingShortcuts, id: \.self) { action in
+                        shortcutRow(action, duplicated: duplicated)
+                        SettingsDivider()
+                    }
+                } label: {
+                    shortcutGroupTitle(Text("Tiling Shortcuts"), shown: filteredTilingShortcuts.count)
                 }
             }
             if filteredFeatureShortcuts.isEmpty, !hasVisibleSnapHotkeys, filteredTilingShortcuts.isEmpty {
                 SettingsNote(Text("No shortcuts match."))
+            }
+        }
+        .onChange(of: settingsFindQuery, initial: true) { _, query in
+            if let action = ShortcutAction.allCases.first(where: { Self.shortcutActionName($0) == query }) {
+                shortcutFilter = Self.shortcutActionName(action)
+                shortcutCategoryFilter = nil
+                showsOnlyConflicts = false
             }
         }
     }
@@ -402,15 +417,6 @@ extension SettingsLayoutPane {
     var mouseSections: some View {
         SettingsCard(Text("Pointer")) {
             SettingsToggleRow(
-                Text("Focus Follows the Mouse"),
-                isOn: Binding(
-                    get: { FocusFollowService.shared.isEnabled },
-                    set: { FocusFollowService.shared.setEnabled($0) }
-                ),
-                info: String(localized: "Raises the window under the pointer, at most once every 120 ms. It never acts while you drag, while a KatiKati panel has the keyboard, or for the app already in front. Needs Accessibility; off by default.")
-            )
-            SettingsDivider()
-            SettingsToggleRow(
                 Text("Reverse mouse scroll direction"),
                 isOn: Binding(get: { store.scrollReverserEnabled }, set: { store.setScrollReverserEnabled($0) }),
                 info: String(localized: "Flips mouse-wheel scrolling system-wide, like Scroll Reverser. Trackpads and Magic Mouse are not affected. KatiKati only inverts the direction values of scroll-wheel events; nothing is recorded or sent anywhere. If Scroll Reverser or Mos is also running, the two cancel out — keep only one.")
@@ -426,6 +432,16 @@ extension SettingsLayoutPane {
     /// closes or they sit idle. It shares the QuitAppRules table with no other page.
     @ViewBuilder
     var quitSections: some View {
+        SettingsCard {
+            SettingsToggleRow(
+                Text("Focus Follows the Mouse"),
+                isOn: Binding(
+                    get: { FocusFollowService.shared.isEnabled },
+                    set: { FocusFollowService.shared.setEnabled($0) }
+                ),
+                info: String(localized: "Raises the window under the pointer, at most once every 120 ms. It never acts while you drag, while a KatiKati panel has the keyboard, or for the app already in front. Needs Accessibility; off by default.")
+            )
+        }
         SettingsCard(Text("Quit Protection")) {
             SettingsToggleRow(
                 Text("Hold ⌘Q to Quit"),
