@@ -5,7 +5,11 @@ import SwiftUI
 extension SettingsTab {
     /// Pages whose settings the stage can show changing.
     var showsStage: Bool { switch self {
-        case .appearance, .dockItems, .appIcons, .shelf, .barWidgets, .notch, .edgeBars, .controlCenter, .radialDial, .tiling, .windowManagement, .experimental, .shortcuts, .downloads: return true
+        case .appearance, .dockItems, .appIcons, .iconStudio, .shelf, .barWidgets, .notch, .edgeBars,
+             .controlCenter, .radialDial, .tiling, .windowManagement, .maximize, .dockWindows,
+             .displaysSpaces, .quitApps, .experimental, .lockScreenWidgets, .liveMusicWallpaper, .shortcuts,
+             .downloads, .menuBar, .statusAudioDrives, .sideDeck, .launcher, .commandBar, .notifications, .desktop, .labs:
+            return true
         default: return false
         }
     }
@@ -13,7 +17,7 @@ extension SettingsTab {
     /// Pages whose stage shows the bar and the notch; the rest draw their own surface instead.
     var stageShowsBar: Bool {
         switch self {
-        case .appearance, .dockItems, .appIcons, .shelf, .barWidgets, .notch, .edgeBars: return true
+        case .appearance, .dockItems, .appIcons, .iconStudio, .shelf, .barWidgets, .notch, .edgeBars: return true
         default: return false
         }
     }
@@ -113,6 +117,9 @@ struct SettingsStage: View {
     var tab: SettingsTab = .appearance
     var notchPreviewDisplayID: CGDirectDisplayID? = nil
     var onSelectQuery: ((String) -> Void)? = nil
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.settingsWingDisplay) private var wingDisplay
+    @Environment(\.colorScheme) private var colorScheme
     @State private var wallpaper: NSImage?
     @State private var isLoadingWallpaper = false
     @State private var storedDisplaySkins: [String: LiveIslandSkin] = NotchDisplaySkin.stored()
@@ -152,10 +159,18 @@ struct SettingsStage: View {
     var body: some View {
         ZStack {
             Rectangle().fill(.black.opacity(0.06))
-            SettingsTimeGlow(opacity: 0.35)
             screen
                 .aspectRatio(Self.screenAspect, contentMode: .fit)
                 .padding(14)
+                .padding(.bottom, 14)
+        }
+        .overlay(alignment: .bottomLeading) {
+            Text("Live preview")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.leading, 14)
+                .padding(.bottom, 5)
+                .accessibilityHidden(true)
         }
         .clipped()
         .onAppear(perform: loadWallpaper)
@@ -165,8 +180,14 @@ struct SettingsStage: View {
                 storedDisplaySkins = fresh
             }
         }
-        .accessibilityElement(children: tab == .dockItems ? .contain : .ignore)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Live preview"))
+        .transaction { transaction in
+            if reduceMotion {
+                transaction.animation = nil
+                transaction.disablesAnimations = true
+            }
+        }
     }
 
     private var screen: some View {
@@ -183,10 +204,18 @@ struct SettingsStage: View {
                 case .edgeBars: StageEdgeBars(store: store)
                 case .controlCenter: StageControlCenter(store: store)
                 case .radialDial: StageRadialDial()
-                case .tiling: StageTiling()
+                case .tiling: StageTiling(store: store)
+                case .maximize: StageGreenButton(store: store)
+                case .windowManagement: StageWindowSwitcher(store: store)
+                case .dockWindows: StageDockHover(store: store)
+                case .displaysSpaces: StageDisplaySpaces()
+                case .quitApps: StageFocusQuit()
                 case .experimental: StageMissionControl(store: store)
                 case .shortcuts: StageShortcuts(store: store)
                 case .downloads: StageDownloads()
+                case .launcher, .commandBar, .menuBar, .statusAudioDrives, .sideDeck, .notifications, .desktop,
+                     .lockScreenWidgets, .liveMusicWallpaper, .labs:
+                    StageSettingsSurface(tab: tab, store: store)
                 default: EmptyView()
                 }
             }
@@ -194,8 +223,8 @@ struct SettingsStage: View {
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.white.opacity(0.25), lineWidth: 1))
             .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
         }
-        .animation(.spring(response: 0.34, dampingFraction: 0.86), value: store.layoutThumbnailInputs.barHeight)
-        .animation(.spring(response: 0.34, dampingFraction: 0.86), value: store.barLayoutMode)
+        .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: store.layoutThumbnailInputs.barHeight)
+        .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: store.barLayoutMode)
     }
 
     @ViewBuilder
@@ -209,11 +238,14 @@ struct SettingsStage: View {
     }
 
     private func bar(in size: CGSize) -> some View {
-        let inputs = store.layoutThumbnailInputs
+        var inputs = store.layoutThumbnailInputs
+        if tab == .dockItems, let display = wingDisplay.wrappedValue {
+            inputs.placement = store.stripPlacement(forDisplay: display)
+        }
         let vertical = inputs.placement.isVertical
         let islands = LayoutThumbnailModel.islands(for: store.barLayoutMode, inputs: inputs)
         let capsule = LayoutThumbnailModel.capsule(for: store.barLayoutMode, inputs: inputs)
-        let wings = store.dockWings
+        let wings = store.dockWings.resolved(displayUUID: wingDisplay.wrappedValue)
         let interactive = tab == .dockItems && onSelectQuery != nil
         return ZStack(alignment: .topLeading) {
             ForEach(Array(islands.enumerated()), id: \.offset) { _, island in
@@ -237,13 +269,13 @@ struct SettingsStage: View {
             }
             if wings.left.preset.isAssigned, let first = islands.first {
                 stageWingPlate(
-                    placement: .leftWing, preset: wings.left.preset, size: size,
+                    placement: .leftWing, slot: wings.left, gap: wings.gap, size: size,
                     refRect: first.rect, vertical: vertical, isLeading: true, interactive: interactive
                 )
             }
             if wings.right.preset.isAssigned, let lastRect = capsule ?? islands.last?.rect {
                 stageWingPlate(
-                    placement: .rightWing, preset: wings.right.preset, size: size,
+                    placement: .rightWing, slot: wings.right, gap: wings.gap, size: size,
                     refRect: lastRect, vertical: vertical, isLeading: false, interactive: interactive
                 )
             }
@@ -255,7 +287,7 @@ struct SettingsStage: View {
     private func stageSectionGlyph(_ section: BarSection, iconSize: CGFloat, interactive: Bool) -> some View {
         let icon = Image(systemName: DockLivePreviewStrip.symbol(for: section))
             .font(.system(size: iconSize))
-            .foregroundStyle(section == .ai ? .cyan : .white.opacity(0.85))
+            .foregroundStyle(section == .ai ? Color.accentColor : Color.primary)
         if interactive {
             Button {
                 onSelectQuery?(Self.queryTitle(for: section))
@@ -276,49 +308,53 @@ struct SettingsStage: View {
     @ViewBuilder
     private func stageWingPlate(
         placement: DockWingPlacement,
-        preset: DockWidgetPresetType,
+        slot: DockWingSlotConfig,
+        gap: CGFloat,
         size: CGSize,
         refRect: CGRect,
         vertical: Bool,
         isLeading: Bool,
         interactive: Bool
     ) -> some View {
-        let frame = Self.wingStageFrame(size: size, refRect: refRect, vertical: vertical, isLeading: isLeading)
+        let frame = wingStageFrame(size: size, refRect: refRect, slot: slot, gap: gap, vertical: vertical, isLeading: isLeading)
         let iconSize = max(5, min(frame.width, frame.height) * 0.48)
         let plate = stagePlate(frame: frame) {
-            Image(systemName: preset.symbolName).font(.system(size: iconSize)).foregroundStyle(.white.opacity(0.85))
+            Image(systemName: slot.preset.symbolName).font(.system(size: iconSize)).foregroundStyle(.primary)
         }
         if interactive {
             plate
                 .contentShape(Rectangle())
-                .onTapGesture { onSelectQuery?(String(localized: "Dock II Wings")) }
+                .onTapGesture { onSelectQuery?("Widget Wings") }
                 .contextMenu {
                     if vertical {
-                        Button("Swap Top & Bottom Wings") { store.swapDockWings() }
+                        Button("Swap Top & Bottom Wings") { store.swapDockWings(forDisplay: wingDisplay.wrappedValue) }
                     } else {
-                        Button("Swap Left & Right Wings") { store.swapDockWings() }
+                        Button("Swap Left & Right Wings") { store.swapDockWings(forDisplay: wingDisplay.wrappedValue) }
                     }
-                    Button("Hide Wing") { store.setDockWing(.none, placement: placement) }
+                    Button("Hide Wing") { store.setDockWing(.none, placement: placement, forDisplay: wingDisplay.wrappedValue) }
                 }
         } else {
             plate
         }
     }
 
-    private static func wingStageFrame(size: CGSize, refRect: CGRect, vertical: Bool, isLeading: Bool) -> CGRect {
+    private func wingStageFrame(size: CGSize, refRect: CGRect, slot: DockWingSlotConfig, gap: CGFloat,
+                                vertical: Bool, isLeading: Bool) -> CGRect {
+        let scale = size.width / LayoutThumbnailModel.referenceScreen.width
+        let dockScale = store.dockPanelHeight.scale
         if vertical {
             let w = max(3, refRect.width * size.width)
-            let h = max(12, size.height * 0.085)
+            let h = DockWingDimensions.scaledVerticalHeight(for: slot.preset, size: slot.size, scale: dockScale) * scale
             let y = isLeading
-                ? max(2, refRect.minY * size.height - h - 3)
-                : min(size.height - h - 2, refRect.maxY * size.height + 3)
+                ? max(2, refRect.minY * size.height - h - gap * scale)
+                : min(size.height - h - 2, refRect.maxY * size.height + gap * scale)
             return CGRect(x: refRect.minX * size.width, y: y, width: w, height: h)
         }
-        let w = max(14, size.width * 0.08)
+        let w = DockWingDimensions.scaledWidth(for: slot.preset, size: slot.size, scale: dockScale) * scale
         let h = max(3, refRect.height * size.height)
         let x = isLeading
-            ? max(2, refRect.minX * size.width - w - 3)
-            : min(size.width - w - 2, refRect.maxX * size.width + 3)
+            ? max(2, refRect.minX * size.width - w - gap * scale)
+            : min(size.width - w - 2, refRect.maxX * size.width + gap * scale)
         return CGRect(x: x, y: refRect.minY * size.height, width: w, height: h)
     }
 
@@ -333,11 +369,12 @@ struct SettingsStage: View {
 
     private func stagePlate<Content: View>(frame: CGRect, @ViewBuilder content: () -> Content) -> some View {
         let radius = min(frame.width, frame.height) * 0.32
-        return RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(.ultraThinMaterial)
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Color.black.opacity(0.35)))
+        let theme = DockThemeTokens.resolved(for: colorScheme, style: store.themeMaterial)
+        return DockPanelBackdrop(theme: theme, cornerRadius: radius, usesLiquidGlass: glassEnabled)
+            .environment(\.themeTuning, store.themeTuning)
             .overlay(content())
             .frame(width: frame.width, height: frame.height)
+            .clipShape(RoundedRectangle(cornerRadius: radius))
             .offset(x: frame.minX, y: frame.minY)
     }
 
@@ -453,7 +490,7 @@ struct SettingsStage: View {
         }
         .opacity(store.notchIslandEnabled ? 1 : 0.3)
         .allowsHitTesting(false)
-        .animation(.spring(response: 0.34, dampingFraction: 0.86), value: previewSkin)
+        .animation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.86), value: previewSkin)
     }
 
     private func loadWallpaper() {
