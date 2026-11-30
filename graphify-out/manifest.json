@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "App/Entry/AppDelegate.swift": {
-    "mtime": 1796046642.5551522,
-    "seen": 1796049800.118976,
-    "ast_hash": "4bb7020ef4847110c1d5e20920e830fd",
+    "mtime": 1796058450.6594722,
+    "seen": 1796058459.6056378,
+    "ast_hash": "8e56e9b70335cdeae64424d9781077b8",
     "semantic_hash": ""
   },
   "App/Entry/ChipPanelController.swift": {
@@ -630,10 +630,10 @@
     "semantic_hash": ""
   },
   "App/Entry/ShortcutToastPresenter.swift": {
-    "mtime": 1791999130.7935643,
-    "seen": 1795606909.6220648,
-    "ast_hash": "53538e63c61d51fa9ed05b4db2a159c9",
-    "semantic_hash": "53538e63c61d51fa9ed05b4db2a159c9"
+    "mtime": 1796058450.6597586,
+    "seen": 1796058459.605665,
+    "ast_hash": "3384ee6fde9c3566191815f1917c8f41",
+    "semantic_hash": ""
   },
   "App/Entry/StackPopupSnapshotProbe.swift": {
     "mtime": 1793814481.1754298,
@@ -7499,9 +7499,9 @@
     "semantic_hash": "7aaeedfdd3f22a3eae3b6dc45017a361"
   },
   "Core/Support/Desktop/DesktopBoxModel.swift": {
-    "mtime": 1796048035.4061835,
-    "seen": 1796049800.119432,
-    "ast_hash": "a8eb986eabca322a24d95132c11f5e58",
+    "mtime": 1796058450.6607163,
+    "seen": 1796058459.6059148,
+    "ast_hash": "fddce29a77202e0b5f495346683d514d",
     "semantic_hash": ""
   },
   "Core/Support/Desktop/DesktopFolderOrdering.swift": {
@@ -7589,15 +7589,15 @@
     "semantic_hash": ""
   },
   "App/Composition/DesktopCanvasCoordinator.swift": {
-    "mtime": 1796044719.297591,
-    "seen": 1796044747.577857,
-    "ast_hash": "6367bf0b4997807f91a4b6d4d312f5f4",
+    "mtime": 1796058450.6587365,
+    "seen": 1796058459.605547,
+    "ast_hash": "8ee434ad612540235db905e60fab296c",
     "semantic_hash": ""
   },
   "App/Scenes/Desktop/DesktopSettingsBlock.swift": {
-    "mtime": 1796047055.9515455,
-    "seen": 1796049800.119073,
-    "ast_hash": "5758511b10f57a8d736896b89a3a3ace",
+    "mtime": 1796058450.6600196,
+    "seen": 1796058459.605697,
+    "ast_hash": "1df198f424a2dbbed106e1fe48d7871a",
     "semantic_hash": ""
   },
   "Core/Support/Desktop/DesktopFileStackModel.swift": {
@@ -9665,9 +9665,9 @@
     "semantic_hash": ""
   },
   "App/Composition/WijetiBridgeService.swift": {
-    "mtime": 1796044719.2987194,
-    "seen": 1796044747.577953,
-    "ast_hash": "b12acb09843c1f857c16f11b35098163",
+    "mtime": 1796058450.6590059,
+    "seen": 1796058459.60563,
+    "ast_hash": "efec3808a3ab7210ae86edeb11cd91ee",
     "semantic_hash": ""
   },
   "App/Composition/WijetiWidgetInstaller.swift": {
@@ -9725,9 +9725,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/WijetiBridgeTests.swift": {
-    "mtime": 1796044719.321419,
-    "seen": 1796044747.578754,
-    "ast_hash": "f7ba311c941348b01ad39f5ef37272e9",
+    "mtime": 1796058450.6741614,
+    "seen": 1796058459.606496,
+    "ast_hash": "afec74570a1bbef96fae41a0c1feca98",
     "semantic_hash": ""
   },
   "Tests/Unit/WijetiWidgetPresetTests.swift": {
@@ -9737,9 +9737,9 @@
     "semantic_hash": ""
   },
   "Vendor/WijetiBridge/WijetiBridge.swift": {
-    "mtime": 1796044719.323835,
-    "seen": 1796044747.57879,
-    "ast_hash": "577c395d8288554bf740000e62b35069",
+    "mtime": 1796058450.6748934,
+    "seen": 1796058459.606535,
+    "ast_hash": "acdc0e8648d593b4f80c29d695a68681",
     "semantic_hash": ""
   },
   "Vendor/WijetiBridge/README.md": {
@@ -9764,6 +9764,12 @@
     "mtime": 1796048296.212804,
     "seen": 1796049800.12114,
     "ast_hash": "170470b3cee066c1ee3e5ee9bce54f3b",
+    "semantic_hash": ""
+  },
+  "Core/Support/Desktop/DesktopDockClearance.swift": {
+    "mtime": 1796058450.6609015,
+    "seen": 1796058464.9496891,
+    "ast_hash": "7fa1e80a2f89832fcb7ff02c2bb3e11b",
     "semantic_hash": ""
   }
 }
