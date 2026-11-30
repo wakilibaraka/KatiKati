@@ -2562,9 +2562,9 @@
     "semantic_hash": "d3d06fcee7f66f95d1a7efd64c4820e9"
   },
   "Core/Support/WindowSnap.swift": {
-    "mtime": 1796040610.2666457,
-    "seen": 1796041613.418977,
-    "ast_hash": "e65e4aa5b638665d080dc508dcc7c6a0",
+    "mtime": 1796043045.4523003,
+    "seen": 1796043751.742044,
+    "ast_hash": "6d25088ff59dd373cd3bc2603fccd9fe",
     "semantic_hash": ""
   },
   "Core/Support/WindowSwitcherModel.swift": {
@@ -2958,9 +2958,9 @@
     "semantic_hash": "ff91fe3d118e3cb16a04b0c1664b293c"
   },
   "Platform/Windows/WindowSnapService.swift": {
-    "mtime": 1796041853.9199114,
-    "seen": 1796042079.260892,
-    "ast_hash": "a20a1db2ee38ab3602b56f837bd3e09c",
+    "mtime": 1796043254.0032918,
+    "seen": 1796043751.742125,
+    "ast_hash": "292db5b8c9193bbb087eb1c35dcf4518",
     "semantic_hash": ""
   },
   "Resources/AppIcon.icon/icon.json": {
@@ -4375,9 +4375,9 @@
     "semantic_hash": "c761a1854048312afb1b02410e3a9c6e"
   },
   "Tests/Unit/WindowSnapTests.swift": {
-    "mtime": 1796041472.6194708,
-    "seen": 1796041613.4193542,
-    "ast_hash": "a17d176e408f92f9da99acbf97cd78da",
+    "mtime": 1796042905.0635667,
+    "seen": 1796043751.742409,
+    "ast_hash": "08038dec6558d521459701f994bdf604",
     "semantic_hash": ""
   },
   "Tests/Unit/WindowSubscriptionLedgerTests.swift": {
@@ -9611,9 +9611,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/DUAL_DISPLAY_AUTOTILING.md": {
-    "mtime": 1796042015.5304928,
-    "seen": 1796042079.26139,
-    "ast_hash": "a119cb466c2cb8147f2e68c4a935c4d8",
+    "mtime": 1796043723.9580224,
+    "seen": 1796043751.742582,
+    "ast_hash": "06512adecd6f7833a3511f6d8da80923",
     "semantic_hash": ""
   },
   "Wallpapers/Aesthetic/README.md": {
