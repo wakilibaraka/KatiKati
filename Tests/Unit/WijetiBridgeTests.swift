@@ -241,22 +241,26 @@ final class WijetiBridgeTests: XCTestCase {
 
     // MARK: - The Settings › Desktop Layout switches
 
-    /// A scratch suite, so the test never reads or writes the user's real policy keys.
-    private func scratchDefaults() -> (suite: UserDefaults, name: String) {
-        let name = "com.katikati.placement.action.\(UUID().uuidString)"
-        let suite = UserDefaults(suiteName: name)!
-        suite.removePersistentDomain(forName: name)
-        return (suite, name)
-    }
+    /// A scratch `UserDefaults` that keeps its values in memory, so the switch tests neither read
+    /// nor write the real policy keys. It is a real `UserDefaults`, so `DesktopPlacementSwitch`
+    /// runs against the same API as `.standard`; a suite-backed one would leave a plist husk in the
+    /// Preferences folder even after its domain is removed, and a run must not mark the machine.
+    final class ScratchDefaults: UserDefaults {
+        private var storage: [String: Any] = [:]
 
-    /// Removing the domain empties the scratch suite but leaves its plist husk in the user's
-    /// Preferences folder, so drop that too: a test run must leave no mark on the machine.
-    private func discardScratchDefaults(_ suite: UserDefaults, named name: String) {
-        suite.removePersistentDomain(forName: name)
-        suite.synchronize()
-        let plist = URL(fileURLWithPath: NSHomeDirectory())
-            .appendingPathComponent("Library/Preferences/\(name).plist")
-        try? FileManager.default.removeItem(at: plist)
+        /// What a relaunch gets: a brand-new defaults object holding the values written so far.
+        func relaunched() -> ScratchDefaults {
+            let copy = ScratchDefaults()
+            copy.storage = storage
+            return copy
+        }
+
+        override func object(forKey defaultName: String) -> Any? { storage[defaultName] }
+        override func set(_ value: Any?, forKey defaultName: String) { storage[defaultName] = value }
+        override func removeObject(forKey defaultName: String) { storage.removeValue(forKey: defaultName) }
+        override func string(forKey defaultName: String) -> String? { storage[defaultName] as? String }
+        override func bool(forKey defaultName: String) -> Bool { storage[defaultName] as? Bool ?? false }
+        override func dictionaryRepresentation() -> [String: Any] { storage }
     }
 
     private var bottomBand: DockBand {
@@ -272,8 +276,7 @@ final class WijetiBridgeTests: XCTestCase {
     /// The real handler behind the Dock Clearance row: persist, warn once, and the next layout
     /// pass (which reads the persisted value, as `AppDelegate` and the bridge do) stops trimming.
     func testPlacementSwitchPutsBoxesUnderTheDockAndWarnsOnce() throws {
-        let (defaults, name) = scratchDefaults()
-        defer { discardScratchDefaults(defaults, named: name) }
+        let defaults = ScratchDefaults()
 
         let before = workArea(DesktopDockClearance.policy(defaults: defaults))
         let outcome = DesktopPlacementSwitch(defaults: defaults)
@@ -306,8 +309,7 @@ final class WijetiBridgeTests: XCTestCase {
     }
 
     func testPlacementSwitchStacksInsideTheWorkAreaAndWarnsOnce() throws {
-        let (defaults, name) = scratchDefaults()
-        defer { discardScratchDefaults(defaults, named: name) }
+        let defaults = ScratchDefaults()
 
         let outcome = DesktopPlacementSwitch(defaults: defaults)
             .apply(dockClearance: "keepClear", overlap: "stack")
@@ -342,8 +344,7 @@ final class WijetiBridgeTests: XCTestCase {
     }
 
     func testPlacementSwitchDoesNotWarnTwiceForTheSameMode() {
-        let (defaults, name) = scratchDefaults()
-        defer { discardScratchDefaults(defaults, named: name) }
+        let defaults = ScratchDefaults()
         let action = DesktopPlacementSwitch(defaults: defaults)
 
         let first = action.apply(dockClearance: "allowUnderDock", overlap: "stack")
@@ -357,8 +358,7 @@ final class WijetiBridgeTests: XCTestCase {
     /// The shared-state half: what the switch publishes survives the bridge file and comes back as
     /// the policy a relaunched app would run.
     func testPlacementSwitchPublicationRoundTripsThroughTheBridgeFile() throws {
-        let (defaults, name) = scratchDefaults()
-        defer { discardScratchDefaults(defaults, named: name) }
+        let defaults = ScratchDefaults()
 
         let outcome = DesktopPlacementSwitch(defaults: defaults)
             .apply(dockClearance: "allowUnderDock", overlap: "stack")
@@ -372,8 +372,7 @@ final class WijetiBridgeTests: XCTestCase {
         try file.write(state)
         let read = try XCTUnwrap(file.read(KatiKatiBridgeState.self))
 
-        defaults.synchronize()
-        let relaunched = UserDefaults(suiteName: name)!
+        let relaunched = defaults.relaunched()
 
         print("desktop action: published=\(read.widgetLayout.dockClearance)/\(read.widgetLayout.overlap) "
             + "reloaded=\(DesktopDockClearance.policy(defaults: relaunched).rawValue)"
