@@ -286,6 +286,21 @@ final class DesktopCanvasCoordinator {
         for kind in DesktopCanvasConfig.defaultSeedKinds { addFeatureBox(kind: kind) }
     }
 
+    /// A Wijeti preset: exactly the host widget `addFeatureBox(kind:)` would add, re-themed with the
+    /// preset's material, accent and corner radius, then written immediately so a quit straight
+    /// after the click still finds it.
+    @discardableResult
+    func installWijetiPreset(_ preset: WijetiWidgetPreset) -> Bool {
+        guard !SurfaceDelegation.isDelegated(.desktopWidgets) else { return false }
+        addFeatureBox(kind: preset.kind)
+        guard var item = store.items.first(where: { $0.kind == preset.kind }) else { return false }
+        item.appearance = preset.appearance(appliedTo: item.appearance)
+        item.isHidden = false
+        store.update(item, immediate: true)
+        NSLog("wijeti: preset %@ applied to %@", preset.id, preset.kind.rawValue)
+        return true
+    }
+
     /// One instance per feature kind; re-adding unhides the existing box instead of stacking duplicates.
     func addFeatureBox(kind: DesktopWidgetKind) {
         guard kind != .folder else { return }

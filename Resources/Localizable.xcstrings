@@ -219938,6 +219938,38 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti 可以接管这些界面。关闭其中一项就把它交还给 KatiKati。" } },
         "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti 可以接管這些介面。關閉其中一項就把它交還給 KatiKati。" } }
       }
+    },
+    "Wijeti presets" : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti-Vorlagen" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti presets" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ajustes de Wijeti" } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Ajustes de Wijeti" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Préréglages Wijeti" } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Preset di Wijeti" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti プリセット" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti 프리셋" } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Predefinições do Wijeti" } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Predefinições do Wijeti" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti 预设" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti 預設集" } }
+      }
+    },
+    "Desktop widgets belong to Wijeti right now." : {
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Die Schreibtisch-Widgets gehören gerade Wijeti." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Desktop widgets belong to Wijeti right now." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti tiene ahora los widgets del escritorio." } },
+        "es-419" : { "stringUnit" : { "state" : "translated", "value" : "Wijeti tiene ahora los widgets del escritorio." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Les widgets du bureau appartiennent à Wijeti en ce moment." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Ora i widget del desktop appartengono a Wijeti." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "現在デスクトップウィジェットは Wijeti が所有しています。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "지금은 Wijeti가 데스크톱 위젯을 맡고 있습니다." } },
+        "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Os widgets da área de trabalho pertencem ao Wijeti agora." } },
+        "pt-PT" : { "stringUnit" : { "state" : "translated", "value" : "Os widgets do ambiente de trabalho pertencem ao Wijeti agora." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "桌面小组件目前由 Wijeti 负责。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "桌面小工具目前由 Wijeti 負責。" } }
+      }
     }
   },
   "version" : "1.0"

@@ -439,6 +439,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private let launchToken = UUID().uuidString
     private var safeLaunch = false
+    // MARK: - Wijeti actions
+
+    /// `wijeti://add-widget?id=…` from Wijeti, a browser or a script. It goes through the same
+    /// installer the Settings row uses; a malformed or unknown link is logged and dropped, and
+    /// nothing is added on the way.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls { handleWijetiURL(url) }
+    }
+
+    @discardableResult
+    func handleWijetiURL(_ url: URL) -> Bool {
+        switch WijetiWidgetCommandRouter.command(from: url) {
+        case .success(.addWidget(let preset)):
+            let installed = WijetiWidgetInstaller.install(preset)
+            if !installed {
+                NSLog("wijeti: %@ refused (desktop belongs to Wijeti, or no canvas is active)",
+                      url.absoluteString)
+            }
+            return installed
+        case .failure(let failure):
+            NSLog("wijeti: rejected %@ (%@)", url.absoluteString, String(describing: failure))
+            return false
+        }
+    }
+
     private var normalLaunchStarted = false
     private var ownsSafeLaunchMarker = false
     private var safetyObservers: [NSObjectProtocol] = []
