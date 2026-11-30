@@ -4,6 +4,20 @@ All notable changes to KatiKati are documented in this file.
 
 ## [Unreleased]
 
+### Added — dock clearance shared with Wijeti
+- Dock II publishes its strip on each display into `katikati-state.json` (`dockBands`) together with the
+  placement policy the desktop boxes run (`widgetLayout`) — on the 20 s live feed, on display changes and
+  whenever the bar's geometry changes. `DesktopDockClearance` is the one adapter: the bands it publishes are
+  the bands the boxes are laid out against, and Wijeti trims the same bands for its widgets, so the two apps
+  cannot disagree about where the free desktop ends.
+- Desktop boxes are laid out inside that work area — `NSScreen.visibleFrame` trimmed clear of Dock II plus
+  8 pt — so a new box never opens behind the bar, and a restored or re-flowed layout stays out of it too.
+- Settings › Desktop Layout gained **Dock Clearance** (Keep Clear / Under Dock) and **Widget Overlap**
+  (Spread / Stack). The forced modes carry their warning in the row and raise a toast when picked:
+  Under Dock is all-or-nothing, and Stack drops new boxes on the cascade origin instead of searching for a
+  free slot. Both choices persist and are re-applied on the next layout and reflow.
+
+
 ### Fixed — wallpaper clock cleanup (DW-13)
 - `DOCK_WALLPAPER_OVERLAY=on|off` pins the Small Animation overlay so a probe proves its presence independently of desktop coverage, Reduce Motion, Low Power or lock state.
 - The lock-screen clock's **Glass** style draws a real frosted plate again, so Glass / Plain / Bold are visually distinct rather than two identical options.

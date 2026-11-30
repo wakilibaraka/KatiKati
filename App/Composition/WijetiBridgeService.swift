@@ -16,6 +16,13 @@ final class WijetiBridgeService {
     private(set) var handoff: WallpaperHandoffCoordinator
     private(set) var lastPublishedAt: Date?
 
+    /// Where Dock II is, per display. Injected by `AppDelegate` because the panels live there;
+    /// nil publishes an empty band list, which reads as "no dock" and changes nothing.
+    var dockBandProvider: (() -> [DockBand])?
+    /// The placement policy KatiKati's own desktop boxes run, published so Wijeti can show it and
+    /// so both apps agree on the rules.
+    var layoutProvider: (() -> WidgetLayoutPublication)?
+
     private init() {
         let stored = BridgeFile(url: paths.katiKatiState).read(KatiKatiBridgeState.self)?.wallpaperHandoff
         handoff = WallpaperHandoffCoordinator(handoff: stored ?? WallpaperHandoff())
@@ -48,6 +55,12 @@ final class WijetiBridgeService {
 
     var wijetiState: WijetiBridgeState? {
         BridgeFile(url: paths.wijetiState).read(WijetiBridgeState.self)
+    }
+
+    /// The strips Wijeti trims its widget work area with: the very same bands the desktop boxes
+    /// are laid out against, so a box and a widget can never claim the same square of desktop.
+    func dockBandsForPlacement() -> [DockBand] {
+        dockBandProvider?() ?? []
     }
 
     /// Accents Wijeti published for the picture it painted, for a wallpaper-adaptive accent.
@@ -219,7 +232,9 @@ final class WijetiBridgeService {
             delegatedSurfaces: SurfaceDelegation.bridgeSurfaces(defaults: defaults),
             wallpaperHandoff: handoff.handoff,
             sharedData: sharedData.redacted(for: lock.detail),
-            lockScreen: lock
+            lockScreen: lock,
+            dockBands: dockBandsForPlacement(),
+            widgetLayout: layoutProvider?() ?? WidgetLayoutPublication()
         )
         do {
             try BridgeFile(url: paths.katiKatiState).write(state)

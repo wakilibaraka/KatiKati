@@ -177,6 +177,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var shortcutSubscription: AnyCancellable?
     private var shortcutAvailabilitySubscription: AnyCancellable?
     private let screenTimeAlerts = ScreenTimeAlertPresenter()
+    /// Widget placement: the dock geometry the bridge and the desktop canvas share.
+    private var placementWired = false
+    private var placementSubscription: AnyCancellable?
+    private var placementScreenObserver: NSObjectProtocol?
+    private var lastPlacementSignature = ""
     /// Phase 16g: the Control Center side panel (wifi deck button + the Quick Settings shortcut).
     private lazy var controlCenterPanel: ControlCenterPanelController = {
         let panel = ControlCenterPanelController()
@@ -1694,13 +1699,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             displayTopologyStore: displayTopologyStore
         )
         panelCoordinator = coordinator
-        let dockFrame: (NSScreen) -> CGRect? = { [weak self, weak coordinator] screen in
-            guard let self, let coordinator, !self.settingsStore.edgeAutoHideEnabled else { return nil }
-            let frames = coordinator.units().map(\.coordinator.dockVisibleFrame).filter { $0 != .zero && $0.intersects(screen.frame) }
-            return frames.first.map { frames.dropFirst().reduce($0) { $0.union($1) } }
+        let dockFrame: (NSScreen) -> CGRect? = { [weak self] screen in
+            guard let self, !self.settingsStore.edgeAutoHideEnabled else { return nil }
+            return self.dockStrip(for: screen)
         }
         TilingEngine.shared.dockFrame = dockFrame
         WindowSnapService.dockFrame = dockFrame
+        wireWidgetPlacement()
         runtime.onToggleDrawer = { [weak coordinator] in coordinator?.toggleDrawer() }
         runtime.onToggleLauncher = { [weak self] in self?.launcherPanel.toggle() }
         dictionaryPanel.utilityConfigProvider = { [weak self] in self?.settingsStore.dockUtilities ?? .default }
@@ -1908,6 +1913,124 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return lines.joined(separator: "\n") + "\n"
     }
 
+    // MARK: - Widget placement (shared with Wijeti)
+
+    /// Dock II's strip on one display, shadow inset, exactly as the tiling engine knows it.
+    private func dockStrip(for screen: NSScreen) -> CGRect? {
+        guard let coordinator = panelCoordinator else { return nil }
+        let frames = coordinator.units().map(\.coordinator.dockVisibleFrame)
+            .filter { $0 != .zero && $0.intersects(screen.frame) }
+        return frames.first.map { frames.dropFirst().reduce($0) { $0.union($1) } }
+    }
+
+    /// Every display that has a bar, as a bridge band. Published even while edge auto-hide hides
+    /// the bar, marked `autoHide` so neither app reserves space it is not using.
+    private func dockBands() -> [DockBand] {
+        let autoHide = settingsStore.edgeAutoHideEnabled
+        return NSScreen.screens.compactMap { screen in
+            guard let strip = dockStrip(for: screen) else { return nil }
+            return DesktopDockClearance.band(
+                frame: strip,
+                displayUUID: WijetiBridgeService.displayUUID(for: screen),
+                screenFrame: screen.frame,
+                autoHide: autoHide
+            )
+        }
+    }
+
+    /// Wires the one source of dock geometry into the bridge (Wijeti reads it) and into the desktop
+    /// canvas (the boxes are laid out on it), so both apps share a single answer. Safe to call
+    /// again when the canvas coordinator is recreated; the observation is installed once.
+    private func wireWidgetPlacement() {
+        WijetiBridgeService.shared.dockBandProvider = { [weak self] in self?.dockBands() ?? [] }
+        WijetiBridgeService.shared.layoutProvider = {
+            let defaults = UserDefaults.standard
+            return WidgetLayoutPublication(
+                dockClearance: DesktopDockClearance.policy(defaults: defaults).rawValue,
+                overlap: DesktopDockClearance.overlap(defaults: defaults).rawValue
+            )
+        }
+        desktopCanvasCoordinator?.dockBandsProvider = { WijetiBridgeService.shared.dockBandsForPlacement() }
+        desktopCanvasCoordinator?.dockClearanceProvider = { DesktopDockClearance.policy() }
+
+        guard !placementWired else { return }
+        placementWired = true
+        // The bar's size, position and edge all arrive through the settings store; a 0.4 s debounce
+        // coalesces the burst a resize produces into one re-lay.
+        placementSubscription = settingsStore.objectWillChange
+            .debounce(for: .milliseconds(400), scheduler: DispatchQueue.main)
+            .sink { [weak self] _ in
+                MainActor.assumeIsolated { self?.refreshWidgetPlacement() }
+            }
+        placementScreenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshWidgetPlacement() }
+        }
+        refreshWidgetPlacement()
+    }
+
+    /// Republish the dock geometry and re-lay the boxes when it actually changed. Called when Dock
+    /// II moves or resizes, the display set changes, or the user flips a placement policy.
+    func refreshWidgetPlacement() {
+        let signature = placementSignature()
+        let changed = signature != lastPlacementSignature
+        lastPlacementSignature = signature
+        if changed { desktopCanvasCoordinator?.reapplyPlacementPolicy() }
+        WijetiBridgeService.shared.publishLive()
+    }
+
+    /// Everything the layout depends on, in one string: cheap way to skip a reflow on an unrelated
+    /// settings change (a theme tweak must not reposition the user's boxes).
+    private func placementSignature() -> String {
+        let defaults = UserDefaults.standard
+        let bands = dockBands().map {
+            "\($0.displayUUID):\($0.rect.x),\($0.rect.y),\($0.rect.width),\($0.rect.height):\($0.autoHide)"
+        }
+        return (bands + [
+            DesktopDockClearance.policy(defaults: defaults).rawValue,
+            DesktopDockClearance.overlap(defaults: defaults).rawValue,
+        ]).joined(separator: "|")
+    }
+
+    /// The forced modes are warned about as well as labelled: a toast the moment the switch flips.
+    func announcePlacementPolicy(_ policy: DockClearance, overlap: WidgetOverlap) {
+        if policy == .allowUnderDock {
+            shortcutToast.show(
+                String(localized: "Widgets can now sit behind Dock II"),
+                symbol: "exclamationmark.triangle.fill",
+                seconds: 2.6
+            )
+        }
+        if overlap == .stack {
+            shortcutToast.show(
+                String(localized: "Widgets may now overlap each other"),
+                symbol: "square.stack.3d.down.right.fill",
+                seconds: 2.6
+            )
+        }
+    }
+
+    /// Settings › Desktop Layout: one call for both rows, so the reflow and the republish always
+    /// happen together and the peer never reads a policy the boxes are not running.
+    func applyPlacementPolicy(dockClearance raw: String, overlap overlapRaw: String, announce: Bool) {
+        UserDefaults.standard.set(raw, forKey: DesktopCanvasConfig.dockClearanceKey)
+        UserDefaults.standard.set(overlapRaw, forKey: DesktopCanvasConfig.overlapKey)
+        let policy = DesktopDockClearance.policy(raw: raw)
+        if announce { announcePlacementPolicy(policy, overlap: DesktopDockClearance.overlap(raw: overlapRaw)) }
+        refreshWidgetPlacement()
+        NSLog(
+            "desktop placement: policy=%@ overlap=%@ bands=%d work=%@",
+            policy.rawValue,
+            DesktopDockClearance.overlap(raw: overlapRaw).rawValue,
+            dockBands().count,
+            NSScreen.screens.map {
+                let area = desktopCanvasCoordinator?.workArea(for: $0) ?? $0.visibleFrame
+                return "\(Int(area.width))x\(Int(area.height))"
+            }.joined(separator: ",")
+        )
+    }
+
     func syncDesktopCanvasState() {
         let shouldRun = DesktopCanvasConfig.isFeatureEnabled() && panelCoordinator != nil
         if shouldRun {
@@ -1919,6 +2042,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 coordinator.start()
                 desktopCanvasCoordinator = coordinator
                 DesktopCanvasManager.shared.setActive(coordinator)
+                wireWidgetPlacement()
                 // A wijeti:// link that launched the app waited for exactly this moment.
                 drainPendingWijetiURLs()
             }

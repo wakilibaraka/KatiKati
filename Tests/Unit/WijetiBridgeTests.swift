@@ -128,4 +128,129 @@ final class WijetiBridgeTests: XCTestCase {
         }
         XCTAssertNil(WijetiURLRouter.action(from: URL(string: "https://example.com/library")!))
     }
+
+    // MARK: - Dock clearance (shared with Wijeti's widget placement)
+
+    private let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
+    /// Menu bar on top, so the visible frame stops 30 pt short of the screen's top edge.
+    private var visible: CGRect { CGRect(x: 0, y: 0, width: 1440, height: 870) }
+
+    private func band(_ rect: CGRect, edge: String = "bottom", autoHide: Bool = false) -> DockBand {
+        DockBand(displayUUID: "A1", rect: DesktopDockClearance.bridge(rect), edge: edge,
+                 autoHide: autoHide, updatedAt: 1)
+    }
+
+    func testDockBandEdgeFollowsTheBar() {
+        let cases: [(CGRect, String)] = [
+            (CGRect(x: 320, y: 0, width: 800, height: 74), "bottom"),
+            (CGRect(x: 0, y: 30, width: 60, height: 700), "left"),
+            (CGRect(x: 1380, y: 30, width: 60, height: 700), "right"),
+            (CGRect(x: 320, y: 826, width: 800, height: 74), "top"),
+        ]
+        for (rect, expected) in cases {
+            let band = DesktopDockClearance.band(frame: rect, displayUUID: "A1",
+                                                 screenFrame: screen, autoHide: false)
+            XCTAssertEqual(band?.edge, expected, "(\(rect)) should hug the \(expected) edge")
+        }
+    }
+
+    func testWorkAreaTrimsABottomDockByItsHeightPlusGap() {
+        let area = DesktopDockClearance.workArea(
+            visibleFrame: visible, screenFrame: screen,
+            bands: [band(CGRect(x: 320, y: 0, width: 800, height: 74))], policy: .keepClear
+        )
+        XCTAssertEqual(area.minY, 74 + DesktopDockClearance.gap, accuracy: 0.001)
+        XCTAssertEqual(area.height, 870 - 82, accuracy: 0.001)
+        XCTAssertEqual(area.width, 1440, accuracy: 0.001)
+    }
+
+    func testWorkAreaTrimsSideDocks() {
+        let left = DesktopDockClearance.workArea(
+            visibleFrame: visible, screenFrame: screen,
+            bands: [band(CGRect(x: 0, y: 0, width: 60, height: 900), edge: "left")],
+            policy: .keepClear
+        )
+        XCTAssertEqual(left.minX, 68, accuracy: 0.001)
+        XCTAssertEqual(left.width, 1440 - 68, accuracy: 0.001)
+        XCTAssertEqual(left.height, 870, accuracy: 0.001)
+
+        let right = DesktopDockClearance.workArea(
+            visibleFrame: visible, screenFrame: screen,
+            bands: [band(CGRect(x: 1380, y: 0, width: 60, height: 900), edge: "right")],
+            policy: .keepClear
+        )
+        XCTAssertEqual(right.width, 1372, accuracy: 0.001)
+        XCTAssertEqual(right.maxX, 1372, accuracy: 0.001)
+    }
+
+    func testAutoHiddenAndForcedBandsReserveNothing() {
+        let hidden = DesktopDockClearance.workArea(
+            visibleFrame: visible, screenFrame: screen,
+            bands: [band(CGRect(x: 0, y: 0, width: 1440, height: 74), autoHide: true)],
+            policy: .keepClear
+        )
+        XCTAssertEqual(hidden, visible)
+
+        let forced = DesktopDockClearance.workArea(
+            visibleFrame: visible, screenFrame: screen,
+            bands: [band(CGRect(x: 0, y: 0, width: 1440, height: 74))],
+            policy: .allowUnderDock
+        )
+        XCTAssertEqual(forced, visible)
+    }
+
+    func testReserveIsWhatTheDockTook() {
+        let band = self.band(CGRect(x: 0, y: 0, width: 1440, height: 74))
+        let area = DesktopDockClearance.workArea(
+            visibleFrame: visible, screenFrame: screen, bands: [band], policy: .keepClear
+        )
+        let reserve = DesktopDockClearance.reserve(visibleFrame: visible, workArea: area)
+        XCTAssertEqual(reserve.height, 82, accuracy: 0.001)
+        XCTAssertEqual(reserve.width, 0, accuracy: 0.001)
+        XCTAssertTrue(DesktopDockClearance.isCovered(
+            CGRect(x: 100, y: 10, width: 200, height: 120), screenFrame: screen, bands: [band]
+        ))
+        XCTAssertFalse(DesktopDockClearance.isCovered(
+            CGRect(x: 100, y: 200, width: 200, height: 120), screenFrame: screen, bands: [band]
+        ))
+    }
+
+    func testPolicyDefaultsAndUnknownValues() {
+        XCTAssertEqual(DesktopDockClearance.policy(raw: nil), .keepClear)
+        XCTAssertEqual(DesktopDockClearance.policy(raw: "nonsense"), .keepClear)
+        XCTAssertEqual(DesktopDockClearance.policy(raw: "allowUnderDock"), .allowUnderDock)
+        XCTAssertEqual(DesktopDockClearance.overlap(raw: nil), .spread)
+        XCTAssertEqual(DesktopDockClearance.overlap(raw: "nonsense"), .spread)
+        XCTAssertEqual(DesktopDockClearance.overlap(raw: "stack"), .stack)
+    }
+
+    func testDockBandsAndLayoutRoundTripThroughTheStateFile() throws {
+        let state = KatiKatiBridgeState(
+            peer: peer(41, BridgeContract.katiKatiBundleID),
+            delegatedSurfaces: [],
+            dockBands: [band(CGRect(x: 0, y: 0, width: 1440, height: 74))],
+            widgetLayout: WidgetLayoutPublication(dockClearance: "allowUnderDock", overlap: "stack")
+        )
+        let file = BridgeFile(url: paths.katiKatiState)
+        try file.write(state)
+        let read = try XCTUnwrap(file.read(KatiKatiBridgeState.self))
+        XCTAssertEqual(read, state)
+        XCTAssertEqual(read.dockBands.first?.rect.height, 74)
+        XCTAssertEqual(read.widgetLayout.dockClearance, "allowUnderDock")
+    }
+
+    func testStateWrittenBeforePlacementExistedStillLoads() throws {
+        let state = KatiKatiBridgeState(peer: peer(41, BridgeContract.katiKatiBundleID),
+                                        delegatedSurfaces: [])
+        let data = try JSONEncoder().encode(state)
+        var object = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: data) as? [String: Any]
+        )
+        object.removeValue(forKey: "dockBands")
+        object.removeValue(forKey: "widgetLayout")
+        let legacy = try JSONSerialization.data(withJSONObject: object)
+        let read = try XCTUnwrap(JSONDecoder().decode(KatiKatiBridgeState.self, from: legacy))
+        XCTAssertEqual(read.dockBands, [])
+        XCTAssertEqual(read.widgetLayout, WidgetLayoutPublication())
+    }
 }
