@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "App/Composition/AppSettingsStore.swift": {
-    "mtime": 1795782129.7438662,
-    "seen": 1795786510.302515,
-    "ast_hash": "56f4764078f2378a072f94347bcb139a",
+    "mtime": 1796040168.105014,
+    "seen": 1796041613.418325,
+    "ast_hash": "21d50635d6e4a58e26b44ef471185325",
     "semantic_hash": ""
   },
   "App/Composition/AutoHideToggleMenuModel.swift": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "App/Entry/AppDelegate.swift": {
-    "mtime": 1795991490.196464,
-    "seen": 1795994960.2288792,
-    "ast_hash": "34bb59567fb532fd88b0bbb681eada8e",
+    "mtime": 1796041353.2295575,
+    "seen": 1796041613.418439,
+    "ast_hash": "cf50dfed5ff0d062a527160aaf18b605",
     "semantic_hash": ""
   },
   "App/Entry/ChipPanelController.swift": {
@@ -648,9 +648,9 @@
     "semantic_hash": ""
   },
   "App/Entry/TaskbarScreenOrchestrator.swift": {
-    "mtime": 1795990994.580437,
-    "seen": 1795994960.229572,
-    "ast_hash": "6d39e3565ae0aaafb2d08bdac20604ea",
+    "mtime": 1796040181.1169262,
+    "seen": 1796041613.41847,
+    "ast_hash": "907b5479de22e03e6bd8a5dcd007f747",
     "semantic_hash": ""
   },
   "App/Entry/TeleprompterWindowController.swift": {
@@ -678,9 +678,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/BehaviourSettingsBlock.swift": {
-    "mtime": 1795990994.5807583,
-    "seen": 1795994960.229604,
-    "ast_hash": "816bb6779879e785720d78999310a136",
+    "mtime": 1796040248.4118023,
+    "seen": 1796041613.4184792,
+    "ast_hash": "f750913e57bd5d1783fd53b593d973aa",
     "semantic_hash": ""
   },
   "App/Scenes/CalendarPanelView.swift": {
@@ -2562,9 +2562,9 @@
     "semantic_hash": "d3d06fcee7f66f95d1a7efd64c4820e9"
   },
   "Core/Support/WindowSnap.swift": {
-    "mtime": 1795990520.543844,
-    "seen": 1795994960.230336,
-    "ast_hash": "bb1482b7db38864a800e2fc8fe9ccdac",
+    "mtime": 1796040610.2666457,
+    "seen": 1796041613.418977,
+    "ast_hash": "e65e4aa5b638665d080dc508dcc7c6a0",
     "semantic_hash": ""
   },
   "Core/Support/WindowSwitcherModel.swift": {
@@ -2958,9 +2958,9 @@
     "semantic_hash": "ff91fe3d118e3cb16a04b0c1664b293c"
   },
   "Platform/Windows/WindowSnapService.swift": {
-    "mtime": 1795991409.5433993,
-    "seen": 1795994960.230528,
-    "ast_hash": "a00db6154468225b8de14cc128bd7591",
+    "mtime": 1796040427.5870266,
+    "seen": 1796041613.419064,
+    "ast_hash": "394facb4145205e39e1b9506f66551c9",
     "semantic_hash": ""
   },
   "Resources/AppIcon.icon/icon.json": {
@@ -3163,9 +3163,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/AppSettingsStoreTests.swift": {
-    "mtime": 1795782361.6469066,
-    "seen": 1795786510.303204,
-    "ast_hash": "cccc78f0146409524cfe75321ef7f23b",
+    "mtime": 1796040284.5068412,
+    "seen": 1796041613.4191098,
+    "ast_hash": "bb03e708ab1e666bc956c2ac36ed960a",
     "semantic_hash": ""
   },
   "Tests/Unit/AppTrackerDisplayAttributionTests.swift": {
@@ -4075,10 +4075,10 @@
     "semantic_hash": "23ee01802ca8483d8b31acaa69dd65cd"
   },
   "Tests/Unit/SolarPhaseTests.swift": {
-    "mtime": 1795545033.6305785,
-    "seen": 1795752234.530813,
-    "ast_hash": "bf9fb86c2b75d619a72431a6cfe79a08",
-    "semantic_hash": "bf9fb86c2b75d619a72431a6cfe79a08"
+    "mtime": 1796041474.0175421,
+    "seen": 1796041613.4192991,
+    "ast_hash": "301cd88df22a7906c01552073305470e",
+    "semantic_hash": ""
   },
   "Tests/Unit/StackAndContextTests.swift": {
     "mtime": 1791999130.954192,
@@ -4375,9 +4375,9 @@
     "semantic_hash": "c761a1854048312afb1b02410e3a9c6e"
   },
   "Tests/Unit/WindowSnapTests.swift": {
-    "mtime": 1795991174.8968346,
-    "seen": 1795994960.2317,
-    "ast_hash": "a7616b33f3f2781c58a9d6b6b738c52d",
+    "mtime": 1796041472.6194708,
+    "seen": 1796041613.4193542,
+    "ast_hash": "a17d176e408f92f9da99acbf97cd78da",
     "semantic_hash": ""
   },
   "Tests/Unit/WindowSubscriptionLedgerTests.swift": {
@@ -5435,9 +5435,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795991374.003896,
-    "seen": 1795994960.232107,
-    "ast_hash": "c0ba93496d65a4ad6c52a44e5ad639a0",
+    "mtime": 1796041353.2299905,
+    "seen": 1796041613.41954,
+    "ast_hash": "25ade594fab85837410b86beeb0ceb71",
     "semantic_hash": ""
   },
   "README.zh-CN.md": {
@@ -8075,10 +8075,10 @@
     "semantic_hash": "aba21168650bc70ac9a306b22d134036"
   },
   "Scripts/live_check_input_hygiene.py": {
-    "mtime": 1795715910.6643944,
-    "seen": 1795752234.524617,
-    "ast_hash": "5ffa10ad6303f9d49c2a61f063ebd48c",
-    "semantic_hash": "5ffa10ad6303f9d49c2a61f063ebd48c"
+    "mtime": 1796040330.23592,
+    "seen": 1796041613.419086,
+    "ast_hash": "1535bf6e941bb23015c963e897db5d6b",
+    "semantic_hash": ""
   },
   "Docs/Archive/Planning/evidence/2026-11-25-control-center/01-settings-control-center.png": {
     "mtime": 1795569337.2902777,
@@ -9611,9 +9611,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/DUAL_DISPLAY_AUTOTILING.md": {
-    "mtime": 1795914490.148016,
-    "seen": 1795914543.1224582,
-    "ast_hash": "20d14d1cf922a12216eae435a18d689b",
+    "mtime": 1796041345.6004288,
+    "seen": 1796041613.419528,
+    "ast_hash": "e6f8d9d108d3e57667133588499074d6",
     "semantic_hash": ""
   },
   "Wallpapers/Aesthetic/README.md": {
