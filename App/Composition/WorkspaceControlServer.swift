@@ -20,6 +20,10 @@ enum WorkspaceControlCommand: Equatable, Sendable {
     case retile
     /// AT-7: opens snApp from a script, the same entry the menu-bar Hub row uses.
     case showSnapPicker
+    /// Phase 5: run any shortcut action by name, through the same dispatch the hot keys use.
+    case run(ShortcutAction)
+    case listWindows
+    case listScreens
 }
 
 /// What the socket talks to (W-10).
@@ -258,8 +262,22 @@ final class WorkspaceControlServer: @unchecked Sendable {
         case "snap":
             return .command(.showSnapPicker)
 
+        case "run":
+            guard parts.count > 1 else { return .error("error expected an action name") }
+            guard let action = AutomationCommand.action(named: parts[1]) else {
+                return .error("error unknown action \(parts[1])")
+            }
+            return .command(.run(action))
+
+        case "list":
+            switch parts.count > 1 ? parts[1].lowercased() : "" {
+            case "windows": return .command(.listWindows)
+            case "screens": return .command(.listScreens)
+            default: return .error("error expected list windows or list screens")
+            }
+
         default:
-            return .error("error unknown command (status, switch, move, layout, pause, resume, retile, snap)")
+            return .error("error unknown command (status, switch, move, layout, pause, resume, retile, snap, run, list)")
         }
     }
 }
@@ -319,6 +337,17 @@ extension TilingEngine: WorkspaceControlTarget {
             guard !SnapPickerController.shared.isVisible else { return "ok snap already open" }
             SnapPickerController.shared.present()
             return "ok snap"
+
+        case .run(let action):
+            guard let perform = ShortcutDispatcher.perform else { return "error app not ready" }
+            perform(action)
+            return "ok run \(action.rawValue)"
+
+        case .listWindows:
+            return WindowAutomationListing.windows()
+
+        case .listScreens:
+            return WindowAutomationListing.screens()
         }
     }
 }

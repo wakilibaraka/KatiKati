@@ -30,8 +30,9 @@ final class SnapPickerModel: ObservableObject {
         onHover?(zone)
     }
 
-    /// Digit key codes, 1…8, in order (AT-7 added the vertical pair and the named sizes).
-    private static let digitCodes: [UInt16] = [18, 19, 20, 21, 23, 22, 26, 28]
+    /// Digit key codes, 1…9 and 0, in order (AT-7 added the vertical pair and the named sizes, the
+    /// Loop-parity rows took the catalog past eight cards).
+    private static let digitCodes: [UInt16] = [18, 19, 20, 21, 23, 22, 26, 28, 25, 29]
 
     /// A fresh open starts with nothing picked, so Return cannot fire a stale card.
     func reset() {

@@ -16,7 +16,17 @@ enum ShortcutAction: String, CaseIterable, Sendable {
     case snapLeftHalf, snapRightHalf, snapTopHalf, snapBottomHalf
     case snapTopLeft, snapTopRight, snapBottomLeft, snapBottomRight
     case snapLeftThird, snapCenterThird, snapRightThird, snapLeftTwoThirds, snapRightTwoThirds
+    /// Loop parity: the vertical thirds and the stacked two-thirds pair.
+    case snapTopThird, snapMiddleThird, snapBottomThird, snapTopTwoThirds, snapBottomTwoThirds
     case snapCenter, snapMaximize
+    /// Loop parity: incremental resize and move, plus the frame history those steps make useful.
+    case windowLarger, windowSmaller
+    case windowGrowTop, windowGrowBottom, windowGrowLeft, windowGrowRight
+    case windowShrinkTop, windowShrinkBottom, windowShrinkLeft, windowShrinkRight
+    case windowMoveUp, windowMoveDown, windowMoveLeft, windowMoveRight
+    case snapUndo, snapRestoreInitial
+    /// Loop parity: tuck the focused window past a screen edge and bring it back on hover.
+    case windowStash
     /// Sends the focused window to the next display, keeping its relative place. Default `.off`.
     case snapNextDisplay
     /// SN-4: a read-only card about the focused window (frame, display, memory, CPU). Default ⌃⌥I.
@@ -194,6 +204,30 @@ enum ShortcutAction: String, CaseIterable, Sendable {
         case .workspacePrevious: return 99
         case .workspaceMoveNext: return 100
         case .workspaceMovePrevious: return 101
+        // Loop parity vertical thirds: ids 104–108 (102 is the inspector, 103 window capture).
+        case .snapTopThird: return 104
+        case .snapMiddleThird: return 105
+        case .snapBottomThird: return 106
+        case .snapTopTwoThirds: return 107
+        case .snapBottomTwoThirds: return 108
+        // Loop parity incremental geometry: ids 109–122, then frame history and stash at 123–125.
+        case .windowLarger: return 109
+        case .windowSmaller: return 110
+        case .windowGrowTop: return 111
+        case .windowGrowBottom: return 112
+        case .windowGrowLeft: return 113
+        case .windowGrowRight: return 114
+        case .windowShrinkTop: return 115
+        case .windowShrinkBottom: return 116
+        case .windowShrinkLeft: return 117
+        case .windowShrinkRight: return 118
+        case .windowMoveUp: return 119
+        case .windowMoveDown: return 120
+        case .windowMoveLeft: return 121
+        case .windowMoveRight: return 122
+        case .snapUndo: return 123
+        case .snapRestoreInitial: return 124
+        case .windowStash: return 125
         }
     }
 
@@ -209,7 +243,13 @@ enum ShortcutAction: String, CaseIterable, Sendable {
         case .snapLeftHalf, .snapRightHalf, .snapTopHalf, .snapBottomHalf,
              .snapTopLeft, .snapTopRight, .snapBottomLeft, .snapBottomRight,
              .snapLeftThird, .snapCenterThird, .snapRightThird, .snapLeftTwoThirds, .snapRightTwoThirds,
-             .snapCenter, .snapNextDisplay, .cursorNextDisplay: return .off
+             .snapTopThird, .snapMiddleThird, .snapBottomThird, .snapTopTwoThirds, .snapBottomTwoThirds,
+             .snapCenter, .snapNextDisplay, .cursorNextDisplay,
+             .windowLarger, .windowSmaller,
+             .windowGrowTop, .windowGrowBottom, .windowGrowLeft, .windowGrowRight,
+             .windowShrinkTop, .windowShrinkBottom, .windowShrinkLeft, .windowShrinkRight,
+             .windowMoveUp, .windowMoveDown, .windowMoveLeft, .windowMoveRight,
+             .snapUndo, .snapRestoreInitial, .windowStash: return .off
         // SN-4: the inspector is a lens worth one chord; it reads, it never writes.
         case .windowInspector: return .key(ShortcutKey(keyCode: 34, modifiers: ShortcutKey.control | ShortcutKey.option))
         // Maximize in place (no new Space) is the one zone worth a default: ⌃⌥M.
@@ -304,8 +344,34 @@ enum ShortcutAction: String, CaseIterable, Sendable {
         case .snapRightThird: return .rightThird
         case .snapLeftTwoThirds: return .leftTwoThirds
         case .snapRightTwoThirds: return .rightTwoThirds
+        case .snapTopThird: return .topThird
+        case .snapMiddleThird: return .middleThird
+        case .snapBottomThird: return .bottomThird
+        case .snapTopTwoThirds: return .topTwoThirds
+        case .snapBottomTwoThirds: return .bottomTwoThirds
         case .snapCenter: return .center
         case .snapMaximize: return .maximize
+        default: return nil
+        }
+    }
+
+    /// The incremental resize or move this action performs, or `nil` for other actions.
+    var geometryIncrement: WindowGeometryIncrement? {
+        switch self {
+        case .windowLarger: return .larger
+        case .windowSmaller: return .smaller
+        case .windowGrowTop: return .growTop
+        case .windowGrowBottom: return .growBottom
+        case .windowGrowLeft: return .growLeft
+        case .windowGrowRight: return .growRight
+        case .windowShrinkTop: return .shrinkTop
+        case .windowShrinkBottom: return .shrinkBottom
+        case .windowShrinkLeft: return .shrinkLeft
+        case .windowShrinkRight: return .shrinkRight
+        case .windowMoveUp: return .moveUp
+        case .windowMoveDown: return .moveDown
+        case .windowMoveLeft: return .moveLeft
+        case .windowMoveRight: return .moveRight
         default: return nil
         }
     }
@@ -851,7 +917,13 @@ extension ShortcutAction {
         case .snapLeftHalf, .snapRightHalf, .snapTopHalf, .snapBottomHalf,
              .snapTopLeft, .snapTopRight, .snapBottomLeft, .snapBottomRight,
              .snapLeftThird, .snapCenterThird, .snapRightThird, .snapLeftTwoThirds, .snapRightTwoThirds,
+             .snapTopThird, .snapMiddleThird, .snapBottomThird, .snapTopTwoThirds, .snapBottomTwoThirds,
              .snapCenter, .snapMaximize, .snapNextDisplay, .cursorNextDisplay, .windowInspector,
+             .windowLarger, .windowSmaller,
+             .windowGrowTop, .windowGrowBottom, .windowGrowLeft, .windowGrowRight,
+             .windowShrinkTop, .windowShrinkBottom, .windowShrinkLeft, .windowShrinkRight,
+             .windowMoveUp, .windowMoveDown, .windowMoveLeft, .windowMoveRight,
+             .snapUndo, .snapRestoreInitial, .windowStash,
              .windowSwitcher, .windowDrawer, .spaceNext, .spacePrevious, .dockFocus:
             return .windowAndSnap
         case .toggleTiling, .cycleTilingLayout, .tilingFocusNext, .tilingFocusPrevious,
@@ -1036,3 +1108,10 @@ extension ShortcutKey {
     }
 }
 
+
+/// The app installs its one shortcut dispatch here at launch. The control socket and the URL handler
+/// can then run an action without referencing `AppDelegate`, which the test target does not compile.
+@MainActor
+enum ShortcutDispatcher {
+    static var perform: ((ShortcutAction) -> Void)?
+}

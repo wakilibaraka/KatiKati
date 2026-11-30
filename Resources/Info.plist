@@ -22,6 +22,7 @@
       <key>CFBundleURLSchemes</key>
       <array>
         <string>wijeti</string>
+        <string>katikati</string>
       </array>
       <key>CFBundleTypeRole</key>
       <string>Viewer</string>

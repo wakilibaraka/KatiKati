@@ -42,8 +42,8 @@ final class SnapPickerModelTests: XCTestCase {
         let model = SnapPickerModel()
         model.move(by: 1)                       // halves, left
         model.moveByRow(1)
-        XCTAssertEqual(model.selected, 4)        // the vertical pair's card lives a row down
-        XCTAssertEqual(model.selectedZone, .topHalf)
+        XCTAssertEqual(model.selected, 4)        // the horizontal two-thirds card lives a row down
+        XCTAssertEqual(model.selectedZone, .leftTwoThirds)
         model.moveByRow(-1)
         XCTAssertEqual(model.selected, 0)
         XCTAssertEqual(model.selectedZone, .leftHalf)
@@ -56,11 +56,11 @@ final class SnapPickerModelTests: XCTestCase {
         XCTAssertEqual(model.selectedZone, .leftHalf)
         model.move(by: 4)                       // quarters, bottom-left
         XCTAssertEqual(model.selectedZone, .bottomLeft)
-        model.moveByRow(1)                      // card 5 has a single shape
+        model.moveByRow(1)                      // card 5 has two shapes; area 3 falls back to the first
         XCTAssertEqual(model.selected, 5)
-        XCTAssertEqual(model.selectedZone, .center)
+        XCTAssertEqual(model.selectedZone, .topTwoThirds)
         model.moveByRow(1)                      // 5 + 4 is past the last card: clamped
-        XCTAssertEqual(model.selected, 7)
+        XCTAssertEqual(model.selected, 9)
         XCTAssertEqual(model.selectedZone, .maximize)
     }
 }
@@ -125,7 +125,7 @@ final class WindowSnapTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(u.minX, 0); XCTAssertGreaterThanOrEqual(u.minY, 0)
             XCTAssertLessThanOrEqual(u.maxX, 1.000001); XCTAssertLessThanOrEqual(u.maxY, 1.000001)
         }
-        XCTAssertEqual(SnapPosition.allCases.count, 16, "AT-7 added the focus size")
+        XCTAssertEqual(SnapPosition.allCases.count, 21, "AT-7's focus size plus the Loop-parity vertical thirds")
     }
 
     func testSnapZonePlannerResolvesEdgesAndCornersOnly() {
@@ -148,6 +148,7 @@ final class WindowSnapTests: XCTestCase {
         let area = CGRect(x: 100, y: 50, width: 900, height: 600)
         XCTAssertEqual(SnapZonePlanner.zones(in: area, layout: .edgesAndCorners).count, 8)
         XCTAssertEqual(SnapZonePlanner.zones(in: area, layout: .thirds).count, 5)
+        XCTAssertEqual(SnapZonePlanner.zones(in: area, layout: .verticalThirds).count, 5)
         XCTAssertEqual(SnapZonePlanner.zones(in: area, layout: .centerAndMaximize).count, 2)
         for zone in SnapZonePlanner.zones(in: area, layout: .thirds) {
             XCTAssertTrue(area.contains(zone.frame))
@@ -177,6 +178,11 @@ final class WindowSnapTests: XCTestCase {
         XCTAssertEqual(SnapZonePlanner.resolve(at: CGPoint(x: 200, y: 350), in: area, layout: .thirds)?.position, .leftThird)
         XCTAssertEqual(SnapZonePlanner.resolve(at: CGPoint(x: 550, y: 350), in: area, layout: .thirds)?.position, .centerThird)
         XCTAssertEqual(SnapZonePlanner.resolve(at: CGPoint(x: 950, y: 350), in: area, layout: .thirds)?.position, .rightThird)
+        // Vertical thirds: Cocoa y grows upward, so the top band is the high fraction.
+        XCTAssertEqual(SnapZonePlanner.resolve(at: CGPoint(x: 550, y: 600), in: area, layout: .verticalThirds)?.position, .topThird)
+        XCTAssertEqual(SnapZonePlanner.resolve(at: CGPoint(x: 550, y: 350), in: area, layout: .verticalThirds)?.position, .middleThird)
+        XCTAssertEqual(SnapZonePlanner.resolve(at: CGPoint(x: 550, y: 80), in: area, layout: .verticalThirds)?.position, .bottomThird)
+        XCTAssertNil(SnapZonePlanner.resolve(at: CGPoint(x: 0, y: 0), in: area, layout: .verticalThirds))
 
         XCTAssertEqual(SnapZonePlanner.resolve(at: CGPoint(x: 550, y: 350), in: area, layout: .centerAndMaximize)?.position, .center)
         XCTAssertEqual(SnapZonePlanner.resolve(at: CGPoint(x: 110, y: 60), in: area, layout: .centerAndMaximize)?.position, .maximize)
@@ -510,7 +516,7 @@ extension WindowSnapTests {
         let everyZone = SnapLayoutCatalog.presets.flatMap(\.zones)
         XCTAssertTrue(everyZone.contains(.topHalf), "AT-7 added the vertical pair")
         XCTAssertTrue(everyZone.contains(.bottomHalf))
-        XCTAssertEqual(SnapLayoutCatalog.presets.count, 8, "two rows of four")
+        XCTAssertEqual(SnapLayoutCatalog.presets.count, 10, "ten cards, three rows of four")
     }
 
     func testSnapCatalogCoversPickerZonesWithoutRepeatingOne() {
@@ -519,8 +525,10 @@ extension WindowSnapTests {
         XCTAssertEqual(Set(everyZone), [.leftHalf, .rightHalf, .topLeft, .topRight, .bottomLeft, .bottomRight,
                                         .leftThird, .centerThird, .rightThird,
                                         .leftTwoThirds, .rightTwoThirds, .maximize,
+                                        .topThird, .middleThird, .bottomThird,
+                                        .topTwoThirds, .bottomTwoThirds,
                                         .topHalf, .bottomHalf, .center, .focus])
-        XCTAssertEqual(everyZone.count, 16)
+        XCTAssertEqual(everyZone.count, 21)
     }
 
     func testSnapCatalogSchematicStaysInsideTheCard() {
@@ -675,7 +683,7 @@ final class SnapPickerGeometryTests: XCTestCase {
     /// badge ate 18 of the 68 pt caption row. Every title must fit the measure the card gives it at
     /// every density, so this measures the real font instead of trusting the layout.
     func testEveryCatalogTitleFitsItsCaptionMeasure() {
-        XCTAssertEqual(SnapLayoutCatalog.presets.count, 8)
+        XCTAssertEqual(SnapLayoutCatalog.presets.count, 10)
         for density in SnapGridDensity.allCases {
             for preset in SnapLayoutCatalog.presets {
                 let title = SnapLayoutCatalog.titleKey(for: preset)
@@ -704,9 +712,13 @@ final class SnapPickerGeometryTests: XCTestCase {
             let grid = density.gridSize(cardCount: 8)
             XCTAssertEqual(grid.width, 4 * density.cardSize.width + 3 * density.spacing)
             XCTAssertEqual(grid.height, 2 * density.cardSize.height + density.spacing)
-            let panel = density.panelSize(cardCount: 8)
-            XCTAssertEqual(panel.width, grid.width + density.padding * 2)
-            XCTAssertEqual(panel.height, grid.height + density.padding * 2
+            // Ten cards fill three rows; the panel grows by exactly one row plus its gutter.
+            let tall = density.gridSize(cardCount: 10)
+            XCTAssertEqual(tall.height, 3 * density.cardSize.height + 2 * density.spacing)
+            XCTAssertEqual(tall.width, grid.width)
+            let panel = density.panelSize(cardCount: 10)
+            XCTAssertEqual(panel.width, tall.width + density.padding * 2)
+            XCTAssertEqual(panel.height, tall.height + density.padding * 2
                            + SnapPanelHeader.height + SnapPanelHeader.gap)
         }
     }
@@ -730,9 +742,9 @@ final class SnapPickerGeometryTests: XCTestCase {
         }
     }
 
-    func testCatalogHasTwoRowsOfFourLabelledCards() {
-        XCTAssertEqual(SnapLayoutCatalog.presets.count, 8)
-        XCTAssertEqual(Set(SnapLayoutCatalog.presets.map(\.id)).count, 8)
+    func testCatalogHasTenLabelledCards() {
+        XCTAssertEqual(SnapLayoutCatalog.presets.count, 10)
+        XCTAssertEqual(Set(SnapLayoutCatalog.presets.map(\.id)).count, 10)
         XCTAssertEqual(SnapLayoutCatalog.presets.first?.id, "halves")
         XCTAssertEqual(SnapLayoutCatalog.presets.last?.id, "maximize")
         for preset in SnapLayoutCatalog.presets {

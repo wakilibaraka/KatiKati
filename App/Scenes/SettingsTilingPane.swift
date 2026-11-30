@@ -208,6 +208,25 @@ struct SettingsTilingPane: View {
 
         }
 
+        SettingsCard(Text("Window Stash")) {
+            SettingsToggleRow(
+                Text("Stash Windows at the Screen Edge"),
+                isOn: Binding(
+                    get: { store.windowStashEnabled },
+                    set: { store.setWindowStashEnabled($0) }
+                ),
+                note: Text("Moves the focused window mostly past the left or right screen edge and leaves a sliver. Move the pointer onto the sliver to bring it back. Off by default.")
+            )
+            if store.windowStashEnabled {
+                SettingsDivider()
+                SettingsButtonRow(
+                    Text("Stash or Restore the Focused Window"),
+                    note: Text("Assign Stash or Restore Window under Shortcuts to do this from the keyboard."),
+                    action: { WindowStashService.shared.toggleFocusedWindow() }
+                )
+            }
+        }
+
         SettingsCard(Text("How It Works")) {
             SettingsNote(Text("New windows join the layout by themselves. Drag or resize a window and it is left alone until you press Re-tile. Apps in the floating list are never tiled. Full-screen windows are left alone, and windows that would end up too small stay as they are."))
             SettingsNote(Text("Snap zones (halves, quarters, thirds) move one window to a spot you pick. They work with tiling on or off; a snapped window stays where you put it."))

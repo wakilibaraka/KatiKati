@@ -221068,6 +221068,550 @@
           }
         }
       }
+    },
+    "Top Third": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Oberes Drittel" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Top Third" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tercio superior" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Tercio superior" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Tiers supérieur" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Terzo superiore" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "上3分の1" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "위쪽 1/3" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Terço superior" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Terço superior" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "上三分之一" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "上三分之一" } }
+      }
+    },
+    "Middle Third": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Mittleres Drittel" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Middle Third" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tercio central" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Tercio central" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Tiers central" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Terzo centrale" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "中央3分の1" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "가운데 1/3" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Terço central" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Terço central" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "中三分之一" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "中三分之一" } }
+      }
+    },
+    "Bottom Third": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Unteres Drittel" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Bottom Third" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tercio inferior" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Tercio inferior" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Tiers inférieur" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Terzo inferiore" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "下3分の1" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "아래쪽 1/3" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Terço inferior" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Terço inferior" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "下三分之一" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "下三分之一" } }
+      }
+    },
+    "Top Two Thirds": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Obere zwei Drittel" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Top Two Thirds" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Dos tercios superiores" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Dos tercios superiores" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Deux tiers supérieurs" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Due terzi superiori" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "上3分の2" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "위쪽 2/3" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Dois terços superiores" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Dois terços superiores" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "上三分之二" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "上三分之二" } }
+      }
+    },
+    "Bottom Two Thirds": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Untere zwei Drittel" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Bottom Two Thirds" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Dos tercios inferiores" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Dos tercios inferiores" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Deux tiers inférieurs" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Due terzi inferiori" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "下3分の2" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "아래쪽 2/3" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Dois terços inferiores" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Dois terços inferiores" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "下三分之二" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "下三分之二" } }
+      }
+    },
+    "Three Rows": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Drei Reihen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Three Rows" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tres filas" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Tres filas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Trois rangées" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Tre righe" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "3行" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "3줄" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Três linhas" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Três linhas" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "三行" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "三行" } }
+      }
+    },
+    "Vertical ⅔": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Vertikal ⅔" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Vertical ⅔" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Vertical ⅔" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Vertical ⅔" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Vertical ⅔" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Verticale ⅔" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "縦2/3" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "세로 ⅔" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Vertical ⅔" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Vertical ⅔" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "纵向 ⅔" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "縱向 ⅔" } }
+      }
+    },
+    "Snap Top Third": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Oben ⅓" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Snap Top Third" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tercio superior" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Tercio superior" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Tiers supérieur" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Terzo superiore" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "上1/3" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "위쪽 3분의 1" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Terço superior" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Terço superior" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "上三分之一" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "上三分之一" } }
+      }
+    },
+    "Snap Middle Third": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Mitte ⅓" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Snap Middle Third" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tercio central" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Tercio central" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Tiers central" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Terzo centrale" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "中央1/3" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "가운데 3분의 1" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Terço central" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Terço central" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "中间三分之一" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "中間三分之一" } }
+      }
+    },
+    "Snap Bottom Third": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Unten ⅓" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Snap Bottom Third" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Tercio inferior" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Tercio inferior" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Tiers inférieur" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Terzo inferiore" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "下1/3" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "아래쪽 3분의 1" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Terço inferior" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Terço inferior" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "下三分之一" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "下三分之一" } }
+      }
+    },
+    "Snap Top Two-Thirds": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Oben ⅔" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Snap Top Two-Thirds" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Dos tercios arriba" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Dos tercios arriba" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Deux tiers haut" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Due terzi superiore" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "上2/3" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "위쪽 2/3" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Dois terços superior" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Dois terços superior" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "上三分之二" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "上三分之二" } }
+      }
+    },
+    "Snap Bottom Two-Thirds": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Unten ⅔" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Snap Bottom Two-Thirds" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Dos tercios abajo" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Dos tercios abajo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Deux tiers bas" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Due terzi inferiore" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "下2/3" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "아래쪽 2/3" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Dois terços inferior" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Dois terços inferior" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "下三分之二" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "下三分之二" } }
+      }
+    },
+    "Make Window Larger": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster vergrößern" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Make Window Larger" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ampliar ventana" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Ampliar ventana" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Agrandir la fenêtre" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Ingrandisci la finestra" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを大きく" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 크게" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Aumentar janela" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Aumentar janela" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "放大窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "放大視窗" } }
+      }
+    },
+    "Make Window Smaller": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster verkleinern" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Make Window Smaller" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reducir ventana" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Reducir ventana" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réduire la fenêtre" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Riduci la finestra" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを小さく" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 작게" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Diminuir janela" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Diminuir janela" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "缩小窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "縮小視窗" } }
+      }
+    },
+    "Grow Window Up": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster nach oben erweitern" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Grow Window Up" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ampliar ventana hacia arriba" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Ampliar ventana hacia arriba" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Agrandir la fenêtre vers le haut" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Estendi la finestra verso l'alto" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを上に広げる" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 위로 확장" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Ampliar janela para cima" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Ampliar janela para cima" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "向上扩展窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "向上擴展視窗" } }
+      }
+    },
+    "Grow Window Down": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster nach unten erweitern" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Grow Window Down" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ampliar ventana hacia abajo" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Ampliar ventana hacia abajo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Agrandir la fenêtre vers le bas" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Estendi la finestra verso il basso" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを下に広げる" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 아래로 확장" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Ampliar janela para baixo" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Ampliar janela para baixo" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "向下扩展窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "向下擴展視窗" } }
+      }
+    },
+    "Grow Window Left": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster nach links erweitern" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Grow Window Left" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ampliar ventana hacia la izquierda" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Ampliar ventana hacia la izquierda" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Agrandir la fenêtre vers la gauche" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Estendi la finestra verso sinistra" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを左に広げる" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 왼쪽으로 확장" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Ampliar janela para a esquerda" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Ampliar janela para a esquerda" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "向左扩展窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "向左擴展視窗" } }
+      }
+    },
+    "Grow Window Right": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster nach rechts erweitern" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Grow Window Right" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ampliar ventana hacia la derecha" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Ampliar ventana hacia la derecha" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Agrandir la fenêtre vers la droite" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Estendi la finestra verso destra" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを右に広げる" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 오른쪽으로 확장" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Ampliar janela para a direita" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Ampliar janela para a direita" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "向右扩展窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "向右擴展視窗" } }
+      }
+    },
+    "Shrink Window from Top": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster von oben verkleinern" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Shrink Window from Top" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reducir ventana desde arriba" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Reducir ventana desde arriba" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réduire la fenêtre par le haut" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Riduci la finestra dall'alto" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを上から縮める" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 위에서 줄이기" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Reduzir janela a partir do topo" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Reduzir janela a partir do topo" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "从顶部缩小窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "從頂部縮小視窗" } }
+      }
+    },
+    "Shrink Window from Bottom": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster von unten verkleinern" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Shrink Window from Bottom" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reducir ventana desde abajo" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Reducir ventana desde abajo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réduire la fenêtre par le bas" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Riduci la finestra dal basso" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを下から縮める" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 아래에서 줄이기" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Reduzir janela a partir da base" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Reduzir janela a partir da base" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "从底部缩小窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "從底部縮小視窗" } }
+      }
+    },
+    "Shrink Window from Left": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster von links verkleinern" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Shrink Window from Left" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reducir ventana desde la izquierda" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Reducir ventana desde la izquierda" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réduire la fenêtre par la gauche" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Riduci la finestra da sinistra" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを左から縮める" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 왼쪽에서 줄이기" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Reduzir janela a partir da esquerda" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Reduzir janela a partir da esquerda" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "从左侧缩小窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "從左側縮小視窗" } }
+      }
+    },
+    "Shrink Window from Right": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster von rechts verkleinern" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Shrink Window from Right" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reducir ventana desde la derecha" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Reducir ventana desde la derecha" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réduire la fenêtre par la droite" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Riduci la finestra da destra" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを右から縮める" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 오른쪽에서 줄이기" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Reduzir janela a partir da direita" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Reduzir janela a partir da direita" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "从右侧缩小窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "從右側縮小視窗" } }
+      }
+    },
+    "Move Window Up": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster nach oben bewegen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Move Window Up" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mover ventana hacia arriba" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Mover ventana hacia arriba" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Déplacer la fenêtre vers le haut" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Sposta la finestra in alto" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを上へ移動" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 위로 이동" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Mover janela para cima" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Mover janela para cima" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "向上移动窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "向上移動視窗" } }
+      }
+    },
+    "Move Window Down": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster nach unten bewegen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Move Window Down" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mover ventana hacia abajo" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Mover ventana hacia abajo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Déplacer la fenêtre vers le bas" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Sposta la finestra in basso" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを下へ移動" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 아래로 이동" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Mover janela para baixo" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Mover janela para baixo" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "向下移动窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "向下移動視窗" } }
+      }
+    },
+    "Move Window Left": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster nach links bewegen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Move Window Left" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mover ventana hacia la izquierda" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Mover ventana hacia la izquierda" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Déplacer la fenêtre vers la gauche" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Sposta la finestra a sinistra" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを左へ移動" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 왼쪽으로 이동" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Mover janela para a esquerda" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Mover janela para a esquerda" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "向左移动窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "向左移動視窗" } }
+      }
+    },
+    "Move Window Right": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster nach rechts bewegen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Move Window Right" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mover ventana hacia la derecha" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Mover ventana hacia la derecha" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Déplacer la fenêtre vers la droite" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Sposta la finestra a destra" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを右へ移動" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 오른쪽으로 이동" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Mover janela para a direita" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Mover janela para a direita" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "向右移动窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "向右移動視窗" } }
+      }
+    },
+    "Undo Window Move": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fensterbewegung rückgängig machen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Undo Window Move" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Deshacer movimiento de ventana" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Deshacer movimiento de ventana" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Annuler le déplacement de la fenêtre" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Annulla spostamento finestra" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウの移動を元に戻す" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 이동 실행 취소" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Desfazer movimento da janela" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Anular movimento da janela" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "撤销窗口移动" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "復原視窗移動" } }
+      }
+    },
+    "Restore Initial Window Frame": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Ursprüngliche Fenstergröße wiederherstellen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Restore Initial Window Frame" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Restaurar marco inicial de la ventana" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Restaurar marco inicial de la ventana" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Restaurer la position initiale de la fenêtre" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Ripristina posizione iniziale finestra" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを初期位置に戻す" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 초기 위치로 복원" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Restaurar posição inicial da janela" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Restaurar posição inicial da janela" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "恢复窗口初始位置" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "還原視窗初始位置" } }
+      }
+    },
+    "Stash or Restore Window": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster parken oder zurückholen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Stash or Restore Window" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Guardar o restaurar ventana" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Guardar o restaurar ventana" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Masquer ou restaurer la fenêtre" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Nascondi o ripristina finestra" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを退避または復元" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 숨기기 또는 복원" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Guardar ou restaurar janela" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Guardar ou restaurar janela" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "收纳或恢复窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "收納或還原視窗" } }
+      }
+    },
+    "Window Stash": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster parken" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Window Stash" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Guardado de ventanas" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Guardado de ventanas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Masquage de fenêtres" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Ripostiglio finestre" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウの退避" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윈도우 보관" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Guardar janelas" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Guardar janelas" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "窗口收纳" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "視窗收納" } }
+      }
+    },
+    "Stash Windows at the Screen Edge": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Fenster am Bildschirmrand parken" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Stash Windows at the Screen Edge" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Guardar ventanas en el borde de la pantalla" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Guardar ventanas en el borde de la pantalla" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Masquer les fenêtres au bord de l'écran" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Nascondi le finestre al bordo dello schermo" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウインドウを画面端に退避" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "화면 가장자리에 윈도우 보관" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Guardar janelas na borda da tela" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Guardar janelas na margem do ecrã" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "将窗口收纳到屏幕边缘" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "將視窗收納到螢幕邊緣" } }
+      }
+    },
+    "Moves the focused window mostly past the left or right screen edge and leaves a sliver. Move the pointer onto the sliver to bring it back. Off by default.": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Schiebt das aktive Fenster größtenteils über den linken oder rechten Bildschirmrand und lässt einen schmalen Streifen stehen. Zeigt man mit dem Mauszeiger darauf, kommt es zurück. Standardmäßig aus." } },
+        "en": { "stringUnit": { "state": "translated", "value": "Moves the focused window mostly past the left or right screen edge and leaves a sliver. Move the pointer onto the sliver to bring it back. Off by default." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mueve la ventana activa casi por completo más allá del borde izquierdo o derecho de la pantalla y deja una franja. Coloca el puntero sobre la franja para recuperarla. Desactivado de forma predeterminada." } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Mueve la ventana activa casi por completo más allá del borde izquierdo o derecho de la pantalla y deja una franja. Coloca el puntero sobre la franja para recuperarla. Desactivado de forma predeterminada." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Déplace la fenêtre active presque entièrement au-delà du bord gauche ou droit de l'écran en laissant un filet visible. Placez le pointeur sur ce filet pour la faire revenir. Désactivé par défaut." } },
+        "it": { "stringUnit": { "state": "translated", "value": "Sposta la finestra attiva quasi completamente oltre il bordo sinistro o destro dello schermo lasciando una striscia. Porta il puntatore sulla striscia per farla tornare. Disattivato per impostazione predefinita." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "選択中のウインドウを画面の左右の端の外へほぼ移動し、細い部分だけを残します。その部分にポインタを合わせると戻ります。初期設定ではオフです。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "선택한 윈도우를 화면 왼쪽이나 오른쪽 가장자리 너머로 거의 이동해 가느다란 부분만 남깁니다. 그 부분에 포인터를 올리면 다시 나타납니다. 기본값은 꺼짐입니다." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Move a janela em foco quase totalmente para além da borda esquerda ou direita da tela e deixa uma faixa visível. Coloque o ponteiro sobre a faixa para trazê-la de volta. Desativado por padrão." } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Move a janela em foco quase totalmente para além da margem esquerda ou direita do ecrã e deixa uma faixa visível. Coloque o ponteiro sobre a faixa para a trazer de volta. Desativado por predefinição." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "将当前窗口移到屏幕左边缘或右边缘之外，只留一条窄边。将指针移到窄边上即可恢复。默认关闭。" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "將目前的視窗移到螢幕左邊或右邊之外，只留一條窄邊。將指標移到窄邊上即可恢復。預設關閉。" } }
+      }
+    },
+    "Stash or Restore the Focused Window": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Aktives Fenster parken oder zurückholen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Stash or Restore the Focused Window" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Guardar o restaurar la ventana activa" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Guardar o restaurar la ventana activa" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Masquer ou restaurer la fenêtre active" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Nascondi o ripristina la finestra attiva" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "選択中のウインドウを退避または復元" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "선택한 윈도우 보관 또는 복원" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Guardar ou restaurar a janela em foco" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Guardar ou restaurar a janela em foco" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "收纳或恢复当前窗口" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "收納或還原目前的視窗" } }
+      }
+    },
+    "Assign Stash or Restore Window under Shortcuts to do this from the keyboard.": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Weise unter Tastenkürzel „Fenster parken oder zurückholen“ zu, um dies über die Tastatur zu tun." } },
+        "en": { "stringUnit": { "state": "translated", "value": "Assign Stash or Restore Window under Shortcuts to do this from the keyboard." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Asigna «Guardar o restaurar ventana» en Atajos para hacerlo desde el teclado." } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Asigna «Guardar o restaurar ventana» en Atajos para hacerlo desde el teclado." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Attribuez « Masquer ou restaurer la fenêtre » dans Raccourcis pour le faire au clavier." } },
+        "it": { "stringUnit": { "state": "translated", "value": "Assegna «Nascondi o ripristina finestra» in Scorciatoie per farlo dalla tastiera." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "キーボードから行うには、ショートカットで「ウインドウを退避または復元」を割り当ててください。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "키보드로 실행하려면 단축키에서 ‘윈도우 숨기기 또는 복원’을 지정하십시오." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Atribua “Guardar ou restaurar janela” em Atalhos para fazer isso pelo teclado." } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Atribua «Guardar ou restaurar janela» em Atalhos para o fazer pelo teclado." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "在“快捷键”中为“收纳或恢复窗口”指定快捷键，即可用键盘操作。" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "在「快速鍵」中為「收納或還原視窗」指定快速鍵，即可用鍵盤操作。" } }
+      }
     }
   },
   "version" : "1.0"

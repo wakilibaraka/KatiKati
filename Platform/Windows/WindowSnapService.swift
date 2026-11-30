@@ -94,20 +94,90 @@ enum WindowSnapService {
         let quartzArea = CGRect(origin: SnapPosition.accessibilityOrigin(of: area, primaryMaxY: primary.maxY), size: area.size)
 
         // Maximize is a toggle: pressing it on an already-maximized window puts the old frame back.
-        let key = Int(bitPattern: CFHash(window))
+        let key = historyKey(for: window)
         let current = frame(of: window)
-        if position == .maximize, let current, let saved = previousFrames[key],
+        if position == .maximize, let current, let saved = frameHistory.previousFrame(for: key),
            abs(current.width - quartzTarget.width) <= 2, abs(current.height - quartzTarget.height) <= 2 {
-            previousFrames[key] = nil
+            frameHistory.forget(window: key)
             place(window, quartzFrame: saved, within: nil)
             return .moved
         }
-        if let current, !(position == .maximize && previousFrames[key] != nil) { previousFrames[key] = current }
+        if let current { frameHistory.record(window: key, frame: current) }
         place(window, quartzFrame: quartzTarget, within: quartzArea)
         if let cgID = AXWindowReader.cgWindowID(for: window) {
             TilingEngine.shared.releaseWindow(cgWindowID: cgID)
         }
         return .moved
+    }
+
+    /// Incremental resize or move, in work-area coordinates. One entry point for the fourteen
+    /// larger/smaller, grow/shrink and move shortcuts; the arithmetic is `WindowGeometryIncrement`
+    /// (adapted from Loop, GPL-3.0).
+    @discardableResult
+    static func apply(_ increment: WindowGeometryIncrement,
+                      step: CGFloat = WindowGeometryIncrement.defaultStep) -> Outcome {
+        guard AXIsProcessTrusted() else { return .needsAccessibility }
+        guard let context = focusedWindowContext() else { return .noWindow }
+        let target = increment.frame(from: context.cocoaFrame, in: context.workArea, step: step)
+        guard target != context.cocoaFrame else { return .moved }
+
+        pruneHistory()
+        let key = historyKey(for: context.window)
+        if let current = frame(of: context.window) { frameHistory.record(window: key, frame: current) }
+        place(context.window, quartzFrame: context.quartz(target), within: context.quartz(context.workArea))
+        if let cgID = AXWindowReader.cgWindowID(for: context.window) {
+            TilingEngine.shared.releaseWindow(cgWindowID: cgID)
+        }
+        return .moved
+    }
+
+    /// Step the focused window back one recorded frame (Snap Undo).
+    @discardableResult
+    static func undo() -> Outcome {
+        guard AXIsProcessTrusted() else { return .needsAccessibility }
+        guard let context = focusedWindowContext() else { return .noWindow }
+        pruneHistory()
+        guard let previous = frameHistory.undo(window: historyKey(for: context.window)) else { return .noWindow }
+        place(context.window, quartzFrame: previous, within: nil)
+        if let cgID = AXWindowReader.cgWindowID(for: context.window) {
+            TilingEngine.shared.releaseWindow(cgWindowID: cgID)
+        }
+        return .moved
+    }
+
+    /// Put the focused window back where it was before its first KatiKati geometry change.
+    @discardableResult
+    static func restoreInitialFrame() -> Outcome {
+        guard AXIsProcessTrusted() else { return .needsAccessibility }
+        guard let context = focusedWindowContext() else { return .noWindow }
+        pruneHistory()
+        let key = historyKey(for: context.window)
+        guard let initial = frameHistory.initialFrame(for: key) else { return .noWindow }
+        frameHistory.clearUndoTrail(window: key)
+        place(context.window, quartzFrame: initial, within: nil)
+        if let cgID = AXWindowReader.cgWindowID(for: context.window) {
+            TilingEngine.shared.releaseWindow(cgWindowID: cgID)
+        }
+        return .moved
+    }
+
+    /// The focused window plus the frames new geometry code needs, all in one read.
+    static func focusedWindowContext()
+    -> (window: AXUIElement, cocoaFrame: CGRect, workArea: CGRect, quartz: (CGRect) -> CGRect)? {
+        guard let app = NSWorkspace.shared.frontmostApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier,
+              let primary = NSScreen.screens.first?.frame else { return nil }
+        let appElement = AXMessagingPolicy.applyTimeout(AXUIElementCreateApplication(app.processIdentifier))
+        var windowRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(appElement, kAXFocusedWindowAttribute as CFString, &windowRef) == .success,
+              let windowRef, CFGetTypeID(windowRef) == AXUIElementGetTypeID() else { return nil }
+        let window = AXMessagingPolicy.applyTimeout(windowRef as! AXUIElement)
+        guard isTileable(window), let quartzFrame = frame(of: window),
+              let screen = screenContaining(window, primaryMaxY: primary.maxY) ?? NSScreen.main else { return nil }
+        let cocoa = CGRect(x: quartzFrame.minX, y: primary.maxY - quartzFrame.maxY,
+                           width: quartzFrame.width, height: quartzFrame.height)
+        return (window, cocoa, workArea(of: screen),
+                { CGRect(origin: SnapPosition.accessibilityOrigin(of: $0, primaryMaxY: primary.maxY), size: $0.size) })
     }
 
     /// Moves the focused window to the next display, keeping its relative position and size in the work area.
@@ -138,8 +208,22 @@ enum WindowSnapService {
         return .moved
     }
 
-    /// Frames to return to after a maximize, keyed by the AX element's hash (shortcut: in memory, lost on relaunch).
-    private static var previousFrames: [Int: CGRect] = [:]
+    /// Frames to step back through, keyed by the window's CGWindowID (in memory, lost on relaunch).
+    /// Shared by the maximize toggle, Snap Undo, restore-initial and the incremental actions.
+    private static var frameHistory = WindowFrameHistory()
+
+    static func historyKey(for window: AXUIElement) -> Int {
+        if let id = AXWindowReader.cgWindowID(for: window) { return Int(id) }
+        return Int(bitPattern: CFHash(window))
+    }
+
+    /// Drop windows that have closed since the last geometry change.
+    private static func pruneHistory() {
+        let listed = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements],
+                                                kCGNullWindowID) as? [[String: Any]] ?? []
+        let live = Set(listed.compactMap { $0[kCGWindowNumber as String] as? Int })
+        frameHistory.prune(keeping: live)
+    }
 
     /// A window layout may touch: not native-fullscreen, not minimized, a standard resizable window.
     nonisolated static func isTileable(_ window: AXUIElement) -> Bool {

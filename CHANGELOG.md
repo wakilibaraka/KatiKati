@@ -4,6 +4,15 @@ All notable changes to KatiKati are documented in this file.
 
 ## [Unreleased]
 
+### Added — window management parity with Loop
+- **Vertical thirds**: snApp gains Three Rows (top / middle / bottom third) and Vertical ⅔ (top or bottom two thirds), taking the picker to 10 cards. The new `SnapPosition` cases drive the planner, the picker, the radial dial and five new shortcuts, so every surface sees the same zones.
+- **Resize and move increments**: Make Window Larger / Smaller, Grow and Shrink per edge, and Move up / down / left / right, 20 pt per press with a 100 pt floor and work-area clamping (`Core/Support/WindowGeometryIncrement.swift`).
+- **Snap Undo and Restore Initial Window Frame**: the maximize toggle's one-deep memory became a bounded 24-step per-window history (`WindowFrameHistory`), pruned when windows close.
+- **Window Stash** (off by default, Tiling settings): tucks the focused window mostly past the left or right screen edge through the existing Accessibility path and brings it back when the pointer reaches the sliver. The reveal strip reuses the music card's `MusicEdgeStash` geometry; pending stashes are restored on quit and on the next launch.
+- **Automation**: `katikati://run/<action>`, `katikati://list/windows` and `katikati://list/screens`, plus `run <action>`, `list windows` and `list screens` on the control socket and a thin `Scripts/katikati` CLI. All of them dispatch through the same `performShortcutAction` the hot keys use.
+- The geometry and history logic is adapted from **Loop** (GPL-3.0, https://github.com/MrKai77/Loop); the adapted files carry a note and no Loop assets, icons or localisations were copied. KatiKati is GPL-3.0 as well.
+- 34 new strings in all 12 gate locales.
+
 ### Added — dock clearance shared with Wijeti
 - Dock II publishes its strip on each display into `katikati-state.json` (`dockBands`) together with the
   placement policy the desktop boxes run (`widgetLayout`) — on the 20 s live feed, on display changes and

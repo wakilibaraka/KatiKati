@@ -6,6 +6,7 @@ import ServiceManagement
 import QuartzCore
 import SwiftUI
 import UserNotifications
+import OSLog
 import os
 
 @MainActor
@@ -467,7 +468,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// installer the Settings row uses; a malformed or unknown link is logged and dropped, and
     /// nothing is added on the way.
     func application(_ application: NSApplication, open urls: [URL]) {
-        for url in urls { handleWijetiURL(url) }
+        for url in urls {
+            if url.scheme?.lowercased() == AutomationCommand.scheme {
+                handleAutomationURL(url)
+            } else {
+                _ = handleWijetiURL(url)
+            }
+        }
     }
 
     @discardableResult
@@ -508,6 +515,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private var pendingWijetiURLs = WijetiURLQueue()
     private var normalLaunchStarted = false
+    /// `katikati://` links that arrive before the launch has finished wiring its services.
+    private var pendingAutomationURLs: [URL] = []
     private var ownsSafeLaunchMarker = false
     private var safetyObservers: [NSObjectProtocol] = []
     private var privacyObservers: [NSObjectProtocol] = []
@@ -605,8 +614,157 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// One dispatch point for every shortcut, shared by Carbon hot keys, the hyper key, the
+    /// `katikati://` URL scheme and the control socket's `run` command.
+    func performShortcutAction(_ action: ShortcutAction) {
+        guard !InputSuspension.shared.isSuspended else { return }
+        switch action {
+        case .launcher: self.launcherPanel.toggle()
+        case .commandBar: self.commandBarPanel.toggle()
+        case .translate: self.translatePanel.toggleSelection()
+        // One cheat sheet, one entry point: the shortcut opens the same overlay the
+        // Commands settings card and the notch's Tools button open.
+        case .showCheatSheet: ShortcutCheatSheetService.shared.toggle(pinned: true)
+        case .clipboardMenu: self.panelCoordinator?.toggleClipboardPopup(at: NSEvent.mouseLocation)
+        case .pinboard: self.controlCenterPanel.toggle()
+        case .quickSettings: self.controlCenterPanel.toggle()
+        case .drawer: self.panelCoordinator?.toggleDrawer()
+        case .notchTools: self.notchPanel.toggleTools()
+        case .notchPageNext: self.notchPanel.stepPage(forward: true)
+        case .notchPagePrevious: self.notchPanel.stepPage(forward: false)
+        case .captureArea: CaptureController.captureAreaToClipboard()
+        case .captureWindow: CaptureController.captureWindowToClipboard()
+        case .pasteImageToFinder:
+            // 53g: the toast is the whole report — the file appearing in Finder is the success case.
+            switch ClipboardImagePaster.paste() {
+            case .success(let url): self.shortcutToast.show(url.lastPathComponent, symbol: "photo.on.rectangle")
+            case .failure(let failure): self.shortcutToast.show(failure.message, symbol: "exclamationmark.triangle.fill")
+            }
+        case .peek: self.peek.pressed()
+        case .windowDrawer: self.windowDrawer.toggle()
+        case .openDictionary:
+            self.dictionaryPanel.toggle(anchorRect: self.liveUtilityAnchorRect("utility-dictionary"))
+        case .toggleTerminal:
+            self.terminalPanel.toggle(anchorRect: self.liveUtilityAnchorRect("utility-terminal"))
+        case .dictate: DictationController.shared.toggle()
+        case .dockFocus: NotificationCenter.default.post(name: .dockFocusToggle, object: nil)
+        case .desktopQuickReveal: NotificationCenter.default.post(name: DesktopCanvasNotification.quickReveal, object: nil)
+        case .desktopToggleHidden: NotificationCenter.default.post(name: DesktopCanvasNotification.toggleHidden, object: nil)
+        case .weather: WidgetPanelController.weather.toggle()
+        case .clock: WidgetPanelController.calendar.toggle()
+        case .keepAwake:
+            let engine = QuickToggleEngine.shared
+            engine.setKeepAwake(!engine.keepAwakeOn)
+            self.shortcutToast.show(engine.keepAwakeOn ? String(localized: "Keep Awake On") : String(localized: "Keep Awake Off"),
+                                    symbol: "cup.and.saucer.fill")
+        case .toggleTiling:
+            TilingEngine.shared.setEnabled(!TilingEngine.shared.isEnabled)
+        case .cycleTilingLayout:
+            TilingEngine.shared.cycleLayout()
+        case .tilingFocusNext:
+            TilingEngine.shared.focusNext()
+        case .tilingFocusPrevious:
+            TilingEngine.shared.focusPrevious()
+        case .tilingSwapNext:
+            TilingEngine.shared.swapNext()
+        case .tilingSwapPrevious:
+            TilingEngine.shared.swapPrevious()
+        case .tilingGrowMain:
+            TilingEngine.shared.adjustMainRatio(by: 0.05)
+        case .tilingShrinkMain:
+            TilingEngine.shared.adjustMainRatio(by: -0.05)
+        case .tilingFlipMain:
+            TilingEngine.shared.setOptions(TilingLayoutOptions(mainRatio: TilingEngine.shared.options.mainRatio, mirrored: !TilingEngine.shared.options.mirrored))
+        case .tilingFloatFocused:
+            TilingEngine.shared.releaseFocusedWindow()
+        case .tilingRetileAll:
+            TilingEngine.shared.retileAll()
+        case .workspace1, .workspace2, .workspace3, .workspace4, .workspace5,
+             .workspace6, .workspace7, .workspace8, .workspace9, .workspace10:
+            if let target = action.workspaceSwitchTarget {
+                TilingEngine.shared.switchWorkspace(target)
+            }
+        case .workspaceMove1, .workspaceMove2, .workspaceMove3, .workspaceMove4, .workspaceMove5,
+             .workspaceMove6, .workspaceMove7, .workspaceMove8, .workspaceMove9, .workspaceMove10:
+            if let target = action.workspaceMoveTarget {
+                TilingEngine.shared.moveFocusedToWorkspace(target)
+            }
+        case .workspaceNext, .workspacePrevious:
+            TilingEngine.shared.stepWorkspace(action.workspaceStepOffset ?? 0)
+        case .workspaceMoveNext, .workspaceMovePrevious:
+            TilingEngine.shared.moveFocusedWorkspace(action.workspaceStepOffset ?? 0)
+        case .stripFocusNext:
+            TilingEngine.shared.focusStripColumn(1)
+        case .stripFocusPrevious:
+            TilingEngine.shared.focusStripColumn(-1)
+        case .stripMoveNext:
+            TilingEngine.shared.moveStripColumn(1)
+        case .stripMovePrevious:
+            TilingEngine.shared.moveStripColumn(-1)
+        case .stripCycleWidth:
+            TilingEngine.shared.cycleStripWidth()
+        case .stripStackLeft:
+            TilingEngine.shared.stackStripLeft()
+        case .stripToggleTabs:
+            TilingEngine.shared.toggleStripTabs()
+        case .stripTabNext:
+            TilingEngine.shared.focusStripTab(1)
+        case .stripTabPrevious:
+            TilingEngine.shared.focusStripTab(-1)
+        case .ribbonChain:
+            TilingEngine.shared.applyQuickLayout(.chain)
+        case .ribbonHalves:
+            TilingEngine.shared.applyQuickLayout(.halves)
+        case .ribbonTwoPlusOne:
+            TilingEngine.shared.applyQuickLayout(.twoPlusOne)
+        case .ribbonOnePlusTwo:
+            TilingEngine.shared.applyQuickLayout(.onePlusTwo)
+        case .ribbonThirds:
+            TilingEngine.shared.applyQuickLayout(.thirds)
+        case .ribbonQuarters:
+            TilingEngine.shared.applyQuickLayout(.quarters)
+        case .ribbonFive:
+            TilingEngine.shared.applyQuickLayout(.fiveUp)
+        case .ribbonSix:
+            TilingEngine.shared.applyQuickLayout(.sixUp)
+        case .radialDial:
+            self.radialDialPanel.toggle()
+        case .radialDialSnap:
+            self.radialDialPanel.toggle(page: .snapping)
+        case .radialDialTools:
+            self.radialDialPanel.toggle(page: .tools)
+        case .snapNextDisplay:
+            WindowSnapService.moveToNextDisplay()
+        case .windowInspector:
+            WindowInspectorController.shared.toggle()
+        case .cursorNextDisplay:
+            DisplayBrightness.shared.jumpCursor()
+        case .spaceNext:
+            self.spaceTransition.switchSpace(.right)
+        case .spacePrevious:
+            self.spaceTransition.switchSpace(.left)
+                        default:
+                    // Phase 26a: snap-zone hotkeys — any action with a SnapPosition calls the service.
+                    if let position = action.snapPosition {
+                        WindowSnapService.apply(position)
+                    } else if let increment = action.geometryIncrement {
+                        WindowSnapService.apply(increment)
+                    } else {
+                        switch action {
+                        case .snapUndo: WindowSnapService.undo()
+                        case .snapRestoreInitial: WindowSnapService.restoreInitialFrame()
+                        case .windowStash: WindowStashService.shared.toggleFocusedWindow()
+                        default: break
+                        }
+                    }
+                }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         Self.shared = self
+        // A stash from a previous run comes back on screen; its display may be gone, so the stash
+        // itself is not resumed.
+        WindowStashService.shared.restorePersistedStashes()
         let defaults = UserDefaults.standard
         let arguments = ProcessInfo.processInfo.arguments
         let explicitSafe = arguments.contains("--safe-launch")
@@ -768,138 +926,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             registerEdgeToggleHotKeyWithRetry(hotKey, remainingAttempts: 8)
 
             shortcutService.onAction = { [weak self] action in
-                guard let self, !InputSuspension.shared.isSuspended else { return }
-                switch action {
-                case .launcher: self.launcherPanel.toggle()
-                case .commandBar: self.commandBarPanel.toggle()
-                case .translate: self.translatePanel.toggleSelection()
-                // One cheat sheet, one entry point: the shortcut opens the same overlay the
-                // Commands settings card and the notch's Tools button open.
-                case .showCheatSheet: ShortcutCheatSheetService.shared.toggle(pinned: true)
-                case .clipboardMenu: self.panelCoordinator?.toggleClipboardPopup(at: NSEvent.mouseLocation)
-                case .pinboard: self.controlCenterPanel.toggle()
-                case .quickSettings: self.controlCenterPanel.toggle()
-                case .drawer: self.panelCoordinator?.toggleDrawer()
-                case .notchTools: self.notchPanel.toggleTools()
-                case .notchPageNext: self.notchPanel.stepPage(forward: true)
-                case .notchPagePrevious: self.notchPanel.stepPage(forward: false)
-                case .captureArea: CaptureController.captureAreaToClipboard()
-                case .captureWindow: CaptureController.captureWindowToClipboard()
-                case .pasteImageToFinder:
-                    // 53g: the toast is the whole report — the file appearing in Finder is the success case.
-                    switch ClipboardImagePaster.paste() {
-                    case .success(let url): self.shortcutToast.show(url.lastPathComponent, symbol: "photo.on.rectangle")
-                    case .failure(let failure): self.shortcutToast.show(failure.message, symbol: "exclamationmark.triangle.fill")
-                    }
-                case .peek: self.peek.pressed()
-                case .windowDrawer: self.windowDrawer.toggle()
-                case .openDictionary:
-                    self.dictionaryPanel.toggle(anchorRect: self.liveUtilityAnchorRect("utility-dictionary"))
-                case .toggleTerminal:
-                    self.terminalPanel.toggle(anchorRect: self.liveUtilityAnchorRect("utility-terminal"))
-                case .dictate: DictationController.shared.toggle()
-                case .dockFocus: NotificationCenter.default.post(name: .dockFocusToggle, object: nil)
-                case .desktopQuickReveal: NotificationCenter.default.post(name: DesktopCanvasNotification.quickReveal, object: nil)
-                case .desktopToggleHidden: NotificationCenter.default.post(name: DesktopCanvasNotification.toggleHidden, object: nil)
-                case .weather: WidgetPanelController.weather.toggle()
-                case .clock: WidgetPanelController.calendar.toggle()
-                case .keepAwake:
-                    let engine = QuickToggleEngine.shared
-                    engine.setKeepAwake(!engine.keepAwakeOn)
-                    self.shortcutToast.show(engine.keepAwakeOn ? String(localized: "Keep Awake On") : String(localized: "Keep Awake Off"),
-                                            symbol: "cup.and.saucer.fill")
-                case .toggleTiling:
-                    TilingEngine.shared.setEnabled(!TilingEngine.shared.isEnabled)
-                case .cycleTilingLayout:
-                    TilingEngine.shared.cycleLayout()
-                case .tilingFocusNext:
-                    TilingEngine.shared.focusNext()
-                case .tilingFocusPrevious:
-                    TilingEngine.shared.focusPrevious()
-                case .tilingSwapNext:
-                    TilingEngine.shared.swapNext()
-                case .tilingSwapPrevious:
-                    TilingEngine.shared.swapPrevious()
-                case .tilingGrowMain:
-                    TilingEngine.shared.adjustMainRatio(by: 0.05)
-                case .tilingShrinkMain:
-                    TilingEngine.shared.adjustMainRatio(by: -0.05)
-                case .tilingFlipMain:
-                    TilingEngine.shared.setOptions(TilingLayoutOptions(mainRatio: TilingEngine.shared.options.mainRatio, mirrored: !TilingEngine.shared.options.mirrored))
-                case .tilingFloatFocused:
-                    TilingEngine.shared.releaseFocusedWindow()
-                case .tilingRetileAll:
-                    TilingEngine.shared.retileAll()
-                case .workspace1, .workspace2, .workspace3, .workspace4, .workspace5,
-                     .workspace6, .workspace7, .workspace8, .workspace9, .workspace10:
-                    if let target = action.workspaceSwitchTarget {
-                        TilingEngine.shared.switchWorkspace(target)
-                    }
-                case .workspaceMove1, .workspaceMove2, .workspaceMove3, .workspaceMove4, .workspaceMove5,
-                     .workspaceMove6, .workspaceMove7, .workspaceMove8, .workspaceMove9, .workspaceMove10:
-                    if let target = action.workspaceMoveTarget {
-                        TilingEngine.shared.moveFocusedToWorkspace(target)
-                    }
-                case .workspaceNext, .workspacePrevious:
-                    TilingEngine.shared.stepWorkspace(action.workspaceStepOffset ?? 0)
-                case .workspaceMoveNext, .workspaceMovePrevious:
-                    TilingEngine.shared.moveFocusedWorkspace(action.workspaceStepOffset ?? 0)
-                case .stripFocusNext:
-                    TilingEngine.shared.focusStripColumn(1)
-                case .stripFocusPrevious:
-                    TilingEngine.shared.focusStripColumn(-1)
-                case .stripMoveNext:
-                    TilingEngine.shared.moveStripColumn(1)
-                case .stripMovePrevious:
-                    TilingEngine.shared.moveStripColumn(-1)
-                case .stripCycleWidth:
-                    TilingEngine.shared.cycleStripWidth()
-                case .stripStackLeft:
-                    TilingEngine.shared.stackStripLeft()
-                case .stripToggleTabs:
-                    TilingEngine.shared.toggleStripTabs()
-                case .stripTabNext:
-                    TilingEngine.shared.focusStripTab(1)
-                case .stripTabPrevious:
-                    TilingEngine.shared.focusStripTab(-1)
-                case .ribbonChain:
-                    TilingEngine.shared.applyQuickLayout(.chain)
-                case .ribbonHalves:
-                    TilingEngine.shared.applyQuickLayout(.halves)
-                case .ribbonTwoPlusOne:
-                    TilingEngine.shared.applyQuickLayout(.twoPlusOne)
-                case .ribbonOnePlusTwo:
-                    TilingEngine.shared.applyQuickLayout(.onePlusTwo)
-                case .ribbonThirds:
-                    TilingEngine.shared.applyQuickLayout(.thirds)
-                case .ribbonQuarters:
-                    TilingEngine.shared.applyQuickLayout(.quarters)
-                case .ribbonFive:
-                    TilingEngine.shared.applyQuickLayout(.fiveUp)
-                case .ribbonSix:
-                    TilingEngine.shared.applyQuickLayout(.sixUp)
-                case .radialDial:
-                    self.radialDialPanel.toggle()
-                case .radialDialSnap:
-                    self.radialDialPanel.toggle(page: .snapping)
-                case .radialDialTools:
-                    self.radialDialPanel.toggle(page: .tools)
-                case .snapNextDisplay:
-                    WindowSnapService.moveToNextDisplay()
-                case .windowInspector:
-                    WindowInspectorController.shared.toggle()
-                case .cursorNextDisplay:
-                    DisplayBrightness.shared.jumpCursor()
-                case .spaceNext:
-                    self.spaceTransition.switchSpace(.right)
-                case .spacePrevious:
-                    self.spaceTransition.switchSpace(.left)
-                default:
-                    // Phase 26a: snap-zone hotkeys — any action with a SnapPosition calls the service.
-                    if let position = action.snapPosition {
-                        WindowSnapService.apply(position)
-                    }
-                }
+                self?.performShortcutAction(action)
+            }
+            ShortcutDispatcher.perform = { [weak self] action in
+                self?.performShortcutAction(action)
             }
             hyperkeyService.onAction = shortcutService.onAction
             let hyperkeyConfig = Publishers.CombineLatest4(
@@ -1105,6 +1135,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ) && !settingsStore.hasSeenWelcome
         coordinator.launched(trusted: trusted || skipsPermissionGate)
         presentWelcomeGuideIfNeeded()
+        drainPendingAutomationURLs()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
@@ -1207,6 +1238,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return .terminateLater
     }
 
+    /// Phase 5: `katikati://run/<action>` and `katikati://list/{windows,screens}` land here. A URL
+    /// has no reply channel, so only `run` does work; the control socket serves the lists.
+    private func handleAutomationURL(_ url: URL) {
+        guard normalLaunchStarted else {
+            pendingAutomationURLs.append(url)
+            return
+        }
+        dispatchAutomationURL(url)
+    }
+
+    private func drainPendingAutomationURLs() {
+        guard !pendingAutomationURLs.isEmpty else { return }
+        let queued = pendingAutomationURLs
+        pendingAutomationURLs.removeAll()
+        queued.forEach(dispatchAutomationURL)
+    }
+
+    private func dispatchAutomationURL(_ url: URL) {
+        switch AutomationCommand.request(for: url) {
+        case .success(.run(let action)):
+            performShortcutAction(action)
+        case .success(.listWindows), .success(.listScreens):
+            break
+        case .failure(let error):
+            Logger(subsystem: "com.katikati.app", category: "automation")
+                .error("\(error.message, privacy: .public) for \(url.absoluteString, privacy: .public)")
+        }
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         let defaults = UserDefaults.standard
         if safeLaunch {
@@ -1224,6 +1284,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // before the process goes. This used to hang off `suspendPanelsAndStores()`, which nothing
         // calls — the strip's windows stayed parked after a quit.
         TilingEngine.shared.restoreOnQuitIfNeeded()
+        // Never leave a stashed window parked past the screen edge after a quit.
+        WindowStashService.shared.restoreAll()
         // Give the system Dock back as the user had it before KatiKati hid it (next launch re-hides it).
         nativeDockPreferencesService.restoreOriginal()
         WallpaperEngine.shared.restoreForQuit()

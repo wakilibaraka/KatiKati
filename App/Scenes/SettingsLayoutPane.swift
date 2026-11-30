@@ -139,6 +139,7 @@ struct SettingsLayoutPane: View {
         [.snapLeftHalf, .snapRightHalf, .snapTopHalf, .snapBottomHalf],
         [.snapTopLeft, .snapTopRight, .snapBottomLeft, .snapBottomRight],
         [.snapLeftThird, .snapCenterThird, .snapRightThird, .snapLeftTwoThirds, .snapRightTwoThirds],
+        [.snapTopThird, .snapMiddleThird, .snapBottomThird, .snapTopTwoThirds, .snapBottomTwoThirds],
         [.snapCenter, .snapMaximize, .snapNextDisplay],
     ]
 
@@ -184,9 +185,32 @@ struct SettingsLayoutPane: View {
         case .snapRightThird: return String(localized: "Snap Right Third")
         case .snapLeftTwoThirds: return String(localized: "Snap Left Two-Thirds")
         case .snapRightTwoThirds: return String(localized: "Snap Right Two-Thirds")
+        case .snapTopThird: return String(localized: "Snap Top Third")
+        case .snapMiddleThird: return String(localized: "Snap Middle Third")
+        case .snapBottomThird: return String(localized: "Snap Bottom Third")
+        case .snapTopTwoThirds: return String(localized: "Snap Top Two-Thirds")
+        case .snapBottomTwoThirds: return String(localized: "Snap Bottom Two-Thirds")
         case .snapCenter: return String(localized: "Snap Center")
         case .snapMaximize: return String(localized: "Snap Maximize")
         case .snapNextDisplay: return String(localized: "Move to Next Display")
+        // Loop parity incremental geometry and frame history.
+        case .windowLarger: return String(localized: "Make Window Larger")
+        case .windowSmaller: return String(localized: "Make Window Smaller")
+        case .windowGrowTop: return String(localized: "Grow Window Up")
+        case .windowGrowBottom: return String(localized: "Grow Window Down")
+        case .windowGrowLeft: return String(localized: "Grow Window Left")
+        case .windowGrowRight: return String(localized: "Grow Window Right")
+        case .windowShrinkTop: return String(localized: "Shrink Window from Top")
+        case .windowShrinkBottom: return String(localized: "Shrink Window from Bottom")
+        case .windowShrinkLeft: return String(localized: "Shrink Window from Left")
+        case .windowShrinkRight: return String(localized: "Shrink Window from Right")
+        case .windowMoveUp: return String(localized: "Move Window Up")
+        case .windowMoveDown: return String(localized: "Move Window Down")
+        case .windowMoveLeft: return String(localized: "Move Window Left")
+        case .windowMoveRight: return String(localized: "Move Window Right")
+        case .snapUndo: return String(localized: "Undo Window Move")
+        case .snapRestoreInitial: return String(localized: "Restore Initial Window Frame")
+        case .windowStash: return String(localized: "Stash or Restore Window")
         case .windowInspector: return String(localized: "Window Inspector")
         case .cursorNextDisplay: return String(localized: "Jump to Next Display")
         // Phase 26b tiling actions

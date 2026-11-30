@@ -1,0 +1,77 @@
+#!/bin/bash
+# katikati — a thin wrapper around KatiKati's control socket.
+#
+#   katikati status
+#   katikati run snap-left-half
+#   katikati list windows | list screens
+#   katikati snap
+#
+# The socket is user-only (0600) and lives in Application Support; set KATIKATI_SOCKET to point
+# somewhere else (tests do).
+set -euo pipefail
+
+SOCKET="${KATIKATI_SOCKET:-$HOME/Library/Application Support/KatiKati/control.sock}"
+
+usage() {
+    cat <<'EOF'
+Usage: katikati <command> [arguments]
+
+  status                 workspaces, tiling and the focused display
+  switch <1-10|A-Z>      switch a display to a workspace
+  move <1-10|A-Z>        send the focused window to a workspace
+  layout <preset>        apply a tiling layout preset
+  pause | resume         turn auto-tiling off or on
+  retile                 re-tile manually released windows
+  snap                   open snApp
+  run <action>           run any shortcut action (e.g. run snap-left-half)
+  list windows           on-screen windows, one line
+  list screens           displays, one line
+
+Actions are the app's own names, with or without punctuation: snapLeftHalf, snap-left-half.
+EOF
+}
+
+if [ "$#" -eq 0 ]; then usage; exit 2; fi
+
+case "$1" in
+    -h|--help|help) usage; exit 0 ;;
+    windows) request="list windows" ;;
+    screens) request="list screens" ;;
+    *) request="$*" ;;
+esac
+
+if [ ! -S "$SOCKET" ]; then
+    echo "katikati: no control socket at $SOCKET (is KatiKati running?)" >&2
+    exit 1
+fi
+
+exec /usr/bin/python3 - "$SOCKET" "$request" <<'PY'
+import socket
+import sys
+
+path, request = sys.argv[1], sys.argv[2].replace("\n", " ").strip()
+if not request:
+    print("katikati: empty request", file=sys.stderr)
+    sys.exit(2)
+
+client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+client.settimeout(5)
+try:
+    client.connect(path)
+    client.sendall((request + "\n").encode())
+    chunks = []
+    while True:
+        chunk = client.recv(65536)
+        if not chunk:
+            break
+        chunks.append(chunk)
+except OSError as error:
+    print(f"katikati: {error}", file=sys.stderr)
+    sys.exit(1)
+finally:
+    client.close()
+
+reply = b"".join(chunks).decode(errors="replace").strip()
+print(reply)
+sys.exit(1 if reply.startswith("error") else 0)
+PY

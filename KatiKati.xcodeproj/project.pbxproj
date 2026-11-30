@@ -1374,6 +1374,23 @@
 		ED00000000000000000000C0 /* DeckLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED00000000000000000000A2 /* DeckLabel.swift */; };
 		ED00000000000000000000C2 /* WindowSnap.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED00000000000000000000C1 /* WindowSnap.swift */; };
 		ED00000000000000000000C3 /* WindowSnap.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED00000000000000000000C1 /* WindowSnap.swift */; };
+		EF0000000000000000000002 /* WindowGeometryIncrement.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0000000000000000000001 /* WindowGeometryIncrement.swift */; };
+		EF0000000000000000000003 /* WindowGeometryIncrement.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0000000000000000000001 /* WindowGeometryIncrement.swift */; };
+		EF0000000000000000000005 /* WindowFrameHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0000000000000000000004 /* WindowFrameHistory.swift */; };
+		EF0000000000000000000006 /* WindowFrameHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0000000000000000000004 /* WindowFrameHistory.swift */; };
+		EF0000000000000000000008 /* WindowStashPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0000000000000000000007 /* WindowStashPlan.swift */; };
+		EF0000000000000000000009 /* WindowStashPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0000000000000000000007 /* WindowStashPlan.swift */; };
+		EF000000000000000000000B /* AutomationCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF000000000000000000000A /* AutomationCommand.swift */; };
+		EF000000000000000000000C /* AutomationCommand.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF000000000000000000000A /* AutomationCommand.swift */; };
+		EF000000000000000000000E /* WindowStashService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF000000000000000000000D /* WindowStashService.swift */; };
+		EF000000000000000000000F /* WindowStashService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF000000000000000000000D /* WindowStashService.swift */; };
+		EF0000000000000000000011 /* WindowAutomationListing.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0000000000000000000010 /* WindowAutomationListing.swift */; };
+		EF0000000000000000000012 /* WindowAutomationListing.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0000000000000000000010 /* WindowAutomationListing.swift */; };
+		EF0000000000000000000014 /* WindowGeometryIncrementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0000000000000000000013 /* WindowGeometryIncrementTests.swift */; };
+		EF0000000000000000000016 /* WindowFrameHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0000000000000000000015 /* WindowFrameHistoryTests.swift */; };
+		EF0000000000000000000018 /* WindowStashPlanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0000000000000000000017 /* WindowStashPlanTests.swift */; };
+		EF000000000000000000001A /* AutomationCommandTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0000000000000000000019 /* AutomationCommandTests.swift */; };
+		EF000000000000000000001C /* WindowStashServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF000000000000000000001B /* WindowStashServiceTests.swift */; };
 		ED0000000000000000000F6A /* WindowSnapService.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED00000000000000000000C4 /* WindowSnapService.swift */; };
 		ED00000000000000000000C5 /* WindowSnapService.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED00000000000000000000C4 /* WindowSnapService.swift */; };
 		ED00000000000000000000C7 /* WindowsFlyoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED00000000000000000000C6 /* WindowsFlyoutView.swift */; };
@@ -2570,6 +2587,17 @@
 		ED00000000000000000000BE /* TaskListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TaskListTests.swift; path = Tests/Unit/TaskListTests.swift; sourceTree = SOURCE_ROOT; };
 		FB000000000000000000001F /* SettingsBackupServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsBackupServiceTests.swift; path = Tests/Unit/SettingsBackupServiceTests.swift; sourceTree = SOURCE_ROOT; };
 		ED00000000000000000000C1 /* WindowSnap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowSnap.swift; path = Core/Support/WindowSnap.swift; sourceTree = SOURCE_ROOT; };
+		EF0000000000000000000001 /* WindowGeometryIncrement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowGeometryIncrement.swift; path = Core/Support/WindowGeometryIncrement.swift; sourceTree = SOURCE_ROOT; };
+		EF0000000000000000000004 /* WindowFrameHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowFrameHistory.swift; path = Core/Support/WindowFrameHistory.swift; sourceTree = SOURCE_ROOT; };
+		EF0000000000000000000007 /* WindowStashPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowStashPlan.swift; path = Core/Support/WindowStashPlan.swift; sourceTree = SOURCE_ROOT; };
+		EF000000000000000000000A /* AutomationCommand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AutomationCommand.swift; path = Core/Support/AutomationCommand.swift; sourceTree = SOURCE_ROOT; };
+		EF000000000000000000000D /* WindowStashService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowStashService.swift; path = Platform/Windows/WindowStashService.swift; sourceTree = SOURCE_ROOT; };
+		EF0000000000000000000010 /* WindowAutomationListing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowAutomationListing.swift; path = Platform/Windows/WindowAutomationListing.swift; sourceTree = SOURCE_ROOT; };
+		EF0000000000000000000013 /* WindowGeometryIncrementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowGeometryIncrementTests.swift; path = Tests/Unit/WindowGeometryIncrementTests.swift; sourceTree = SOURCE_ROOT; };
+		EF0000000000000000000015 /* WindowFrameHistoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowFrameHistoryTests.swift; path = Tests/Unit/WindowFrameHistoryTests.swift; sourceTree = SOURCE_ROOT; };
+		EF0000000000000000000017 /* WindowStashPlanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowStashPlanTests.swift; path = Tests/Unit/WindowStashPlanTests.swift; sourceTree = SOURCE_ROOT; };
+		EF0000000000000000000019 /* AutomationCommandTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AutomationCommandTests.swift; path = Tests/Unit/AutomationCommandTests.swift; sourceTree = SOURCE_ROOT; };
+		EF000000000000000000001B /* WindowStashServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowStashServiceTests.swift; path = Tests/Unit/WindowStashServiceTests.swift; sourceTree = SOURCE_ROOT; };
 		ED00000000000000000000C4 /* WindowSnapService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowSnapService.swift; path = Platform/Windows/WindowSnapService.swift; sourceTree = SOURCE_ROOT; };
 		ED00000000000000000000C6 /* WindowsFlyoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowsFlyoutView.swift; path = App/Scenes/Edge/WindowsFlyoutView.swift; sourceTree = SOURCE_ROOT; };
 		ED00000000000000000000C8 /* WindowSnapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowSnapTests.swift; path = Tests/Unit/WindowSnapTests.swift; sourceTree = SOURCE_ROOT; };
@@ -4155,6 +4183,12 @@
 				FA33A0000000000000000181 /* WiFiVolumeFABView.swift in Sources */,
 				FA33A0000000000000000191 /* LauncherFABView.swift in Sources */,
 				ED00000000000000000000C5 /* WindowSnapService.swift in Sources */,
+				EF0000000000000000000002 /* WindowGeometryIncrement.swift in Sources */,
+				EF0000000000000000000005 /* WindowFrameHistory.swift in Sources */,
+				EF0000000000000000000008 /* WindowStashPlan.swift in Sources */,
+				EF000000000000000000000B /* AutomationCommand.swift in Sources */,
+				EF000000000000000000000E /* WindowStashService.swift in Sources */,
+				EF0000000000000000000011 /* WindowAutomationListing.swift in Sources */,
 				ED00000000000000000000C7 /* WindowsFlyoutView.swift in Sources */,
 				ED00000000000000000000B5 /* TaskList.swift in Sources */,
 				ED00000000000000000000B8 /* TasksStore.swift in Sources */,
@@ -4762,6 +4796,17 @@
 				ED00000000000000000000D2 /* ClipboardHistoryTests.swift in Sources */,
 				ED00000000000000000000C3 /* WindowSnap.swift in Sources */,
 				ED00000000000000000000C9 /* WindowSnapTests.swift in Sources */,
+				EF0000000000000000000003 /* WindowGeometryIncrement.swift in Sources */,
+				EF0000000000000000000006 /* WindowFrameHistory.swift in Sources */,
+				EF0000000000000000000009 /* WindowStashPlan.swift in Sources */,
+				EF000000000000000000000C /* AutomationCommand.swift in Sources */,
+				EF000000000000000000000F /* WindowStashService.swift in Sources */,
+				EF0000000000000000000012 /* WindowAutomationListing.swift in Sources */,
+				EF0000000000000000000014 /* WindowGeometryIncrementTests.swift in Sources */,
+				EF0000000000000000000016 /* WindowFrameHistoryTests.swift in Sources */,
+				EF0000000000000000000018 /* WindowStashPlanTests.swift in Sources */,
+				EF000000000000000000001A /* AutomationCommandTests.swift in Sources */,
+				EF000000000000000000001C /* WindowStashServiceTests.swift in Sources */,
 				F1C0DE00000000000000BB02 /* DisplayModeCatalogTests.swift in Sources */,
 				C0FFEE000000000000000903 /* NowPlayingServiceTests.swift in Sources */,
 				ED0000000000000000000D9 /* MultiDisplayOptimizationTests.swift in Sources */,

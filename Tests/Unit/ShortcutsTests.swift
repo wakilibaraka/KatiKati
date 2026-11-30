@@ -69,7 +69,7 @@ final class ShortcutsTests: XCTestCase {
         let zones = ShortcutAction.allCases.filter { $0.snapPosition != nil } + [.snapNextDisplay]
         XCTAssertEqual(Set(listed), Set(zones))
         XCTAssertEqual(listed.count, zones.count, "no zone twice")
-        XCTAssertEqual(zones.count, 16)
+        XCTAssertEqual(zones.count, 21)
     }
 
     private func tap(_ d: inout ModifierDoubleTapDetector, _ code: UInt16, at t: TimeInterval, hold: TimeInterval = 0.05) -> ShortcutTapKey? {

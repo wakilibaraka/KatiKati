@@ -334,6 +334,9 @@ private final class SpyControlTarget: WorkspaceControlTarget {
         case .resume: return "ok resumed"
         case .retile: return "ok retiled"
         case .showSnapPicker: return "ok snap"
+        case .run(let action): return "ok run \(action.rawValue)"
+        case .listWindows: return "ok windows=0"
+        case .listScreens: return "ok screens=0"
         }
     }
 }

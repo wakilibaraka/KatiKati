@@ -215,6 +215,8 @@ final class AppSettingsStore: ObservableObject {
     /// Reserve the Stage Manager strip beside every maximized or tiled window.
     @Published private(set) var greenButtonReserveStageManager = false
     @Published private(set) var snapDragEnabled = false
+    /// Loop parity: tuck a window past a screen edge and bring it back on hover. Off by default.
+    @Published private(set) var windowStashEnabled = false
     @Published private(set) var snapPreviewStyle = SnapPreviewStyle.outline
     @Published private(set) var snapEdgeMargin = 12.0
     /// Phase 9e: Caps Lock as Hyper/Super. Off by default; needs Input Monitoring.
@@ -608,6 +610,7 @@ final class AppSettingsStore: ObservableObject {
         greenButtonKeepFullscreenApps = GreenButtonExceptions.stored(defaults)
         greenButtonReserveStageManager = defaults.bool(forKey: Keys.greenButtonReserveStageManager)
         snapDragEnabled = defaults.bool(forKey: Keys.snapDragEnabled)
+        windowStashEnabled = defaults.bool(forKey: Keys.windowStashEnabled)
         snapPreviewStyle = SnapPreviewStyle(rawValue: defaults.string(forKey: Keys.snapPreviewStyle) ?? "") ?? .outline
         let storedSnapMargin = defaults.double(forKey: Keys.snapEdgeMargin)
         snapEdgeMargin = storedSnapMargin > 0 ? min(max(storedSnapMargin, 4), 40) : 12
@@ -1571,6 +1574,13 @@ final class AppSettingsStore: ObservableObject {
         guard snapDragEnabled != value else { return }
         snapDragEnabled = value
         defaults.set(value, forKey: Keys.snapDragEnabled)
+    }
+
+    func setWindowStashEnabled(_ value: Bool) {
+        guard windowStashEnabled != value else { return }
+        windowStashEnabled = value
+        defaults.set(value, forKey: Keys.windowStashEnabled)
+        if !value { WindowStashService.shared.restoreAll() }
     }
 
     func setSnapPreviewStyle(_ style: SnapPreviewStyle) {
@@ -2537,6 +2547,7 @@ private enum Keys {
     static let greenButtonKeepFullscreenApps = GreenButtonExceptions.defaultsKey
     static let greenButtonReserveStageManager = StageManagerReserve.enabledKey
     static let snapDragEnabled = "com.katikati.snap.dragEnabled"
+    static let windowStashEnabled = "com.katikati.windowStash.enabled"
     static let snapPreviewStyle = "com.katikati.snap.previewStyle"
     static let snapEdgeMargin = "com.katikati.snap.edgeMargin"
     static let showAllRunningApps = "com.katikati.strip.showAllRunningApps"

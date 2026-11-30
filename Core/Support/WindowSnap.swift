@@ -7,6 +7,9 @@ enum SnapPosition: String, CaseIterable, Codable, Sendable {
     case leftHalf, rightHalf, topHalf, bottomHalf
     case topLeft, topRight, bottomLeft, bottomRight
     case leftThird, centerThird, rightThird, leftTwoThirds, rightTwoThirds
+    /// Loop parity (Phase 1): the horizontal thirds turned on their side — full-width bands across
+    /// the height of the work area, plus the two stacked ⅔ bands.
+    case topThird, middleThird, bottomThird, topTwoThirds, bottomTwoThirds
     case center, maximize
     /// AT-7: a readable focus window — half the width, 70% of the height, centred. `center` is the
     /// wider "comfortable" size; this is the one for writing beside a reference.
@@ -28,6 +31,11 @@ enum SnapPosition: String, CaseIterable, Codable, Sendable {
         case .rightThird: return CGRect(x: 2 * t, y: 0, width: t, height: 1)
         case .leftTwoThirds: return CGRect(x: 0, y: 0, width: 2 * t, height: 1)
         case .rightTwoThirds: return CGRect(x: t, y: 0, width: 2 * t, height: 1)
+        case .topThird: return CGRect(x: 0, y: 2 * t, width: 1, height: t)
+        case .middleThird: return CGRect(x: 0, y: t, width: 1, height: t)
+        case .bottomThird: return CGRect(x: 0, y: 0, width: 1, height: t)
+        case .topTwoThirds: return CGRect(x: 0, y: t, width: 1, height: 2 * t)
+        case .bottomTwoThirds: return CGRect(x: 0, y: 0, width: 1, height: 2 * t)
         case .center: return CGRect(x: 0.125, y: 0.1, width: 0.75, height: 0.8)
         case .focus: return CGRect(x: 0.25, y: 0.15, width: 0.5, height: 0.7)
         case .maximize: return CGRect(x: 0, y: 0, width: 1, height: 1)
@@ -77,6 +85,11 @@ extension SnapPosition {
         case .rightThird: return String(localized: "Right Third")
         case .leftTwoThirds: return String(localized: "Left Two Thirds")
         case .rightTwoThirds: return String(localized: "Right Two Thirds")
+        case .topThird: return String(localized: "Top Third")
+        case .middleThird: return String(localized: "Middle Third")
+        case .bottomThird: return String(localized: "Bottom Third")
+        case .topTwoThirds: return String(localized: "Top Two Thirds")
+        case .bottomTwoThirds: return String(localized: "Bottom Two Thirds")
         case .center: return String(localized: "Center")
         case .focus: return String(localized: "Focus")
         case .maximize: return String(localized: "Maximize")
@@ -411,6 +424,9 @@ enum SnapZonePlanner {
     enum Layout: String, CaseIterable, Codable, Sendable {
         case edgesAndCorners
         case thirds
+        /// Loop parity: the thirds rotated — full-width top, middle and bottom bands, plus the
+        /// stacked two-thirds pair that mirrors `.thirds`.
+        case verticalThirds
         case centerAndMaximize
     }
 
@@ -427,6 +443,8 @@ enum SnapZonePlanner {
                          .topLeft, .topRight, .bottomLeft, .bottomRight]
         case .thirds:
             positions = [.leftThird, .centerThird, .rightThird, .leftTwoThirds, .rightTwoThirds]
+        case .verticalThirds:
+            positions = [.topThird, .middleThird, .bottomThird, .topTwoThirds, .bottomTwoThirds]
         case .centerAndMaximize:
             positions = [.center, .maximize]
         }
@@ -461,6 +479,13 @@ enum SnapZonePlanner {
             let fraction = (point.x - area.minX) / area.width
             let position: SnapPosition = fraction < 1 / 3 ? .leftThird
                 : fraction > 2 / 3 ? .rightThird : .centerThird
+            return Zone(position: position, frame: previewFrame(for: position, in: area, gaps: gaps))
+        case .verticalThirds:
+            // Cocoa coordinates: y grows upward, so the top band is the high fraction.
+            guard area.contains(point) else { return nil }
+            let fraction = (point.y - area.minY) / area.height
+            let position: SnapPosition = fraction > 2 / 3 ? .topThird
+                : fraction < 1 / 3 ? .bottomThird : .middleThird
             return Zone(position: position, frame: previewFrame(for: position, in: area, gaps: gaps))
         case .centerAndMaximize:
             guard area.contains(point) else { return nil }
@@ -919,6 +944,13 @@ enum SnapLayoutCatalog {
             SnapLayoutPreset.Area(zone: .centerThird),
             SnapLayoutPreset.Area(zone: .rightThird),
         ]),
+        // Loop parity: the same three thirds stacked, so the top and bottom bands are reachable
+        // from the picker and not only from a shortcut.
+        SnapLayoutPreset(id: "verticalThirds", areas: [
+            SnapLayoutPreset.Area(zone: .topThird),
+            SnapLayoutPreset.Area(zone: .middleThird),
+            SnapLayoutPreset.Area(zone: .bottomThird),
+        ]),
         // Two stacked tracks, each showing the ⅔ band it applies: the top row fills the left two
         // thirds, the bottom row the right two thirds. Two half-width bars could not tell the truth
         // (each click fills ⅔ of the screen), so the picture is the real frame now.
@@ -930,6 +962,18 @@ enum SnapLayoutCatalog {
             SnapLayoutPreset.Area(zone: .rightTwoThirds,
                                   unit: CGRect(x: 0, y: 0, width: 1, height: 0.5),
                                   displayUnit: CGRect(x: 1.0 / 3.0, y: 0, width: 2.0 / 3.0, height: 0.5),
+                                  showsTrack: true),
+        ]),
+        // Two columns, each showing the stacked ⅔ band it applies, mirroring `twoThirds` above:
+        // the left column fills the top two thirds, the right column the bottom two thirds.
+        SnapLayoutPreset(id: "verticalTwoThirds", areas: [
+            SnapLayoutPreset.Area(zone: .topTwoThirds,
+                                  unit: CGRect(x: 0, y: 0, width: 0.5, height: 1),
+                                  displayUnit: CGRect(x: 0, y: 1.0 / 3.0, width: 0.5, height: 2.0 / 3.0),
+                                  showsTrack: true),
+            SnapLayoutPreset.Area(zone: .bottomTwoThirds,
+                                  unit: CGRect(x: 0.5, y: 0, width: 0.5, height: 1),
+                                  displayUnit: CGRect(x: 0.5, y: 0, width: 0.5, height: 2.0 / 3.0),
                                   showsTrack: true),
         ]),
         SnapLayoutPreset(id: "vertical", areas: [
@@ -954,7 +998,9 @@ enum SnapLayoutCatalog {
         case "halves": return String(localized: "Halves")
         case "quarters": return String(localized: "Quarters")
         case "thirds": return String(localized: "Thirds")
+        case "verticalThirds": return String(localized: "Three Rows")
         case "twoThirds": return String(localized: "Two Thirds")
+        case "verticalTwoThirds": return String(localized: "Vertical ⅔")
         case "vertical": return String(localized: "Top Half")
         case "comfortable": return String(localized: "Comfortable")
         case "focus": return String(localized: "Focus")
