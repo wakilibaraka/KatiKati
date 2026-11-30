@@ -428,6 +428,173 @@ struct StageFocusQuit: View {
     }
 }
 
+struct StageSettingsSurface: View {
+    let tab: SettingsTab
+    @ObservedObject var store: AppSettingsStore
+    @ObservedObject private var notificationPlacement = NotificationMoveService.shared
+    @AppStorage(MenuBarIconMode.defaultsKey) private var menuBarIcon = MenuBarIconMode.statusTrio.rawValue
+    @AppStorage(MenuBarHubPrefs.compactReadoutKey) private var compactReadout = false
+    @AppStorage(HubActionSlotID.defaultsKey) private var hubSlots = HubActionSlotID.serialize(HubActionSlotID.defaultSlots)
+    @AppStorage(MenuBarStatModel.masterEnabledKey) private var statusEnabled = false
+    @State private var sideDeckConfig = SideDeckConfig.stored()
+    @AppStorage(DesktopCanvasConfig.enabledKey) private var desktopBoxesEnabled = true
+    @AppStorage("com.katikati.commandbar.hints") private var commandHints = true
+    @AppStorage(MusicSurfaceConfig.lockScreenCardKey) private var musicCard = false
+    @AppStorage(MusicSurfaceConfig.wallpaperEnabledKey) private var artworkEnabled = false
+    @AppStorage(MusicSurfaceConfig.wallpaperClassicKey) private var classicArtwork = true
+    @AppStorage(MusicSurfaceConfig.wallpaperAnimatedKey) private var animatedArtwork = false
+    @AppStorage(LockScreenPrefs.calendarEnabledKey) private var lockCalendar = false
+    @AppStorage(LockScreenPrefs.glanceEnabledKey) private var lockGlance = true
+    @AppStorage(WallpaperWidgetStore.configKey) private var lockClockData = Data()
+    @State private var expanded = true
+    @State private var sampleQuery = ""
+
+    var body: some View {
+        GeometryReader { geometry in
+            switch tab {
+            case .menuBar, .statusAudioDrives:
+                VStack(alignment: .trailing, spacing: 3) {
+                    HStack(spacing: compactReadout ? 3 : 7) {
+                        if statusEnabled {
+                            ForEach(MenuBarMetric.allCases, id: \.self) { metric in
+                                StageMenuBarMetric(metric: metric)
+                            }
+                            StageMenuBarDrives()
+                        }
+                        Button { expanded.toggle() } label: {
+                            Image(systemName: menuBarIcon == MenuBarIconMode.date.rawValue ? "calendar"
+                                  : menuBarIcon == MenuBarIconMode.classic.rawValue ? "menubar.rectangle" : "circle.dotted.circle")
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Menu Bar"))
+                    }
+                    .padding(4)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .background(.regularMaterial)
+                    if expanded && tab == .menuBar {
+                        let count = max(1, hubSlots.split(separator: ",").count)
+                        sampleGrid(symbols: Array(["sparkles", "app", "magnifyingglass", "folder"].prefix(count)))
+                            .padding(5).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 6))
+                    }
+                }
+            case .sideDeck:
+                let config = sideDeckConfig
+                VStack(alignment: .leading, spacing: 5) {
+                    Button { expanded.toggle() } label: { Image(systemName: "sidebar.leading") }
+                        .buttonStyle(.plain).accessibilityLabel(Text("Side Deck"))
+                    if expanded {
+                        if config.identityStrip { Image(systemName: "person.crop.circle") }
+                        sampleGrid(symbols: config.mergedWeatherHandle ? ["macwindow", "folder", "cloud.sun"] : ["macwindow", "folder"])
+                    }
+                }
+                .padding(6)
+                .frame(width: expanded ? max(48, config.width * 0.25) : 24, height: geometry.size.height * 0.84)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 7))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: config.side == .left ? .leading : .trailing)
+            case .launcher, .commandBar:
+                let position = tab == .commandBar ? LauncherSearchPosition.top : store.launcherSearchPosition
+                let layout = position == .left || position == .right ? AnyLayout(HStackLayout(spacing: 5)) : AnyLayout(VStackLayout(spacing: 5))
+                layout {
+                    if position == .top || position == .left { searchField }
+                    if expanded && (tab == .launcher || commandHints) {
+                        sampleGrid(symbols: sampleQuery.isEmpty ? ["app", "calendar", "photo", "folder"] : ["app", "folder"])
+                    }
+                    if position == .bottom || position == .right { searchField }
+                }
+                .padding(6)
+                .frame(width: geometry.size.width * (tab == .launcher && store.launcherPresentation == .fullscreen ? 0.95 : 0.76))
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            case .notifications, .labs:
+                let bounds = CGRect(origin: .zero, size: geometry.size)
+                let slot = notificationPlacement.isEnabled ? notificationPlacement.slot : .topRight
+                let frame = NotificationPlacement.frame(
+                    slot: slot, workArea: bounds, banner: CGRect(x: 0, y: 0, width: 90, height: 26)
+                )
+                Label("Notifications", systemImage: "bell")
+                    .font(.caption2).lineLimit(1)
+                    .frame(width: frame.width, height: frame.height)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 5))
+                    .position(x: frame.midX, y: frame.midY)
+            case .lockScreenWidgets:
+                let clock = (try? JSONDecoder().decode(WallpaperWidgetConfig.self, from: lockClockData)) ?? .default
+                VStack(spacing: 5) {
+                    if clock.lockScreenClock {
+                        Text(verbatim: clock.uses24Hour ? "21:41" : "9:41")
+                            .font(.system(size: 20, weight: clock.style == .bold ? .black : .medium, design: .rounded))
+                        if clock.showsDate || clock.showsWeather {
+                            HStack {
+                                if clock.showsDate { Image(systemName: "calendar") }
+                                if clock.showsWeather { Image(systemName: "cloud.sun") }
+                            }
+                            .font(.caption2)
+                        }
+                    }
+                    sampleGrid(symbols: (musicCard ? ["music.note"] : []) + (lockCalendar ? ["calendar"] : [])
+                               + (lockGlance ? ["battery.75percent"] : []))
+                }
+                .padding(7).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            case .liveMusicWallpaper:
+                Image(systemName: artworkEnabled ? "music.note.house" : "photo")
+                    .font(.system(size: animatedArtwork && !classicArtwork ? 46 : 34))
+                    .padding(9)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            default:
+                sampleGrid(symbols: desktopBoxesEnabled ? ["folder", "checklist", "note.text"] : ["photo"])
+                    .padding(6).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in
+            guard tab == .sideDeck else { return }
+            let updated = SideDeckConfig.stored()
+            if updated != sideDeckConfig { sideDeckConfig = updated }
+        }
+    }
+
+    private var searchField: some View {
+        TextField("Search", text: $sampleQuery)
+            .textFieldStyle(.roundedBorder)
+            .controlSize(.mini)
+            .accessibilityLabel(Text("Live preview"))
+    }
+
+    private func sampleGrid(symbols: [String]) -> some View {
+        HStack(spacing: 4) {
+            ForEach(symbols, id: \.self) { symbol in
+                Image(systemName: symbol)
+                    .frame(width: 18, height: 17)
+                    .background(.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 4))
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(.caption)
+    }
+}
+
+private struct StageMenuBarMetric: View {
+    let metric: MenuBarMetric
+    @AppStorage private var enabled: Bool
+
+    init(metric: MenuBarMetric) {
+        self.metric = metric
+        _enabled = AppStorage(wrappedValue: MenuBarStatModel.defaultEnabled(metric), MenuBarStatModel.enabledKey(metric))
+    }
+
+    var body: some View {
+        if enabled { Text(MenuBarStatModel.displayName(metric)).font(.system(size: 8)).lineLimit(1) }
+    }
+}
+
+private struct StageMenuBarDrives: View {
+    @AppStorage(DriveMenuBarItem.enabledKey) private var enabled = false
+    var body: some View {
+        if enabled { Image(systemName: "internaldrive").font(.caption2).accessibilityLabel(Text("Drives")) }
+    }
+}
+
 /// Shortcuts: keycaps for the feature shortcuts the user has bound. Reads the store only; no key monitor.
 /// Which action the stage describes. Hovering a row, or picking a chip, sets it; nothing polls.
 final class ShortcutStageFocus: ObservableObject {
