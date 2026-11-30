@@ -86,7 +86,7 @@ enum SettingsSearchIndex {
         .launcher: ["Global Search", "File Indexing", "Hidden Apps", "Result Limit"],
         .commandBar: ["Command Bar", "Script Commands", "Hints"],
         .controlCenter: ["Control Center", "Tiles", "Placement", "Quick Toggles"] + ControlCenterGlassStyle.allCases.map(\.title),
-        .shortcuts: ["Keyboard Shortcuts", "Capture Area", "Capture Window", "Window Inspector", "Side Deck"],
+        .shortcuts: ["Capture Area", "Capture Window", "Window Inspector", "Side Deck"],
         .keyboard: ["Hyper Key", "Caps Lock", "Finder Keys", "Cut & Paste", "F2 Rename", "Paste Image", "Pause Keyboard", "Cleaning Mode"],
         .keyVisualizer: ["Key Visualizer", "Show Mouse Clicks", "Linger", "Filter", "Position"],
         .mouse: ["Reverse mouse scroll direction", "Open Mouse Settings"],
