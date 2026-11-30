@@ -1,0 +1,260 @@
+import AppKit
+import Foundation
+
+/// KatiKati's side of the bridge: writes `katikati-state.json` and answers "is Wijeti there?".
+///
+/// Two rules are load-bearing and are enforced here rather than at the call sites:
+/// * KatiKati never writes `wijeti-state.json`.
+/// * A wallpaper release restores the user's pictures *before* it publishes, and publishes the
+///   exact URLs that went back. Wijeti adopts those URLs and never captures the desktop itself.
+@MainActor
+final class WijetiBridgeService {
+    static let shared = WijetiBridgeService()
+
+    private let paths = BridgePaths.standard()
+    private let defaults = UserDefaults.standard
+    private(set) var handoff: WallpaperHandoffCoordinator
+    private(set) var lastPublishedAt: Date?
+
+    private init() {
+        let stored = BridgeFile(url: paths.katiKatiState).read(KatiKatiBridgeState.self)?.wallpaperHandoff
+        handoff = WallpaperHandoffCoordinator(handoff: stored ?? WallpaperHandoff())
+    }
+
+    // MARK: - Identity
+
+    var peer: BridgePeer {
+        BridgePeer(
+            pid: ProcessInfo.processInfo.processIdentifier,
+            bundleIdentifier: Bundle.main.bundleIdentifier ?? BridgeContract.katiKatiBundleID,
+            updatedAt: Date().timeIntervalSince1970
+        )
+    }
+
+    /// `.notInstalled` when Wijeti has never written state, `.stopped` when its pid no longer
+    /// belongs to Wijeti, `.running` otherwise. Never a stored flag.
+    func wijetiStatus() -> BridgePeerStatus {
+        let state = BridgeFile(url: paths.wijetiState).read(WijetiBridgeState.self)
+        return BridgePeer.status(
+            of: state?.peer,
+            expectedBundleID: BridgeContract.wijetiBundleID,
+            isAlive: Self.isRunning
+        )
+    }
+
+    static func isRunning(pid: Int32, bundleIdentifier: String) -> Bool {
+        NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == bundleIdentifier
+    }
+
+    var wijetiState: WijetiBridgeState? {
+        BridgeFile(url: paths.wijetiState).read(WijetiBridgeState.self)
+    }
+
+    /// Accents Wijeti published for the picture it painted, for a wallpaper-adaptive accent.
+    var wallpaperAccentHexes: [String] {
+        wijetiState?.wallpaper.accentHexes ?? []
+    }
+
+    // MARK: - Wallpaper hand-off
+
+    /// Restore, then publish. Called from `WallpaperEngine.start()` when the wallpaper is delegated.
+    func releaseWallpaper(from engine: WallpaperEngine) {
+        let now = Date().timeIntervalSince1970
+        guard handoff.beginRelease(at: now) else { return }
+        engine.restoreNow()
+        let urls = Self.desktopPictureURLsByDisplayUUID()
+        guard handoff.released(urls: urls, at: now) else { return }
+        publish()
+        NSLog("bridge: wallpaper released to Wijeti (%d display(s))", urls.count)
+    }
+
+    /// Wijeti claimed the surface: strip everything KatiKati was painting over the desktop too.
+    @discardableResult
+    func markWallpaperOwned() -> Bool {
+        guard handoff.markOwned(at: Date().timeIntervalSince1970) else { return false }
+        publish()
+        return true
+    }
+
+    /// Taking the surface back. The originals captured at release are put back here, before the
+    /// engine paints again — otherwise its first capture would record a Wijeti-painted frame as
+    /// the user's own wallpaper.
+    func reclaimWallpaper(from engine: WallpaperEngine) {
+        let now = Date().timeIntervalSince1970
+        guard handoff.beginReclaim(at: now) else {
+            engine.resumeAfterReclaim()
+            return
+        }
+        for (uuid, raw) in handoff.handoff.originalURLsByDisplayUUID {
+            guard let url = URL(string: raw) else { continue }
+            for screen in NSScreen.screens where Self.displayUUID(for: screen) == uuid {
+                try? NSWorkspace.shared.setDesktopImageURL(url, for: screen, options: [:])
+            }
+        }
+        handoff.finishReclaim(at: now)
+        publish()
+        engine.resumeAfterReclaim()
+        NSLog("bridge: wallpaper reclaimed from Wijeti (%d display(s) restored)",
+              handoff.displaysAwaitingRestore.count)
+    }
+
+    // MARK: - Live shared data
+
+    private var feedTimer: Timer?
+    private var holdsCalendarFeed = false
+
+    /// Publishes immediately, then every 20 s. Wijeti's lock cards read this file, so a stale file
+    /// means a lock surface that lies about what is playing or what is next.
+    func startSharedDataFeed() {
+        observeDelegation()
+        if !holdsCalendarFeed {
+            // The feed only refreshes while someone retains it.
+            DockCalendarFeed.shared.retain()
+            holdsCalendarFeed = true
+        }
+        publishLive()
+        guard feedTimer == nil else { return }
+        feedTimer = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.publishLive() }
+        }
+    }
+
+    /// Weather, media and the next few events, from the services KatiKati already runs — no second
+    /// network call, no second calendar or media daemon.
+    func liveSharedData() -> SharedData {
+        var data = SharedData()
+
+        let weather = WeatherService.shared.currentState
+        if !weather.cityName.isEmpty {
+            data.weather = WeatherSnapshot(
+                temperatureCelsius: weather.temperatureCelsius,
+                symbol: weather.symbolName,
+                condition: weather.conditionText,
+                place: weather.cityName,
+                units: "metric"
+            )
+        }
+
+        let playing = NowPlayingService.shared.state
+        if playing.title != nil || playing.isPlaying {
+            data.nowPlaying = NowPlayingSnapshot(
+                title: playing.title,
+                artist: playing.artist,
+                album: playing.album,
+                isPlaying: playing.isPlaying,
+                elapsed: playing.elapsed,
+                duration: playing.duration
+            )
+        }
+
+        data.calendarEvents = DockCalendarFeed.shared.upcoming.prefix(5).map { event in
+            CalendarEventSnapshot(
+                id: event.id,
+                title: event.title,
+                start: event.start.timeIntervalSince1970,
+                end: event.end.timeIntervalSince1970,
+                isAllDay: event.isAllDay,
+                colorRGB: event.colorRGB
+            )
+        }
+        return data
+    }
+
+    func publishLive() {
+        let detail = Self.lockScreenDetail()
+        let enabled = LockScreenMusicCardController.isEnabled
+            || UserDefaults.standard.bool(forKey: LockScreenPrefs.calendarEnabledKey)
+        publish(sharedData: liveSharedData(),
+                lockScreen: LockScreenState(enabled: enabled, detail: detail))
+    }
+
+    static func lockScreenDetail() -> LockScreenDetail {
+        let raw = UserDefaults.standard.string(forKey: LockScreenPrefs.calendarDetailKey) ?? ""
+        let mode = LockScreenPrefs.detailMode(from: raw)
+        return LockScreenDetail(rawValue: mode.rawValue) ?? .busyOnly
+    }
+
+    // MARK: - Delegation changes
+
+    private var delegationObserver: NSObjectProtocol?
+
+    func observeDelegation() {
+        guard delegationObserver == nil else { return }
+        delegationObserver = NotificationCenter.default.addObserver(
+            forName: .surfaceDelegationChanged, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.reconcileDelegation() }
+        }
+    }
+
+    /// The one place that answers "who renders this surface now?". Cells, panels and cards are
+    /// stopped and started here rather than in each settings row.
+    func reconcileDelegation() {
+        if SurfaceDelegation.isDelegated(.wallpaper) {
+            releaseWallpaper(from: WallpaperEngine.shared)
+        } else {
+            reclaimWallpaper(from: WallpaperEngine.shared)
+        }
+
+        if SurfaceDelegation.isDelegated(.lockScreen) {
+            LockScreenMusicCardController.shared.stop()
+        } else if LockScreenMusicCardController.isEnabled {
+            LockScreenMusicCardController.shared.start()
+        }
+
+        publishLive()
+    }
+
+    // MARK: - Publishing
+
+    /// Writes the whole state file. `sharedData` is stored redacted: a lock surface must never be
+    /// able to read a title the user asked to hide, even if it ignores its own detail setting.
+    func publish(
+        sharedData: SharedData = SharedData(),
+        lockScreen: LockScreenState? = nil
+    ) {
+        let lock = lockScreen ?? LockScreenState(enabled: false, detail: .busyOnly)
+        let state = KatiKatiBridgeState(
+            peer: peer,
+            delegatedSurfaces: SurfaceDelegation.bridgeSurfaces(defaults: defaults),
+            wallpaperHandoff: handoff.handoff,
+            sharedData: sharedData.redacted(for: lock.detail),
+            lockScreen: lock
+        )
+        do {
+            try BridgeFile(url: paths.katiKatiState).write(state)
+        } catch {
+            NSLog("bridge: could not write %@: %@", paths.katiKatiState.lastPathComponent,
+                  String(describing: error))
+            return
+        }
+        lastPublishedAt = Date()
+        DistributedNotificationCenter.default().postNotificationName(
+            BridgeContract.katiKatiChanged, object: nil, userInfo: nil, deliverImmediately: true
+        )
+    }
+
+    // MARK: - Display identity
+
+    /// The current desktop picture of every display, keyed the way the hand-off expects: CGDisplay
+    /// UUID, because display names repeat across identical monitors.
+    static func desktopPictureURLsByDisplayUUID() -> [String: String] {
+        var urls: [String: String] = [:]
+        for screen in NSScreen.screens {
+            guard let uuid = displayUUID(for: screen),
+                  let url = NSWorkspace.shared.desktopImageURL(for: screen)
+            else { continue }
+            urls[uuid] = url.absoluteString
+        }
+        return urls
+    }
+
+    static func displayUUID(for screen: NSScreen) -> String? {
+        let key = NSDeviceDescriptionKey("NSScreenNumber")
+        guard let number = screen.deviceDescription[key] as? NSNumber,
+              let uuid = CGDisplayCreateUUIDFromDisplayID(CGDirectDisplayID(number.uint32Value))?
+                  .takeRetainedValue()
+        else { return nil }
+        return CFUUIDCreateString(nil, uuid) as String
+    }
+}

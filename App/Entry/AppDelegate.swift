@@ -439,6 +439,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private let launchToken = UUID().uuidString
     private var safeLaunch = false
+    // MARK: - Wijeti actions
+
+    /// `wijeti://add-widget?id=…` from Wijeti, a browser or a script. It goes through the same
+    /// installer the Settings row uses; a malformed or unknown link is logged and dropped, and
+    /// nothing is added on the way.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls { handleWijetiURL(url) }
+    }
+
+    @discardableResult
+    func handleWijetiURL(_ url: URL) -> Bool {
+        // A link that *launched* the app arrives before the desktop canvas exists, so there is no
+        // coordinator to add to yet. Queue it (and drain once the canvas is up) instead of
+        // refusing it: a cold launch and a warm launch must behave the same.
+        guard normalLaunchStarted, DesktopCanvasManager.shared.activeCoordinator != nil else {
+            pendingWijetiURLs.enqueue(url)
+            NSLog("wijeti: queued %@ until the desktop canvas is up", url.absoluteString)
+            return true
+        }
+        return applyWijetiURL(url)
+    }
+
+    /// The queued links, in arrival order. Empty in the normal case.
+    private func drainPendingWijetiURLs() {
+        guard !pendingWijetiURLs.isEmpty else { return }
+        pendingWijetiURLs.drain { [weak self] url in
+            self?.handleWijetiURL(url) ?? false
+        }
+    }
+
+    private func applyWijetiURL(_ url: URL) -> Bool {
+        switch WijetiWidgetCommandRouter.command(from: url) {
+        case .success(.addWidget(let preset)):
+            let installed = WijetiWidgetInstaller.install(preset)
+            if !installed {
+                NSLog("wijeti: %@ refused (desktop belongs to Wijeti, or no canvas is active)",
+                      url.absoluteString)
+            }
+            return installed
+        case .failure(let failure):
+            NSLog("wijeti: rejected %@ (%@)", url.absoluteString, String(describing: failure))
+            return false
+        }
+    }
+
+    private var pendingWijetiURLs = WijetiURLQueue()
     private var normalLaunchStarted = false
     private var ownsSafeLaunchMarker = false
     private var safetyObservers: [NSObjectProtocol] = []
@@ -587,6 +633,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let defaults = UserDefaults.standard
         defaults.set(launchToken, forKey: Self.launchMarker)
         observeInputSafety()
+        // The surface Wijeti may own is decided here, from the same keys the engine reads, before
+        // the engine and the bridge start:
+        //   • the shared-data feed publishes real weather / media / calendar, then every 20 s;
+        //   • the delegation observer tears down or restarts the wallpaper engine, the lock cards
+        //     and the desktop canvas the moment a Settings row flips.
+        WijetiBridgeService.shared.startSharedDataFeed()
         WallpaperEngine.shared.configure(settings: settingsStore, weather: weatherService)
         ContextPresetController.shared.configure(settings: settingsStore)
         WeatherPanelHost.service = weatherService
@@ -1867,6 +1919,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 coordinator.start()
                 desktopCanvasCoordinator = coordinator
                 DesktopCanvasManager.shared.setActive(coordinator)
+                // A wijeti:// link that launched the app waited for exactly this moment.
+                drainPendingWijetiURLs()
             }
         } else if let existing = desktopCanvasCoordinator {
             existing.tearDown()

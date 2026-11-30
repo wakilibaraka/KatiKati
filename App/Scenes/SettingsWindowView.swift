@@ -118,6 +118,7 @@ struct SettingsWindowContent: View {
             case .dockItems:
                 VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
                     SettingsLayoutPane(store: store, mode: .widgets)
+                    WijetiPresetSettingsBlock()
                     WidgetWingsSettingsBlock(store: store)
                 }
                 .background(SettingsPageHeightProbe(tab: .dockItems))
@@ -264,6 +265,7 @@ struct SettingsWindowContent: View {
             diagnosticsRow
         }
         welcomeGuideButton
+        WijetiHandoffSettingsBlock()
         BackupSettingsBlock()
         WebDAVSettingsCard()
     }

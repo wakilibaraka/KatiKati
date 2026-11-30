@@ -73,6 +73,13 @@ final class DesktopCanvasCoordinator {
     var isQuickRevealed: Bool { revealState.visibility == .quickRevealed }
 
     func start() {
+        observeSurfaceDelegation()
+        // The canvas is the desktop-panel half of the "Desktop" surface: while Wijeti owns it,
+        // KatiKati's boxes, to-dos and notes must not be drawn at all.
+        guard !SurfaceDelegation.isDelegated(.desktopWidgets) else {
+            tearDown()
+            return
+        }
         guard cancellables.isEmpty, defaultObservers.isEmpty else { return }
 
         Publishers.CombineLatest4(
@@ -119,6 +126,26 @@ final class DesktopCanvasCoordinator {
         syncBlankDesktopMonitor()
         syncPanels()
         startIdleCleanupTimer()
+    }
+
+    private var delegationObserver: NSObjectProtocol?
+
+    /// Installed before the delegation guard, so a canvas stopped by delegation still hears the
+    /// switch that turns it back on.
+    private func observeSurfaceDelegation() {
+        guard delegationObserver == nil else { return }
+        delegationObserver = NotificationCenter.default.addObserver(
+            forName: .surfaceDelegationChanged, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if SurfaceDelegation.isDelegated(.desktopWidgets) {
+                    self.tearDown()
+                } else {
+                    self.start()
+                }
+            }
+        }
     }
 
     func tearDown() {
@@ -257,6 +284,21 @@ final class DesktopCanvasCoordinator {
         guard DesktopCanvasConfig.shouldSeedDefaults(defaults: defaults, hasExistingItems: !store.items.isEmpty) else { return }
         defaults.set(true, forKey: DesktopCanvasConfig.seededDefaultsKey)
         for kind in DesktopCanvasConfig.defaultSeedKinds { addFeatureBox(kind: kind) }
+    }
+
+    /// A Wijeti preset: exactly the host widget `addFeatureBox(kind:)` would add, re-themed with the
+    /// preset's material, accent and corner radius, then written immediately so a quit straight
+    /// after the click still finds it.
+    @discardableResult
+    func installWijetiPreset(_ preset: WijetiWidgetPreset) -> Bool {
+        guard !SurfaceDelegation.isDelegated(.desktopWidgets) else { return false }
+        addFeatureBox(kind: preset.kind)
+        guard var item = store.items.first(where: { $0.kind == preset.kind }) else { return false }
+        item.appearance = preset.appearance(appliedTo: item.appearance)
+        item.isHidden = false
+        store.update(item, immediate: true)
+        NSLog("wijeti: preset %@ applied to %@", preset.id, preset.kind.rawValue)
+        return true
     }
 
     /// One instance per feature kind; re-adding unhides the existing box instead of stacking duplicates.
