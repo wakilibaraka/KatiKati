@@ -212,6 +212,9 @@ enum DebugSwitch: String, CaseIterable, Sendable {
     /// Low Power, a locked screen or a covered desktop. Unset in normal use.
     case wallpaperOverlay = "DOCK_WALLPAPER_OVERLAY"
 
+    /// 交接第二阶段：本机强制把四个界面交给 Wijeti，用于现场验证，不改任何已保存的开关。
+    case surfacesDelegated = "DOCK_SURFACES_DELEGATED"
+
     /// Phase 32d, packed (owner 2026-10-16): the dock app icons' frame, `circle` or unset for the
     /// squircle every icon wears today. Value switch; read once by `DockIconShape.packed`.
     /// `launchctl setenv DOCK_ICON_FRAME circle` → `open` → `launchctl unsetenv DOCK_ICON_FRAME`.
@@ -266,7 +269,7 @@ enum DebugSwitch: String, CaseIterable, Sendable {
              .hoverTrace, .edgehoverTrace, .stripWheelTrace, .chipAnimTrace, .labelProbe,
              .spaceIntentTrace, .scrollReverserTrace, .windowLiftTrace, .minimizeAppFallback,
              .devSkipPermissions, .welcomeGuide, .welcomeGuideNoPrompts, .edgeBars, .edgeFan,
-             .keyGuardTrace, .keyGuardOff:
+             .keyGuardTrace, .keyGuardOff, .surfacesDelegated:
             return .trace
         case .reconcileAxTimeoutMs, .seedAxTimeoutMs, .dragFlightMs, .labelAnim, .inventoryLog,
              .panelLevel, .panelMaterial, .panelSaturation, .panelThickness,

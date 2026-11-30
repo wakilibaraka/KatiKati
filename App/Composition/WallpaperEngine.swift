@@ -110,6 +110,13 @@ final class WallpaperEngine: ObservableObject {
     // MARK: - Lifecycle
 
     private func start() {
+        // Phase 2 hand-off: when the wallpaper belongs to Wijeti, restore the user's pictures,
+        // publish them and stay out of the way. Restoring first is the contract — Wijeti adopts
+        // those URLs and never captures the desktop itself.
+        if SurfaceDelegation.isDelegated(.wallpaper, defaults: defaults) {
+            WijetiBridgeService.shared.releaseWallpaper(from: self)
+            return
+        }
         if !isRunning {
             isRunning = true
             _ = acquireWallpaperLease(.weather)

@@ -506,6 +506,12 @@
 		7B5000000000000000000172 /* BoringNotchWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000171 /* BoringNotchWindow.swift */; };
 		BB0A0000000000000000A001 /* WijetiBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A002 /* WijetiBridge.swift */; };
 		BB0A0000000000000000A003 /* WijetiBridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A004 /* WijetiBridgeTests.swift */; };
+		BB0A0000000000000000A005 /* SurfaceDelegation.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A006 /* SurfaceDelegation.swift */; };
+		BB0A0000000000000000A007 /* WallpaperHandoffCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A008 /* WallpaperHandoffCoordinator.swift */; };
+		BB0A0000000000000000A009 /* WijetiBridgeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A00A /* WijetiBridgeService.swift */; };
+		BB0A0000000000000000A00B /* SurfaceDelegation.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A006 /* SurfaceDelegation.swift */; };
+		BB0A0000000000000000A00C /* WallpaperHandoffCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A008 /* WallpaperHandoffCoordinator.swift */; };
+		BB0A0000000000000000A00D /* SurfaceDelegationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A00E /* SurfaceDelegationTests.swift */; };
 		7B5000000000000000000162 /* NotchShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000161 /* NotchShape.swift */; };
 		7B5000000000000000000168 /* NotchShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000161 /* NotchShape.swift */; };
 		7B5000000000000000000152 /* NotchPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000151 /* NotchPanelController.swift */; };
@@ -1951,6 +1957,10 @@
 		7B5000000000000000000171 /* BoringNotchWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BoringNotchWindow.swift; path = Vendor/boring.notch/BoringNotchWindow.swift; sourceTree = SOURCE_ROOT; };
 		BB0A0000000000000000A002 /* WijetiBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WijetiBridge.swift; path = Vendor/WijetiBridge/WijetiBridge.swift; sourceTree = SOURCE_ROOT; };
 		BB0A0000000000000000A004 /* WijetiBridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WijetiBridgeTests.swift; path = Tests/Unit/WijetiBridgeTests.swift; sourceTree = SOURCE_ROOT; };
+		BB0A0000000000000000A006 /* SurfaceDelegation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SurfaceDelegation.swift; path = Core/Support/SurfaceDelegation.swift; sourceTree = SOURCE_ROOT; };
+		BB0A0000000000000000A008 /* WallpaperHandoffCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WallpaperHandoffCoordinator.swift; path = Core/Support/WallpaperHandoffCoordinator.swift; sourceTree = SOURCE_ROOT; };
+		BB0A0000000000000000A00A /* WijetiBridgeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WijetiBridgeService.swift; path = App/Composition/WijetiBridgeService.swift; sourceTree = SOURCE_ROOT; };
+		BB0A0000000000000000A00E /* SurfaceDelegationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SurfaceDelegationTests.swift; path = Tests/Unit/SurfaceDelegationTests.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000161 /* NotchShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchShape.swift; path = Vendor/boring.notch/NotchShape.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000151 /* NotchPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchPanelController.swift; path = App/Entry/NotchPanelController.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000141 /* LiveIslandStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LiveIslandStyle.swift; path = App/Scenes/LiveIslandStyle.swift; sourceTree = SOURCE_ROOT; };
@@ -3651,6 +3661,9 @@
 				A0000000000000000000C801 /* KeepAwakePolicy.swift in Sources */,
 				F1A1C0DE0000000000000002 /* FluidRailGeometry.swift in Sources */,
 				BB0A0000000000000000A001 /* WijetiBridge.swift in Sources */,
+				BB0A0000000000000000A005 /* SurfaceDelegation.swift in Sources */,
+				BB0A0000000000000000A007 /* WallpaperHandoffCoordinator.swift in Sources */,
+				BB0A0000000000000000A009 /* WijetiBridgeService.swift in Sources */,
 				F1A1C0DE0000000000000005 /* FluidRailBody.swift in Sources */,
 				A20000000000002001 /* SpaceTransitionController.swift in Sources */,
 				A20000000000002003 /* SpaceSwitchPlan.swift in Sources */,
@@ -4465,6 +4478,9 @@
 				A0000000000000000000C802 /* KeepAwakePolicy.swift in Sources */,
 				BB0A0000000000000000A003 /* WijetiBridgeTests.swift in Sources */,
 				BB0A0000000000000000A001 /* WijetiBridge.swift in Sources */,
+				BB0A0000000000000000A00B /* SurfaceDelegation.swift in Sources */,
+				BB0A0000000000000000A00C /* WallpaperHandoffCoordinator.swift in Sources */,
+				BB0A0000000000000000A00D /* SurfaceDelegationTests.swift in Sources */,
 				F1A1C0DE0000000000000003 /* FluidRailGeometry.swift in Sources */,
 				F1A1C0DE0000000000000007 /* FluidRailGeometryTests.swift in Sources */,
 				A20000000000002003 /* SpaceSwitchPlan.swift in Sources */,
