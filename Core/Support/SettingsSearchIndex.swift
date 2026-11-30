@@ -149,126 +149,138 @@ enum SettingsSearchIndex {
         ]
     ]
 
+    struct Result: Identifiable {
+        let tab: SettingsTab
+        let row: String?
+        let section: String?
+        var title: String { row.map(SettingsSearchIndex.localized) ?? tab.title }
+        var id: String { [tab.rawValue, section ?? "", row ?? ""].joined(separator: "/") }
+    }
+
+    private static func localized(_ key: String) -> String {
+        Bundle.main.localizedString(forKey: key, value: key, table: nil)
+    }
+
+    private struct CatalogRow: Decodable {
+        var label: String
+        var section: String?
+        var captions: [String]?
+    }
+
+    private static let catalog: [String: [CatalogRow]] = {
+        guard let url = Bundle.main.url(forResource: "SettingsSearchContent", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let rows = try? JSONDecoder().decode([String: [CatalogRow]].self, from: data) else { return [:] }
+        return rows
+    }()
+
     static func matchingTabs(for rawQuery: String, in tabs: [SettingsTab] = SettingsTab.allCases) -> [SettingsTab] {
         let query = normalized(rawQuery)
         guard !query.isEmpty else { return tabs }
-        let queryTokens = tokens(from: query)
-        let expandedTerms = queryTokens.flatMap { token -> [String] in
-            [token] + (synonyms[token] ?? [])
-        }
-
-        let scored: [(tab: SettingsTab, score: Int, index: Int)] = tabs.enumerated().compactMap { index, tab in
-            let s = score(tab: tab, query: query, tokens: queryTokens, expandedTerms: expandedTerms)
-            guard s > 0 else { return nil }
-            return (tab, s, index)
-        }
-        return scored
-            .sorted { lhs, rhs in
-                if lhs.score != rhs.score { return lhs.score > rhs.score }
-                return lhs.index < rhs.index
-            }
-            .map(\.tab)
+        var seen = Set<SettingsTab>()
+        return results(for: rawQuery, in: tabs).compactMap { seen.insert($0.tab).inserted ? $0.tab : nil }
     }
 
     /// Best search term to scroll/highlight inside `tab` once opened from the sidebar.
     static func resolvedRowQuery(for tab: SettingsTab, userQuery rawQuery: String) -> String {
-        let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return "" }
-        let rows = rowContentByTab[tab] ?? []
-        if rows.contains(where: { $0.localizedCaseInsensitiveContains(query) }) {
-            return query
-        }
-        let qNorm = normalized(query)
-        let qTokens = tokens(from: qNorm)
-        let expanded = qTokens + qTokens.flatMap { synonyms[$0] ?? [] }
-        for term in expanded {
-            if let bestRow = rows.first(where: { normalized($0).contains(term) }) {
-                return bestRow
-            }
-        }
-        return query
+        results(for: rawQuery, in: [tab]).first(where: { $0.row != nil })?.row ?? ""
     }
 
-    private static func score(tab: SettingsTab, query: String, tokens queryTokens: [String], expandedTerms: [String]) -> Int {
-        let titleNorm = normalized(tab.title)
-        let titleTokens = tokens(from: titleNorm)
-        let subtitleNorm = normalized(tab.subtitle)
-        let termsNorm = normalized(tab.searchTerms)
-        let rows = (rowContentByTab[tab] ?? []).map(normalized)
-        let rowTokens = rows.flatMap { tokens(from: $0) }
-        let combined = ([titleNorm, subtitleNorm, termsNorm] + rows).joined(separator: " ")
-        let haystackTokens = tokens(from: combined)
-
-        var best = 0
-        if titleNorm == query {
-            best = max(best, 1000)
-        } else if titleNorm.hasPrefix(query) {
-            best = max(best, 850)
-        } else if titleNorm.contains(query) {
-            best = max(best, 720)
+    static func prerequisite(for row: String, on tab: SettingsTab) -> String? {
+        switch tab {
+        case .tiling where rowsBySection[.tiling]?["tiling"]?.contains(row) == true: "Enable Auto-Tiling"
+        case .displaysSpaces where ["Limit Windows per Space", "Workspace Names", "Overflow"].contains(row): "Manage Displays Separately"
+        case .liveMusicWallpaper: "Album Art Wallpaper"
+        case .lockScreenWidgets where row == "Calendar Privacy": "Lock Screen Calendar"
+        case .quitApps where ["Trigger Mode", "Hold duration", "Show Confirmation Overlay"].contains(row): "Hold ⌘Q to Quit"
+        case .desktop: "Enable Desktop Boxes"
+        default: nil
         }
+    }
 
-        if rows.contains(where: { $0.contains(query) }) {
-            best = max(best, 640)
-        }
-        if termsNorm.contains(query) || subtitleNorm.contains(query) {
-            best = max(best, 560)
-        }
-
-        // All query tokens must be satisfied via direct substring, synonym expansion, fuzzy edit distance <= 1, or subsequence.
-        if !queryTokens.isEmpty {
-            var tokenScore = 0
-            var allMatched = true
-            for qTok in queryTokens {
-                let candidates = [qTok] + (synonyms[qTok] ?? [])
-                var localBest = 0
-                for cand in candidates {
-                    let candWeight = cand == qTok ? 1.0 : 0.85
-                    if titleNorm.contains(cand) {
-                        localBest = max(localBest, Int(520 * candWeight))
-                    } else if cand.count >= 4, titleTokens.contains(where: { editDistanceAtMostOne($0, cand) }) {
-                        localBest = max(localBest, Int(460 * candWeight))
-                    } else if rows.contains(where: { $0.contains(cand) }) {
-                        localBest = max(localBest, Int(380 * candWeight))
-                    } else if cand.count >= 4, rowTokens.contains(where: { editDistanceAtMostOne($0, cand) }) {
-                        localBest = max(localBest, Int(300 * candWeight))
-                    } else if combined.contains(cand) {
-                        localBest = max(localBest, Int(280 * candWeight))
-                    } else if cand.count >= 4, haystackTokens.contains(where: { editDistanceAtMostOne($0, cand) }) {
-                        localBest = max(localBest, Int(220 * candWeight))
-                    }
-                }
-                if localBest == 0 {
-                    allMatched = false
-                    break
-                }
-                tokenScore += localBest
+    static func results(for rawQuery: String, in tabs: [SettingsTab] = SettingsTab.allCases) -> [Result] {
+        let query = normalized(rawQuery)
+        guard !query.isEmpty else { return [] }
+        let words = query.split(separator: " ").map(String.init)
+        let aliases = (synonyms[query] ?? (words.count == 1 ? [] : words.flatMap { synonyms[$0] ?? [] })).map(normalized)
+        let scored: [(Result, Int)] = tabs.flatMap { tab in
+            let group = SettingsGroup.allCases.first { $0.tabs.contains(tab) }
+            var entries: [(Result, Int)] = []
+            let title = normalized(tab.title)
+            let terms = normalized([tab.searchTerms, tab.subtitle, group?.title ?? ""].joined(separator: " "))
+            let titleScore = rank(title, query: query, words: words, aliases: aliases, isRow: false)
+            let matchesTerms = words.allSatisfy { terms.contains($0) } || aliases.contains { terms.contains($0) }
+            if titleScore > 0 || matchesTerms {
+                entries.append((Result(tab: tab, row: nil, section: nil), max(titleScore, matchesTerms ? 150 : 0)))
             }
-            if allMatched {
-                best = max(best, tokenScore)
+            var seen = Set<String>()
+            let sectionRows = rowsBySection[tab] ?? [:]
+            let declared = rowContentByTab[tab, default: []] + sectionRows.keys.sorted().flatMap { sectionRows[$0, default: []] }
+            let generated = catalog[tab.rawValue, default: []]
+            let entriesForTab = generated + declared.map { CatalogRow(label: $0) }
+            for content in entriesForTab {
+                let key = content.label
+                let section = content.section ?? sectionRows.keys.sorted().first { sectionRows[$0, default: []].contains(key) }
+                    ?? defaultSection(for: tab)
+                let result = Result(tab: tab, row: key, section: section)
+                guard seen.insert(result.id).inserted else { continue }
+                let labelScore = max(
+                    rank(normalized(key), query: query, words: words, aliases: aliases, isRow: true),
+                    rank(normalized(localized(key)), query: query, words: words, aliases: aliases, isRow: true)
+                )
+                let captionMatch = query.count >= 4 && content.captions?.contains { caption in
+                    normalized(caption).contains(query) || normalized(localized(caption)).contains(query)
+                } == true
+                let score = max(labelScore, captionMatch ? 125 : 0)
+                if score > 0 { entries.append((result, score)) }
             }
+            return entries
         }
+        return scored.enumerated().sorted {
+            $0.element.1 == $1.element.1 ? $0.offset < $1.offset : $0.element.1 > $1.element.1
+        }.map(\.element.0)
+    }
 
-        if best == 0 && query.count >= 4 {
-            if isOrderedSubsequence(query, in: titleNorm) || rows.contains(where: { isOrderedSubsequence(query, in: $0) }) {
-                best = 120
-            }
+    private static func defaultSection(for tab: SettingsTab) -> String? {
+        switch tab {
+        case .general: "startup"
+        case .menuBar: "icon"
+        case .appIcons: "layout"
+        case .controlCenter, .launcher: "placement"
+        case .dockItems: "position"
+        case .tiling: "snapping"
+        case .dockWindows: "hover"
+        case .windowManagement: "style"
+        case .wallpaper: "wallpaper"
+        case .notifications: "alerts"
+        case .desktop: "desktop"
+        case .experimental: "status"
+        default: nil
         }
-        return best
+    }
+
+    private static func rank(_ title: String, query: String, words: [String], aliases: [String], isRow: Bool) -> Int {
+        if !isRow && title == query { return 1000 }
+        if !isRow && title.hasPrefix(query) { return 850 }
+        if let alias = aliases.firstIndex(of: title) { return 780 - alias }
+        if isRow {
+            if title == query { return 540 }
+            if title.contains(query) { return 480 }
+        }
+        let titleWords = title.split(separator: " ").map(String.init)
+        if words.allSatisfy({ word in
+            titleWords.contains { $0.hasPrefix(word) || (word.count >= 4 && editDistanceAtMostOne(word, $0)) }
+        }) { return isRow ? 350 : 640 }
+        if query.count >= 4 && isOrderedSubsequence(query, in: title) { return isRow ? 100 : 200 }
+        return 0
     }
 
     private static func normalized(_ text: String) -> String {
-        text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+        text.replacingOccurrences(of: "⌘", with: "cmd ")
+            .folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
             .lowercased()
-            .replacingOccurrences(of: "&", with: " ")
-            .replacingOccurrences(of: "-", with: " ")
-    }
-
-    private static func tokens(from normalizedText: String) -> [String] {
-        normalizedText
             .split { !$0.isLetter && !$0.isNumber }
-            .map(String.init)
-            .filter { !$0.isEmpty }
+            .joined(separator: " ")
     }
 
     private static func isOrderedSubsequence(_ needle: String, in haystack: String) -> Bool {
