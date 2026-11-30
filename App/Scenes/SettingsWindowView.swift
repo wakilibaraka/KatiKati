@@ -88,6 +88,7 @@ struct SettingsPageColumn: View {
             notchPreviewDisplayID: $notchPreviewDisplayID,
             onShowWelcomeGuide: onShowWelcomeGuide
         )
+        .background(SettingsPageHeightProbe(tab: tabState.selected))
         .padding(.top, 8)
         .padding(.bottom, 20)
     }
@@ -113,37 +114,72 @@ struct SettingsWindowContent: View {
             switch tabState.selected {
             case .general: generalPane
             case .menuBar: menuBarPane
+            case .statusAudioDrives: statusAudioDrivesPane
+            case .permissions: PermissionsSettingsBlock()
+            case .backupSync:
+                BackupSettingsBlock()
+                WebDAVSettingsCard()
+                WijetiHandoffSettingsBlock()
             case .appearance: SettingsAppearancePane(store: store)
             case .wallpaper: SettingsWallpaperPane(store: store, tabState: tabState)
             case .dockItems:
-                VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
-                    SettingsLayoutPane(store: store, mode: .widgets)
-                    WijetiPresetSettingsBlock()
-                    WidgetWingsSettingsBlock(store: store)
+                SettingsSubsections(tabState: tabState, sections: [DockLayoutSection.position, .layout, .items, .wings, .profiles],
+                                    title: { $0.title }) { section in
+                    if section == .wings {
+                        WidgetWingsSettingsBlock(store: store)
+                    } else {
+                        SettingsLayoutPane(store: store, mode: .widgets, dockSection: section)
+                        if section == .profiles { WijetiPresetSettingsBlock() }
+                    }
                 }
-                .background(SettingsPageHeightProbe(tab: .dockItems))
             case .appIcons:
-                AppIconsSettingsBlock(store: store)
+                SettingsSubsections(tabState: tabState, sections: [SettingsPageSection.layout, .groups, .feedback],
+                                    title: { Text($0.title) }) {
+                    AppIconsSettingsBlock(store: store, section: $0)
+                }
+            case .iconStudio: IconStudioSettingsBlock()
             case .shelf:
                 ShelfSettingsBlock(store: store)
-                    .background(SettingsPageHeightProbe(tab: .shelf))
             case .barWidgets:
                 SettingsLayoutPane(store: store, mode: .barWidgets)
                 WidgetLookSettingsBlock(store: store)
             case .desktop:
-                DesktopSettingsBlock(store: store)
+                SettingsSubsections(tabState: tabState,
+                                    sections: [SettingsPageSection.desktop, .widgets, .layout, .displays, .search, .performance],
+                                    title: { Text($0.title) }) { section in
+                    DesktopSettingsBlock(store: store, section: section)
+                }
             case .weather: weatherPane
             case .music: SettingsMusicPane(store: store, tabState: tabState)
             case .notch: notchPane
-            case .notifications: SettingsNotificationsPane(store: store)
+            case .notifications:
+                SettingsSubsections(tabState: tabState, sections: [SettingsPageSection.alerts, .history],
+                                    title: { Text($0.title) }) { section in
+                    SettingsNotificationsPane(store: store, section: section)
+                    if section == .alerts {
+                        SettingsCard {
+                            SettingsButtonRow(Text("Move Notification Banners")) { tabState.selected = .labs }
+                        }
+                    }
+                }
             case .sideDeck: SettingsSideDeckPane(store: store)
             case .edgeBars: SettingsLayoutPane(store: store, mode: .edgeBars)
-            case .tiling: SettingsTilingPane(store: store)
-            case .windowManagement: windowManagementPane
+            case .tiling, .windowManagement, .dockWindows:
+                WindowManagementSettingsPane(store: store, tabState: tabState)
+                    .id(tabState.selected)
+            case .maximize: GreenButtonSettingsBlock(store: store)
+            case .displaysSpaces:
+                SettingsTilingPane(store: store, showsDisplays: true)
+                WindowFrameSettingsBlock()
+                SpaceSwitchingSettingsCard()
             case .launcher: launcherPane
             case .commandBar: commandBarPane
             case .controlCenter: controlCenterPane
-            case .shortcuts: SettingsLayoutPane(store: store, mode: .shortcuts)
+            case .shortcuts:
+                SettingsLayoutPane(store: store, mode: .shortcuts)
+                SettingsCard {
+                    SettingsRow(Text("Show/hide taskbar shortcut")) { hotKeyControls }
+                }
             case .keyboard: SettingsLayoutPane(store: store, mode: .keyboard)
             case .keyVisualizer: SettingsLayoutPane(store: store, mode: .visualizer)
             case .mouse: SettingsLayoutPane(store: store, mode: .mouse)
@@ -151,14 +187,29 @@ struct SettingsWindowContent: View {
             case .quitApps: SettingsLayoutPane(store: store, mode: .quitApps)
             case .radialDial:
                 SettingsLayoutPane(store: store, mode: .radialDial)
-                    .background(SettingsPageHeightProbe(tab: .radialDial))
             case .aiTracking: aiTrackingPane
             case .downloads: TorrentSettingsBlock()
             case .clipboard: ClipboardSettingsPane(store: store)
             case .tools: toolsPane
             case .experimental:
+                ExperimentalResetCard(store: store)
+                SettingsSubsections(tabState: tabState,
+                                    sections: [SettingsPageSection.status, .names, .framing, .colors, .actions],
+                                    title: { Text($0.title) }) { section in
+                    SettingsMissionControlPane(spaces: Self.missionControlSpaces(), section: section)
+                }
+            case .lockScreenWidgets:
+                ExperimentalResetCard(store: store)
+                SettingsLockScreenMusicCard()
+                LockScreenClockSettingsCard()
+            case .liveMusicWallpaper:
+                ExperimentalResetCard(store: store)
                 ExperimentalSettingsBlock(tabState: tabState)
-                SettingsMissionControlPane(spaces: Self.missionControlSpaces())
+            case .labs:
+                ExperimentalResetCard(store: store)
+                DockLayeringSettingsBlock(store: store)
+                ExperimentalLabsSettingsBlock(store: store)
+                SettingsLayoutPane(store: store, mode: .notifications)
             case .advanced: advancedPane
             }
         }
@@ -196,6 +247,14 @@ struct SettingsWindowContent: View {
     /// behind that row's help button.
     @ViewBuilder
     private var generalPane: some View {
+        SettingsSubsections(tabState: tabState, sections: [SettingsPageSection.startup, .language],
+                            title: { Text($0.title) }) { section in
+            if section == .startup { startupSettings } else { languageSettings }
+        }
+    }
+
+    @ViewBuilder
+    private var startupSettings: some View {
         SettingsCard(Text("Startup")) {
             SettingsToggleRow(
                 Text("Launch at login"),
@@ -227,6 +286,11 @@ struct SettingsWindowContent: View {
             SettingsDivider()
             autoUpdateToggle
         }
+        SettingsCard(Text("About")) { aboutVersionRow }
+        welcomeGuideButton
+    }
+
+    private var languageSettings: some View {
         SettingsCard {
             languagePicker
             SettingsDivider()
@@ -239,11 +303,10 @@ struct SettingsWindowContent: View {
             SettingsPickerRow(Text("Window Glow"), selection: $glowSchedule, note: Text("The colour wash behind Settings. It follows the time of day unless you pick a fixed time.")) {
                 ForEach(SettingsGlowSchedule.allCases, id: \.rawValue) { $0.title.tag($0.rawValue) }
             }
-            SettingsDivider()
-            SettingsRow(Text("Show/hide taskbar shortcut")) {
-                hotKeyControls
-            }
-            SettingsDivider()
+        }
+    }
+
+    private var resetSettingsRow: some View {
             SettingsButtonRow(Text("Reset All Settings"), note: Text("Restores every default and restarts KatiKati.")) {
                 presentedAlert = SettingsAlert(
                     title: String(localized: "Reset All Settings"),
@@ -257,29 +320,31 @@ struct SettingsWindowContent: View {
                     }
                 )
             }
-        }
-        PermissionsSettingsBlock()
-        SettingsCard(Text("About")) {
-            aboutVersionRow
-            SettingsDivider()
-            diagnosticsRow
-        }
-        welcomeGuideButton
-        WijetiHandoffSettingsBlock()
-        BackupSettingsBlock()
-        WebDAVSettingsCard()
     }
 
     @ViewBuilder
     private var menuBarPane: some View {
-        MenuBarHubSettingsBlock()
-        SettingsCard(Text("Menu Bar")) {
+        SettingsSubsections(tabState: tabState, sections: [SettingsPageSection.icon, .hub, .menu],
+                            title: { Text($0.title) }) { section in
+            MenuBarHubSettingsBlock(section: section)
+            if section == .icon {
+                SettingsCard {
+                    menuBarIconToggle
+                }
+            }
+        }
+    }
+
+    private var menuBarIconToggle: some View {
             SettingsToggleRow(
                 Text("Menu bar icon"),
                 isOn: $menuBarEnabled,
                 note: Text("Keep a shortcut to these settings in the menu bar.")
             )
-            SettingsDivider()
+    }
+
+    private var statusAudioDrivesPane: some View {
+        SettingsCard {
             ForEach(MenuBarMetric.allCases) { metric in
                 metricRow(metric)
                 SettingsDivider()
@@ -313,13 +378,11 @@ struct SettingsWindowContent: View {
     @ViewBuilder
     private var advancedPane: some View {
         BehaviourSettingsBlock(store: store)
-    }
-
-    /// 「窗口管理」页: window chips and the two window behaviours (tiling has its own page now).
-    @ViewBuilder
-    private var windowManagementPane: some View {
-        WindowManagementSettingsPane(store: store)
-            .background(SettingsPageHeightProbe(tab: .windowManagement))
+        SettingsCard {
+            diagnosticsRow
+            SettingsDivider()
+            resetSettingsRow
+        }
     }
 
     /// 「天气」页: the weather widget's units, layout and warning thresholds.
@@ -333,9 +396,10 @@ struct SettingsWindowContent: View {
     /// Control Center now lives on its own dedicated tab (`SettingsTab.controlCenter`),
     /// and the command bar has its own page (`SettingsTab.commandBar`).
     private var launcherPane: some View {
-        VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
-            SettingsLayoutPane(store: store, mode: .launcher)
-            LauncherSettingsBlock()
+        SettingsSubsections(tabState: tabState, sections: [SettingsPageSection.placement, .layout, .search],
+                            title: { Text($0.title) }) { section in
+            SettingsLayoutPane(store: store, mode: .launcher, detailSection: section)
+            if section == .search { LauncherSettingsBlock() }
         }
     }
 
@@ -347,7 +411,10 @@ struct SettingsWindowContent: View {
     /// 「控制中心」页: dedicated page for Control Center placement, size, widgets, and quick settings.
     @ViewBuilder
     private var controlCenterPane: some View {
-        SettingsLayoutPane(store: store, mode: .controlCenter)
+        SettingsSubsections(tabState: tabState, sections: [SettingsPageSection.placement, .widgets],
+                            title: { Text($0.title) }) { section in
+            SettingsLayoutPane(store: store, mode: .controlCenter, detailSection: section)
+        }
     }
 
     /// 「工具」页: commands and snippets, in the slot the About page left. Clipboard has its own page
@@ -1040,6 +1107,7 @@ private struct MenuBarMetricRow: View {
 }
 
 private struct MenuBarHubSettingsBlock: View {
+    let section: SettingsPageSection
     @AppStorage(MenuBarIconMode.defaultsKey) private var iconModeRaw = MenuBarIconMode.statusTrio.rawValue
     @AppStorage(StatusTrioStrokeWeight.defaultsKey) private var strokeRaw = StatusTrioStrokeWeight.regular.rawValue
     @AppStorage(MenuBarHubPrefs.semanticAlertsKey) private var semanticAlerts = false
@@ -1052,6 +1120,14 @@ private struct MenuBarHubSettingsBlock: View {
     @AppStorage(ControlCenterSurfaceMode.storageKey) private var surfaceRaw = ControlCenterSurfaceMode.default.rawValue
 
     var body: some View {
+        switch section {
+        case .icon: iconSettings
+        case .menu: menuSettings
+        default: hubSettings
+        }
+    }
+
+    private var iconSettings: some View {
         SettingsCard(Text("Menu Bar Icon")) {
             SettingsSegmentedRow(Text("Style"), selection: $iconModeRaw) {
                 Text("Status Trio Ring").tag(MenuBarIconMode.statusTrio.rawValue)
@@ -1072,10 +1148,13 @@ private struct MenuBarHubSettingsBlock: View {
             SettingsDivider()
             SettingsToggleRow(Text("Bluetooth Audio in Ring"), isOn: $bluetoothInRing)
         }
+    }
 
+    @ViewBuilder
+    private var hubSettings: some View {
         SettingsCard(Text("Left-Click Creative Hub")) {
             if ControlCenterSurfaceMode.parse(surfaceRaw) == .menuBar {
-                SettingsNote(Text("Creative Hub is paused while Control Centre is in the Menu Bar."))
+                SettingsNote(Text("Creative Hub is paused while Control Center is in the Menu Bar."))
                 SettingsDivider()
             }
             SettingsRowPair(
@@ -1117,7 +1196,9 @@ private struct MenuBarHubSettingsBlock: View {
             SettingsToggleRow(Text("Uninstaller"), isOn: moduleBinding(.uninstaller),
                               note: Text("Plans the app and its support files, then moves them to the Trash."))
         }
+    }
 
+    private var menuSettings: some View {
         SettingsCard(Text("Right-Click Menu")) {
             SettingsGrid(MenuBarRightClickConfig.allowedTokens, id: \.self) { token in
                 SettingsCheckboxRow(rightClickTitle(token), isOn: Binding(
