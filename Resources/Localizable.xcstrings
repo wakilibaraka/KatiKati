@@ -54774,160 +54774,6 @@
         }
       }
     },
-    "Dock II Wings": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dock II-Flügel"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dock II Wings"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alas Dock II"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alas Dock II"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ailes Dock II"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ali Dock II"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dock II ウイング"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dock II 날개"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alas Dock II"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alas Dock II"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dock II 侧翼"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dock II 側翼"
-          }
-        }
-      }
-    },
-    "Dock II Wings & Widgets": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dock II-Flügel & -Widgets"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dock II Wings & Widgets"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alas y widgets Dock II"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alas y widgets Dock II"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ailes et widgets Dock II"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ali e widget Dock II"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dock II ウイングとウィジェット"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dock II 날개 및 위젯"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alas e widgets Dock II"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alas e widgets Dock II"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dock II 侧翼与小组件"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dock II 側翼與小工具"
-          }
-        }
-      }
-    },
     "Dock Items": {
       "extractionState": "manual",
       "localizations": {
@@ -64674,101 +64520,6 @@
         }
       }
     },
-    "Experimental Surface Controls": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عناصر تحكم الواجهات التجريبية"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Experimentelle Oberflächensteuerung"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Experimental Surface Controls"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Controles de superficies experimentales"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Controles de superficies experimentales"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Commandes de surfaces expérimentales"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Controlli superfici sperimentali"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "実験的サーフェス設定"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "실험적 화면 제어"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Experimentele oppervlaktebediening"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Controles de Superfície Experimentais"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Controlos de Superfície Experimentais"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Управление экспериментальными поверхностями"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "实验性界面控制"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "實驗性介面控制"
-          }
-        }
-      }
-    },
     "Expire After": {
       "extractionState": "manual",
       "localizations": {
@@ -66629,85 +66380,67 @@
         }
       }
     },
-    "Features below use undocumented WindowServer APIs, private Spaces, or full-screen layers that can break or need adjustment after macOS updates.": {
+    "Feel": {
       "extractionState": "manual",
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تعتمد هذه الميزات على واجهات WindowServer غير موثقة أو مساحات خاصة قد تتأثر بتحديثات macOS."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die folgenden Funktionen nutzen undokumentierte WindowServer-APIs, private Spaces oder Vollbild-Ebenen und können nach macOS-Updates brechen."
+            "value": "Oberfläche"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Features below use undocumented WindowServer APIs, private Spaces, or full-screen layers that can break or need adjustment after macOS updates."
+            "value": "Feel"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estas funciones usan API no documentadas de WindowServer, Spaces privados o capas de pantalla completa que pueden fallar tras actualizar macOS."
+            "value": "Acabado"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estas funciones usan API no documentadas de WindowServer, Spaces privados o capas de pantalla completa que pueden fallar tras actualizar macOS."
+            "value": "Acabado"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ces fonctions utilisent des API WindowServer non documentées, des Spaces privés ou des calques plein écran susceptibles d’être affectés par les mises à jour de macOS."
+            "value": "Finition"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Queste funzioni usano API WindowServer non documentate, Space privati o livelli a schermo intero soggetti a cambiamenti dopo gli aggiornamenti di macOS."
+            "value": "Finitura"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "以下の機能は非公開のWindowServer APIやプライベートSpace、全画面レイヤーを使用するため、macOSアップデート後に動作が変わる場合があります。"
+            "value": "仕上がり"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아래 기능은 비공개 WindowServer API, 비공개 Space 또는 전체 화면 레이어를 사용하므로 macOS 업데이트 후 동작이 달라질 수 있습니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deze functies gebruiken ongedocumenteerde WindowServer-API's, privé-Spaces of schermvullende lagen die na macOS-updates kunnen breken."
+            "value": "마감"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estes recursos usam APIs não documentadas do WindowServer, Spaces privados ou camadas em tela cheia sujeitas a mudanças em atualizações do macOS."
+            "value": "Acabamento"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estas funcionalidades usam APIs não documentadas do WindowServer, Spaces privados ou camadas em ecrã inteiro que podem falhar após atualizações do macOS."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Эти функции используют недокументированные API WindowServer, приватные Spaces или полноэкранные слои и могут нарушиться после обновлений macOS."
+            "value": "Acabamento"
           }
         },
         "zh-Hans": {
