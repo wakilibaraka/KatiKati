@@ -9,16 +9,19 @@ import XCTest
 // `SettingsMetricsTests`).
 
 final class SettingsTabTests: XCTestCase {
-    func testTheSidebarIsThirtyThreeTabsWithOneIdentityEach() {
-        XCTAssertEqual(SettingsTab.allCases.count, 33, "thirty-three sidebar pages")
-        XCTAssertEqual(Set(SettingsTab.allCases.map(\.rawValue)).count, 33,
-                       "two tabs sharing a raw value share one toolbar identifier")
-        XCTAssertEqual(SettingsTab.allCases.first, .general)
-        XCTAssertEqual(SettingsTab.allCases.last, .advanced,
-                       "the page visited once sits at the end; Experimental is one before it")
-        XCTAssertEqual(SettingsTab.allCases.dropLast().last, .experimental, "Experimental sits just before Advanced")
-        XCTAssertEqual(SettingsTab.allCases.dropLast(2).last, .tools, "Tools sits just above Experimental")
-        XCTAssertEqual(SettingsTab.allCases.dropLast(3).last, .clipboard, "Clipboard sits just above Tools")
+    func testEveryPageAppearsOnceAcrossEightSidebarGroups() {
+        let groups = SettingsGroup.allCases
+        XCTAssertEqual(groups.count, 8)
+        let tabs = groups.flatMap(\.tabs)
+        XCTAssertEqual(tabs.count, SettingsTab.allCases.count)
+        XCTAssertEqual(Set(tabs), Set(SettingsTab.allCases))
+        for tab in tabs { XCTAssertEqual(SettingsTab(rawValue: tab.rawValue), tab) }
+        XCTAssertEqual(groups.first?.tabs.first, .general)
+        XCTAssertEqual(groups.last, .experimental)
+        XCTAssertEqual(SettingsGroup.sidebar.tabs, [.sideDeck, .edgeBars])
+    }
+
+    func testExistingRoutesKeepWorking() {
         XCTAssertEqual(SettingsTab(rawValue: "clipboard"), .clipboard)
         XCTAssertEqual(SettingsTab(rawValue: "tiling"), .tiling,
                        "a stored toolbar identifier must keep resolving after a split")
@@ -31,25 +34,21 @@ final class SettingsTabTests: XCTestCase {
         XCTAssertEqual(SettingsTab(rawValue: "notifications"), .notifications)
         // SD-8: the deck's page sits beside the Edge Bars it swaps edges with.
         XCTAssertEqual(SettingsTab(rawValue: "sideDeck"), .sideDeck)
-        XCTAssertEqual(SettingsTab.sideDeck.title, "Side Deck")
-        XCTAssertEqual(SettingsTab.allCases[SettingsTab.allCases.firstIndex(of: .sideDeck)! + 1], .edgeBars,
-                       "the Side Deck sits just before Edge Bars")
         // §10: Music sits right after Weather in the Surfaces group.
         XCTAssertEqual(SettingsTab(rawValue: "music"), .music)
         XCTAssertEqual(SettingsTab.allCases[SettingsTab.allCases.firstIndex(of: .weather)! + 1], .music,
                        "Music sits after Weather")
         // DW-4: Wallpaper became a page of its own next to Appearance.
         XCTAssertEqual(SettingsTab(rawValue: "wallpaper"), .wallpaper)
-        XCTAssertEqual(SettingsTab.allCases[SettingsTab.allCases.firstIndex(of: .appearance)! + 1], .wallpaper)
         // 2026-11 reorganization: Menu Bar, Shelf, AI Tracking elevated; Drawer folded into Launcher (DO-1 / DO-9).
         XCTAssertEqual(SettingsTab(rawValue: "menuBar"), .menuBar)
         XCTAssertEqual(SettingsTab(rawValue: "drawer"), .launcher)
         XCTAssertEqual(SettingsTab(rawValue: "appIcons"), .appIcons)
         XCTAssertEqual(SettingsTab(rawValue: "barWidgets"), .barWidgets)
         XCTAssertEqual(SettingsTab.dockItems.title, "Dock Layout")
-        XCTAssertEqual(SettingsTab.appIcons.title, "App Icons & Hover")
-        XCTAssertEqual(SettingsTab.barWidgets.title, "Bar Widgets")
-        XCTAssertEqual(SettingsTab.experimental.title, "Experimental")
+        XCTAssertEqual(SettingsTab.appIcons.title, "Apps, Folders & Groups")
+        XCTAssertEqual(SettingsTab.barWidgets.title, "Dock Widgets")
+        XCTAssertEqual(SettingsTab.experimental.title, "Mission Control Overlay")
         XCTAssertEqual(SettingsTab(rawValue: "shelf"), .shelf)
         XCTAssertEqual(SettingsTab(rawValue: "drawerShelf"), .shelf)
         XCTAssertEqual(SettingsTab(rawValue: "aiTracking"), .aiTracking)
@@ -67,6 +66,13 @@ final class SettingsTabTests: XCTestCase {
         XCTAssertEqual(SettingsTab(rawValue: "quit"), .quitApps, "the short alias resolves to the page")
     }
 
+    func testLegacyWindowManagementFollowsTheMovedSection() {
+        XCTAssertEqual(SettingsTab.restored(rawValue: "windowManagement", legacyWindowSection: "hover"), .dockWindows)
+        XCTAssertEqual(SettingsTab.restored(rawValue: "windowManagement", legacyWindowSection: "windows"), .maximize)
+        XCTAssertEqual(SettingsTab.restored(rawValue: "windowManagement", legacyWindowSection: "snapping"), .tiling)
+        XCTAssertEqual(SettingsTab.restored(rawValue: "windowManagement", legacyWindowSection: "invalid"), .windowManagement)
+    }
+
     /// The rename that moved the tools off the launcher's page: the old identifier and the removed
     /// page must not resolve to anything, or a stale selection would point at the wrong page.
     func testTheOldLauncherAndAboutNamesAreGone() {
@@ -75,19 +81,21 @@ final class SettingsTabTests: XCTestCase {
         XCTAssertEqual(SettingsTab(rawValue: "launcher"), .launcher)
     }
 
-    func testEachSectionHasItsOwnHue() {
-        let hues = SettingsTab.allCases.map { "\($0.hue.red),\($0.hue.green),\($0.hue.blue)" }
-        XCTAssertEqual(Set(hues).count, hues.count, "two sections share a hue")
+    func testSidebarAndThemeTitlesAreDistinct() {
+        let titles = SettingsGroup.allCases.map(\.title) + SettingsTab.allCases.map(\.title)
+            + DockThemeStyle.presets.map(\.menuTitle) + ControlCenterGlassStyle.allCases.map(\.title)
+            + LiveIslandSkin.allCases.map(\.title)
+        XCTAssertEqual(Set(titles.map { $0.lowercased() }).count, titles.count)
     }
 
     /// The four input pages answer "keyboard, mouse, gestures, or hybrid?" in the sidebar; a rename
     /// that put two of them back under one name would make the split invisible.
     func testTheInputPagesNameTheirOwnDevice() {
-        XCTAssertEqual(SettingsTab.shortcuts.title, "Keyboard Shortcuts")
+        XCTAssertEqual(SettingsTab.shortcuts.title, "Shortcuts & Input")
         XCTAssertEqual(SettingsTab.keyboard.title, "Keyboard")
         XCTAssertEqual(SettingsTab.mouse.title, "Mouse")
         XCTAssertEqual(SettingsTab.mouseGestures.title, "Trackpad Gestures")
-        XCTAssertEqual(SettingsTab.quitApps.title, "Quit & Close")
+        XCTAssertEqual(SettingsTab.quitApps.title, "Focus & Quit Behavior")
         XCTAssertEqual(SettingsTab.keyVisualizer.title, "Key Visualizer")
         for tab in [SettingsTab.shortcuts, .keyboard, .keyVisualizer, .mouse, .mouseGestures, .quitApps] {
             XCTAssertFalse(tab.subtitle.isEmpty, "\(tab.rawValue) needs a subtitle like every other page")
