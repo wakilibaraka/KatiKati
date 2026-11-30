@@ -14,8 +14,6 @@ struct SettingsAppearancePane: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @State private var hoveredThemeToken: String?
-    @AppStorage(SpaceTransitionSettings.effectKey) private var spaceEffectRaw = SpaceTransitionEffect.fade.rawValue
-    @AppStorage(SpaceTransitionSettings.durationKey) private var spaceDuration = SpaceTransitionSettings.defaultDuration
 
     private static let defaultCustom = DockThemeStyle.customRGBA(r: 0.23, g: 0.43, b: 0.65, a: 0.7)
 
@@ -28,8 +26,6 @@ struct SettingsAppearancePane: View {
     var body: some View {
         Group {
             // Phase 12: preview, layout mode and size live here, as their own cards.
-            SettingsLayoutPane(store: store, mode: .geometry)
-
             SettingsCard(
                 Text("Theme"),
                 // Rule 8: the swatches are previews, and they say so. It used to be a two-line
@@ -96,40 +92,6 @@ struct SettingsAppearancePane: View {
                 }
             }
 
-            // DW-4: the wallpaper controls moved to their own page (Settings › Wallpaper).
-
-            spaceSwitchingCard
-        }
-    }
-
-    // MARK: - Space switching (ported from Spacewalk)
-
-    /// The two knobs the transition controller reads straight from the defaults on every switch, so
-    /// they apply without a restart and without touching the settings store.
-    private var spaceSwitchingCard: some View {
-        SettingsCard(
-            Text("Space Switching"),
-            note: Text("Freezes the picture, lets the Dock switch underneath, then plays the effect. Needs macOS 26 or newer, Screen Recording and Accessibility; older systems post the switch plain.")
-        ) {
-            SettingsSegmentedRow(
-                Text("Effect"),
-                selection: Binding(
-                    get: { SpaceTransitionEffect(rawValue: spaceEffectRaw) ?? .fade },
-                    set: { spaceEffectRaw = $0.rawValue }
-                )
-            ) {
-                Text("Instant").tag(SpaceTransitionEffect.instant)
-                Text("Fade").tag(SpaceTransitionEffect.fade)
-            }
-            SettingsDivider()
-            SettingsSliderRow(
-                Text("Duration"),
-                value: spaceDuration,
-                range: SpaceTransitionSettings.durationRange,
-                step: 0.02,
-                valueText: "\(Int((spaceDuration * 1000).rounded())) ms",
-                set: { spaceDuration = $0 }
-            )
         }
     }
 
@@ -183,6 +145,7 @@ struct SettingsAppearancePane: View {
             hoveredThemeToken = inside ? style.token : (hoveredThemeToken == style.token ? nil : hoveredThemeToken)
         }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .settingsFindable(Text(style.menuTitle))
     }
 
     private func isSame(_ lhs: DockThemeStyle, _ rhs: DockThemeStyle) -> Bool {
@@ -246,19 +209,25 @@ struct SettingsWallpaperPane: View {
     @State private var previewHour = 12.0
     @State private var previewSky: WallpaperSky = .clear
     @State private var draftStops: [String] = []
-    @State private var widgetConfig = WallpaperWidgetStore.load()
 
     private var mode: WallpaperMode { WallpaperMode(rawValue: store.wallpaperMode) ?? .both }
 
     var body: some View {
         Group {
-            previewCard
-            dynamicCard
-            widgetsCard
-            accentCard
-            restoreCard
-            musicCard
-            SettingsLockScreenMusicCard()
+            if let tabState {
+                SettingsSubsections(tabState: tabState, sections: [SettingsPageSection.wallpaper, .accent, .music],
+                                    title: { Text($0.title) }) { section in
+                    switch section {
+                    case .accent: accentCard
+                    case .music: musicCard
+                    default: previewCard; dynamicCard; restoreCard
+                    }
+                }
+            } else {
+                previewCard
+                dynamicCard
+                restoreCard
+            }
         }
         .onAppear(perform: loadDraft)
     }
@@ -385,50 +354,6 @@ struct SettingsWallpaperPane: View {
         }
     }
 
-    /// DW-13 · lock-screen clock settings, shared with the Desktop Clock widget.
-    private var widgetsCard: some View {
-        SettingsCard(
-            Text("Wallpaper Widgets"),
-            note: Text("A clock layered over the lock screen like iOS. The wallpaper stays a clean picture; for the desktop, add the Clock widget under Desktop Widgets. Each display keeps its own scene.")
-        ) {
-            SettingsToggleRow(
-                Text("Lock Screen Clock"),
-                isOn: Binding(get: { widgetConfig.lockScreenClock }, set: { value in setWidget { $0.lockScreenClock = value } })
-            )
-            SettingsDivider()
-            SettingsToggleRow(
-                Text("Show Date"),
-                isOn: Binding(get: { widgetConfig.showsDate }, set: { value in setWidget { $0.showsDate = value } })
-            )
-            SettingsDivider()
-            SettingsToggleRow(
-                Text("Show Weather"),
-                isOn: Binding(get: { widgetConfig.showsWeather }, set: { value in setWidget { $0.showsWeather = value } })
-            )
-            SettingsDivider()
-            SettingsToggleRow(
-                Text("24-Hour Clock"),
-                isOn: Binding(get: { widgetConfig.uses24Hour }, set: { value in setWidget { $0.uses24Hour = value } })
-            )
-            SettingsDivider()
-            SettingsRow(Text("Style")) {
-                Picker("Style", selection: Binding(get: { widgetConfig.style }, set: { value in setWidget { $0.style = value } })) {
-                    Text("Glass").tag(WallpaperClockStyle.glass)
-                    Text("Plain").tag(WallpaperClockStyle.plain)
-                    Text("Bold").tag(WallpaperClockStyle.bold)
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .fixedSize()
-            }
-        }
-    }
-
-    private func setWidget(_ mutate: (inout WallpaperWidgetConfig) -> Void) {
-        WallpaperWidgetStore.update(mutate)
-        widgetConfig = WallpaperWidgetStore.load()
-    }
-
     private static func terrainTitle(_ terrain: WallpaperTerrain) -> Text {
         switch terrain {
         case .auto: return Text("Auto")
@@ -528,7 +453,9 @@ struct SettingsWallpaperPane: View {
             }
             SettingsDivider()
             SettingsRow(Text("Album Art Wallpaper & Lock Screen")) {
-                Button("Open Experimental") { tabState?.selected = .experimental }
+                Button(SettingsTab.liveMusicWallpaper.title) { tabState?.selected = .liveMusicWallpaper }
+                    .buttonStyle(SettingsGelButtonStyle())
+                Button(SettingsTab.lockScreenWidgets.title) { tabState?.selected = .lockScreenWidgets }
                     .buttonStyle(SettingsGelButtonStyle())
             }
             SettingsDivider()
@@ -844,6 +771,26 @@ struct SettingsWallpaperPane: View {
     }
 }
 
+struct SpaceSwitchingSettingsCard: View {
+    @AppStorage(SpaceTransitionSettings.effectKey) private var effect = SpaceTransitionEffect.fade
+    @AppStorage(SpaceTransitionSettings.durationKey) private var duration = SpaceTransitionSettings.defaultDuration
+
+    var body: some View {
+        SettingsCard(
+            Text("Space Switching"),
+            note: Text("Freezes the picture, lets the Dock switch underneath, then plays the effect. Needs macOS 26 or newer, Screen Recording and Accessibility; older systems post the switch plain.")
+        ) {
+            SettingsSegmentedRow(Text("Effect"), selection: $effect) {
+                Text("Instant").tag(SpaceTransitionEffect.instant)
+                Text("Fade").tag(SpaceTransitionEffect.fade)
+            }
+            SettingsDivider()
+            SettingsSliderRow(Text("Duration"), value: duration, range: SpaceTransitionSettings.durationRange, step: 0.02,
+                              valueText: "\(Int((duration * 1000).rounded())) ms", set: { duration = $0 })
+        }
+    }
+}
+
 /// The stage: sky gradient, sun/moon glow and the three silhouette bands of the resolved scene, plus a capsule in
 /// the current accent stops so the dock's own colours are visible next to the picture they were sampled from.
 struct WallpaperStageView: View {
@@ -953,9 +900,38 @@ struct WallpaperStageView: View {
 
 // MARK: - Lock Screen widgets page
 
-/// A dedicated Lock Screen page: the exact card the lock overlay draws, live, plus the only two settings
-/// that change it. The preview uses `DesktopWidgetServices.nowPlaying`, so it can never drift from the lock
-/// screen itself.
+struct LockScreenClockSettingsCard: View {
+    @State private var config = WallpaperWidgetStore.load()
+
+    var body: some View {
+        SettingsCard {
+            SettingsToggleRow(Text("Lock Screen Clock"), isOn: binding(\.lockScreenClock))
+            SettingsDivider()
+            SettingsToggleRow(Text("Show Date"), isOn: binding(\.showsDate))
+            SettingsDivider()
+            SettingsToggleRow(Text("Show Weather"), isOn: binding(\.showsWeather))
+            SettingsDivider()
+            SettingsToggleRow(Text("24-Hour Clock"), isOn: binding(\.uses24Hour))
+            SettingsDivider()
+            SettingsPickerRow(Text("Style"), selection: binding(\.style)) {
+                Text("Glass").tag(WallpaperClockStyle.glass)
+                Text("Plain").tag(WallpaperClockStyle.plain)
+                Text("Bold").tag(WallpaperClockStyle.bold)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: WallpaperWidgetStore.didChangeNotification)) { _ in
+            config = WallpaperWidgetStore.load()
+        }
+    }
+
+    private func binding<Value>(_ keyPath: WritableKeyPath<WallpaperWidgetConfig, Value>) -> Binding<Value> {
+        Binding(get: { config[keyPath: keyPath] }, set: { value in
+            WallpaperWidgetStore.update { $0[keyPath: keyPath] = value }
+            LockScreenMusicCardController.shared.refresh()
+        })
+    }
+}
+
 struct SettingsLockScreenMusicCard: View {
     @AppStorage(MusicSurfaceConfig.lockScreenCardKey) private var lockScreenCard = false
     @AppStorage(MusicSurfaceConfig.lockVolumeKey) private var lockVolume = true
@@ -970,18 +946,14 @@ struct SettingsLockScreenMusicCard: View {
         return chosen == .slim ? .full : chosen
     }
 
-    private var palette: MusicArtworkPalette {
-        MusicArtworkPaletteCache.shared.palette(for: DesktopWidgetServices.nowPlaying.state.artworkData)
-    }
-
     var body: some View {
         SettingsCard(
-            Text("Lock Screen Widgets"),
+            Text("Lock Screen Card"),
             note: Text("The same glass card as the desktop widget, drawn over your wallpaper while the Mac is locked.")
         ) {
             SettingsToggleRow(Text("Lock Screen Card"), isOn: Binding(get: { lockScreenCard }, set: { on in
                 lockScreenCard = on
-                if on { LockScreenMusicCardController.shared.start() } else { LockScreenMusicCardController.shared.stop() }
+                LockScreenMusicCardController.shared.refresh()
             }))
             SettingsDivider()
             SettingsToggleRow(Text("Show the volume slider"), isOn: $lockVolume,
@@ -1027,37 +999,6 @@ struct SettingsLockScreenMusicCard: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("lockCardSize")
             }
-            SettingsDivider()
-            preview
-        }
-    }
-
-    /// Live preview against a wallpaper wash, at the real card's aspect.
-    private var preview: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Preview")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.secondary)
-            ZStack {
-                LinearGradient(colors: [
-                    Color(red: palette.accent.r, green: palette.accent.g, blue: palette.accent.b).opacity(0.55),
-                    Color.black.opacity(0.65)
-                ], startPoint: .topLeading, endPoint: .bottomTrailing)
-                MusicGlassCardView(
-                    service: DesktopWidgetServices.nowPlaying,
-                    theme: selection.theme(for: .lockScreen),
-                    layout: layout,
-                    scrubber: selection.scrubber(for: .lockScreen),
-                    palette: palette,
-                    assignment: MusicSurfaceConfig.assignment(),
-                    showsChrome: false,
-                    showsVolumeRow: lockVolume
-                )
-                .frame(width: 288, height: layout == .hero ? 268 : (lockVolume ? 200 : 184))
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 300)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
     }
 }
@@ -1149,7 +1090,9 @@ struct SettingsMusicPane: View {
                                   note: Text("The card inside the desktop boxes, unchanged."))
                 SettingsDivider()
                 SettingsRow(Text("Album Art Wallpaper & Lock Screen")) {
-                    Button("Open Experimental") { tabState.selected = .experimental }
+                    Button(SettingsTab.liveMusicWallpaper.title) { tabState.selected = .liveMusicWallpaper }
+                        .buttonStyle(SettingsGelButtonStyle())
+                    Button(SettingsTab.lockScreenWidgets.title) { tabState.selected = .lockScreenWidgets }
                         .buttonStyle(SettingsGelButtonStyle())
                 }
                 SettingsDivider()
