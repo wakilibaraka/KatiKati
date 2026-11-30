@@ -59,7 +59,7 @@ struct SettingsLayoutClass: Equatable {
 enum SettingsStageSize {
     static let minimum: CGFloat = 160
     static let maxFraction: CGFloat = 0.6
-    static let defaultFraction: CGFloat = 0.36
+    static let defaultFraction: CGFloat = 0.26
 
     /// The stage's length along the split axis for a remembered `fraction` of `available` points.
     /// Never below `minimum` and never past `maxFraction`; a window too small for the minimum gets
