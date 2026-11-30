@@ -138,11 +138,20 @@ enum DesktopDockClearance {
 /// forced mode that was just switched *on* is reported once, so the caller can raise the warning
 /// toast exactly once. Re-selecting the mode already in force reports nothing.
 struct DesktopPlacementSwitch {
-    /// A forced mode the user just turned on. The raw value is the toast copy, so the warning the
-    /// user reads and the warning the test asserts on are the same string.
-    enum Warning: String, CaseIterable, Equatable {
-        case behindDock = "Widgets can now sit behind Dock II"
-        case overlapping = "Widgets may now overlap each other"
+    /// A forced mode the user just turned on.
+    enum Warning: CaseIterable, Equatable {
+        case behindDock
+        case overlapping
+
+        /// The sentence the toast says. This is the only copy for the warning — the localization
+        /// key, the toast text and the string a test pins are the same lookup, so there is no
+        /// second literal that can drift away from the catalog.
+        var copy: String {
+            switch self {
+            case .behindDock: return String(localized: "Widgets can now sit behind Dock II")
+            case .overlapping: return String(localized: "Widgets may now overlap each other")
+            }
+        }
 
         var symbol: String {
             switch self {
@@ -181,5 +190,20 @@ struct DesktopPlacementSwitch {
                 overlap: overlap.rawValue
             )
         )
+    }
+}
+
+/// The step between a switch and the screen: every warning is presented with its own copy, symbol
+/// and dwell time. `AppDelegate` hands in its `ShortcutToastPresenter`, and the tests hand in the
+/// same real presenter, so the call that is checked is the call that ships.
+enum DesktopPlacementToast {
+    static func present(
+        _ warnings: [DesktopPlacementSwitch.Warning],
+        seconds: TimeInterval = 2.6,
+        to show: (_ copy: String, _ symbol: String, _ seconds: TimeInterval) -> Void
+    ) {
+        for warning in warnings {
+            show(warning.copy, warning.symbol, seconds)
+        }
     }
 }

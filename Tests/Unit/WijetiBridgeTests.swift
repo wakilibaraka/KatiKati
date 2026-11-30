@@ -295,7 +295,7 @@ final class WijetiBridgeTests: XCTestCase {
         )
 
         print("desktop action: apply(dockClearance: allowUnderDock) persisted=\(policy.rawValue) "
-            + "warnings=\(outcome.warnings.count) copy=\"\(outcome.warnings.map(\.rawValue).joined(separator: " / "))\" "
+            + "warnings=\(outcome.warnings.count) copy=\"\(outcome.warnings.map(\.copy).joined(separator: " / "))\" "
             + "workBefore=\(Int(before.width))x\(Int(before.height)) workAfter=\(Int(after.width))x\(Int(after.height)) "
             + "published=\(outcome.publication.dockClearance)/\(outcome.publication.overlap) "
             + "boxAtBottomCoveredByBand=\(coveredBefore) "
@@ -332,7 +332,7 @@ final class WijetiBridgeTests: XCTestCase {
         let inside = [first, stackedSecond].filter { area.contains($0) }.count
 
         print("desktop action: apply(overlap: stack) persisted=\(overlap.rawValue) "
-            + "warnings=\(outcome.warnings.count) copy=\"\(outcome.warnings.map(\.rawValue).joined(separator: " / "))\" "
+            + "warnings=\(outcome.warnings.count) copy=\"\(outcome.warnings.map(\.copy).joined(separator: " / "))\" "
             + "work=\(Int(area.width))x\(Int(area.height)) boxes=2 overlaps=\(overlapPairs) "
             + "inside=\(inside)/2 spreadSecondOverlaps=\(spreadSecond.intersects(first))")
 
@@ -384,6 +384,49 @@ final class WijetiBridgeTests: XCTestCase {
         XCTAssertEqual(DesktopDockClearance.overlap(raw: read.widgetLayout.overlap), .stack)
         XCTAssertEqual(DesktopDockClearance.policy(defaults: relaunched), .allowUnderDock)
         XCTAssertEqual(DesktopDockClearance.overlap(defaults: relaunched), .stack)
+    }
+
+    /// The toast text has one source: the warning enum. A test that pins the sentence and the
+    /// catalog lookup together fails the moment either side is edited, so the copy the user reads
+    /// cannot quietly diverge from the copy that is asserted.
+    func testPlacementWarningCopyIsTheLocalizedSentence() {
+        let expected: [DesktopPlacementSwitch.Warning: String] = [
+            .behindDock: "Widgets can now sit behind Dock II",
+            .overlapping: "Widgets may now overlap each other",
+        ]
+
+        for warning in DesktopPlacementSwitch.Warning.allCases {
+            let pinned = expected[warning] ?? "<missing>"
+            let catalog = String(localized: String.LocalizationValue(pinned))
+            print("desktop action: warning copy=\"\(warning.copy)\" catalog=\"\(catalog)\" "
+                + "symbol=\(warning.symbol)")
+            XCTAssertEqual(warning.copy, pinned)
+            XCTAssertEqual(catalog, pinned, "the catalog key is the English sentence itself")
+        }
+    }
+
+    /// The real presenter, not a stand-in: the same `ShortcutToastPresenter` the app builds is put
+    /// on the shipped presentation path, with rendering off so no window appears, and asked what it
+    /// was told to show.
+    @MainActor
+    func testPlacementWarningReachesTheRealToastPresenter() {
+        let presenter = ShortcutToastPresenter(renders: false)
+        let action = DesktopPlacementSwitch(defaults: ScratchDefaults())
+
+        let underDock = action.apply(dockClearance: "allowUnderDock", overlap: "spread")
+        DesktopPlacementToast.present(underDock.warnings) { presenter.show($0, symbol: $1, seconds: $2) }
+        XCTAssertEqual(presenter.presentationCount, 1)
+        XCTAssertEqual(presenter.lastMessage, "Widgets can now sit behind Dock II")
+        XCTAssertEqual(presenter.lastSymbol, "exclamationmark.triangle.fill")
+
+        let stacked = action.apply(dockClearance: "allowUnderDock", overlap: "stack")
+        DesktopPlacementToast.present(stacked.warnings) { presenter.show($0, symbol: $1, seconds: $2) }
+        print("desktop action: real presenter toasts=\(presenter.presentationCount) "
+            + "last=\"\(presenter.lastMessage ?? "nil")\" symbol=\(presenter.lastSymbol ?? "nil")")
+
+        XCTAssertEqual(presenter.presentationCount, 2, "one warning toast per switch-on")
+        XCTAssertEqual(presenter.lastMessage, "Widgets may now overlap each other")
+        XCTAssertEqual(presenter.lastSymbol, "square.stack.3d.down.right.fill")
     }
 
     func testStateWrittenBeforePlacementExistedStillLoads() throws {
