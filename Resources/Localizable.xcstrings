@@ -289,6 +289,294 @@
         "zh-Hant": { "stringUnit": { "state": "translated", "value": "完整瀏海" } }
       }
     },
+    "General & Language": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Allgemein und Sprache" } },
+        "en": { "stringUnit": { "state": "translated", "value": "General & Language" } },
+        "es": { "stringUnit": { "state": "translated", "value": "General e idioma" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "General e idioma" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Général et langue" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Generali e lingua" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "一般と言語" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "일반 및 언어" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Geral e idioma" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Geral e idioma" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "通用与语言" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "一般與語言" } }
+      }
+    },
+    "Live Music Wallpaper": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Dynamisches Musik-Hintergrundbild" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Live Music Wallpaper" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Fondo de pantalla musical dinámico" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Fondo de pantalla musical dinámico" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Fond d’écran musical dynamique" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Sfondo musicale dinamico" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ミュージック連動壁紙" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "실시간 음악 배경화면" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Papel de parede musical dinâmico" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Papel de parede musical dinâmico" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "实时音乐墙纸" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "即時音樂背景圖片" } }
+      }
+    },
+    "Mac updates can interrupt these features.": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Mac-Updates können diese Funktionen beeinträchtigen." } },
+        "en": { "stringUnit": { "state": "translated", "value": "Mac updates can interrupt these features." } },
+        "es": { "stringUnit": { "state": "translated", "value": "Las actualizaciones del Mac pueden interrumpir estas funciones." } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Las actualizaciones de la Mac pueden interrumpir estas funciones." } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Les mises à jour du Mac peuvent perturber ces fonctions." } },
+        "it": { "stringUnit": { "state": "translated", "value": "Gli aggiornamenti del Mac possono interferire con queste funzioni." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "Macのアップデートでこれらの機能が動作しなくなる場合があります。" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "Mac 업데이트 후 이 기능의 작동이 중단될 수 있습니다." } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Atualizações do Mac podem interromper estes recursos." } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "As atualizações do Mac podem interromper estas funcionalidades." } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "Mac 更新可能会中断这些功能。" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "Mac 更新可能會中斷這些功能。" } }
+      }
+    },
+    "Maximize & Green Button": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Maximieren und grüne Taste" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Maximize & Green Button" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Maximizar y botón verde" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Maximizar y botón verde" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Agrandissement et bouton vert" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Ingrandimento e pulsante verde" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "最大化と緑色のボタン" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "최대화 및 초록색 버튼" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Maximizar e botão verde" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Maximizar e botão verde" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "最大化与绿色按钮" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "最大化與綠色按鈕" } }
+      }
+    },
+    "Menu Bar & Creative Hub": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Menüleiste und Creative Hub" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Menu Bar & Creative Hub" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Barra de menús y Creative Hub" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Barra de menús y Creative Hub" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Barre des menus et Creative Hub" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Barra dei menu e Creative Hub" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "メニューバーとCreative Hub" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "메뉴 막대 및 Creative Hub" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Barra de menus e Creative Hub" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Barra de menus e Creative Hub" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "菜单栏与创意中心" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "選單列與創意中心" } }
+      }
+    },
+    "Mission Control Overlay": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Mission-Control-Overlay" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Mission Control Overlay" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Superposición de Mission Control" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Superposición de Mission Control" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Superposition Mission Control" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Sovrapposizione di Mission Control" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "Mission Controlオーバーレイ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "Mission Control 오버레이" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Sobreposição do Mission Control" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Sobreposição do Mission Control" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "调度中心叠层" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "指揮中心覆疊" } }
+      }
+    },
+    "Notch & Live Island": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Notch und Live Island" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Notch & Live Island" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Notch y Live Island" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Notch y Live Island" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Encoche et Live Island" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Notch e Live Island" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ノッチとLive Island" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "노치 및 Live Island" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Notch e Live Island" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Notch e Live Island" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "刘海与实时岛" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "瀏海與即時島" } }
+      }
+    },
+    "Obsidian": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Obsidian" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Obsidian" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Obsidiana" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Obsidiana" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Obsidienne" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Ossidiana" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "オブシディアン" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "흑요석" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Obsidiana" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Obsidiana" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "曜石黑" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "曜石黑" } }
+      }
+    },
+    "Performance": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Leistung" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Performance" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Rendimiento" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Rendimiento" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Performances" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Prestazioni" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "パフォーマンス" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "성능" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Desempenho" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Desempenho" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "性能" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "效能" } }
+      }
+    },
+    "Private-API & Beta Labs": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Private APIs und Beta-Labor" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Private-API & Beta Labs" } },
+        "es": { "stringUnit": { "state": "translated", "value": "API privadas y laboratorio beta" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "API privadas y laboratorio beta" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "API privées et laboratoire bêta" } },
+        "it": { "stringUnit": { "state": "translated", "value": "API private e laboratorio beta" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "非公開APIとベータ機能" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "비공개 API 및 베타 실험실" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "APIs privadas e laboratório beta" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "APIs privadas e laboratório beta" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "私有 API 与测试功能" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "私有 API 與測試功能" } }
+      }
+    },
+    "Reset Experimental Defaults": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Experimentelle Einstellungen zurücksetzen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Reset Experimental Defaults" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Restablecer ajustes experimentales" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Restablecer ajustes experimentales" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Réinitialiser les réglages expérimentaux" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Ripristina impostazioni sperimentali" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "実験的な設定をリセット" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "실험 기능 기본값으로 재설정" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Redefinir ajustes experimentais" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Repor definições experimentais" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "恢复实验性功能默认设置" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "回復實驗性功能預設值" } }
+      }
+    },
+    "Shake to Snap": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Zum Andocken schütteln" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Shake to Snap" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Agitar para ajustar" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Agitar para ajustar" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Secouer pour ancrer" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Scuoti per agganciare" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "振ってスナップ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "흔들어서 스냅" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Sacudir para encaixar" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Abanar para encaixar" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "摇动贴靠" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "搖動貼齊" } }
+      }
+    },
+    "Shortcuts & Input": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Kurzbefehle und Eingabe" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Shortcuts & Input" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Funciones rápidas y entrada" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Atajos y entrada" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Raccourcis et saisie" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Abbreviazioni e input" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ショートカットと入力" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "단축키 및 입력" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Atalhos e entrada" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Atalhos e introdução" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "快捷键与输入" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "快速鍵與輸入" } }
+      }
+    },
+    "SideDeck": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "SideDeck" } },
+        "en": { "stringUnit": { "state": "translated", "value": "SideDeck" } },
+        "es": { "stringUnit": { "state": "translated", "value": "SideDeck" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "SideDeck" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "SideDeck" } },
+        "it": { "stringUnit": { "state": "translated", "value": "SideDeck" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "SideDeck" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "SideDeck" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "SideDeck" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "SideDeck" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "SideDeck" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "SideDeck" } }
+      }
+    },
+    "Sidebar": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Seitenleiste" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Sidebar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Barra lateral" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Barra lateral" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Barre latérale" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Barra laterale" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "サイドバー" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "사이드바" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Barra lateral" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Barra lateral" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "边栏" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "側邊欄" } }
+      }
+    },
+    "Snap Layouts & Tiling": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Andocklayouts und Fensteranordnung" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Snap Layouts & Tiling" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Diseños de ajuste y mosaico" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Diseños de ajuste y mosaico" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Dispositions d’ancrage et mosaïque" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Layout di aggancio e affiancamento" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "スナップレイアウトとタイル表示" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "스냅 레이아웃 및 타일링" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Layouts de encaixe e mosaico" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Esquemas de encaixe e mosaico" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "贴靠布局与平铺" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "貼齊版面與並排" } }
+      }
+    },
+    "Space Names": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Space-Namen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Space Names" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Nombres de los espacios" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Nombres de los espacios" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Noms des espaces" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Nomi degli spazi" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "操作スペース名" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "공간 이름" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Nomes dos Spaces" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Nomes dos Spaces" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "空间名称" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "空間名稱" } }
+      }
+    },
+    "Status, Audio & Drives": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Status, Audio und Laufwerke" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Status, Audio & Drives" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Estado, audio y unidades" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Estado, audio y unidades" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "État, audio et disques" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Stato, audio e unità" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "状況表示、オーディオ、ドライブ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "상태, 오디오 및 드라이브" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Status, áudio e unidades" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Estado, áudio e unidades" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "状态、音频与磁盘" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "狀態、音訊與磁碟" } }
+      }
+    },
     "\n\nIf simply turning the switch back on works, KatiKati restarts itself and there is nothing else to do; going through the cleanup above means reopening it manually afterwards.\nAlso, windows the taskbar had moved out of its way may sit one taskbar height short — maximizing them once puts them back.": {
       "localizations": {
         "de": {
