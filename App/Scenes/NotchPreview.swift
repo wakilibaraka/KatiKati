@@ -37,15 +37,6 @@ struct NotchPreview: View {
         return AnyShape(NotchPreviewContinuousShape(radius: isExpanded ? 32 : 16))
     }
 
-    private var skinTitle: String {
-        switch skin {
-        case .liquid: return String(localized: "Liquid")
-        case .boring: return String(localized: "Full")
-        case .classic: return String(localized: "Compact")
-        case .dynamicIsland: return String(localized: "Dynamic Island")
-        }
-    }
-
     var body: some View {
         VStack(spacing: 8) {
             Button { isExpanded.toggle() } label: {
@@ -58,7 +49,7 @@ struct NotchPreview: View {
                     .frame(height: size.height)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text(verbatim: skinTitle))
+            .accessibilityLabel(Text(verbatim: skin.title))
             .accessibilityValue(Text(isExpanded ? "Expanded" : "Collapsed"))
             .accessibilityHint(Text("Click to expand or collapse the demo preview."))
             .help(Text("Click to expand or collapse the demo preview."))
@@ -185,7 +176,7 @@ struct NotchPreview: View {
         HStack(spacing: 6) {
             Text("Preview")
             Text(verbatim: "·")
-            Text(verbatim: skinTitle)
+            Text(verbatim: skin.title)
             if !isEnabled {
                 Text(verbatim: "·")
                 Text("Off")
