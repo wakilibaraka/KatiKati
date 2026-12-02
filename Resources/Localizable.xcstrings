@@ -225176,97 +225176,154 @@
         }
       }
     },
-    "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining": {
-      "extractionState": "manual",
+    "\\(100 - reading.remaining)% used · \\(reading.remaining)% remaining": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
-          }
-        },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
+            "state": "translated",
+            "value": "\\(100 - reading.remaining) % genutzt · \\(reading.remaining) % übrig"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
+            "value": "\\(100 - reading.remaining)% used · \\(reading.remaining)% remaining"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
+            "state": "translated",
+            "value": "\\(100 - reading.remaining)% usado · \\(reading.remaining)% restante"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
+            "state": "translated",
+            "value": "\\(100 - reading.remaining)% usado · \\(reading.remaining)% restante"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
+            "state": "translated",
+            "value": "\\(100 - reading.remaining) % utilisé · \\(reading.remaining) % restant"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
+            "state": "translated",
+            "value": "\\(100 - reading.remaining)% usato · \\(reading.remaining)% rimanente"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
+            "state": "translated",
+            "value": "\\(100 - reading.remaining)% 使用済み · \\(reading.remaining)% 残り"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
+            "state": "translated",
+            "value": "\\(100 - reading.remaining)% 사용됨 · \\(reading.remaining)% 남음"
           }
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
+            "state": "translated",
+            "value": "\\(100 - reading.remaining)% usado · \\(reading.remaining)% restante"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
+            "state": "translated",
+            "value": "\\(100 - reading.remaining)% utilizado · \\(reading.remaining)% restante"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
+            "state": "translated",
+            "value": "已用 \\(100 - reading.remaining)% · 剩余 \\(reading.remaining)%"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(Int((100 - quota.remaining).rounded()))% used · \\(Int(quota.remaining.rounded()))% remaining"
+            "state": "translated",
+            "value": "已用 \\(100 - reading.remaining)% · 剩餘 \\(reading.remaining)%"
+          }
+        }
+      }
+    },
+    "\\(reading.pool) · \\(reading.window)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(reading.pool) · \\(reading.window)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(reading.pool) · \\(reading.window)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(reading.pool) · \\(reading.window)"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(reading.pool) · \\(reading.window)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(reading.pool) · \\(reading.window)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(reading.pool) · \\(reading.window)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(reading.pool) · \\(reading.window)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(reading.pool) · \\(reading.window)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(reading.pool) · \\(reading.window)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(reading.pool) · \\(reading.window)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(reading.pool) · \\(reading.window)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\\(reading.pool) · \\(reading.window)"
           }
         }
       }
