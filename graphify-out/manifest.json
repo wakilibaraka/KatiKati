@@ -996,9 +996,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchHomeView.swift": {
-    "mtime": 1796236852.4492006,
-    "seen": 1796236905.163792,
-    "ast_hash": "079ca9e2e8c5eaa38fec3fccbd844c4b",
+    "mtime": 1796237116.8375227,
+    "seen": 1796237255.6878521,
+    "ast_hash": "d6582b775e1a2675965ff3d445362b0e",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchMirrorPageView.swift": {
@@ -9924,9 +9924,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchTiles.swift": {
-    "mtime": 1796211430.2048135,
-    "seen": 1796236617.652149,
-    "ast_hash": "90b618b88094d90b69d229c708953253",
+    "mtime": 1796237088.7757776,
+    "seen": 1796237255.687841,
+    "ast_hash": "d29c739b5d96b26e19d1d35a0c87af1a",
     "semantic_hash": ""
   },
   "Core/Support/FunNotch/FunNotchDial.swift": {
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796236852.4501007,
-    "seen": 1796236905.165066,
-    "ast_hash": "b20d15940c985d931aa7dae8268a373c",
+    "mtime": 1796237220.2486222,
+    "seen": 1796237255.689131,
+    "ast_hash": "f03a6f2d6bcbca82c1b093fa5ecd096b",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -11385,6 +11385,24 @@
     "mtime": 1796235150.9118392,
     "seen": 1796236617.6550882,
     "ast_hash": "18740cec2066a1b67f1004f35fab1f1a",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-3/observations.md": {
+    "mtime": 1796237220.18774,
+    "seen": 1796237255.68914,
+    "ast_hash": "b02bbedb505bc506802f9c446b02c04d",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-3/workspace-built-in.png": {
+    "mtime": 1796237149.618226,
+    "seen": 1796237255.689416,
+    "ast_hash": "67b0080f34dce8a2e7f7924833159157",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-3/workspace-lg.png": {
+    "mtime": 1796237149.6143408,
+    "seen": 1796237255.689417,
+    "ast_hash": "9644cb12b372442299f25778850cd7ab",
     "semantic_hash": ""
   }
 }
