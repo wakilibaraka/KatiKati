@@ -7583,10 +7583,10 @@
     "semantic_hash": "41228edb7fbec3bec0103545e61cff2d"
   },
   "App/Entry/DesktopWidgetPanelController.swift": {
-    "mtime": 1796046231.5274947,
-    "seen": 1796065391.4213,
-    "ast_hash": "90c85d9067130cf57f6ed4e7f46016cf",
-    "semantic_hash": "90c85d9067130cf57f6ed4e7f46016cf"
+    "mtime": 1796191877.8839228,
+    "seen": 1796192066.795881,
+    "ast_hash": "dd4643cd7ab2d8156dd99beecf9713d4",
+    "semantic_hash": ""
   },
   "App/Composition/DesktopCanvasCoordinator.swift": {
     "mtime": 1796058450.6587365,
@@ -9689,10 +9689,10 @@
     "semantic_hash": "ea240013229784bf8dcc533997f856e1"
   },
   "Core/Support/SurfaceDelegation.swift": {
-    "mtime": 1796044719.3015409,
-    "seen": 1796065391.4854012,
-    "ast_hash": "f1a7bd433719cfb201df5f948143180b",
-    "semantic_hash": "f1a7bd433719cfb201df5f948143180b"
+    "mtime": 1796191877.8835127,
+    "seen": 1796192066.796263,
+    "ast_hash": "4d87f3781eca907451ca85389e4a3444",
+    "semantic_hash": ""
   },
   "Core/Support/WallpaperHandoffCoordinator.swift": {
     "mtime": 1796044719.3047204,
@@ -9719,10 +9719,10 @@
     "semantic_hash": "74eecc30e5964d8ff397e3f3576492b4"
   },
   "Tests/Unit/SurfaceDelegationTests.swift": {
-    "mtime": 1796044719.3210921,
-    "seen": 1796065391.5425658,
-    "ast_hash": "bfa3bf706833342003a11a1fea1aac16",
-    "semantic_hash": "bfa3bf706833342003a11a1fea1aac16"
+    "mtime": 1796191877.8841975,
+    "seen": 1796192066.796593,
+    "ast_hash": "2a0ae0b1956f358400c61d61af8f0d38",
+    "semantic_hash": ""
   },
   "Tests/Unit/WijetiBridgeTests.swift": {
     "mtime": 1796058450.6741614,
