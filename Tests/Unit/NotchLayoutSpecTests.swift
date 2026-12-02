@@ -337,3 +337,26 @@ extension NotchLayoutSpecTests {
     }
 
 }
+
+extension NotchLayoutSpecTests {
+    func testWidgetPageOrderingAndHidingPreserveAssignments() throws {
+        let widget = NotchWidgetPages.id(for: .weather)
+        let first = NotchWidgetPages.Page(id: UUID(), name: "First", widgets: [widget])
+        let second = NotchWidgetPages.Page(id: UUID(), name: "Second", widgets: [widget])
+        var pages = NotchWidgetPages()
+        pages.pages = [first, second]
+        pages.homeID = first.id
+        pages.dockID = first.id
+        pages.movePage(first.id, by: 1)
+        pages.hiddenIDs.insert(first.id)
+
+        var restored = try XCTUnwrap(NotchWidgetPages.decode(try XCTUnwrap(pages.encoded())))
+        XCTAssertEqual(restored.pages, [second, first])
+        XCTAssertEqual(restored.visiblePages, [second])
+        XCTAssertNil(restored.home)
+        XCTAssertNil(restored.dock)
+        restored.hiddenIDs.remove(first.id)
+        XCTAssertEqual(restored.home, first)
+        XCTAssertEqual(restored.dock, first)
+    }
+}

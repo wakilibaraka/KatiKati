@@ -248,11 +248,19 @@ struct NotchWidgetPages: Codable, Equatable, Sendable {
     var pages: [Page] = []
     var homeID: UUID?
     var dockID: UUID?
+    var hiddenIDs: Set<UUID> = []
 
-    private enum CodingKeys: String, CodingKey { case version, pages, homeID, dockID }
+    private enum CodingKeys: String, CodingKey { case version, pages, homeID, dockID, hiddenIDs }
 
-    var home: Page? { pages.first { $0.id == homeID } }
-    var dock: Page? { pages.first { $0.id == dockID } }
+    var visiblePages: [Page] { pages.filter { !hiddenIDs.contains($0.id) } }
+    var home: Page? { visiblePages.first { $0.id == homeID && !$0.widgets.isEmpty } }
+    var dock: Page? { visiblePages.first { $0.id == dockID && Self.canUseInDock($0) } }
+
+    mutating func movePage(_ id: UUID, by offset: Int) {
+        guard offset == -1 || offset == 1, let index = pages.firstIndex(where: { $0.id == id }),
+              pages.indices.contains(index + offset) else { return }
+        pages.swapAt(index, index + offset)
+    }
 
     static func supportsDock(_ kind: FunNotchTileKind) -> Bool {
         switch kind {
@@ -285,6 +293,8 @@ struct NotchWidgetPages: Codable, Equatable, Sendable {
             throw DecodingError.dataCorruptedError(forKey: .pages, in: values, debugDescription: "Invalid widget pages")
         }
         pages = storedPages
+        let storedHidden = try values.decodeIfPresent(Set<UUID>.self, forKey: .hiddenIDs) ?? []
+        hiddenIDs = storedHidden.intersection(storedPages.map(\.id))
         let storedHome = try values.decodeIfPresent(UUID.self, forKey: .homeID)
         homeID = storedPages.contains { $0.id == storedHome } ? storedHome : nil
         let storedDock = try values.decodeIfPresent(UUID.self, forKey: .dockID)
@@ -311,6 +321,7 @@ struct NotchWidgetPages: Codable, Equatable, Sendable {
 
     mutating func removePage(_ id: UUID) {
         pages.removeAll { $0.id == id }
+        hiddenIDs.remove(id)
         if homeID == id { homeID = nil }
         if dockID == id { dockID = nil }
     }

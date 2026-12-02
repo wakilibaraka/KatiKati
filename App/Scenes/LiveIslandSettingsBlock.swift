@@ -971,6 +971,18 @@ private struct NotchWidgetPagesCard: View {
                 }
             }
 
+            HStack {
+                Button("Move Up") { update { $0.movePage(page.id, by: -1) } }
+                    .disabled(data.pages.first?.id == page.id)
+                Button("Move Down") { update { $0.movePage(page.id, by: 1) } }
+                    .disabled(data.pages.last?.id == page.id)
+                if data.hiddenIDs.contains(page.id) {
+                    Button("Show") { update { $0.hiddenIDs.remove(page.id) } }
+                } else {
+                    Button("Hide") { update { $0.hiddenIDs.insert(page.id) } }
+                }
+            }
+
             ForEach(Array(page.widgets.enumerated()), id: \.element) { index, id in
                 HStack {
                     if let kind = NotchWidgetPages.kind(for: id) {
@@ -1010,9 +1022,9 @@ private struct NotchWidgetPagesCard: View {
                 .disabled(page.widgets.count >= NotchWidgetPages.widgetLimit)
                 Spacer()
                 Button("Use as Home") { update { $0.homeID = page.id } }
-                    .disabled(page.id == data.homeID || page.widgets.isEmpty)
+                    .disabled(page.id == data.homeID || page.widgets.isEmpty || data.hiddenIDs.contains(page.id))
                 Button("Use in Dock") { update { $0.dockID = page.id } }
-                    .disabled(page.id == data.dockID || !NotchWidgetPages.canUseInDock(page))
+                    .disabled(page.id == data.dockID || !NotchWidgetPages.canUseInDock(page) || data.hiddenIDs.contains(page.id))
             }
         }
     }

@@ -216,7 +216,7 @@ struct NotchWidgetPageBody: View {
     @State private var selectedID: UUID?
 
     private var availablePages: [NotchWidgetPages.Page] {
-        showsDockPages ? pages.pages.filter(NotchWidgetPages.canUseInDock) : pages.pages
+        showsDockPages ? pages.visiblePages.filter(NotchWidgetPages.canUseInDock) : pages.visiblePages
     }
 
     private var defaultID: UUID? { showsDockPages ? pages.dockID : pages.homeID }
