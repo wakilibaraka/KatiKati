@@ -39,6 +39,9 @@ final class NotchModel: ObservableObject {
     /// 0...1 lift of the music glow; the controller sets 1 on a track change and eases it back (50d).
     @Published var glowBoost = 0.0
     @Published var activePage: NotchPage = .home
+    /// Phase 1.3b: false while the host holds no on-screen panel, so the surface draws nothing and its
+    /// subviews release the feeds they retained.
+    @Published var isSurfaceVisible = true
     /// Last paging direction (+1 forward, -1 back); drives the slide edge in `NotchHomeView`.
     @Published var pageDirection = 1
     /// Slice DN-1/DN-2: Priority-ordered queue for transient hardware HUDs and live activities.
@@ -151,7 +154,8 @@ struct NotchIslandView: View {
             hasHardwareNotch: metrics.hasHardwareNotch,
             closedSize: model.closedSize,
             openSize: model.openSize,
-            reduceMotion: reduceMotion
+            reduceMotion: reduceMotion,
+            isSurfaceVisible: model.isSurfaceVisible
         )
     }
 
@@ -179,7 +183,10 @@ struct NotchIslandView: View {
     private var notchContent: some View {
         // Plan 1.2/1.3a: the renderer comes from the capability descriptor surfaced by the snapshot.
         let route = environment.route
-        if route == .funNotchShell {
+        if !environment.isSurfaceVisible {
+            // Plan 1.3b: a hidden surface demands nothing, so it builds no page body and no live view.
+            Color.clear
+        } else if route == .funNotchShell {
             Group {
                 if model.isExpanded {
                     FunNotchShellView(model: model, feed: feed, metrics: metrics)

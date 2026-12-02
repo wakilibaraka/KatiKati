@@ -28,6 +28,10 @@ struct NotchEnvironmentSnapshot: Equatable, Sendable {
     /// Accessibility: the surface must not add its own motion when this is set.
     let reduceMotion: Bool
 
+    /// Whether the host currently shows this surface. A hidden surface draws nothing and must hold no
+    /// live source (plan 1.3b).
+    let isSurfaceVisible: Bool
+
     init(
         preset: NotchPresetID,
         isExpanded: Bool,
@@ -35,7 +39,8 @@ struct NotchEnvironmentSnapshot: Equatable, Sendable {
         hasHardwareNotch: Bool,
         closedSize: CGSize,
         openSize: CGSize,
-        reduceMotion: Bool
+        reduceMotion: Bool,
+        isSurfaceVisible: Bool = true
     ) {
         self.preset = preset
         self.route = NotchPresetRegistry.renderRoute(for: preset)
@@ -46,6 +51,7 @@ struct NotchEnvironmentSnapshot: Equatable, Sendable {
         self.closedSize = closedSize
         self.openSize = openSize
         self.reduceMotion = reduceMotion
+        self.isSurfaceVisible = isSurfaceVisible
     }
 
     init(
@@ -55,7 +61,8 @@ struct NotchEnvironmentSnapshot: Equatable, Sendable {
         hasHardwareNotch: Bool,
         closedSize: CGSize,
         openSize: CGSize,
-        reduceMotion: Bool
+        reduceMotion: Bool,
+        isSurfaceVisible: Bool = true
     ) {
         self.init(
             preset: NotchPresetID(skin),
@@ -64,7 +71,8 @@ struct NotchEnvironmentSnapshot: Equatable, Sendable {
             hasHardwareNotch: hasHardwareNotch,
             closedSize: closedSize,
             openSize: openSize,
-            reduceMotion: reduceMotion
+            reduceMotion: reduceMotion,
+            isSurfaceVisible: isSurfaceVisible
         )
     }
 
@@ -79,6 +87,43 @@ struct NotchEnvironmentSnapshot: Equatable, Sendable {
 
     /// The page a navigation gesture targets, resolved from the host's current page.
     var navigationPage: NotchPage { activePage.navigationPage }
+}
+
+/// What a surface actually draws, and therefore what it is allowed to keep live (plan 1.3b).
+struct NotchDemand: OptionSet, Sendable {
+    let rawValue: Int
+
+    /// The shared activity feed (clock, media, timers) that the closed strip and the header read.
+    static let activity = NotchDemand(rawValue: 1 << 0)
+    /// User ear widgets: they read telemetry and need the meter running while they are drawn.
+    static let earWidgets = NotchDemand(rawValue: 1 << 1)
+    /// The per-display peripheral feed (battery buddy, devices card).
+    static let devices = NotchDemand(rawValue: 1 << 2)
+    /// System telemetry meters (CPU/memory/disk/network), needed by System tiles and the tools page.
+    static let systemMonitor = NotchDemand(rawValue: 1 << 3)
+    /// Calendar-backed content (agenda tile, meeting context).
+    static let calendar = NotchDemand(rawValue: 1 << 4)
+    /// The active page's own body. Only one page is drawn at a time, so only one page is demanded.
+    static let pageContent = NotchDemand(rawValue: 1 << 5)
+}
+
+/// Pure demand contract shared by live and preview. A surface that is hidden demands nothing; a closed
+/// strip demands only what its closed shape draws; expansion adds the page's own sources.
+enum NotchDemandPolicy {
+    static func demand(for environment: NotchEnvironmentSnapshot) -> NotchDemand {
+        guard environment.isSurfaceVisible else { return [] }
+        var demand: NotchDemand = [.activity, .pageContent]
+        if environment.capabilities.supportsEarWidgets {
+            demand.insert(.earWidgets)
+        }
+        guard environment.isExpanded else { return demand }
+        demand.insert(.devices)
+        demand.insert(.systemMonitor)
+        if environment.navigationPage == .home {
+            demand.insert(.calendar)
+        }
+        return demand
+    }
 }
 
 /// An intent a notch surface can raise. Presets and widgets emit these instead of calling the host.

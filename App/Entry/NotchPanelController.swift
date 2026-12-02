@@ -106,6 +106,7 @@ final class NotchPanelController: LiveEventSink {
         window.acceptsMouseMovedEvents = true
         window.contentView = container(for: NotchIslandView(model: model, metrics: metrics, theme: theme(), wideBar: isWide))
         panel = window
+        model.isSurfaceVisible = true
         LiveActivityFeed.shared.retain()
         holdsFeed = true
         statusService.acquire()
@@ -293,6 +294,7 @@ final class NotchPanelController: LiveEventSink {
         model.event = nil; model.isOpen = false
         LiveActivityFeed.shared.isNotchExpanded = false
         hover.forceClose()
+        model.isSurfaceVisible = false
         panel?.ignoresMouseEvents = true
         panel?.orderOut(nil)
         panel = nil

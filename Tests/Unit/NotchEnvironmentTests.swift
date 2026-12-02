@@ -126,6 +126,54 @@ final class NotchEnvironmentTests: XCTestCase {
         XCTAssertEqual(snapshot(page: .shelf).navigationPage, .shelf)
     }
 
+    // MARK: - 1.3b demand
+
+    func testHiddenSurfaceDemandsNothing() {
+        let hidden = NotchEnvironmentSnapshot(
+            skin: .funNotch, isExpanded: true, activePage: .home, hasHardwareNotch: true,
+            closedSize: closed, openSize: open, reduceMotion: false, isSurfaceVisible: false)
+        XCTAssertEqual(NotchDemandPolicy.demand(for: hidden), [])
+    }
+
+    func testCollapsedSurfaceDemandsOnlyWhatTheClosedShapeDraws() {
+        let closedEnvironment = snapshot(.funNotch, expanded: false)
+        let demand = NotchDemandPolicy.demand(for: closedEnvironment)
+        XCTAssertTrue(demand.contains(.activity))
+        XCTAssertTrue(demand.contains(.earWidgets))
+        XCTAssertFalse(demand.contains(.systemMonitor), "no meters are drawn closed")
+        XCTAssertFalse(demand.contains(.devices), "the devices card is expanded-only")
+        XCTAssertFalse(demand.contains(.calendar), "no agenda is drawn closed")
+    }
+
+    func testExpandedSurfaceAddsTheActivePageSources() {
+        let home = NotchDemandPolicy.demand(for: snapshot(.funNotch, expanded: true, page: .home))
+        XCTAssertTrue(home.isSuperset(of: [.activity, .devices, .systemMonitor, .calendar, .pageContent]))
+        let tools = NotchDemandPolicy.demand(for: snapshot(.funNotch, expanded: true, page: .studioHub))
+        XCTAssertTrue(tools.contains(.systemMonitor))
+        XCTAssertFalse(tools.contains(.calendar), "a non-agenda page does not keep calendar live")
+    }
+
+    func testEarWidgetDemandFollowsThePresetCapability() {
+        XCTAssertTrue(NotchDemandPolicy.demand(for: snapshot(.funNotch, expanded: false)).contains(.earWidgets))
+        XCTAssertFalse(NotchDemandPolicy.demand(for: snapshot(.boring, expanded: false)).contains(.earWidgets))
+    }
+
+    /// The preview builds the same snapshot, so the same state yields the same demand in both places.
+    func testPreviewAndLiveDemandAgree() {
+        for skin in LiveIslandSkin.allCases {
+            for expanded in [false, true] {
+                let live = NotchEnvironmentSnapshot(
+                    skin: skin, isExpanded: expanded, activePage: .home, hasHardwareNotch: true,
+                    closedSize: closed, openSize: open, reduceMotion: false)
+                let preview = NotchEnvironmentSnapshot(
+                    skin: skin, isExpanded: expanded, activePage: .home, hasHardwareNotch: true,
+                    closedSize: closed, openSize: open, reduceMotion: false)
+                XCTAssertEqual(NotchDemandPolicy.demand(for: live), NotchDemandPolicy.demand(for: preview),
+                               "\(skin.rawValue) expanded=\(expanded)")
+            }
+        }
+    }
+
     /// A preview and the live surface build the same value from the same inputs; this pins the inputs
     /// the preview uses so the two cannot diverge by passing different geometry.
     func testPreviewAndLiveSnapshotsMatchForTheSameInputs() {
