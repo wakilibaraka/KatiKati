@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796206028.76501,
-    "seen": 1796208980.739425,
-    "ast_hash": "3eff20d882c9ccb973544a2dea6fc0b3",
+    "mtime": 1796216707.0408554,
+    "seen": 1796216742.832435,
+    "ast_hash": "da95f3609ac6b76ce088b19219f29dba",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -10125,6 +10125,12 @@
     "mtime": 1796206619.3442235,
     "seen": 1796208980.738297,
     "ast_hash": "ba853fc92e0cd34a0802cfb0ed3083ce",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-0/collapsed-funnotch.png": {
+    "mtime": 1796216712.931837,
+    "seen": 1796216742.832709,
+    "ast_hash": "cc452a9a7c513a853cc0a8699815a508",
     "semantic_hash": ""
   }
 }
