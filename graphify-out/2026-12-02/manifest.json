@@ -540,9 +540,9 @@
     "semantic_hash": "2df84f954829fa620b6c623e814b102a"
   },
   "App/Entry/NotchPanelController.swift": {
-    "mtime": 1796220729.203696,
-    "seen": 1796221271.515689,
-    "ast_hash": "14c2d1290c2f60115891630a5ac45930",
+    "mtime": 1796234040.6386602,
+    "seen": 1796234097.8638132,
+    "ast_hash": "8b9ab6f0b460e26dbd5c309b69382f3a",
     "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+ChipPanel.swift": {
@@ -960,9 +960,9 @@
     "semantic_hash": "08f10b7c76cdf43f883c6663bc29ff79"
   },
   "App/Scenes/LiveIslandSettingsBlock.swift": {
-    "mtime": 1796228103.5531538,
-    "seen": 1796231421.0774379,
-    "ast_hash": "38e63665ccf904f80f304dbd93bd44d2",
+    "mtime": 1796234040.6374886,
+    "seen": 1796234097.8639302,
+    "ast_hash": "e7251d64bd0c5ac40ee5198ec31bcb01",
     "semantic_hash": ""
   },
   "App/Scenes/LiveIslandStyle.swift": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": "d889034c6f58f614ea5b7752d0c400fe"
   },
   "App/Scenes/Notch/NotchToolsView.swift": {
-    "mtime": 1796230970.546413,
-    "seen": 1796231421.077466,
-    "ast_hash": "00df3134d315d2fc55ff1d6caf034173",
+    "mtime": 1796234040.638003,
+    "seen": 1796234097.863956,
+    "ast_hash": "2b44250200a21614bb26fc97fba2047e",
     "semantic_hash": ""
   },
   "App/Scenes/NotchIslandView.swift": {
@@ -2058,9 +2058,9 @@
     "semantic_hash": "3817b66fd05a2fad87454a140a3f6974"
   },
   "Core/Support/NotchLayoutSpec.swift": {
-    "mtime": 1796227928.7851603,
-    "seen": 1796231421.077711,
-    "ast_hash": "a67a012ee3538a76390dd36d1c5d2f07",
+    "mtime": 1796234040.6361532,
+    "seen": 1796234097.864201,
+    "ast_hash": "9685afbddeea0449638a6856b9d1033b",
     "semantic_hash": ""
   },
   "Core/Support/NotchMotionSpec.swift": {
@@ -2130,10 +2130,10 @@
     "semantic_hash": "425fa1eb8b03d5b5a4bcde4f5f5ce02a"
   },
   "Core/Support/PDFReducePlan.swift": {
-    "mtime": 1795718060.012941,
-    "seen": 1795752234.519148,
-    "ast_hash": "e6d47392fba792d4f43149a0f1e05c74",
-    "semantic_hash": "e6d47392fba792d4f43149a0f1e05c74"
+    "mtime": 1796234040.6366737,
+    "seen": 1796234097.864219,
+    "ast_hash": "1873c9b780e290130eabf4ecdfc7c163",
+    "semantic_hash": ""
   },
   "Core/Support/PinchGesture.swift": {
     "mtime": 1795435921.0693007,
@@ -3829,9 +3829,9 @@
     "semantic_hash": "9dfe2ac02f60b8033a62bca9ca5e6328"
   },
   "Tests/Unit/NotchLayoutSpecTests.swift": {
-    "mtime": 1796228140.6952658,
-    "seen": 1796231421.078104,
-    "ast_hash": "8bfb78022d781911ff0ea9293f785dbc",
+    "mtime": 1796234040.6389837,
+    "seen": 1796234097.8645902,
+    "ast_hash": "294c52dfeaee1cf0c26c9aa37197551b",
     "semantic_hash": ""
   },
   "Tests/Unit/NoteDocumentTests.swift": {
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796231387.7646415,
-    "seen": 1796231421.0784042,
-    "ast_hash": "654906e4649994409a32d64a96b95a44",
+    "mtime": 1796233350.0578861,
+    "seen": 1796234097.86489,
+    "ast_hash": "2d38dd3bc2a9c34feb3a5886127a016c",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
