@@ -540,9 +540,9 @@
     "semantic_hash": "2df84f954829fa620b6c623e814b102a"
   },
   "App/Entry/NotchPanelController.swift": {
-    "mtime": 1796236661.7329993,
-    "seen": 1796236794.120644,
-    "ast_hash": "ccd09cc751c5f76d4047d720edb09b52",
+    "mtime": 1796236806.0323548,
+    "seen": 1796236905.16364,
+    "ast_hash": "ad93288d0b51a2cb496bbda7be94b64b",
     "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+ChipPanel.swift": {
@@ -996,9 +996,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchHomeView.swift": {
-    "mtime": 1796236389.890716,
-    "seen": 1796236617.6521752,
-    "ast_hash": "89aea4f9dd93c244ed252bfc280943eb",
+    "mtime": 1796236852.4492006,
+    "seen": 1796236905.163792,
+    "ast_hash": "079ca9e2e8c5eaa38fec3fccbd844c4b",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchMirrorPageView.swift": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/NotchIslandView.swift": {
-    "mtime": 1796236456.7113197,
-    "seen": 1796236617.652205,
-    "ast_hash": "36d4dc13dcd9e03a30465c4213af0fda",
+    "mtime": 1796236814.1400077,
+    "seen": 1796236905.1638038,
+    "ast_hash": "909d0825a6a6b87240d9b65b3394233d",
     "semantic_hash": ""
   },
   "App/Scenes/NotchPreview.swift": {
@@ -4577,10 +4577,10 @@
     "semantic_hash": "31c8cdcd85b7749fd8c786c647600365"
   },
   "App/Scenes/Notch/NotchDockChips.swift": {
-    "mtime": 1795598775.919485,
-    "seen": 1796236617.652168,
-    "ast_hash": "a42ed32396171b70fd02ae729441ddf5",
-    "semantic_hash": "a42ed32396171b70fd02ae729441ddf5"
+    "mtime": 1796236806.031381,
+    "seen": 1796236905.163789,
+    "ast_hash": "c76322efd1028be7a740f9b93c662969",
+    "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchEventCard.swift": {
     "mtime": 1792349526.5355542,
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796236542.3817058,
-    "seen": 1796236617.655042,
-    "ast_hash": "ce4a0e5fc9e1d945c8f290334026558f",
+    "mtime": 1796236852.4501007,
+    "seen": 1796236905.165066,
+    "ast_hash": "b20d15940c985d931aa7dae8268a373c",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
