@@ -798,15 +798,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         let interrupted = defaults.string(forKey: Self.launchMarker) != nil
-        if explicitSafe || (interrupted && !afterPermission) {
-            if defaults.bool(forKey: Self.safeMarker), !explicitSafe {
-                // A legacy KeepAlive agent treats successful exit as final.
-                defaults.removeObject(forKey: Self.safeMarker)
-                exitBeforeRuntime()
-            } else {
-                presentSafeLaunch()
-            }
+        // A deliberate safe boot still asks. An unclean shutdown does not: the marker means the last
+        // run died, not that the user should click through a dialog before the bar comes back.
+        if explicitSafe {
+            presentSafeLaunch()
             return
+        }
+        if defaults.bool(forKey: Self.safeMarker) {
+            // Unchanged: a safe boot that never completed — or a legacy KeepAlive agent relaunching
+            // it — exits without asking again, so the alert cannot repeat on every watchdog restart.
+            defaults.removeObject(forKey: Self.safeMarker)
+            exitBeforeRuntime()
+            return
+        }
+        if interrupted, !afterPermission {
+            NSLog("katikati: previous run did not record a normal shutdown; starting normally")
         }
         startNormalLaunch()
     }
