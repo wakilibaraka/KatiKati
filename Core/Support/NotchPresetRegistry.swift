@@ -98,6 +98,28 @@ struct NotchPresetCapabilities: Equatable, Sendable {
     var supportsCompactExternal = false
 }
 
+/// The renderer a preset resolves to. Derived from capabilities, never from preset identity, so a new
+/// preset joins a renderer by declaring a capability instead of editing a switch.
+///
+/// Precedence is explicit and behavior-preserving: a shell-drawing preset wins over a morph preset, which
+/// wins over the island surface. No shipped preset sets two of these today, and the parity test pins the
+/// order so a future preset cannot silently change which renderer an existing one gets.
+enum NotchPresetRenderRoute: String, CaseIterable, Sendable {
+    case funNotchShell
+    case liquidShell
+    case islandSurface
+    case legacy
+}
+
+extension NotchPresetCapabilities {
+    var renderRoute: NotchPresetRenderRoute {
+        if drawsOwnShell { return .funNotchShell }
+        if usesMetalLiquidMorph { return .liquidShell }
+        if usesIslandSurface { return .islandSurface }
+        return .legacy
+    }
+}
+
 /// Everything a preset needs to be registered once: identity, family, capabilities and geometry.
 struct NotchPresetDescriptor: Identifiable, Equatable, Sendable {
     let id: NotchPresetID
@@ -171,6 +193,16 @@ enum NotchPresetRegistry {
 
     static func descriptor(forSkin skin: LiveIslandSkin) -> NotchPresetDescriptor? {
         descriptor(for: NotchPresetID(skin))
+    }
+
+    /// The renderer a preset draws with. An unregistered skin falls back to the legacy body, which is the
+    /// renderer every skin starts from.
+    static func renderRoute(for id: NotchPresetID) -> NotchPresetRenderRoute {
+        descriptor(for: id)?.capabilities.renderRoute ?? .legacy
+    }
+
+    static func renderRoute(forSkin skin: LiveIslandSkin) -> NotchPresetRenderRoute {
+        renderRoute(for: NotchPresetID(skin))
     }
 
     /// Searches the registered presets by localized title or stored value.

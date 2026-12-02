@@ -140,7 +140,7 @@ struct NotchIslandView: View {
     /// `NotchMeetingControlBar`, `NotchAIPageView`). The plate decides, with the same luminance test
     /// used elsewhere for artwork: only a pale custom plate flips the content back to dark ink.
     private var plateContentScheme: ColorScheme {
-        guard model.skin != .liquid else { return .dark }
+        guard model.skin.renderRoute != .liquidShell else { return .dark }
         let plate = surfaceAppearance.effectiveAppearance(
             isLowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled).baseColor
         let luminance = 0.2126 * plate.r + 0.7152 * plate.g + 0.0722 * plate.b
@@ -161,7 +161,9 @@ struct NotchIslandView: View {
 
     @ViewBuilder
     private var notchContent: some View {
-        if model.skin.usesFunNotchShell {
+        // Plan 1.2: the renderer comes from the preset's capability descriptor, not from its identity.
+        let route = model.skin.renderRoute
+        if route == .funNotchShell {
             Group {
                 if model.isExpanded {
                     FunNotchShellView(model: model, feed: feed, metrics: metrics)
@@ -170,9 +172,9 @@ struct NotchIslandView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        } else if model.skin == .liquid {
+        } else if route == .liquidShell {
             LiquidNotchShellView(model: model, feed: feed, metrics: metrics)
-        } else if model.skin.usesIslandSurfaceEngine, let bridge = model.islandBridge {
+        } else if route == .islandSurface, let bridge = model.islandBridge {
             let dockStyle = activeDockThemeStyle.tintsPlate ? activeDockThemeStyle : .obsidianDark
             let resolution = NotchTheme.resolve(
                 hasHardwareNotch: metrics.hasHardwareNotch,

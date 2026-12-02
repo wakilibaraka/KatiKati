@@ -42,36 +42,38 @@ enum LiveIslandSkin: String, CaseIterable, Sendable {
     /// `true` when this skin draws its own shell instead of the island surface or
     /// the legacy notch body. FunNotch owns its grid, so it never borrows
     /// `IslandSurfaceDriver`'s choreography.
+    ///
+    /// Plan 1.2: the routing flags read `NotchPresetRegistry`'s capability descriptors, so a call site and
+    /// the registry cannot disagree about which renderer a preset uses.
     var usesFunNotchShell: Bool {
-        self == .funNotch
+        NotchPresetRegistry.descriptor(forSkin: self)?.capabilities.drawsOwnShell ?? false
     }
 
     /// `true` when rendered by `IslandSurfaceView`.
     /// `.boring` ("Full") and `.classic` ("Compact") render with `NotchContinuousMaskShape`,
     /// and `.liquid` renders with `LiquidNotchShellView`.
     var usesIslandSurfaceEngine: Bool {
-        switch self {
-        case .dynamicIsland: return true
-        case .boring, .classic, .liquid, .funNotch: return false
-        }
+        NotchPresetRegistry.descriptor(forSkin: self)?.capabilities.usesIslandSurface ?? false
     }
 
     /// `true` when expanding from rest opens directly to the Bento suite (`NotchHomeView`).
     var opensDirectlyToBentoSuite: Bool {
-        switch self {
-        case .boring, .classic, .dynamicIsland: return true
-        case .liquid, .funNotch: return false
-        }
+        NotchPresetRegistry.descriptor(forSkin: self)?.capabilities.opensToBentoSuite ?? false
     }
 
     /// `true` when this skin defaults to the Metal SDF liquid morph backdrop.
     var usesMetalLiquidMorph: Bool {
-        self == .liquid
+        NotchPresetRegistry.descriptor(forSkin: self)?.capabilities.usesMetalLiquidMorph ?? false
     }
 
     /// `true` when this skin uses the Liquid Glass + full-bleed Bento layout inside `IslandSurfaceView`.
     var usesLiquidGlassBackdrop: Bool {
-        self == .dynamicIsland
+        NotchPresetRegistry.descriptor(forSkin: self)?.capabilities.usesLiquidGlassBackdrop ?? false
+    }
+
+    /// The renderer this skin draws with (plan 1.2). Call sites route on this instead of comparing skins.
+    var renderRoute: NotchPresetRenderRoute {
+        NotchPresetRegistry.renderRoute(forSkin: self)
     }
 
     var preferredExpandedSize: CGSize {

@@ -111,4 +111,58 @@ final class NotchPresetRegistryTests: XCTestCase {
     func testEmptyOverridesKeepTheFallback() {
         XCTAssertEqual(NotchPresetRegistry.resolve(display: "Built-in", fallback: .funNotch, overrides: [:]), .funNotch)
     }
+
+    // MARK: - 1.2 renderer routing
+
+    /// The exact mapping the view switch used before plan 1.2. If capability routing ever diverges, this
+    /// fails instead of letting a preset quietly change renderer.
+    func testRenderRouteMatchesThePreMigrationSwitch() {
+        let expected: [LiveIslandSkin: NotchPresetRenderRoute] = [
+            .boring: .legacy,
+            .classic: .legacy,
+            .liquid: .liquidShell,
+            .dynamicIsland: .islandSurface,
+            .funNotch: .funNotchShell,
+        ]
+        for skin in LiveIslandSkin.allCases {
+            XCTAssertEqual(skin.renderRoute, expected[skin], "\(skin.rawValue) changed renderer")
+            XCTAssertEqual(NotchPresetRegistry.renderRoute(forSkin: skin), expected[skin], "\(skin.rawValue) registry")
+        }
+        for descriptor in NotchPresetRegistry.all {
+            XCTAssertEqual(NotchPresetRegistry.renderRoute(for: descriptor.id),
+                           descriptor.capabilities.renderRoute, "\(descriptor.id) descriptor")
+        }
+    }
+
+    /// Every routing flag a call site reads through `LiveIslandSkin` must come from the descriptor, so live
+    /// and preview cannot disagree about which renderer or layout a preset gets.
+    func testSkinFlagsDelegateToDescriptorCapabilities() {
+        for skin in LiveIslandSkin.allCases {
+            guard let capabilities = NotchPresetRegistry.descriptor(forSkin: skin)?.capabilities else {
+                return XCTFail("unregistered skin \(skin.rawValue)")
+            }
+            XCTAssertEqual(skin.usesFunNotchShell, capabilities.drawsOwnShell, "\(skin.rawValue) shell")
+            XCTAssertEqual(skin.usesIslandSurfaceEngine, capabilities.usesIslandSurface, "\(skin.rawValue) surface")
+            XCTAssertEqual(skin.opensDirectlyToBentoSuite, capabilities.opensToBentoSuite, "\(skin.rawValue) bento")
+            XCTAssertEqual(skin.usesMetalLiquidMorph, capabilities.usesMetalLiquidMorph, "\(skin.rawValue) morph")
+            XCTAssertEqual(skin.usesLiquidGlassBackdrop, capabilities.usesLiquidGlassBackdrop, "\(skin.rawValue) glass")
+        }
+    }
+
+    func testPlannedPresetsRouteByDeclaredCapability() {
+        // Workspace/Lintel/Spacious declare no shell, morph or island-surface capability yet, so they route
+        // to the legacy body until their own renderers land — never to an unrelated shipped renderer.
+        for id in [NotchPresetID.workspace, .lintel, .spacious] {
+            XCTAssertEqual(NotchPresetRegistry.renderRoute(for: id), .legacy, "\(id)")
+        }
+    }
+
+    func testRenderRoutePrecedenceIsStable() {
+        XCTAssertEqual(NotchPresetCapabilities(drawsOwnShell: true, usesIslandSurface: true).renderRoute,
+                       .funNotchShell)
+        XCTAssertEqual(NotchPresetCapabilities(usesIslandSurface: true, usesMetalLiquidMorph: true).renderRoute,
+                       .liquidShell)
+        XCTAssertEqual(NotchPresetCapabilities(usesIslandSurface: true).renderRoute, .islandSurface)
+        XCTAssertEqual(NotchPresetCapabilities().renderRoute, .legacy)
+    }
 }

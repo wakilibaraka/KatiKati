@@ -404,7 +404,7 @@ final class NotchPanelController: LiveEventSink {
                 )
                 : closedStage
             open = windowFrame(on: screen, expanded: true)
-        } else if skin == .liquid {
+        } else if skin.renderRoute == .liquidShell {
             let closedSize = CGSize(width: max(model.closedSize.width, metrics.closedSize.width + 132), height: metrics.closedSize.height)
             closed = NotchGeometry.panelFrame(size: closedSize, in: screen.frame)
             open = NotchGeometry.panelFrame(

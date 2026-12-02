@@ -279,7 +279,7 @@ struct LiveIslandSettingsBlock: View {
             ) {
                 NotchControlsCardContentOnly()
             }
-        } else if activeSkin == .liquid {
+        } else if activeSkin.renderRoute == .liquidShell {
             SettingsCard(
                 Text("Liquid Notch"),
                 note: Text("Optional modules stay off until enabled for zero idle CPU."),

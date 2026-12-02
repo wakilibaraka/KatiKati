@@ -70,7 +70,7 @@ struct NotchPreview: View {
                     shape.fill(Color.black)
                 }
                 shape.stroke(Color.white.opacity(usesLiquidGlass ? 0.18 : 0.08), lineWidth: 1)
-            } else if skin == .dynamicIsland || skin == .liquid {
+            } else if skin.renderRoute == .islandSurface || skin.renderRoute == .liquidShell {
                 NotchPreviewContinuousShape(radius: isExpanded ? 32 : 16)
                     .fill(Color.black)
                     .overlay(
