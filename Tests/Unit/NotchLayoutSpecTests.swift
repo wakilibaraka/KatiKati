@@ -287,3 +287,53 @@ final class NotchLayoutSpecTests: XCTestCase {
         XCTAssertEqual(NotchCompactHome.cardWidth(openWidth: 2000, cards: 1), 320)
     }
 }
+
+extension NotchLayoutSpecTests {
+    func testWidgetPagesRoundTripAndRestoreWithoutDeletingThePage() throws {
+        var layout = NotchWidgetPages()
+        let widgets = [NotchWidgetPages.id(for: .nowPlaying), "wijeti.future"]
+        let page = NotchWidgetPages.Page(id: UUID(), name: "Daily", widgets: widgets)
+        layout.pages = [page]
+        layout.homeID = page.id
+
+        let saved = try XCTUnwrap(layout.encoded())
+        XCTAssertEqual(NotchWidgetPages.decode(saved)?.home, page)
+        XCTAssertEqual(NotchWidgetPages.kind(for: widgets[0]), .nowPlaying)
+        XCTAssertNil(NotchWidgetPages.kind(for: widgets[1]))
+
+        layout.homeID = nil
+        XCTAssertEqual(NotchWidgetPages.decode(try XCTUnwrap(layout.encoded()))?.pages, [page])
+        XCTAssertNil(layout.home)
+
+        layout.homeID = page.id
+        layout.removePage(page.id)
+        XCTAssertNil(layout.homeID)
+        XCTAssertTrue(layout.pages.isEmpty)
+    }
+
+    func testWidgetPageCodecRejectsUnsupportedVersionsAndDuplicateWidgets() {
+        let invalid = #"{ "version": 2, "pages": [] }"#
+        XCTAssertNil(NotchWidgetPages.decode(invalid))
+
+        var layout = NotchWidgetPages()
+        let widget = NotchWidgetPages.id(for: .weather)
+        layout.pages = [.init(id: UUID(), name: "Daily", widgets: [widget, widget])]
+        XCTAssertNil(layout.encoded())
+    }
+    func testDockAssignmentIsIndependentAndRejectsNotchOnlyWidgets() throws {
+        var layout = NotchWidgetPages()
+        let home = NotchWidgetPages.Page(id: UUID(), name: "Home", widgets: [NotchWidgetPages.id(for: .mirror)])
+        let dock = NotchWidgetPages.Page(id: UUID(), name: "Dock", widgets: [NotchWidgetPages.id(for: .calendar)])
+        XCTAssertFalse(NotchWidgetPages.canUseInDock(home))
+        XCTAssertTrue(NotchWidgetPages.canUseInDock(dock))
+        layout.pages = [home, dock]
+        layout.homeID = home.id
+        layout.dockID = dock.id
+
+        var saved = try XCTUnwrap(NotchWidgetPages.decode(try XCTUnwrap(layout.encoded())))
+        saved.removePage(home.id)
+        XCTAssertNil(saved.home)
+        XCTAssertEqual(saved.dock, dock)
+    }
+
+}

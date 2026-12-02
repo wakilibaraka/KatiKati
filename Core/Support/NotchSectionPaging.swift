@@ -226,3 +226,92 @@ struct NotchSectionScroll: Sendable {
         return direction * steps
     }
 }
+
+/// Custom content travels separately from the built-in navigation roster and its saved deep links.
+struct NotchWidgetPages: Codable, Equatable, Sendable {
+    struct Page: Codable, Equatable, Identifiable, Sendable {
+        let id: UUID
+        var name: String
+        var widgets: [String]
+    }
+
+    static let defaultsKey = "com.katikati.notch.widgetPages"
+    static let catalog: [FunNotchTileKind] = [
+        .nowPlaying, .calendar, .weather, .notes, .battery, .clipboard,
+        .quickActions, .systemStats, .mirror, .timer, .nextEvent, .diskSpace
+    ]
+    static let pageLimit = 20
+    static let widgetLimit = 12
+    static let byteLimit = 192_000
+
+    private let version = 1
+    var pages: [Page] = []
+    var homeID: UUID?
+    var dockID: UUID?
+
+    private enum CodingKeys: String, CodingKey { case version, pages, homeID, dockID }
+
+    var home: Page? { pages.first { $0.id == homeID } }
+    var dock: Page? { pages.first { $0.id == dockID } }
+
+    static func supportsDock(_ kind: FunNotchTileKind) -> Bool {
+        switch kind {
+        case .nowPlaying, .calendar, .weather, .battery, .clipboard, .systemStats, .timer, .nextEvent, .diskSpace:
+            return true
+        default:
+            return false
+        }
+    }
+
+    static func canUseInDock(_ page: Page) -> Bool {
+        !page.widgets.isEmpty && page.widgets.allSatisfy { kind(for: $0).map(supportsDock) ?? false }
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        guard try values.decode(Int.self, forKey: .version) == version else {
+            throw DecodingError.dataCorruptedError(forKey: .version, in: values, debugDescription: "Unsupported page version")
+        }
+        let storedPages = try values.decode([Page].self, forKey: .pages)
+        guard storedPages.count <= Self.pageLimit,
+              Set(storedPages.map(\.id)).count == storedPages.count,
+              storedPages.allSatisfy({ page in
+                  page.name.count <= 80 && !page.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                      && page.widgets.count <= Self.widgetLimit && Set(page.widgets).count == page.widgets.count
+                      && page.widgets.allSatisfy { !$0.isEmpty && $0.utf8.count <= 160 }
+              }) else {
+            throw DecodingError.dataCorruptedError(forKey: .pages, in: values, debugDescription: "Invalid widget pages")
+        }
+        pages = storedPages
+        let storedHome = try values.decodeIfPresent(UUID.self, forKey: .homeID)
+        homeID = storedPages.contains { $0.id == storedHome } ? storedHome : nil
+        let storedDock = try values.decodeIfPresent(UUID.self, forKey: .dockID)
+        dockID = storedPages.contains { $0.id == storedDock } ? storedDock : nil
+    }
+
+    static func decode(_ raw: String) -> Self? {
+        guard !raw.isEmpty else { return Self() }
+        guard raw.utf8.count <= byteLimit else { return nil }
+        return try? JSONDecoder().decode(Self.self, from: Data(raw.utf8))
+    }
+
+    func encoded() -> String? {
+        guard let data = try? JSONEncoder().encode(self) else { return nil }
+        let raw = String(decoding: data, as: UTF8.self)
+        return Self.decode(raw) == self ? raw : nil
+    }
+
+    static func kind(for widgetID: String) -> FunNotchTileKind? {
+        catalog.first { id(for: $0) == widgetID }
+    }
+
+    static func id(for kind: FunNotchTileKind) -> String { "katikati.\(kind.rawValue)" }
+
+    mutating func removePage(_ id: UUID) {
+        pages.removeAll { $0.id == id }
+        if homeID == id { homeID = nil }
+        if dockID == id { dockID = nil }
+    }
+}
