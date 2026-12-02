@@ -1,0 +1,40 @@
+Slice 1.4 — motion, interruption and window-bounds observations
+Recorded 2026-12-02 on the built-in display (1710x1112 pt, 2x, fake notch), macOS 27.2.1, Apple M3.
+App: build/DerivedData/Build/Products/Debug/KatiKati.app at 783629bf + slice 1.4 checks.
+Method: CGWindowListCopyWindowInfo polled at 20-70 ms, filtering the on-screen KatiKati window at y=0.
+Triggers are non-synthetic app paths (DOCK_NOTCH_STAY_OPEN + katikati://run/<action>) except the
+pointer drag, which posts real CGEvents from /tmp (accessibility granted: AXIsProcessTrusted = true),
+and the HUD, which uses `osascript -e 'set volume output volume N'` and restores the level afterwards.
+
+HUD interruption (island preset, volume HUD renders inside the collapsed island):
+  collapsed before          x=685 w=340 h=54
+  fired volume 55 at 2.0 s  frame unchanged x=685 w=340 h=54   hud-collapsed-before/after.png
+  mid-close fire (0.75 s)   open 704x240 at 0.58 -> collapsed 340x54 at 0.86, HUD visible after
+                            the close: hud-mid-close-after.png; surface ended collapsed, and the
+                            next katikati://run/notchTools reopened 704x240 -> 340x54 normally.
+  fired after close         hud-after-close-after.png (HUD shown, frame 340x54)
+  Volume restored to 81 afterwards.
+
+Drag pinning (boring preset, hover opens; pointer events posted as real CGEvents):
+  hover            340x38 -> open 640x190 at 1.18 s
+  press + drag out to y=420, hold 1.5 s   stays 640x190 (pinned by the held button)
+  reversal: back into the panel then out again   stays 640x190
+  release outside   collapses to 340x38
+  second drag (hover, press, drag, release)  640x190 -> 340x38, no stuck state
+  drag-pinned-hold.png (expanded while the cursor is outside), drag-released-collapsed.png
+
+Reduce Motion (com.apple.universalaccess reduceMotion, restored to absent afterwards):
+  ON    open 0.884 s, collapsed 1.269 s  visibleLife 0.384 s
+  OFF   open 0.843 s, collapsed 1.620 s  visibleLife 0.777 s
+  The reduced path settles ~0.39 s sooner, matching the shortened shrink delay (0.20 s) plus the
+  0.15 s ease instead of the spring.
+
+Display resize (CGDisplaySetDisplayMode on the built-in display, original mode restored):
+  BEFORE  1710x1112  notch x=685 w=340 h=38   (centre 855, top edge)
+  DURING  1920x1200  notch x=640 w=640 h=30   (centre 960, top edge)   display-resize-1920x1200-after.png
+  AFTER   1710x1112  notch x=685 w=340 h=38
+  Bounds were re-derived for the new screen and restored; no stranded frame.
+
+Pending: hot-plug / second physical display. Only one display is attached (built-in, 2560x1664 panel,
+1710x1112 points); the LG 27 named in the brief is not connected, so no display can be attached or
+detached while the app runs. The resize case above is the closest available observation.
