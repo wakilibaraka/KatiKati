@@ -37,6 +37,9 @@ enum NotchGeometry {
     static let dynamicIslandOpenSize = openSize
     static let dynamicIslandPreviewSize = openSize
     static let liquidOpenSize = CGSize(width: 440, height: 152)
+    /// FunNotch's own panel: the reference 640×190, so its two-row grid keeps the
+    /// proportions the ported layout was designed against.
+    static let funNotchOpenSize = CGSize(width: 640, height: 190)
 
     static func openSize(for skin: LiveIslandSkin) -> CGSize {
         switch skin {
@@ -44,6 +47,7 @@ enum NotchGeometry {
         case .boring: return openSize
         case .classic: return classicOpenSize
         case .dynamicIsland: return dynamicIslandOpenSize
+        case .funNotch: return funNotchOpenSize
         }
     }
 
@@ -57,6 +61,7 @@ enum NotchGeometry {
         case .boring: return openSize
         case .classic: return classicOpenSize
         case .dynamicIsland: return dynamicIslandPreviewSize
+        case .funNotch: return funNotchOpenSize
         }
     }
     /// Extra width the closed notch grows by on each side to show the live activity.
@@ -116,6 +121,13 @@ enum NotchGeometry {
             }
             let width = isWide ? openSize.width : max(closedSize.width, 340)
             let height = min(60, max(44, metrics.closedSize.height + 16))
+            return CGSize(width: width, height: height)
+        case .funNotch:
+            // A FunNotch closed notch is the capsule plus the ear strip, never taller
+            // than 60 pt; open it is the full grid panel.
+            if isExpanded { return openSize }
+            let width = isWide ? openSize.width : max(closedSize.width, metrics.closedSize.width)
+            let height = min(FunNotchEarPolicy.maxClosedHeight, max(closedSize.height, metrics.closedSize.height + 8))
             return CGSize(width: width, height: height)
         case .boring, .classic:
             return isExpanded ? openSize : closedSize

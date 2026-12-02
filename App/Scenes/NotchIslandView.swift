@@ -155,7 +155,16 @@ struct NotchIslandView: View {
 
     @ViewBuilder
     private var notchContent: some View {
-        if model.skin == .liquid {
+        if model.skin.usesFunNotchShell {
+            Group {
+                if model.isExpanded {
+                    FunNotchShellView(model: model, feed: feed, metrics: metrics)
+                } else {
+                    FunNotchClosedView(model: model, feed: feed, metrics: metrics)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        } else if model.skin == .liquid {
             LiquidNotchShellView(model: model, feed: feed, metrics: metrics)
         } else if model.skin.usesIslandSurfaceEngine, let bridge = model.islandBridge {
             let dockStyle = activeDockThemeStyle.tintsPlate ? activeDockThemeStyle : .obsidianDark

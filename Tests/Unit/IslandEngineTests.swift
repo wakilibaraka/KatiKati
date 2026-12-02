@@ -237,7 +237,11 @@ final class IslandEngineTests: XCTestCase {
         XCTAssertTrue(LiveIslandSkin.liquid.usesMetalLiquidMorph)
         XCTAssertTrue(LiveIslandSkin.dynamicIsland.usesLiquidGlassBackdrop)
         XCTAssertEqual(LiveIslandSkin(rawValue: "superGlass"), .dynamicIsland)
-        XCTAssertEqual(LiveIslandSkin.allCases, [.boring, .classic, .liquid, .dynamicIsland])
+        XCTAssertEqual(LiveIslandSkin.allCases, [.boring, .classic, .liquid, .dynamicIsland, .funNotch])
+        XCTAssertTrue(LiveIslandSkin.funNotch.usesFunNotchShell)
+        XCTAssertFalse(LiveIslandSkin.funNotch.usesIslandSurfaceEngine)
+        XCTAssertFalse(LiveIslandSkin.funNotch.opensDirectlyToBentoSuite)
+        XCTAssertEqual(LiveIslandSkin(rawValue: "funNotch"), .funNotch)
 
         let notchedTopo = IslandDisplayTopology.resolve(
             screenWidth: 1728, screenHeight: 1117, safeAreaTop: 38,

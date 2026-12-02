@@ -1,9 +1,11 @@
-import CoreGraphics
-import Foundation
-
-// Adapted from Loop (GPL-3.0), Loop/Window Management/Window Manipulation/WindowFrameResolver.swift.
+// Loop — macOS window management made elegant.
+// Copyright (C) 2026 Kai Azim.
+// Adapted from Loop (GPL-3.0), https://github.com/MrKai77/Loop, Loop/Window Management/Window Manipulation/WindowFrameResolver.swift.
 // Re-expressed for KatiKati's Cocoa-coordinate frames: Loop edits a top-left-origin rect, this file
 // works bottom-up, so "grow top" raises `maxY` instead of lowering `minY`.
+
+import CoreGraphics
+import Foundation
 
 /// The nearest screen edges a resize may move. `larger` grows only the edges that are not already on
 /// the work area, which is what makes repeated presses fill the screen instead of growing off it.

@@ -1,3 +1,8 @@
+// Loop — macOS window management made elegant.
+// Copyright (C) 2026 Kai Azim.
+// Adapted from Loop (GPL-3.0), https://github.com/MrKai77/Loop, Loop/Window Management/WindowDirection.swift:
+// the vertical-thirds unit rectangles and pointer-to-band mapping.
+
 import CoreGraphics
 import Foundation
 

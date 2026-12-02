@@ -578,7 +578,21 @@
 		FA33A0000000000000000033 /* NotchContinuousMaskShape.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33A0000000000000000031 /* NotchContinuousMaskShape.swift */; };
 		FA33A0000000000000000042 /* NotchContinuousMaskShapeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33A0000000000000000041 /* NotchContinuousMaskShapeTests.swift */; };
 		FA33A0000000000000000052 /* NotchSectionPaging.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33A0000000000000000051 /* NotchSectionPaging.swift */; };
+		FA3410000000000000000001 /* FunNotchDialView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA3400000000000000000001 /* FunNotchDialView.swift */; };
+		FA3410000000000000000002 /* FunNotchFocusBlocker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA3400000000000000000002 /* FunNotchFocusBlocker.swift */; };
+		FA33C00000000000000030D /* FunNotchTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33C00000000000000030C /* FunNotchTheme.swift */; };
+		FA33C00000000000000030F /* FunNotchTiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33C00000000000000030E /* FunNotchTiles.swift */; };
+		FA33C000000000000000311 /* FunNotchPixelWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33C000000000000000310 /* FunNotchPixelWeather.swift */; };
+		FA33C000000000000000315 /* FunNotchEarStrip.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33C000000000000000314 /* FunNotchEarStrip.swift */; };
+		FA33C000000000000000317 /* FunNotchShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33C000000000000000316 /* FunNotchShellView.swift */; };
+		FA33C000000000000000319 /* FunNotchSettingsRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33C000000000000000318 /* FunNotchSettingsRows.swift */; };
+		FA33C00000000000000031B /* FunNotchScreenshotCatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33C00000000000000031A /* FunNotchScreenshotCatcher.swift */; };
 		FA33A0000000000000000053 /* NotchSectionPaging.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33A0000000000000000051 /* NotchSectionPaging.swift */; };
+		FA33F0000000000000000001 /* FunNotchDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33D0000000000000000001 /* FunNotchDial.swift */; };
+		FA33F0000000000000000002 /* FunNotchEarWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33D0000000000000000002 /* FunNotchEarWidgets.swift */; };
+		FA33F0000000000000000003 /* FunNotchFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33D0000000000000000003 /* FunNotchFocus.swift */; };
+		FA33F0000000000000000004 /* FunNotchGridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33D0000000000000000004 /* FunNotchGridLayout.swift */; };
+		FA33C000000000000000403 /* FunNotchEarWidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33C000000000000000402 /* FunNotchEarWidgetTests.swift */; };
 		FA33A0000000000000000062 /* NotchGestureSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33A0000000000000000061 /* NotchGestureSupport.swift */; };
 		FA33A0000000000000000063 /* NotchGestureSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33A0000000000000000061 /* NotchGestureSupport.swift */; };
 		FA33A0000000000000000072 /* NotchGestureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33A0000000000000000071 /* NotchGestureTests.swift */; };
@@ -1549,6 +1563,10 @@
 		A0000000000000000000A1E1 /* AppRemovalPlannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000A1E0 /* AppRemovalPlannerTests.swift */; };
 		EE0000000000000000000047 /* ShortcutToastPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000046 /* ShortcutToastPresenter.swift */; };
 		EE4400000000000000000048 /* ShortcutToastPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000046 /* ShortcutToastPresenter.swift */; };
+		FA33E0000000000000000001 /* FunNotchDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33D0000000000000000001 /* FunNotchDial.swift */; };
+		FA33E0000000000000000002 /* FunNotchEarWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33D0000000000000000002 /* FunNotchEarWidgets.swift */; };
+		FA33E0000000000000000003 /* FunNotchFocus.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33D0000000000000000003 /* FunNotchFocus.swift */; };
+		FA33E0000000000000000004 /* FunNotchGridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33D0000000000000000004 /* FunNotchGridLayout.swift */; };
 		EE0000000000000000000049 /* QuickToggles.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000048 /* QuickToggles.swift */; };
 		EE000000000000000000004A /* QuickToggles.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000048 /* QuickToggles.swift */; };
 		EE000000000000000000004C /* QuickTogglesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE000000000000000000004B /* QuickTogglesTests.swift */; };
@@ -2037,6 +2055,16 @@
 		FA33A0000000000000000031 /* NotchContinuousMaskShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchContinuousMaskShape.swift; path = App/Scenes/Notch/NotchContinuousMaskShape.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000041 /* NotchContinuousMaskShapeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchContinuousMaskShapeTests.swift; path = Tests/Unit/NotchContinuousMaskShapeTests.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000051 /* NotchSectionPaging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchSectionPaging.swift; path = Core/Support/NotchSectionPaging.swift; sourceTree = SOURCE_ROOT; };
+		FA3400000000000000000001 /* FunNotchDialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchDialView.swift; path = App/Scenes/Notch/FunNotch/FunNotchDialView.swift; sourceTree = SOURCE_ROOT; };
+		FA3400000000000000000002 /* FunNotchFocusBlocker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchFocusBlocker.swift; path = App/Composition/FunNotchFocusBlocker.swift; sourceTree = SOURCE_ROOT; };
+		FA33C000000000000000402 /* FunNotchEarWidgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchEarWidgetTests.swift; path = Tests/Unit/FunNotchEarWidgetTests.swift; sourceTree = SOURCE_ROOT; };
+		FA33C00000000000000030C /* FunNotchTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchTheme.swift; path = App/Scenes/Notch/FunNotch/FunNotchTheme.swift; sourceTree = SOURCE_ROOT; };
+		FA33C00000000000000030E /* FunNotchTiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchTiles.swift; path = App/Scenes/Notch/FunNotch/FunNotchTiles.swift; sourceTree = SOURCE_ROOT; };
+		FA33C000000000000000310 /* FunNotchPixelWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchPixelWeather.swift; path = App/Scenes/Notch/FunNotch/FunNotchPixelWeather.swift; sourceTree = SOURCE_ROOT; };
+		FA33C000000000000000314 /* FunNotchEarStrip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchEarStrip.swift; path = App/Scenes/Notch/FunNotch/FunNotchEarStrip.swift; sourceTree = SOURCE_ROOT; };
+		FA33C000000000000000316 /* FunNotchShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchShellView.swift; path = App/Scenes/Notch/FunNotch/FunNotchShellView.swift; sourceTree = SOURCE_ROOT; };
+		FA33C000000000000000318 /* FunNotchSettingsRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchSettingsRows.swift; path = App/Scenes/Notch/FunNotch/FunNotchSettingsRows.swift; sourceTree = SOURCE_ROOT; };
+		FA33C00000000000000031A /* FunNotchScreenshotCatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchScreenshotCatcher.swift; path = App/Composition/FunNotchScreenshotCatcher.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000061 /* NotchGestureSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchGestureSupport.swift; path = Core/Support/NotchGestureSupport.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000071 /* NotchGestureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchGestureTests.swift; path = Tests/Unit/NotchGestureTests.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000081 /* AgentUsageModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentUsageModels.swift; path = Core/Support/AgentUsage/AgentUsageModels.swift; sourceTree = SOURCE_ROOT; };
@@ -2712,6 +2740,10 @@
 		A0000000000000000000F000 /* CommandBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandBar.swift; sourceTree = "<group>"; };
 		A0000000000000000000F010 /* CommandBarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandBarTests.swift; sourceTree = "<group>"; };
 		EE0000000000000000000046 /* ShortcutToastPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShortcutToastPresenter.swift; path = App/Entry/ShortcutToastPresenter.swift; sourceTree = SOURCE_ROOT; };
+		FA33D0000000000000000001 /* FunNotchDial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchDial.swift; path = Core/Support/FunNotch/FunNotchDial.swift; sourceTree = SOURCE_ROOT; };
+		FA33D0000000000000000002 /* FunNotchEarWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchEarWidgets.swift; path = Core/Support/FunNotch/FunNotchEarWidgets.swift; sourceTree = SOURCE_ROOT; };
+		FA33D0000000000000000003 /* FunNotchFocus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchFocus.swift; path = Core/Support/FunNotch/FunNotchFocus.swift; sourceTree = SOURCE_ROOT; };
+		FA33D0000000000000000004 /* FunNotchGridLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchGridLayout.swift; path = Core/Support/FunNotch/FunNotchGridLayout.swift; sourceTree = SOURCE_ROOT; };
 		EE0000000000000000000048 /* QuickToggles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QuickToggles.swift; path = Core/Support/QuickToggles.swift; sourceTree = SOURCE_ROOT; };
 		EE000000000000000000004B /* QuickTogglesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QuickTogglesTests.swift; path = Tests/Unit/QuickTogglesTests.swift; sourceTree = SOURCE_ROOT; };
 		EE000000000000000000004D /* SystemHealthReaders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SystemHealthReaders.swift; path = Platform/SystemStatus/SystemHealthReaders.swift; sourceTree = SOURCE_ROOT; };
@@ -3400,6 +3432,10 @@
 		A000000000000000000019E2 /* Support */ = {
 			isa = PBXGroup;
 			children = (
+				FA33D0000000000000000001 /* FunNotchDial.swift */,
+				FA33D0000000000000000002 /* FunNotchEarWidgets.swift */,
+				FA33D0000000000000000003 /* FunNotchFocus.swift */,
+				FA33D0000000000000000004 /* FunNotchGridLayout.swift */,
 				A10000000000002002 /* SpaceSwitchPlan.swift */,
 				A10000000000002008 /* DriveInventory.swift */,
 				A7A500000000000000000001 /* FinderTrash.swift */,
@@ -3706,6 +3742,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FA33E0000000000000000001 /* FunNotchDial.swift in Sources */,
+				FA33E0000000000000000002 /* FunNotchEarWidgets.swift in Sources */,
+				FA33E0000000000000000003 /* FunNotchFocus.swift in Sources */,
+				FA33E0000000000000000004 /* FunNotchGridLayout.swift in Sources */,
 				A0000000000000000000C881 /* NotchKeepAwakePageView.swift in Sources */,
 				A0000000000000000000C871 /* LidSleepGuard.swift in Sources */,
 				A0000000000000000000C851 /* LidSleepSudoers.swift in Sources */,
@@ -4306,6 +4346,15 @@
 				FA3200000000000000000032 /* WidgetMotionAnimation.swift in Sources */,
 				FA33A0000000000000000032 /* NotchContinuousMaskShape.swift in Sources */,
 				FA33A0000000000000000052 /* NotchSectionPaging.swift in Sources */,
+				FA3410000000000000000001 /* FunNotchDialView.swift in Sources */,
+				FA3410000000000000000002 /* FunNotchFocusBlocker.swift in Sources */,
+				FA33C00000000000000030D /* FunNotchTheme.swift in Sources */,
+				FA33C00000000000000030F /* FunNotchTiles.swift in Sources */,
+				FA33C000000000000000311 /* FunNotchPixelWeather.swift in Sources */,
+				FA33C000000000000000315 /* FunNotchEarStrip.swift in Sources */,
+				FA33C000000000000000317 /* FunNotchShellView.swift in Sources */,
+				FA33C000000000000000319 /* FunNotchSettingsRows.swift in Sources */,
+				FA33C00000000000000031B /* FunNotchScreenshotCatcher.swift in Sources */,
 				FA33A0000000000000000062 /* NotchGestureSupport.swift in Sources */,
 				FA33A0000000000000000082 /* AgentUsageModels.swift in Sources */,
 				FA33A0000000000000000092 /* AgentPricing.swift in Sources */,
@@ -4590,6 +4639,11 @@
 				FA33A0000000000000000033 /* NotchContinuousMaskShape.swift in Sources */,
 				7B5000000000000000000168 /* NotchShape.swift in Sources */,
 				FA33A0000000000000000053 /* NotchSectionPaging.swift in Sources */,
+				FA33F0000000000000000001 /* FunNotchDial.swift in Sources */,
+				FA33F0000000000000000002 /* FunNotchEarWidgets.swift in Sources */,
+				FA33F0000000000000000003 /* FunNotchFocus.swift in Sources */,
+				FA33F0000000000000000004 /* FunNotchGridLayout.swift in Sources */,
+				FA33C000000000000000403 /* FunNotchEarWidgetTests.swift in Sources */,
 				FA33A0000000000000000063 /* NotchGestureSupport.swift in Sources */,
 				FA33A0000000000000000083 /* AgentUsageModels.swift in Sources */,
 				FA33A0000000000000000093 /* AgentPricing.swift in Sources */,

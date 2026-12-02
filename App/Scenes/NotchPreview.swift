@@ -98,6 +98,21 @@ struct NotchPreview: View {
     private var placeholderPlates: some View {
         Group {
             switch skin {
+            case .funNotch:
+                VStack(spacing: 6) {
+                    HStack(spacing: 6) {
+                        plate
+                        previewStack(width: 44)
+                    }
+                    HStack(spacing: 6) {
+                        previewLine(width: 30, opacity: 0.18)
+                        previewLine(width: 22, opacity: 0.14)
+                        Spacer(minLength: 0)
+                        previewLine(width: 24, opacity: 0.16)
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
             case .boring, .dynamicIsland:
                 VStack(spacing: 8) {
                     HStack {
@@ -164,6 +179,13 @@ struct NotchPreview: View {
                     .strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func previewStack(width: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            previewLine(width: width * 0.7, opacity: 0.22)
+            previewLine(width: width, opacity: 0.13)
+        }
     }
 
     private func previewLine(width: CGFloat, opacity: Double) -> some View {

@@ -14,6 +14,9 @@ enum LiveIslandSkin: String, CaseIterable, Sendable {
     case classic
     case liquid
     case dynamicIsland
+    /// FunNotch: a composed two-row home grid with context screens and ear widgets.
+    /// An opt-in preset (ported from `JoshuaT1105/FunNotch`, GPL-3.0 — see NOTICE).
+    case funNotch
 
     var title: String {
         switch self {
@@ -21,6 +24,7 @@ enum LiveIslandSkin: String, CaseIterable, Sendable {
         case .classic: String(localized: "Compact Notch")
         case .liquid: String(localized: "Liquid Notch")
         case .dynamicIsland: String(localized: "Dynamic Island")
+        case .funNotch: String(localized: "FunNotch")
         }
     }
 
@@ -30,8 +34,16 @@ enum LiveIslandSkin: String, CaseIterable, Sendable {
         case "classic": self = .classic
         case "liquid": self = .liquid
         case "dynamicIsland", "superGlass": self = .dynamicIsland
+        case "funNotch": self = .funNotch
         default: return nil
         }
+    }
+
+    /// `true` when this skin draws its own shell instead of the island surface or
+    /// the legacy notch body. FunNotch owns its grid, so it never borrows
+    /// `IslandSurfaceDriver`'s choreography.
+    var usesFunNotchShell: Bool {
+        self == .funNotch
     }
 
     /// `true` when rendered by `IslandSurfaceView`.
@@ -40,7 +52,7 @@ enum LiveIslandSkin: String, CaseIterable, Sendable {
     var usesIslandSurfaceEngine: Bool {
         switch self {
         case .dynamicIsland: return true
-        case .boring, .classic, .liquid: return false
+        case .boring, .classic, .liquid, .funNotch: return false
         }
     }
 
@@ -48,7 +60,7 @@ enum LiveIslandSkin: String, CaseIterable, Sendable {
     var opensDirectlyToBentoSuite: Bool {
         switch self {
         case .boring, .classic, .dynamicIsland: return true
-        case .liquid: return false
+        case .liquid, .funNotch: return false
         }
     }
 

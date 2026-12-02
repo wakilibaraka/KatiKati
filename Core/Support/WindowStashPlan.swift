@@ -1,4 +1,6 @@
-// Adapted from Loop (GPL-3.0), Loop/Stashing/StashManager.swift.
+// Loop — macOS window management made elegant.
+// Copyright (C) 2026 Kai Azim.
+// Adapted from Loop (GPL-3.0), https://github.com/MrKai77/Loop, Loop/Stashing/StashManager.swift.
 // Re-expressed on top of KatiKati's existing MusicEdgeStash geometry.
 
 import CoreGraphics

@@ -288,6 +288,8 @@ struct LiveIslandSettingsBlock: View {
                 LiquidExtrasSettingsRows()
             }
             NotchControlsCard()
+        } else if activeSkin.usesFunNotchShell {
+            FunNotchSettingsRows()
         } else if activeSkin.usesIslandSurfaceEngine {
             IslandGlassAndMorphCard()
             NotchActivityCard()
@@ -1231,6 +1233,20 @@ private struct NotchStylePreviewGallery: View {
                     .padding(.horizontal, 6)
                 )
                 .frame(width: 60, height: 22)
+        case .funNotch:
+            VStack(spacing: 3) {
+                HStack(spacing: 3) {
+                    RoundedRectangle(cornerRadius: 2).fill(.white.opacity(0.18)).frame(width: 26, height: 12)
+                    RoundedRectangle(cornerRadius: 2).fill(.white.opacity(0.12)).frame(width: 14, height: 12)
+                }
+                HStack(spacing: 3) {
+                    RoundedRectangle(cornerRadius: 2).fill(.white.opacity(0.10)).frame(width: 14, height: 9)
+                    RoundedRectangle(cornerRadius: 2).fill(.white.opacity(0.10)).frame(width: 14, height: 9)
+                    RoundedRectangle(cornerRadius: 2).fill(.white.opacity(0.10)).frame(width: 12, height: 9)
+                }
+            }
+            .padding(5)
+            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.black))
         case .dynamicIsland:
             RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .fill(.ultraThinMaterial)

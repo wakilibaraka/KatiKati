@@ -1,4 +1,6 @@
-// Adapted from Loop (GPL-3.0), Loop/Stashing/StashManager.swift.
+// Loop — macOS window management made elegant.
+// Copyright (C) 2026 Kai Azim.
+// Adapted from Loop (GPL-3.0), https://github.com/MrKai77/Loop, Loop/Stashing/StashManager.swift.
 // The plan and reveal strip are KatiKati types; this file only moves and restores windows.
 
 import AppKit

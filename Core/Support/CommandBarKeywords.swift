@@ -64,6 +64,11 @@ enum BarMacro: CaseIterable, Sendable {
     case play, next, previous
     case pauseKeyboard, cleanKeyboard, teleprompter
     case snapLeft, snapRight, snapTop, snapBottom, snapMaximize, snapCenter, snapNextDisplay
+    case snapTopThird, snapMiddleThird, snapBottomThird, snapTopTwoThirds, snapBottomTwoThirds
+    case windowLarger, windowSmaller, windowGrowTop, windowGrowBottom, windowGrowLeft, windowGrowRight
+    case windowShrinkTop, windowShrinkBottom, windowShrinkLeft, windowShrinkRight
+    case windowMoveUp, windowMoveDown, windowMoveLeft, windowMoveRight
+    case snapUndo, snapRestoreInitial, windowStash
     case tileFloat, tileRetile
 
     var keywords: [String] {
@@ -103,6 +108,28 @@ enum BarMacro: CaseIterable, Sendable {
         case .snapMaximize: return ["maximize", "fullscreen", "max"]
         case .snapCenter: return ["center", "middle"]
         case .snapNextDisplay: return ["nextdisplay", "display", "monitor"]
+        case .snapTopThird: return ["topthird"]
+        case .snapMiddleThird: return ["middlethird"]
+        case .snapBottomThird: return ["bottomthird"]
+        case .snapTopTwoThirds: return ["toptwothirds"]
+        case .snapBottomTwoThirds: return ["bottomtwothirds"]
+        case .windowLarger: return ["larger", "bigger"]
+        case .windowSmaller: return ["smaller"]
+        case .windowGrowTop: return ["growtop", "growup"]
+        case .windowGrowBottom: return ["growbottom", "growdown"]
+        case .windowGrowLeft: return ["growleft"]
+        case .windowGrowRight: return ["growright"]
+        case .windowShrinkTop: return ["shrinktop"]
+        case .windowShrinkBottom: return ["shrinkbottom"]
+        case .windowShrinkLeft: return ["shrinkleft"]
+        case .windowShrinkRight: return ["shrinkright"]
+        case .windowMoveUp: return ["moveup"]
+        case .windowMoveDown: return ["movedown"]
+        case .windowMoveLeft: return ["moveleft"]
+        case .windowMoveRight: return ["moveright"]
+        case .snapUndo: return ["snapundo", "undomove"]
+        case .snapRestoreInitial: return ["restoreframe", "initialframe"]
+        case .windowStash: return ["stash"]
         case .tileFloat: return ["tile float", "float", "tilefloat"]
         case .tileRetile: return ["tile retile", "retile", "tileretile"]
         }
@@ -145,6 +172,28 @@ enum BarMacro: CaseIterable, Sendable {
         case .snapMaximize: return "Maximize Window"
         case .snapCenter: return "Center Window"
         case .snapNextDisplay: return "Move to Next Display"
+        case .snapTopThird: return String(localized: "Snap Top Third")
+        case .snapMiddleThird: return String(localized: "Snap Middle Third")
+        case .snapBottomThird: return String(localized: "Snap Bottom Third")
+        case .snapTopTwoThirds: return String(localized: "Snap Top Two-Thirds")
+        case .snapBottomTwoThirds: return String(localized: "Snap Bottom Two-Thirds")
+        case .windowLarger: return String(localized: "Make Window Larger")
+        case .windowSmaller: return String(localized: "Make Window Smaller")
+        case .windowGrowTop: return String(localized: "Grow Window Up")
+        case .windowGrowBottom: return String(localized: "Grow Window Down")
+        case .windowGrowLeft: return String(localized: "Grow Window Left")
+        case .windowGrowRight: return String(localized: "Grow Window Right")
+        case .windowShrinkTop: return String(localized: "Shrink Window from Top")
+        case .windowShrinkBottom: return String(localized: "Shrink Window from Bottom")
+        case .windowShrinkLeft: return String(localized: "Shrink Window from Left")
+        case .windowShrinkRight: return String(localized: "Shrink Window from Right")
+        case .windowMoveUp: return String(localized: "Move Window Up")
+        case .windowMoveDown: return String(localized: "Move Window Down")
+        case .windowMoveLeft: return String(localized: "Move Window Left")
+        case .windowMoveRight: return String(localized: "Move Window Right")
+        case .snapUndo: return String(localized: "Undo Window Move")
+        case .snapRestoreInitial: return String(localized: "Restore Initial Window Frame")
+        case .windowStash: return String(localized: "Stash or Restore Window")
         case .tileFloat: return "Float Focused Window"
         case .tileRetile: return "Retile All Windows"
         }
@@ -152,9 +201,14 @@ enum BarMacro: CaseIterable, Sendable {
 
     var subtitle: String {
         switch self {
-        case .snapLeft, .snapRight, .snapTop, .snapBottom, .snapMaximize, .snapCenter:
+        case .snapLeft, .snapRight, .snapTop, .snapBottom, .snapMaximize, .snapCenter,
+             .snapTopThird, .snapMiddleThird, .snapBottomThird, .snapTopTwoThirds, .snapBottomTwoThirds:
             return "Snap Frontmost Window"
-        case .snapNextDisplay, .tileFloat, .tileRetile:
+        case .snapNextDisplay, .windowLarger, .windowSmaller, .windowGrowTop, .windowGrowBottom,
+             .windowGrowLeft, .windowGrowRight, .windowShrinkTop, .windowShrinkBottom,
+             .windowShrinkLeft, .windowShrinkRight, .windowMoveUp, .windowMoveDown,
+             .windowMoveLeft, .windowMoveRight, .snapUndo, .snapRestoreInitial, .windowStash,
+             .tileFloat, .tileRetile:
             return "Window Management"
         case .ocr, .shortcutsApp, .terminal, .teleprompter:
             return "Utility"
@@ -175,6 +229,31 @@ enum BarMacro: CaseIterable, Sendable {
         case .snapBottom: return .bottomHalf
         case .snapMaximize: return .maximize
         case .snapCenter: return .center
+        case .snapTopThird: return .topThird
+        case .snapMiddleThird: return .middleThird
+        case .snapBottomThird: return .bottomThird
+        case .snapTopTwoThirds: return .topTwoThirds
+        case .snapBottomTwoThirds: return .bottomTwoThirds
+        default: return nil
+        }
+    }
+
+    var geometryIncrement: WindowGeometryIncrement? {
+        switch self {
+        case .windowLarger: return .larger
+        case .windowSmaller: return .smaller
+        case .windowGrowTop: return .growTop
+        case .windowGrowBottom: return .growBottom
+        case .windowGrowLeft: return .growLeft
+        case .windowGrowRight: return .growRight
+        case .windowShrinkTop: return .shrinkTop
+        case .windowShrinkBottom: return .shrinkBottom
+        case .windowShrinkLeft: return .shrinkLeft
+        case .windowShrinkRight: return .shrinkRight
+        case .windowMoveUp: return .moveUp
+        case .windowMoveDown: return .moveDown
+        case .windowMoveLeft: return .moveLeft
+        case .windowMoveRight: return .moveRight
         default: return nil
         }
     }

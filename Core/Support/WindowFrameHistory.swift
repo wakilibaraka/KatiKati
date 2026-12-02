@@ -1,4 +1,6 @@
-// Adapted from Loop (GPL-3.0), Loop/Window Management/WindowRecords.swift.
+// Loop — macOS window management made elegant.
+// Copyright (C) 2026 Kai Azim.
+// Adapted from Loop (GPL-3.0), https://github.com/MrKai77/Loop, Loop/Window Management/WindowRecords.swift.
 // Re-expressed as a bounded per-window stack instead of Loop's single recorded frame.
 
 import CoreGraphics

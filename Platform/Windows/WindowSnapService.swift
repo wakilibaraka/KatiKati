@@ -1,3 +1,8 @@
+// Loop — macOS window management made elegant.
+// Copyright (C) 2026 Kai Azim.
+// Adapted from Loop (GPL-3.0), https://github.com/MrKai77/Loop, Loop/Window Management/Window Manipulation/WindowEngine.swift:
+// the incremental resize/move, Snap Undo and restore-initial entry points.
+
 import AppKit
 import ApplicationServices
 import Combine
