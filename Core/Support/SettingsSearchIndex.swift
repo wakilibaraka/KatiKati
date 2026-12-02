@@ -74,7 +74,7 @@ enum SettingsSearchIndex {
         .desktop: ["Desktop Boxes", "Folder Boxes", "To-Do", "Notes", "Glance", "Identify Displays"],
         .weather: ["Temperature Unit", "Wind Speed", "Weather Style", "Samsung", "Orion", "Not Boring", "Heat Warning", "Snow Warning"],
         .music: ["Desktop Music Widget", "Show on Desktop", "Theme", "Scrubber", "Card Layout", "Synced Lyrics", "Discord Rich Presence"],
-        .notch: ["Live Island", "Notch Skin", "Notch Helpers", "Peripherals HUD", "Hardware Takeover"] + LiveIslandSkin.allCases.map(\.title),
+        .notch: ["Live Island", "Notch Skin", "Notch Helpers", "Peripherals HUD", "Hardware Takeover"] + NotchPresetRegistry.available.compactMap(\.title),
         .notifications: ["Battery Alerts", "Charging", "Bluetooth Peripherals", "Banner Placement"],
         .sideDeck: ["Edge Activation", "Weather Handle Pill", "Deck Width", "Swap Left / Right Sides", "Open Side Deck at Screen Edge"],
         .edgeBars: ["Edge Bars", "Preset", "Sydedock", "ExtraDock", "Keep Edge Bars Open", "Collapse to Single Button"],
