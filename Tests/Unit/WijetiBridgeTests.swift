@@ -99,7 +99,9 @@ final class WijetiBridgeTests: XCTestCase {
         let redacted = shared.redacted(for: .busyOnly)
         XCTAssertEqual(redacted.calendarEvents.first?.title, "Busy")
         XCTAssertEqual(redacted.calendarEvents.first?.start, 1)
-        XCTAssertNil(redacted.nowPlaying?.title)
+        XCTAssertEqual(redacted.nowPlaying?.title, "Song")
+        XCTAssertEqual(redacted.nowPlaying?.artist, "Band")
+        XCTAssertEqual(redacted.nowPlaying?.isPlaying, true)
         XCTAssertEqual(redacted.weather?.temperatureCelsius, 21)
         XCTAssertEqual(shared.redacted(for: .titles), shared)
     }
