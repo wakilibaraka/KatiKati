@@ -69,7 +69,7 @@ final class AIUsageAccounts: ObservableObject {
                             fraction: window.exhausted ? 0 : window.remainingPercent.map { $0 / 100 },
                             reset: window.resetAt, estimated: false, scoped: window.scope != .global,
                             current: current && !reconnect && window.measured && (window.resetAt.map { $0 > now } ?? true))
-                }
+                }, refreshFailed: snapshot?.status == .failed && !reconnect
             )
         }
         return AIQuotaAccount.ranked(connected + AIQuotaAccount.local(local.limits, now: now))

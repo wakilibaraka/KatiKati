@@ -4,6 +4,11 @@ All notable changes to KatiKati are documented in this file.
 
 ## [Unreleased]
 
+### Changed — modular notch
+
+- Compact Tools use native controls and fall back to accessible paging when cards cannot fit. Liquid reveals content after the shape starts opening.
+- The notch and Dock AI page now offer Activity, Usage limits and Issues. Quota is shown per account with observed reset times and unavailable readings remain unknown.
+
 ### Added — window management parity with Loop
 - **Vertical thirds**: snApp gains Three Rows (top / middle / bottom third) and Vertical ⅔ (top or bottom two thirds), taking the picker to 10 cards. The new `SnapPosition` cases drive the planner, the picker, the radial dial and five new shortcuts, so every surface sees the same zones.
 - **Resize and move increments**: Make Window Larger / Smaller, Grow and Shrink per edge, and Move up / down / left / right, 20 pt per press with a 100 pt floor and work-area clamping (`Core/Support/WindowGeometryIncrement.swift`).

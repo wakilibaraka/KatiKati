@@ -1,6 +1,70 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Issues": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Probleme" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Issues" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Problemas" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Problemas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Problèmes" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Problemi" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "問題" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "문제" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Problemas" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Problemas" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "问题" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "問題" } }
+      }
+    },
+    "No issues": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Keine Probleme" } },
+        "en": { "stringUnit": { "state": "translated", "value": "No issues" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sin problemas" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Sin problemas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucun problème" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Nessun problema" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "問題はありません" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "문제 없음" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Nenhum problema" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Sem problemas" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "没有问题" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "沒有問題" } }
+      }
+    },
+    "No recent activity": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Keine aktuelle Aktivität" } },
+        "en": { "stringUnit": { "state": "translated", "value": "No recent activity" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sin actividad reciente" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Sin actividad reciente" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucune activité récente" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Nessuna attività recente" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "最近のアクティビティはありません" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "최근 활동 없음" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Nenhuma atividade recente" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Sem atividade recente" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "没有近期活动" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "沒有近期活動" } }
+      }
+    },
+    "Pending approvals": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Ausstehende Genehmigungen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Pending approvals" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aprobaciones pendientes" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Aprobaciones pendientes" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Autorisations en attente" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Autorizzazioni in sospeso" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "承認待ちのリクエスト" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "승인 대기 중" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Aprovações pendentes" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Aprovações pendentes" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "待审批的请求" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "待核准的要求" } }
+      }
+    },
     "%@ left": {
       "localizations": {
         "de": { "stringUnit": { "state": "translated", "value": "Noch %@" } },
@@ -79,22 +143,6 @@
         "pt-PT": { "stringUnit": { "state": "translated", "value": "As contas de IA estão a ser atualizadas. Tenta novamente em instantes." } },
         "zh-Hans": { "stringUnit": { "state": "translated", "value": "正在更新 AI 账户。请稍后重试。" } },
         "zh-Hant": { "stringUnit": { "state": "translated", "value": "正在更新 AI 帳戶。請稍後再試。" } }
-      }
-    },
-    "AI actions": {
-      "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "KI-Aktionen" } },
-        "en": { "stringUnit": { "state": "translated", "value": "AI actions" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Acciones de IA" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Acciones de IA" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Actions IA" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Azioni IA" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "AIアクション" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "AI 동작" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Ações de IA" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Ações de IA" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "AI 操作" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "AI 動作" } }
       }
     },
     "Account label": {
@@ -239,22 +287,6 @@
         "pt-PT": { "stringUnit": { "state": "translated", "value": "Créditos" } },
         "zh-Hans": { "stringUnit": { "state": "translated", "value": "额度余额" } },
         "zh-Hant": { "stringUnit": { "state": "translated", "value": "點數餘額" } }
-      }
-    },
-    "Daily budget": {
-      "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Tagesbudget" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Daily budget" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Presupuesto diario" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Presupuesto diario" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Budget quotidien" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Budget giornaliero" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "日次予算" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "일일 예산" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Orçamento diário" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Orçamento diário" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "每日预算" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "每日預算" } }
       }
     },
     "Estimated": {
@@ -609,38 +641,6 @@
         "zh-Hant": { "stringUnit": { "state": "translated", "value": "工作階段" } }
       }
     },
-    "Show loadout": {
-      "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Tool-Konfiguration anzeigen" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Show loadout" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Mostrar configuración de herramientas" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Mostrar configuración de herramientas" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Afficher la configuration des outils" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Mostra configurazione strumenti" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "ツール構成を表示" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "도구 구성 보기" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Mostrar configuração das ferramentas" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Mostrar configuração das ferramentas" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "显示工具配置" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "顯示工具設定" } }
-      }
-    },
-    "Show spend": {
-      "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Ausgaben anzeigen" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Show spend" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Mostrar gasto" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Mostrar gasto" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Afficher les dépenses" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Mostra spesa" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "利用額を表示" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "지출 보기" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Mostrar gastos" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Mostrar gastos" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "显示支出" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "顯示支出" } }
-      }
-    },
     "Stale reading": {
       "localizations": {
         "de": { "stringUnit": { "state": "translated", "value": "Veralteter Messwert" } },
@@ -767,22 +767,6 @@
         "pt-PT": { "stringUnit": { "state": "translated", "value": "Limites de utilização" } },
         "zh-Hans": { "stringUnit": { "state": "translated", "value": "用量限制" } },
         "zh-Hant": { "stringUnit": { "state": "translated", "value": "用量限制" } }
-      }
-    },
-    "View receipt": {
-      "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Beleg anzeigen" } },
-        "en": { "stringUnit": { "state": "translated", "value": "View receipt" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Ver recibo" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Ver recibo" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Voir le relevé" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Mostra ricevuta" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "利用明細を表示" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "영수증 보기" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Ver recibo" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Ver recibo" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "查看明细" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "查看明細" } }
       }
     },
     "Waiting for fresh usage": {

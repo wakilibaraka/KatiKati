@@ -1,217 +1,175 @@
 import SwiftUI
 
-// Compact usage and activity overview for the Notch, Island and dock popover.
-
 struct NotchAIPageView: View {
-    @ObservedObject private var agentService = AgentUsageService.shared
-    @ObservedObject private var accounts = AIUsageAccounts.shared
-    @AppStorage(AgentBudgetPreset.key) private var budgetPresetRaw = AgentBudgetPreset.off.rawValue
-    @State private var showingReceipt = false
-    @State private var showingLoadout = false
+    private enum Section: String, CaseIterable {
+        case activity, limits, issues
 
-    private var budgetPreset: AgentBudgetPreset {
-        AgentBudgetPreset(rawValue: budgetPresetRaw) ?? .off
-    }
-
-    var body: some View {
-        let snapshot = agentService.snapshot
-        TimelineView(.everyMinute) { context in
-            let ranked = accounts.accounts(local: snapshot, at: context.date).filter { $0.headline != nil }
-            HStack(spacing: NotchDesignSpec.cardSpacing) {
-                quotaCard(ranked.first)
-                activityCard(snapshot, secondary: ranked.dropFirst().first)
+        var title: Text {
+            switch self {
+            case .activity: Text("Activity")
+            case .limits: Text("Usage limits")
+            case .issues: Text("Issues")
             }
         }
-        .foregroundStyle(.white)
-        .onAppear { agentService.startMonitoring() }
     }
 
-    private func quotaCard(_ account: AIQuotaAccount?) -> some View {
-        let quota = account?.headline
-        return HStack(spacing: 10) {
-            AIUsageRing(fraction: quota?.fraction, symbol: account?.symbol ?? "sparkles")
-                .frame(width: 60, height: 60)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(account?.provider ?? String(localized: "Usage limits"))
-                    .font(.system(size: 13, weight: .semibold))
-                if let account, let quota {
-                    Text(account.label).foregroundStyle(AIUsagePalette.secondary)
-                    Text(quota.title)
-                    AIQuotaText.reset(quota).foregroundStyle(AIUsagePalette.secondary)
-                } else {
-                    Text("Quota unavailable").foregroundStyle(AIUsagePalette.secondary)
+    var compact = false
+    @ObservedObject private var usage = AgentUsageService.shared
+    @ObservedObject private var accounts = AIUsageAccounts.shared
+    @ObservedObject private var approvals = ClaudeApprovalService.shared
+    @State private var section = Section.activity
+    @State private var provider: AgentProvider?
+
+    var body: some View {
+        let showsCountdown = section == .limits || (section == .activity && usage.snapshot.activeTurn?.isActive == true)
+        TimelineView(.periodic(from: .now, by: showsCountdown ? 1 : 60)) { context in
+            let snapshot = usage.snapshot
+            let rows = accounts.accounts(local: snapshot, at: context.date)
+            VStack(alignment: .leading, spacing: 6) {
+                Picker("AI Usage", selection: $section) {
+                    ForEach(Section.allCases, id: \.self) { item in
+                        item.title.tag(item)
+                    }
                 }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                ScrollView(.vertical) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        switch section {
+                        case .activity: activity(snapshot, rows: rows, now: context.date)
+                        case .limits: limits(rows, now: context.date)
+                        case .issues: issues(rows)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .defaultScrollAnchor(.top)
+                .id(section)
             }
             .font(.caption)
-            .lineLimit(1)
+            .padding(compact ? 6 : 10)
+            .foregroundStyle(.white)
+            .notchCard()
         }
-        .padding(10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(AIUsagePalette.card, in: RoundedRectangle(cornerRadius: 14))
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(Text(AIQuotaText.left(quota?.fraction)))
-    }
-
-    private func activityCard(_ snapshot: AgentUsageSnapshot, secondary: AIQuotaAccount?) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 6) {
-                let active = snapshot.activeTurn?.isActive == true
-                Image(systemName: active ? "circle.fill" : "sparkles")
-                    .font(.system(size: active ? 6 : 10, weight: .semibold))
-                    .foregroundStyle(active ? Color.green : AIUsagePalette.coral)
-                Text(active ? (snapshot.activeTurn?.model ?? String(localized: "Active"))
-                     : (snapshot.lastMeasuredModel ?? String(localized: "Idle")))
-                    .font(.system(size: 12, weight: .semibold))
-                    .lineLimit(1)
-                Spacer(minLength: 2)
-                controls(snapshot)
-            }
-
-            if showingLoadout {
-                loadoutDrawer
-            } else {
-                if snapshot.providerToday.isEmpty {
-                    Text("No usage recorded today").foregroundStyle(AIUsagePalette.secondary)
-                } else {
-                    Text(String(localized: "Tokens today") + " · " + snapshot.formattedTodayTokens).monospacedDigit()
-                    Text(String(localized: "Local spend") + " · " + snapshot.formattedTodayCost).monospacedDigit()
-                }
-                if let secondary, let fraction = secondary.headline?.fraction {
-                    ViewThatFits(in: .vertical) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                Text(secondary.provider).lineLimit(1)
-                                Spacer(minLength: 4)
-                                Text(AIQuotaText.left(fraction)).monospacedDigit()
-                            }
-                            AIUsageMeter(fraction: fraction)
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                        Color.clear.frame(height: 0)
-                    }
-                } else if let budget = budgetPreset.usedFraction(todayCost: snapshot.todayCost) {
-                    AIUsageMeter(fraction: budget)
-                        .accessibilityHidden(false)
-                        .accessibilityLabel(Text("Daily budget"))
-                        .accessibilityValue(Text(budget.formatted(.percent)))
-                }
-            }
-        }
-        .font(.caption)
-        .padding(10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(AIUsagePalette.card, in: RoundedRectangle(cornerRadius: 14))
-    }
-
-    private func controls(_ snapshot: AgentUsageSnapshot) -> some View {
-        Menu {
-            Button("Open AI Usage") { AppDelegate.shared?.showSideDeck(.aiMissionControl) }
-            Button { showingLoadout.toggle() } label: {
-                showingLoadout ? Text("Show spend") : Text("Show loadout")
-            }
-            Button {
-                budgetPresetRaw = budgetPreset.next.rawValue
-            } label: {
-                Text(String(localized: "Daily budget") + " · " + budgetPreset.badgeTitle)
-            }
-            Button("View receipt") { showingReceipt = true }
-        } label: {
-            Image(systemName: "ellipsis.circle")
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .accessibilityLabel(Text("AI actions"))
-        .popover(isPresented: $showingReceipt) {
-            AIReceiptPopoverView(receipt: AIStatsReceiptCalculator.calculate(
-                tokens: snapshot.todayTokens, costUSD: snapshot.todayCost, activeDuration: snapshot.activeDuration,
-                linesAdded: snapshot.linesAdded, linesDeleted: snapshot.linesDeleted, streakDays: snapshot.streakDays
-            ))
+        .onAppear { usage.startMonitoring() }
+        .task(id: section) {
+            if section == .limits { await accounts.refresh(automatic: true) }
         }
     }
 
-    private var loadoutDrawer: some View {
-        let overhead = LoadoutConfigCodec.contextOverhead(items: agentService.loadoutItems)
-        let currentIdx = LoadoutProfile.allCases.firstIndex(of: agentService.activeProfile) ?? 0
-        let nextIdx = (currentIdx + 1) % LoadoutProfile.allCases.count
-        return VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 6) {
-                Text(verbatim: String(format: "~%.1fk ctx (%.1f%%)", Double(overhead.totalTokens) / 1000.0, overhead.percent))
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    .foregroundStyle(overhead.isBloated ? .orange : .cyan)
-                Spacer()
-                Button { agentService.applyLoadoutProfile(LoadoutProfile.allCases[nextIdx]) } label: {
-                    Text(verbatim: agentService.activeProfile.title)
-                        .font(.system(size: 9, weight: .bold))
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Capsule().fill(Color.white.opacity(0.12)))
-                }
-                .buttonStyle(.plain)
-            }
-            if agentService.loadoutItems.isEmpty {
-                Text(verbatim: "No MCP servers or skills discovered")
-                    .font(.system(size: 10)).foregroundStyle(.white.opacity(0.45))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(spacing: 4) {
-                        ForEach(agentService.loadoutItems) { item in
-                            Button { agentService.toggleLoadoutItem(item) } label: {
-                                HStack(spacing: 6) {
-                                    Image(systemName: item.provider.symbol).font(.system(size: 9)).foregroundStyle(.cyan)
-                                    Text(verbatim: item.name).font(.system(size: 10, weight: .semibold)).lineLimit(1)
-                                    Spacer()
-                                    Text(verbatim: "~\(item.estimatedTokens)t").font(.system(size: 9, design: .monospaced)).foregroundStyle(.white.opacity(0.5))
-                                    Circle().fill(item.isEnabled ? Color.green : Color.white.opacity(0.2)).frame(width: 7, height: 7)
-                                }
-                                .padding(.horizontal, 6).padding(.vertical, 3)
-                                .background(RoundedRectangle(cornerRadius: 6).fill(Color.white.opacity(0.08)))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-}
-
-// MARK: - AI Stats Receipt & Breather Rings (Slice 2.6)
-
-struct AIReceiptPopoverView: View {
-    let receipt: AIStatsReceipt
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+    private func activity(_ snapshot: AgentUsageSnapshot, rows: [AIQuotaAccount], now: Date) -> some View {
+        let turns = snapshot.distinctRecentTurns
+        return Group {
             HStack {
-                Text(verbatim: "AI Usage Receipt")
-                    .font(.system(size: 12, weight: .bold))
-                Spacer()
-                Text(verbatim: receipt.formattedCost)
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
-                    .foregroundStyle(.green)
+                Text(AIQuotaText.summary(rows.first)).lineLimit(1)
+                Spacer(minLength: 4)
+                Picker("Provider", selection: $provider) {
+                    Text("All").tag(nil as AgentProvider?)
+                    ForEach(AgentProvider.allCases) { item in
+                        Text(item.displayName).tag(Optional(item))
+                    }
+                }
+                .labelsHidden()
+                .fixedSize()
             }
-            Divider()
-            ForEach(receipt.items) { item in
-                HStack {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(verbatim: item.title)
-                            .font(.system(size: 10, weight: .medium))
-                        if let sub = item.subtitle {
-                            Text(verbatim: sub)
-                                .font(.system(size: 8))
-                                .foregroundStyle(.secondary)
+            if !approvals.requests.isEmpty {
+                Button("Pending approvals") { section = .issues }
+            }
+            let visible = turns.filter { provider == nil || $0.provider == provider }
+            if visible.isEmpty {
+                Text("No recent activity").foregroundStyle(.secondary)
+            }
+            ForEach(visible, id: \.providerScopedID) { turn in
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack {
+                        Text(turn.provider.displayName + " · " + turn.model).lineLimit(1)
+                        Spacer(minLength: 4)
+                        if turn.isActive {
+                            Text(turn.started..<max(turn.started, now), format: .timeDuration)
+                                .monospacedDigit()
+                        } else {
+                            Text(turn.lastActivity, style: .relative)
                         }
                     }
-                    Spacer()
-                    Text(verbatim: item.value)
-                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                    Text((turn.project as NSString).lastPathComponent).foregroundStyle(.secondary).lineLimit(1)
                 }
-                .padding(.vertical, 1)
+                .accessibilityElement(children: .combine)
             }
         }
-        .padding(10)
-        .frame(width: 220)
+    }
+
+    private func limits(_ rows: [AIQuotaAccount], now: Date) -> some View {
+        Group {
+            HStack {
+                if rows.isEmpty { Text("Quota unavailable") }
+                Spacer(minLength: 4)
+                Button {
+                    usage.refreshAsync()
+                    Task { await accounts.refresh(automatic: false) }
+                } label: {
+                    Label("Refresh", systemImage: "arrow.clockwise").labelStyle(.iconOnly)
+                }
+                .disabled(accounts.refreshing)
+            }
+            ForEach(rows) { account in
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(account.provider + " · " + account.label).fontWeight(.semibold)
+                    if let observed = account.observedAt {
+                        Text(AIQuotaText.updated(observed)).foregroundStyle(.secondary)
+                    }
+                    if account.needsReconnect {
+                        Text("Reconnect required")
+                    } else if account.windows.isEmpty {
+                        Text("Quota unavailable")
+                    } else if account.headline == nil {
+                        Text("Waiting for fresh usage")
+                    }
+                    ForEach(account.windows) { quota in
+                        HStack(alignment: .top) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(quota.title)
+                                AIQuotaText.reset(quota).foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 6)
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text(AIQuotaText.left(quota.current ? quota.fraction : nil))
+                                if let reset = quota.reset, quota.current {
+                                    Text(now..<max(reset, now), format: .timeDuration).monospacedDigit()
+                                }
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+        }
+    }
+
+    private func issues(_ rows: [AIQuotaAccount]) -> some View {
+        let reconnect = rows.filter(\.needsReconnect)
+        let failed = rows.filter(\.refreshFailed)
+        return Group {
+            ForEach(approvals.requests) { request in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Pending approvals").fontWeight(.semibold)
+                    Text(request.summary).lineLimit(2)
+                }
+            }
+            ForEach(reconnect) { account in
+                Text(account.provider + " · " + account.label)
+                Button("Reconnect") { AppDelegate.shared?.showSideDeck(.aiMissionControl) }
+            }
+            ForEach(failed) { account in
+                Text(account.provider + " · " + account.label)
+            }
+            if accounts.refreshFailed || !failed.isEmpty {
+                Text("Refresh unavailable")
+                Button("Retry") { Task { await accounts.refresh(automatic: false) } }
+                    .disabled(accounts.refreshing)
+            } else if approvals.requests.isEmpty && reconnect.isEmpty {
+                Text("No issues").foregroundStyle(.secondary)
+            }
+            Button("Open AI Usage") { AppDelegate.shared?.showSideDeck(.aiMissionControl) }
+        }
     }
 }

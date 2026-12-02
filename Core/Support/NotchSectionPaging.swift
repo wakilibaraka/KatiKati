@@ -25,7 +25,7 @@ enum NotchPage: Int, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .aiTracker: return "AI Mission Control"
+        case .aiTracker: return String(localized: "AI Usage")
         case .audioDeck: return String(localized: "Music")
         case .home: return String(localized: "Home")
         case .shelf: return String(localized: "Shelf")
