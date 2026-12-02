@@ -9563,9 +9563,9 @@
     "semantic_hash": "de6fcdec1b6698ae4a1f7a1cbb8653a4"
   },
   "Core/Support/SettingsSearchIndex.swift": {
-    "mtime": 1796202097.7022424,
-    "seen": 1796202255.3608398,
-    "ast_hash": "b67720138ead24bb3a83550539bb976b",
+    "mtime": 1796217136.878549,
+    "seen": 1796217222.020566,
+    "ast_hash": "0140a348af1cc800bb81b7356e9cd127",
     "semantic_hash": ""
   },
   "Tests/Unit/SettingsSearchIndexTests.swift": {
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796216707.0408554,
-    "seen": 1796216742.832435,
-    "ast_hash": "da95f3609ac6b76ce088b19219f29dba",
+    "mtime": 1796217137.8689928,
+    "seen": 1796217222.0211682,
+    "ast_hash": "5b4b5b09029417ed116a8c3719d43d03",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -10131,6 +10131,18 @@
     "mtime": 1796216712.931837,
     "seen": 1796216742.832709,
     "ast_hash": "cc452a9a7c513a853cc0a8699815a508",
+    "semantic_hash": ""
+  },
+  "Core/Support/NotchPresetRegistry.swift": {
+    "mtime": 1796217025.275502,
+    "seen": 1796217222.020531,
+    "ast_hash": "54c11d332302b60cac31beb1eae67b85",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/NotchPresetRegistryTests.swift": {
+    "mtime": 1796217025.8123395,
+    "seen": 1796217222.020894,
+    "ast_hash": "eb7ed3764843b613d6f61cf236875cea",
     "semantic_hash": ""
   }
 }
