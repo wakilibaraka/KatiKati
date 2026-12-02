@@ -200,10 +200,50 @@ and the debug build was launched for real. On screen:
   and the panel could not be captured open without a pointer, so `DOCK_NOTCH_STAY_OPEN=1`
   (trace switch) pins it.
 
-How it was driven without synthetic input: `Scripts/katikati run notch-tools` over the app's own
-control socket, `screencapture -R` for the frames. Not exercised: the meeting/charging/focus
-contexts against real triggers (their state machines are unit-tested and rendered offscreen),
-and dragging the dial (no pointer synthesis).
+#### Every context, on demand
+
+Two diagnostics make the situations reachable without waiting for a real meeting, charger or focus
+session, and both unset themselves out of the way when their variable is absent:
+
+- `DOCK_FUNNOTCH_CONTEXT=standard|meetingSoon|mediaPlaying|focusActive|charging` supplies the
+  *facts* (`isPlaying`, `isCharging`, `isFocusActive`, a meeting in five minutes) to
+  `FunNotchContextResolver` — the same resolver, priority order and stored layouts the live services
+  feed. Nothing bypasses the rules; a case with no stored layout is still skipped.
+- `DOCK_FUNNOTCH_DIAL_DEMO=drag|commit|stopwatch` drives `handleDragChanged`/`handleDragEnded` —
+  the exact handlers `DragGesture` calls — plus the session's stopwatch and lap calls.
+
+One launch per state, opened over the app's control socket, captured with
+`screencapture -l <real notch window>` (a window capture, so a third-party floating window cannot
+cover the panel). Each case showed two complete rows and its chip:
+
+| Case | Chip | Layout on screen |
+| --- | --- | --- |
+| standard | — (by design) | Weather / Now Playing · Battery / System / Timer |
+| meetingSoon | 📹 Before a meeting | Camera Mirror / Calendar · Quick Actions / Battery |
+| mediaPlaying | ▶ Media playing | Now Playing / Calendar · Media Scrubber / Battery |
+| focusActive | ☕ Focus session | Timer / AI · System / Battery |
+| charging | ⚡ Charging | Now Playing / Calendar · Battery / Devices |
+
+#### Defects this pass found, all fixed
+
+1. **Compact drag read the wrong hour.** `turn(for:in:)` was handed a hard-coded 92 pt size while
+   the compact dial draws at 48 pt, so the centre was 22 pt off: a hand at nine o'clock resolved to
+   ~25 minutes instead of 45. The gesture now measures against the diameter the view actually draws.
+2. **Stopwatch label ran over the ring** in a 48 pt dial (`1:35.70` is two characters wider than
+   `25:00`). The label is 10 pt and width-clamped inside the circle, and the compact tile now shows
+   the lap badge (`L2`) so a lap is visible without the full dial's controls.
+3. **Pixel weather was a dark strip.** With a header and a caption on their own lines a 75 pt tile
+   left the scene ~30 pt tall. The scene is now the card, with top/bottom scrims and the caption on
+   a capsule, so the art fills the tile and both the condition text and the temperature stay legible.
+4. **"Safe Launch" blocked every relaunch.** Hard-killing the app leaves
+   `com.katikati.input.launchInProgress` behind; the next launch then shows the safe-launch alert and
+   never starts the control socket. Clearing both `com.katikati.input.*` markers before a scripted
+   launch is the fix, and the final relaunch quits normally so the marker is removed properly.
+
+Drag proof: hand at nine o'clock held at `25:00` with a three-quarter arc, released → `45:00`,
+stopwatch running at `1:35.60` with `L2`. Zoom's own floating meeting widget (`ZoomHybridConf`,
+a separate process) sits over the top centre of this display and hid the grid's top row in
+screen-region shots — that is why the frames above capture the notch window itself.
 
 ### Notes
 
