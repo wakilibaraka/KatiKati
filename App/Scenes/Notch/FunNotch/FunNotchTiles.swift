@@ -284,12 +284,15 @@ struct FunNotchSystemTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            FunNotchTileHeader(kind: .systemStats,
-                               trailing: String(format: "MEM %.0f%%", telemetry.state.memoryFraction * 100))
-            Text(verbatim: String(format: "%.0f%%", telemetry.state.cpuUsage * 100))
+            let state = telemetry.state
+            FunNotchTileHeader(kind: .systemStats, trailing: state.memoryTotalBytes > 0
+                               ? String(format: "MEM %.0f%%", state.memoryFraction * 100) : nil)
+            Text(verbatim: state.cpuHistory.isEmpty ? "—" : String(format: "%.0f%%", state.cpuUsage * 100))
                 .font(FunNotchTheme.mono(FunNotchTheme.metricSize, weight: .bold))
                 .foregroundStyle(.white)
-            FunNotchMeter(fraction: telemetry.state.cpuUsage, tint: .cyan, isAnimated: false)
+            if !state.cpuHistory.isEmpty {
+                FunNotchMeter(fraction: state.cpuUsage, tint: .cyan, isAnimated: false)
+            }
         }
         .padding(FunNotchTheme.cardPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

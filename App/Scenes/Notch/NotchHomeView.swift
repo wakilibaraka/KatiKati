@@ -109,9 +109,9 @@ struct NotchHomeView: View {
                 }
             case .lintel:
                 HStack(spacing: 8) {
-                    dashboardTile(.nowPlaying).frame(minWidth: 170)
-                    dashboardTile(.nextEvent).frame(minWidth: 112)
-                    dashboardTile(.timer).frame(minWidth: 102, maxWidth: 140)
+                    dashboardTile(.nowPlaying).frame(minWidth: 150)
+                    dashboardTile(.nextEvent).frame(minWidth: 100)
+                    dashboardTile(.timer).frame(minWidth: 168, maxWidth: 185)
                 }
             default:
                 dashboardMusic
@@ -169,6 +169,8 @@ struct NotchHomeView: View {
 
     private func dashboardTile(_ kind: FunNotchTileKind) -> some View {
         FunNotchTileContent(kind: kind, feed: feed, onNavigate: openDetails)
+            .onAppear { if kind == .systemStats { DockTelemetryFeed.shared.retain() } }
+            .onDisappear { if kind == .systemStats { DockTelemetryFeed.shared.release() } }
     }
 
     private var overview: some View {
