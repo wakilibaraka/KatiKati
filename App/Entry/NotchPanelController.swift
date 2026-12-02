@@ -424,7 +424,10 @@ final class NotchPanelController: LiveEventSink {
         // A drag that began inside the open panel (volume slider) keeps it open even if the cursor leaves.
         let dragging = hover.isOpen && NSEvent.pressedMouseButtons & 1 != 0
         let wasOpen = hover.isOpen
-        hover.update(inTrigger: inTrigger && opensOnHover, inKeepOpen: inKeepOpen, pinned: dragging || model.event != nil || model.isDropTargeted, now: now)
+        // `DOCK_NOTCH_STAY_OPEN=1` pins the panel so an expanded state can be captured live.
+        let pinned = dragging || model.event != nil || model.isDropTargeted
+            || DebugSwitch.notchStayOpen.isEnabled()
+        hover.update(inTrigger: inTrigger && opensOnHover, inKeepOpen: inKeepOpen, pinned: pinned, now: now)
         if hover.isOpen != wasOpen { applyOpenState() }
         // Poll only while it matters: pointer near the notch, open, or a dwell/grace timer pending.
         if !hover.isOpen, !inTrigger, hover.nextDeadline == nil { stopHoverPolling() }
@@ -567,13 +570,24 @@ final class NotchPanelController: LiveEventSink {
         let showsActivity = true
         let screenWidth = targetScreen()?.frame.width ?? 1440
         let base = NotchGeometry.openSize(for: skin)
-        let scaled = CGSize(width: base.width * NotchSizePreset.current(), height: base.height * NotchSizePreset.current())
+        var scaled = CGSize(width: base.width * NotchSizePreset.current(), height: base.height * NotchSizePreset.current())
+        if skin.usesFunNotchShell {
+            // The preset's two rows have a minimum readable height; a smaller window would
+            // clip them rather than shrink them.
+            scaled.height = max(scaled.height, base.height)
+        }
         model.openSize = NotchLayoutSpec.fit(scaled, screenWidth: screenWidth, closedWidth: metrics.closedSize.width)
         // The wide bar is as wide as the open panel (so the user's size preset sets both and opening only
         // grows downward); the notch capsule keeps its own width.
-        model.closedSize = isWide
-            ? CGSize(width: model.openSize.width, height: metrics.closedSize.height)
-            : NotchGeometry.closedCapsuleSize(metrics, showsActivity: showsActivity)
+        if skin == .funNotch {
+            // The preset's ear strip needs more than the cutout's own width; the panel
+            // is centred, so the extra black simply extends along the menu bar.
+            model.closedSize = NotchGeometry.funNotchClosedSize(metrics: metrics)
+        } else {
+            model.closedSize = isWide
+                ? CGSize(width: model.openSize.width, height: metrics.closedSize.height)
+                : NotchGeometry.closedCapsuleSize(metrics, showsActivity: showsActivity)
+        }
     }
 
     private func showHardwareHUD(id: String, icon: String, title: String, level: Double) {

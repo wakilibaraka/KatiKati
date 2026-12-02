@@ -1,7 +1,8 @@
 import SwiftUI
 
 // FunNotch preset — the draggable dial that is both the countdown and the
-// stopwatch (`Sources/Managers/TimerManager.swift`, GPL-3.0; see NOTICE).
+// stopwatch (`Sources/Managers/TimerManager.swift` in `JoshuaT1105/FunNotch`,
+// GPL-3.0; see NOTICE).
 //
 // Redraws come from `TimelineView`, so nothing ticks while this view is off
 // screen: a collapsed notch has no clock running for it.
@@ -18,7 +19,7 @@ struct FunNotchTimerTile: View {
     var body: some View {
         FunNotchDialView(compact: true)
             .padding(FunNotchTheme.cardPadding)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             .funNotchTile()
     }
 }

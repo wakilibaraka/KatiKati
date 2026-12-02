@@ -16,16 +16,18 @@ struct FunNotchTileContent: View {
 
     var body: some View {
         switch kind {
-        case .nowPlaying, .mediaScrubber:
-            music
+        case .nowPlaying:
+            FunNotchNowPlayingTile(feed: feed, onOpen: { onNavigate(.audioDeck) })
+        case .mediaScrubber:
+            FunNotchMediaScrubberTile(feed: feed)
         case .calendar:
-            calendar
+            FunNotchCalendarTile(onOpen: { onNavigate(.calendar) })
         case .mirror:
-            NotchMirrorPageView()
+            FunNotchPageTile(kind: .mirror, page: .cameraMirror, onNavigate: onNavigate)
         case .agents:
-            NotchAIPageView()
+            FunNotchPageTile(kind: .agents, page: .aiTracker, onNavigate: onNavigate)
         case .devices:
-            NotchPeripheralsPageView()
+            FunNotchPageTile(kind: .devices, page: .peripherals, onNavigate: onNavigate)
         case .recentShelf:
             shelf
         case .battery:
@@ -38,8 +40,12 @@ struct FunNotchTileContent: View {
             FunNotchClipboardTile()
         case .nextEvent:
             FunNotchNextEventTile()
-        case .timer, .focusStreak:
+        case .timer:
             FunNotchTimerTile()
+        case .focusStreak:
+            // There is no persisted session log to count yet, so this is the same
+            // neutral tile the other unbuilt kinds use — never an invented streak.
+            FunNotchUnavailableTile(kind: kind)
         case .weather:
             FunNotchWeatherTile()
         case .quickActions:
@@ -49,27 +55,190 @@ struct FunNotchTileContent: View {
         }
     }
 
-    private var music: some View {
-        NotchMusicPanel(feed: feed,
-                        isIdle: (feed.nowPlayingState.title ?? "").isEmpty,
-                        compact: true) { onNavigate(.audioDeck) }
-            .padding(FunNotchTheme.cardPadding)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .funNotchTile()
-    }
-
-    private var calendar: some View {
-        NotchCalendarPanel(calendar: ProductivityServices.shared.calendar) { onNavigate(.calendar) }
-            .padding(FunNotchTheme.cardPadding)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .funNotchTile()
-    }
-
     private var shelf: some View {
         DroppyFileTrayView(accentColor: .accentColor, expanded: true, isDropTargeted: isDropTargeted)
             .padding(FunNotchTheme.cardPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .funNotchTile()
+    }
+}
+
+/// The playing card: artwork, title, artist, progress and one transport button —
+/// FunNotch's tile, not KatiKati's full music page, which needs the whole panel.
+struct FunNotchNowPlayingTile: View {
+    var feed: LiveActivityFeed
+    var onOpen: () -> Void
+
+    private var state: NowPlayingState { feed.nowPlayingState }
+    private var hasTrack: Bool { !(state.title ?? "").isEmpty }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            FunNotchTileHeader(kind: .nowPlaying, trailing: state.duration.map { FunNotchDialSession.clockLabel(seconds: Int($0)) })
+            HStack(spacing: 6) {
+                artwork
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: hasTrack ? (state.title ?? "") : String(localized: "Nothing playing"))
+                        .font(FunNotchTheme.label(10.5, weight: .semibold))
+                        .foregroundStyle(.white.opacity(hasTrack ? 0.95 : 0.45))
+                        .lineLimit(1)
+                    if let artist = state.artist, !artist.isEmpty {
+                        Text(verbatim: artist)
+                            .font(FunNotchTheme.label(9, weight: .regular))
+                            .foregroundStyle(.white.opacity(FunNotchTheme.dimText))
+                            .lineLimit(1)
+                    }
+                }
+                Spacer(minLength: 2)
+                Button {
+                    feed.togglePlayPause()
+                } label: {
+                    Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .frame(width: 20, height: 18)
+                        .background(Capsule(style: .continuous).fill(Color.white.opacity(0.10)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(verbatim: state.isPlaying ? String(localized: "Pause") : String(localized: "Play")))
+            }
+            FunNotchMeter(fraction: progress, tint: .white.opacity(0.7), isAnimated: false)
+        }
+        .padding(FunNotchTheme.cardPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .funNotchTile()
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onOpen)
+    }
+
+    private var progress: Double {
+        guard let duration = state.duration, duration > 0, let elapsed = state.elapsed else { return 0 }
+        return min(max(elapsed / duration, 0), 1)
+    }
+
+    @ViewBuilder
+    private var artwork: some View {
+        if let data = state.artworkData, let image = NSImage(data: data) {
+            Image(nsImage: image)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: 26, height: 26)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        } else {
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(Color.white.opacity(0.08))
+                .frame(width: 26, height: 26)
+                .overlay(Image(systemName: "music.note")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.5)))
+        }
+    }
+}
+
+/// The scrubber tile: progress, the two clocks and full transport, no artwork.
+struct FunNotchMediaScrubberTile: View {
+    var feed: LiveActivityFeed
+
+    private var state: NowPlayingState { feed.nowPlayingState }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            FunNotchTileHeader(kind: .mediaScrubber)
+            Text(verbatim: state.title ?? String(localized: "Nothing playing"))
+                .font(FunNotchTheme.label(10, weight: .semibold))
+                .foregroundStyle(.white.opacity(state.title == nil ? 0.45 : 0.95))
+                .lineLimit(1)
+            FunNotchMeter(fraction: progress, tint: .white.opacity(0.7), isAnimated: false)
+            HStack(spacing: 2) {
+                Text(verbatim: FunNotchDialSession.clockLabel(seconds: Int(state.elapsed ?? 0)))
+                    .font(FunNotchTheme.mono(9, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.5))
+                Spacer(minLength: 0)
+                Button { feed.previousTrack() } label: { transportIcon("backward.fill") }
+                    .buttonStyle(.plain)
+                Button { feed.togglePlayPause() } label: { transportIcon(state.isPlaying ? "pause.fill" : "play.fill") }
+                    .buttonStyle(.plain)
+                Button { feed.nextTrack() } label: { transportIcon("forward.fill") }
+                    .buttonStyle(.plain)
+                Spacer(minLength: 0)
+                Text(verbatim: state.duration.map { FunNotchDialSession.clockLabel(seconds: Int($0)) } ?? "--:--")
+                    .font(FunNotchTheme.mono(9, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.5))
+            }
+        }
+        .padding(FunNotchTheme.cardPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .funNotchTile()
+    }
+
+    private func transportIcon(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 9, weight: .bold))
+            .foregroundStyle(.white.opacity(0.85))
+            .frame(width: 18, height: 16)
+    }
+
+    private var progress: Double {
+        guard let duration = state.duration, duration > 0, let elapsed = state.elapsed else { return 0 }
+        return min(max(elapsed / duration, 0), 1)
+    }
+}
+
+/// The calendar tile is the next event, not the month: a month grid needs twice
+/// the height a two-row notch has.
+struct FunNotchCalendarTile: View {
+    var onOpen: () -> Void
+    @ObservedObject private var calendar = ProductivityServices.shared.calendar
+
+    private var next: DockEvent? { calendar.upcoming.first }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            FunNotchTileHeader(kind: .calendar,
+                               trailing: next.map { $0.start.formatted(date: .omitted, time: .shortened) })
+            Text(verbatim: next?.title ?? String(localized: "No events today"))
+                .font(FunNotchTheme.label(10, weight: .semibold))
+                .foregroundStyle(.white.opacity(next == nil ? 0.45 : 0.95))
+                .lineLimit(2)
+            Spacer(minLength: 0)
+        }
+        .padding(FunNotchTheme.cardPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .funNotchTile()
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onOpen)
+    }
+}
+
+/// A tile that is a door to a full page — the camera mirror, AI usage and the
+/// peripherals hub each need the whole panel, so the tile shows what it is and opens it.
+struct FunNotchPageTile: View {
+    let kind: FunNotchTileKind
+    let page: NotchPage
+    var onNavigate: (NotchPage) -> Void
+
+    var body: some View {
+        Button { onNavigate(page) } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                FunNotchTileHeader(kind: kind)
+                Spacer(minLength: 0)
+                HStack(spacing: 3) {
+                    Text(verbatim: String(localized: "Open"))
+                        .font(FunNotchTheme.label(10, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .lineLimit(1)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.45))
+                }
+            }
+            .padding(FunNotchTheme.cardPadding)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .funNotchTile()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: page.title))
     }
 }
 
@@ -108,8 +277,9 @@ struct FunNotchSystemTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            FunNotchTileHeader(kind: .systemStats, trailing: "\(Int((telemetry.state.cpuUsage * 100).rounded()))%")
-            Text(verbatim: String(format: "%.0f%%", telemetry.state.memoryFraction * 100))
+            FunNotchTileHeader(kind: .systemStats,
+                               trailing: String(format: "MEM %.0f%%", telemetry.state.memoryFraction * 100))
+            Text(verbatim: String(format: "%.0f%%", telemetry.state.cpuUsage * 100))
                 .font(FunNotchTheme.mono(FunNotchTheme.metricSize, weight: .bold))
                 .foregroundStyle(.white)
             FunNotchMeter(fraction: telemetry.state.cpuUsage, tint: .cyan, isAnimated: false)

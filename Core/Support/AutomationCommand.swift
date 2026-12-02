@@ -1,4 +1,6 @@
-// Adapted from Loop (GPL-3.0), Loop/Automation and LoopCLI.
+// Loop — macOS window management made elegant.
+// Copyright (C) 2026 Kai Azim.
+// Adapted from Loop (GPL-3.0), https://github.com/MrKai77/Loop, Loop/Automation and LoopCLI.
 // Re-expressed as KatiKati's own URL and control-socket token grammar.
 
 import Foundation

@@ -4,7 +4,8 @@ import SwiftUI
 // composed two-row grid that swaps for a context screen (media, pre-meeting,
 // focus, charging) when the situation calls for it.
 //
-// The grid is FunNotch's (`Sources/Core/HomeLayout.swift`, GPL-3.0; see NOTICE),
+// The grid is FunNotch's (`Sources/Core/HomeLayout.swift` in `JoshuaT1105/FunNotch`,
+// GPL-3.0; see NOTICE),
 // reimplemented as `FunNotchGrid` in Core so the solver, the resize clamp and the
 // context priority are unit tests — not eyeballs.
 
@@ -12,6 +13,9 @@ struct FunNotchShellView: View {
     @ObservedObject var model: NotchModel
     @ObservedObject var feed: LiveActivityFeed
     let metrics: NotchMetrics
+    /// Snapshot/probe seam: when set, the context rules read this instead of the live
+    /// services, so one pass can draw every context. `nil` in the app.
+    var contextStateOverride: FunNotchContextState? = nil
 
     @AppStorage(FunNotchLayoutStore.gridKey) private var gridRaw = ""
     @AppStorage(FunNotchLayoutStore.contextKey) private var contextRaw = ""
@@ -28,6 +32,10 @@ struct FunNotchShellView: View {
     }
 
     private var contextState: FunNotchContextState {
+        contextStateOverride ?? liveContextState
+    }
+
+    private var liveContextState: FunNotchContextState {
         let next = calendar.upcoming.first { $0.link != nil }
         return FunNotchContextState(
             isPlaying: !(feed.nowPlayingState.title ?? "").isEmpty,
@@ -67,9 +75,13 @@ struct FunNotchShellView: View {
                 gridBody
                     .padding(.top, 4)
             }
+            // The shape's flaring ears inset its body by `topFlaring` on each side, so the
+            // content keeps that plus the grid padding — inside the black, never on the
+            // transparent corner. The shape itself fills the panel.
+            .padding(.horizontal, NotchDesignSpec.openCornerRadii.topFlaring + 6)
+            .padding(.top, NotchDesignSpec.openCornerRadii.topFlaring - 4)
+            .padding(.bottom, NotchDesignSpec.gridPadding.bottom)
         }
-        .padding(.horizontal, NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading)
-        .padding(.bottom, NotchDesignSpec.gridPadding.bottom)
         .onAppear {
             telemetry.retain()
             FunNotchScreenshotCatcher.shared.onCapture = { [weak model] url in
@@ -120,9 +132,11 @@ struct FunNotchShellView: View {
                 ForEach(tiles) { tile in
                     tileView(tile)
                         .frame(width: widths.first { $0.id == tile.id }?.width ?? 0)
+                        .frame(maxHeight: .infinity)
                 }
             }
             .frame(maxHeight: .infinity)
+            .clipped()
         }
     }
 

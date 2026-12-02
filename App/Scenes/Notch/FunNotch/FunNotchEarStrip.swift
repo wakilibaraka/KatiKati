@@ -1,7 +1,8 @@
 import SwiftUI
 
 // FunNotch preset — the closed notch, wearing up to thirteen widgets either side
-// of the camera cutout (`Sources/Views/NotchWidgets.swift`, GPL-3.0; see NOTICE),
+// of the camera cutout (`Sources/Views/NotchWidgets.swift` in `JoshuaT1105/FunNotch`,
+// GPL-3.0; see NOTICE),
 // plus the track "sneak peek" that announces a change and then gets out of the way.
 //
 // The fitting uses `NotchLayoutSpec.earZones` — KatiKati already knew where the
@@ -49,14 +50,25 @@ struct FunNotchClosedView: View {
     @State private var peekTask: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// The width the panel actually gives us: the controller widens the closed
+    /// capsule for this preset (`NotchGeometry.funNotchClosedSize`), so `model`'s
+    /// size — not the hardware cutout's — is what the strip can draw in.
+    private var closedWidth: CGFloat {
+        max(metrics.closedSize.width, model.closedSize.width)
+    }
+
+    private var earWidth: CGFloat {
+        guard metrics.hasHardwareNotch, !metrics.cameraKeepoutBox.isEmpty else {
+            return max(0, (closedWidth - 24) / 2)
+        }
+        return max(0, (closedWidth - metrics.cameraKeepoutBox.width) / 2)
+    }
+
     private var plan: FunNotchEarPlan {
-        let zones = NotchLayoutSpec.earZones(metrics: metrics, showsActivity: model.event != nil)
-        let leading = metrics.hasHardwareNotch ? zones.left.width : metrics.closedSize.width / 2
-        let trailing = metrics.hasHardwareNotch ? zones.right.width : metrics.closedSize.width / 2
-        return FunNotchEarPlanner.plan(enabled: FunNotchEarPreferences.enabled(from: enabledRaw),
-                                       sides: FunNotchEarPreferences.sides(from: sidesRaw),
-                                       leadingBudget: max(0, leading - 6),
-                                       trailingBudget: max(0, trailing - 6))
+        FunNotchEarPlanner.plan(enabled: FunNotchEarPreferences.enabled(from: enabledRaw),
+                                sides: FunNotchEarPreferences.sides(from: sidesRaw),
+                                leadingBudget: max(0, earWidth - 6),
+                                trailingBudget: max(0, earWidth - 6))
     }
 
     var body: some View {
@@ -74,8 +86,7 @@ struct FunNotchClosedView: View {
                 strip
             }
         }
-        .frame(width: metrics.closedSize.width + (metrics.hasHardwareNotch ? 0 : 24),
-               height: min(FunNotchEarPolicy.maxClosedHeight, metrics.closedSize.height))
+        .frame(width: closedWidth, height: min(FunNotchEarPolicy.maxClosedHeight, metrics.closedSize.height))
         .onAppear { telemetry.retain() }
         .onDisappear { telemetry.release() }
         .onChange(of: feed.nowPlayingState.title) { _, title in
@@ -85,20 +96,19 @@ struct FunNotchClosedView: View {
 
     /// Contents left and right of the cutout; the cutout itself stays empty.
     private var strip: some View {
-        let zones = NotchLayoutSpec.earZones(metrics: metrics, showsActivity: model.event != nil)
-        return HStack(spacing: 0) {
+        HStack(spacing: 0) {
             earRow(plan.leading, alignment: .leading)
-                .frame(width: metrics.hasHardwareNotch ? zones.left.width : metrics.closedSize.width / 2,
-                       alignment: .leading)
+                .frame(width: earWidth, alignment: .leading)
             if metrics.hasHardwareNotch {
                 Color.clear
-                    .frame(width: zones.right.minX - zones.left.width)
+                    .frame(width: metrics.cameraKeepoutBox.width)
                     .accessibilityHidden(true)
             }
             earRow(plan.trailing, alignment: .trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
-        .padding(.horizontal, 6)
+        // The closed shape's flaring ears inset the body by 8 pt a side.
+        .padding(.horizontal, 10)
     }
 
     private func earRow(_ widgets: [FunNotchEarWidget], alignment: Alignment) -> some View {

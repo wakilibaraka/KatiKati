@@ -10,7 +10,7 @@ All notable changes to KatiKati are documented in this file.
 - **Snap Undo and Restore Initial Window Frame**: the maximize toggle's one-deep memory became a bounded 24-step per-window history (`WindowFrameHistory`), pruned when windows close.
 - **Window Stash** (off by default, Tiling settings): tucks the focused window mostly past the left or right screen edge through the existing Accessibility path and brings it back when the pointer reaches the sliver. The reveal strip reuses the music card's `MusicEdgeStash` geometry; pending stashes are restored on quit and on the next launch.
 - **Automation**: `katikati://run/<action>`, `katikati://list/windows` and `katikati://list/screens`, plus `run <action>`, `list windows` and `list screens` on the control socket and a thin `Scripts/katikati` CLI. All of them dispatch through the same `performShortcutAction` the hot keys use.
-- The geometry and history logic is adapted from **Loop** (GPL-3.0, https://github.com/MrKai77/Loop); the adapted files carry a note and no Loop assets, icons or localisations were copied. KatiKati is GPL-3.0 as well.
+- The vertical-thirds geometry, resize/move transforms, per-window frame history and window-stash logic are adapted from **Loop** (GPL-3.0, https://github.com/MrKai77/Loop), Copyright (C) 2026 Kai Azim. Every adapted file carries Loop's copyright notice and an explicit "Adapted from Loop (GPL-3.0)" note. No Loop assets, icons or localisations were copied. KatiKati is GPL-3.0 as well.
 - 34 new strings in all 12 gate locales.
 
 ### Added — dock clearance shared with Wijeti

@@ -587,6 +587,7 @@
 		FA33C000000000000000317 /* FunNotchShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33C000000000000000316 /* FunNotchShellView.swift */; };
 		FA33C000000000000000319 /* FunNotchSettingsRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33C000000000000000318 /* FunNotchSettingsRows.swift */; };
 		FA33C00000000000000031B /* FunNotchScreenshotCatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33C00000000000000031A /* FunNotchScreenshotCatcher.swift */; };
+		FA34200000000000000031B /* FunNotchSnapshotProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA34200000000000000031A /* FunNotchSnapshotProbe.swift */; };
 		FA33A0000000000000000053 /* NotchSectionPaging.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33A0000000000000000051 /* NotchSectionPaging.swift */; };
 		FA33F0000000000000000001 /* FunNotchDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33D0000000000000000001 /* FunNotchDial.swift */; };
 		FA33F0000000000000000002 /* FunNotchEarWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33D0000000000000000002 /* FunNotchEarWidgets.swift */; };
@@ -2065,6 +2066,7 @@
 		FA33C000000000000000316 /* FunNotchShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchShellView.swift; path = App/Scenes/Notch/FunNotch/FunNotchShellView.swift; sourceTree = SOURCE_ROOT; };
 		FA33C000000000000000318 /* FunNotchSettingsRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchSettingsRows.swift; path = App/Scenes/Notch/FunNotch/FunNotchSettingsRows.swift; sourceTree = SOURCE_ROOT; };
 		FA33C00000000000000031A /* FunNotchScreenshotCatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchScreenshotCatcher.swift; path = App/Composition/FunNotchScreenshotCatcher.swift; sourceTree = SOURCE_ROOT; };
+		FA34200000000000000031A /* FunNotchSnapshotProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchSnapshotProbe.swift; path = App/Composition/FunNotchSnapshotProbe.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000061 /* NotchGestureSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchGestureSupport.swift; path = Core/Support/NotchGestureSupport.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000071 /* NotchGestureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchGestureTests.swift; path = Tests/Unit/NotchGestureTests.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000081 /* AgentUsageModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentUsageModels.swift; path = Core/Support/AgentUsage/AgentUsageModels.swift; sourceTree = SOURCE_ROOT; };
@@ -4355,6 +4357,7 @@
 				FA33C000000000000000317 /* FunNotchShellView.swift in Sources */,
 				FA33C000000000000000319 /* FunNotchSettingsRows.swift in Sources */,
 				FA33C00000000000000031B /* FunNotchScreenshotCatcher.swift in Sources */,
+				FA34200000000000000031B /* FunNotchSnapshotProbe.swift in Sources */,
 				FA33A0000000000000000062 /* NotchGestureSupport.swift in Sources */,
 				FA33A0000000000000000082 /* AgentUsageModels.swift in Sources */,
 				FA33A0000000000000000092 /* AgentPricing.swift in Sources */,

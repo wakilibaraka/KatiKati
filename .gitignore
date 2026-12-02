@@ -59,3 +59,10 @@ graphify-out/
 # Live-check captures (30 MB of full-screen PNGs). Evidence for a roadmap row, not product;
 # the READMEs use assets/screenshots/, which stays tracked.
 screenshots/
+# Exception: the three Loop-parity captures are linked from the plan's live-evidence section.
+# Keep only that folder addable; every other screenshots/ path stays ignored.
+!Docs/screenshots/
+Docs/screenshots/*
+!Docs/screenshots/loop-parity/
+Docs/screenshots/loop-parity/*
+!Docs/screenshots/loop-parity/*.png

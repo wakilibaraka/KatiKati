@@ -3,7 +3,7 @@ import SwiftUI
 
 /// SN-2: snApp — a small glass grid of window layouts. The panel never activates, so the app the user
 /// was working in stays frontmost and `WindowSnapService.apply` lands on *its* focused window, not on
-/// KatiKati. Keys: ←/→ move, ↑/↓ jump a row, 1–8 pick a card, Return applies, Esc closes.
+/// KatiKati. Keys: ←/→ move, ↑/↓ jump a row, 1–9 and 0 pick a card, Return applies, Esc closes.
 @MainActor
 final class SnapPickerModel: ObservableObject {
     let presets = SnapLayoutCatalog.presets

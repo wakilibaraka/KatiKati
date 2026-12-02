@@ -156,6 +156,12 @@ enum DebugSwitch: String, CaseIterable, Sendable {
     /// plus the strip root in CG screen coordinates) whenever the registry changes, so a live pass can
     /// click a chip by name instead of rediscovering coordinates — `Scripts/live_check_chip.py` reads it.
     case chipFramesOut = "DOCK_CHIP_FRAMES_OUT"
+    /// A folder: `FunNotchSnapshotProbe` draws the FunNotch preset's real views (closed ears,
+    /// open shell per context, dial, pixel weather, one cell per tile) into PNGs there and quits.
+    case funNotchSnapshot = "DOCK_FUNNOTCH_SNAPSHOT"
+    /// `=1`: the notch counts as pinned open, so a live screenshot of an expanded state can be
+    /// taken without a pointer in the keep-open zone. Never set in normal use.
+    case notchStayOpen = "DOCK_NOTCH_STAY_OPEN"
     /// Debug hot-swap for DockThemeStyle preset (e.g. "DOCK_THEME=obsidianDark").
     case dockTheme = "DOCK_THEME"
     /// 实验：面板饱和度
@@ -278,7 +284,7 @@ enum DebugSwitch: String, CaseIterable, Sendable {
              .liquidGlassBorderCut, .liquidGlassBorderSpread, .liquidGlassBorderWidth, .liquidGlassBorderInner,
              .liquidGlassBackgroundOpacity, .liquidGlassWindowBlur, .liquidGlassContentInset,
              .liquidGlassSystemVariant, .stackPopupSnapshot, .stackPopupMode, .stackPopupTheme,
-             .chipFramesOut, .dockTheme, .wallpaperPhase, .wallpaperAnimate, .wallpaperOverlay, .dockIconFrame, .openSettings,
+             .chipFramesOut, .funNotchSnapshot, .notchStayOpen, .dockTheme, .wallpaperPhase, .wallpaperAnimate, .wallpaperOverlay, .dockIconFrame, .openSettings,
              .powerNotificationDemo, .settingsPageHeight, .cheatSheetCheck, .permissionProbe,
              .welcomeStep:
             return .value

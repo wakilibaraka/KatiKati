@@ -239,3 +239,27 @@ boring.notch — https://github.com/TheBoredTeam/boring.notch
   (maintained via `Scripts/sync_mediaremote_adapter.sh`). Used by `NowPlayingHelper` on
   macOS 15.4+ so system-wide Now Playing metadata, artwork, and transport commands work
   without Xcode Command Line Tools or spawning `swift-frontend`.
+
+## JoshuaT1105/FunNotch (2026-12-02 — FunNotch preset port, GPL-3.0)
+- Repository: https://github.com/JoshuaT1105/FunNotch
+- Copyright (C) 2026 Joshua Tse and contributors
+- License: GNU General Public License v3.0 — the same licence as KatiKati
+  (GPL-3.0-or-later), so the port carries no additional obligation.
+- Description: The FunNotch preset is a port of FunNotch's composed two-row home
+  grid (`Core/HomeLayout.swift`), context screens (`Core/TileConditionEvaluator.swift`),
+  thirteen ear widgets (`Views/NotchWidgets.swift`), the animated pixel weather
+  scene (`Views/PixelWeatherView.swift`), the draggable dial countdown/stopwatch and
+  laps (`Managers/TimerManager.swift`), the unprivileged focus blocker
+  (`Managers/FocusManager.swift` — AppleScript tab redirect plus `NSWorkspace` app
+  hiding; no root, no hosts file, no system extension), and the opt-in screenshot
+  catch (`Managers/ScreenshotWatcher.swift`).
+- Ported into: `Core/Support/FunNotch/` (grid, ear widgets, dial, focus/blocklist),
+  `App/Scenes/Notch/FunNotch/` (shell, tiles, ear strip, pixel weather, dial view,
+  settings rows), and `App/Composition/FunNotch{FocusBlocker,ScreenshotCatcher}.swift`.
+- **Deliberately not ported:** FunNotch's game pages (Breakout, Dino Run), its
+  `DownloadWatcher` (KatiKati's `DownloadManager` owns downloads), its notes manager
+  (KatiKati's `NotesStore`/`NotesController` own notes), and its settings/self-test
+  windows (KatiKati's own settings and live-check scripts replace them).
+- Reused rather than duplicated: `NowPlayingService`, `CalendarService`,
+  `ClipboardMonitor`, `ShelfStore`, `WeatherService`, `DockTelemetryFeed` /
+  `PowerFacts`, `FocusTimerController`, `SystemMonitorController`.

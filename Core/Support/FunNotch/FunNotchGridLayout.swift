@@ -322,8 +322,8 @@ struct FunNotchGrid: Equatable, Sendable {
             return FunNotchGrid(tiles: [
                 FunNotchTile(kind: .timer, row: 0, span: 6),
                 FunNotchTile(kind: .agents, row: 0, span: 5),
-                FunNotchTile(kind: .focusStreak, row: 1, span: 2),
                 FunNotchTile(kind: .systemStats, row: 1, span: 2),
+                FunNotchTile(kind: .battery, row: 1, span: 2),
             ])
         case .charging:
             return FunNotchGrid(tiles: [

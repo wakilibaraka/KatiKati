@@ -16,7 +16,17 @@ enum BarActionService {
             WindowSnapService.apply(snap)
             return
         }
+        if let increment = macro.geometryIncrement {
+            WindowSnapService.apply(increment)
+            return
+        }
         switch macro {
+        case .snapUndo:
+            WindowSnapService.undo()
+        case .snapRestoreInitial:
+            WindowSnapService.restoreInitialFrame()
+        case .windowStash:
+            WindowStashService.shared.toggleFocusedWindow()
         case .ocr:
             runOCR()
         case .shortcutsApp:

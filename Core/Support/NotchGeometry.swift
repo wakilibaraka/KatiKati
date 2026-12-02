@@ -39,7 +39,24 @@ enum NotchGeometry {
     static let liquidOpenSize = CGSize(width: 440, height: 152)
     /// FunNotch's own panel: the reference 640×190, so its two-row grid keeps the
     /// proportions the ported layout was designed against.
-    static let funNotchOpenSize = CGSize(width: 640, height: 190)
+    /// Tall enough for two rows of real tiles: at 0.85 (the Compact size preset) a
+    /// 210 pt panel leaves ~46 pt a row, which clips every tile that carries a meter.
+    static let funNotchOpenSize = CGSize(width: 660, height: 236)
+
+    /// Room each side of the camera cutout for the FunNotch ear strip. FunNotch's
+    /// closed notch is wider than the cutout on purpose: a 12.5 pt ear (what the
+    /// hardware notch leaves) fits no widget at all.
+    static let funNotchEarBudget: CGFloat = 96
+
+    /// The closed FunNotch capsule: the cutout plus one ear budget each side, or
+    /// the plain capsule on a display without a notch.
+    static func funNotchClosedSize(metrics: NotchMetrics) -> CGSize {
+        guard metrics.hasHardwareNotch, !metrics.cameraKeepoutBox.isEmpty else {
+            return CGSize(width: metrics.closedSize.width + 24, height: metrics.closedSize.height)
+        }
+        return CGSize(width: metrics.cameraKeepoutBox.width + 2 * funNotchEarBudget,
+                      height: metrics.closedSize.height)
+    }
 
     static func openSize(for skin: LiveIslandSkin) -> CGSize {
         switch skin {

@@ -7,7 +7,7 @@ enum FunNotchTheme {
     /// FunNotch's 8 pt modular tile grid.
     static let spacing: CGFloat = 8
     static let cardRadius: CGFloat = 14
-    static let cardPadding: CGFloat = 10
+    static let cardPadding: CGFloat = 8
     static let rowSpacing: CGFloat = 8
     static let titleSize: CGFloat = 10.5
     static let metricSize: CGFloat = 22

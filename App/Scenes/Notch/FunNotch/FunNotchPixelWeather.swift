@@ -48,12 +48,13 @@ struct FunNotchPixelWeather: View {
     }
 
     /// Blocky, deliberately low-resolution art: everything is drawn on a grid of
-    /// 3 pt pixels so it reads as a pixel scene at any tile size.
+    /// ~2.5 pt pixels so it reads as a pixel scene at any tile size. Every scene is
+    /// legible at `time == 0` — the still frame a closed notch or Reduce Motion shows.
     private func draw(in context: inout GraphicsContext, size: CGSize, time: TimeInterval) {
-        let pixel: CGFloat = 3
-        let columns = max(1, Int(size.width / pixel))
-        let rows = max(1, Int(size.height / pixel))
-        let horizon = rows * 2 / 3
+        let pixel: CGFloat = 2.5
+        let columns = max(8, Int(size.width / pixel))
+        let rows = max(6, Int(size.height / pixel))
+        let horizon = max(3, rows * 2 / 3)
 
         func block(_ column: Int, _ row: Int, _ color: Color, _ width: Int, _ height: Int) {
             guard column >= 0, row >= 0, column < columns, row < rows else { return }
@@ -65,67 +66,114 @@ struct FunNotchPixelWeather: View {
             block(column, row, color, 1, 1)
         }
         func sun(_ center: Int, _ row: Int) {
-            for offset in -1...1 {
-                dot(center + offset, row, Color.yellow.opacity(0.85))
-                dot(center, row + offset, Color.yellow.opacity(0.85))
+            for offset in -2...2 {
+                let fade = abs(offset) == 2 ? 0.45 : 0.9
+                dot(center + offset, row, Color.yellow.opacity(fade))
+                dot(center, row + offset, Color.yellow.opacity(fade))
             }
-            dot(center, row, Color.yellow)
+            for offset in -1...1 {
+                for other in -1...1 {
+                    dot(center + offset, row + other, Color.yellow.opacity(0.95))
+                }
+            }
+            // Four short rays, so a 5×5 disc still reads as a sun.
+            for step in 3...4 {
+                dot(center + step, row, Color.yellow.opacity(0.55))
+                dot(center - step, row, Color.yellow.opacity(0.55))
+                dot(center, row + step, Color.yellow.opacity(0.55))
+                dot(center, row - step, Color.yellow.opacity(0.55))
+            }
         }
-        func cloud(_ row: Int, drift: TimeInterval) {
-            let width = max(6, columns / 3)
-            let start = Int(drift * 2) % max(columns + width, 1) - width
-            for column in start..<(start + width) where column >= 0 && column < columns {
-                dot(column, row, Color.white.opacity(0.16))
-                dot(column, row + 1, Color.white.opacity(0.10))
+        /// A blob that is always on screen: the drift only nudges it a couple of
+        /// pixels, so a still frame is never an empty sky.
+        func cloud(_ centerRow: Int, sway: Int = 0) {
+            let width = max(11, columns / 3)
+            let start = max(0, (columns - width) / 2 + sway)
+            // Four stacked rows, each inset more than the one below: a silhouette
+            // rather than a ruled line.
+            let bands: [(offset: Int, inset: Int, opacity: Double)] = [
+                (-2, width / 3, 0.30),
+                (-1, width / 6, 0.55),
+                (0, 0, 0.88),
+                (1, 1, 0.62),
+            ]
+            for band in bands {
+                let from = start + band.inset
+                let to = start + width - band.inset
+                for column in from..<max(from, to) {
+                    dot(column, centerRow + band.offset, Color.white.opacity(band.opacity))
+                }
             }
         }
 
-        // Sky
+        // Sky: a gradient in bands, bright enough to read on the matte plate.
         for row in 0..<horizon {
-            let tint = 0.06 + 0.02 * Double(row) / Double(max(horizon, 1))
-            block(0, row, Color(white: tint).opacity(0.9), columns, 1)
+            let t = Double(row) / Double(max(horizon - 1, 1))
+            let sky: Color
+            switch scene {
+            case .clear:
+                sky = Color(red: 0.10 + 0.22 * t, green: 0.16 + 0.26 * t, blue: 0.34 + 0.30 * t)
+            case .storm:
+                sky = Color(white: 0.10 + 0.06 * t)
+            case .fog:
+                sky = Color(white: 0.22 + 0.10 * t)
+            default:
+                sky = Color(red: 0.13 + 0.10 * t, green: 0.15 + 0.12 * t, blue: 0.20 + 0.16 * t)
+            }
+            block(0, row, sky, columns, 1)
         }
-        // Ground line
-        for column in 0..<columns {
-            dot(column, horizon, Color.white.opacity(0.10))
-            dot(column, horizon + 1, Color.white.opacity(0.05))
+        // Ground: a filled band, not a hairline.
+        for row in horizon..<rows {
+            let shade = 0.20 + 0.03 * Double(row - horizon)
+            block(0, row, scene == .snow ? Color(white: shade + 0.22) : Color(white: shade), columns, 1)
+        }
+        // Horizon highlight.
+        for column in stride(from: 0, to: columns, by: 2) {
+            dot(column, horizon, Color.white.opacity(0.12))
         }
 
         switch scene {
         case .clear:
-            sun(columns * 3 / 4, horizon / 2)
+            sun(columns * 3 / 4, max(1, horizon / 3))
         case .cloudy:
-            cloud(horizon / 3, drift: time)
-            cloud(horizon / 2, drift: time * 0.6)
+            cloud(horizon / 3, sway: animates ? Int(sin(time * 0.6) * 2) : 0)
+            cloud(horizon / 3 + 3, sway: animates ? Int(sin(time * 0.4 + 1) * 2) : 1)
         case .fog:
-            for index in 0..<3 {
+            for index in 0..<4 {
                 let row = horizon / 2 + index * 2
-                for column in stride(from: 0, to: columns, by: 2) {
-                    block(column, row, Color.white.opacity(0.10 - Double(index) * 0.02), 2, 1)
+                let inset = index % 2 == 0 ? 0 : 2
+                for column in stride(from: inset, to: columns, by: 1) {
+                    block(column, row, Color.white.opacity(0.22 - Double(index) * 0.04), 1, 1)
                 }
             }
         case .rain, .storm:
-            cloud(horizon / 3, drift: time * 0.4)
-            let drops = max(6, columns / 5)
+            cloud(horizon / 3, sway: animates ? Int(sin(time * 0.5) * 1) : 0)
+            let drops = max(10, columns / 3)
             for index in 0..<drops {
-                let speed = 6.0 + Double(index % 3) * 2
-                let fall = Int((time * speed).truncatingRemainder(dividingBy: Double(max(horizon, 1))))
-                let column = (index * 7 + Int(time * 2)) % max(columns, 1)
-                dot(column, min(horizon - 2, horizon / 2 + fall), Color.white.opacity(0.35))
+                let speed = 9.0 + Double(index % 3) * 3
+                let travel = Double(horizon - horizon / 3)
+                let fall = Int((time * speed + Double(index) * 5)
+                    .truncatingRemainder(dividingBy: max(travel, 1)))
+                let column = (index * 7 + 3) % max(columns, 1)
+                let row = horizon / 3 + 3 + fall
+                dot(column, row, Color(red: 0.55, green: 0.75, blue: 0.95).opacity(0.75))
+                dot(column, row + 1, Color(red: 0.55, green: 0.75, blue: 0.95).opacity(0.45))
             }
-            if scene == .storm, Int(time * 2) % 9 == 0 {
+            if scene == .storm, animates, Int(time * 3) % 7 == 1 {
                 for column in stride(from: columns / 3, to: columns * 2 / 3, by: 2) {
-                    block(column, horizon / 2, Color.yellow.opacity(0.5), 2, 1)
+                    block(column, horizon / 4, Color.yellow.opacity(0.75), 2, 2)
                 }
             }
         case .snow:
-            cloud(horizon / 4, drift: time * 0.3)
-            let flakes = max(5, columns / 6)
+            cloud(horizon / 4, sway: animates ? Int(sin(time * 0.3) * 1) : 0)
+            let flakes = max(12, columns / 4)
             for index in 0..<flakes {
-                let fall = Int((time * 2.5 + Double(index) * 3).truncatingRemainder(dividingBy: Double(max(horizon - 2, 1))))
-                let sway = Int(sin(time + Double(index)) * 1.5)
+                let travel = Double(max(horizon - horizon / 4 - 1, 1))
+                let fall = Int((time * 3 + Double(index) * 4)
+                    .truncatingRemainder(dividingBy: travel))
+                let sway = animates ? Int(sin(time + Double(index)) * 1.5) : 0
                 let column = (index * 9 + sway + columns) % max(columns, 1)
-                dot(column, horizon / 2 + fall, Color.white.opacity(0.5))
+                dot(column, horizon / 4 + 2 + fall, Color.white.opacity(0.9))
             }
         }
     }
