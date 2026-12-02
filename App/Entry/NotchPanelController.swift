@@ -37,7 +37,9 @@ final class NotchPanelController: LiveEventSink {
     private var scheduledTickDeadline: Date?
     private var defaultsCoalesceWork: DispatchWorkItem?
     private var lastScreenFrame: CGRect?
-    private var pendingShrink: (frame: CGRect, work: DispatchWorkItem)?
+    /// Plan 1.4: the backing-window policy is a value; only the work item and frame application stay here.
+    private var stageTransition = NotchStageTransition()
+    private var pendingShrinkWork: DispatchWorkItem?
     private weak var shelfStore: ShelfStore?
     var theme: () -> NowPlayingTheme = { .auto }
     var onOpenSettings: () -> Void = {}
@@ -287,7 +289,8 @@ final class NotchPanelController: LiveEventSink {
         tickWork?.cancel(); tickWork = nil; scheduledTickDeadline = nil
         defaultsCoalesceWork?.cancel(); defaultsCoalesceWork = nil
         lastScreenFrame = nil
-        pendingShrink?.work.cancel(); pendingShrink = nil
+        pendingShrinkWork?.cancel(); pendingShrinkWork = nil
+        _ = stageTransition.cancelPending()
         eventWork?.cancel(); eventWork = nil
         hudExpireWork?.cancel(); hudExpireWork = nil
         model.isDropTargeted = false
@@ -479,7 +482,8 @@ final class NotchPanelController: LiveEventSink {
         if hover.isOpen, let panel, let screen = targetScreen() {
             trackPill.hide(animated: true)
             batteryPill.hide(animated: true)
-            pendingShrink?.work.cancel(); pendingShrink = nil
+            pendingShrinkWork?.cancel(); pendingShrinkWork = nil
+            _ = stageTransition.cancelPending()
             panel.setFrame(windowFrame(on: screen, expanded: true), display: false)
         }
         model.isOpen = hover.isOpen
@@ -679,23 +683,29 @@ final class NotchPanelController: LiveEventSink {
         DispatchQueue.main.async { [weak self] in
             guard let self, let panel = self.panel, let screen = self.targetScreen() else { return }
             let target = self.windowFrame(on: screen)
-            if self.pendingShrink?.frame == target, !immediate { return }
-            self.pendingShrink?.work.cancel()
-            self.pendingShrink = nil
-            guard target != panel.frame else { return }
-            let grows = target.width >= panel.frame.width && target.height >= panel.frame.height
-            if grows || immediate {
-                panel.setFrame(target, display: true)
-            } else {
+            let style = NotchOpenAnimation(rawValue: UserDefaults.standard.string(forKey: NotchOpenAnimation.defaultsKey) ?? "") ?? .boring
+            let delay = NotchStageMotion.shrinkDelay(
+                route: self.skin.renderRoute,
+                closeResponse: style.closeSpring.response,
+                reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+            switch self.stageTransition.request(target: target, currentFrame: panel.frame,
+                                                delay: delay, immediate: immediate) {
+            case .unchanged:
+                return
+            case .applyNow(let frame):
+                self.pendingShrinkWork?.cancel()
+                self.pendingShrinkWork = nil
+                panel.setFrame(frame, display: true)
+            case .scheduleShrink(_, let delay, let token):
+                self.pendingShrinkWork?.cancel()
                 let work = DispatchWorkItem { [weak self] in
                     guard let self, let panel = self.panel, let screen = self.targetScreen() else { return }
-                    self.pendingShrink = nil
+                    guard self.stageTransition.deadlineFired(token: token) != nil else { return }
+                    self.pendingShrinkWork = nil
                     panel.setFrame(self.windowFrame(on: screen), display: true)
                 }
-                self.pendingShrink = (target, work)
-                let style = NotchOpenAnimation(rawValue: UserDefaults.standard.string(forKey: NotchOpenAnimation.defaultsKey) ?? "") ?? .boring
-                let duration = self.skin == .liquid || self.skin == .dynamicIsland ? 0.55 : style.closeSpring.response + 0.10
-                DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: work)
+                self.pendingShrinkWork = work
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
             }
         }
     }

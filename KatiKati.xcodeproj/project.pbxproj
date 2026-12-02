@@ -470,6 +470,9 @@
 		FA44E0000000000000000201 /* NotchEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA44D0000000000000000201 /* NotchEnvironment.swift */; };
 		FA44E0000000000000000202 /* NotchEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA44D0000000000000000201 /* NotchEnvironment.swift */; };
 		FA44E0000000000000000203 /* NotchEnvironmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA44D0000000000000000202 /* NotchEnvironmentTests.swift */; };
+		FA44E0000000000000000301 /* NotchStageTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA44D0000000000000000301 /* NotchStageTransition.swift */; };
+		FA44E0000000000000000302 /* NotchStageTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA44D0000000000000000301 /* NotchStageTransition.swift */; };
+		FA44E0000000000000000303 /* NotchStageTransitionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA44D0000000000000000302 /* NotchStageTransitionTests.swift */; };
 		7B5000000000000000003012 /* NotchLayoutSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000003011 /* NotchLayoutSpec.swift */; };
 		EE0000000000000000000016 /* LauncherIconView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000014 /* LauncherIconView.swift */; };
 		7B50000000000000000000A2 /* WindowLiftRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B50000000000000000000A1 /* WindowLiftRecovery.swift */; };
@@ -1986,6 +1989,8 @@
 		FA44D0000000000000000102 /* NotchPresetRegistryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchPresetRegistryTests.swift; path = Tests/Unit/NotchPresetRegistryTests.swift; sourceTree = SOURCE_ROOT; };
 		FA44D0000000000000000201 /* NotchEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchEnvironment.swift; path = Core/Support/NotchEnvironment.swift; sourceTree = SOURCE_ROOT; };
 		FA44D0000000000000000202 /* NotchEnvironmentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchEnvironmentTests.swift; path = Tests/Unit/NotchEnvironmentTests.swift; sourceTree = SOURCE_ROOT; };
+		FA44D0000000000000000301 /* NotchStageTransition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchStageTransition.swift; path = Core/Support/NotchStageTransition.swift; sourceTree = SOURCE_ROOT; };
+		FA44D0000000000000000302 /* NotchStageTransitionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchStageTransitionTests.swift; path = Tests/Unit/NotchStageTransitionTests.swift; sourceTree = SOURCE_ROOT; };
 		7B50000000000000000000A1 /* WindowLiftRecovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowLiftRecovery.swift; path = Core/Support/WindowLiftRecovery.swift; sourceTree = SOURCE_ROOT; };
 		7B50000000000000000000A4 /* WindowLiftRecoveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WindowLiftRecoveryTests.swift; path = Tests/Unit/WindowLiftRecoveryTests.swift; sourceTree = SOURCE_ROOT; };
 		7B50000000000000000000C1 /* LiveActivityPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LiveActivityPolicy.swift; path = Core/Support/LiveActivityPolicy.swift; sourceTree = SOURCE_ROOT; };
@@ -4523,6 +4528,7 @@
 				7B5000000000000000003012 /* NotchLayoutSpec.swift in Sources */,
 				FA44E0000000000000000101 /* NotchPresetRegistry.swift in Sources */,
 				FA44E0000000000000000201 /* NotchEnvironment.swift in Sources */,
+				FA44E0000000000000000301 /* NotchStageTransition.swift in Sources */,
 				7B5000000000000000000108 /* LiveEventBannerPoster.swift in Sources */,
 				7B50000000000000000000B4 /* LiveEventPresentation.swift in Sources */,
 				7B5000000000000000000056 /* WeatherPanelView.swift in Sources */,
@@ -4768,6 +4774,7 @@
 				7B5000000000000000003013 /* NotchLayoutSpec.swift in Sources */,
 				FA44E0000000000000000102 /* NotchPresetRegistry.swift in Sources */,
 				FA44E0000000000000000202 /* NotchEnvironment.swift in Sources */,
+				FA44E0000000000000000302 /* NotchStageTransition.swift in Sources */,
 				FB41A00000000000000E03 /* NotchPreview.swift in Sources */,
 				7B500000000000000000010B /* NowPlayingProgress.swift in Sources */,
 				7B5000000000000000000203 /* MusicDesktopWidgetPlacement.swift in Sources */,
@@ -5001,6 +5008,7 @@
 				7B5000000000000000003112 /* NotchLayoutSpecTests.swift in Sources */,
 				FA44E0000000000000000103 /* NotchPresetRegistryTests.swift in Sources */,
 				FA44E0000000000000000203 /* NotchEnvironmentTests.swift in Sources */,
+				FA44E0000000000000000303 /* NotchStageTransitionTests.swift in Sources */,
 				FB37A00000000000000B02 /* TeleprompterTests.swift in Sources */,
 				FB36A00000000000000C02 /* DailyHelpersRulesTests.swift in Sources */,
 				7B500000000000000000010D /* NowPlayingProgressTests.swift in Sources */,

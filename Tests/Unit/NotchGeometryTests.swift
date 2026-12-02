@@ -101,4 +101,89 @@ final class NotchGeometryTests: XCTestCase {
         XCTAssertEqual(islandExpanded.width, 704)
         XCTAssertEqual(islandExpanded.height, 240)
     }
+
+    // MARK: - Phase 1.4 stage frame acceptance
+
+    /// Fixture screens, not real displays: the plan's external-display case is unavailable here, so the
+    /// bounds rules are pinned against synthetic widths (13" built-in, scaled, 27" external, 6K).
+    private let fixtureScreens: [(name: String, width: CGFloat, height: CGFloat)] = [
+        ("built-in 13\"", 1512, 982), ("scaled built-in", 1712, 1112),
+        ("27\" external", 2560, 1440), ("6K", 3420, 2224),
+    ]
+
+    /// Plan 1.4: the collapsed backing window stays at or below 60 pt for every preset.
+    func testEveryPresetKeepsASettledCollapsedStageAtOrBelowSixtyPoints() {
+        for name in fixtureScreens {
+            let bounds = CGRect(x: 0, y: 0, width: name.width, height: name.height)
+            let real = NotchGeometry.metrics(screenWidth: name.width, safeAreaTop: 32,
+                                             auxLeftWidth: name.width / 2 - 90, auxRightWidth: name.width / 2 - 90,
+                                             menuBarHeight: 37)
+            let flat = NotchGeometry.metrics(screenWidth: name.width, safeAreaTop: 0,
+                                             auxLeftWidth: nil, auxRightWidth: nil, menuBarHeight: 24)
+            for skin in LiveIslandSkin.allCases {
+                for (label, metrics) in [("real", real), ("fake", flat)] {
+                    let frame = NotchGeometry.stageFrame(
+                        for: skin, isExpanded: false, isWide: false, metrics: metrics,
+                        closedSize: metrics.closedSize, openSize: NotchGeometry.liquidOpenSize,
+                        screenBounds: bounds, topInset: metrics.closedSize.height,
+                        menuBarHeight: 37)
+                    XCTAssertLessThanOrEqual(frame.height, 60,
+                        "\(skin) collapsed \(label) notch on \(name.name)")
+                    // Top-anchored: flush with the top edge, or exactly one menu bar lower when the
+                    // island preset deliberately clears the menu bar (NotchGeometry.stageFrame:177).
+                    XCTAssertTrue(frame.maxY == bounds.maxY || frame.maxY == bounds.maxY - 37,
+                                  "\(skin) on \(name.name) hangs from the top edge, got maxY \(frame.maxY) of \(bounds.maxY)")
+                    XCTAssertEqual(frame.midX, bounds.midX, accuracy: 0.5, "\(skin) on \(name.name) stays centred")
+                    XCTAssertGreaterThanOrEqual(frame.minX, bounds.minX, "\(skin) on \(name.name) fits the screen")
+                    XCTAssertLessThanOrEqual(frame.maxX, bounds.maxX, "\(skin) on \(name.name) fits the screen")
+                }
+            }
+        }
+    }
+
+    /// Plan 1.4: a display change must re-derive the same anchored, centred, on-screen frame instead of
+    /// leaving the window at its old size. This is the resize/hot-plug rule in pure form: the fixture is a
+    /// pair of synthetic screens because only one physical display is attached here.
+    func testResizeAndHotPlugRedriveTheSameAnchoredFrame() {
+        let metrics = NotchGeometry.metrics(screenWidth: 1512, safeAreaTop: 32,
+                                            auxLeftWidth: 576, auxRightWidth: 576, menuBarHeight: 37)
+        for expanded in [false, true] {
+            var widths: [CGFloat] = []
+            for screen in fixtureScreens {
+                let bounds = CGRect(x: 0, y: 0, width: screen.width, height: screen.height)
+                let frame = NotchGeometry.stageFrame(
+                    for: .dynamicIsland, isExpanded: expanded, isWide: false, metrics: metrics,
+                    closedSize: metrics.closedSize, openSize: NotchGeometry.dynamicIslandOpenSize,
+                    screenBounds: bounds, topInset: 32, menuBarHeight: 37)
+                XCTAssertEqual(frame.maxY, bounds.maxY)
+                XCTAssertEqual(frame.midX, bounds.midX, accuracy: 0.5)
+                XCTAssertLessThanOrEqual(frame.width, screen.width, "must not exceed \(screen.name)")
+                XCTAssertLessThanOrEqual(frame.minX, bounds.maxX)
+                widths.append(frame.width)
+            }
+            if !expanded {
+                XCTAssertEqual(Set(widths).count, 1, "a collapsed stage keeps one width across displays")
+            }
+        }
+    }
+
+    /// Plan 1.4: expansion must never produce a smaller backing window than the collapsed one, so the open
+    /// spring always animates inside a window that already fits it.
+    func testExpandedStageAlwaysGrows() {
+        let bounds = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let metrics = NotchGeometry.metrics(screenWidth: 1512, safeAreaTop: 32,
+                                            auxLeftWidth: 576, auxRightWidth: 576, menuBarHeight: 37)
+        for skin in LiveIslandSkin.allCases {
+            let closed = NotchGeometry.stageFrame(
+                for: skin, isExpanded: false, isWide: false, metrics: metrics,
+                closedSize: metrics.closedSize, openSize: NotchGeometry.liquidOpenSize,
+                screenBounds: bounds, topInset: 32, menuBarHeight: 37)
+            let open = NotchGeometry.stageFrame(
+                for: skin, isExpanded: true, isWide: false, metrics: metrics,
+                closedSize: metrics.closedSize, openSize: NotchGeometry.liquidOpenSize,
+                screenBounds: bounds, topInset: 32, menuBarHeight: 37)
+            XCTAssertGreaterThanOrEqual(open.height, closed.height, "\(skin) height")
+            XCTAssertGreaterThanOrEqual(open.width, closed.width, "\(skin) width")
+        }
+    }
 }
