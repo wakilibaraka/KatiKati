@@ -667,7 +667,7 @@ private struct NotchBehaviorCard: View {
 /// What the closed island shows at rest, and when the charge turns red (vorssaint-utils' Activity tab,
 /// the parts KatiKati has data for; indicators and Lock Screen are not ported).
 private struct NotchActivityCard: View {
-    @AppStorage(NotchRestContent.defaultsKey) private var rest = NotchRestContent.timeBattery.rawValue
+    @AppStorage(NotchRestContent.defaultsKey) private var rest = NotchRestContent.initial.rawValue
     @AppStorage(NotchMusicGlow.defaultsKey) private var glow = NotchMusicGlow.default.rawValue
     @AppStorage("com.katikati.notch.trackToast") private var trackToast = true
     @AppStorage("com.katikati.notch.batteryBuddy") private var batteryBuddy = true
@@ -682,16 +682,16 @@ private struct NotchActivityCard: View {
 
     var body: some View {
         SettingsCard(Text(verbatim: "Notch At Rest"), appearance: .quiet) {
-            // SD-3b: storage left the resting notch, so its two presets retired; the row stays 3-up and
-            // keeps a second line so the card does not reflow into a five-across strip.
             HStack(spacing: 8) {
-                choice(.timeBattery, "Time & battery", "clock")
-                choice(.battery, "Battery", "battery.75percent")
-                choice(.time, "Time", "clock.fill")
+                choice(.battery, Text("Battery"), "battery.75percent")
+                choice(.storage, Text("Disk Space"), "internaldrive")
+                choice(.systemStats, Text("System Stats"), "cpu")
             }
             .padding(.vertical, 4)
             HStack(spacing: 8) {
-                choice(.nothing, "None", "minus")
+                choice(.timeBattery, Text(verbatim: "Time & battery"), "clock")
+                choice(.time, Text("Time"), "clock.fill")
+                choice(.nothing, Text("None"), "minus")
             }
             .padding(.bottom, 4)
             SettingsDivider()
@@ -731,12 +731,12 @@ private struct NotchActivityCard: View {
         }
     }
 
-    private func choice(_ value: NotchRestContent, _ title: String, _ symbol: String) -> some View {
+    private func choice(_ value: NotchRestContent, _ title: Text, _ symbol: String) -> some View {
         let selected = NotchRestContent.resolved(raw: rest) == value
         return Button { rest = value.rawValue } label: {
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(.system(size: 18, weight: .medium))
-                Text(verbatim: title).font(.system(size: 11, weight: .semibold))
+                title.font(.system(size: 11, weight: .semibold))
             }
             .padding(10)
             .frame(maxWidth: .infinity)

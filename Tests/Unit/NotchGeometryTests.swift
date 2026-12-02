@@ -178,8 +178,21 @@ final class NotchGeometryTests: XCTestCase {
                                              closedSize: metrics.closedSize, openSize: .init(width: 820, height: 2000),
                                              screenBounds: bounds, topInset: 0, menuBarHeight: 30,
                                              attached: true, visibleBottom: 55)
-        XCTAssertEqual(frame.maxY, 1410)
+        XCTAssertEqual(frame.maxY, 1440)
         XCTAssertEqual(frame.minY, 55)
+
+        for barHeight: CGFloat in [0, 24] {
+            for wide in [false, true] {
+                let resting = NotchGeometry.stageFrame(
+                    for: .spacious, isExpanded: false, isWide: wide, metrics: metrics,
+                    closedSize: metrics.closedSize, openSize: .init(width: 820, height: 292),
+                    screenBounds: bounds, topInset: 0, menuBarHeight: barHeight,
+                    hasCompactActivity: false, attached: !wide
+                )
+                XCTAssertEqual(resting.maxY, bounds.maxY)
+                XCTAssertEqual(resting.minY, bounds.maxY - barHeight)
+            }
+        }
     }
 
     /// Plan 1.4: a display change must re-derive the same anchored, centred, on-screen frame instead of

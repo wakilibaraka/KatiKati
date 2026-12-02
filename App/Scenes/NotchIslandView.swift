@@ -97,7 +97,7 @@ struct NotchIslandView: View {
     @AppStorage(CameraMirrorService.enabledKey) private var cameraMirrorPage = true
     @AppStorage(NotchPageLayout.defaultsKey) private var pageLayoutRaw = ""   // re-renders the page pill's roster
     @AppStorage(NotchEdgeStyle.sharpKey) private var sharpEdges = false
-    @AppStorage(NotchRestContent.defaultsKey) private var restContent = NotchRestContent.timeBattery.rawValue
+    @AppStorage(NotchRestContent.defaultsKey) private var restContent = NotchRestContent.initial.rawValue
     @AppStorage(NotchBehavior.musicBatteryKey) private var musicBattery = true
     @AppStorage(NotchOpenAnimation.defaultsKey) private var openAnimation = NotchOpenAnimation.boring.rawValue
     @AppStorage(NotchSizePreset.outlineKey) private var showOutline = false
@@ -117,6 +117,7 @@ struct NotchIslandView: View {
     let theme: NowPlayingTheme
     /// 51h: external-display wide bar — the closed state shows `NotchWideBarView` instead of the ear chips.
     var wideBar = false
+    var attached = false
 
     private var activeDockThemeStyle: DockThemeStyle {
         followDockTheme ? (DockThemeStyle(token: dockThemeToken) ?? .obsidianDark) : .obsidianDark
@@ -235,7 +236,7 @@ struct NotchIslandView: View {
         let style = NotchOpenAnimation(rawValue: openAnimation) ?? .boring
         let calculatedLayout = NotchGeometryCalculator.calculate(
             screenBounds: CGRect(origin: .zero, size: model.openSize),
-            topInset: metrics.hasHardwareNotch ? metrics.closedSize.height : 0,
+            topInset: metrics.hasHardwareNotch || attached ? max(1, model.closedSize.height) : 0,
             menuBarHeight: metrics.closedSize.height,
             closedSize: model.closedSize,
             openSize: model.openSize,

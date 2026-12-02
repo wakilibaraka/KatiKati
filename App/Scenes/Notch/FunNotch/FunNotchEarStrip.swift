@@ -13,9 +13,9 @@ enum FunNotchEarPreferences {
     static let sidesKey = "com.katikati.funnotch.ear.sides"
     static let peekKey = "com.katikati.funnotch.ear.peek"
 
-    /// Empty means "everything on", so a fresh install wears the full strip.
+    /// Empty means the standard strip. Explicit configurations may include the clock.
     static func enabled(from raw: String) -> Set<FunNotchEarWidget> {
-        guard !raw.isEmpty else { return FunNotchEarPlanner.allEnabled }
+        guard !raw.isEmpty else { return FunNotchEarPlanner.allEnabled.subtracting([.clock]) }
         return Set(raw.split(separator: ",").compactMap { FunNotchEarWidget(rawValue: String($0)) })
     }
 

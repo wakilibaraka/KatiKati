@@ -106,7 +106,7 @@ final class NotchPanelController: LiveEventSink {
         let window = BoringNotchWindow(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         window.collectionBehavior.remove(.fullScreenAuxiliary)
         window.acceptsMouseMovedEvents = true
-        window.contentView = container(for: NotchIslandView(model: model, metrics: metrics, theme: theme(), wideBar: isWide))
+        window.contentView = container(for: NotchIslandView(model: model, metrics: metrics, theme: theme(), wideBar: isWide, attached: design == .attached))
         panel = window
         window.ignoresMouseEvents = !allowsDashboard
         model.isSurfaceVisible = true
@@ -567,7 +567,7 @@ final class NotchPanelController: LiveEventSink {
         metrics = Self.metrics(for: screen)
         syncModelSizes()
         syncDynamicIslandConfiguration()
-        panel?.contentView = container(for: NotchIslandView(model: model, metrics: metrics, theme: theme(), wideBar: isWide))
+        panel?.contentView = container(for: NotchIslandView(model: model, metrics: metrics, theme: theme(), wideBar: isWide, attached: design == .attached))
         syncWindow(immediate: true)
     }
 
@@ -608,6 +608,9 @@ final class NotchPanelController: LiveEventSink {
             model.closedSize = isWide
                 ? CGSize(width: model.openSize.width, height: metrics.closedSize.height)
                 : NotchGeometry.closedCapsuleSize(metrics, showsActivity: showsActivity)
+        }
+        if skin.usesAdaptiveDashboard, !metrics.hasHardwareNotch, isWide || design == .attached, let screen {
+            model.closedSize.height = min(model.closedSize.height, max(0, screen.frame.maxY - screen.visibleFrame.maxY))
         }
     }
 
@@ -690,9 +693,9 @@ final class NotchPanelController: LiveEventSink {
         )
     }
 
-    private func updatePlacementVisibility(allowHide: Bool = true) {
-        guard let panel else { return }
-        let visible = design.showsAdaptivePanel(
+    private func updatePlacementVisibility(target: CGRect? = nil, allowHide: Bool = true) {
+        guard let panel, let frame = target ?? targetScreen().map({ windowFrame(on: $0) }) else { return }
+        let visible = frame.height > 0 && design.showsAdaptivePanel(
             expanded: model.isExpanded,
             hasActivity: LiveActivityFeed.shared.activity.kind != .clock,
             hasHUD: model.activeHUDItem != nil
@@ -709,7 +712,7 @@ final class NotchPanelController: LiveEventSink {
         DispatchQueue.main.async { [weak self] in
             guard let self, let panel = self.panel, let screen = self.targetScreen() else { return }
             let target = self.windowFrame(on: screen)
-            self.updatePlacementVisibility(allowHide: immediate || panel.frame.height <= target.height)
+            self.updatePlacementVisibility(target: target, allowHide: immediate || panel.frame.height <= target.height)
             let style = NotchOpenAnimation(rawValue: UserDefaults.standard.string(forKey: NotchOpenAnimation.defaultsKey) ?? "") ?? .boring
             let delay = NotchStageMotion.shrinkDelay(
                 route: self.skin.renderRoute,

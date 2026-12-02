@@ -1,21 +1,18 @@
 import SwiftUI
 
-/// The closed notch when nothing is live: time (or date) on the left of the hardware notch, battery on the
-/// right. Any live activity takes the two slots over, so the chips never compete with it.
-///
-/// SD-3b: storage left the resting notch for the Side Deck, so this view no longer reads free space — the
-/// 60 s `StorageScanService.freeBytes()` loop retired with the ear that displayed it.
+/// Compact idle data for the legacy notch dashboard.
 struct NotchDockChips: View {
     let metrics: NotchMetrics
     var compact = false
     @StateObject private var power = SystemStatusService()
-    @AppStorage(NotchRestContent.defaultsKey) private var rest = NotchRestContent.timeBattery.rawValue
+    @ObservedObject private var telemetry = DockTelemetryFeed.shared
+    @AppStorage(NotchRestContent.defaultsKey) private var rest = NotchRestContent.initial.rawValue
 
     var body: some View {
         let pair = NotchRestContent.resolved(raw: rest)
         HStack(spacing: compact ? 10 : 0) {
             if let left = pair.left {
-                leftEarView(left)
+                earView(left)
                     .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(.white)
                     .lineLimit(1).minimumScaleFactor(0.7)
@@ -26,7 +23,7 @@ struct NotchDockChips: View {
             }
             if !compact { Spacer(minLength: metrics.closedSize.width - 8) }
             if let right = pair.right {
-                rightEarView(right)
+                earView(right)
                     .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(.white)
                     .lineLimit(1).minimumScaleFactor(0.7)
@@ -35,13 +32,18 @@ struct NotchDockChips: View {
             }
         }
         .frame(maxHeight: metrics.closedSize.height)
-        // lifecycle on a real view: modifiers on an empty Group never fire
-        .background(Color.clear.onAppear { power.acquire() }.onDisappear { power.release() })
-        .onAppear { NotchRestContent.migrateRetiredPresets() }
+        .background {
+            if pair.usesBattery {
+                Color.clear.onAppear { power.acquire() }.onDisappear { power.release() }
+            }
+            if pair.usesTelemetry {
+                Color.clear.onAppear { telemetry.retain() }.onDisappear { telemetry.release() }
+            }
+        }
     }
 
     @ViewBuilder
-    private func leftEarView(_ ear: NotchRestContent.Ear) -> some View {
+    private func earView(_ ear: NotchRestContent.Ear) -> some View {
         switch ear {
         case .time:
             TimelineView(.everyMinute) { ctx in
@@ -51,34 +53,38 @@ struct NotchDockChips: View {
             TimelineView(.everyMinute) { ctx in
                 Text(verbatim: ctx.date.formatted(.dateTime.weekday(.abbreviated).day()))
             }
-        case .batteryIcon:
+        case .batteryIcon, .battery:
             if let level = power.status.battery.level {
-                NotchBatteryChip(level: level, battery: power.status.battery, showsPercentage: false)
-            }
-        case .battery, .batteryPercent:
-            EmptyView()
-        }
-    }
-
-    @ViewBuilder
-    private func rightEarView(_ ear: NotchRestContent.Ear) -> some View {
-        switch ear {
-        case .battery:
-            if let level = power.status.battery.level {
-                NotchBatteryChip(level: level, battery: power.status.battery)
+                NotchBatteryChip(level: level, battery: power.status.battery, showsPercentage: ear == .battery)
             }
         case .batteryPercent:
             if let level = power.status.battery.level {
                 Text(verbatim: "\(level)%")
                     .foregroundStyle(power.status.battery.isCharging ? .green : .white)
             }
-        case .time:
-            TimelineView(.everyMinute) { ctx in
-                Text(verbatim: ctx.date.formatted(date: .omitted, time: .shortened))
-            }
-        case .date, .batteryIcon:
-            EmptyView()
+        case .drive:
+            Image(systemName: "internaldrive")
+                .accessibilityLabel(Text("Disk Space"))
+        case .freeSpace:
+            Text(verbatim: telemetry.state.diskTotalBytes > 0
+                 ? ByteCountFormatter.string(fromByteCount: Int64(clamping: telemetry.state.diskFreeBytes), countStyle: .file)
+                 : "–")
+        case .cpu:
+            stat("cpu", label: Text("CPU"), value: telemetry.state.cpuHistory.isEmpty ? nil : telemetry.state.cpuUsage)
+        case .memory:
+            stat("memorychip", label: Text("Memory"), value: telemetry.state.memoryTotalBytes > 0 ? telemetry.state.memoryFraction : nil)
         }
+    }
+
+    private func stat(_ symbol: String, label: Text, value: Double?) -> some View {
+        Label {
+            Text(verbatim: value.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "–")
+        } icon: {
+            Image(systemName: symbol)
+        }
+        .labelStyle(.titleAndIcon)
+        .accessibilityLabel(label)
+        .accessibilityValue(Text(verbatim: value.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "–"))
     }
 }
 

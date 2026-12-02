@@ -175,10 +175,13 @@ enum NotchGeometry {
             hasCompactActivity: hasCompactActivity
         ), screenWidth: screenBounds.width, closedWidth: closedSize.width)
         if skin.usesAdaptiveDashboard, !metrics.hasHardwareNotch {
-            let gap: CGFloat = isWide || attached ? 0 : 8
-            let inset = min(screenBounds.height, max(0, menuBarHeight) + gap)
+            let bar = min(screenBounds.height, max(0, menuBarHeight))
+            let usesMenuStrip = isWide || attached
+            let inset = usesMenuStrip ? 0 : min(screenBounds.height, bar + 8)
             let bottom = max(screenBounds.minY, visibleBottom ?? screenBounds.minY)
-            let height = min(size.height, max(0, screenBounds.maxY - inset - bottom))
+            let isRestingInMenuStrip = usesMenuStrip && !isExpanded
+            let available = isRestingInMenuStrip ? bar : max(0, screenBounds.maxY - inset - bottom)
+            let height = min(size.height, available)
             return CGRect(x: screenBounds.midX - size.width / 2, y: screenBounds.maxY - inset - height,
                           width: size.width, height: height)
         }

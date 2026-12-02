@@ -169,57 +169,47 @@ enum NotchWideBarSpec {
     }
 }
 
-/// What the closed island shows when nothing is live (vorssaint-utils' "At rest").
-///
-/// SD-3b: storage left the resting notch for the Side Deck, so the `dockChips` and `storage` presets retired
-/// with it. Their raw values stay reserved; a stored "dockChips"/"storage" resolves to `.timeBattery`, so an
-/// existing install keeps a populated pair instead of a half-empty notch.
+/// The legacy dashboard's compact content when no live activity is present.
 enum NotchRestContent: String, CaseIterable, Identifiable, Sendable {
-    case timeBattery, time, battery, nothing
+    case battery, storage, systemStats, timeBattery, time, nothing
+    static let initial = Self.battery
+    static let defaultsKey = "com.katikati.notch.restContent"
     var id: String { rawValue }
 
-    /// Curated left/right pairs; single-item presets split symmetrically across both wings,
-    /// while `nothing` leaves the bare notch.
     enum Ear: Equatable, Sendable {
-        case time, date, battery, batteryIcon, batteryPercent
+        case time, date, battery, batteryIcon, batteryPercent, drive, freeSpace, cpu, memory
     }
+
     var left: Ear? {
         switch self {
         case .timeBattery: return .time
         case .battery: return .batteryIcon
         case .time: return .date
+        case .storage: return .drive
+        case .systemStats: return .cpu
         case .nothing: return nil
         }
     }
+
     var right: Ear? {
         switch self {
         case .timeBattery: return .battery
         case .battery: return .batteryPercent
         case .time: return .time
+        case .storage: return .freeSpace
+        case .systemStats: return .memory
         case .nothing: return nil
         }
     }
-    static let defaultsKey = "com.katikati.notch.restContent"
-    /// Raw values that used to name a storage preset. Reserved for good: never hand them to a new preset.
-    static let retiredRawValues: Set<String> = ["dockChips", "storage"]
-    static let migrationKey = "com.katikati.migration.notchRestContent.v1"
 
-    /// What a stored value means today. A retired preset and an unknown/empty one both read as
-    /// `.timeBattery`, so the notch is never left blank by an old preference.
-    static func resolved(raw: String) -> NotchRestContent {
-        if retiredRawValues.contains(raw) { return .timeBattery }
-        return NotchRestContent(rawValue: raw) ?? .timeBattery
+    var usesBattery: Bool { self == .battery || self == .timeBattery }
+    var usesTelemetry: Bool { self == .storage || self == .systemStats }
+
+    static func resolved(raw: String) -> Self {
+        raw == "dockChips" ? .storage : Self(rawValue: raw) ?? initial
     }
 
-    /// One-way write of a retired preset into the live key, stamped so a later explicit choice survives.
-    static func migrateRetiredPresets(in d: UserDefaults = .standard) {
-        guard !d.bool(forKey: migrationKey) else { return }
-        let raw = d.string(forKey: defaultsKey) ?? ""
-        if retiredRawValues.contains(raw) { d.set(NotchRestContent.timeBattery.rawValue, forKey: defaultsKey) }
-        d.set(true, forKey: migrationKey)
-    }
-
-    static func current(_ d: UserDefaults = .standard) -> NotchRestContent {
+    static func current(_ d: UserDefaults = .standard) -> Self {
         resolved(raw: d.string(forKey: defaultsKey) ?? "")
     }
 }

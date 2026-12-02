@@ -7,19 +7,26 @@ struct NotchWideBarView: View {
     let height: CGFloat
     @ObservedObject private var feed = LiveActivityFeed.shared
     @StateObject private var power = SystemStatusService()
+    @AppStorage(NotchRestContent.defaultsKey) private var rest = NotchRestContent.initial.rawValue
 
     var body: some View {
         let items = NotchWideBarSpec.items(width: width)
         HStack(spacing: 12) {
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: ctx.date.formatted(.dateTime.hour().minute().second()))
-                        .font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit())
-                    Text(verbatim: ctx.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-                        .font(.system(size: 9, weight: .medium)).foregroundStyle(.white.opacity(0.6))
+            let preset = NotchRestContent.resolved(raw: rest)
+            if preset == .time || preset == .timeBattery {
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: ctx.date.formatted(.dateTime.hour().minute().second()))
+                            .font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit())
+                        Text(verbatim: ctx.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                            .font(.system(size: 9, weight: .medium)).foregroundStyle(.white.opacity(0.6))
+                    }
                 }
+                .foregroundStyle(.white).lineLimit(1).fixedSize()
+            } else if preset.usesTelemetry {
+                NotchDockChips(metrics: NotchMetrics(closedSize: CGSize(width: width, height: height), hasHardwareNotch: false),
+                               compact: true)
             }
-            .foregroundStyle(.white).lineLimit(1).fixedSize()
             if items.contains(.timer) { WideBarTimer() }
             Spacer(minLength: 0)
             if items.contains(.nowPlaying), let title = feed.nowPlayingState.title {
@@ -32,7 +39,7 @@ struct NotchWideBarView: View {
                 .frame(maxWidth: width * 0.35)
                 Spacer(minLength: 0)
             }
-            if items.contains(.system) { WideBarSystem() }
+            if items.contains(.system), preset != .systemStats { WideBarSystem() }
             if items.contains(.weather), let service = WeatherPanelHost.service { WideBarWeather(service: service) }
             if items.contains(.status) {
                 HStack(spacing: 6) {
@@ -41,7 +48,7 @@ struct NotchWideBarView: View {
                 }
                 .font(.system(size: 10, weight: .semibold)).foregroundStyle(.white)
             }
-            if items.contains(.battery), let level = power.status.battery.level {
+            if items.contains(.battery), preset == .battery || preset == .timeBattery, let level = power.status.battery.level {
                 NotchBatteryChip(level: level, battery: power.status.battery)
             }
         }
