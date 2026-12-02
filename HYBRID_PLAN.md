@@ -7223,3 +7223,5 @@ the left edge and the closed notch unchanged after 1 s and after 3 s — no Side
   `README.md` records the baked-in values honestly. Composition (scrims, vignette, grain, type, cards) is a 5K
   render of the source art — the photography is generated, upscaled and grained, so it holds at Retina size but is
   not a native 5K capture.
+
+- 2026-12-02 modular notch reconciliation — original preset stack moved to main. AI branch rebased and the shared Activity, Usage limits and Issues page replaces the old UI. [Evidence, checks and remaining slices](Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md).
