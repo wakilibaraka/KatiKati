@@ -61,7 +61,7 @@
   <key>NSCameraUsageDescription</key>
   <string>Shows the live camera mirror on the notch page you switch on. The camera is opened only while that page is on screen.</string>
   <key>NSMicrophoneUsageDescription</key>
-  <string>Records the takes you start in the widget pane recorder. The microphone is on only while a take is running.</string>
+  <string>Uses the microphone for takes you start in the widget recorder, dictation you start, and Teleprompter Voice Pace playback you start.</string>
   <key>NSSpeechRecognitionUsageDescription</key>
   <string>Transcribes speech when you use Hold or Toggle Dictation and pastes the text into the active app.</string>
   <key>NSAppleEventsUsageDescription</key>

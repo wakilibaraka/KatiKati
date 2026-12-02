@@ -72,6 +72,7 @@ struct TeleprompterView: View {
                     .onDisappear { model.reportHeight(0, from: presenter) }
             }
             controls
+            if !compact { readerSettings }
             if !compact && !reader.isActive && !model.links.isEmpty { linkChips }
         }
         .padding(compact ? 0 : 12)
@@ -79,7 +80,7 @@ struct TeleprompterView: View {
         .colorScheme(.dark)
     }
 
-    private var playsHere: Bool { model.activePresenter == presenter && model.isPlaying }
+    private var playsHere: Bool { model.activePresenter == presenter && (model.isPlaying || model.isRequestingMicrophone) }
 
     private var canNudge: Bool {
         model.activePresenter == presenter && !model.script.isEmpty && !editing && !reader.isActive
@@ -91,6 +92,14 @@ struct TeleprompterView: View {
                 .toggleStyle(.button)
                 .disabled(editing || reader.isActive)
             if !model.manual {
+                Toggle("Voice Pace", isOn: $model.voicePace)
+                    .toggleStyle(.button)
+                    .disabled(editing || reader.isActive)
+                if model.activePresenter == presenter && model.isListening {
+                    Image(systemName: "mic.fill")
+                        .foregroundStyle(.green)
+                        .accessibilityLabel(Text("Microphone"))
+                }
                 Button { model.togglePlay(from: presenter) } label: { Image(systemName: playsHere ? "pause.fill" : "play.fill") }
                     .disabled(editing || reader.isActive)
                     .keyboardShortcut(.space, modifiers: [])
@@ -109,16 +118,6 @@ struct TeleprompterView: View {
                     .disabled(!canNudge)
             }
             if !compact {
-                Divider().frame(height: 14)
-                Image(systemName: "hare").foregroundColor(.white.opacity(0.6))
-                Slider(value: $model.wpm, in: TeleprompterSpeed.wpmRange)
-                    .frame(width: 90)
-                    .disabled(model.manual)
-                Text(verbatim: "\(Int(model.wpm))").font(.system(size: 11).monospacedDigit()).frame(width: 28)
-                Image(systemName: "textformat.size").foregroundColor(.white.opacity(0.6))
-                Slider(value: $model.fontSize, in: TeleprompterSpeed.fontRange).frame(width: 80)
-                Toggle(isOn: $model.mirrored) { Image(systemName: "arrow.left.and.right.righttriangle.left.righttriangle.right") }
-                    .toggleStyle(.button).accessibilityLabel(Text("Mirror"))
                 Spacer(minLength: 0)
                 Button(editing ? "Done" : "Edit") {
                     editing.toggle()
@@ -132,6 +131,33 @@ struct TeleprompterView: View {
         }
         .buttonStyle(.plain)
         .font(.system(size: 13))
+    }
+
+    private var readerSettings: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "hare").accessibilityHidden(true)
+            Slider(value: $model.wpm, in: TeleprompterSpeed.wpmRange) { Text("Words Per Minute") }
+                .labelsHidden()
+                .frame(width: 90)
+                .disabled(model.manual)
+            Text(verbatim: "\(Int(model.wpm))")
+                .monospacedDigit()
+                .frame(width: 28)
+            Image(systemName: "textformat.size").accessibilityHidden(true)
+            Slider(value: $model.fontSize, in: TeleprompterSpeed.fontRange) { Text("Font Size") }
+                .labelsHidden()
+                .frame(width: 80)
+            Toggle(isOn: $model.mirrored) { Image(systemName: "arrow.left.and.right.righttriangle.left.righttriangle.right") }
+                .toggleStyle(.button).accessibilityLabel(Text("Mirror"))
+            if model.voicePace && !model.manual {
+                Image(systemName: "mic").accessibilityHidden(true)
+                Slider(value: $model.voiceSensitivity, in: 0...1) { Text("Microphone Sensitivity") }
+                    .labelsHidden()
+                    .frame(width: 80)
+            }
+            Spacer(minLength: 0)
+        }
+        .font(.system(size: 11))
     }
 
     private var linkChips: some View {

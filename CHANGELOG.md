@@ -6,11 +6,12 @@ All notable changes to KatiKati are documented in this file.
 
 ### Changed — modular notch
 
-- Hand off the current teleprompter position between the notch and floating reader, and pause when the last reader closes. Manual mode pauses automatic scrolling and provides step controls in both readers.
+- Hand off the current teleprompter position between the notch and floating reader, and pause when the last reader closes. Manual mode provides step controls in both readers. Voice Pace gates scrolling on local microphone activity when explicitly started.
 
 - Create and reorder native widget pages in Notch Settings, assign separate pages to Home and the Dock Widgets popover, and restore the built-in Home.
 - Hide or reorder custom widget pages while retaining their surface assignments. Notch plates now respect Reduce Transparency and Increase Contrast.
 - Added Workspace, Spacious and Lintel notch presets. Notchless displays can use a floating pill, attached bar, wide bar, auto-hide or HUD-only placement separately from their preset.
+- On external displays, attached and wide adaptive presets stay within the menu-bar strip at rest. The legacy dashboard adds Disk Space and System Stats at rest and defaults to Battery.
 - The Dock context menu can open a configured Spacious dashboard. Notch Settings previews each preset and lists saved overrides for disconnected displays.
 - Compact Tools use native controls and fall back to accessible paging when cards cannot fit. Liquid reveals content after the shape starts opening.
 - The notch and Dock AI page now offer Activity, Usage limits and Issues. Quota is shown per account with observed reset times and unavailable readings remain unknown.

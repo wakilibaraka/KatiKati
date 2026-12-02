@@ -87,6 +87,21 @@ final class TeleprompterTests: XCTestCase {
         model.dismiss(notch)
     }
 
+    func testVoiceGateHoldsBetweenSyllablesAndStopsInSilence() {
+        var gate = TeleprompterVoiceGate()
+        XCTAssertFalse(gate.allowsAdvance(at: 0))
+        gate.observe(level: 0.02, at: 1)
+        XCTAssertTrue(gate.allowsAdvance(at: 1.3))
+        gate.observe(level: 0.001, at: 1.3)
+        gate.observe(level: .infinity, at: 1.3)
+        XCTAssertFalse(gate.allowsAdvance(at: 1.36))
+        XCTAssertFalse(gate.allowsAdvance(at: 0.9))
+        gate.observe(level: 0.01, at: 2, sensitivity: 0)
+        XCTAssertFalse(gate.allowsAdvance(at: 2))
+        gate.observe(level: 0.01, at: 2, sensitivity: 1)
+        XCTAssertTrue(gate.allowsAdvance(at: 2))
+    }
+
     func testSpeedScalesWithWPMAndFont() {
         let slow = TeleprompterSpeed.pointsPerSecond(wpm: 100, fontSize: 30)
         XCTAssertGreaterThan(TeleprompterSpeed.pointsPerSecond(wpm: 200, fontSize: 30), slow)

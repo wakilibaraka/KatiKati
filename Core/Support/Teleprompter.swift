@@ -32,6 +32,21 @@ struct TeleprompterScroll: Equatable, Sendable {
     mutating func reset() { offset = 0 }
 }
 
+/// A short hold keeps the scroll moving between syllables. Audio samples never leave the tap.
+struct TeleprompterVoiceGate {
+    private var lastSpeech: TimeInterval?
+
+    mutating func observe(level: Float, at time: TimeInterval, sensitivity: Double = 0.6) {
+        let threshold = Float(0.030 - sensitivity * 0.025)
+        if level.isFinite, level >= threshold { lastSpeech = time }
+    }
+
+    func allowsAdvance(at time: TimeInterval) -> Bool {
+        guard let lastSpeech else { return false }
+        return time >= lastSpeech && time - lastSpeech <= 0.35
+    }
+}
+
 enum ScriptLinks {
     /// http(s) links in the text, in order, without duplicates.
     static func urls(in text: String) -> [URL] {
