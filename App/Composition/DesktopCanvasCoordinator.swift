@@ -558,6 +558,15 @@ final class DesktopCanvasCoordinator {
     // MARK: - Panel Sync & Reflow
 
     private func syncPanels() {
+        // Delegation can arrive between a panel sync and the next one: a placement reflow or a
+        // defaults change used to rebuild every box even while Wijeti painted that desktop, so two
+        // apps drew one surface. Every path through here has to honour the hand-off, not just
+        // start().
+        guard !SurfaceDelegation.isDelegated(.desktopWidgets) else {
+            for controller in controllers.values { controller.tearDown() }
+            controllers.removeAll()
+            return
+        }
         let groups = DesktopTabGroupEngine.panelGroups(from: store.items)
         let liveKeys = Set(groups.map(\.panelKey))
         for (key, controller) in controllers where !liveKeys.contains(key) {
