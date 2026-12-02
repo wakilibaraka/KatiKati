@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796237220.2486222,
-    "seen": 1796237255.689131,
-    "ast_hash": "f03a6f2d6bcbca82c1b093fa5ecd096b",
+    "mtime": 1796237282.5641105,
+    "seen": 1796237301.12707,
+    "ast_hash": "6e68660165da416a6797f1d8a23257ed",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -11388,9 +11388,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/live/phase-3/observations.md": {
-    "mtime": 1796237220.18774,
-    "seen": 1796237255.68914,
-    "ast_hash": "b02bbedb505bc506802f9c446b02c04d",
+    "mtime": 1796237282.563835,
+    "seen": 1796237301.127077,
+    "ast_hash": "00fd1964303839448b3aa7b61f788ac6",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/live/phase-3/workspace-built-in.png": {
@@ -11403,6 +11403,30 @@
     "mtime": 1796237149.6143408,
     "seen": 1796237255.689417,
     "ast_hash": "9644cb12b372442299f25778850cd7ab",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-3/lintel-built-in.png": {
+    "mtime": 1796237282.530498,
+    "seen": 1796237301.12735,
+    "ast_hash": "7fdd14f56761d0f2a9bab7e86df64ef2",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-3/lintel-lg.png": {
+    "mtime": 1796237282.5262778,
+    "seen": 1796237301.127351,
+    "ast_hash": "bac04881ba04c15b9c209a9d485fb9fd",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-3/spacious-built-in.png": {
+    "mtime": 1796237282.5232728,
+    "seen": 1796237301.127352,
+    "ast_hash": "a19f425cfa10252865198c6a7ff2842c",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-3/spacious-lg.png": {
+    "mtime": 1796237282.5203617,
+    "seen": 1796237301.1273532,
+    "ast_hash": "f20771f861468bacab98bd92bf14474a",
     "semantic_hash": ""
   }
 }
