@@ -166,6 +166,9 @@ enum DebugSwitch: String, CaseIterable, Sendable {
     /// situation into the production resolver instead of the live services, so one pass can show
     /// every context. The resolver's priority order still decides — this only supplies the facts.
     case funNotchContext = "DOCK_FUNNOTCH_CONTEXT"
+    /// A `NotchPage` raw value (`4` = Teleprompter): the FunNotch header selects that page on open
+    /// through the same `select` the icon buttons call, so a page can be reached without a pointer.
+    case funNotchPage = "DOCK_NOTCH_PAGE"
     /// `=1`: the FunNotch dial runs a short scripted drag through its own drag handlers (angle,
     /// commit, stopwatch, laps) so the dial can be seen working without synthesizing pointer events.
     case funNotchDialDemo = "DOCK_FUNNOTCH_DIAL_DEMO"
@@ -291,7 +294,7 @@ enum DebugSwitch: String, CaseIterable, Sendable {
              .liquidGlassBorderCut, .liquidGlassBorderSpread, .liquidGlassBorderWidth, .liquidGlassBorderInner,
              .liquidGlassBackgroundOpacity, .liquidGlassWindowBlur, .liquidGlassContentInset,
              .liquidGlassSystemVariant, .stackPopupSnapshot, .stackPopupMode, .stackPopupTheme,
-             .chipFramesOut, .funNotchSnapshot, .notchStayOpen, .funNotchContext, .funNotchDialDemo, .dockTheme, .wallpaperPhase, .wallpaperAnimate, .wallpaperOverlay, .dockIconFrame, .openSettings,
+             .chipFramesOut, .funNotchSnapshot, .notchStayOpen, .funNotchContext, .funNotchPage, .funNotchDialDemo, .dockTheme, .wallpaperPhase, .wallpaperAnimate, .wallpaperOverlay, .dockIconFrame, .openSettings,
              .powerNotificationDemo, .settingsPageHeight, .cheatSheetCheck, .permissionProbe,
              .welcomeStep:
             return .value

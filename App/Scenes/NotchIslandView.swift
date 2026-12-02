@@ -61,16 +61,22 @@ final class NotchModel: ObservableObject {
 
     func stepPage(forward: Bool) {
         pageDirection = forward ? 1 : -1
-        let tp = NotchPage.isEnabled(TeleprompterModel.enabledKey)
+        let tp = pagingOffersTeleprompter
         let mirror = NotchPage.isEnabled(CameraMirrorService.enabledKey)
         activePage = forward
             ? activePage.navigationPage.next(wrap: true, teleprompter: tp, mirror: mirror)
             : activePage.navigationPage.previous(wrap: true, teleprompter: tp, mirror: mirror)
     }
 
+    /// The FunNotch header always offers Teleprompter, so this skin's paging must too — otherwise
+    /// the icon opens a page the page-step path skips. Other skins keep their global switch.
+    private var pagingOffersTeleprompter: Bool {
+        skin.usesFunNotchShell || NotchPage.isEnabled(TeleprompterModel.enabledKey)
+    }
+
     /// Direct jumps (header icons, dots, context menu) animate toward the target page.
     func goToPage(_ page: NotchPage) {
-        let tp = NotchPage.isEnabled(TeleprompterModel.enabledKey)
+        let tp = pagingOffersTeleprompter
         let mirror = NotchPage.isEnabled(CameraMirrorService.enabledKey)
         pageDirection = NotchPageDirection.between(
             from: activePage.navigationPage, to: page.navigationPage,

@@ -261,6 +261,16 @@ private struct FunNotchHeader: View {
         }
         .frame(height: 24)
         .foregroundStyle(.white)
+        .onAppear(perform: applyPageDemoIfRequested)
+    }
+
+    /// `DOCK_NOTCH_PAGE=<raw>`: the icon's own action, so the state it produces is the state a
+    /// click produces. Only a trace lever; with the variable unset this does nothing.
+    private func applyPageDemoIfRequested() {
+        guard let raw = DebugSwitch.funNotchPage.value(), let value = Int(raw),
+              let page = NotchPage(rawValue: value), page != model.activePage else { return }
+        // After the panel's own opening page has settled, so the trace page wins.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { select(page) }
     }
 
     private func icons(_ list: [NotchPage]) -> some View {

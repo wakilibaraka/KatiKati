@@ -242,6 +242,14 @@ screen is the power drawer.
   comes from `NotchHomeView` with its own header suppressed, so the FunNotch header and its ears
   stay put. Verified live: AI, Peripherals, Camera Mirror, Keep Awake and Studio Hub all render
   under it, and the home icon returns to the grid.
+- **Teleprompter is reachable while its global switch is off.** The paging path asked the global
+  switch for `teleprompter:` even though this header offers the page, so `NotchPage.next/previous`
+  skipped it. `NotchModel` now treats Teleprompter as available whenever the FunNotch shell is the
+  skin (`pagingOffersTeleprompter`), which covers both the header icon (`goToPage`) and the
+  page-step shortcut. Other skins still read their switch. Verified live: from Camera Mirror,
+  page-previous lands on the Teleprompter body ("Add a script in the Teleprompter window") under
+  the FunNotch header, and `DOCK_NOTCH_PAGE=4` — which calls the header's own `select` — reaches the
+  same page from a cold launch.
 - **No placeholder tiles.** `notes` reads today's note from the same `NotesController` the notes bar
   writes to, `wifi` draws SSID / signal / RSSI from `SystemStatusService` (CoreWLAN events, no
   Location prompt, so a withheld SSID shows `Connected` or `Off`), and `openApp` shows a real app
