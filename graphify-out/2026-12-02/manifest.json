@@ -420,9 +420,9 @@
     "semantic_hash": "828693f4b26c61123ef7e7b60afe2aef"
   },
   "App/Composition/TeleprompterModel.swift": {
-    "mtime": 1796246788.5353577,
-    "seen": 1796246899.5888698,
-    "ast_hash": "7964fcc4f5b5d4eb632c76f68ae86ddc",
+    "mtime": 1796247465.814417,
+    "seen": 1796247513.520884,
+    "ast_hash": "fc14111107e4f719c2a2611e7166afc8",
     "semantic_hash": ""
   },
   "App/Composition/TilingEngine.swift": {
@@ -1248,9 +1248,9 @@
     "semantic_hash": "4eae51be476cc4a8a78c1273c3c3e8a8"
   },
   "App/Scenes/TeleprompterView.swift": {
-    "mtime": 1796246788.5395603,
-    "seen": 1796246899.589508,
-    "ast_hash": "ed40f51f200a4c08402b7cacf99c94d8",
+    "mtime": 1796247465.8146312,
+    "seen": 1796247513.5212748,
+    "ast_hash": "e341928b5b46dcbf5a14c75f5adb0315",
     "semantic_hash": ""
   },
   "App/Scenes/TranslateCardView.swift": {
@@ -4213,9 +4213,9 @@
     "semantic_hash": "daa0c0baeb958721f0b5015101ffb89a"
   },
   "Tests/Unit/TeleprompterTests.swift": {
-    "mtime": 1796246788.549705,
-    "seen": 1796246899.591052,
-    "ast_hash": "ad24e2b56150f0ce162356008027a87b",
+    "mtime": 1796247465.8148308,
+    "seen": 1796247513.522409,
+    "ast_hash": "fae560f4680893ef6229cecafd5490d6",
     "semantic_hash": ""
   },
   "Tests/Unit/TestDefaults.swift": {
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796246836.7168453,
-    "seen": 1796246899.591702,
-    "ast_hash": "18e1208f6543b8575e2509c715db0e71",
+    "mtime": 1796247485.9476712,
+    "seen": 1796247513.523089,
+    "ast_hash": "e639827a5076f189efddb39600d43822",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
