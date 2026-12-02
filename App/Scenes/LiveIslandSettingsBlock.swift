@@ -964,7 +964,7 @@ private struct DroppyCustomizationCard: View {
             SettingsDivider()
             SettingsToggleRow(Text("DropClip Selection Pill"), isOn: $dropClipEnabled)
             SettingsDivider()
-            SettingsRow(Text(verbatim: "Compact Card Row")) {
+            SettingsRow(Text("Compact Card Row")) {
                 Picker(selection: Binding(
                     get: { compactOverflow },
                     set: { compactOverflowRaw = $0.rawValue }
@@ -975,7 +975,7 @@ private struct DroppyCustomizationCard: View {
                 } label: { EmptyView() }
                 .labelsHidden().pickerStyle(.menu).fixedSize()
             }
-            Text(verbatim: "Fit Cards shares the notched window between the cards. Scroll Sideways and Arrow Paging are the older behaviours.")
+            Text("Choose how Tools cards fit in Compact.")
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

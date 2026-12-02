@@ -736,6 +736,10 @@ final class NotchPanelController: LiveEventSink {
         let x = NotchGestureSupport.movement(Double(event.scrollingDeltaX), precise: precise, inverted: inverted)
         let y = NotchGestureSupport.movement(Double(event.scrollingDeltaY), precise: precise, inverted: inverted)
 
+        let toolsScrollsHorizontally = skin == .classic && model.activePage == .studioHub
+            && UserDefaults.standard.string(forKey: NotchCompactHome.CompactCardOverflow.storageKey)
+                == NotchCompactHome.CompactCardOverflow.scroll.rawValue
+
         let horizontalMode: NotchGestureSupport.HorizontalMode = model.activePage == .audioDeck ? .trackSkip : .pageNavigation
 
         guard let action = gesture.handle(
@@ -748,7 +752,7 @@ final class NotchPanelController: LiveEventSink {
             precise: precise,
             hasPhase: !event.phase.isEmpty,
             allowVertical: true,
-            allowHorizontal: model.isExpanded,
+            allowHorizontal: model.isExpanded && !toolsScrollsHorizontally,
             expanded: model.isExpanded,
             horizontalMode: horizontalMode
         ) else {

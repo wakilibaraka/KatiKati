@@ -174,9 +174,9 @@ enum NotchCompactHome {
 
         var title: String {
             switch self {
-            case .fit: "Fit Cards"
-            case .scroll: "Scroll Sideways"
-            case .pages: "Arrow Paging"
+            case .fit: String(localized: "Fit Cards")
+            case .scroll: String(localized: "Scroll Sideways")
+            case .pages: String(localized: "Arrow Paging")
             }
         }
     }

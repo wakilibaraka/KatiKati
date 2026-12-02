@@ -158,10 +158,10 @@ enum DroppyShelfWidgetKind: String, CaseIterable, Codable, Identifiable, Sendabl
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .fileTray: return "File Tray"
-        case .pomodoro: return "Pomodoro"
-        case .clipboardNotes: return "Clipboard & Notes"
-        case .systemStats: return "System Stats"
+        case .fileTray: return String(localized: "File Tray")
+        case .pomodoro: return String(localized: "Pomodoro")
+        case .clipboardNotes: return String(localized: "Clipboard & Notes")
+        case .systemStats: return String(localized: "System Stats")
         }
     }
     var symbol: String {

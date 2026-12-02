@@ -66,13 +66,13 @@ struct DroppyShelfView: View {
                 // paging stayed as opt-in behaviours, since a scroll gesture over the open notch is
                 // claimed by the panel's own page navigation.
                 switch overflow {
-                case .fit:
+                case .fit where NotchCompactHome.canFitCards(openWidth: openWidth, cards: widgets.count):
                     cardsRow(widgets, compact: compact, fitsWindow: true)
                 case .scroll:
                     ScrollView(.horizontal, showsIndicators: false) {
                         cardsRow(widgets, compact: compact, nativeWidth: true)
                     }
-                case .pages:
+                case .fit, .pages:
                     pagedCards(widgets, compact: compact)
                 }
             } else {
@@ -90,7 +90,7 @@ struct DroppyShelfView: View {
                           nativeWidth: Bool = false,
                           fitsWindow: Bool = false) -> some View {
         let dense = compact || fitsWindow
-        return HStack(alignment: .top, spacing: dense ? 8 : NotchLayoutSpec.homeSpacing) {
+        return HStack(alignment: .top, spacing: dense ? NotchCompactHome.nativeSpacing : NotchLayoutSpec.homeSpacing) {
             ForEach(widgets) { kind in
                 shelfCard(compact: dense) {
                     widgetBody(for: kind)
@@ -111,7 +111,7 @@ struct DroppyShelfView: View {
                 widgetBody(for: widgets[index])
             }
             HStack(spacing: 6) {
-                pageArrow("chevron.left", enabled: index > 0) { pageIndex = index - 1 }
+                pageArrow("chevron.left", label: Text("Previous"), enabled: index > 0) { pageIndex = index - 1 }
                 HStack(spacing: 4) {
                     ForEach(widgets.indices, id: \.self) { dot in
                         Circle()
@@ -119,14 +119,14 @@ struct DroppyShelfView: View {
                             .frame(width: 4, height: 4)
                     }
                 }
-                pageArrow("chevron.right", enabled: index < widgets.count - 1) { pageIndex = index + 1 }
+                pageArrow("chevron.right", label: Text("Next"), enabled: index < widgets.count - 1) { pageIndex = index + 1 }
             }
             .frame(maxWidth: .infinity)
         }
         .frame(width: NotchCompactHome.usableWidth(openWidth: openWidth))
     }
 
-    private func pageArrow(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    private func pageArrow(_ symbol: String, label: Text, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 9, weight: .bold))
@@ -135,6 +135,7 @@ struct DroppyShelfView: View {
                 .foregroundStyle(.white.opacity(enabled ? 0.8 : 0.25))
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(label)
         .disabled(!enabled)
     }
 
@@ -534,27 +535,55 @@ struct NotchFocusCard: View {
                         .foregroundStyle(.cyan)
                 }
             }
-            HStack(spacing: 4) {
-                smallButton(focus.model.isRunning ? "pause.fill" : "play.fill") { focus.toggle() }
-                smallButton("forward.end.fill") { focus.skip() }
-                smallButton("arrow.counterclockwise") { focus.reset() }
-                Spacer(minLength: 0)
-                HStack(spacing: 3) {
-                    ForEach(0..<FocusTimerModel.cycleLength, id: \.self) { index in
-                        Circle()
-                            .fill(index < focus.model.completedInCycle ? Color.orange : Color.white.opacity(0.2))
-                            .frame(width: 4, height: 4)
-                    }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 4) {
+                    transport
+                    Spacer(minLength: 0)
+                    cycleProgress
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    transport
+                    cycleProgress
                 }
             }
             Spacer(minLength: 0)
-            HStack(spacing: 5) {
-                ForEach([5, 15, 25], id: \.self) { minutes in
-                    chip("\(minutes)m") { timer.set(seconds: minutes * 60); timer.toggle() }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 5) {
+                    timerPresets
                 }
+                Menu {
+                    timerPresets
+                } label: {
+                    Text("Timer").lineLimit(1)
+                }
+                .controlSize(.small)
             }
         }
         .foregroundStyle(.white)
+    }
+
+    private var transport: some View {
+        HStack(spacing: 4) {
+            smallButton(focus.model.isRunning ? "pause.fill" : "play.fill") { focus.toggle() }
+            smallButton("forward.end.fill") { focus.skip() }
+            smallButton("arrow.counterclockwise") { focus.reset() }
+        }
+    }
+
+    private var cycleProgress: some View {
+        HStack(spacing: 3) {
+            ForEach(0..<FocusTimerModel.cycleLength, id: \.self) { index in
+                Circle()
+                    .fill(index < focus.model.completedInCycle ? Color.orange : Color.white.opacity(0.2))
+                    .frame(width: 4, height: 4)
+            }
+        }
+    }
+
+    private var timerPresets: some View {
+        ForEach([5, 15, 25], id: \.self) { minutes in
+            chip("\(minutes)m") { timer.set(seconds: minutes * 60); timer.toggle() }
+        }
     }
 }
 
