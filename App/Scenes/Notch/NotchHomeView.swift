@@ -12,6 +12,9 @@ struct NotchHomeView: View {
     let calendarEnabled: Bool
     /// The FunNotch grid shows the page bodies under its own header, so it turns this one off.
     var showsHeader = true
+    /// Plan 1.5: `.compact` keeps native type in the compact preset's own window instead of scaling the
+    /// 640 pt home down to 75 %.
+    var layout: NotchHomeLayout = .full
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     static let forward = AnyTransition.asymmetric(
         insertion: .move(edge: .trailing).combined(with: .opacity),
@@ -66,14 +69,18 @@ struct NotchHomeView: View {
     }
 
     private var overview: some View {
-        HStack(alignment: .top, spacing: NotchLayoutSpec.homeSpacing) {
+        let native = layout == .compact
+        let showsCalendar = calendarEnabled && NotchCompactHome.showsCalendar(openWidth: model.openSize.width)
+        return HStack(alignment: .top, spacing: native
+                      ? NotchCompactHome.nativeSpacing
+                      : NotchLayoutSpec.homeSpacing) {
             NotchMusicPanel(feed: feed, isIdle: (feed.nowPlayingState.title ?? "").isEmpty, compact: true) {
                 openDetails(.audioDeck)
             }
                 .padding(NotchLayoutSpec.cardPadding)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .notchCard()
-            if calendarEnabled {
+            if showsCalendar {
                 NotchCalendarPanel(calendar: ProductivityServices.shared.calendar) {
                     openDetails(.calendar)
                 }

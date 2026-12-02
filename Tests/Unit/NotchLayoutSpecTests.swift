@@ -202,4 +202,27 @@ final class NotchLayoutSpecTests: XCTestCase {
             "the guard has to be able to fail"
         )
     }
+
+    // MARK: - Plan 1.5: compact home reflow
+
+    /// The compact preset's own open width (480) cannot hold the calendar column at native type, so the
+    /// home reflows to one card instead of scaling the 640 pt layout to 75 %.
+    func testCompactHomeDropsTheCalendarColumnAndFullKeepsIt() {
+        XCTAssertFalse(NotchCompactHome.showsCalendar(openWidth: NotchGeometry.classicOpenSize.width))
+        XCTAssertTrue(NotchCompactHome.showsCalendar(openWidth: NotchGeometry.openSize.width))
+        XCTAssertTrue(NotchCompactHome.showsCalendar(openWidth: 560))
+        XCTAssertFalse(NotchCompactHome.showsCalendar(openWidth: 559.9))
+    }
+
+    /// Both presets' real windows are covered by the rule, so a future width change cannot silently drop or
+    /// keep the calendar column without this test moving.
+    func testPresetOpenWidthsAgreeWithTheCompactRule() {
+        for skin in LiveIslandSkin.allCases {
+            let width = NotchGeometry.openSize(for: skin).width
+            let expected = width >= NotchCompactHome.calendarColumnMinimumWidth
+            XCTAssertEqual(NotchCompactHome.showsCalendar(openWidth: width), expected, "\(skin.rawValue)")
+        }
+        XCTAssertEqual(NotchCompactHome.nativeSpacing, 10)
+        XCTAssertLessThan(NotchCompactHome.nativeSpacing, NotchLayoutSpec.homeSpacing)
+    }
 }

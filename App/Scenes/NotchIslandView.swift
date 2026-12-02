@@ -219,7 +219,11 @@ struct NotchIslandView: View {
         let full = NotchGeometry.openSize
         let targetWidth = max(model.openSize.width, 320)
         let scale = model.skin == .classic ? (targetWidth / full.width) : 1.0
-        if scale < 0.99 {
+        if model.skin == .classic, model.activePage == .home {
+            // Plan 1.5: Compact reflows its home at native type instead of scaling the 640 pt layout.
+            NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true, layout: .compact)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        } else if scale < 0.99 {
             NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true)
                 .frame(width: full.width, height: full.height, alignment: .top)
                 .scaleEffect(scale, anchor: .top)

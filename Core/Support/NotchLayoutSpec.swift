@@ -132,6 +132,30 @@ struct IslandHUDRouteSpec: Equatable, Sendable {
 
 typealias NotchShellPreset = LiveIslandSkin
 
+/// Plan 1.5: how the open Bento home fits the preset's own window. Compact used to render the full home at
+/// 640 pt and scale it by `openWidth / 640`, which shrank type to 75 %. `.compact` lays the home out at the
+/// width it is given instead, so controls keep their native size.
+enum NotchHomeLayout: Sendable {
+    case full
+    case compact
+}
+
+/// Plan 1.5: what the compact ("Compact Notch") open home can draw at native type. The calendar column is
+/// kept only when the preset's own open width leaves room for it beside the music card; below that the home
+/// reflows to one native-width card and the calendar stays reachable from its own page. Pure, so Settings
+/// preview and live read the same rule.
+enum NotchCompactHome {
+    /// The compact preset's own open width (480 pt) is below this; the full home (640 pt) is above it.
+    static let calendarColumnMinimumWidth: CGFloat = 560
+
+    /// Card gap the compact home uses at native type (the full home keeps `NotchLayoutSpec.homeSpacing`).
+    static let nativeSpacing: CGFloat = 10
+
+    static func showsCalendar(openWidth: CGFloat) -> Bool {
+        openWidth >= calendarColumnMinimumWidth
+    }
+}
+
 enum NotchLayoutSpec {
     // MARK: sizes
     static let openSize = CGSize(width: 640, height: 190)
