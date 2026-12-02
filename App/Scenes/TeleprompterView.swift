@@ -81,24 +81,39 @@ struct TeleprompterView: View {
 
     private var playsHere: Bool { model.activePresenter == presenter && model.isPlaying }
 
+    private var canNudge: Bool {
+        model.activePresenter == presenter && !model.script.isEmpty && !editing && !reader.isActive
+    }
+
     private var controls: some View {
         HStack(spacing: 10) {
-            Button { model.togglePlay(from: presenter) } label: { Image(systemName: playsHere ? "pause.fill" : "play.fill") }
+            Toggle("Manual", isOn: $model.manual)
+                .toggleStyle(.button)
                 .disabled(editing || reader.isActive)
-                .keyboardShortcut(.space, modifiers: [])
-                .accessibilityLabel(playsHere ? Text("Pause") : Text("Play"))
+            if !model.manual {
+                Button { model.togglePlay(from: presenter) } label: { Image(systemName: playsHere ? "pause.fill" : "play.fill") }
+                    .disabled(editing || reader.isActive)
+                    .keyboardShortcut(.space, modifiers: [])
+                    .accessibilityLabel(playsHere ? Text("Pause") : Text("Play"))
+            }
             Button { model.restart() } label: { Image(systemName: "backward.end.fill") }
                 .accessibilityLabel(Text("Restart"))
-            if !compact {
+            if !compact || model.manual {
                 Button { model.nudge(-120) } label: { Image(systemName: "chevron.up") }
                     .accessibilityLabel(Text("Back"))
-                    .disabled(model.activePresenter != presenter || editing || reader.isActive)
+                    .keyboardShortcut(.upArrow, modifiers: [])
+                    .disabled(!canNudge)
                 Button { model.nudge(120) } label: { Image(systemName: "chevron.down") }
                     .accessibilityLabel(Text("Forward"))
-                    .disabled(model.activePresenter != presenter || editing || reader.isActive)
+                    .keyboardShortcut(.downArrow, modifiers: [])
+                    .disabled(!canNudge)
+            }
+            if !compact {
                 Divider().frame(height: 14)
                 Image(systemName: "hare").foregroundColor(.white.opacity(0.6))
-                Slider(value: $model.wpm, in: TeleprompterSpeed.wpmRange).frame(width: 90)
+                Slider(value: $model.wpm, in: TeleprompterSpeed.wpmRange)
+                    .frame(width: 90)
+                    .disabled(model.manual)
                 Text(verbatim: "\(Int(model.wpm))").font(.system(size: 11).monospacedDigit()).frame(width: 28)
                 Image(systemName: "textformat.size").foregroundColor(.white.opacity(0.6))
                 Slider(value: $model.fontSize, in: TeleprompterSpeed.fontRange).frame(width: 80)

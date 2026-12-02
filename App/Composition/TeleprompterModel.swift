@@ -10,6 +10,7 @@ final class TeleprompterModel: ObservableObject {
     private static let scriptKey = "com.katikati.teleprompter.script"
     private static let wpmKey = "com.katikati.teleprompter.wpm"
     private static let fontKey = "com.katikati.teleprompter.font"
+    private static let manualKey = "com.katikati.teleprompter.manual"
     private static let mirrorKey = "com.katikati.teleprompter.mirror"
 
     @Published var script: String {
@@ -23,6 +24,13 @@ final class TeleprompterModel: ObservableObject {
     @Published var wpm: Double { didSet { defaults.set(wpm, forKey: Self.wpmKey) } }
     @Published var fontSize: Double { didSet { defaults.set(fontSize, forKey: Self.fontKey) } }
     @Published var mirrored: Bool { didSet { defaults.set(mirrored, forKey: Self.mirrorKey) } }
+    @Published var manual: Bool {
+        didSet {
+            guard manual != oldValue else { return }
+            defaults.set(manual, forKey: Self.manualKey)
+            if manual { pause() }
+        }
+    }
     @Published private(set) var progress = 0.0
     @Published private(set) var isPlaying = false
     @Published private(set) var activePresenter: UUID?
@@ -38,6 +46,7 @@ final class TeleprompterModel: ObservableObject {
         script = d.string(forKey: Self.scriptKey) ?? ""
         wpm = (d.object(forKey: Self.wpmKey) as? Double).map { min(max($0, TeleprompterSpeed.wpmRange.lowerBound), TeleprompterSpeed.wpmRange.upperBound) } ?? TeleprompterSpeed.defaultWPM
         fontSize = (d.object(forKey: Self.fontKey) as? Double).map { min(max($0, TeleprompterSpeed.fontRange.lowerBound), TeleprompterSpeed.fontRange.upperBound) } ?? TeleprompterSpeed.defaultFont
+        manual = d.bool(forKey: Self.manualKey)
         mirrored = d.bool(forKey: Self.mirrorKey)
     }
 
@@ -67,7 +76,7 @@ final class TeleprompterModel: ObservableObject {
     }
 
     func togglePlay(from id: UUID) {
-        guard presenters.contains(id) else { return }
+        guard !manual, presenters.contains(id) else { return }
         if activePresenter == id && isPlaying {
             pause()
         } else {

@@ -6,7 +6,7 @@ All notable changes to KatiKati are documented in this file.
 
 ### Changed — modular notch
 
-- Hand off the current teleprompter position between the notch and floating reader, and pause when the last reader closes.
+- Hand off the current teleprompter position between the notch and floating reader, and pause when the last reader closes. Manual mode pauses automatic scrolling and provides step controls in both readers.
 
 - Create and reorder native widget pages in Notch Settings, assign separate pages to Home and the Dock Widgets popover, and restore the built-in Home.
 - Hide or reorder custom widget pages while retaining their surface assignments. Notch plates now respect Reduce Transparency and Increase Contrast.

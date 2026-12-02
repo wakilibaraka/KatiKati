@@ -54,6 +54,39 @@ final class TeleprompterTests: XCTestCase {
         XCTAssertEqual(defaults.string(forKey: "com.katikati.teleprompter.script"), "New script")
     }
 
+    @MainActor
+    func testManualModePausesAndPersistsWithoutRewinding() {
+        let suite = "TeleprompterManualTests.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = TeleprompterModel(defaults: defaults)
+        let notch = UUID()
+
+        XCTAssertFalse(model.manual)
+        model.script = "A saved script"
+        model.present(notch)
+        model.reportHeight(400, from: notch)
+        model.nudge(100)
+        model.togglePlay(from: notch)
+        XCTAssertTrue(model.isPlaying)
+
+        model.manual = true
+        XCTAssertFalse(model.isPlaying)
+        XCTAssertEqual(model.progress, 0.25)
+        model.togglePlay(from: notch)
+        XCTAssertFalse(model.isPlaying)
+        model.nudge(100)
+        XCTAssertEqual(model.progress, 0.5)
+        XCTAssertTrue(TeleprompterModel(defaults: defaults).manual)
+
+        model.manual = false
+        XCTAssertFalse(model.isPlaying)
+        model.togglePlay(from: notch)
+        XCTAssertTrue(model.isPlaying)
+        XCTAssertEqual(model.progress, 0.5)
+        model.dismiss(notch)
+    }
+
     func testSpeedScalesWithWPMAndFont() {
         let slow = TeleprompterSpeed.pointsPerSecond(wpm: 100, fontSize: 30)
         XCTAssertGreaterThan(TeleprompterSpeed.pointsPerSecond(wpm: 200, fontSize: 30), slow)
