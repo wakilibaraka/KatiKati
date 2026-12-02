@@ -960,9 +960,9 @@
     "semantic_hash": "08f10b7c76cdf43f883c6663bc29ff79"
   },
   "App/Scenes/LiveIslandSettingsBlock.swift": {
-    "mtime": 1796245304.1921916,
-    "seen": 1796245373.154942,
-    "ast_hash": "0cd2dba5215db11d24321fac5c2d335e",
+    "mtime": 1796246019.906714,
+    "seen": 1796246264.831771,
+    "ast_hash": "9d701e87debdaea8c7539fb55a193f33",
     "semantic_hash": ""
   },
   "App/Scenes/LiveIslandStyle.swift": {
@@ -996,9 +996,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchHomeView.swift": {
-    "mtime": 1796245372.857619,
-    "seen": 1796245675.42176,
-    "ast_hash": "d04efbcd47b773cfc9b58a41155709c4",
+    "mtime": 1796246019.9062314,
+    "seen": 1796246264.8318112,
+    "ast_hash": "16e1052cbe2eaf2cff7dd2ce3648f9e4",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchMirrorPageView.swift": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/NotchIslandView.swift": {
-    "mtime": 1796236814.1400077,
-    "seen": 1796236905.1638038,
-    "ast_hash": "909d0825a6a6b87240d9b65b3394233d",
+    "mtime": 1796246058.1671972,
+    "seen": 1796246264.8318322,
+    "ast_hash": "0b6b308aebc7e9c30ed82f3a59b65f10",
     "semantic_hash": ""
   },
   "App/Scenes/NotchPreview.swift": {
@@ -2034,10 +2034,10 @@
     "semantic_hash": "46a097f32e7427f2de688c6b04cfbb08"
   },
   "Core/Support/NotchFallbackPlan.swift": {
-    "mtime": 1794875519.7838573,
-    "seen": 1796236617.652809,
-    "ast_hash": "a9799b8c8c1e583323bbf217250cf4ed",
-    "semantic_hash": "a9799b8c8c1e583323bbf217250cf4ed"
+    "mtime": 1796246084.9373279,
+    "seen": 1796246264.8322282,
+    "ast_hash": "0e9e1d29c3e67c3a6ac2dda40efefbd2",
+    "semantic_hash": ""
   },
   "Core/Support/NotchGeometry.swift": {
     "mtime": 1796236344.4453838,
@@ -2070,9 +2070,9 @@
     "semantic_hash": "0b3eaf6d2d7c45b31f89176e37f8425d"
   },
   "Core/Support/NotchSectionPaging.swift": {
-    "mtime": 1796245304.1909053,
-    "seen": 1796245373.155384,
-    "ast_hash": "1526fe94b76f8fe65561efa574b959b6",
+    "mtime": 1796246019.9057882,
+    "seen": 1796246264.8322392,
+    "ast_hash": "2fb86e48b81902a8feff5dbf9e9afb4d",
     "semantic_hash": ""
   },
   "Core/Support/NoteCipher.swift": {
@@ -3805,10 +3805,10 @@
     "semantic_hash": "27bc4ac327ace21f2a978a2a9eee2e93"
   },
   "Tests/Unit/NotchFallbackPlanTests.swift": {
-    "mtime": 1794875521.1938357,
-    "seen": 1796236617.653904,
-    "ast_hash": "eea89aeabc2ce38c760b906cbcb66859",
-    "semantic_hash": "eea89aeabc2ce38c760b906cbcb66859"
+    "mtime": 1796246058.1964312,
+    "seen": 1796246264.83288,
+    "ast_hash": "ea382873eb5717dbed9474b3710d8629",
+    "semantic_hash": ""
   },
   "Tests/Unit/NotchGeometryTests.swift": {
     "mtime": 1796236422.1837072,
@@ -3829,9 +3829,9 @@
     "semantic_hash": "9dfe2ac02f60b8033a62bca9ca5e6328"
   },
   "Tests/Unit/NotchLayoutSpecTests.swift": {
-    "mtime": 1796245268.0367353,
-    "seen": 1796245373.15597,
-    "ast_hash": "a20ea9b17c3cb29601eeb5aed4e249da",
+    "mtime": 1796246058.1733706,
+    "seen": 1796246264.832886,
+    "ast_hash": "f9a3254d07bb5215b558a3351a252ade",
     "semantic_hash": ""
   },
   "Tests/Unit/NoteDocumentTests.swift": {
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796245342.5734103,
-    "seen": 1796245373.1565309,
-    "ast_hash": "cfedf16e639d03bde7b76385e04bbaab",
+    "mtime": 1796246228.6670442,
+    "seen": 1796246264.833645,
+    "ast_hash": "6338872a84d4ddd09086eb73203bfcb6",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -11427,6 +11427,24 @@
     "mtime": 1796237282.5203617,
     "seen": 1796237301.1273532,
     "ast_hash": "f20771f861468bacab98bd92bf14474a",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-4/observations.md": {
+    "mtime": 1796245819.7551296,
+    "seen": 1796246264.833656,
+    "ast_hash": "12f4d2703ec5da4f8fa07e14d0b99d4a",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-4/custom-home-built-in.png": {
+    "mtime": 1796245819.7443793,
+    "seen": 1796246264.834104,
+    "ast_hash": "f9f425a954d292694d082d810fe97642",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-4/custom-home-lg.png": {
+    "mtime": 1796245819.7517464,
+    "seen": 1796246264.834105,
+    "ast_hash": "d8373f8a483afd72eedebd2af335615d",
     "semantic_hash": ""
   }
 }
