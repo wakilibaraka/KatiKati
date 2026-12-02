@@ -540,9 +540,9 @@
     "semantic_hash": "2df84f954829fa620b6c623e814b102a"
   },
   "App/Entry/NotchPanelController.swift": {
-    "mtime": 1796220435.0580564,
-    "seen": 1796220522.516895,
-    "ast_hash": "6c6e586315a1db944411f613bddd99dc",
+    "mtime": 1796220729.203696,
+    "seen": 1796221271.515689,
+    "ast_hash": "14c2d1290c2f60115891630a5ac45930",
     "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+ChipPanel.swift": {
@@ -3811,10 +3811,10 @@
     "semantic_hash": "eea89aeabc2ce38c760b906cbcb66859"
   },
   "Tests/Unit/NotchGeometryTests.swift": {
-    "mtime": 1795792301.8669317,
-    "seen": 1796065391.5335848,
-    "ast_hash": "1f45ed946235969f3b20d58611b6dc22",
-    "semantic_hash": "1f45ed946235969f3b20d58611b6dc22"
+    "mtime": 1796220940.3788817,
+    "seen": 1796221271.5164008,
+    "ast_hash": "1bed1c6e555204faafaf9f485a109254",
+    "semantic_hash": ""
   },
   "Tests/Unit/NotchGestureTests.swift": {
     "mtime": 1795719202.2148485,
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796220493.6120577,
-    "seen": 1796220522.5178921,
-    "ast_hash": "2eba28c043cb48639fd5196307d1f270",
+    "mtime": 1796221255.9012632,
+    "seen": 1796221271.5166771,
+    "ast_hash": "6ec4213b09caebc8b62afdf9eec74369",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -10191,6 +10191,30 @@
     "mtime": 1796220435.058852,
     "seen": 1796220522.517612,
     "ast_hash": "2e34e6a25662f650e169de24d776cb94",
+    "semantic_hash": ""
+  },
+  "Core/Support/NotchStageTransition.swift": {
+    "mtime": 1796220677.622863,
+    "seen": 1796221271.516047,
+    "ast_hash": "b9878ddb1fcbfaf6060569fd2351ec7d",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/NotchStageTransitionTests.swift": {
+    "mtime": 1796220835.2256389,
+    "seen": 1796221271.516406,
+    "ast_hash": "ed9b140e892984d9da2c9f15f9c4de31",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/1.4/boring-expanded-after.png": {
+    "mtime": 1796221208.2120945,
+    "seen": 1796221271.516907,
+    "ast_hash": "851b76e9dfb6411b87a9d23748278fd5",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/1.4/funNotch-expanded-after.png": {
+    "mtime": 1796221208.27236,
+    "seen": 1796221271.516908,
+    "ast_hash": "6bc9328bf6aa116c221fabe41cff66e3",
     "semantic_hash": ""
   }
 }
