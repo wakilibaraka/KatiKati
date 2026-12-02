@@ -420,10 +420,10 @@
     "semantic_hash": "828693f4b26c61123ef7e7b60afe2aef"
   },
   "App/Composition/TeleprompterModel.swift": {
-    "mtime": 1792038729.164942,
-    "seen": 1796236617.6517031,
-    "ast_hash": "6a7dbeaf4505ff3d30dec7758537a75a",
-    "semantic_hash": "6a7dbeaf4505ff3d30dec7758537a75a"
+    "mtime": 1796246788.5353577,
+    "seen": 1796246899.5888698,
+    "ast_hash": "7964fcc4f5b5d4eb632c76f68ae86ddc",
+    "semantic_hash": ""
   },
   "App/Composition/TilingEngine.swift": {
     "mtime": 1795991314.1812184,
@@ -654,10 +654,10 @@
     "semantic_hash": "907b5479de22e03e6bd8a5dcd007f747"
   },
   "App/Entry/TeleprompterWindowController.swift": {
-    "mtime": 1792038729.1667979,
-    "seen": 1796236617.65187,
-    "ast_hash": "9bf59cab2552ce28dde87ffc3fd9971f",
-    "semantic_hash": "9bf59cab2552ce28dde87ffc3fd9971f"
+    "mtime": 1796246769.6606965,
+    "seen": 1796246899.589011,
+    "ast_hash": "cfe5137ea6f1f70d3efe5507cd2ad6d2",
+    "semantic_hash": ""
   },
   "App/Entry/TranslatePanelController.swift": {
     "mtime": 1795443971.2779024,
@@ -1026,10 +1026,10 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchTeleprompterPageView.swift": {
-    "mtime": 1795717661.4044452,
-    "seen": 1796236617.652193,
-    "ast_hash": "d889034c6f58f614ea5b7752d0c400fe",
-    "semantic_hash": "d889034c6f58f614ea5b7752d0c400fe"
+    "mtime": 1796246769.660484,
+    "seen": 1796246899.58938,
+    "ast_hash": "030a416fc7e67d21ea7c0c7cfec3c2bb",
+    "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchToolsView.swift": {
     "mtime": 1796234040.638003,
@@ -1248,10 +1248,10 @@
     "semantic_hash": "4eae51be476cc4a8a78c1273c3c3e8a8"
   },
   "App/Scenes/TeleprompterView.swift": {
-    "mtime": 1792038729.1847446,
-    "seen": 1796236617.652311,
-    "ast_hash": "68d44a06bf01c5329a39c3c5985b3a97",
-    "semantic_hash": "68d44a06bf01c5329a39c3c5985b3a97"
+    "mtime": 1796246788.5395603,
+    "seen": 1796246899.589508,
+    "ast_hash": "ed40f51f200a4c08402b7cacf99c94d8",
+    "semantic_hash": ""
   },
   "App/Scenes/TranslateCardView.swift": {
     "mtime": 1795598775.9253242,
@@ -4213,10 +4213,10 @@
     "semantic_hash": "daa0c0baeb958721f0b5015101ffb89a"
   },
   "Tests/Unit/TeleprompterTests.swift": {
-    "mtime": 1795443274.0557957,
-    "seen": 1796236617.6541078,
-    "ast_hash": "c9b67ab90e77c097118f1432e328d7e6",
-    "semantic_hash": "c9b67ab90e77c097118f1432e328d7e6"
+    "mtime": 1796246788.549705,
+    "seen": 1796246899.591052,
+    "ast_hash": "ad24e2b56150f0ce162356008027a87b",
+    "semantic_hash": ""
   },
   "Tests/Unit/TestDefaults.swift": {
     "mtime": 1791999130.926817,
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796246228.6670442,
-    "seen": 1796246264.833645,
-    "ast_hash": "6338872a84d4ddd09086eb73203bfcb6",
+    "mtime": 1796246836.7168453,
+    "seen": 1796246899.591702,
+    "ast_hash": "18e1208f6543b8575e2509c715db0e71",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
