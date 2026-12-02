@@ -1452,13 +1452,19 @@ struct LiquidNotchShellView: View {
                 agentDetachedBall
             }
 
-            if model.isExpanded {
-                expandedContent
-                    .frame(width: cardSize.width, height: cardSize.height)
-                    .padding(.top, targetState.cardTop)
-                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .top)))
+            ZStack(alignment: .top) {
+                if model.isExpanded {
+                    expandedContent
+                        .frame(width: cardSize.width, height: cardSize.height)
+                        .padding(.top, targetState.cardTop)
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .transition(.asymmetric(
+                            insertion: .opacity.animation(.easeOut(duration: 0.16).delay(reduceMotion ? 0 : 0.07)),
+                            removal: .opacity.animation(.easeOut(duration: 0.10))
+                        ))
+                }
             }
+            .animation(.easeOut(duration: 0.16), value: model.isExpanded)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onAppear {
