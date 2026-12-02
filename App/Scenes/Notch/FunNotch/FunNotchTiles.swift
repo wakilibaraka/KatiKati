@@ -13,6 +13,9 @@ struct FunNotchTileContent: View {
     var feed: LiveActivityFeed
     var isDropTargeted = false
     var onNavigate: (NotchPage) -> Void = { _ in }
+    /// `.openApp` only: the app this tile launches, and what to do while it has none yet.
+    var appPath: String? = nil
+    var onChooseApp: () -> Void = {}
 
     var body: some View {
         switch kind {
@@ -50,8 +53,12 @@ struct FunNotchTileContent: View {
             FunNotchWeatherTile()
         case .quickActions:
             FunNotchQuickActionsTile(onNavigate: onNavigate)
-        case .notes, .wifi, .openApp:
-            FunNotchUnavailableTile(kind: kind)
+        case .notes:
+            FunNotchNotesTile(onOpen: { onNavigate(.home) })
+        case .wifi:
+            FunNotchWiFiTile()
+        case .openApp:
+            FunNotchOpenAppTile(path: appPath, onChoose: onChooseApp)
         }
     }
 
@@ -439,6 +446,156 @@ struct FunNotchQuickActionsTile: View {
 }
 
 /// A kind KatiKati has no service for yet: named, with no invented value.
+/// Today's note, read from the same `NotesController` the notes bar writes to. Read-only: the
+/// tile is a window onto the note, and a tap opens the page that can edit it.
+struct FunNotchNotesTile: View {
+    var onOpen: () -> Void
+    @State private var note: Note?
+
+    private var controller: NotesController? { AppDelegate.shared?.notesController }
+
+    private var title: String {
+        guard let note else { return "—" }
+        if !note.title.isEmpty { return note.title }
+        return note.body
+            .split(separator: "\n", omittingEmptySubsequences: true)
+            .first.map(String.init) ?? "—"
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            FunNotchTileHeader(kind: .notes,
+                               trailing: note?.created.formatted(date: .omitted, time: .shortened))
+            Text(verbatim: title)
+                .font(FunNotchTheme.label(10, weight: .semibold))
+                .foregroundStyle(.white.opacity(note == nil ? 0.35 : 0.95))
+                .lineLimit(2)
+            if let body = note?.body, !body.isEmpty {
+                Text(verbatim: body)
+                    .font(FunNotchTheme.label(9.5, weight: .regular))
+                    .foregroundStyle(.white.opacity(FunNotchTheme.dimText))
+                    .lineLimit(3)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(FunNotchTheme.cardPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .funNotchTile()
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onOpen)
+        .onAppear(perform: refresh)
+    }
+
+    /// The notch opens fresh each time, so reading here keeps the tile current without a poller.
+    private func refresh() {
+        guard let controller else { note = nil; return }
+        controller.reload()
+        note = controller.notes.first { !$0.archived && Calendar.current.isDateInToday($0.created) }
+            ?? controller.notes.first { !$0.archived && !$0.body.isEmpty }
+    }
+}
+
+/// Wi-Fi state from the same `SystemStatusService` the header reads (CoreWLAN events, ref-counted,
+/// no polling and no Location prompt — the SSID is shown only when macOS already hands it over).
+struct FunNotchWiFiTile: View {
+    @StateObject private var power = SystemStatusService()
+
+    private var wifi: WiFiStatus { power.status.wifi }
+    /// macOS only hands the SSID over with Location permission, which this app never asks for, so
+    /// the fallback states the connection instead of repeating "Wi-Fi" under a "Wi-Fi" header.
+    private var name: String {
+        if let ssid = wifi.ssid, !ssid.isEmpty { return ssid }
+        return wifi.isConnected ? String(localized: "Connected") : String(localized: "Off")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            FunNotchTileHeader(kind: .wifi,
+                               trailing: wifi.isConnected ? wifi.rssi.map { "\($0) dBm" } : nil)
+            HStack(spacing: 6) {
+                bars
+                Text(verbatim: name)
+                    .font(FunNotchTheme.label(10, weight: .semibold))
+                    .foregroundStyle(.white.opacity(wifi.isConnected ? 0.95 : 0.45))
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(FunNotchTheme.cardPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .funNotchTile()
+        .onAppear { power.acquire() }
+        .onDisappear { power.release() }
+    }
+
+    /// Three ascending bars, lit to the current `signalSteps`.
+    private var bars: some View {
+        HStack(alignment: .bottom, spacing: 1.5) {
+            ForEach(0..<3, id: \.self) { index in
+                RoundedRectangle(cornerRadius: 0.5, style: .continuous)
+                    .fill(index < wifi.signalSteps
+                          ? AnyShapeStyle(Color.accentColor)
+                          : AnyShapeStyle(Color.white.opacity(0.18)))
+                    .frame(width: 2.5, height: 4 + CGFloat(index) * 3)
+            }
+        }
+        .frame(height: 10, alignment: .bottom)
+        .accessibilityHidden(true)
+    }
+}
+
+/// One app, one click. With no app chosen the tile asks for one and writes it into the grid, so a
+/// freshly added Open App slot is a real launcher rather than a card that only says its own name.
+struct FunNotchOpenAppTile: View {
+    var path: String?
+    var onChoose: () -> Void
+
+    private var url: URL? { path.map { URL(fileURLWithPath: $0) } }
+    private var appName: String? {
+        guard let url else { return nil }
+        return FileManager.default.displayName(atPath: url.path)
+            .replacingOccurrences(of: ".app", with: "")
+    }
+
+    var body: some View {
+        Button { url.map(launch) ?? onChoose() } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                FunNotchTileHeader(kind: .openApp)
+                Spacer(minLength: 0)
+                HStack(spacing: 6) {
+                    if let url {
+                        Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                            .resizable()
+                            .interpolation(.high)
+                            .frame(width: 22, height: 22)
+                    } else {
+                        Image(systemName: "plus")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.white.opacity(0.7))
+                            .frame(width: 22, height: 22)
+                            .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .strokeBorder(Color.white.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
+                    }
+                    Text(verbatim: appName ?? FunNotchTileKind.openApp.title)
+                        .font(FunNotchTheme.label(10, weight: .semibold))
+                        .foregroundStyle(.white.opacity(appName == nil ? 0.55 : 0.95))
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(FunNotchTheme.cardPadding)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .funNotchTile()
+    }
+
+    private func launch(_ url: URL) {
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+    }
+}
+
 struct FunNotchUnavailableTile: View {
     let kind: FunNotchTileKind
 

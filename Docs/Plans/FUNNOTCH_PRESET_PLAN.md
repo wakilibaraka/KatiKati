@@ -218,11 +218,29 @@ cover the panel). Each case showed two complete rows and its chip:
 
 | Case | Chip | Layout on screen |
 | --- | --- | --- |
-| standard | — (by design) | Weather / Now Playing · Battery / System / Timer |
-| meetingSoon | 📹 Before a meeting | Camera Mirror / Calendar · Quick Actions / Battery |
-| mediaPlaying | ▶ Media playing | Now Playing / Calendar · Media Scrubber / Battery |
-| focusActive | ☕ Focus session | Timer / AI · System / Battery |
-| charging | ⚡ Charging | Now Playing / Calendar · Battery / Devices |
+| standard | — (by design) | Now Playing / Calendar / Camera Mirror · Quick Actions / System / Battery |
+| meetingSoon | 📹 Before a meeting | Calendar / Camera Mirror · Next Event / Quick Actions |
+| mediaPlaying | ▶ Media playing | Now Playing · Media Scrubber (one full-width row each) |
+| focusActive | ☕ Focus session | Timer · Notes (one full-width row each) |
+| charging | ⚡ Charging | Battery / Devices · Wi-Fi / Disk |
+
+No tile kind appears on two of the non-standard screens: the meeting screen decides whether to join,
+the media screen is the player, the focus screen is the dial and the day's note, and the charging
+screen is the power drawer.
+
+#### Header and tile wiring (2026-12-02, second pass)
+
+- **Volume gone from the notch header.** The FunNotch shell has its own header (the shared one is
+  untouched for the other skins): the volume slider is removed and the page roster is split evenly
+  around the camera housing — four icons per ear with the teleprompter among them, gear at the far
+  right — and the row now sits 2 pt under the screen edge instead of a row lower.
+- **No placeholder tiles.** `notes` reads today's note from the same `NotesController` the notes bar
+  writes to, `wifi` draws SSID / signal / RSSI from `SystemStatusService` (CoreWLAN events, no
+  Location prompt, so a withheld SSID shows `Connected` or `Off`), and `openApp` shows a real app
+  icon that launches it — an empty slot asks for an app once and stores the path in the grid.
+- **A wide, short slot gets the horizontal dial.** The full instrument needs ~150 pt of height, which
+  two equal rows cannot give, so the focus screen puts the controls beside a 48 pt dial instead of
+  clipping a 92 pt one.
 
 #### Defects this pass found, all fixed
 

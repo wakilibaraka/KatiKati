@@ -17,16 +17,22 @@ final class FunNotchTimerStore: ObservableObject {
 
 struct FunNotchTimerTile: View {
     var body: some View {
-        FunNotchDialView(compact: true)
-            .padding(FunNotchTheme.cardPadding)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-            .funNotchTile()
+        // A wide slot gets the whole instrument (header, 92 pt dial, Start/Reset/Lap); a narrow one
+        // would clip it, so it keeps the 48 pt dial alone.
+        GeometryReader { geo in
+            FunNotchDialView(compact: true, horizontal: geo.size.width >= 160)
+                .padding(FunNotchTheme.cardPadding)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        }
+        .funNotchTile()
     }
 }
 
 struct FunNotchDialView: View {
     @ObservedObject private var store = FunNotchTimerStore.shared
     var compact = false
+    /// Compact dials in a wide, short card put the controls beside the dial instead of under it.
+    var horizontal = false
     @State private var dragTurn: Double?
 
     private var session: FunNotchDialSession { store.session }
@@ -38,12 +44,32 @@ struct FunNotchDialView: View {
     }
 
     private func content(at now: Date) -> some View {
-        let turn = dragTurn ?? FunNotchDialMath.turn(remaining: session.remainingSeconds(at: now), total: session.total)
-        return VStack(spacing: compact ? 3 : 6) {
+        // A wide, short slot (a full-width grid row) puts the controls beside the dial; the full
+        // instrument needs ~150 pt of height, which two equal rows cannot give it.
+        if compact, horizontal {
+            return AnyView(HStack(spacing: 10) {
+                face(at: now)
+                VStack(alignment: .leading, spacing: 6) {
+                    FunNotchTileHeader(kind: .timer, trailing: session.mode.title)
+                    controls(at: now)
+                    Spacer(minLength: 0)
+                }
+            })
+        }
+        return AnyView(VStack(spacing: compact ? 3 : 6) {
             if !compact {
                 FunNotchTileHeader(kind: .timer, trailing: session.mode.title)
             }
-            ZStack {
+            face(at: now)
+            if !compact {
+                controls(at: now)
+            }
+        })
+    }
+
+    private func face(at now: Date) -> some View {
+        let turn = dragTurn ?? FunNotchDialMath.turn(remaining: session.remainingSeconds(at: now), total: session.total)
+        return ZStack {
                 Circle()
                     .stroke(Color.white.opacity(0.12), lineWidth: compact ? 3 : 5)
                 Circle()
@@ -80,10 +106,6 @@ struct FunNotchDialView: View {
                     }
                 }
             }
-            if !compact {
-                controls(at: now)
-            }
-        }
     }
 
     private func stopwatchTurn(at now: Date) -> Double {

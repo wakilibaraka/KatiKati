@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 // FunNotch preset — the open notch: the header row KatiKati already has, then a
@@ -88,7 +89,7 @@ struct FunNotchShellView: View {
             .fill(FunNotchTheme.matteBlack)
 
             VStack(spacing: 0) {
-                NotchHeaderView(model: model, metrics: metrics)
+                FunNotchHeader(model: model, metrics: metrics)
                     .zIndex(1)
                 if contextSwitching, activeCase != .standard {
                     contextChip
@@ -100,7 +101,8 @@ struct FunNotchShellView: View {
             // content keeps that plus the grid padding — inside the black, never on the
             // transparent corner. The shape itself fills the panel.
             .padding(.horizontal, NotchDesignSpec.openCornerRadii.topFlaring + 6)
-            .padding(.top, NotchDesignSpec.openCornerRadii.topFlaring - 4)
+            // The header rides the ears, right under the screen edge, instead of sitting a row lower.
+            .padding(.top, 2)
             .padding(.bottom, NotchDesignSpec.gridPadding.bottom)
         }
         .onAppear {
@@ -164,9 +166,10 @@ struct FunNotchShellView: View {
     private func tileView(_ tile: FunNotchTile) -> some View {
         FunNotchTileContent(kind: tile.kind,
                             feed: feed,
-                            isDropTargeted: model.isDropTargeted) { page in
-            model.goToPage(page)
-        }
+                            isDropTargeted: model.isDropTargeted,
+                            onNavigate: { page in model.goToPage(page) },
+                            appPath: tile.appPath,
+                            onChooseApp: { chooseApp(for: tile) })
         .contextMenu {
             Button { resize(tile, by: 1) } label: { Text(verbatim: String(localized: "Wider")) }
             Button { resize(tile, by: -1) } label: { Text(verbatim: String(localized: "Narrower")) }
@@ -175,6 +178,17 @@ struct FunNotchShellView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: tile.kind.title))
+    }
+
+    /// Only reachable from an `.openApp` tile that has no app yet: ask once, remember in the grid.
+    private func chooseApp(for tile: FunNotchTile) {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = [.application]
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        commit(grid.settingAppPath(tileID: tile.id, path: url.path))
     }
 
     private func resize(_ tile: FunNotchTile, by delta: Int) {
@@ -190,5 +204,84 @@ struct FunNotchShellView: View {
         } else {
             gridRaw = next.encoded
         }
+    }
+}
+
+/// The FunNotch header: the page roster split evenly around the camera housing, with the settings
+/// gear on the right. It replaces the shared header for this preset only — the volume slider is
+/// gone (the volume lives on the shell's own surfaces `controlCenterPanel`), the second half of the
+/// pages now uses that space, and the row sits against the screen edge instead of a row lower.
+private struct FunNotchHeader: View {
+    @ObservedObject var model: NotchModel
+    let metrics: NotchMetrics
+    @AppStorage(TeleprompterModel.enabledKey) private var teleprompterPage = false
+    @AppStorage(CameraMirrorService.enabledKey) private var cameraMirrorPage = true
+    @AppStorage(NotchPageLayout.defaultsKey) private var pageLayoutRaw = ""
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var pages: [NotchPage] {
+        NotchPage.visible(teleprompter: teleprompterPage, mirror: cameraMirrorPage)
+    }
+
+    /// An odd count gives the extra icon to the left, so the two ears differ by one at most.
+    private var split: Int { (pages.count + 1) / 2 }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            icons(Array(pages.prefix(split)))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if metrics.hasHardwareNotch {
+                Color.clear
+                    .frame(width: metrics.closedSize.width)
+                    .accessibilityHidden(true)
+            }
+            HStack(spacing: 2) {
+                icons(Array(pages.dropFirst(split)))
+                gear
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .frame(height: 24)
+        .foregroundStyle(.white)
+    }
+
+    private func icons(_ list: [NotchPage]) -> some View {
+        HStack(spacing: 2) {
+            ForEach(list) { tab($0) }
+        }
+    }
+
+    private func tab(_ page: NotchPage) -> some View {
+        let selected = model.activePage.navigationPage == page
+        return Button { select(page) } label: {
+            Image(systemName: page.symbol)
+                .font(.system(size: 11, weight: .semibold))
+                .frame(width: 24, height: 24)
+                .background(Capsule().fill(Color.white.opacity(selected ? 0.16 : 0)))
+                .foregroundStyle(selected ? .white : .secondary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: page.title))
+        .help(Text(verbatim: page.title))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func select(_ page: NotchPage) {
+        let spring = NotchMotionSpec.pageStepSpring
+        withAnimation(reduceMotion ? .easeOut(duration: 0.15)
+                                   : .spring(response: spring.response, dampingFraction: spring.dampingRatio)) {
+            model.goToPage(page)
+        }
+    }
+
+    private var gear: some View {
+        Button { model.collapse(); model.openSettings() } label: {
+            Image(systemName: "gearshape.fill")
+                .font(.system(size: 10, weight: .semibold))
+                .frame(width: 20, height: 20)
+                .background(Circle().fill(Color.white.opacity(0.12)))
+        }
+        .buttonStyle(.plain)
+        .help(Text(verbatim: "KatiKati Settings"))
     }
 }

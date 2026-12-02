@@ -286,6 +286,14 @@ struct FunNotchGrid: Equatable, Sendable {
         FunNotchGrid(tiles: tiles.filter { $0.id != tileID })
     }
 
+    /// `openApp` only: point the tile at the app the user picked.
+    func settingAppPath(tileID: UUID, path: String) -> FunNotchGrid {
+        var next = tiles
+        guard let index = next.firstIndex(where: { $0.id == tileID }) else { return self }
+        next[index].appPath = path
+        return FunNotchGrid(tiles: next)
+    }
+
     /// What the notch showed before the grid was configurable — the state
     /// "Reset" returns to.
     static var `default`: FunNotchGrid {
@@ -304,33 +312,33 @@ struct FunNotchGrid: Equatable, Sendable {
         switch layoutCase {
         case .standard:
             return .default
+        // Each situation owns a different question, so each starter is a different notch rather
+        // than the default grid with one tile swapped: the meeting screen decides whether to join,
+        // the media screen is the player, the focus screen is the dial and the day's note, and the
+        // charging screen is the power drawer. No tile kind appears on two of these.
         case .meetingSoon:
             return FunNotchGrid(tiles: [
+                FunNotchTile(kind: .calendar, row: 0, span: 7),
                 FunNotchTile(kind: .mirror, row: 0, span: 4),
-                FunNotchTile(kind: .calendar, row: 0, span: 5),
-                FunNotchTile(kind: .quickActions, row: 1, span: 2),
-                FunNotchTile(kind: .battery, row: 1, span: 2),
+                FunNotchTile(kind: .nextEvent, row: 1, span: 6),
+                FunNotchTile(kind: .quickActions, row: 1, span: 7),
             ])
         case .mediaPlaying:
             return FunNotchGrid(tiles: [
-                FunNotchTile(kind: .nowPlaying, row: 0, span: 8),
-                FunNotchTile(kind: .calendar, row: 0, span: 3),
-                FunNotchTile(kind: .mediaScrubber, row: 1, span: 3),
-                FunNotchTile(kind: .battery, row: 1, span: 2),
+                FunNotchTile(kind: .nowPlaying, row: 0, span: 11),
+                FunNotchTile(kind: .mediaScrubber, row: 1, span: 11),
             ])
         case .focusActive:
             return FunNotchGrid(tiles: [
-                FunNotchTile(kind: .timer, row: 0, span: 6),
-                FunNotchTile(kind: .agents, row: 0, span: 5),
-                FunNotchTile(kind: .systemStats, row: 1, span: 2),
-                FunNotchTile(kind: .battery, row: 1, span: 2),
+                FunNotchTile(kind: .timer, row: 0, span: 11),
+                FunNotchTile(kind: .notes, row: 1, span: 11),
             ])
         case .charging:
             return FunNotchGrid(tiles: [
-                FunNotchTile(kind: .nowPlaying, row: 0, span: 6),
-                FunNotchTile(kind: .calendar, row: 0, span: 5),
-                FunNotchTile(kind: .battery, row: 1, span: 3),
-                FunNotchTile(kind: .devices, row: 1, span: 2),
+                FunNotchTile(kind: .battery, row: 0, span: 6),
+                FunNotchTile(kind: .devices, row: 0, span: 5),
+                FunNotchTile(kind: .wifi, row: 1, span: 5),
+                FunNotchTile(kind: .diskSpace, row: 1, span: 6),
             ])
         }
     }
