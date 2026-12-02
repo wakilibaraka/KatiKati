@@ -486,9 +486,9 @@
     "semantic_hash": "dcb9c43c0c92742dc048b08938bf49b9"
   },
   "App/Entry/AppDelegate.swift": {
-    "mtime": 1796205883.955584,
-    "seen": 1796208980.7383628,
-    "ast_hash": "eb2c69dd7180e3eb1e762144309e0bd7",
+    "mtime": 1796213201.078328,
+    "seen": 1796216199.325855,
+    "ast_hash": "e373cb1c34090c5f70f953a718024fe1",
     "semantic_hash": ""
   },
   "App/Entry/ChipPanelController.swift": {
