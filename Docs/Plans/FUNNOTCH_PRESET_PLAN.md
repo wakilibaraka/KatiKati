@@ -233,7 +233,15 @@ screen is the power drawer.
 - **Volume gone from the notch header.** The FunNotch shell has its own header (the shared one is
   untouched for the other skins): the volume slider is removed and the page roster is split evenly
   around the camera housing — four icons per ear with the teleprompter among them, gear at the far
-  right — and the row now sits 2 pt under the screen edge instead of a row lower.
+  right — and the row now sits 2 pt under the screen edge instead of a row lower. The teleprompter
+  is part of the preset's roster from code (`visible(teleprompter: true)` for this header only), so
+  a fresh profile gets the same eight icons with the global teleprompter switch off; the stored page
+  order and hidden pages still apply, and other skins keep their own roster.
+- **The grid is the home surface, and pages still open.** Opening the notch always lands on the grid
+  (the preset has no pinned page), while a page icon or a page tile shows the real page — the body
+  comes from `NotchHomeView` with its own header suppressed, so the FunNotch header and its ears
+  stay put. Verified live: AI, Peripherals, Camera Mirror, Keep Awake and Studio Hub all render
+  under it, and the home icon returns to the grid.
 - **No placeholder tiles.** `notes` reads today's note from the same `NotesController` the notes bar
   writes to, `wifi` draws SSID / signal / RSSI from `SystemStatusService` (CoreWLAN events, no
   Location prompt, so a withheld SSID shows `Connected` or `Off`), and `openApp` shows a real app

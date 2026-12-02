@@ -459,11 +459,15 @@ final class NotchPanelController: LiveEventSink {
         if hover.isOpen && !model.isOpen {
             if NotchBehavior.haptic() { NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now) }
             let d = UserDefaults.standard
-            let wanted = NotchPagingPolicy.defaultPage(
-                aiTurnActive: AgentUsageService.shared.snapshot.activeTurn != nil,
-                userPinnedPage: NotchPagingPolicy.storedPinnedPage(d),
-                usesBoringHome: skin.opensDirectlyToBentoSuite
-            )
+            // The FunNotch preset's home *is* the two-row grid; its pinned page is the grid, not a
+            // bento page, so opening it never swaps straight to a page the way the other skins do.
+            let wanted = skin.usesFunNotchShell
+                ? NotchPage.home
+                : NotchPagingPolicy.defaultPage(
+                    aiTurnActive: AgentUsageService.shared.snapshot.activeTurn != nil,
+                    userPinnedPage: NotchPagingPolicy.storedPinnedPage(d),
+                    usesBoringHome: skin.opensDirectlyToBentoSuite
+                )
             let shown = NotchPage.visible(teleprompter: NotchPage.isEnabled(TeleprompterModel.enabledKey, in: d),
                                           mirror: NotchPage.isEnabled(CameraMirrorService.enabledKey, in: d))
             model.activePage = shown.contains(wanted.navigationPage) ? wanted : (shown.first ?? .home)

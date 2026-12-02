@@ -10,6 +10,8 @@ struct NotchHomeView: View {
     @ObservedObject var feed: LiveActivityFeed
     let metrics: NotchMetrics
     let calendarEnabled: Bool
+    /// The FunNotch grid shows the page bodies under its own header, so it turns this one off.
+    var showsHeader = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     static let forward = AnyTransition.asymmetric(
         insertion: .move(edge: .trailing).combined(with: .opacity),
@@ -21,8 +23,10 @@ struct NotchHomeView: View {
     var body: some View {
         VStack(spacing: 0) {
             // 59d: the battery card hangs out of the header, so the header must draw above the page.
-            NotchHeaderView(model: model, metrics: metrics)
-                .zIndex(1)
+            if showsHeader {
+                NotchHeaderView(model: model, metrics: metrics)
+                    .zIndex(1)
+            }
 
             Group {
                 switch model.activePage {

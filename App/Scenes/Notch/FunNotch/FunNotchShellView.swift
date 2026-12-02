@@ -88,22 +88,35 @@ struct FunNotchShellView: View {
             )
             .fill(FunNotchTheme.matteBlack)
 
-            VStack(spacing: 0) {
-                FunNotchHeader(model: model, metrics: metrics)
-                    .zIndex(1)
-                if contextSwitching, activeCase != .standard {
-                    contextChip
+            if model.activePage == .home {
+                VStack(spacing: 0) {
+                    FunNotchHeader(model: model, metrics: metrics)
+                        .zIndex(1)
+                    if contextSwitching, activeCase != .standard {
+                        contextChip
+                    }
+                    gridBody
+                        .padding(.top, 4)
                 }
-                gridBody
-                    .padding(.top, 4)
+                // The shape's flaring ears inset its body by `topFlaring` on each side, so the
+                // content keeps that plus the grid padding — inside the black, never on the
+                // transparent corner. The shape itself fills the panel.
+                .padding(.horizontal, NotchDesignSpec.openCornerRadii.topFlaring + 6)
+                // The header rides the ears, right under the screen edge, instead of sitting a row lower.
+                .padding(.top, 2)
+                .padding(.bottom, NotchDesignSpec.gridPadding.bottom)
+            } else {
+                // A tile or page icon that opens a page gets the real page: the grid is the home
+                // surface, not the only surface. `NotchHomeView` draws the bodies, its own header
+                // is off so the preset keeps this one (and the ears keep their roster).
+                VStack(spacing: 0) {
+                    FunNotchHeader(model: model, metrics: metrics)
+                    NotchHomeView(model: model, feed: feed, metrics: metrics,
+                                  calendarEnabled: true, showsHeader: false)
+                }
+                .padding(.horizontal, NotchDesignSpec.openCornerRadii.topFlaring + 6)
+                .padding(.top, 2)
             }
-            // The shape's flaring ears inset its body by `topFlaring` on each side, so the
-            // content keeps that plus the grid padding — inside the black, never on the
-            // transparent corner. The shape itself fills the panel.
-            .padding(.horizontal, NotchDesignSpec.openCornerRadii.topFlaring + 6)
-            // The header rides the ears, right under the screen edge, instead of sitting a row lower.
-            .padding(.top, 2)
-            .padding(.bottom, NotchDesignSpec.gridPadding.bottom)
         }
         .onAppear {
             telemetry.retain()
@@ -214,13 +227,18 @@ struct FunNotchShellView: View {
 private struct FunNotchHeader: View {
     @ObservedObject var model: NotchModel
     let metrics: NotchMetrics
-    @AppStorage(TeleprompterModel.enabledKey) private var teleprompterPage = false
     @AppStorage(CameraMirrorService.enabledKey) private var cameraMirrorPage = true
     @AppStorage(NotchPageLayout.defaultsKey) private var pageLayoutRaw = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Teleprompter is part of this preset whatever the global page switch says, so the roster is
+    /// the same on a fresh profile as on this one — no hidden runtime toggle holds it up. The page
+    /// order the user set and any page they hid still apply, and the other skins keep their own
+    /// `visible(teleprompter:)` behaviour because this is the FunNotch header only.
     private var pages: [NotchPage] {
-        NotchPage.visible(teleprompter: teleprompterPage, mirror: cameraMirrorPage)
+        NotchPage.visible(teleprompter: true,
+                          mirror: cameraMirrorPage,
+                          layout: NotchPageLayout(raw: pageLayoutRaw))
     }
 
     /// An odd count gives the extra icon to the left, so the two ears differ by one at most.
