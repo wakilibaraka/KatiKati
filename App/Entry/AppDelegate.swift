@@ -2080,31 +2080,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ]).joined(separator: "|")
     }
 
-    /// The forced modes are warned about as well as labelled: a toast the moment the switch flips.
-    private func showPlacementWarning(_ warning: DesktopPlacementSwitch.Warning) {
-        switch warning {
-        case .behindDock:
-            shortcutToast.show(
-                String(localized: "Widgets can now sit behind Dock II"),
-                symbol: warning.symbol,
-                seconds: 2.6
-            )
-        case .overlapping:
-            shortcutToast.show(
-                String(localized: "Widgets may now overlap each other"),
-                symbol: warning.symbol,
-                seconds: 2.6
-            )
-        }
-    }
-
     /// Settings › Desktop Layout: one call for both rows, so the reflow and the republish always
     /// happen together and the peer never reads a policy the boxes are not running.
     func applyPlacementPolicy(dockClearance raw: String, overlap overlapRaw: String, announce: Bool) {
         let outcome = DesktopPlacementSwitch(defaults: .standard)
             .apply(dockClearance: raw, overlap: overlapRaw)
         if announce {
-            for warning in outcome.warnings { showPlacementWarning(warning) }
+            // The forced modes are warned about as well as labelled: a toast the moment the switch
+            // flips, carrying the one copy the warning enum owns.
+            DesktopPlacementToast.present(outcome.warnings) { [shortcutToast] copy, symbol, seconds in
+                shortcutToast.show(copy, symbol: symbol, seconds: seconds)
+            }
         }
         refreshWidgetPlacement()
         NSLog(
@@ -2116,7 +2102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 let area = desktopCanvasCoordinator?.workArea(for: $0) ?? $0.visibleFrame
                 return "\(Int(area.width))x\(Int(area.height))"
             }.joined(separator: ","),
-            outcome.warnings.map(\.rawValue).joined(separator: ",")
+            outcome.warnings.map(\.copy).joined(separator: ",")
         )
     }
 

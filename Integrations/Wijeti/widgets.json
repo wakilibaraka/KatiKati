@@ -1,0 +1,68 @@
+{
+  "collection": "katikati",
+  "generatedFrom": "https://github.com/wakilibaraka/Wijeti/tree/main/widgets/katikati",
+  "catalog": "https://raw.githubusercontent.com/wakilibaraka/Wijeti/main/catalog/index.json",
+  "license": "GPL-3.0",
+  "widgets": [
+    {
+      "id": "katikati-desktop-to-do",
+      "name": "Desktop To-Do",
+      "katiKatiBox": "To-Do",
+      "category": "Productivity & Tasks",
+      "entry": "index.jsx",
+      "commandRisk": "none",
+      "path": "widgets/katikati/desktop-to-do",
+      "thumbnail": "https://raw.githubusercontent.com/wakilibaraka/Wijeti/main/media/thumbs/katikati-desktop-to-do.jpg"
+    },
+    {
+      "id": "katikati-quick-capture",
+      "name": "Quick Capture",
+      "katiKatiBox": "Scratch box",
+      "category": "Productivity & Tasks",
+      "entry": "index.jsx",
+      "commandRisk": "none",
+      "path": "widgets/katikati/quick-capture",
+      "thumbnail": "https://raw.githubusercontent.com/wakilibaraka/Wijeti/main/media/thumbs/katikati-quick-capture.jpg"
+    },
+    {
+      "id": "katikati-year-progress",
+      "name": "Year Progress",
+      "katiKatiBox": "Year progress",
+      "category": "Productivity & Tasks",
+      "entry": "index.jsx",
+      "commandRisk": "read-only",
+      "path": "widgets/katikati/year-progress",
+      "thumbnail": "https://raw.githubusercontent.com/wakilibaraka/Wijeti/main/media/thumbs/katikati-year-progress.jpg"
+    },
+    {
+      "id": "katikati-word-of-the-day",
+      "name": "Word of the Day",
+      "katiKatiBox": "Word of the Day",
+      "category": "Minimal & Quotes",
+      "entry": "index.jsx",
+      "commandRisk": "read-only",
+      "path": "widgets/katikati/word-of-the-day",
+      "thumbnail": "https://raw.githubusercontent.com/wakilibaraka/Wijeti/main/media/thumbs/katikati-word-of-the-day.jpg"
+    },
+    {
+      "id": "katikati-storage-glance",
+      "name": "Storage Glance",
+      "katiKatiBox": "Disk box",
+      "category": "System & Telemetry",
+      "entry": "index.jsx",
+      "commandRisk": "read-only",
+      "path": "widgets/katikati/storage-glance",
+      "thumbnail": "https://raw.githubusercontent.com/wakilibaraka/Wijeti/main/media/thumbs/katikati-storage-glance.jpg"
+    },
+    {
+      "id": "katikati-keep-awake",
+      "name": "Keep Awake",
+      "katiKatiBox": "Sleep box",
+      "category": "System & Telemetry",
+      "entry": "index.jsx",
+      "commandRisk": "read-only",
+      "path": "widgets/katikati/keep-awake",
+      "thumbnail": "https://raw.githubusercontent.com/wakilibaraka/Wijeti/main/media/thumbs/katikati-keep-awake.jpg"
+    }
+  ]
+}

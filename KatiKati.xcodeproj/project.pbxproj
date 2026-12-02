@@ -1548,6 +1548,7 @@
 		A0000000000000000000A1D2 /* AppRemoval.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000A1D0 /* AppRemoval.swift */; };
 		A0000000000000000000A1E1 /* AppRemovalPlannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000A1E0 /* AppRemovalPlannerTests.swift */; };
 		EE0000000000000000000047 /* ShortcutToastPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000046 /* ShortcutToastPresenter.swift */; };
+		EE4400000000000000000048 /* ShortcutToastPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000046 /* ShortcutToastPresenter.swift */; };
 		EE0000000000000000000049 /* QuickToggles.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000048 /* QuickToggles.swift */; };
 		EE000000000000000000004A /* QuickToggles.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE0000000000000000000048 /* QuickToggles.swift */; };
 		EE000000000000000000004C /* QuickTogglesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE000000000000000000004B /* QuickTogglesTests.swift */; };
@@ -4542,6 +4543,7 @@
 				A0000000000000000000C811 /* KeepAwakePolicyTests.swift in Sources */,
 				A0000000000000000000C802 /* KeepAwakePolicy.swift in Sources */,
 				BB0A0000000000000000A003 /* WijetiBridgeTests.swift in Sources */,
+				EE4400000000000000000048 /* ShortcutToastPresenter.swift in Sources */,
 				BB0A0000000000000000A001 /* WijetiBridge.swift in Sources */,
 				BB0A0000000000000000A00B /* SurfaceDelegation.swift in Sources */,
 				BB0A0000000000000000A013 /* WijetiWidgetPresets.swift in Sources */,
