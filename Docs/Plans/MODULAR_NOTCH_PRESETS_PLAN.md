@@ -14,7 +14,8 @@ Updated 2026-12-02. Integrate verified implementation on `main`. Resume from the
 | Phase 2 | Rebased the existing account integration and replaced the old notch AI presentation on the stored `aiTracker = 2` route. Activity shows measured turns and supports provider filtering. Limits shows each account, cached observations, windows and reset times. Issues shows approvals, failed refreshes and reconnect entry points. Remaining items are listed below. |
 | Phase 3 | Workspace, Spacious and Lintel use the shared notch host. Per-display style and placement are independent. See the Phase 3 implementation and acceptance receipt below. |
 | Phase 4 | Native widget pages and independent Home and Dock assignments are implemented. The stable navigation migration, expanded widget catalog, Wijeti renderer contract and live acceptance remain open. |
-| Phases 5–10 | Pending under this plan. |
+| Phase 5 | Started the versioned declarative appearance format and accessibility-aware plate resolution. |
+| Phases 6–10 | Pending under this plan. |
 
 ### Connected-display baseline
 
@@ -186,6 +187,8 @@ This is the first major feature after the registry. Use D04, D05, D02, D03, D08,
 - [ ] **4.4 · Make Wijeti widgets usable in the notch and Dock.** Match the six KatiKati Originals in the checked-in export first, and offer their native KatiKati equivalents plus the four compatible preset styles. Next, add actual eligible Wijeti widgets through negotiated peer capabilities. Extend the canonical contract in Wijeti first, then sync the vendored bridge with a version/capability check. Publish namespaced opt-in descriptor and safe typed display data/actions; a new field must round-trip with the old peer. Keep each peer as the sole writer of its state file and preserve redactions. Render supported types locally. For unsupported widgets show a clear unavailable state or Open in Wijeti. Never infer that desktop publication can embed a foreign window, JavaScript program, or desktop overlay. Test missing/stopped/old/new peers and display disconnect without losing placements or restarting services.
 - [~] **4.5 · Integrate across Dock and notch.** Mount pages in the existing notch host and Dock widget/dashboard containers. Built-in pages remain restorable. The Widgets gallery distinguishes origin and supported surface, previews editable settings, and shows the reason for an unsupported placement. Demonstrate a page with both sources, a replacement of an existing page, and separate Dock and notch layouts surviving relaunch and import/export.
 
+**Follow-up** — The editor now reorders and hides custom pages. Hidden or empty assigned pages fall back to their built-in surface while retaining their assignments. Showing or refilling the page restores it. Canonical Wijeti commit `a0a3188` updates wallpaper fields in the existing peer state so those writes preserve the published widget catalog and its placement settings. Its 11 bridge tests passed. Inline widget capability negotiation and rendering remain open.
+
 **Acceptance** — A user makes a page with Music, Calendar, Weather and a compatible Wijeti widget, replaces Home with that page’s contents, adds another page to the Dock dashboard, and restores the original Home without touching the widget’s data. The same layout editor exposes keyboard placement and shows what will fit before saving.
 
 ### Phase 4 implementation receipt
@@ -198,9 +201,14 @@ This is the first major feature after the registry. Use D04, D05, D02, D03, D08,
 
 ## Phase 5 · Shared themes and faithful previews
 
-- [ ] **5.1 · Theme schema and migration.** Separate preset, display mode, layout, and appearance. Add a versioned declarative theme schema with stable IDs and safe fallback, resolved palette, typography, spacing, icon treatment, material, and control roles. Preserve existing per-display appearance and Follow Dock Theme. Keep solid seam treatment over a real cutout, allow color on detached content, honor Increase Contrast and Reduce Transparency, and gate Liquid Glass on the minimum supported OS. Reject untrusted file paths and executable content.
+- [~] **5.1 · Theme schema and migration.** Separate preset, display mode, layout, and appearance. Add a versioned declarative theme schema with stable IDs and safe fallback, resolved palette, typography, spacing, icon treatment, material, and control roles. Preserve existing per-display appearance and Follow Dock Theme. Keep solid seam treatment over a real cutout, allow color on detached content, honor Increase Contrast and Reduce Transparency, and gate Liquid Glass on the minimum supported OS. Reject untrusted file paths and executable content.
 - [ ] **5.2 · Expand the library.** Add searchable Editorial, Classics, Ghostty, Base16, Gogh, and Custom groups with licensed palettes, light/dark filters, readable-ink fallback, duplicate detection, and lazy decoding. Bundle original/cleared Snow, Autumn and Night Lake scenes and more once cleared. Map ILoveNotch’s Paper, Terminal, Brutal, Hi-Fi, and other distinct looks to KatiKati recipes that style the whole surface. Retain independent widget layouts including **Media, Focus, Daily, Developer, System, and Minimal**. Link every bundled third-party asset and attribution in `NOTICE`. D01, D13
 - [ ] **5.3 · Edit and preview accurately.** Add swatches, favorites, shuffle from the filtered collection, per-theme resets, import/export, and controls for colors, accents, fonts, icon style, glass, blur, gradients, images, borders, corners, density, and controls. Use the same runtime view/geometry and a deterministic sample feed for collapsed, expanded, HUD and external previews. Use localized names for Settings and controls. Decode artwork and theme thumbnails off the main thread, cache by revision, and render scenes only while visible. Import fixtures cover unknown versions, malicious paths, missing assets, duplicates, and interrupted writes.
+
+### Phase 5 starter receipt
+
+- The existing plate appearance has a versioned Codable format with strict hex validation. Existing preferences still resolve through their current keys. The legacy notch plate uses an opaque tint when Reduce Transparency is active and raises rim contrast when Increase Contrast is active.
+- Theme storage and editing, per-display recipes, unified rendering across the other shells, preview parity and palette libraries remain open.
 
 ## Phase 6 · Teleprompter page and playback
 

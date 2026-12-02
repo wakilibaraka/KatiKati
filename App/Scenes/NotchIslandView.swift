@@ -105,6 +105,8 @@ struct NotchIslandView: View {
     @AppStorage(NotchHUDPresentation.showPercentageKey) private var showHUDPercentage = true
     @AppStorage(NotchMusicGlow.defaultsKey) private var glowStyle = NotchMusicGlow.default.rawValue
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
     /// NS-2: the stored plate look, read straight from defaults so Settings repaints the notch live.
     @AppStorage(NotchSurfaceAppearance.StorageKey.preset) private var surfacePresetRaw = NotchColorPreset.oledBlack.rawValue
     @AppStorage(NotchSurfaceAppearance.StorageKey.customHex) private var surfaceCustomHex = NotchSurfaceAppearance.defaultCustomHex
@@ -161,10 +163,17 @@ struct NotchIslandView: View {
 
     private var plateContentScheme: ColorScheme {
         guard !environment.forcesDarkInk else { return .dark }
-        let plate = surfaceAppearance.effectiveAppearance(
-            isLowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled).baseColor
+        let plate = resolvedPlate.baseColor
         let luminance = 0.2126 * plate.r + 0.7152 * plate.g + 0.0722 * plate.b
         return luminance > 0.55 ? .light : .dark
+    }
+
+    private var resolvedPlate: ResolvedNotchSurface {
+        surfaceAppearance.effectiveAppearance(
+            isLowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled,
+            reduceTransparency: reduceTransparency,
+            increaseContrast: contrast == .increased
+        )
     }
 
     var body: some View {
@@ -241,9 +250,7 @@ struct NotchIslandView: View {
             : .spring(response: spring.response, dampingFraction: spring.dampingRatio, blendDuration: 0)
         let size = expanded ? model.openSize : model.closedSize
         let reveal = reduceMotion ? AnyTransition.opacity : style.contentTransition
-        let surface = surfaceAppearance.effectiveAppearance(
-            isLowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled
-        )
+        let surface = resolvedPlate
         let maskShape = NotchContinuousMaskShape(
             topCornerRadius: calculatedLayout.topCornerRadius,
             bottomCornerRadius: calculatedLayout.bottomCornerRadius,

@@ -304,3 +304,18 @@ final class NotchFallbackPlanTests: XCTestCase {
         XCTAssertEqual(leftOpen.panelFrame.maxY, 900 - 32)
     }
 }
+
+extension NotchFallbackPlanTests {
+    func testNotchAppearanceRecipeAndAccessibilityResolution() throws {
+        let appearance = NotchSurfaceAppearance(preset: .custom, customHex: "#224466", transparency: 0.6)
+        let data = try JSONEncoder().encode(appearance)
+        let restored = try JSONDecoder().decode(NotchSurfaceAppearance.self, from: data)
+        XCTAssertEqual(restored, appearance)
+        let resolved = restored.effectiveAppearance(isLowPowerMode: false, reduceTransparency: true, increaseContrast: true)
+        XCTAssertEqual(resolved.baseOpacity, 1)
+        XCTAssertFalse(resolved.shouldRenderBlurMaterial)
+        XCTAssertGreaterThan(resolved.rimOpacity, appearance.preset.rimOpacity)
+        let invalid = Data(#"{"version":1,"preset":"custom","customHex":"../wallpaper.jpg","transparency":0}"#.utf8)
+        XCTAssertThrowsError(try JSONDecoder().decode(NotchSurfaceAppearance.self, from: invalid))
+    }
+}

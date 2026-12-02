@@ -254,7 +254,10 @@ struct ResolvedNotchSurface: Equatable, Sendable {
 
 /// The notch's stored surface look. Defaults to **fully opaque OLED black**: nothing behind the notch
 /// shows through unless the owner asks for it.
-struct NotchSurfaceAppearance: Equatable, Sendable {
+struct NotchSurfaceAppearance: Equatable, Codable, Sendable {
+    private static let schemaVersion = 1
+    private let version = Self.schemaVersion
+    private enum CodingKeys: String, CodingKey { case version, preset, customHex, transparency }
     static let transparencyRange: ClosedRange<Double> = 0.0...0.85
     static let defaultTransparency = 0.0
     static let defaultCustomHex = "#000000"
@@ -277,6 +280,25 @@ struct NotchSurfaceAppearance: Equatable, Sendable {
         self.transparency = transparency
     }
 
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        guard try values.decode(Int.self, forKey: .version) == Self.schemaVersion else {
+            throw DecodingError.dataCorruptedError(forKey: .version, in: values, debugDescription: "Unsupported notch appearance version")
+        }
+        let hex = try values.decode(String.self, forKey: .customHex)
+        let digits = hex.hasPrefix("#") ? hex.dropFirst() : hex[...]
+        guard (digits.count == 6 || digits.count == 8), digits.utf8.allSatisfy({
+            (48...57).contains($0) || (65...70).contains($0) || (97...102).contains($0)
+        }) else {
+            throw DecodingError.dataCorruptedError(forKey: .customHex, in: values, debugDescription: "Invalid notch color")
+        }
+        self.init(
+            preset: try values.decode(NotchColorPreset.self, forKey: .preset),
+            customHex: hex,
+            transparency: try values.decode(Double.self, forKey: .transparency)
+        )
+    }
+
     /// Anything stored, however old or hand-edited, lands inside the slider's own range.
     var clampedTransparency: Double {
         guard transparency.isFinite else { return Self.defaultTransparency }
@@ -286,9 +308,13 @@ struct NotchSurfaceAppearance: Equatable, Sendable {
     /// Low Power Mode is opaque OLED black whatever is stored: no blur pass, no tint. Everything else is
     /// the clamped stored value, with the blur material existing only once the plate is actually
     /// see-through.
-    func effectiveAppearance(isLowPowerMode: Bool) -> ResolvedNotchSurface {
+    func effectiveAppearance(
+        isLowPowerMode: Bool,
+        reduceTransparency: Bool = false,
+        increaseContrast: Bool = false
+    ) -> ResolvedNotchSurface {
         let preset = isLowPowerMode ? NotchColorPreset.oledBlack : self.preset
-        let transparency = isLowPowerMode ? Self.defaultTransparency : clampedTransparency
+        let transparency = isLowPowerMode || reduceTransparency ? Self.defaultTransparency : clampedTransparency
         let base = preset == .custom ? NotchHexColor.rgba(customHex) : preset.baseHex
         let rim = preset == .custom ? NotchHexColor.rim(for: base) : preset.rimHex
         let baseOpacity = 1.0 - transparency
@@ -297,7 +323,7 @@ struct NotchSurfaceAppearance: Equatable, Sendable {
             baseColor: DockRGBA(r: base.r, g: base.g, b: base.b, a: 1),
             baseOpacity: baseOpacity,
             rimColor: DockRGBA(r: rim.r, g: rim.g, b: rim.b, a: 1),
-            rimOpacity: preset.rimOpacity,
+            rimOpacity: increaseContrast ? max(0.55, preset.rimOpacity) : preset.rimOpacity,
             transparency: transparency,
             shouldRenderBlurMaterial: transparency > 0.001,
             isPowerSavingOpaque: isLowPowerMode
