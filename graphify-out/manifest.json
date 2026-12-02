@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796221255.9012632,
-    "seen": 1796221271.5166771,
-    "ast_hash": "6ec4213b09caebc8b62afdf9eec74369",
+    "mtime": 1796222063.043024,
+    "seen": 1796222083.58436,
+    "ast_hash": "dda077c3cac8e1cf5237818c52603c1a",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -10215,6 +10215,54 @@
     "mtime": 1796221208.27236,
     "seen": 1796221271.516908,
     "ast_hash": "6bc9328bf6aa116c221fabe41cff66e3",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/1.4/observations.txt": {
+    "mtime": 1796221987.324521,
+    "seen": 1796222083.584363,
+    "ast_hash": "53743f54cbc5b8249516008399732761",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/1.4/display-resize-1920x1200-after.png": {
+    "mtime": 1796222000.050416,
+    "seen": 1796222083.584598,
+    "ast_hash": "7841109da1356a973132be6f28c3d89f",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/1.4/drag-pinned-hold.png": {
+    "mtime": 1796221987.314742,
+    "seen": 1796222083.584599,
+    "ast_hash": "65b71c18ca4e15058efdc09b08869188",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/1.4/drag-released-collapsed.png": {
+    "mtime": 1796221987.3181796,
+    "seen": 1796222083.5846,
+    "ast_hash": "0e18f48dad1fab56532356c43b0736a7",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/1.4/hud-after-close-after.png": {
+    "mtime": 1796221935.3167696,
+    "seen": 1796222083.5846012,
+    "ast_hash": "78d2a07de05fddd4f4908c93a42cf08d",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/1.4/hud-collapsed-after.png": {
+    "mtime": 1796221935.203711,
+    "seen": 1796222083.584602,
+    "ast_hash": "164839e2e9c357a7bba0eaf0f4f39334",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/1.4/hud-collapsed-before.png": {
+    "mtime": 1796221935.144812,
+    "seen": 1796222083.5846028,
+    "ast_hash": "3f6b5480678acca3c91355411334c512",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/1.4/hud-mid-close-after.png": {
+    "mtime": 1796221935.2606087,
+    "seen": 1796222083.5846028,
+    "ast_hash": "f91e9598bf447905e738813392ca5789",
     "semantic_hash": ""
   }
 }
