@@ -52,10 +52,13 @@ struct FunNotchDialView: View {
                     .rotationEffect(.degrees(-90))
                 VStack(spacing: 0) {
                     Text(verbatim: session.label(at: now))
-                        .font(FunNotchTheme.mono(compact ? 11 : 16, weight: .semibold))
+                        .font(FunNotchTheme.mono(compact ? 10 : 16, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.5)
+                        // Stopwatch labels are two characters longer than the countdown's: keep the
+                        // text inside the ring instead of letting it run over the stroke.
+                        .frame(width: diameter - (compact ? 13 : 34))
                     if let last = session.laps.last {
                         Text(verbatim: "L\(last.index)")
                             .font(FunNotchTheme.mono(compact ? 7 : 8, weight: .medium))
