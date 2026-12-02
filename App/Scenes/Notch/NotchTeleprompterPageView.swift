@@ -4,14 +4,17 @@ import SwiftUI
 // the floating window (button at the right of the controls).
 
 struct NotchTeleprompterPageView: View {
+    @State private var presenter = UUID()
+
     var body: some View {
-        TeleprompterView(compact: true)
+        TeleprompterView(presenter: presenter, compact: true)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(NotchDesignSpec.cardPadding)
             .background(
                 RoundedRectangle(cornerRadius: NotchDesignSpec.cardCornerRadius, style: .continuous)
                     .fill(Color.white.opacity(NotchDesignSpec.cardFillOpacity))
             )
-            .onDisappear { TeleprompterModel.shared.pause() }
+            .onAppear { TeleprompterModel.shared.present(presenter) }
+            .onDisappear { TeleprompterModel.shared.dismiss(presenter) }
     }
 }

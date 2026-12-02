@@ -11,6 +11,8 @@ private struct ScriptHeightKey: PreferenceKey {
 
 struct TeleprompterScrollArea: View {
     @ObservedObject var model: TeleprompterModel
+    let presenter: UUID
+    @State private var scriptHeight = 0.0
 
     var body: some View {
         GeometryReader { geo in
@@ -26,7 +28,7 @@ struct TeleprompterScrollArea: View {
                         .frame(width: max(geo.size.width - 28, 10))
                         .fixedSize(horizontal: false, vertical: true)
                         .background(GeometryReader { Color.clear.preference(key: ScriptHeightKey.self, value: $0.size.height) })
-                        .offset(y: geo.size.height * 0.35 - model.scroll.offset)
+                        .offset(y: geo.size.height * 0.35 - model.progress * scriptHeight)
                 }
                 // Eye-line marker: where the line being read should sit, just under the camera.
                 HStack {
@@ -40,7 +42,13 @@ struct TeleprompterScrollArea: View {
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
             .clipped()
-            .onPreferenceChange(ScriptHeightKey.self) { model.contentHeight = Double($0) }
+            .onPreferenceChange(ScriptHeightKey.self) {
+                scriptHeight = Double($0)
+                model.reportHeight(scriptHeight, from: presenter)
+            }
+            .onChange(of: model.activePresenter, initial: true) { _, _ in
+                model.reportHeight(scriptHeight, from: presenter)
+            }
             .scaleEffect(x: model.mirrored ? -1 : 1, y: 1)
         }
     }
@@ -48,6 +56,7 @@ struct TeleprompterScrollArea: View {
 
 struct TeleprompterView: View {
     @ObservedObject var model = TeleprompterModel.shared
+    let presenter: UUID
     var compact = false
     @State private var editing = false
     @StateObject private var reader = LinkReaderModel()
@@ -59,7 +68,8 @@ struct TeleprompterView: View {
             } else if editing && !compact {
                 TextEditor(text: $model.script).font(.system(size: 13)).frame(minHeight: 120)
             } else {
-                TeleprompterScrollArea(model: model)
+                TeleprompterScrollArea(model: model, presenter: presenter)
+                    .onDisappear { model.reportHeight(0, from: presenter) }
             }
             controls
             if !compact && !reader.isActive && !model.links.isEmpty { linkChips }
@@ -69,16 +79,23 @@ struct TeleprompterView: View {
         .colorScheme(.dark)
     }
 
+    private var playsHere: Bool { model.activePresenter == presenter && model.isPlaying }
+
     private var controls: some View {
         HStack(spacing: 10) {
-            Button { model.togglePlay() } label: { Image(systemName: model.isPlaying ? "pause.fill" : "play.fill") }
+            Button { model.togglePlay(from: presenter) } label: { Image(systemName: playsHere ? "pause.fill" : "play.fill") }
+                .disabled(editing || reader.isActive)
                 .keyboardShortcut(.space, modifiers: [])
-                .accessibilityLabel(model.isPlaying ? Text("Pause") : Text("Play"))
+                .accessibilityLabel(playsHere ? Text("Pause") : Text("Play"))
             Button { model.restart() } label: { Image(systemName: "backward.end.fill") }
                 .accessibilityLabel(Text("Restart"))
             if !compact {
-                Button { model.nudge(-120) } label: { Image(systemName: "chevron.up") }.accessibilityLabel(Text("Back"))
-                Button { model.nudge(120) } label: { Image(systemName: "chevron.down") }.accessibilityLabel(Text("Forward"))
+                Button { model.nudge(-120) } label: { Image(systemName: "chevron.up") }
+                    .accessibilityLabel(Text("Back"))
+                    .disabled(model.activePresenter != presenter || editing || reader.isActive)
+                Button { model.nudge(120) } label: { Image(systemName: "chevron.down") }
+                    .accessibilityLabel(Text("Forward"))
+                    .disabled(model.activePresenter != presenter || editing || reader.isActive)
                 Divider().frame(height: 14)
                 Image(systemName: "hare").foregroundColor(.white.opacity(0.6))
                 Slider(value: $model.wpm, in: TeleprompterSpeed.wpmRange).frame(width: 90)
@@ -88,7 +105,10 @@ struct TeleprompterView: View {
                 Toggle(isOn: $model.mirrored) { Image(systemName: "arrow.left.and.right.righttriangle.left.righttriangle.right") }
                     .toggleStyle(.button).accessibilityLabel(Text("Mirror"))
                 Spacer(minLength: 0)
-                Button(editing ? "Done" : "Edit") { editing.toggle(); model.pause() }
+                Button(editing ? "Done" : "Edit") {
+                    editing.toggle()
+                    if playsHere { model.pause() }
+                }
             } else {
                 Spacer(minLength: 0)
                 Button { TeleprompterWindowController.shared.show() } label: { Image(systemName: "rectangle.expand.vertical") }
@@ -103,7 +123,10 @@ struct TeleprompterView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
                 ForEach(model.links, id: \.self) { url in
-                    Button { reader.open(url) } label: {
+                    Button {
+                        if playsHere { model.pause() }
+                        reader.open(url)
+                    } label: {
                         Label(url.host ?? url.absoluteString, systemImage: "link")
                             .font(.system(size: 11, weight: .medium))
                             .padding(.horizontal, 8).padding(.vertical, 4)

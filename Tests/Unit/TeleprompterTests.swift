@@ -14,6 +14,46 @@ final class TeleprompterTests: XCTestCase {
         NotchPage.migrateTeleprompterDefaultOff(in: d)
         XCTAssertTrue(d.bool(forKey: TeleprompterModel.enabledKey), "a later explicit opt-in survives")
     }
+    @MainActor
+    func testPlaybackHandsOffAndStopsWhenLastPresenterCloses() {
+        let suite = "TeleprompterPlaybackTests.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set("A saved script", forKey: "com.katikati.teleprompter.script")
+        let model = TeleprompterModel(defaults: defaults)
+        let notch = UUID()
+        let floating = UUID()
+        let inactiveNotch = UUID()
+
+        model.present(notch)
+        model.present(inactiveNotch)
+        model.reportHeight(400, from: notch)
+        model.reportHeight(900, from: inactiveNotch)
+        model.nudge(100)
+        model.togglePlay(from: notch)
+        model.present(floating, takeOver: true)
+        model.reportHeight(800, from: floating)
+        XCTAssertEqual(model.activePresenter, floating)
+        XCTAssertTrue(model.isPlaying)
+        XCTAssertEqual(model.progress, 0.25)
+
+        model.dismiss(inactiveNotch)
+        model.dismiss(floating)
+        XCTAssertEqual(model.activePresenter, notch)
+        XCTAssertTrue(model.isPlaying)
+        model.dismiss(notch)
+        XCTAssertNil(model.activePresenter)
+        XCTAssertFalse(model.isPlaying)
+        XCTAssertEqual(model.progress, 0.25)
+
+        model.present(floating, takeOver: true)
+        model.togglePlay(from: floating)
+        model.script = "New script"
+        XCTAssertEqual(model.progress, 0)
+        XCTAssertFalse(model.isPlaying)
+        XCTAssertEqual(defaults.string(forKey: "com.katikati.teleprompter.script"), "New script")
+    }
+
     func testSpeedScalesWithWPMAndFont() {
         let slow = TeleprompterSpeed.pointsPerSecond(wpm: 100, fontSize: 30)
         XCTAssertGreaterThan(TeleprompterSpeed.pointsPerSecond(wpm: 200, fontSize: 30), slow)

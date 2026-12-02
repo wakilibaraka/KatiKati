@@ -6,6 +6,8 @@ All notable changes to KatiKati are documented in this file.
 
 ### Changed — modular notch
 
+- Hand off the current teleprompter position between the notch and floating reader, and pause when the last reader closes.
+
 - Create and reorder native widget pages in Notch Settings, assign separate pages to Home and the Dock Widgets popover, and restore the built-in Home.
 - Hide or reorder custom widget pages while retaining their surface assignments. Notch plates now respect Reduce Transparency and Increase Contrast.
 - Added Workspace, Spacious and Lintel notch presets. Notchless displays can use a floating pill, attached bar, wide bar, auto-hide or HUD-only placement separately from their preset.

@@ -12,20 +12,29 @@ final class TeleprompterModel: ObservableObject {
     private static let fontKey = "com.katikati.teleprompter.font"
     private static let mirrorKey = "com.katikati.teleprompter.mirror"
 
-    @Published var script: String { didSet { UserDefaults.standard.set(script, forKey: Self.scriptKey) } }
-    @Published var wpm: Double { didSet { UserDefaults.standard.set(wpm, forKey: Self.wpmKey) } }
-    @Published var fontSize: Double { didSet { UserDefaults.standard.set(fontSize, forKey: Self.fontKey) } }
-    @Published var mirrored: Bool { didSet { UserDefaults.standard.set(mirrored, forKey: Self.mirrorKey) } }
-    @Published private(set) var scroll = TeleprompterScroll()
+    @Published var script: String {
+        didSet {
+            guard script != oldValue else { return }
+            defaults.set(script, forKey: Self.scriptKey)
+            pause()
+            restart()
+        }
+    }
+    @Published var wpm: Double { didSet { defaults.set(wpm, forKey: Self.wpmKey) } }
+    @Published var fontSize: Double { didSet { defaults.set(fontSize, forKey: Self.fontKey) } }
+    @Published var mirrored: Bool { didSet { defaults.set(mirrored, forKey: Self.mirrorKey) } }
+    @Published private(set) var progress = 0.0
     @Published private(set) var isPlaying = false
-    /// Laid-out height of the script, reported by the view.
-    var contentHeight = 0.0
+    @Published private(set) var activePresenter: UUID?
 
+    private let defaults: UserDefaults
+    private var presenters: [UUID] = []
+    private var contentHeight = 0.0
     private var timer: Timer?
-    private var last = Date()
+    private var last = ProcessInfo.processInfo.systemUptime
 
-    private init() {
-        let d = UserDefaults.standard
+    init(defaults d: UserDefaults = .standard) {
+        defaults = d
         script = d.string(forKey: Self.scriptKey) ?? ""
         wpm = (d.object(forKey: Self.wpmKey) as? Double).map { min(max($0, TeleprompterSpeed.wpmRange.lowerBound), TeleprompterSpeed.wpmRange.upperBound) } ?? TeleprompterSpeed.defaultWPM
         fontSize = (d.object(forKey: Self.fontKey) as? Double).map { min(max($0, TeleprompterSpeed.fontRange.lowerBound), TeleprompterSpeed.fontRange.upperBound) } ?? TeleprompterSpeed.defaultFont
@@ -34,13 +43,44 @@ final class TeleprompterModel: ObservableObject {
 
     var links: [URL] { ScriptLinks.urls(in: script) }
 
-    func togglePlay() { isPlaying ? pause() : play() }
+    func present(_ id: UUID, takeOver: Bool = false) {
+        if !presenters.contains(id) { presenters.append(id) }
+        if activePresenter == nil || takeOver { activate(id) }
+    }
 
-    func play() {
-        guard !isPlaying, !script.isEmpty else { return }
-        if scroll.offset >= contentHeight, contentHeight > 0 { scroll.reset() }
+    func dismiss(_ id: UUID) {
+        presenters.removeAll { $0 == id }
+        guard activePresenter == id else { return }
+        activate(presenters.last)
+        if activePresenter == nil { pause() }
+    }
+
+    private func activate(_ id: UUID?) {
+        guard id != activePresenter else { return }
+        contentHeight = 0
+        activePresenter = id
+    }
+
+    func reportHeight(_ height: Double, from id: UUID) {
+        guard id == activePresenter, height.isFinite, height >= 0 else { return }
+        contentHeight = height
+    }
+
+    func togglePlay(from id: UUID) {
+        guard presenters.contains(id) else { return }
+        if activePresenter == id && isPlaying {
+            pause()
+        } else {
+            activate(id)
+            play()
+        }
+    }
+
+    private func play() {
+        guard activePresenter != nil, !isPlaying, !script.isEmpty else { return }
+        if progress >= 1 { restart() }
         isPlaying = true
-        last = Date()
+        last = ProcessInfo.processInfo.systemUptime
         let t = Timer(timeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
@@ -53,14 +93,29 @@ final class TeleprompterModel: ObservableObject {
         timer?.invalidate(); timer = nil
     }
 
-    func restart() { scroll.reset(); objectWillChange.send() }
+    func restart() { progress = 0 }
 
-    func nudge(_ points: Double) { scroll.nudge(points, contentHeight: contentHeight) }
+    private var laidOutScroll: TeleprompterScroll {
+        var scroll = TeleprompterScroll()
+        scroll.nudge(progress * contentHeight, contentHeight: contentHeight)
+        return scroll
+    }
+
+    func nudge(_ points: Double) {
+        guard contentHeight > 0 else { return }
+        var scroll = laidOutScroll
+        scroll.nudge(points, contentHeight: contentHeight)
+        progress = scroll.offset / contentHeight
+    }
 
     private func tick() {
-        let now = Date()
-        let more = scroll.advance(dt: now.timeIntervalSince(last), wpm: wpm, fontSize: fontSize, contentHeight: contentHeight)
+        let now = ProcessInfo.processInfo.systemUptime
+        let elapsed = now - last
         last = now
+        guard contentHeight > 0 else { return }
+        var scroll = laidOutScroll
+        let more = scroll.advance(dt: elapsed, wpm: wpm, fontSize: fontSize, contentHeight: contentHeight)
+        progress = scroll.offset / contentHeight
         if !more { pause() }
     }
 }

@@ -1,13 +1,13 @@
 import AppKit
 import SwiftUI
 
-// Phase 37b — the floating teleprompter window. Resizable, always on top, and kept out of screen
-// captures and shares (`sharingType = .none`) so reading from it never shows up in a recording.
+// The floating presenter owns its window lifecycle, including AppKit's close button.
 
 @MainActor
-final class TeleprompterWindowController {
+final class TeleprompterWindowController: NSObject, NSWindowDelegate {
     static let shared = TeleprompterWindowController()
     private var window: NSWindow?
+    private let presenter = UUID()
 
     func show() {
         if window == nil {
@@ -17,15 +17,24 @@ final class TeleprompterWindowController {
             w.level = .floating
             w.isReleasedWhenClosed = false
             w.sharingType = .none
+            w.delegate = self
             w.hidesOnDeactivate = false
             w.backgroundColor = .black
-            w.contentView = NSHostingView(rootView: TeleprompterView())
+            w.contentView = NSHostingView(rootView: TeleprompterView(presenter: presenter))
             w.setFrameAutosaveName("KatiKatiTeleprompter")
             w.center()
             window = w
         }
         window?.makeKeyAndOrderFront(nil)
+        TeleprompterModel.shared.present(presenter, takeOver: true)
     }
 
-    func hide() { window?.orderOut(nil); TeleprompterModel.shared.pause() }
+    func hide() {
+        window?.orderOut(nil)
+        TeleprompterModel.shared.dismiss(presenter)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        TeleprompterModel.shared.dismiss(presenter)
+    }
 }
