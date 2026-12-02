@@ -140,6 +140,8 @@ struct AgentLiveTurn: Equatable, Identifiable, Sendable {
     var cost: Double
     var isActive: Bool
     var activeTool: AgentToolCall? = nil
+
+    var providerScopedID: String { provider.rawValue + ":" + id }
 }
 
 /// Active tool invocation by an agent (e.g., Read, Edit, Bash).
@@ -282,6 +284,18 @@ struct AgentUsageSnapshot: Equatable, Sendable {
     /// Most recent measured model across turns — the idle title. Nil when nothing measured.
     var lastMeasuredModel: String? {
         recentTurns.sorted(by: { $0.lastActivity > $1.lastActivity }).first?.model
+    }
+
+    var distinctRecentTurns: [AgentLiveTurn] {
+        let observations = recentTurns + [activeTurn].compactMap { $0 }
+        let newest = Dictionary(observations.map { ($0.providerScopedID, $0) }, uniquingKeysWith: { prior, next in
+            prior.lastActivity > next.lastActivity ? prior : next
+        })
+        return newest.values.sorted {
+            if $0.isActive != $1.isActive { return $0.isActive }
+            if $0.lastActivity != $1.lastActivity { return $0.lastActivity > $1.lastActivity }
+            return $0.providerScopedID < $1.providerScopedID
+        }
     }
 
     /// Formatted cost string, e.g. "$1.42"
@@ -473,6 +487,7 @@ struct AIQuotaAccount: Equatable, Identifiable {
     let observedAt: Date?
     let needsReconnect: Bool
     let windows: [AIQuota]
+    var refreshFailed = false
 
     var headline: AIQuota? {
         let current = windows.filter { $0.current && $0.fraction != nil }

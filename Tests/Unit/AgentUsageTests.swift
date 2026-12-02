@@ -22,6 +22,19 @@ final class AgentUsageTests: XCTestCase {
         XCTAssertEqual(resets.map(\.quota.estimated), [true, false])
     }
 
+    func testRecentActivityKeepsNewestObservationAndSeparatesProviders() {
+        let start = Date(timeIntervalSince1970: 1000)
+        let active = AgentLiveTurn(id: "same", provider: .codex, model: "model", project: "project",
+                                   started: start, lastActivity: start, tokens: .init(), cost: 0, isActive: true)
+        var finished = active
+        finished.lastActivity = start.addingTimeInterval(10)
+        finished.isActive = false
+        let claude = AgentLiveTurn(id: active.id, provider: .claude, model: "model", project: "project",
+                                   started: start, lastActivity: start, tokens: .init(), cost: 0, isActive: true)
+        let snapshot = AgentUsageSnapshot(activeTurn: active, recentTurns: [finished, claude])
+        XCTAssertEqual(snapshot.distinctRecentTurns, [claude, finished])
+    }
+
     func testTokenAggregationAndHitRate() {
         var t1 = AgentTokens(input: 1000, cacheWrite: 200, cacheRead: 800, output: 500, reasoning: 100)
         let t2 = AgentTokens(input: 500, cacheWrite: 100, cacheRead: 400, output: 250, reasoning: 50)
