@@ -963,6 +963,11 @@ final class MusicDesktopWidgetController {
         observers.append(center.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { MusicDesktopWidgetController.shared.reload() }
         })
+        // The desktop surface can be handed to Wijeti while this controller is running: the same
+        // switch that stops the canvas must stop these panels, or two apps paint one desktop.
+        observers.append(center.addObserver(forName: .surfaceDelegationChanged, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { MusicDesktopWidgetController.shared.reload() }
+        })
     }
 
     func stop() {
@@ -977,7 +982,10 @@ final class MusicDesktopWidgetController {
     /// Rebuilds the panels for the current preset, display set and enabled state.
     func reload() {
         guard isRunning else { return }
-        let enabled = MusicSurfaceConfig.isDesktopWidgetEnabled
+        let enabled = MusicSurfaceConfig.isDesktopWidgetEnabled && SurfaceDelegation.paintsDesktop()
+        if MusicSurfaceConfig.isDesktopWidgetEnabled, !SurfaceDelegation.paintsDesktop() {
+            print("[musicdesk] suppressed: the desktop surface is handed to Wijeti")
+        }
         let preset = MusicSurfaceConfig.desktopPreset()
         guard enabled else {
             panels.values.forEach { panel in

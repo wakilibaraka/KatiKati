@@ -48,6 +48,20 @@ final class SurfaceDelegationTests: XCTestCase {
         }
     }
 
+    /// The music panels sit on the desktop-icon layer next to the boxes, so the hand-off has to
+    /// hide them too; a delegated desktop means no KatiKati painter at all.
+    func testDelegatedDesktopStopsEveryDesktopPainter() {
+        XCTAssertTrue(SurfaceDelegation.paintsDesktop(defaults: defaults, environment: [:]))
+        SurfaceDelegation.setDelegated(.desktopWidgets, true, defaults: defaults)
+        XCTAssertFalse(SurfaceDelegation.paintsDesktop(defaults: defaults, environment: [:]))
+        SurfaceDelegation.setDelegated(.desktopWidgets, false, defaults: defaults)
+        XCTAssertTrue(SurfaceDelegation.paintsDesktop(defaults: defaults, environment: [:]))
+        // The machine-wide debug switch counts as a hand-off, so a live pass cannot paint twice.
+        XCTAssertFalse(
+            SurfaceDelegation.paintsDesktop(defaults: defaults, environment: ["DOCK_SURFACES_DELEGATED": "1"])
+        )
+    }
+
     // MARK: - Hand-off ordering
 
     func testReleaseNeedsTheRestoredURLsBeforeItIsPublished() {

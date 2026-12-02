@@ -55,6 +55,19 @@ enum SurfaceDelegation {
         DelegatedSurface.allCases.filter { isDelegated($0, defaults: defaults, environment: environment) }
     }
 
+    /// Whether KatiKati may paint anything on the desktop itself right now.
+    ///
+    /// The desktop surface is shared with Wijeti, and it is not only the boxes and to-dos: the
+    /// music panels sit on the same desktop-icon layer. Every desktop painter asks this one
+    /// question, so a hand-off hides them together instead of leaving music cards under Wijeti's
+    /// widgets.
+    static func paintsDesktop(
+        defaults: UserDefaults = .standard,
+        environment: [String: String] = ProcessInfo.processInfo.environment
+    ) -> Bool {
+        !isDelegated(.desktopWidgets, defaults: defaults, environment: environment)
+    }
+
     static func setDelegated(
         _ surface: DelegatedSurface,
         _ delegated: Bool,
