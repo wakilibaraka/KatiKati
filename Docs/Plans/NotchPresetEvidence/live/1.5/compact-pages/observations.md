@@ -1,0 +1,14 @@
+# Compact page reflow — verification in progress
+
+2026-12-02, built-in Retina display (1710×1112 pt, 2×), Compact (`classic`), standard size. Baseline: `17bbe388`; after: signed Debug build from the Compact reflow working tree. Captures are from the real app, not fixtures. Opened Tools with `DOCK_NOTCH_STAY_OPEN=1` and `katikati://run/notch-tools`; `katikati://run/notch-page-next` stepped the existing page order. Crops have no rescaling. Review for personal data before publishing.
+
+| Capture | State | Window frame in points (`x, y, w, h`) |
+| --- | --- | --- |
+| `tools-before.png`, `ai-before.png` | Baseline fit-scale | `615, 0, 480, 143` |
+| `tools-after.png`, `ai-after.png`, `home-after.png` | Native Compact layout | `615, 0, 480, 190` |
+
+Quartz window sampling saw `685, 0, 340, 38` at 0.00 s and `615, 0, 480, 190` at 0.73 s, after dispatching the URL at approximately 0.45 s. The latter frame held during the five-page sequence. This is a window trace, not a surface-animation duration. The Tools capture shows the horizontal overflow affordance; scrolling all the way to System was not exercised. AI captions wrap onto two lines in the after capture. `home-after.png` is Home, not the standalone Music page. A reliable control or text size ratio was not isolated from the screenshots.
+
+Baseline source anchors (`17bbe388`): `NotchIslandView.legacyNotchBody` supplies the actual Classic fit-scale, not its Island-only `bentoSuiteView`; `NotchToolsView.DroppyShelfView` owns the configured shelf order and card styling; `NotchProductivityPageView` supplies seven day cells, two week arrows and the existing agenda; `NotchMusicPanel` already supports compact artwork and title wrapping; `NotchAIPageView` owns the source captions and existing provider values. Settings' `NotchPreview` and `SettingsStage` consume the shared `NotchGeometry.previewSize`; they intentionally draw placeholders, not a second set of live pages. The gallery thumbnail now also reads that geometry.
+
+Checks: signed `Scripts/build_and_run.sh run` exit 0; nine requested XCTest suites, 135 tests, 0 failures, exit 0; localization 2,914 keys × 12 languages, exit 0; debug switches 106, exit 0. Settings thumbnail, the native Calendar and standalone Music pages, the last Tools card via scrolling, and live reversal/Reduce Motion are not yet verified for this build. A stay-open-off URL burst was attempted; Quartz saw only the initial 340×38 closed frame in five seconds. That run did not exercise a reversal and is not evidence of a motion regression or a pass. `NotchPage.visible` deliberately excludes Calendar and Music from URL page stepping; they are reached from the Compact page menu. Restored `funNotch` and unset stay-open. Reduce Motion was not changed. Hot-plug still pending: only the built-in display is attached; LG 27 is not connected.

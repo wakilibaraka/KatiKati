@@ -3,6 +3,7 @@ import SwiftUI
 // Phase 33e — Page 1: AI Mission Control (Bento Card A: Active Model & Tokens, Card B: Spend & Limits)
 
 struct NotchAIPageView: View {
+    var compact = false
     @ObservedObject private var agentService = AgentUsageService.shared
     @AppStorage(AgentBudgetPreset.key) private var budgetPresetRaw = AgentBudgetPreset.off.rawValue
     @State private var showingReceipt = false
@@ -54,6 +55,8 @@ struct NotchAIPageView: View {
                     Text(verbatim: sourceCaption(snapshot))
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(.white.opacity(0.5))
+                        .lineLimit(compact ? 2 : nil)
+                        .fixedSize(horizontal: false, vertical: compact)
                 }
 
                 Spacer(minLength: 0)
@@ -137,7 +140,8 @@ struct NotchAIPageView: View {
                         Text(verbatim: snapshot.costBasisLine)
                             .font(.system(size: 10, weight: .medium))
                             .foregroundStyle(.white.opacity(0.5))
-                            .lineLimit(1)
+                            .lineLimit(compact ? 2 : 1)
+                            .fixedSize(horizontal: false, vertical: compact)
                     }
                     if snapshot.todaySavings > 0 {
                         Text(verbatim: String(format: "$%.2f saved today", snapshot.todaySavings))

@@ -5,20 +5,29 @@ import SwiftUI
 /// Clipboard + Quick Note, System Stats) with Dynamic Glass / Liquid Glass / Solid OLED card chrome.
 struct NotchToolsView: View {
     let isDropTargeted: Bool
+    /// The open window's width, so the shelf can reflow at native type on the compact preset.
+    var openWidth: CGFloat = NotchGeometry.openSize.width
     private let services = ProductivityServices.shared
 
     var body: some View {
-        DroppyShelfView(services: services, isDropTargeted: isDropTargeted)
+        DroppyShelfView(services: services, isDropTargeted: isDropTargeted, openWidth: openWidth)
     }
 }
 
 struct DroppyShelfView: View {
     let services: ProductivityServices
     let isDropTargeted: Bool
+    var openWidth: CGFloat = NotchGeometry.openSize.width
     @AppStorage(DroppyShelfConfigStore.orderKey) private var orderRaw = ""
     @AppStorage(DroppyShelfConfigStore.hiddenKey) private var hiddenRaw = DroppyShelfConfigStore.encodeHidden(DroppyShelfConfigStore.defaultHidden)
     @AppStorage(DroppyShelfConfigStore.glassKey) private var glassRaw = DroppyGlassMaterial.dynamicGlass.rawValue
     @AppStorage(DroppyShelfConfigStore.accentKey) private var accentRaw = DroppyAccentTheme.oceanBlue.rawValue
+    @AppStorage(NotchCompactHome.CompactCardOverflow.storageKey) private var overflowRaw = NotchCompactHome.defaultOverflow.rawValue
+    @State private var pageIndex = 0
+
+    private var overflow: NotchCompactHome.CompactCardOverflow {
+        NotchCompactHome.CompactCardOverflow(rawValue: overflowRaw) ?? NotchCompactHome.defaultOverflow
+    }
 
     private var visibleWidgets: [DroppyShelfWidgetKind] {
         let hidden = DroppyShelfConfigStore.decodeHidden(hiddenRaw)
@@ -52,17 +61,81 @@ struct DroppyShelfView: View {
                         Spacer(minLength: 0)
                     }
                 }
-            } else {
-                HStack(alignment: .top, spacing: compact ? 8 : NotchLayoutSpec.homeSpacing) {
-                    ForEach(widgets) { kind in
-                        shelfCard(compact: compact) {
-                            widgetBody(for: kind)
-                        }
+            } else if NotchCompactHome.compactsCards(openWidth: openWidth) {
+                // Plan 1.5b2: fit the cards into the window by default. The sideways row and arrow
+                // paging stayed as opt-in behaviours, since a scroll gesture over the open notch is
+                // claimed by the panel's own page navigation.
+                switch overflow {
+                case .fit:
+                    cardsRow(widgets, compact: compact, fitsWindow: true)
+                case .scroll:
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        cardsRow(widgets, compact: compact, nativeWidth: true)
                     }
+                case .pages:
+                    pagedCards(widgets, compact: compact)
                 }
+            } else {
+                cardsRow(widgets, compact: compact, nativeWidth: false)
             }
         }
         .frame(maxHeight: .infinity, alignment: .top)
+        .onChange(of: widgets.map(\.id)) { _, ids in
+            pageIndex = min(pageIndex, max(0, ids.count - 1))
+        }
+    }
+
+    private func cardsRow(_ widgets: [DroppyShelfWidgetKind],
+                          compact: Bool,
+                          nativeWidth: Bool = false,
+                          fitsWindow: Bool = false) -> some View {
+        let dense = compact || fitsWindow
+        return HStack(alignment: .top, spacing: dense ? 8 : NotchLayoutSpec.homeSpacing) {
+            ForEach(widgets) { kind in
+                shelfCard(compact: dense) {
+                    widgetBody(for: kind)
+                }
+                .frame(width: fitsWindow
+                       ? NotchCompactHome.fitCardWidth(openWidth: openWidth, cards: widgets.count)
+                       : (nativeWidth ? NotchCompactHome.cardWidth(openWidth: openWidth, cards: widgets.count) : nil))
+            }
+        }
+        .frame(width: fitsWindow ? NotchCompactHome.usableWidth(openWidth: openWidth) : nil)
+    }
+
+    /// Opt-in arrow/dot paging: one full-width card at a time, so no card is clipped or scrolled past.
+    private func pagedCards(_ widgets: [DroppyShelfWidgetKind], compact: Bool) -> some View {
+        let index = min(pageIndex, widgets.count - 1)
+        return VStack(spacing: 4) {
+            shelfCard(compact: compact) {
+                widgetBody(for: widgets[index])
+            }
+            HStack(spacing: 6) {
+                pageArrow("chevron.left", enabled: index > 0) { pageIndex = index - 1 }
+                HStack(spacing: 4) {
+                    ForEach(widgets.indices, id: \.self) { dot in
+                        Circle()
+                            .fill(Color.white.opacity(dot == index ? 0.85 : 0.25))
+                            .frame(width: 4, height: 4)
+                    }
+                }
+                pageArrow("chevron.right", enabled: index < widgets.count - 1) { pageIndex = index + 1 }
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .frame(width: NotchCompactHome.usableWidth(openWidth: openWidth))
+    }
+
+    private func pageArrow(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 9, weight: .bold))
+                .frame(width: 16, height: 14)
+                .background(Capsule().fill(Color.white.opacity(enabled ? 0.14 : 0.05)))
+                .foregroundStyle(.white.opacity(enabled ? 0.8 : 0.25))
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
     }
 
     @ViewBuilder
@@ -138,7 +211,7 @@ struct DroppyFileTrayView: View {
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(accentColor)
                 if !expanded {
-                    Text("File Tray")
+                    Text("Files")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.75))
                         .lineLimit(1)
@@ -184,10 +257,13 @@ struct DroppyFileTrayView: View {
                                 RoundedRectangle(cornerRadius: 9).fill(accentColor.opacity(isDropTargeted ? 0.22 : 0.10))
                             }
                         }
-                    Text(verbatim: isDropTargeted ? "Release to stage" : "Drop files or click +")
+                    Text(verbatim: isDropTargeted ? "Release\nto stage" : "Drop files\nor click +")
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(.white.opacity(0.55))
                         .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                        .frame(maxWidth: .infinity)
                     Spacer(minLength: 0)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -403,7 +479,7 @@ private func cardTitle(_ symbol: String, _ title: Text) -> some View {
 private func smallButton(_ symbol: String, action: @escaping () -> Void) -> some View {
     Button(action: action) {
         Image(systemName: symbol).font(.system(size: 12, weight: .semibold))
-            .frame(width: 26, height: 26)
+            .frame(width: 22, height: 22)
             .background(Circle().fill(Color.white.opacity(0.14)))
     }
     .buttonStyle(.plain)
@@ -411,8 +487,9 @@ private func smallButton(_ symbol: String, action: @escaping () -> Void) -> some
 
 private func chip(_ title: String, action: @escaping () -> Void) -> some View {
     Button(action: action) {
-        Text(verbatim: title).font(.system(size: 11, weight: .medium))
-            .padding(.horizontal, 9).padding(.vertical, 4)
+        Text(verbatim: title).font(.system(size: 9.5, weight: .medium))
+            .lineLimit(1).minimumScaleFactor(0.75)
+            .padding(.horizontal, 5).padding(.vertical, 4)
             .background(Capsule().fill(Color.white.opacity(0.14)))
     }
     .buttonStyle(.plain)
@@ -441,21 +518,23 @@ struct NotchFocusCard: View {
                     .foregroundStyle(.white.opacity(0.6))
                 Spacer(minLength: 0)
                 Text(verbatim: phaseLabel)
-                    .font(.system(size: 8, weight: .heavy, design: .rounded))
+                    .font(.system(size: 7.5, weight: .heavy, design: .rounded))
                     .foregroundStyle(focus.model.isRunning ? .orange : .white.opacity(0.65))
-                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .padding(.horizontal, 4).padding(.vertical, 2)
+                    .lineLimit(1)
                     .background(Capsule().fill((focus.model.isRunning ? Color.orange : Color.white).opacity(0.16)))
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: NotchLayoutSpec.clockText(Double(focus.model.remaining)))
-                    .font(.system(size: 24, weight: .semibold, design: .rounded)).monospacedDigit()
+                    .font(.system(size: 22, weight: .semibold, design: .rounded)).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.8)
                 if timer.model.isRunning {
                     Text(verbatim: NotchLayoutSpec.clockText(Double(timer.model.remaining)))
                         .font(.system(size: 11, weight: .bold, design: .rounded)).monospacedDigit()
                         .foregroundStyle(.cyan)
                 }
             }
-            HStack(spacing: 8) {
+            HStack(spacing: 4) {
                 smallButton(focus.model.isRunning ? "pause.fill" : "play.fill") { focus.toggle() }
                 smallButton("forward.end.fill") { focus.skip() }
                 smallButton("arrow.counterclockwise") { focus.reset() }
@@ -464,12 +543,12 @@ struct NotchFocusCard: View {
                     ForEach(0..<FocusTimerModel.cycleLength, id: \.self) { index in
                         Circle()
                             .fill(index < focus.model.completedInCycle ? Color.orange : Color.white.opacity(0.2))
-                            .frame(width: 5, height: 5)
+                            .frame(width: 4, height: 4)
                     }
                 }
             }
             Spacer(minLength: 0)
-            HStack(spacing: 6) {
+            HStack(spacing: 5) {
                 ForEach([5, 15, 25], id: \.self) { minutes in
                     chip("\(minutes)m") { timer.set(seconds: minutes * 60); timer.toggle() }
                 }
@@ -545,8 +624,12 @@ struct NotchSystemCard: View {
             HStack(spacing: 5) {
                 Image(systemName: "gauge.medium").font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.6))
-                Text("System").font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.6))
+                ViewThatFits(in: .horizontal) {
+                    Text("System").font(.system(size: 11, weight: .semibold))
+                    Text(verbatim: "Stats").font(.system(size: 11, weight: .semibold))
+                }
+                .foregroundStyle(.white.opacity(0.6))
+                .lineLimit(1)
                 Spacer(minLength: 0)
                 if let wx = WeatherPanelHost.service?.currentState,
                    wx.cityName != WeatherState.empty.cityName,
@@ -559,22 +642,34 @@ struct NotchSystemCard: View {
                             .font(.system(size: 10, weight: .bold, design: .rounded).monospacedDigit())
                             .foregroundStyle(.white.opacity(0.9))
                     }
-                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .padding(.horizontal, 4).padding(.vertical, 2)
                     .background(Capsule().fill(Color.white.opacity(0.10)))
+                    .fixedSize()
                 }
             }
             meter("cpu", Text("CPU"), snap.cpu)
-            meter("memorychip", Text("Memory"), snap.memory.fraction)
+            meter("memorychip", Text(verbatim: "RAM"), snap.memory.fraction)
             Spacer(minLength: 0)
-            HStack(spacing: 6) {
-                chip(keyGuard.isVisualizerEnabled ? "Keys On" : "Keys") {
-                    if !keyGuard.isVisualizerEnabled, !KeyGuardService.hasPermission {
-                        KeyGuardService.requestPermission()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    keysChip
+                    chip("Shortcuts") {
+                        ShortcutCheatSheetService.shared.toggle(pinned: true)
                     }
-                    keyGuard.setVisualizer(!keyGuard.isVisualizerEnabled)
                 }
-                chip("Shortcuts") {
-                    ShortcutCheatSheetService.shared.toggle(pinned: true)
+                HStack(spacing: 6) {
+                    keysChip
+                    Button {
+                        ShortcutCheatSheetService.shared.toggle(pinned: true)
+                    } label: {
+                        Image(systemName: "command")
+                            .font(.system(size: 10, weight: .semibold))
+                            .frame(width: 26, height: 20)
+                            .background(Capsule().fill(Color.white.opacity(0.14)))
+                    }
+                    .buttonStyle(.plain)
+                    .help(Text("Shortcuts"))
+                    .accessibilityLabel(Text("Shortcuts"))
                 }
             }
         }
@@ -583,13 +678,26 @@ struct NotchSystemCard: View {
         .onDisappear { monitor.release() }
     }
 
+    private var keysChip: some View {
+        chip(keyGuard.isVisualizerEnabled ? "Keys On" : "Keys") {
+            if !keyGuard.isVisualizerEnabled, !KeyGuardService.hasPermission {
+                KeyGuardService.requestPermission()
+            }
+            keyGuard.setVisualizer(!keyGuard.isVisualizerEnabled)
+        }
+    }
+
     private func meter(_ symbol: String, _ title: Text, _ fraction: Double) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            HStack {
+            HStack(spacing: 4) {
                 Image(systemName: symbol).font(.system(size: 10))
                 title.font(.system(size: 11))
-                Spacer()
-                Text(verbatim: SystemMonitorFormat.percent(fraction)).font(.system(size: 11, weight: .semibold)).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.75)
+                Spacer(minLength: 0)
+                Text(verbatim: SystemMonitorFormat.percent(fraction))
+                    .font(.system(size: 11, weight: .semibold)).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.75)
+                    .fixedSize()
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {

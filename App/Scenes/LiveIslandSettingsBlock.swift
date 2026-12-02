@@ -911,11 +911,15 @@ private struct DroppyCustomizationCard: View {
     @AppStorage(DroppyShelfConfigStore.accentKey) private var accentRaw = DroppyAccentTheme.oceanBlue.rawValue
     @AppStorage(DroppyShelfConfigStore.orderKey) private var orderRaw = ""
     @AppStorage(DroppyShelfConfigStore.hiddenKey) private var hiddenRaw = DroppyShelfConfigStore.encodeHidden(DroppyShelfConfigStore.defaultHidden)
+    @AppStorage(NotchCompactHome.CompactCardOverflow.storageKey) private var compactOverflowRaw = NotchCompactHome.defaultOverflow.rawValue
     @AppStorage(NotchSurfaceAppearance.StorageKey.transparency) private var transparency = NotchSurfaceAppearance.defaultTransparency
     @AppStorage(DropClipPolicy.enabledKey) private var dropClipEnabled = true
 
     private var glassMaterial: DroppyGlassMaterial { DroppyGlassMaterial(rawValue: glassRaw) ?? .dynamicGlass }
     private var hiddenSet: Set<DroppyShelfWidgetKind> { DroppyShelfConfigStore.decodeHidden(hiddenRaw) }
+    private var compactOverflow: NotchCompactHome.CompactCardOverflow {
+        NotchCompactHome.CompactCardOverflow(rawValue: compactOverflowRaw) ?? NotchCompactHome.defaultOverflow
+    }
 
     var body: some View {
         SettingsCard(
@@ -959,6 +963,22 @@ private struct DroppyCustomizationCard: View {
             .padding(.vertical, 4)
             SettingsDivider()
             SettingsToggleRow(Text("DropClip Selection Pill"), isOn: $dropClipEnabled)
+            SettingsDivider()
+            SettingsRow(Text(verbatim: "Compact Card Row")) {
+                Picker(selection: Binding(
+                    get: { compactOverflow },
+                    set: { compactOverflowRaw = $0.rawValue }
+                )) {
+                    ForEach(NotchCompactHome.CompactCardOverflow.allCases) { mode in
+                        Text(verbatim: mode.title).tag(mode)
+                    }
+                } label: { EmptyView() }
+                .labelsHidden().pickerStyle(.menu).fixedSize()
+            }
+            Text(verbatim: "Fit Cards shares the notched window between the cards. Scroll Sideways and Arrow Paging are the older behaviours.")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             SettingsDivider()
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
@@ -1224,6 +1244,7 @@ private struct NotchStylePreviewGallery: View {
                     .frame(width: 68, height: 28)
             }
         case .classic:
+            let size = NotchGeometry.previewSize(for: skin, expanded: true)
             RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.black)
                 .overlay(
                     HStack(spacing: 4) {
@@ -1232,7 +1253,8 @@ private struct NotchStylePreviewGallery: View {
                     }
                     .padding(.horizontal, 6)
                 )
-                .frame(width: 60, height: 22)
+                .aspectRatio(size.width / size.height, contentMode: .fit)
+                .frame(width: 60)
         case .funNotch:
             VStack(spacing: 3) {
                 HStack(spacing: 3) {

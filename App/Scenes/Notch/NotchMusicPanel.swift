@@ -243,13 +243,14 @@ struct NotchMusicPanel: View {
 /// synchronized LRC lyrics & audio output companion panel.
 struct NotchMusicPageView: View {
     @ObservedObject var feed: LiveActivityFeed
+    var compact = false
 
     var body: some View {
         let state = feed.nowPlayingState
         let isIdle = (state.title ?? "").isEmpty
         // NP-3: one full-width player. The 175 pt companion squeezed the title and, when only the
         // output picker filled it, drew an almost-empty card; the output menu already lives in transport.
-        NotchMusicPanel(feed: feed, isIdle: isIdle)
+        NotchMusicPanel(feed: feed, isIdle: isIdle, compact: compact)
             .padding(NotchDesignSpec.cardPadding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .notchCard()

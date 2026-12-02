@@ -27,7 +27,7 @@ struct NotchHomeView: View {
         VStack(spacing: 0) {
             // 59d: the battery card hangs out of the header, so the header must draw above the page.
             if showsHeader {
-                NotchHeaderView(model: model, metrics: metrics)
+                NotchHeaderView(model: model, metrics: metrics, compactHeader: layout == .compact)
                     .zIndex(1)
             }
 
@@ -41,11 +41,11 @@ struct NotchHomeView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                         .notchCard()
                 case .aiTracker:
-                    NotchAIPageView()
+                    NotchAIPageView(compact: layout == .compact)
                 case .audioDeck:
-                    NotchMusicPageView(feed: feed)
+                    NotchMusicPageView(feed: feed, compact: layout == .compact)
                 case .calendar:
-                    NotchProductivityPageView(feed: feed)
+                    NotchProductivityPageView(feed: feed, compact: layout == .compact)
                 case .peripherals:
                     NotchPeripheralsPageView()
                 case .teleprompter:
@@ -53,7 +53,8 @@ struct NotchHomeView: View {
                 case .cameraMirror:
                     NotchMirrorPageView()
                 case .studioHub:
-                    NotchToolsView(isDropTargeted: model.isDropTargeted)
+                    NotchToolsView(isDropTargeted: model.isDropTargeted,
+                                   openWidth: layout == .compact ? model.openSize.width : NotchGeometry.openSize.width)
                 case .keepAwake:
                     NotchKeepAwakePageView()
                 }
@@ -70,7 +71,7 @@ struct NotchHomeView: View {
 
     private var overview: some View {
         let native = layout == .compact
-        let showsCalendar = calendarEnabled && NotchCompactHome.showsCalendar(openWidth: model.openSize.width)
+        let showsCalendar = calendarEnabled && (!native || NotchCompactHome.showsCalendar(openWidth: model.openSize.width))
         return HStack(alignment: .top, spacing: native
                       ? NotchCompactHome.nativeSpacing
                       : NotchLayoutSpec.homeSpacing) {

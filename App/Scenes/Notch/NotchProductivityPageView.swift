@@ -16,6 +16,7 @@ import SwiftUI
 struct NotchProductivityPageView: View {
     @ObservedObject private var agenda = ProductivityServices.shared.calendar
     @ObservedObject var feed: LiveActivityFeed
+    var compact = false
 
     private let accent = Color(red: 0.95, green: 0.25, blue: 0.30)
     private let todayAccent = Color(red: 0.90, green: 0.20, blue: 0.25)
@@ -23,7 +24,7 @@ struct NotchProductivityPageView: View {
     var body: some View {
         HStack(spacing: NotchDesignSpec.cardSpacing) {
             dateHeroCard
-                .frame(width: 232)
+                .frame(width: compact ? NotchCompactHome.calendarDateWidth : 232)
             agendaCard
         }
         .frame(maxHeight: agenda.events.isEmpty ? 108 : .infinity, alignment: .top)
@@ -39,32 +40,38 @@ struct NotchProductivityPageView: View {
     private var dateHeroCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             calendarHeader
-            HStack(alignment: .center, spacing: 10) {
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 4) {
-                        Circle().fill(.blue).frame(width: 5, height: 5)
-                        Text(verbatim: agenda.selectedDate.formatted(.dateTime.weekday(.wide)).uppercased())
-                            .font(.system(size: 8.5, weight: .bold, design: .rounded))
-                            .foregroundStyle(.blue)
-                            .lineLimit(1)
-                    }
-                    Text(verbatim: agenda.selectedDate.formatted(.dateTime.day()))
-                        .font(.system(size: 36, weight: .heavy, design: .rounded).monospacedDigit())
-                        .foregroundStyle(.white)
-                }
-                .frame(width: 72, alignment: .leading)
-
-                Rectangle().fill(Color.white.opacity(0.12)).frame(width: 1, height: 48)
-
+            if compact {
                 weekStrip
+            } else {
+                dateHero
             }
             Spacer(minLength: 0)
         }
         .padding(NotchDesignSpec.cardPadding)
         .frame(maxHeight: .infinity, alignment: .topLeading)
-        // NP-3: the date card used a dark-red fill and a red rim of its own. The accent now lives only in
-        // the numeral and the day pills; the surface is the page's one card token.
         .notchCard()
+    }
+
+    private var dateHero: some View {
+        HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 4) {
+                    Circle().fill(.blue).frame(width: 5, height: 5)
+                    Text(verbatim: agenda.selectedDate.formatted(.dateTime.weekday(.wide)).uppercased())
+                        .font(.system(size: 8.5, weight: .bold, design: .rounded))
+                        .foregroundStyle(.blue)
+                        .lineLimit(1)
+                }
+                Text(verbatim: agenda.selectedDate.formatted(.dateTime.day()))
+                    .font(.system(size: 36, weight: .heavy, design: .rounded).monospacedDigit())
+                    .foregroundStyle(.white)
+            }
+            .frame(width: 72, alignment: .leading)
+
+            Rectangle().fill(Color.white.opacity(0.12)).frame(width: 1, height: 48)
+
+            weekStrip
+        }
     }
 
     // MARK: - Right Card: Full Agenda List
@@ -145,7 +152,7 @@ struct NotchProductivityPageView: View {
             Image(systemName: symbol)
                 .font(.system(size: 8, weight: .bold))
                 .foregroundStyle(.white.opacity(0.45))
-                .frame(width: 11, height: NotchProductivityLayout.weekStrip)
+                .frame(width: NotchCompactHome.calendarArrowWidth, height: NotchProductivityLayout.weekStrip)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -166,7 +173,7 @@ struct NotchProductivityPageView: View {
                     .font(.system(size: 10, weight: selected ? .heavy : .semibold))
                     .monospacedDigit()
                     .foregroundStyle(selected ? .white : .white.opacity(0.8))
-                    .frame(width: 16, height: 16)
+                    .frame(width: NotchCompactHome.calendarDayWidth, height: NotchCompactHome.calendarDayWidth)
                     .background(Circle().fill(selected ? todayAccent : Color.white.opacity(isToday ? 0.10 : 0)))
                     .overlay(Circle().stroke(todayAccent.opacity(isToday && !selected ? 0.6 : 0), lineWidth: 1))
             }

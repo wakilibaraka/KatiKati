@@ -154,6 +154,67 @@ enum NotchCompactHome {
     static func showsCalendar(openWidth: CGFloat) -> Bool {
         openWidth >= calendarColumnMinimumWidth
     }
+
+    /// The compact preset renders its pages at native type; the page bodies were designed against the full
+    /// 640 pt row, so below the same threshold a multi-card page needs an overflow policy of its own.
+    static func compactsCards(openWidth: CGFloat) -> Bool {
+        openWidth < calendarColumnMinimumWidth
+    }
+
+    /// Plan 1.5b2: how a compact page's card row makes its cards fit. `fit` (the default) shares the window
+    /// width between the cards; the row never scrolls sideways or hides a card off-screen. The two older
+    /// behaviours stay available in Settings.
+    enum CompactCardOverflow: String, CaseIterable, Identifiable, Sendable {
+        case fit
+        case scroll
+        case pages
+
+        static let storageKey = "com.katikati.notch.compactCardOverflow"
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .fit: "Fit Cards"
+            case .scroll: "Scroll Sideways"
+            case .pages: "Arrow Paging"
+            }
+        }
+    }
+
+    static let defaultOverflow: CompactCardOverflow = .fit
+
+    /// Native card widths on a scrolling row, so a card is never narrower than its design.
+    static let minimumCardWidth: CGFloat = 168
+
+    /// Card width never drops below this when the row shares the window between its cards.
+    static let fitMinimumCardWidth: CGFloat = 92
+
+    /// The window minus the page's own horizontal insets.
+    static func usableWidth(openWidth: CGFloat) -> CGFloat {
+        max(0, openWidth - 2 * (NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading))
+    }
+
+    /// Width of one card when `cards` cards share the window on one row: the usable width minus the gaps,
+    /// split evenly. No minimum above the fit floor, so the row always stays inside the window.
+    static func fitCardWidth(openWidth: CGFloat, cards: Int) -> CGFloat {
+        let usable = usableWidth(openWidth: openWidth)
+        guard cards > 0 else { return usable }
+        let gaps = CGFloat(cards - 1) * nativeSpacing
+        return max(fitMinimumCardWidth, (usable - gaps) / CGFloat(cards))
+    }
+
+    /// Seven native day cells, two week arrows, and the existing card insets.
+    static let calendarDayWidth: CGFloat = 16
+    static let calendarArrowWidth: CGFloat = 11
+    static let calendarDateWidth = 7 * calendarDayWidth + 2 * calendarArrowWidth + 2 * NotchDesignSpec.cardPadding
+
+    /// How wide a page's cards may be when the window is at `openWidth`: the window minus the page's own
+    /// horizontal insets, split evenly, but never below `minimumCardWidth` or above `maximumCardWidth`.
+    static func cardWidth(openWidth: CGFloat, cards: Int, maximum: CGFloat = 320) -> CGFloat {
+        let usable = usableWidth(openWidth: openWidth)
+        guard cards > 0 else { return usable }
+        return max(minimumCardWidth, min(maximum, usable / CGFloat(cards)))
+    }
 }
 
 enum NotchLayoutSpec {

@@ -31,8 +31,10 @@ enum NotchGeometry {
     static let fallbackHeight: CGFloat = 24
     /// The open (expanded) notch size.
     static let openSize = NotchLayoutSpec.openSize
-    /// The original single-row panel's open size (the `classic` skin).
-    static let classicOpenSize = CGSize(width: 480, height: 142.5)
+    /// The compact panel's open size (the `classic` skin). Width stays the historical 480 pt so saved
+    /// layouts and the preset's identity do not move; the height grows to the reference 190 pt because the
+    /// pages now reflow at native type (plan 1.5b) instead of being scaled to fit 142.5 pt.
+    static let classicOpenSize = CGSize(width: 480, height: 190)
 
     static let dynamicIslandOpenSize = openSize
     static let dynamicIslandPreviewSize = openSize

@@ -13,7 +13,8 @@ final class NotchLayoutSpecTests: XCTestCase {
     func testOpenSizeIsTheReferenceProportion() {
         XCTAssertEqual(NotchLayoutSpec.openSize, CGSize(width: 640, height: 190))
         XCTAssertEqual(NotchGeometry.openSize(for: .boring), CGSize(width: 640, height: 190))
-        XCTAssertEqual(NotchGeometry.openSize(for: .classic), CGSize(width: 480, height: 142.5), "0.75× the boring open panel (671b1fa), same proportion")
+        XCTAssertEqual(NotchGeometry.openSize(for: .classic), CGSize(width: 480, height: 190), "compact keeps its 480 pt width; the height matches the reference so native-type pages fit")
+        XCTAssertEqual(NotchGeometry.openSize(for: .classic).width, 480, "the compact width every saved preset expects")
     }
 
     func testOpenPanelNeverExceedsScreen() {
@@ -224,5 +225,59 @@ final class NotchLayoutSpecTests: XCTestCase {
         }
         XCTAssertEqual(NotchCompactHome.nativeSpacing, 10)
         XCTAssertLessThan(NotchCompactHome.nativeSpacing, NotchLayoutSpec.homeSpacing)
+    }
+
+    // MARK: - Plan 1.5b2: compact pages fit their cards by default
+
+    func testCompactPagesNeedAnOverflowPolicyOnlyBelowTheFullWidth() {
+        XCTAssertTrue(NotchCompactHome.compactsCards(openWidth: NotchGeometry.classicOpenSize.width))
+        XCTAssertFalse(NotchCompactHome.compactsCards(openWidth: NotchGeometry.openSize.width))
+        XCTAssertFalse(NotchCompactHome.compactsCards(openWidth: NotchCompactHome.calendarColumnMinimumWidth))
+        XCTAssertEqual(NotchCompactHome.defaultOverflow, .fit)
+        XCTAssertEqual(NotchCompactHome.CompactCardOverflow.storageKey,
+                       "com.katikati.notch.compactCardOverflow")
+    }
+
+    /// The default row shares the window: every card width puts the whole row inside the usable width,
+    /// for every number of visible shelf widgets, without falling under the readable floor.
+    func testFittedCompactRowNeverWiderThanTheWindow() {
+        let width = NotchGeometry.classicOpenSize.width
+        let usable = NotchCompactHome.usableWidth(openWidth: width)
+        XCTAssertEqual(usable, 404)
+        for cards in 1...DroppyShelfWidgetKind.allCases.count {
+            let card = NotchCompactHome.fitCardWidth(openWidth: width, cards: cards)
+            let row = card * CGFloat(cards) + CGFloat(cards - 1) * NotchCompactHome.nativeSpacing
+            XCTAssertLessThanOrEqual(row, usable + 0.01, "\(cards) cards")
+            XCTAssertGreaterThanOrEqual(card, NotchCompactHome.fitMinimumCardWidth, "\(cards) cards")
+        }
+        // Three visible widgets: the default shelf is exactly the three-card case.
+        XCTAssertEqual(NotchCompactHome.fitCardWidth(openWidth: width, cards: 3), (404 - 20) / 3, accuracy: 0.01)
+    }
+
+    /// The scrolled row stays an option, and it is still wider than the compact window on purpose.
+    func testCompactCardWidthNeverFallsBelowTheNativeMinimum() {
+        let compact = NotchCompactHome.cardWidth(openWidth: NotchGeometry.classicOpenSize.width, cards: 3)
+        XCTAssertEqual(compact, NotchCompactHome.minimumCardWidth)
+        XCTAssertGreaterThan(compact * 3, NotchGeometry.classicOpenSize.width,
+                             "three native cards must overflow a compact window into a scroll row")
+
+        let full = NotchCompactHome.cardWidth(openWidth: NotchGeometry.openSize.width, cards: 2)
+        XCTAssertGreaterThan(full, compact)
+        XCTAssertLessThanOrEqual(full, 320)
+        XCTAssertEqual(NotchCompactHome.cardWidth(openWidth: 640, cards: 0),
+                       640 - 2 * (NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading))
+    }
+
+    func testCompactCalendarWeekFitsBesideTheAgenda() {
+        XCTAssertEqual(NotchCompactHome.calendarDateWidth, 162)
+        let insets = 2 * (NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading)
+        XCTAssertGreaterThanOrEqual(NotchGeometry.classicOpenSize.width - insets
+                                    - NotchDesignSpec.cardSpacing - NotchCompactHome.calendarDateWidth,
+                                    NotchCompactHome.minimumCardWidth)
+    }
+
+    func testCompactCardWidthIsClampedAtBothEnds() {
+        XCTAssertEqual(NotchCompactHome.cardWidth(openWidth: 100, cards: 4), NotchCompactHome.minimumCardWidth)
+        XCTAssertEqual(NotchCompactHome.cardWidth(openWidth: 2000, cards: 1), 320)
     }
 }

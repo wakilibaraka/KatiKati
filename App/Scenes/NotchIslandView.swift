@@ -214,24 +214,9 @@ struct NotchIslandView: View {
         }
     }
 
-    @ViewBuilder
     private var bentoSuiteView: some View {
-        let full = NotchGeometry.openSize
-        let targetWidth = max(model.openSize.width, 320)
-        let scale = model.skin == .classic ? (targetWidth / full.width) : 1.0
-        if model.skin == .classic, model.activePage == .home {
-            // Plan 1.5: Compact reflows its home at native type instead of scaling the 640 pt layout.
-            NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true, layout: .compact)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        } else if scale < 0.99 {
-            NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true)
-                .frame(width: full.width, height: full.height, alignment: .top)
-                .scaleEffect(scale, anchor: .top)
-                .frame(width: full.width * scale, height: full.height * scale, alignment: .top)
-        } else {
-            NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        }
+        NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     @ViewBuilder
@@ -285,16 +270,19 @@ struct NotchIslandView: View {
                 if !expanded {
                     closedContent(activity).padding(.horizontal, 14).transition(Self.closedFade)
                 } else if model.event == nil {
-                    // Compact skin: the same pages, laid out at full size and scaled to the smaller panel.
-                    // NP-2: no dot strip under the page — the header's page pill is the only roster control,
-                    // so the cards keep the height the dots used to take.
-                    let full = NotchGeometry.openSize
-                    let scale = model.openSize.width / full.width
-                    NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true)
-                        .frame(width: full.width, height: full.height, alignment: .top)
-                        .scaleEffect(scale, anchor: .top)
-                        .frame(width: full.width * scale, height: full.height * scale, alignment: .top)
-                        .transition(reveal)
+                    if environment.preset == .compact {
+                        NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true,
+                                      layout: .compact)
+                            .transition(reveal)
+                    } else {
+                        let full = NotchGeometry.openSize
+                        let scale = model.openSize.width / full.width
+                        NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true)
+                            .frame(width: full.width, height: full.height, alignment: .top)
+                            .scaleEffect(scale, anchor: .top)
+                            .frame(width: full.width * scale, height: full.height * scale, alignment: .top)
+                            .transition(reveal)
+                    }
                 } else {
                     openContent(activity).padding(.horizontal, 24).transition(reveal)
                 }
