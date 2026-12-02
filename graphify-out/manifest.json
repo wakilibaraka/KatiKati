@@ -1662,9 +1662,9 @@
     "semantic_hash": "6a5aa4ecc15fe542fd7f6c50a9e18a16"
   },
   "Core/Support/DebugSwitch.swift": {
-    "mtime": 1796208743.6942422,
-    "seen": 1796208980.738636,
-    "ast_hash": "1ce6ad43f719a75a36ec1bbf5646abf1",
+    "mtime": 1796209415.251866,
+    "seen": 1796210537.1640162,
+    "ast_hash": "ab90f325ff11343f31eab317c9d97a83",
     "semantic_hash": ""
   },
   "Core/Support/DeckGeometry.swift": {
@@ -9725,9 +9725,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/WijetiBridgeTests.swift": {
-    "mtime": 1796202097.713095,
-    "seen": 1796202255.3619132,
-    "ast_hash": "37233e0c8922e323905c55d1d86f08b8",
+    "mtime": 1796209897.3068001,
+    "seen": 1796210537.164595,
+    "ast_hash": "110e02c6fd3c02e5755756e708e9cf06",
     "semantic_hash": ""
   },
   "Tests/Unit/WijetiWidgetPresetTests.swift": {
@@ -9888,9 +9888,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchDialView.swift": {
-    "mtime": 1796207178.0056357,
-    "seen": 1796208980.73849,
-    "ast_hash": "7101542cbdfad6f6b7190df9ffc46df5",
+    "mtime": 1796210146.3244705,
+    "seen": 1796210537.163867,
+    "ast_hash": "038d68161d963518a57829b5626bbfb4",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchEarStrip.swift": {
@@ -9912,9 +9912,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchShellView.swift": {
-    "mtime": 1796206924.922617,
-    "seen": 1796208980.738494,
-    "ast_hash": "175a2452501f4f18122622da77ccf42e",
+    "mtime": 1796209518.5766053,
+    "seen": 1796210537.163871,
+    "ast_hash": "aa041acbe5280c0d02746c3c875ec82d",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchTheme.swift": {
@@ -9924,9 +9924,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchTiles.swift": {
-    "mtime": 1796207176.9074643,
-    "seen": 1796208980.738496,
-    "ast_hash": "d585b7e5189d639390f6e84fc664b13e",
+    "mtime": 1796210351.6335464,
+    "seen": 1796210537.163873,
+    "ast_hash": "6a0fa0de1a9c70e77657d2fbe36692d0",
     "semantic_hash": ""
   },
   "Core/Support/FunNotch/FunNotchDial.swift": {
