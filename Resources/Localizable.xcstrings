@@ -1,6 +1,238 @@
 {
   "sourceLanguage": "en",
   "strings": {
+  "Remove Dock Pages": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Dock-Seiten entfernen"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Remove Dock Pages"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Quitar páginas del Dock"
+        }
+      },
+      "es-419": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Quitar páginas del Dock"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Retirer les pages du Dock"
+        }
+      },
+      "it": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Rimuovi le pagine dal Dock"
+        }
+      },
+      "ja": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Dockページを削除"
+        }
+      },
+      "ko": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Dock 페이지 제거"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Remover páginas do Dock"
+        }
+      },
+      "pt-PT": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Remover páginas da Dock"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "移除程序坞页面"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "移除 Dock 頁面"
+        }
+      }
+    }
+  },
+  "Use in Dock": {
+    "localizations": {
+      "de": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Im Dock verwenden"
+        }
+      },
+      "en": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Use in Dock"
+        }
+      },
+      "es": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Usar en el Dock"
+        }
+      },
+      "es-419": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Usar en el Dock"
+        }
+      },
+      "fr": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Utiliser dans le Dock"
+        }
+      },
+      "it": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Usa nel Dock"
+        }
+      },
+      "ja": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Dockで使う"
+        }
+      },
+      "ko": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Dock에서 사용"
+        }
+      },
+      "pt-BR": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Usar no Dock"
+        }
+      },
+      "pt-PT": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "Usar na Dock"
+        }
+      },
+      "zh-Hans": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "在程序坞中使用"
+        }
+      },
+      "zh-Hant": {
+        "stringUnit": {
+          "state": "translated",
+          "value": "在 Dock 使用"
+        }
+      }
+    }
+  },
+    "Widget Pages": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Widget-Seiten" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Widget Pages" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Páginas de widgets" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Páginas de widgets" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Pages de widgets" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Pagine dei widget" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウィジェットページ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "위젯 페이지" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Páginas de widgets" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Páginas de widgets" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "小组件页面" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "小工具頁面" } }
+      }
+    },
+    "Widget Pages Unavailable": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Widget-Seiten nicht verfügbar" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Widget Pages Unavailable" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Páginas de widgets no disponibles" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Páginas de widgets no disponibles" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Pages de widgets indisponibles" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Pagine dei widget non disponibili" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウィジェットページを利用できません" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "위젯 페이지를 사용할 수 없음" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Páginas de widgets indisponíveis" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Páginas de widgets indisponíveis" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "小组件页面不可用" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "小工具頁面無法使用" } }
+      }
+    },
+    "Widget Unavailable": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Widget nicht verfügbar" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Widget Unavailable" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Widget no disponible" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Widget no disponible" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Widget indisponible" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Widget non disponibile" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウィジェットを利用できません" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "위젯을 사용할 수 없음" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Widget indisponível" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Widget indisponível" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "小组件不可用" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "小工具無法使用" } }
+      }
+    },
+    "Use as Home": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Als Startseite verwenden" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Use as Home" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Usar como inicio" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Usar como inicio" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Utiliser comme accueil" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Usa come pagina iniziale" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ホームとして使う" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "홈으로 사용" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Usar como início" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Usar como início" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "设为主页" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "設為主頁" } }
+      }
+    },
+    "Restore Built-in Home": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Standardstartseite wiederherstellen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Restore Built-in Home" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Restaurar el inicio integrado" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Restaurar el inicio integrado" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Restaurer l’accueil intégré" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Ripristina la pagina iniziale integrata" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "標準のホームに戻す" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "기본 홈 복원" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Restaurar início padrão" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Restaurar início predefinido" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "恢复内置主页" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "還原內建主頁" } }
+      }
+    },
     "Disconnected Displays": {
       "localizations": {
         "de": { "stringUnit": { "state": "translated", "value": "Getrennte Displays" } },

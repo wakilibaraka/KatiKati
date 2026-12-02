@@ -22,12 +22,30 @@ struct DockStripView: View {
     @ObservedObject var appGroupStore = DockAppGroupStore.shared
     @EnvironmentObject var settingsStore: AppSettingsStore
     @EnvironmentObject var displayTopologyStore: DisplayTopologyStore
+    @AppStorage(NotchWidgetPages.defaultsKey) private var widgetPagesRaw = ""
+    @State private var showsWidgetPages = false
     @AppStorage("com.katikati.widgets.fabStyle") private var widgetsFABStyle: String = "gauge"
     @AppStorage("com.katikati.media.preset") private var mediaPreset: NowPlayingPreset = .accentCard
     @AppStorage(DockBarLayoutStyle.defaultsKey) private var dockBarLayoutStyleRaw: String = DockBarLayoutStyle.unifiedBar.rawValue
     @AppStorage(LumabarSurfaceTheme.defaultsKey) private var lumabarThemeRaw: String = LumabarSurfaceTheme.obsidianBlack.rawValue
     @AppStorage(DockScreenEdge.defaultsKey) private var dockScreenEdgeRaw: String = DockScreenEdge.bottom.rawValue
     @AppStorage(ClipboardToastBadge.dockTileKey) private var showDockClipboardTile: Bool = false
+
+    @ViewBuilder
+    private var widgetControls: some View {
+        // Phase 33 refinement: left FAB displays Wi-Fi surrounded by volume dots, opens Quick Settings
+        if widgetsFABStyle == "classic" {
+            SectionFABGlyph(systemName: "slider.horizontal.3")
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .onTapGesture { runtime.onToggleControlCenter?() }
+        } else {
+            WiFiVolumeFABView {
+                runtime.onToggleControlCenter?()
+            }
+            .nativeScaled(dockScale)
+        }
+    }
 
     var dockBarLayoutStyle: DockBarLayoutStyle {
         DockBarLayoutStyle(rawValue: dockBarLayoutStyleRaw) ?? .unifiedBar
@@ -2171,17 +2189,27 @@ extension DockStripView {
             }
             .nativeScaled(dockScale)
         case .widgets:
-            // Phase 33 refinement: left FAB displays Wi-Fi surrounded by volume dots, opens Quick Settings
-            if widgetsFABStyle == "classic" {
-                SectionFABGlyph(systemName: "slider.horizontal.3")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .contentShape(Rectangle())
-                    .onTapGesture { runtime.onToggleControlCenter?() }
+            if let pages = NotchWidgetPages.decode(widgetPagesRaw),
+               pages.dock.map(NotchWidgetPages.canUseInDock) == true {
+                widgetControls
+                    .contextMenu { Button("Widget Pages") { showsWidgetPages = true } }
+                    .popover(isPresented: $showsWidgetPages, arrowEdge: stripPlacement.previewEdge) {
+                        let feed = LiveActivityFeed.shared
+                        NotchWidgetPageBody(pages: pages, feed: feed, showsDockPages: true) { page in
+                            switch page {
+                            case .audioDeck: NowPlayingTapRunner.openSource(feed.nowPlayingState)
+                            case .calendar: CalendarDockActions.openCalendar()
+                            default: break
+                            }
+                        }
+                        .frame(width: 350, height: 260)
+                        .padding(12)
+                        .preferredColorScheme(.dark)
+                        .onAppear { feed.retain() }
+                        .onDisappear { feed.release() }
+                    }
             } else {
-                WiFiVolumeFABView {
-                    runtime.onToggleControlCenter?()
-                }
-                .nativeScaled(dockScale)
+                widgetControls
             }
         case .utilities:
             DockUtilitiesClusterView(

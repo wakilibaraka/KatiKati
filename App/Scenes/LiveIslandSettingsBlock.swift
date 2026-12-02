@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Phase 8b-7 — Settings rows for the Live Island: where it shows (dock capsule, notch) and where its
 /// event alerts go. Now one card of shared rows, so the block looks the same on every page it sits
@@ -151,6 +152,8 @@ struct LiveIslandSettingsBlock: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
             screens = NSScreen.screens
         }
+
+        NotchWidgetPagesCard()
 
         if activeDesign != .off {
             NotchBehaviorCard()
@@ -891,6 +894,184 @@ private struct NotchPagesCard: View {
         var next = layout
         if hide { next.hidden.insert(page) } else { next.hidden.remove(page) }
         raw = next.raw
+    }
+}
+
+private struct NotchWidgetPagesCard: View {
+    @AppStorage(NotchWidgetPages.defaultsKey) private var raw = ""
+    @State private var selectedID: UUID?
+    @State private var name = ""
+    @State private var fileFailed = false
+    @Environment(\.undoManager) private var undoManager
+
+    private var data: NotchWidgetPages? { NotchWidgetPages.decode(raw) }
+
+    var body: some View {
+        SettingsCard(Text("Widget Pages"), appearance: .quiet) {
+            if let data {
+                HStack {
+                    TextField("Name", text: $name)
+                    Button("Add") {
+                        let page = NotchWidgetPages.Page(id: UUID(), name: trimmedName, widgets: [])
+                        update { $0.pages.append(page) }
+                        selectedID = page.id
+                        name = ""
+                    }
+                    .disabled(trimmedName.isEmpty || trimmedName.count > 80 || data.pages.count >= NotchWidgetPages.pageLimit)
+                }
+
+                if !data.pages.isEmpty {
+                    Picker("Widget Pages", selection: $selectedID) {
+                        Text("Default").tag(UUID?.none)
+                        ForEach(data.pages) { page in Text(verbatim: page.name).tag(Optional(page.id)) }
+                    }
+                    if let page = data.pages.first(where: { $0.id == selectedID }) {
+                        pageEditor(page, data: data)
+                    }
+                }
+                HStack {
+                    if data.homeID != nil {
+                        Button("Restore Built-in Home") { update { $0.homeID = nil } }
+                    }
+                    if data.dockID != nil {
+                        Button("Remove Dock Pages") { update { $0.dockID = nil } }
+                    }
+                }
+            } else {
+                Text("Widget Pages Unavailable")
+                    .foregroundStyle(.secondary)
+            }
+            HStack {
+                Button("Import", action: importPages)
+                Button("Export", action: exportPages).disabled(data?.pages.isEmpty != false)
+            }
+        }
+        .onAppear { selectedID = data?.homeID }
+        .alert("Widget Pages Unavailable", isPresented: $fileFailed) {
+            Button("OK", role: .cancel) {}
+        }
+    }
+
+    private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private func pageEditor(_ page: NotchWidgetPages.Page, data: NotchWidgetPages) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Button("Rename") { edit(page.id) { $0.name = trimmedName }; name = "" }
+                    .disabled(trimmedName.isEmpty || trimmedName.count > 80)
+                Button("Copy") {
+                    let copy = NotchWidgetPages.Page(id: UUID(), name: page.name, widgets: page.widgets)
+                    update { $0.pages.append(copy) }
+                    selectedID = copy.id
+                }
+                .disabled(data.pages.count >= NotchWidgetPages.pageLimit)
+                Button("Delete", role: .destructive) {
+                    update { $0.removePage(page.id) }
+                    selectedID = nil
+                }
+            }
+
+            ForEach(Array(page.widgets.enumerated()), id: \.element) { index, id in
+                HStack {
+                    if let kind = NotchWidgetPages.kind(for: id) {
+                        Label { Text(verbatim: kind.title) } icon: { Image(systemName: kind.symbol) }
+                    } else {
+                        Text("Widget Unavailable")
+                    }
+                    Spacer()
+                    Button("Move Up", systemImage: "chevron.up") {
+                        edit(page.id) { $0.widgets.swapAt(index, index - 1) }
+                    }
+                    .disabled(index == 0)
+                    .labelStyle(.iconOnly)
+                    Button("Move Down", systemImage: "chevron.down") {
+                        edit(page.id) { $0.widgets.swapAt(index, index + 1) }
+                    }
+                    .disabled(index + 1 == page.widgets.count)
+                    .labelStyle(.iconOnly)
+                    Button("Remove", systemImage: "minus.circle") {
+                        edit(page.id) { $0.widgets.removeAll { $0 == id } }
+                    }
+                    .labelStyle(.iconOnly)
+                }
+                .buttonStyle(.borderless)
+            }
+            HStack {
+                Menu("Add") {
+                    ForEach(NotchWidgetPages.catalog, id: \.self) { kind in
+                        let id = NotchWidgetPages.id(for: kind)
+                        Button { edit(page.id) { $0.widgets.append(id) } } label: {
+                            Label { Text(verbatim: kind.title) } icon: { Image(systemName: kind.symbol) }
+                        }
+                        .disabled(page.widgets.contains(id))
+                    }
+                }
+                .fixedSize()
+                .disabled(page.widgets.count >= NotchWidgetPages.widgetLimit)
+                Spacer()
+                Button("Use as Home") { update { $0.homeID = page.id } }
+                    .disabled(page.id == data.homeID || page.widgets.isEmpty)
+                Button("Use in Dock") { update { $0.dockID = page.id } }
+                    .disabled(page.id == data.dockID || !NotchWidgetPages.canUseInDock(page))
+            }
+        }
+    }
+
+    private func edit(_ id: UUID, _ change: (inout NotchWidgetPages.Page) -> Void) {
+        update { data in
+            guard let index = data.pages.firstIndex(where: { $0.id == id }) else { return }
+            change(&data.pages[index])
+        }
+    }
+
+    private func importPages() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let file = try FileHandle(forReadingFrom: url)
+            defer { try? file.close() }
+            let bytes = try file.read(upToCount: NotchWidgetPages.byteLimit + 1) ?? Data()
+            guard !bytes.isEmpty, let text = String(data: bytes, encoding: .utf8),
+                  let imported = NotchWidgetPages.decode(text) else {
+                fileFailed = true
+                return
+            }
+            save(text)
+            selectedID = imported.homeID ?? imported.pages.first?.id
+        } catch {
+            fileFailed = true
+        }
+    }
+
+    private func exportPages() {
+        guard let raw = data?.encoded() else { return }
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.json]
+        panel.nameFieldStringValue = "katikati-widget-pages.json"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try Data(raw.utf8).write(to: url, options: .atomic)
+        } catch {
+            fileFailed = true
+        }
+    }
+
+    private func update(_ change: (inout NotchWidgetPages) -> Void) {
+        guard var data else { return }
+        change(&data)
+        guard let next = data.encoded() else { return }
+        save(next)
+    }
+
+    private func save(_ next: String) {
+        guard next != raw else { return }
+        let previous = raw
+        let storage = $raw
+        undoManager?.registerUndo(withTarget: UserDefaults.standard) { _ in
+            storage.wrappedValue = previous
+        }
+        raw = next
     }
 }
 

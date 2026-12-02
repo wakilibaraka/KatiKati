@@ -16,6 +16,7 @@ struct NotchHomeView: View {
     /// 640 pt home down to 75 %.
     var layout: NotchHomeLayout = .full
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(NotchWidgetPages.defaultsKey) private var widgetPagesRaw = ""
     static let forward = AnyTransition.asymmetric(
         insertion: .move(edge: .trailing).combined(with: .opacity),
         removal: .move(edge: .leading).combined(with: .opacity))
@@ -36,7 +37,9 @@ struct NotchHomeView: View {
             Group {
                 switch model.activePage {
                 case .home:
-                    if model.skin.usesAdaptiveDashboard {
+                    if let pages = NotchWidgetPages.decode(widgetPagesRaw), pages.home != nil {
+                        NotchWidgetPageBody(pages: pages, feed: feed, onNavigate: model.goToPage)
+                    } else if model.skin.usesAdaptiveDashboard {
                         adaptiveOverview
                     } else {
                         overview
@@ -203,6 +206,63 @@ struct NotchHomeView: View {
         }
     }
 
+}
+
+struct NotchWidgetPageBody: View {
+    let pages: NotchWidgetPages
+    @ObservedObject var feed: LiveActivityFeed
+    var showsDockPages = false
+    var onNavigate: (NotchPage) -> Void
+    @State private var selectedID: UUID?
+
+    private var availablePages: [NotchWidgetPages.Page] {
+        showsDockPages ? pages.pages.filter(NotchWidgetPages.canUseInDock) : pages.pages
+    }
+
+    private var defaultID: UUID? { showsDockPages ? pages.dockID : pages.homeID }
+
+    private var page: NotchWidgetPages.Page? {
+        availablePages.first { $0.id == selectedID }
+            ?? availablePages.first { $0.id == defaultID }
+            ?? availablePages.first
+    }
+
+    var body: some View {
+        if let page {
+            VStack(spacing: 4) {
+                if availablePages.count > 1 {
+                    Picker("Widget Pages", selection: Binding(
+                        get: { page.id },
+                        set: { selectedID = $0 }
+                    )) {
+                        ForEach(availablePages) { item in Text(verbatim: item.name).tag(item.id) }
+                    }
+                    .labelsHidden()
+                    .fixedSize()
+                }
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 168), spacing: 8)], spacing: 8) {
+                        ForEach(page.widgets, id: \.self) { widgetID in
+                            if let kind = NotchWidgetPages.kind(for: widgetID) {
+                                FunNotchTileContent(kind: kind, feed: feed, onNavigate: onNavigate)
+                                    .onAppear { if kind == .systemStats || kind == .battery || kind == .diskSpace {
+                                        DockTelemetryFeed.shared.retain()
+                                    } }
+                                    .onDisappear { if kind == .systemStats || kind == .battery || kind == .diskSpace {
+                                        DockTelemetryFeed.shared.release()
+                                    } }
+                            } else {
+                                Text("Widget Unavailable").foregroundStyle(.secondary)
+                            }
+                        }
+                        .frame(height: 110)
+                    }
+                }
+                .id(page.id)
+            }
+            .onChange(of: defaultID) { selectedID = nil }
+        }
+    }
 }
 
 /// NP-2: the open notch's one card. Every page wears the same 0.10 white fill, 1 pt 0.08 rim and 18 pt

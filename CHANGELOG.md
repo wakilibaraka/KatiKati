@@ -6,6 +6,7 @@ All notable changes to KatiKati are documented in this file.
 
 ### Changed — modular notch
 
+- Create and reorder native widget pages in Notch Settings, assign separate pages to Home and the Dock Widgets popover, and restore the built-in Home.
 - Added Workspace, Spacious and Lintel notch presets. Notchless displays can use a floating pill, attached bar, wide bar, auto-hide or HUD-only placement separately from their preset.
 - The Dock context menu can open a configured Spacious dashboard. Notch Settings previews each preset and lists saved overrides for disconnected displays.
 - Compact Tools use native controls and fall back to accessible paging when cards cannot fit. Liquid reveals content after the shape starts opening.

@@ -79,6 +79,8 @@ struct FunNotchShellView: View {
         return gridRaw.isEmpty ? .default : FunNotchGrid(encoded: gridRaw)
     }
 
+    @AppStorage(NotchWidgetPages.defaultsKey) private var widgetPagesRaw = ""
+
     var body: some View {
         ZStack {
             NotchContinuousMaskShape(
@@ -92,11 +94,13 @@ struct FunNotchShellView: View {
                 VStack(spacing: 0) {
                     FunNotchHeader(model: model, metrics: metrics)
                         .zIndex(1)
-                    if contextSwitching, activeCase != .standard {
-                        contextChip
+                    if let pages = NotchWidgetPages.decode(widgetPagesRaw), pages.home != nil {
+                        NotchWidgetPageBody(pages: pages, feed: feed, onNavigate: model.goToPage)
+                            .padding(.top, 4)
+                    } else {
+                        if contextSwitching, activeCase != .standard { contextChip }
+                        gridBody.padding(.top, 4)
                     }
-                    gridBody
-                        .padding(.top, 4)
                 }
                 // The shape's flaring ears inset its body by `topFlaring` on each side, so the
                 // content keeps that plus the grid padding — inside the black, never on the
