@@ -39,7 +39,7 @@ struct LiveIslandSettingsBlock: View {
             displayUUID: DisplayIdentity.uuidString(for: screen),
             hasHardwareNotch: activeHasNotch,
             stored: storedDesigns
-        )
+        ).effective(for: activeSkin, hasHardwareNotch: activeHasNotch)
     }
 
     private var activeSkin: LiveIslandSkin {
@@ -57,6 +57,13 @@ struct LiveIslandSettingsBlock: View {
         let uuid = DisplayIdentity.uuidString(for: screen)
         if let uuid, !uuid.isEmpty, storedSkins[uuid] != nil { return true }
         return storedSkins[id] != nil
+    }
+
+    private var disconnectedPresetKeys: [String] {
+        let connected = Set(screens.flatMap { screen in
+            [DisplayIdentity.uuidString(for: screen), screen.displayID.map(String.init)].compactMap { $0 }
+        })
+        return storedSkins.keys.filter { !connected.contains($0) }.sorted()
     }
 
     var body: some View {
@@ -94,9 +101,10 @@ struct LiveIslandSettingsBlock: View {
                 Text("Notch Style")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
-                if activeDisplayHasSkinOverride, let id = activeScreen?.displayID.map(String.init) {
+                if activeDisplayHasSkinOverride, let screen = activeScreen, let id = screen.displayID {
                     Button {
-                        NotchDisplaySkin.set(nil, for: id)
+                        NotchDisplaySkin.set(nil, for: String(id))
+                        if let uuid = DisplayIdentity.uuidString(for: screen) { NotchDisplaySkin.set(nil, for: uuid) }
                         storedSkins = NotchDisplaySkin.stored()
                     } label: {
                         Text(verbatim: "Use Global Default")
@@ -109,27 +117,36 @@ struct LiveIslandSettingsBlock: View {
                 selected: Binding(
                     get: { activeSkin },
                     set: { next in
-                        if screens.count <= 1 || !activeDisplayHasSkinOverride {
+                        if let screen = activeScreen, let id = screen.displayID,
+                           screens.count > 1 || activeDisplayHasSkinOverride {
+                            NotchDisplaySkin.set(next, for: DisplayIdentity.uuidString(for: screen) ?? String(id))
+                            storedSkins = NotchDisplaySkin.stored()
+                        } else {
                             store.setNotchSkin(next)
-                        }
-                        if let screen = activeScreen, let id = screen.displayID.map(String.init) {
-                            if activeDesign != .notch {
-                                NotchDesign.set(.notch, for: id)
-                                storedDesigns = NotchDesign.stored()
-                            }
-                            if screens.count > 1 && (!activeHasNotch || activeDisplayHasSkinOverride) {
-                                NotchDisplaySkin.set(next, for: id)
-                                storedSkins = NotchDisplaySkin.stored()
-                            } else if screens.count <= 1 && activeDisplayHasSkinOverride {
-                                NotchDisplaySkin.set(next, for: id)
-                                storedSkins = NotchDisplaySkin.stored()
-                            }
                         }
                     }
                 ),
                 isEnabled: store.notchIslandEnabled
             )
             .help(Text("The shape preview is a demo: the silhouette only, never live activity."))
+            if !disconnectedPresetKeys.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Disconnected Displays")
+                        .font(.caption.weight(.semibold))
+                    ForEach(disconnectedPresetKeys, id: \.self) { key in
+                        if let preset = storedSkins[key] {
+                            HStack {
+                                Text(verbatim: preset.title)
+                                Spacer()
+                                Text(verbatim: String(key.prefix(8)))
+                                    .monospaced()
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
             screens = NSScreen.screens
@@ -208,31 +225,31 @@ struct LiveIslandSettingsBlock: View {
                                 .padding(.vertical, 2)
                                 .background(Capsule().fill(Color.primary.opacity(0.08)))
                         }
-                        Text(verbatim: activeHasNotch
-                             ? "Built-in notch detected — Full (Boring Notch) is the default preset for this Mac."
-                             : "No camera cutout — defaults to Wide Bar at the top edge, or switch to a floating preset.")
+                        Text(verbatim: activeSkin.title)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 4)
                     Picker(selection: Binding(
-                        get: {
-                            selectionTag(id: id, uuid: uuid, hasHardwareNotch: activeHasNotch)
-                        },
-                        set: { tag in
-                            applySelection(tag, id: id, hasHardwareNotch: activeHasNotch)
+                        get: { activeDesign },
+                        set: { design in
+                            NotchDesign.set(design, for: uuid ?? id)
+                            storedDesigns = NotchDesign.stored()
                         }
                     )) {
-                        Text("Default").tag("default")
-                        Divider()
-                        Text("Full").tag("skin.boring")
-                        Text("Compact").tag("skin.classic")
-                        Text("Liquid").tag("skin.liquid")
-                        Text("Dynamic Island").tag("skin.dynamicIsland")
-                        Divider()
-                        Text(verbatim: "Wide bar").tag("design.wideBar")
-                        Text(verbatim: "Off").tag("design.off")
-                    } label: { EmptyView() }
+                        if activeHasNotch {
+                            Text("Notch").tag(NotchDesign.notch)
+                        } else {
+                            Text("Floating Pill").tag(NotchDesign.notch)
+                        }
+                        Text("Wide Bar").tag(NotchDesign.wideBar)
+                        if !activeHasNotch, activeSkin.usesAdaptiveDashboard {
+                            Text("Attached to Menu Bar").tag(NotchDesign.attached)
+                            Text("Auto-Hide").tag(NotchDesign.autoHide)
+                            Text("HUD Only").tag(NotchDesign.hudOnly)
+                        }
+                        Text("Off").tag(NotchDesign.off)
+                    } label: { Text("Island Placement") }
                     .labelsHidden()
                     .pickerStyle(.menu)
                     .fixedSize()
@@ -240,34 +257,6 @@ struct LiveIslandSettingsBlock: View {
                 .padding(.vertical, 2)
             }
         }
-    }
-
-    private func selectionTag(id: String, uuid: String?, hasHardwareNotch: Bool) -> String {
-        let design = NotchDesign.resolve(display: id, displayUUID: uuid, hasHardwareNotch: hasHardwareNotch, stored: storedDesigns)
-        if design == .wideBar { return "design.wideBar" }
-        if design == .off { return "design.off" }
-        if let uuid, !uuid.isEmpty, let skin = storedSkins[uuid] { return "skin.\(skin.rawValue)" }
-        if let skin = storedSkins[id] { return "skin.\(skin.rawValue)" }
-        return "default"
-    }
-
-    private func applySelection(_ tag: String, id: String, hasHardwareNotch: Bool) {
-        if tag == "design.wideBar" {
-            NotchDesign.set(.wideBar, for: id)
-            NotchDisplaySkin.set(nil, for: id)
-        } else if tag == "design.off" {
-            NotchDesign.set(.off, for: id)
-            NotchDisplaySkin.set(nil, for: id)
-        } else if tag.hasPrefix("skin."), let skin = LiveIslandSkin(rawValue: String(tag.dropFirst(5))) {
-            NotchDesign.set(.notch, for: id)
-            NotchDisplaySkin.set(skin, for: id)
-            if hasHardwareNotch { store.setNotchSkin(skin) }
-        } else {
-            NotchDesign.set(hasHardwareNotch ? .notch : .wideBar, for: id)
-            NotchDisplaySkin.set(nil, for: id)
-        }
-        storedDesigns = NotchDesign.stored()
-        storedSkins = NotchDisplaySkin.stored()
     }
 
     @ViewBuilder
@@ -1231,6 +1220,11 @@ private struct NotchStylePreviewGallery: View {
                     .overlay(Circle().fill(Color.accentColor).frame(width: 5, height: 5))
                     .frame(width: 14, height: 14)
             }
+        case .workspace, .lintel, .spacious:
+            NotchAdaptivePreview(skin: skin)
+                .padding(4)
+                .frame(width: 68, height: 28)
+                .background(.black, in: RoundedRectangle(cornerRadius: 6))
         case .boring:
             VStack(spacing: 2) {
                 RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.black)

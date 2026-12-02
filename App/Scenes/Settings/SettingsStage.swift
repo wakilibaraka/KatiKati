@@ -426,7 +426,7 @@ struct SettingsStage: View {
                             .frame(width: w, height: max(18, h * 0.75))
                     }
                 }
-            case .dynamicIsland, .funNotch:
+            case .dynamicIsland, .funNotch, .workspace, .lintel, .spacious:
                 let radii = expandsNotch ? NotchDesignSpec.openCornerRadii : NotchDesignSpec.closedCornerRadii
                 let shape: AnyShape = hasPhysicalCutout
                     ? AnyShape(NotchContinuousMaskShape(

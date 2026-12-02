@@ -85,6 +85,24 @@ enum NotchOpenMode: String, CaseIterable, Identifiable, Sendable {
 /// `[displayID: rawValue]` dictionary under `defaultsKey`.
 enum NotchDesign: String, CaseIterable, Identifiable, Sendable {
     case notch, wideBar, off
+    case attached, autoHide, hudOnly
+
+    func effective(for skin: LiveIslandSkin, hasHardwareNotch: Bool) -> Self {
+        switch self {
+        case .attached, .autoHide, .hudOnly:
+            return skin.usesAdaptiveDashboard && !hasHardwareNotch ? self : .notch
+        case .notch, .wideBar, .off:
+            return self
+        }
+    }
+
+    func showsAdaptivePanel(expanded: Bool, hasActivity: Bool, hasHUD: Bool) -> Bool {
+        switch self {
+        case .hudOnly: return hasHUD
+        case .autoHide: return expanded || hasActivity || hasHUD
+        default: return true
+        }
+    }
     var id: String { rawValue }
     static let defaultsKey = "com.katikati.notch.displayDesigns"
 

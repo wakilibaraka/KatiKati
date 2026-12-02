@@ -1,6 +1,118 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Disconnected Displays": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Getrennte Displays" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Disconnected Displays" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pantallas desconectadas" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Pantallas desconectadas" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Écrans déconnectés" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Monitor scollegati" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "未接続のディスプレイ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "연결 해제된 디스플레이" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Monitores desconectados" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Monitores desligados" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "已断开连接的显示器" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "已中斷連線的顯示器" } }
+      }
+    },
+    "Workspace Notch": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Arbeitsbereich-Notch" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Workspace Notch" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Notch de espacio de trabajo" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Notch de espacio de trabajo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Encoche Espace de travail" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Notch Area di lavoro" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ワークスペースノッチ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "작업 공간 노치" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Notch de espaço de trabalho" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Notch de área de trabalho" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "工作区刘海" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "工作區瀏海" } }
+      }
+    },
+    "Spacious Notch": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Breiter Notch" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Spacious Notch" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Notch amplio" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Notch amplio" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Encoche large" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Notch Spazioso" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ワイドノッチ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "넓은 노치" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Notch amplo" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Notch amplo" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "宽屏刘海" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "寬螢幕瀏海" } }
+      }
+    },
+    "Lintel": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Lintel" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Lintel" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Lintel" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Lintel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Lintel" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Lintel" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "Lintel" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "Lintel" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Lintel" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Lintel" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "Lintel" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "Lintel" } }
+      }
+    },
+    "Open Spacious Notch": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Breiten Notch öffnen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Open Spacious Notch" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir el Notch amplio" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Abrir el Notch amplio" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ouvrir l’encoche large" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Apri Notch Spazioso" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ワイドノッチを開く" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "넓은 노치 열기" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Abrir o Notch amplo" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Abrir o Notch amplo" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "打开宽屏刘海" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "開啟寬螢幕瀏海" } }
+      }
+    },
+    "Attached to Menu Bar": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "An Menüleiste angeheftet" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Attached to Menu Bar" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Adosado a la barra de menús" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Adosado a la barra de menús" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Attaché à la barre des menus" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Ancorato alla barra dei menu" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "メニューバーに接続" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "메뉴 막대에 붙이기" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Anexado à barra de menus" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Anexado à barra de menus" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "贴合菜单栏" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "貼合選單列" } }
+      }
+    },
+    "HUD Only": {
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Nur HUD" } },
+        "en": { "stringUnit": { "state": "translated", "value": "HUD Only" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Solo HUD" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Solo HUD" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "HUD uniquement" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Solo HUD" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "HUD のみ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "HUD만 표시" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Somente HUD" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Apenas HUD" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "仅显示 HUD" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "僅顯示 HUD" } }
+      }
+    },
     "Issues": {
       "localizations": {
         "de": { "stringUnit": { "state": "translated", "value": "Probleme" } },
@@ -103320,82 +103432,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Linux 選單"
-          }
-        }
-      }
-    },
-    "Liquid": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flüssig"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liquid"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Líquido"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Líquido"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liquide"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liquido"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "リキッド"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "리퀴드"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Líquido"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Líquido"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "流体"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "流體"
           }
         }
       }

@@ -111,7 +111,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     /// The strip background menu's hub-style header. Injected because `DockMenuChrome` lives in
     /// `AppMenuFragments.swift`, which the unit-test target does not compile; nil there leaves the
     /// menu exactly as it was. Never called for the menu-bar context menu.
-    private let taskbarHeader: (NSMenu) -> NSMenuItem?
+    private let taskbarHeader: (NSMenu) -> [NSMenuItem]
     /// Header + its trailing rule, present only while the taskbar-anchored menu is on screen.
     private var taskbarHeaderItems: [NSMenuItem] = []
     private let menuBarContextMenu = NSMenu()
@@ -138,7 +138,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
          connectedScreens: @escaping () -> [(uuid: String, title: String)] = { [] },
          desktopBoxes: DesktopBoxesMenuHooks = DesktopBoxesMenuHooks(),
          menuBarHub: MenuBarHubHooks = MenuBarHubHooks(),
-         taskbarHeader: @escaping (NSMenu) -> NSMenuItem? = { _ in nil }) {
+         taskbarHeader: @escaping (NSMenu) -> [NSMenuItem] = { _ in [] }) {
         self.store = store
         self.settingsCoordinator = settingsCoordinator
         self.isAccessibilityTrusted = isAccessibilityTrusted
@@ -485,11 +485,12 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
     /// be rebuilt from live settings on the next open, never left over from the last one.
     private func installTaskbarHeader() {
         removeTaskbarHeader()
-        guard let header = taskbarHeader(menu) else { return }
-        let rule = NSMenuItem.separator()
-        menu.insertItem(header, at: 0)
-        menu.insertItem(rule, at: 1)
-        taskbarHeaderItems = [header, rule]
+        let items = taskbarHeader(menu)
+        guard !items.isEmpty else { return }
+        taskbarHeaderItems = items + [.separator()]
+        for (index, item) in taskbarHeaderItems.enumerated() {
+            menu.insertItem(item, at: index)
+        }
     }
 
     private func removeTaskbarHeader() {

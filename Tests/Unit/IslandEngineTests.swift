@@ -237,7 +237,7 @@ final class IslandEngineTests: XCTestCase {
         XCTAssertTrue(LiveIslandSkin.liquid.usesMetalLiquidMorph)
         XCTAssertTrue(LiveIslandSkin.dynamicIsland.usesLiquidGlassBackdrop)
         XCTAssertEqual(LiveIslandSkin(rawValue: "superGlass"), .dynamicIsland)
-        XCTAssertEqual(LiveIslandSkin.allCases, [.boring, .classic, .liquid, .dynamicIsland, .funNotch])
+        XCTAssertEqual(LiveIslandSkin.allCases, [.boring, .classic, .liquid, .dynamicIsland, .funNotch, .workspace, .lintel, .spacious])
         XCTAssertTrue(LiveIslandSkin.funNotch.usesFunNotchShell)
         XCTAssertFalse(LiveIslandSkin.funNotch.usesIslandSurfaceEngine)
         XCTAssertFalse(LiveIslandSkin.funNotch.opensDirectlyToBentoSuite)

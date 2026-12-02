@@ -7,29 +7,30 @@ import SwiftUI
 /// 60 s `StorageScanService.freeBytes()` loop retired with the ear that displayed it.
 struct NotchDockChips: View {
     let metrics: NotchMetrics
+    var compact = false
     @StateObject private var power = SystemStatusService()
     @AppStorage(NotchRestContent.defaultsKey) private var rest = NotchRestContent.timeBattery.rawValue
 
     var body: some View {
         let pair = NotchRestContent.resolved(raw: rest)
-        HStack(spacing: 0) {
+        HStack(spacing: compact ? 10 : 0) {
             if let left = pair.left {
                 leftEarView(left)
                     .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(.white)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                    .frame(width: NotchGeometry.sneakSide - 14, alignment: .leading)
+                    .frame(width: compact ? nil : NotchGeometry.sneakSide - 14, alignment: .leading)
                     .accessibilityElement(children: .combine)
             } else {
                 Color.clear.frame(width: 0)
             }
-            Spacer(minLength: metrics.closedSize.width - 8)
+            if !compact { Spacer(minLength: metrics.closedSize.width - 8) }
             if let right = pair.right {
                 rightEarView(right)
                     .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(.white)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                    .frame(width: NotchGeometry.sneakSide - 14, alignment: .trailing)
+                    .frame(width: compact ? nil : NotchGeometry.sneakSide - 14, alignment: .trailing)
                     .accessibilityElement(children: .combine)
             }
         }

@@ -263,6 +263,11 @@ struct NotchIslandView: View {
             // The 1 pt milled edge: the preset's own rim, subtle enough to read as hardware glass.
             maskShape
                 .stroke(surface.rimColor.color.opacity(surface.rimOpacity), lineWidth: 1)
+            if model.skin.usesAdaptiveDashboard, metrics.hasHardwareNotch {
+                Color.black
+                    .frame(height: metrics.closedSize.height)
+                    .accessibilityHidden(true)
+            }
             if showOutline {
                 maskShape.stroke(Color.white.opacity(0.18), lineWidth: 1)
             }
@@ -270,7 +275,7 @@ struct NotchIslandView: View {
                 if !expanded {
                     closedContent(activity).padding(.horizontal, 14).transition(Self.closedFade)
                 } else if model.event == nil {
-                    if environment.preset == .compact {
+                    if environment.preset == .compact || model.skin.usesAdaptiveDashboard {
                         NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true,
                                       layout: .compact)
                             .transition(reveal)
@@ -337,6 +342,10 @@ struct NotchIslandView: View {
 
     // MARK: Closed — glyph left of the notch, value right of it
 
+    private var compactExternalPill: Bool {
+        model.skin.usesAdaptiveDashboard && !metrics.hasHardwareNotch && !wideBar
+    }
+
     private func closedContent(_ activity: LiveActivity) -> some View {
         if let hud = model.activeHUDItem {
             return AnyView(inlineHUDContent(hud))
@@ -359,7 +368,25 @@ struct NotchIslandView: View {
             )
         }
         if activity.kind == .clock {
-            return restContent == NotchRestContent.nothing.rawValue ? AnyView(Color.clear) : AnyView(NotchDockChips(metrics: metrics))
+            return restContent == NotchRestContent.nothing.rawValue ? AnyView(Color.clear) : AnyView(NotchDockChips(metrics: metrics, compact: compactExternalPill))
+        }
+        if compactExternalPill {
+            return AnyView(
+                HStack(spacing: 7) {
+                    Image(systemName: LiveIslandStyle.symbolName(for: activity.kind))
+                        .foregroundStyle(LiveIslandStyle.tint(for: activity.kind))
+                        .accessibilityHidden(true)
+                    LiveIslandStyle.valueText(for: activity)
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .monospacedDigit()
+                }
+                .font(.system(size: 11, weight: .semibold))
+                .frame(maxHeight: metrics.closedSize.height)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(LiveIslandStyle.labelText(for: activity.kind))
+                .accessibilityValue(Text(verbatim: LiveIslandStyle.valueString(for: activity) ?? ""))
+            )
         }
         return AnyView(activityContent(activity))
     }
@@ -385,7 +412,9 @@ struct NotchIslandView: View {
                 }
                 .frame(width: metrics.hasHardwareNotch ? NotchGeometry.sneakSide - 14 : nil, alignment: .leading)
 
-                Spacer(minLength: metrics.hasHardwareNotch ? max(0, metrics.closedSize.width - 8) : 8)
+                if !compactExternalPill {
+                    Spacer(minLength: metrics.hasHardwareNotch ? max(0, metrics.closedSize.width - 8) : 8)
+                }
 
                 HStack(spacing: 5) {
                     GeometryReader { proxy in

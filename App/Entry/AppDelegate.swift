@@ -455,10 +455,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             refreshToggleStates: { QuickToggleEngine.shared.refresh() }
         ),
         taskbarHeader: { [weak self] menu in
-            guard let self else { return nil }
-            return DockMenuChrome.stripHeader(store: self.settingsStore, menu: menu)
+            guard let self else { return [] }
+            let header = DockMenuChrome.stripHeader(store: self.settingsStore, menu: menu)
+            guard self.notchPanel.canOpenSpacious else { return [header] }
+            let item = NSMenuItem(title: String(localized: "Open Spacious Notch"),
+                                  action: #selector(self.openSpaciousNotch), keyEquivalent: "")
+            item.target = self
+            item.image = MenuChrome.icon("rectangle.grid.2x2")
+            return [header, item]
         }
     )
+
+    @objc private func openSpaciousNotch() {
+        notchPanel.openSpacious()
+    }
 
     private let launchToken = UUID().uuidString
     private var safeLaunch = false

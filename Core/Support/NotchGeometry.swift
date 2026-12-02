@@ -67,6 +67,9 @@ enum NotchGeometry {
         case .classic: return classicOpenSize
         case .dynamicIsland: return dynamicIslandOpenSize
         case .funNotch: return funNotchOpenSize
+        case .workspace: return CGSize(width: 720, height: 254)
+        case .lintel: return CGSize(width: 536, height: 198)
+        case .spacious: return CGSize(width: 820, height: 292)
         }
     }
 
@@ -75,13 +78,7 @@ enum NotchGeometry {
         guard expanded else {
             return CGSize(width: NotchDesignSpec.fallbackClosedWidth, height: NotchDesignSpec.fallbackClosedHeight)
         }
-        switch skin {
-        case .liquid: return liquidOpenSize
-        case .boring: return openSize
-        case .classic: return classicOpenSize
-        case .dynamicIsland: return dynamicIslandPreviewSize
-        case .funNotch: return funNotchOpenSize
-        }
+        return openSize(for: skin)
     }
     /// Extra width the closed notch grows by on each side to show the live activity.
     static let sneakSide: CGFloat = 64
@@ -148,7 +145,7 @@ enum NotchGeometry {
             let width = isWide ? openSize.width : max(closedSize.width, metrics.closedSize.width)
             let height = min(FunNotchEarPolicy.maxClosedHeight, max(closedSize.height, metrics.closedSize.height + 8))
             return CGSize(width: width, height: height)
-        case .boring, .classic:
+        case .boring, .classic, .workspace, .lintel, .spacious:
             return isExpanded ? openSize : closedSize
         }
     }
@@ -164,7 +161,9 @@ enum NotchGeometry {
         screenBounds: CGRect,
         topInset: CGFloat,
         menuBarHeight: CGFloat,
-        hasCompactActivity: Bool = true
+        hasCompactActivity: Bool = true,
+        attached: Bool = false,
+        visibleBottom: CGFloat? = nil
     ) -> CGRect {
         let size = NotchLayoutSpec.fit(stageSize(
             for: skin,
@@ -175,6 +174,14 @@ enum NotchGeometry {
             openSize: openSize,
             hasCompactActivity: hasCompactActivity
         ), screenWidth: screenBounds.width, closedWidth: closedSize.width)
+        if skin.usesAdaptiveDashboard, !metrics.hasHardwareNotch {
+            let gap: CGFloat = isWide || attached ? 0 : 8
+            let inset = min(screenBounds.height, max(0, menuBarHeight) + gap)
+            let bottom = max(screenBounds.minY, visibleBottom ?? screenBounds.minY)
+            let height = min(size.height, max(0, screenBounds.maxY - inset - bottom))
+            return CGRect(x: screenBounds.midX - size.width / 2, y: screenBounds.maxY - inset - height,
+                          width: size.width, height: height)
+        }
         var frame = panelFrame(size: size, in: screenBounds)
         if skin.usesIslandSurfaceEngine, !metrics.hasHardwareNotch, !isWide, menuBarHeight > 0 {
             frame.origin.y -= menuBarHeight

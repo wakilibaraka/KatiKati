@@ -4,9 +4,7 @@ import Foundation
 // Phase 1.1 of Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md — one typed identity per notch preset.
 //
 // `LiveIslandSkin` still owns rendering, and its raw values are the stored preference values every install
-// already has. This registry sits beside it: it names the presets the plan adds (Workspace, Lintel,
-// Spacious) before their renderers exist, carries the capability flags that Phase 1.2 will route on, and
-// resolves a preset per display without letting an unknown or stale stored value break a panel.
+// already has. The registry owns names and capabilities and lets unknown stored values fall back safely.
 // Dual-compiled (App + Tests), no AppKit, no defaults writes.
 
 /// Stable identity for every notch preset. Raw values are the persisted values; `full` and `compact`
@@ -50,7 +48,9 @@ enum NotchPresetID: String, CaseIterable, Sendable {
         case .liquid: return .liquid
         case .dynamicIsland: return .dynamicIsland
         case .funNotch: return .funNotch
-        case .workspace, .lintel, .spacious: return nil
+        case .workspace: return .workspace
+        case .lintel: return .lintel
+        case .spacious: return .spacious
         }
     }
 
@@ -64,6 +64,9 @@ enum NotchPresetID: String, CaseIterable, Sendable {
         case .liquid: self = .liquid
         case .dynamicIsland: self = .dynamicIsland
         case .funNotch: self = .funNotch
+        case .workspace: self = .workspace
+        case .lintel: self = .lintel
+        case .spacious: self = .spacious
         }
     }
 }
@@ -126,8 +129,7 @@ struct NotchPresetDescriptor: Identifiable, Equatable, Sendable {
     let family: NotchPresetFamily
     let capabilities: NotchPresetCapabilities
 
-    /// Localized title. Literal keys so the catalog gate sees them; `nil` while a preset has no shipped
-    /// copy, which keeps an unrendered preset from shipping an untranslated name.
+    /// Localized title. Literal keys keep the catalog gate in sync.
     var title: String? {
         switch id {
         case .full: return String(localized: "Full Notch")
@@ -135,7 +137,9 @@ struct NotchPresetDescriptor: Identifiable, Equatable, Sendable {
         case .liquid: return String(localized: "Liquid Notch")
         case .dynamicIsland: return String(localized: "Dynamic Island")
         case .funNotch: return String(localized: "FunNotch")
-        case .workspace, .lintel, .spacious: return nil
+        case .workspace: return String(localized: "Workspace Notch")
+        case .lintel: return String(localized: "Lintel")
+        case .spacious: return String(localized: "Spacious Notch")
         }
     }
 
@@ -167,11 +171,11 @@ enum NotchPresetRegistry {
         NotchPresetDescriptor(id: .funNotch, family: .legacy, capabilities: NotchPresetCapabilities(
             drawsOwnShell: true, supportsEarWidgets: true, adaptsToNotchlessDisplay: true)),
         NotchPresetDescriptor(id: .workspace, family: .editorial, capabilities: NotchPresetCapabilities(
-            supportsCompactExternal: true)),
+            opensToBentoSuite: true, adaptsToNotchlessDisplay: true, supportsCompactExternal: true)),
         NotchPresetDescriptor(id: .lintel, family: .quiet, capabilities: NotchPresetCapabilities(
-            supportsEarWidgets: true, adaptsToNotchlessDisplay: true, supportsCompactExternal: true)),
+            opensToBentoSuite: true, adaptsToNotchlessDisplay: true, supportsCompactExternal: true)),
         NotchPresetDescriptor(id: .spacious, family: .dashboard, capabilities: NotchPresetCapabilities(
-            adaptsToNotchlessDisplay: true, supportsCompactExternal: true)),
+            opensToBentoSuite: true, adaptsToNotchlessDisplay: true, supportsCompactExternal: true)),
     ]
 
     /// Presets a person can pick today. Planned presets stay registered but are not offered.

@@ -127,7 +127,10 @@ struct NotchPreview: View {
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-            case .boring, .dynamicIsland:
+            case .workspace, .lintel, .spacious:
+                NotchAdaptivePreview(skin: skin)
+                    .padding(8)
+            case .boring:
                 VStack(spacing: 8) {
                     HStack {
                         previewLine(width: 56, opacity: 0.24)
@@ -237,5 +240,33 @@ private struct NotchPreviewContinuousShape: Shape {
                 smoothing: 0.72
             )
         )
+    }
+}
+
+
+/// Static layout map shared by the style gallery and the notch preview.
+struct NotchAdaptivePreview: View {
+    let skin: LiveIslandSkin
+
+    var body: some View {
+        switch skin {
+        case .workspace:
+            HStack(spacing: 3) {
+                tile(.cyan.opacity(0.35))
+                VStack(spacing: 3) { tile(); tile() }
+                    .frame(maxWidth: 24)
+            }
+        case .spacious:
+            VStack(spacing: 3) {
+                HStack(spacing: 3) { tile(); tile() }
+                HStack(spacing: 3) { tile(.blue.opacity(0.55)); tile(); tile() }
+            }
+        default:
+            HStack(spacing: 3) { tile(); tile(); tile(.cyan.opacity(0.25)) }
+        }
+    }
+
+    private func tile(_ fill: Color = .white.opacity(0.18)) -> some View {
+        RoundedRectangle(cornerRadius: 3).fill(fill)
     }
 }

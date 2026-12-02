@@ -17,26 +17,17 @@ enum LiveIslandSkin: String, CaseIterable, Sendable {
     /// FunNotch: a composed two-row home grid with context screens and ear widgets.
     /// An opt-in preset (ported from `JoshuaT1105/FunNotch`, GPL-3.0 — see NOTICE).
     case funNotch
+    case workspace, lintel, spacious
 
-    var title: String {
-        switch self {
-        case .boring: String(localized: "Full Notch")
-        case .classic: String(localized: "Compact Notch")
-        case .liquid: String(localized: "Liquid Notch")
-        case .dynamicIsland: String(localized: "Dynamic Island")
-        case .funNotch: String(localized: "FunNotch")
-        }
-    }
+    var title: String { NotchPresetRegistry.descriptor(forSkin: self)?.title ?? rawValue }
 
     init?(rawValue: String) {
-        switch rawValue {
-        case "boring": self = .boring
-        case "classic": self = .classic
-        case "liquid": self = .liquid
-        case "dynamicIsland", "superGlass": self = .dynamicIsland
-        case "funNotch": self = .funNotch
-        default: return nil
-        }
+        guard let skin = NotchPresetID(storedValue: rawValue)?.liveSkin else { return nil }
+        self = skin
+    }
+
+    var usesAdaptiveDashboard: Bool {
+        NotchPresetRegistry.descriptor(forSkin: self)?.capabilities.supportsCompactExternal ?? false
     }
 
     /// `true` when this skin draws its own shell instead of the island surface or

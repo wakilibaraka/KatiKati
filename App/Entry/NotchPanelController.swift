@@ -108,6 +108,7 @@ final class NotchPanelController: LiveEventSink {
         window.acceptsMouseMovedEvents = true
         window.contentView = container(for: NotchIslandView(model: model, metrics: metrics, theme: theme(), wideBar: isWide))
         panel = window
+        window.ignoresMouseEvents = !allowsDashboard
         model.isSurfaceVisible = true
         LiveActivityFeed.shared.retain()
         holdsFeed = true
@@ -115,8 +116,8 @@ final class NotchPanelController: LiveEventSink {
         holdsStatus = true
         window.setFrame(windowFrame(on: screen), display: true)
         lastScreenFrame = screen.frame
-        window.orderFrontRegardless()
-        startBatteryBuddy()
+        updatePlacementVisibility()
+        if allowsDashboard { startBatteryBuddy() }
 
         LiveActivityFeed.shared.$activity.map(\.kind).removeDuplicates().sink { [weak self] _ in self?.activityChanged() }.store(in: &cancellables)
         LiquidAgentHub.shared.$sessions.map(\.isEmpty).removeDuplicates().sink { [weak self] _ in self?.syncWindow() }.store(in: &cancellables)
@@ -221,7 +222,7 @@ final class NotchPanelController: LiveEventSink {
     }
 
     private func handlePeripheralEvent(_ event: PeripheralEvent) {
-        guard panel != nil else { return }
+        guard panel != nil, allowsDashboard else { return }
         switch event {
         case let .low(device):
             guard UserDefaults.standard.object(forKey: "com.katikati.notch.batteryBuddy") as? Bool ?? true else { return }
@@ -245,7 +246,7 @@ final class NotchPanelController: LiveEventSink {
     }
 
     private func handleAIUsageLimits(_ limits: [AgentProvider: AgentLimits]) {
-        guard panel != nil,
+        guard panel != nil, allowsDashboard,
               UserDefaults.standard.object(forKey: "com.katikati.notch.aiUsageAlerts") as? Bool ?? true else {
             return
         }
@@ -308,7 +309,7 @@ final class NotchPanelController: LiveEventSink {
     // MARK: LiveEventSink
 
     func show(_ event: LiveEvent) {
-        guard let panel else { return }
+        guard let panel, design != .hudOnly else { return }
         if case .trackChanged = event {
             model.glowBoost = 1
             withAnimation(.easeOut(duration: 1.4)) { model.glowBoost = 0 }
@@ -361,7 +362,10 @@ final class NotchPanelController: LiveEventSink {
         }
     }
 
-    private func openPage(_ page: NotchPage) {
+    var allowsDashboard: Bool { design != .hudOnly }
+
+    fileprivate func openPage(_ page: NotchPage) {
+        guard allowsDashboard else { return }
         if skin.usesIslandSurfaceEngine {
             model.goToPage(page)
             hover.forceOpen()
@@ -500,12 +504,12 @@ final class NotchPanelController: LiveEventSink {
             }
         }
         LiveActivityFeed.shared.isNotchExpanded = model.isExpanded
-        if !hover.isOpen { syncWindow() }
+        if hover.isOpen { updatePlacementVisibility() } else { syncWindow() }
     }
 
     /// Shortcut paging: open the notch if closed, then step one page (the dots' mouse-only gap).
     func stepPage(forward: Bool) {
-        guard panel != nil else { return }
+        guard panel != nil, allowsDashboard else { return }
         hover.forceOpen()
         model.isOpen = true
         model.stepPage(forward: forward)
@@ -526,7 +530,7 @@ final class NotchPanelController: LiveEventSink {
     }
 
     private func openByClick() {
-        guard panel != nil else { return }
+        guard panel != nil, allowsDashboard else { return }
         hover.forceOpen()
         applyOpenState()
         startHoverPolling()
@@ -578,13 +582,18 @@ final class NotchPanelController: LiveEventSink {
     private func syncModelSizes() {
         // Always wide: when nothing is live the two sides carry the dock chips (storage left, battery right).
         let showsActivity = true
-        let screenWidth = targetScreen()?.frame.width ?? 1440
+        let screen = targetScreen()
+        let screenWidth = screen?.frame.width ?? 1440
         let base = NotchGeometry.openSize(for: skin)
         var scaled = CGSize(width: base.width * NotchSizePreset.current(), height: base.height * NotchSizePreset.current())
-        if skin.usesFunNotchShell {
+        if skin.usesFunNotchShell || skin.usesAdaptiveDashboard {
             // The preset's two rows have a minimum readable height; a smaller window would
             // clip them rather than shrink them.
             scaled.height = max(scaled.height, base.height)
+        }
+        if skin.usesAdaptiveDashboard, !metrics.hasHardwareNotch, let screen {
+            let gap: CGFloat = isWide || design == .attached ? 0 : 8
+            scaled.height = min(scaled.height, max(0, screen.visibleFrame.height - gap))
         }
         model.openSize = NotchLayoutSpec.fit(scaled, screenWidth: screenWidth, closedWidth: metrics.closedSize.width)
         // The wide bar is as wide as the open panel (so the user's size preset sets both and opening only
@@ -593,6 +602,8 @@ final class NotchPanelController: LiveEventSink {
             // The preset's ear strip needs more than the cutout's own width; the panel
             // is centred, so the extra black simply extends along the menu bar.
             model.closedSize = NotchGeometry.funNotchClosedSize(metrics: metrics)
+        } else if skin.usesAdaptiveDashboard, !metrics.hasHardwareNotch, !isWide {
+            model.closedSize = metrics.closedSize
         } else {
             model.closedSize = isWide
                 ? CGSize(width: model.openSize.width, height: metrics.closedSize.height)
@@ -673,8 +684,23 @@ final class NotchPanelController: LiveEventSink {
             screenBounds: screen.frame,
             topInset: screen.safeAreaInsets.top,
             menuBarHeight: screen.frame.maxY - screen.visibleFrame.maxY,
-            hasCompactActivity: hasCompactLiquidActivity
+            hasCompactActivity: hasCompactLiquidActivity,
+            attached: design == .attached,
+            visibleBottom: screen.visibleFrame.minY
         )
+    }
+
+    private func updatePlacementVisibility(allowHide: Bool = true) {
+        guard let panel else { return }
+        let visible = design.showsAdaptivePanel(
+            expanded: model.isExpanded,
+            hasActivity: LiveActivityFeed.shared.activity.kind != .clock,
+            hasHUD: model.activeHUDItem != nil
+        )
+        guard visible || allowHide else { return }
+        if model.isSurfaceVisible != visible { model.isSurfaceVisible = visible }
+        if visible, !panel.isVisible { panel.orderFrontRegardless() }
+        if !visible, panel.isVisible { panel.orderOut(nil) }
     }
 
     private func syncWindow(immediate: Bool = false) {
@@ -683,6 +709,7 @@ final class NotchPanelController: LiveEventSink {
         DispatchQueue.main.async { [weak self] in
             guard let self, let panel = self.panel, let screen = self.targetScreen() else { return }
             let target = self.windowFrame(on: screen)
+            self.updatePlacementVisibility(allowHide: immediate || panel.frame.height <= target.height)
             let style = NotchOpenAnimation(rawValue: UserDefaults.standard.string(forKey: NotchOpenAnimation.defaultsKey) ?? "") ?? .boring
             let delay = NotchStageMotion.shrinkDelay(
                 route: self.skin.renderRoute,
@@ -696,6 +723,7 @@ final class NotchPanelController: LiveEventSink {
                 self.pendingShrinkWork?.cancel()
                 self.pendingShrinkWork = nil
                 panel.setFrame(frame, display: true)
+                self.updatePlacementVisibility()
             case .scheduleShrink(_, let delay, let token):
                 self.pendingShrinkWork?.cancel()
                 let work = DispatchWorkItem { [weak self] in
@@ -703,6 +731,7 @@ final class NotchPanelController: LiveEventSink {
                     guard self.stageTransition.deadlineFired(token: token) != nil else { return }
                     self.pendingShrinkWork = nil
                     panel.setFrame(self.windowFrame(on: screen), display: true)
+                    self.updatePlacementVisibility()
                 }
                 self.pendingShrinkWork = work
                 DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
@@ -832,7 +861,7 @@ final class NotchPanelController: LiveEventSink {
 
     private func syncDynamicIslandPanelInteraction() {
         guard skin.usesIslandSurfaceEngine else {
-            panel?.ignoresMouseEvents = false
+            panel?.ignoresMouseEvents = !allowsDashboard
             return
         }
         let driver = islandBridge.driver
@@ -947,15 +976,16 @@ final class NotchPanelController: LiveEventSink {
     private func container<V: View>(for view: V) -> NSView {
         let container = NotchTrackingContainer(frame: .zero)
         container.onEnter = { [weak self] in
-            guard let self, self.skin != .dynamicIsland else { return }
+            guard let self, self.allowsDashboard, self.skin != .dynamicIsland else { return }
             self.startHoverPolling()
         }
         container.onScroll = { [weak self] event in
-            guard let self, self.skin != .dynamicIsland else { return false }
+            guard let self, self.allowsDashboard, self.skin != .dynamicIsland else { return false }
             return self.handleScroll(event)
         }
         container.shouldAcceptHit = { [weak self, weak container] point in
             guard let self, let container else { return true }
+            guard self.allowsDashboard else { return false }
             if self.skin == .liquid {
                 let topDownY = container.bounds.height - point.y
                 let centerX = container.bounds.width / 2
@@ -1057,7 +1087,7 @@ final class NotchPanelCoordinator: LiveEventSink {
         controllers.values.forEach { $0.bindShelfStore(store) }
     }
 
-    var isUsable: Bool { controllers.values.contains { $0.isUsable } }
+    var isUsable: Bool { controllers.values.contains { $0.allowsDashboard && $0.isUsable } }
 
     func setEnabled(_ on: Bool) {
         enabled = on
@@ -1082,6 +1112,7 @@ final class NotchPanelCoordinator: LiveEventSink {
         updatePointerScreenTracking(screens: screens)
         if enabled {
             let stored = NotchDesign.stored()
+            let storedSkins = NotchDisplaySkin.stored()
             roles = islandRoles()
             for screen in screens {
                 guard let id = screen.displayID else { continue }
@@ -1095,6 +1126,10 @@ final class NotchPanelCoordinator: LiveEventSink {
                     // per-display override still wins.
                     hasHardwareNotch: role == .notch || role == .floatingPill,
                     stored: stored
+                ).effective(
+                    for: NotchDisplaySkin.resolve(display: String(id), displayUUID: uuid,
+                                                  fallback: skin, stored: storedSkins),
+                    hasHardwareNotch: screen.safeAreaInsets.top > 0
                 )
                 if design != .off {
                     wanted[id] = design
@@ -1196,10 +1231,21 @@ final class NotchPanelCoordinator: LiveEventSink {
     private var underPointer: NotchPanelController? {
         let p = NSEvent.mouseLocation
         let id = NSScreen.screens.first { $0.frame.contains(p) }?.displayID
-        return id.flatMap { controllers[$0] }
-            ?? NSScreen.main?.displayID.flatMap { controllers[$0] }
-            ?? controllers.values.first
+        let dashboards = controllers.filter { $0.value.allowsDashboard }
+        return id.flatMap { dashboards[$0] }
+            ?? NSScreen.main?.displayID.flatMap { dashboards[$0] }
+            ?? dashboards.values.first
     }
+
+    private var spaciousController: NotchPanelController? {
+        if let underPointer, underPointer.skin == .spacious, underPointer.allowsDashboard { return underPointer }
+        return NSScreen.screens.lazy.compactMap { screen in
+            screen.displayID.flatMap { self.controllers[$0] }
+        }.first { $0.skin == .spacious && $0.allowsDashboard }
+    }
+
+    var canOpenSpacious: Bool { spaciousController != nil }
+    func openSpacious() { spaciousController?.openPage(.home) }
 
     func toggleTools() { underPointer?.toggleTools() }
     func stepPage(forward: Bool) { underPointer?.stepPage(forward: forward) }

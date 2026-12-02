@@ -27,14 +27,20 @@ struct NotchHomeView: View {
         VStack(spacing: 0) {
             // 59d: the battery card hangs out of the header, so the header must draw above the page.
             if showsHeader {
-                NotchHeaderView(model: model, metrics: metrics, compactHeader: layout == .compact)
+                let showsWorkspaceRail = model.skin == .workspace && model.openSize.width >= 640
+                NotchHeaderView(model: model, metrics: metrics,
+                                compactHeader: layout == .compact && !showsWorkspaceRail)
                     .zIndex(1)
             }
 
             Group {
                 switch model.activePage {
                 case .home:
-                    overview
+                    if model.skin.usesAdaptiveDashboard {
+                        adaptiveOverview
+                    } else {
+                        overview
+                    }
                 case .shelf:
                     DroppyFileTrayView(accentColor: .accentColor, expanded: true, isDropTargeted: model.isDropTargeted)
                         .padding(NotchDesignSpec.cardPadding)
@@ -65,8 +71,104 @@ struct NotchHomeView: View {
             .id(model.activePage.navigationPage)
         }
         // Inset by flaring top ear radius and horizontal grid padding
-        .padding(.horizontal, NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading)
+        .padding(.horizontal, model.skin.usesAdaptiveDashboard && !metrics.hasHardwareNotch
+                 ? NotchLayoutSpec.openPadding
+                 : NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading)
         .padding(.bottom, NotchDesignSpec.gridPadding.bottom)
+    }
+
+    private var adaptiveOverview: some View {
+        ViewThatFits(in: .horizontal) {
+            switch model.skin {
+            case .workspace:
+                HStack(spacing: 10) {
+                    dashboardMusic.frame(minWidth: 250)
+                    VStack(spacing: 8) {
+                        dashboardTile(.nextEvent)
+                        dashboardTile(.timer)
+                    }
+                    .frame(minWidth: 156, idealWidth: 170, maxWidth: 200)
+                }
+                .background {
+                    workspaceScene
+                        .clipShape(RoundedRectangle(cornerRadius: NotchLayoutSpec.cardRadius))
+                        .accessibilityHidden(true)
+                }
+            case .spacious:
+                VStack(spacing: 8) {
+                    HStack(spacing: 10) {
+                        dashboardMusic.frame(minWidth: 238)
+                        dashboardTile(.calendar).frame(minWidth: 170, maxWidth: 285)
+                    }
+                    HStack(spacing: 8) {
+                        dashboardTile(.weather)
+                        dashboardTile(.battery)
+                        dashboardTile(.systemStats)
+                    }
+                    .frame(height: 76)
+                }
+            case .lintel:
+                HStack(spacing: 8) {
+                    dashboardTile(.nowPlaying).frame(minWidth: 170)
+                    dashboardTile(.nextEvent).frame(minWidth: 112)
+                    dashboardTile(.timer).frame(minWidth: 102, maxWidth: 140)
+                }
+            default:
+                dashboardMusic
+            }
+            ScrollView {
+                VStack(spacing: 8) {
+                    dashboardMusic.frame(height: 130)
+                    if model.skin == .spacious {
+                        dashboardTile(.calendar).frame(height: 112)
+                        dashboardTile(.weather).frame(height: 76)
+                        dashboardTile(.battery).frame(height: 64)
+                        dashboardTile(.systemStats).frame(height: 64)
+                    } else {
+                        dashboardTile(.nextEvent).frame(height: 76)
+                        dashboardTile(.timer).frame(height: 94)
+                    }
+                }
+            }
+        }
+    }
+
+    private var workspaceScene: some View {
+        LinearGradient(colors: [Color(red: 0.19, green: 0.29, blue: 0.41), .black],
+                       startPoint: .topTrailing, endPoint: .bottomLeading)
+            .overlay {
+                Canvas { context, size in
+                    let ridges: [[CGPoint]] = [
+                        [CGPoint(x: 0, y: 0.63), CGPoint(x: 0.28, y: 0.36),
+                         CGPoint(x: 0.48, y: 0.67), CGPoint(x: 0.76, y: 0.24), CGPoint(x: 1, y: 0.51)],
+                        [CGPoint(x: 0, y: 0.81), CGPoint(x: 0.42, y: 0.58),
+                         CGPoint(x: 0.63, y: 0.74), CGPoint(x: 0.85, y: 0.47), CGPoint(x: 1, y: 0.65)]
+                    ]
+                    for (index, ridge) in ridges.enumerated() {
+                        var path = Path()
+                        path.move(to: CGPoint(x: 0, y: size.height))
+                        for point in ridge {
+                            path.addLine(to: CGPoint(x: point.x * size.width, y: point.y * size.height))
+                        }
+                        path.addLine(to: CGPoint(x: size.width, y: size.height))
+                        path.closeSubpath()
+                        context.fill(path, with: .color(index == 0 ? .white.opacity(0.10) : .black.opacity(0.24)))
+                    }
+                }
+            }
+    }
+
+    private var dashboardMusic: some View {
+        NotchMusicPanel(feed: feed, isIdle: (feed.nowPlayingState.title ?? "").isEmpty, compact: true) {
+            openDetails(.audioDeck)
+        }
+        .padding(NotchLayoutSpec.cardPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .notchCard()
+    }
+
+    private func dashboardTile(_ kind: FunNotchTileKind) -> some View {
+        FunNotchTileContent(kind: kind, feed: feed, onNavigate: openDetails)
     }
 
     private var overview: some View {

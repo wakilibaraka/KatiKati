@@ -129,16 +129,57 @@ final class NotchGeometryTests: XCTestCase {
                         menuBarHeight: 37)
                     XCTAssertLessThanOrEqual(frame.height, 60,
                         "\(skin) collapsed \(label) notch on \(name.name)")
-                    // Top-anchored: flush with the top edge, or exactly one menu bar lower when the
-                    // island preset deliberately clears the menu bar (NotchGeometry.stageFrame:177).
-                    XCTAssertTrue(frame.maxY == bounds.maxY || frame.maxY == bounds.maxY - 37,
-                                  "\(skin) on \(name.name) hangs from the top edge, got maxY \(frame.maxY) of \(bounds.maxY)")
+                    let offset: CGFloat
+                    if !metrics.hasHardwareNotch, skin.usesAdaptiveDashboard {
+                        offset = 45
+                    } else {
+                        offset = !metrics.hasHardwareNotch && skin.usesIslandSurfaceEngine ? 37 : 0
+                    }
+                    XCTAssertEqual(frame.maxY, bounds.maxY - offset, "\(skin) on \(name.name)")
                     XCTAssertEqual(frame.midX, bounds.midX, accuracy: 0.5, "\(skin) on \(name.name) stays centred")
                     XCTAssertGreaterThanOrEqual(frame.minX, bounds.minX, "\(skin) on \(name.name) fits the screen")
                     XCTAssertLessThanOrEqual(frame.maxX, bounds.maxX, "\(skin) on \(name.name) fits the screen")
                 }
             }
         }
+    }
+
+    func testAdaptiveDashboardsKeepOneExternalAnchorAcrossExpansion() {
+        let bounds = CGRect(x: -1440, y: -320, width: 1440, height: 2560)
+        let metrics = NotchMetrics(closedSize: CGSize(width: 185, height: 24), hasHardwareNotch: false)
+        for skin in [LiveIslandSkin.workspace, .lintel, .spacious] {
+            for menuBarHeight in [CGFloat.zero, 30] {
+                for expanded in [false, true] {
+                    let frame = NotchGeometry.stageFrame(
+                        for: skin, isExpanded: expanded, isWide: false, metrics: metrics,
+                        closedSize: metrics.closedSize, openSize: skin.preferredExpandedSize,
+                        screenBounds: bounds, topInset: 0, menuBarHeight: menuBarHeight
+                    )
+                    XCTAssertEqual(frame.maxY, bounds.maxY - menuBarHeight - 8)
+                    XCTAssertTrue(bounds.contains(frame))
+                }
+            }
+        }
+    }
+
+    func testAdaptivePlacementModesPreserveHUDAndHardwareFallbacks() {
+        XCTAssertEqual(NotchDesign.attached.effective(for: .lintel, hasHardwareNotch: false), .attached)
+        XCTAssertEqual(NotchDesign.hudOnly.effective(for: .lintel, hasHardwareNotch: true), .notch)
+        XCTAssertEqual(NotchDesign.autoHide.effective(for: .classic, hasHardwareNotch: false), .notch)
+        XCTAssertFalse(NotchDesign.autoHide.showsAdaptivePanel(expanded: false, hasActivity: false, hasHUD: false))
+        XCTAssertTrue(NotchDesign.autoHide.showsAdaptivePanel(expanded: true, hasActivity: false, hasHUD: false))
+        XCTAssertTrue(NotchDesign.autoHide.showsAdaptivePanel(expanded: false, hasActivity: true, hasHUD: false))
+        XCTAssertFalse(NotchDesign.hudOnly.showsAdaptivePanel(expanded: true, hasActivity: true, hasHUD: false))
+        XCTAssertTrue(NotchDesign.hudOnly.showsAdaptivePanel(expanded: false, hasActivity: false, hasHUD: true))
+
+        let bounds = CGRect(x: 0, y: 0, width: 2560, height: 1440)
+        let metrics = NotchMetrics(closedSize: CGSize(width: 185, height: 30), hasHardwareNotch: false)
+        let frame = NotchGeometry.stageFrame(for: .spacious, isExpanded: true, isWide: false, metrics: metrics,
+                                             closedSize: metrics.closedSize, openSize: .init(width: 820, height: 2000),
+                                             screenBounds: bounds, topInset: 0, menuBarHeight: 30,
+                                             attached: true, visibleBottom: 55)
+        XCTAssertEqual(frame.maxY, 1410)
+        XCTAssertEqual(frame.minY, 55)
     }
 
     /// Plan 1.4: a display change must re-derive the same anchored, centred, on-screen frame instead of

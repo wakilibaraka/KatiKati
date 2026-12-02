@@ -43,15 +43,11 @@ final class NotchPresetRegistryTests: XCTestCase {
         }
     }
 
-    func testPlannedPresetsAreRegisteredButNotOffered() {
+    func testAllRegisteredPresetsAreAvailable() {
+        XCTAssertEqual(NotchPresetRegistry.available.map(\.id), NotchPresetID.allCases)
         for id in [NotchPresetID.workspace, .lintel, .spacious] {
-            XCTAssertNotNil(NotchPresetRegistry.descriptor(for: id), "\(id) must stay registered")
-            XCTAssertFalse(id.isAvailable, "\(id) has no renderer yet and must not be offered")
-            XCTAssertNil(id.liveSkin)
+            XCTAssertTrue(id.liveSkin?.usesAdaptiveDashboard == true)
         }
-        XCTAssertEqual(NotchPresetRegistry.available.count, 5)
-        XCTAssertEqual(NotchPresetRegistry.available.map(\.id),
-                       [.full, .compact, .liquid, .dynamicIsland, .funNotch])
     }
 
     /// Pins the descriptor flags to the live skin flags so Phase 1.2 can route on capabilities without a
@@ -73,7 +69,7 @@ final class NotchPresetRegistryTests: XCTestCase {
         XCTAssertEqual(NotchPresetRegistry.descriptor(for: .funNotch)?.openSize,
                        NotchGeometry.openSize(for: .funNotch))
         XCTAssertEqual(NotchPresetRegistry.descriptor(for: .workspace)?.openSize,
-                       NotchGeometry.funNotchOpenSize)
+                       NotchGeometry.openSize(for: .workspace))
     }
 
     func testSearchOnlyReturnsOfferedPresets() {
@@ -81,8 +77,7 @@ final class NotchPresetRegistryTests: XCTestCase {
         XCTAssertEqual(NotchPresetRegistry.search("funnotch").map(\.id), [.funNotch])
         XCTAssertEqual(NotchPresetRegistry.search("nano").map(\.id), [])
         XCTAssertEqual(NotchPresetRegistry.search("   ").count, NotchPresetRegistry.available.count)
-        // A planned preset is registered but carries no shipped copy.
-        XCTAssertNil(NotchPresetRegistry.descriptor(for: .workspace)?.title)
+        XCTAssertEqual(NotchPresetRegistry.search("workspace").map(\.id), [.workspace])
     }
 
     func testPerDisplayOverridePrefersUUIDThenNameThenFallback() {
@@ -97,11 +92,10 @@ final class NotchPresetRegistryTests: XCTestCase {
                                                    fallback: .full, overrides: overrides), .compact)
     }
 
-    func testPerDisplayOverrideIgnoresUnknownAliasesAndUnrenderedPresets() {
-        // A newer build may save a preset this build does not render; the panel must keep its fallback.
+    func testPerDisplayOverrideAcceptsNewPresetsAndAliasesButIgnoresUnknownValues() {
         let overrides = ["UUID-1": "spacious", "UUID-2": "mewNotch", "UUID-3": "superGlass"]
         XCTAssertEqual(NotchPresetRegistry.resolve(display: "d", displayUUID: "UUID-1",
-                                                   fallback: .liquid, overrides: overrides), .liquid)
+                                                   fallback: .liquid, overrides: overrides), .spacious)
         XCTAssertEqual(NotchPresetRegistry.resolve(display: "d", displayUUID: "UUID-2",
                                                    fallback: .liquid, overrides: overrides), .liquid)
         XCTAssertEqual(NotchPresetRegistry.resolve(display: "d", displayUUID: "UUID-3",
@@ -123,6 +117,7 @@ final class NotchPresetRegistryTests: XCTestCase {
             .liquid: .liquidShell,
             .dynamicIsland: .islandSurface,
             .funNotch: .funNotchShell,
+            .workspace: .legacy, .lintel: .legacy, .spacious: .legacy,
         ]
         for skin in LiveIslandSkin.allCases {
             XCTAssertEqual(skin.renderRoute, expected[skin], "\(skin.rawValue) changed renderer")
@@ -149,9 +144,7 @@ final class NotchPresetRegistryTests: XCTestCase {
         }
     }
 
-    func testPlannedPresetsRouteByDeclaredCapability() {
-        // Workspace/Lintel/Spacious declare no shell, morph or island-surface capability yet, so they route
-        // to the legacy body until their own renderers land — never to an unrelated shipped renderer.
+    func testDashboardPresetsReuseLegacyShell() {
         for id in [NotchPresetID.workspace, .lintel, .spacious] {
             XCTAssertEqual(NotchPresetRegistry.renderRoute(for: id), .legacy, "\(id)")
         }
