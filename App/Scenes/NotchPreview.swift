@@ -15,6 +15,20 @@ struct NotchPreview: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var size: CGSize { NotchGeometry.previewSize(for: skin, expanded: isExpanded) }
+
+    /// The same snapshot the live surface builds (plan 1.3a), so a preview decision and its live
+    /// counterpart are made from one description rather than two readings of the skin.
+    private var environment: NotchEnvironmentSnapshot {
+        NotchEnvironmentSnapshot(
+            skin: skin,
+            isExpanded: isExpanded,
+            activePage: .home,
+            hasHardwareNotch: hasPhysicalCutout,
+            closedSize: NotchGeometry.previewSize(for: skin, expanded: false),
+            openSize: NotchGeometry.previewSize(for: skin, expanded: true),
+            reduceMotion: reduceMotion
+        )
+    }
     private var hasPhysicalCutout: Bool { (NSScreen.main?.safeAreaInsets.top ?? 0) > 0 }
     private var usesLiquidGlass: Bool {
         skin.usesLiquidGlassBackdrop && IslandSurfaceGlassPolicy.shouldUseLiquidGlass(
@@ -70,7 +84,7 @@ struct NotchPreview: View {
                     shape.fill(Color.black)
                 }
                 shape.stroke(Color.white.opacity(usesLiquidGlass ? 0.18 : 0.08), lineWidth: 1)
-            } else if skin.renderRoute == .islandSurface || skin.renderRoute == .liquidShell {
+            } else if environment.route == .islandSurface || environment.route == .liquidShell {
                 NotchPreviewContinuousShape(radius: isExpanded ? 32 : 16)
                     .fill(Color.black)
                     .overlay(

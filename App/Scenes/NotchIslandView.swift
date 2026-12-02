@@ -71,7 +71,9 @@ final class NotchModel: ObservableObject {
     /// The FunNotch header always offers Teleprompter, so this skin's paging must too — otherwise
     /// the icon opens a page the page-step path skips. Other skins keep their global switch.
     private var pagingOffersTeleprompter: Bool {
-        skin.usesFunNotchShell || NotchPage.isEnabled(TeleprompterModel.enabledKey)
+        // The model owns paging, so it reads the same capability the surface snapshot carries.
+        (NotchPresetRegistry.descriptor(forSkin: skin)?.capabilities.drawsOwnShell ?? false)
+            || NotchPage.isEnabled(TeleprompterModel.enabledKey)
     }
 
     /// Direct jumps (header icons, dots, context menu) animate toward the target page.
@@ -139,8 +141,22 @@ struct NotchIslandView: View {
     /// `.primary`/`.secondary` inside the open panel resolved to black on black (`NotchMusicPanel`,
     /// `NotchMeetingControlBar`, `NotchAIPageView`). The plate decides, with the same luminance test
     /// used elsewhere for artwork: only a pale custom plate flips the content back to dark ink.
+    /// Phase 1.3a: the surface's read-only self-description. Every routing decision below reads this
+    /// instead of the skin, so a preset cannot drift from the registry that describes it.
+    private var environment: NotchEnvironmentSnapshot {
+        NotchEnvironmentSnapshot(
+            skin: model.skin,
+            isExpanded: model.isExpanded,
+            activePage: model.activePage,
+            hasHardwareNotch: metrics.hasHardwareNotch,
+            closedSize: model.closedSize,
+            openSize: model.openSize,
+            reduceMotion: reduceMotion
+        )
+    }
+
     private var plateContentScheme: ColorScheme {
-        guard model.skin.renderRoute != .liquidShell else { return .dark }
+        guard !environment.forcesDarkInk else { return .dark }
         let plate = surfaceAppearance.effectiveAppearance(
             isLowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled).baseColor
         let luminance = 0.2126 * plate.r + 0.7152 * plate.g + 0.0722 * plate.b
@@ -161,8 +177,8 @@ struct NotchIslandView: View {
 
     @ViewBuilder
     private var notchContent: some View {
-        // Plan 1.2: the renderer comes from the preset's capability descriptor, not from its identity.
-        let route = model.skin.renderRoute
+        // Plan 1.2/1.3a: the renderer comes from the capability descriptor surfaced by the snapshot.
+        let route = environment.route
         if route == .funNotchShell {
             Group {
                 if model.isExpanded {
