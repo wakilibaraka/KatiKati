@@ -56,16 +56,17 @@ struct FunNotchDialView: View {
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                    if !compact, let last = session.laps.last {
+                    if let last = session.laps.last {
                         Text(verbatim: "L\(last.index)")
-                            .font(FunNotchTheme.mono(8, weight: .medium))
+                            .font(FunNotchTheme.mono(compact ? 7 : 8, weight: .medium))
                             .foregroundStyle(.white.opacity(0.45))
                     }
                 }
             }
-            .frame(width: compact ? 48 : 92, height: compact ? 48 : 92)
+            .frame(width: diameter, height: diameter)
             .contentShape(Circle())
             .gesture(dialDrag(total: session.total))
+            .onAppear { applyDemoIfRequested() }
             .contextMenu {
                 ForEach(FunNotchDialMode.allCases) { mode in
                     Button {
@@ -87,19 +88,56 @@ struct FunNotchDialView: View {
         return (elapsed.truncatingRemainder(dividingBy: 60)) / 60
     }
 
+    /// The circle's own diameter — the gesture and the angle maths must both use this, or a
+    /// drag on the compact 48 pt dial is measured against a 92 pt centre and reads the wrong hour.
+    private var diameter: CGFloat { compact ? 48 : 92 }
+
     private func dialDrag(total: Int) -> some Gesture {
         DragGesture(minimumDistance: 2)
-            .onChanged { value in
-                guard session.mode == .countdown, !session.isRunning else { return }
-                let turn = Self.turn(for: value.location, in: CGSize(width: 92, height: 92))
-                dragTurn = turn
-            }
-            .onEnded { value in
-                guard session.mode == .countdown, !session.isRunning else { return }
-                let turn = Self.turn(for: value.location, in: CGSize(width: 92, height: 92))
-                dragTurn = nil
-                store.session.setMinutes(FunNotchDialMath.minutes(forTurn: turn))
-            }
+            .onChanged { value in handleDragChanged(value.location) }
+            .onEnded { value in handleDragEnded(value.location) }
+    }
+
+    /// The one drag path: the gesture calls these, and so does the debug demo, so what the demo
+    /// proves is what a pointer does.
+    func handleDragChanged(_ point: CGPoint) {
+        guard session.mode == .countdown, !session.isRunning else { return }
+        dragTurn = Self.turn(for: point, in: CGSize(width: diameter, height: diameter))
+    }
+
+    func handleDragEnded(_ point: CGPoint) {
+        guard session.mode == .countdown, !session.isRunning else { return }
+        let turn = Self.turn(for: point, in: CGSize(width: diameter, height: diameter))
+        dragTurn = nil
+        store.session.setMinutes(FunNotchDialMath.minutes(forTurn: turn))
+    }
+
+    /// `DOCK_FUNNOTCH_DIAL_DEMO=drag|commit|stopwatch`: one held state per launch, driven through
+    /// `handleDragChanged`/`handleDragEnded` — the same handlers a pointer uses — so the dial can be
+    /// seen tracking a hand without synthesizing input. Static on purpose: a timed script races the
+    /// screenshot.
+    private func applyDemoIfRequested() {
+        guard let raw = DebugSwitch.funNotchDialDemo.value()?.lowercased(), !raw.isEmpty, raw != "0" else { return }
+        let nineOClock = CGPoint(x: 2, y: diameter / 2)
+        switch raw {
+        case "drag":
+            store.session.setMinutes(25)
+            handleDragChanged(nineOClock)
+        case "commit":
+            store.session.setMinutes(25)
+            handleDragChanged(nineOClock)
+            handleDragEnded(nineOClock)          // a three-quarter turn → 45 minutes
+        case "stopwatch":
+            var stopwatch = FunNotchDialSession()
+            stopwatch.mode = .stopwatch
+            stopwatch.reset()
+            stopwatch.start(at: Date().addingTimeInterval(-95))
+            stopwatch.lap(at: Date().addingTimeInterval(-70))
+            stopwatch.lap(at: Date().addingTimeInterval(-12))
+            store.session = stopwatch
+        default:
+            break
+        }
     }
 
     /// Angle round the dial centre → a 0…1 clockwise turn from twelve o'clock.

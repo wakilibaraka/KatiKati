@@ -360,28 +360,47 @@ struct FunNotchWeatherTile: View {
     private var state: WeatherState { weather.currentState }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            FunNotchTileHeader(kind: .weather,
-                               trailing: state.hasData ? String(format: "%.0f°", state.temperatureCelsius) : nil)
+        // The scene is the card, not a strip under a header: a 75 pt row leaves the art about
+        // 30 pt if the header and caption take their own lines, which reads as a dark band.
+        ZStack {
             if state.hasData {
                 FunNotchPixelWeather(scene: FunNotchPixelWeather.scene(for: state.conditionFamily),
                                      isAnimating: !reduceMotion)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                Text(verbatim: state.conditionText)
-                    .font(FunNotchTheme.label(9, weight: .medium))
-                    .foregroundStyle(.white.opacity(FunNotchTheme.dimText))
-                    .lineLimit(1)
-            } else {
-                Spacer(minLength: 0)
-                Text(verbatim: "—")
-                    .font(FunNotchTheme.mono(18, weight: .bold))
-                    .foregroundStyle(.white.opacity(0.35))
-                Spacer(minLength: 0)
+                    .overlay(alignment: .top) { scrim(from: .top) }
+                    .overlay(alignment: .bottom) { scrim(from: .bottom) }
             }
+            VStack(alignment: .leading, spacing: 0) {
+                FunNotchTileHeader(kind: .weather,
+                                   trailing: state.hasData ? String(format: "%.0f°", state.temperatureCelsius) : nil)
+                Spacer(minLength: 0)
+                if state.hasData {
+                    Text(verbatim: state.conditionText)
+                        .font(FunNotchTheme.label(9, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .lineLimit(1)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1.5)
+                        .background(Capsule(style: .continuous).fill(Color.black.opacity(0.4)))
+                } else {
+                    Text(verbatim: "—")
+                        .font(FunNotchTheme.mono(18, weight: .bold))
+                        .foregroundStyle(.white.opacity(0.35))
+                }
+            }
+            .padding(FunNotchTheme.cardPadding)
         }
-        .padding(FunNotchTheme.cardPadding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipShape(RoundedRectangle(cornerRadius: FunNotchTheme.cardRadius, style: .continuous))
         .funNotchTile()
+    }
+
+    /// Keeps the header and the caption readable over a bright sky as well as a night scene.
+    private func scrim(from edge: VerticalEdge) -> some View {
+        LinearGradient(colors: [Color.black.opacity(0.5), .clear],
+                       startPoint: edge == .top ? .top : .bottom,
+                       endPoint: edge == .top ? .bottom : .top)
+            .frame(height: 22)
+            .allowsHitTesting(false)
     }
 }
 

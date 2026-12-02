@@ -162,6 +162,13 @@ enum DebugSwitch: String, CaseIterable, Sendable {
     /// `=1`: the notch counts as pinned open, so a live screenshot of an expanded state can be
     /// taken without a pointer in the keep-open zone. Never set in normal use.
     case notchStayOpen = "DOCK_NOTCH_STAY_OPEN"
+    /// `standard|meetingSoon|mediaPlaying|focusActive|charging`: the FunNotch shell feeds this
+    /// situation into the production resolver instead of the live services, so one pass can show
+    /// every context. The resolver's priority order still decides — this only supplies the facts.
+    case funNotchContext = "DOCK_FUNNOTCH_CONTEXT"
+    /// `=1`: the FunNotch dial runs a short scripted drag through its own drag handlers (angle,
+    /// commit, stopwatch, laps) so the dial can be seen working without synthesizing pointer events.
+    case funNotchDialDemo = "DOCK_FUNNOTCH_DIAL_DEMO"
     /// Debug hot-swap for DockThemeStyle preset (e.g. "DOCK_THEME=obsidianDark").
     case dockTheme = "DOCK_THEME"
     /// 实验：面板饱和度
@@ -284,7 +291,7 @@ enum DebugSwitch: String, CaseIterable, Sendable {
              .liquidGlassBorderCut, .liquidGlassBorderSpread, .liquidGlassBorderWidth, .liquidGlassBorderInner,
              .liquidGlassBackgroundOpacity, .liquidGlassWindowBlur, .liquidGlassContentInset,
              .liquidGlassSystemVariant, .stackPopupSnapshot, .stackPopupMode, .stackPopupTheme,
-             .chipFramesOut, .funNotchSnapshot, .notchStayOpen, .dockTheme, .wallpaperPhase, .wallpaperAnimate, .wallpaperOverlay, .dockIconFrame, .openSettings,
+             .chipFramesOut, .funNotchSnapshot, .notchStayOpen, .funNotchContext, .funNotchDialDemo, .dockTheme, .wallpaperPhase, .wallpaperAnimate, .wallpaperOverlay, .dockIconFrame, .openSettings,
              .powerNotificationDemo, .settingsPageHeight, .cheatSheetCheck, .permissionProbe,
              .welcomeStep:
             return .value

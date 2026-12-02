@@ -184,6 +184,27 @@ What the first pass caught and what changed:
 - Smaller: the System tile showed its trailing CPU figure beside a memory percentage;
   it is now CPU (big) + `MEM %`; the compact dial is centred in its tile.
 
+### Live run (2026-12-02, on this Mac)
+
+The preset was selected (`com.katikati.app` → `com.katikati.liveIsland.notchSkin = funNotch`)
+and the debug build was launched for real. On screen:
+
+- **Closed:** a 352 pt black capsule wearing clock, date, battery and disk in the ears.
+- **Open:** the two-row grid with the header, the context chip and six tiles, nothing clipped.
+- **Context switch, live:** with media playing and a `mediaPlaying` layout stored, the notch
+  switched by itself to `Now Playing 8 / Calendar 3 / Media Scrubber 3 / Battery 2` with the
+  `▶ Media playing` chip; turning context switching off brought back the standard grid.
+- **Two defects only visible live, both fixed:** the notch size preset scales the panel
+  (`Compact` = 0.85 → 544 × 178), which left ~46 pt a row and clipped both rows —
+  `funNotchOpenSize` is now 660 × 236 and the controller floors the height for this preset;
+  and the panel could not be captured open without a pointer, so `DOCK_NOTCH_STAY_OPEN=1`
+  (trace switch) pins it.
+
+How it was driven without synthetic input: `Scripts/katikati run notch-tools` over the app's own
+control socket, `screencapture -R` for the frames. Not exercised: the meeting/charging/focus
+contexts against real triggers (their state machines are unit-tested and rendered offscreen),
+and dragging the dial (no pointer synthesis).
+
 ### Notes
 
 - The project file pre-dated this work with `FunNotch*.swift` references whose

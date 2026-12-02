@@ -32,7 +32,28 @@ struct FunNotchShellView: View {
     }
 
     private var contextState: FunNotchContextState {
-        contextStateOverride ?? liveContextState
+        if let forced = Self.forcedContextState() { return forced }
+        return contextStateOverride ?? liveContextState
+    }
+
+    /// `DOCK_FUNNOTCH_CONTEXT`: the *facts* for one situation, not the answer. The resolver and its
+    /// priority order still choose the case, exactly as they do for the live services.
+    private static func forcedContextState() -> FunNotchContextState? {
+        guard let raw = DebugSwitch.funNotchContext.value(), !raw.isEmpty else { return nil }
+        let now = Date()
+        var state = FunNotchContextState()
+        state.now = now
+        switch FunNotchLayoutCase(rawValue: raw) {
+        case .meetingSoon?:
+            state.nextMeetingStart = now.addingTimeInterval(5 * 60)
+            state.nextMeetingEnd = now.addingTimeInterval(25 * 60)
+        case .mediaPlaying?: state.isPlaying = true
+        case .focusActive?: state.isFocusActive = true
+        case .charging?: state.isCharging = true
+        case .standard?: return state   // idle facts: the resolver lands on `.standard`
+        case nil: return nil
+        }
+        return state
     }
 
     private var liveContextState: FunNotchContextState {
