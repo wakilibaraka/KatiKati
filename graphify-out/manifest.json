@@ -7589,10 +7589,10 @@
     "semantic_hash": ""
   },
   "App/Composition/DesktopCanvasCoordinator.swift": {
-    "mtime": 1796058450.6587365,
-    "seen": 1796065391.413418,
-    "ast_hash": "8ee434ad612540235db905e60fab296c",
-    "semantic_hash": "8ee434ad612540235db905e60fab296c"
+    "mtime": 1796205654.4095423,
+    "seen": 1796205801.5624268,
+    "ast_hash": "b6b4edbd56b3c6dfc1666848e4118f05",
+    "semantic_hash": ""
   },
   "App/Scenes/Desktop/DesktopSettingsBlock.swift": {
     "mtime": 1796058450.6600196,
@@ -9987,6 +9987,138 @@
     "mtime": 1796204337.5816839,
     "seen": 1796204946.328317,
     "ast_hash": "17b2bcbbb6bc8c76b89c73c2b482ea98",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
+    "mtime": 1796205701.1741471,
+    "seen": 1796205801.563979,
+    "ast_hash": "691f616fdefe63efaa56201cf5f1af36",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/brow-quotas-and-resets.jpg": {
+    "mtime": 1796205701.173848,
+    "seen": 1796205801.56398,
+    "ast_hash": "89e1f48b05b3cf1ff57efecc5c85d9d7",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/cumba-tab-rail.jpg": {
+    "mtime": 1796205701.1722538,
+    "seen": 1796205801.563981,
+    "ast_hash": "76fe4443d375468629e8f182cc0bdafc",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/funnotch-grid.jpg": {
+    "mtime": 1796205701.5941803,
+    "seen": 1796205801.563982,
+    "ast_hash": "516a4a206ba58f9f3c491037e7009fe9",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/ilovenotch-theme-variants.jpg": {
+    "mtime": 1796205701.1756382,
+    "seen": 1796205801.5639832,
+    "ast_hash": "d8268cd2642babb1527d977088ef4c83",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/lintel-calendar.jpg": {
+    "mtime": 1796205701.1761856,
+    "seen": 1796205801.563984,
+    "ast_hash": "9ae82a207815b3bfd9d8d129361e199b",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/liquid-notch-player.jpg": {
+    "mtime": 1796205701.1759048,
+    "seen": 1796205801.5639849,
+    "ast_hash": "653a362c4d2f740bfb651a87c3146b69",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/macspaces-theme-library.jpg": {
+    "mtime": 1796205701.1753447,
+    "seen": 1796205801.5639849,
+    "ast_hash": "41a6753bd9b714b5540a8d2d4948f622",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/mewnotch-display-settings.jpg": {
+    "mtime": 1796205701.1767771,
+    "seen": 1796205801.5639858,
+    "ast_hash": "9a2eb356f6ca5764f87c0e7609d92d66",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/nano-hybrid-dashboard.jpg": {
+    "mtime": 1796205701.1711314,
+    "seen": 1796205801.563987,
+    "ast_hash": "d2b5452795e29155bd376e093a176eb7",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/notchmuse-floating-lyrics.jpg": {
+    "mtime": 1796205701.174926,
+    "seen": 1796205801.563988,
+    "ast_hash": "b6597df9efe962901f6b304e05ffca8b",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/notchmuse-notch-lyrics.jpg": {
+    "mtime": 1796205701.1744683,
+    "seen": 1796205801.563989,
+    "ast_hash": "82296d1f49329bf5d296f98865e64c09",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/otemanu-busy-state.jpg": {
+    "mtime": 1796205701.1764517,
+    "seen": 1796205801.56399,
+    "ast_hash": "db1984b5e9725317020faac8e474b7d6",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/owner-lg-compact-dashboard.png": {
+    "mtime": 1796205701.1691103,
+    "seen": 1796205801.563991,
+    "ast_hash": "53947851312de5aec25219b100981d7c",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/owner-three-widget-page.png": {
+    "mtime": 1796205701.1697066,
+    "seen": 1796205801.563991,
+    "ast_hash": "2e8e40d40ce08c90443b4a60d5a9d9e3",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/owner-wide-widgets.png": {
+    "mtime": 1796205701.1685178,
+    "seen": 1796205801.563992,
+    "ast_hash": "101952d9411339841cbcc8b6ec920b48",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/owner-workspace-snow.png": {
+    "mtime": 1796205701.170577,
+    "seen": 1796205801.563993,
+    "ast_hash": "9309fe861ec4ec7546206241c53b72f4",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/shima-agent-activity.jpg": {
+    "mtime": 1796205701.172749,
+    "seen": 1796205801.5639942,
+    "ast_hash": "ecd47e9f5b79e6ae8fe5abef4b70f5b3",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/shima-notification-reply.jpg": {
+    "mtime": 1796205701.173486,
+    "seen": 1796205801.563995,
+    "ast_hash": "c5f405275367c5496202b47fa3dae920",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/textream-editor.jpg": {
+    "mtime": 1796205701.171844,
+    "seen": 1796205801.5639958,
+    "ast_hash": "031959f451330fbf9cae34bad9db4bca",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/textream-overlay.jpg": {
+    "mtime": 1796205701.171487,
+    "seen": 1796205801.5639958,
+    "ast_hash": "da7bdbd094333b0c1145fa911cc03645",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/zoocove-sessions.jpg": {
+    "mtime": 1796205701.177039,
+    "seen": 1796205801.563997,
+    "ast_hash": "1820b3253925142a5911788fa9bd39c8",
     "semantic_hash": ""
   }
 }
