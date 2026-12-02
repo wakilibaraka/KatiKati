@@ -486,9 +486,9 @@
     "semantic_hash": "dcb9c43c0c92742dc048b08938bf49b9"
   },
   "App/Entry/AppDelegate.swift": {
-    "mtime": 1796202097.7001567,
-    "seen": 1796202255.3598342,
-    "ast_hash": "ea2e3e807ef158e180cabd80f076d9ed",
+    "mtime": 1796205883.955584,
+    "seen": 1796208980.7383628,
+    "ast_hash": "eb2c69dd7180e3eb1e762144309e0bd7",
     "semantic_hash": ""
   },
   "App/Entry/ChipPanelController.swift": {
@@ -540,10 +540,10 @@
     "semantic_hash": "2df84f954829fa620b6c623e814b102a"
   },
   "App/Entry/NotchPanelController.swift": {
-    "mtime": 1795906165.6960773,
-    "seen": 1796065391.421986,
-    "ast_hash": "27e98e155ef0c36681702fe1458ebd31",
-    "semantic_hash": "27e98e155ef0c36681702fe1458ebd31"
+    "mtime": 1796208875.1612608,
+    "seen": 1796208980.738375,
+    "ast_hash": "675110f688fb5481905769bd9bf01df0",
+    "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+ChipPanel.swift": {
     "mtime": 1795098910.6342025,
@@ -1662,10 +1662,10 @@
     "semantic_hash": "6a5aa4ecc15fe542fd7f6c50a9e18a16"
   },
   "Core/Support/DebugSwitch.swift": {
-    "mtime": 1796044719.3012679,
-    "seen": 1796065391.454083,
-    "ast_hash": "ba016ae3cf580d8bf00c6c719d373048",
-    "semantic_hash": "ba016ae3cf580d8bf00c6c719d373048"
+    "mtime": 1796208743.6942422,
+    "seen": 1796208980.738636,
+    "ast_hash": "1ce6ad43f719a75a36ec1bbf5646abf1",
+    "semantic_hash": ""
   },
   "Core/Support/DeckGeometry.swift": {
     "mtime": 1795557391.6197886,
@@ -2040,9 +2040,9 @@
     "semantic_hash": "a9799b8c8c1e583323bbf217250cf4ed"
   },
   "Core/Support/NotchGeometry.swift": {
-    "mtime": 1796203093.14028,
-    "seen": 1796204946.327571,
-    "ast_hash": "3ac180548487beaf0c81c3ddac538d16",
+    "mtime": 1796208873.7836404,
+    "seen": 1796208980.738747,
+    "ast_hash": "3e227211f1980db968af846fe2423c79",
     "semantic_hash": ""
   },
   "Core/Support/NotchGestureSupport.swift": {
@@ -9888,21 +9888,21 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchDialView.swift": {
-    "mtime": 1796204806.6437416,
-    "seen": 1796204946.3272882,
-    "ast_hash": "460186822f1717828e3ecd3d0b9badd7",
+    "mtime": 1796207178.0056357,
+    "seen": 1796208980.73849,
+    "ast_hash": "7101542cbdfad6f6b7190df9ffc46df5",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchEarStrip.swift": {
-    "mtime": 1796204805.704296,
-    "seen": 1796204946.327289,
-    "ast_hash": "ef3d63c864a9a40c9e2a46a640c3c288",
+    "mtime": 1796206926.1051524,
+    "seen": 1796208980.7384908,
+    "ast_hash": "756d6f1bfbe0c081289851703e67e76e",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchPixelWeather.swift": {
-    "mtime": 1796203855.5093994,
-    "seen": 1796204946.32729,
-    "ast_hash": "74a1ed0c8c8500c10707212722cd0aa1",
+    "mtime": 1796207584.3076172,
+    "seen": 1796208980.7384908,
+    "ast_hash": "fdf9b03991a549a52d6c543177a7d2d8",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchSettingsRows.swift": {
@@ -9912,21 +9912,21 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchShellView.swift": {
-    "mtime": 1796204805.1660433,
-    "seen": 1796204946.3272908,
-    "ast_hash": "0dae860ffbdda1d0c19dd05efe924393",
+    "mtime": 1796206924.922617,
+    "seen": 1796208980.738494,
+    "ast_hash": "175a2452501f4f18122622da77ccf42e",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchTheme.swift": {
-    "mtime": 1796203216.982004,
-    "seen": 1796204946.327293,
-    "ast_hash": "24f0a477258ffe59d6a79cfa5a68b422",
+    "mtime": 1796206772.2241232,
+    "seen": 1796208980.7384949,
+    "ast_hash": "ed4f9304dc3028259f875e45aa568e49",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchTiles.swift": {
-    "mtime": 1796203217.5257285,
-    "seen": 1796204946.3272939,
-    "ast_hash": "e99873a31a57a10de51496eb0ef72d1b",
+    "mtime": 1796207176.9074643,
+    "seen": 1796208980.738496,
+    "ast_hash": "d585b7e5189d639390f6e84fc664b13e",
     "semantic_hash": ""
   },
   "Core/Support/FunNotch/FunNotchDial.swift": {
@@ -9948,9 +9948,9 @@
     "semantic_hash": ""
   },
   "Core/Support/FunNotch/FunNotchGridLayout.swift": {
-    "mtime": 1796203027.2888172,
-    "seen": 1796204946.327521,
-    "ast_hash": "787cd21c0ce8c912bff09c2a53a5f50a",
+    "mtime": 1796206771.2005372,
+    "seen": 1796208980.738699,
+    "ast_hash": "9a27936ab403fa5825fe417ff0bef1a8",
     "semantic_hash": ""
   },
   "Scripts/live_check_funnotch.py": {
@@ -9978,15 +9978,15 @@
     "semantic_hash": ""
   },
   "Docs/Plans/FUNNOTCH_PRESET_PLAN.md": {
-    "mtime": 1796204807.395078,
-    "seen": 1796204946.3283122,
-    "ast_hash": "7c08945fc3a0b28fedff035ca5dc9198",
+    "mtime": 1796208239.298238,
+    "seen": 1796208980.739421,
+    "ast_hash": "f2941196235cac3ec53d355da91c0c47",
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796204337.5816839,
-    "seen": 1796204946.328317,
-    "ast_hash": "17b2bcbbb6bc8c76b89c73c2b482ea98",
+    "mtime": 1796206028.76501,
+    "seen": 1796208980.739425,
+    "ast_hash": "3eff20d882c9ccb973544a2dea6fc0b3",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -10119,6 +10119,12 @@
     "mtime": 1796205701.177039,
     "seen": 1796205801.563997,
     "ast_hash": "1820b3253925142a5911788fa9bd39c8",
+    "semantic_hash": ""
+  },
+  "App/Composition/FunNotchSnapshotProbe.swift": {
+    "mtime": 1796206619.3442235,
+    "seen": 1796208980.738297,
+    "ast_hash": "ba853fc92e0cd34a0802cfb0ed3083ce",
     "semantic_hash": ""
   }
 }
