@@ -254,6 +254,12 @@ final class NotchLayoutSpecTests: XCTestCase {
         XCTAssertEqual(NotchCompactHome.fitCardWidth(openWidth: width, cards: 3), (404 - 20) / 3, accuracy: 0.01)
     }
 
+    func testCompactFitFallsBackWhenCardFloorsExceedAvailableWidth() {
+        XCTAssertTrue(NotchCompactHome.canFitCards(openWidth: 480, cards: 4))
+        XCTAssertFalse(NotchCompactHome.canFitCards(openWidth: 460, cards: 4))
+        XCTAssertTrue(NotchCompactHome.canFitCards(openWidth: 460, cards: 3))
+    }
+
     /// The scrolled row stays an option, and it is still wider than the compact window on purpose.
     func testCompactCardWidthNeverFallsBelowTheNativeMinimum() {
         let compact = NotchCompactHome.cardWidth(openWidth: NotchGeometry.classicOpenSize.width, cards: 3)

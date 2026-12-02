@@ -194,6 +194,11 @@ enum NotchCompactHome {
         max(0, openWidth - 2 * (NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading))
     }
 
+    static func canFitCards(openWidth: CGFloat, cards: Int) -> Bool {
+        usableWidth(openWidth: openWidth) >= CGFloat(cards) * fitMinimumCardWidth
+            + CGFloat(max(0, cards - 1)) * nativeSpacing
+    }
+
     /// Width of one card when `cards` cards share the window on one row: the usable width minus the gaps,
     /// split evenly. No minimum above the fit floor, so the row always stays inside the window.
     static func fitCardWidth(openWidth: CGFloat, cards: Int) -> CGFloat {
