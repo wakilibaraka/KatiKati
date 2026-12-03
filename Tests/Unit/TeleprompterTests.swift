@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import KatiKati
 
@@ -27,12 +28,13 @@ final class TeleprompterTests: XCTestCase {
 
         model.present(notch)
         model.present(inactiveNotch)
-        model.reportHeight(400, from: notch)
-        model.reportHeight(900, from: inactiveNotch)
-        model.nudge(100)
+        model.setReaderVisible(true, from: notch)
+        model.setReaderVisible(true, from: inactiveNotch)
+        model.nudge(12, from: inactiveNotch)
+        model.nudge(4, from: notch)
         model.togglePlay(from: notch)
         model.present(floating, takeOver: true)
-        model.reportHeight(800, from: floating)
+        model.setReaderVisible(true, from: floating)
         XCTAssertEqual(model.activePresenter, floating)
         XCTAssertTrue(model.isPlaying)
         XCTAssertEqual(model.progress, 0.25)
@@ -65,8 +67,8 @@ final class TeleprompterTests: XCTestCase {
         XCTAssertFalse(model.manual)
         model.script = "A saved script!!"
         model.present(notch)
-        model.reportHeight(400, from: notch)
-        model.nudge(100)
+        model.setReaderVisible(true, from: notch)
+        model.nudge(4, from: notch)
         model.togglePlay(from: notch)
         XCTAssertTrue(model.isPlaying)
 
@@ -75,7 +77,7 @@ final class TeleprompterTests: XCTestCase {
         XCTAssertEqual(model.progress, 0.25)
         model.togglePlay(from: notch)
         XCTAssertFalse(model.isPlaying)
-        model.nudge(100)
+        model.nudge(4, from: notch)
         XCTAssertEqual(model.progress, 0.5)
         XCTAssertTrue(TeleprompterModel(defaults: defaults).manual)
 
@@ -189,22 +191,45 @@ final class TeleprompterTests: XCTestCase {
     }
 
     @MainActor
-    func testHandoffKeepsTheCharacterAnchorAcrossDifferentPresenterHeights() {
+    func testHandoffKeepsTheCharacterAnchorAcrossPresentersAndReflow() throws {
         let suite = "TeleprompterAnchorTests.\(UUID())"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
         let model = TeleprompterModel(defaults: defaults)
         let notch = UUID()
         let floating = UUID()
-        model.script = "A single line of script that wraps differently at another width."
+        let prefix = String(repeating: "go 👩🏿‍💻 中文 العربية e\u{301} ", count: 40)
+        model.script = prefix + "go again"
         model.present(notch)
-        model.reportHeight(300, from: notch)
-        model.nudge(150)                      // half the height at this width
-        let anchored = model.cursor.character
-        XCTAssertGreaterThan(anchored, 0)
+        model.setReaderVisible(true, from: notch)
+        model.jump(toCharacter: prefix.count)
+        let offset = model.document.utf16Offset(at: model.cursor.character)
+        let notchCanvas = TeleprompterTextCanvas(frame: .zero)
+        notchCanvas.configure(document: model.document, fontSize: 24, width: 250, color: .white)
+        let first = try XCTUnwrap(notchCanvas.line(forUTF16Offset: offset))
+        XCTAssertTrue(NSLocationInRange(offset, first.range))
+
         model.present(floating, takeOver: true)
-        model.reportHeight(900, from: floating)
-        XCTAssertEqual(model.cursor.character, anchored, "the character anchor survives a taller presenter")
+        model.setReaderVisible(true, from: floating)
+        model.fontSize = 42
+        model.wrapWidth = 0.6
+        let floatingCanvas = TeleprompterTextCanvas(frame: .zero)
+        floatingCanvas.configure(document: model.document, fontSize: model.fontSize, width: 500 * model.wrapWidth, color: .white)
+        let second = try XCTUnwrap(floatingCanvas.line(forUTF16Offset: offset))
+        XCTAssertNotEqual(first.center, second.center)
+        XCTAssertTrue(NSLocationInRange(offset, second.range))
+        XCTAssertEqual(model.cursor.character, prefix.count)
+        XCTAssertEqual(model.document.utf16Offset(at: model.cursor.character), prefix.utf16.count)
+
+        model.dismiss(floating)
+        XCTAssertEqual(model.activePresenter, notch)
+        XCTAssertEqual(model.cursor.character, prefix.count)
+
+        model.script = "é go"
+        let original = model.document.id
+        model.script = "e\u{301} go"
+        XCTAssertNotEqual(model.document.id, original)
+        XCTAssertEqual(model.document.utf16Offset(at: 1), 2)
     }
 
     func testSpeedScalesWithWPMAndFont() {

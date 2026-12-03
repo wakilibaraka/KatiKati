@@ -41,9 +41,14 @@ struct TeleprompterScroll: Equatable, Sendable {
 
 /// Document offsets are grapheme boundaries. TextKit uses UTF-16, so index the conversion once per edit.
 struct TeleprompterDocument: Sendable {
+    let id = UUID()
+    let text: String
     private let utf16Offsets: [Int]
+    let sections: [TeleprompterSection]
+    let links: [URL]
 
     init(_ text: String) {
+        self.text = text
         var offsets = [0]
         var offset = 0
         for character in text {
@@ -51,6 +56,8 @@ struct TeleprompterDocument: Sendable {
             offsets.append(offset)
         }
         utf16Offsets = offsets
+        sections = TeleprompterSections.parse(text)
+        links = ScriptLinks.urls(in: text)
     }
 
     var characterCount: Int { utf16Offsets.count - 1 }

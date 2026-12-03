@@ -23,7 +23,8 @@ final class TeleprompterModel: ObservableObject {
 
     @Published var script: String {
         didSet {
-            guard script != oldValue else { return }
+            guard !(oldValue as NSString).isEqual(to: script) else { return }
+            document = TeleprompterDocument(script)
             defaults.set(script, forKey: Self.scriptKey)
             pause()
             restart()
@@ -56,13 +57,14 @@ final class TeleprompterModel: ObservableObject {
     @Published private(set) var isListening = false
     @Published private(set) var isRequestingMicrophone = false
     @Published private(set) var cursor = TeleprompterCursor()
-    var progress: Double { cursor.fraction(in: script) }
+    private(set) var document: TeleprompterDocument
+    var progress: Double { Double(cursor.character) / Double(max(1, document.characterCount)) }
     @Published private(set) var isPlaying = false
     @Published private(set) var activePresenter: UUID?
 
     private let defaults: UserDefaults
     private var presenters: [UUID] = []
-    private var contentHeight = 0.0
+    private var visibleReaders: Set<UUID> = []
     private var timer: Timer?
     private var audioEngine: AVAudioEngine?
     private var microphoneSession: UUID?
@@ -73,7 +75,9 @@ final class TeleprompterModel: ObservableObject {
 
     init(defaults d: UserDefaults = .standard) {
         defaults = d
-        script = d.string(forKey: Self.scriptKey) ?? ""
+        let savedScript = d.string(forKey: Self.scriptKey) ?? ""
+        script = savedScript
+        document = TeleprompterDocument(savedScript)
         wpm = (d.object(forKey: Self.wpmKey) as? Double).map { min(max($0, TeleprompterSpeed.wpmRange.lowerBound), TeleprompterSpeed.wpmRange.upperBound) } ?? TeleprompterSpeed.defaultWPM
         fontSize = (d.object(forKey: Self.fontKey) as? Double).map { min(max($0, TeleprompterSpeed.fontRange.lowerBound), TeleprompterSpeed.fontRange.upperBound) } ?? TeleprompterSpeed.defaultFont
         let sensitivity = d.object(forKey: Self.voiceSensitivityKey) as? Double ?? 0.6
@@ -93,7 +97,7 @@ final class TeleprompterModel: ObservableObject {
         }
     }
 
-    var links: [URL] { ScriptLinks.urls(in: script) }
+    var links: [URL] { document.links }
 
     func present(_ id: UUID, takeOver: Bool = false) {
         if !presenters.contains(id) { presenters.append(id) }
@@ -110,13 +114,12 @@ final class TeleprompterModel: ObservableObject {
     private func activate(_ id: UUID?) {
         guard id != activePresenter else { return }
         if microphoneSession != nil { pause() }
-        contentHeight = 0
         activePresenter = id
     }
 
-    func reportHeight(_ height: Double, from id: UUID) {
-        guard id == activePresenter, height.isFinite, height >= 0 else { return }
-        contentHeight = height
+    func setReaderVisible(_ visible: Bool, from id: UUID) {
+        if visible { visibleReaders.insert(id) }
+        else { visibleReaders.remove(id) }
     }
 
     func togglePlay(from id: UUID) {
@@ -159,20 +162,14 @@ final class TeleprompterModel: ObservableObject {
 
     func restart() { cursor = TeleprompterCursor() }
 
-    /// Phase 6.1b — a pointer step becomes a character step so the anchor survives a later reflow.
-    func nudge(_ points: Double) {
-        guard contentHeight > 0, !script.isEmpty else { return }
-        cursor.shift(byCharacters: points / contentHeight * Double(script.count), in: script)
+    func nudge(_ characters: Double, from id: UUID) {
+        guard id == activePresenter, visibleReaders.contains(id) else { return }
+        cursor.shift(byCharacters: characters, limit: document.characterCount)
     }
 
     /// Jump to a section marker (or any character index) without changing play state.
     func jump(toCharacter index: Int) {
-        cursor.move(to: index, in: script)
-    }
-
-    /// Report the word at the eye line so a manual scroll or a reflow keeps it anchored.
-    func anchor(toCharacter index: Int) {
-        cursor.move(to: index, in: script)
+        cursor.move(to: index, limit: document.characterCount)
     }
 
     /// Explicit hide: stop playback and drop the microphone before the view hides itself.
@@ -242,8 +239,9 @@ final class TeleprompterModel: ObservableObject {
         let now = ProcessInfo.processInfo.systemUptime
         let elapsed = now - last
         last = now
-        guard contentHeight > 0, !isListening || voiceGate.allowsAdvance(at: now) else { return }
-        let more = cursor.shift(byCharacters: elapsed * TeleprompterSpeed.charactersPerSecond(wpm: wpm), in: script)
+        guard let activePresenter, visibleReaders.contains(activePresenter) else { return }
+        let more = cursor.advance(elapsed: elapsed, wpm: wpm, limit: document.characterCount,
+                                  allowsAdvance: !isListening || voiceGate.allowsAdvance(at: now))
         if !more { pause() }
     }
 }

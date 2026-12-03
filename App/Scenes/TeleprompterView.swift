@@ -4,11 +4,6 @@ import SwiftUI
 // Phase 37b/37c — the prompter UI shared by the floating window and the notch page. `compact` is the notch
 // layout: scrolling text plus a play button; the full layout adds speed/size/mirror, editing and links.
 
-private struct ScriptHeightKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
-}
-
 private extension Color {
     init(teleprompterHex hex: String) {
         let cleaned = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
@@ -24,54 +19,116 @@ private extension Color {
     }
 }
 
-/// Phase 6.1b — the same wrap width and font as the SwiftUI text, measured with TextKit so the cursor's
-/// character can be placed back on the reading line after a font, width or presenter change.
-private enum TeleprompterLineMetrics {
-    static func yOffset(ofCharacter index: Int, script: String, fontSize: Double, width: Double) -> Double {
-        guard !script.isEmpty, width > 0 else { return 0 }
-        let font = NSFont.systemFont(ofSize: fontSize, weight: .semibold)
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        paragraph.lineBreakMode = .byWordWrapping
-        let attributed = NSAttributedString(string: script, attributes: [.font: font, .paragraphStyle: paragraph])
-        let storage = NSTextStorage(attributedString: attributed)
-        let manager = NSLayoutManager()
-        storage.addLayoutManager(manager)
-        let container = NSTextContainer(size: CGSize(width: width, height: .greatestFiniteMagnitude))
+/// Measurement and drawing share the same glyph layout, including fallback fonts and bidirectional text.
+final class TeleprompterTextCanvas: NSView {
+    private let storage = NSTextStorage()
+    private let layoutManager = NSLayoutManager()
+    private let container = NSTextContainer(size: CGSize(width: 0, height: CGFloat.greatestFiniteMagnitude))
+    private var documentID: UUID?
+    private var fontSize: Double = 0
+    private var color = NSColor.white
+    private var anchor = 0
+    private var readingLine = 0.35
+    var onScroll: ((Double) -> Void)?
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
         container.lineFragmentPadding = 0
-        manager.addTextContainer(container)
-        manager.ensureLayout(for: container)
-        guard manager.numberOfGlyphs > 0 else { return 0 }
-        let clamped = min(max(index, 0), max(script.count - 1, 0))
-        let glyph = min(manager.glyphIndexForCharacter(at: clamped), manager.numberOfGlyphs - 1)
-        return Double(manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY)
+        layoutManager.addTextContainer(container)
+        storage.addLayoutManager(layoutManager)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.staticText)
+    }
+
+    required init?(coder: NSCoder) { nil }
+    override var isFlipped: Bool { true }
+
+    func configure(document: TeleprompterDocument, fontSize: Double, width: Double, color: NSColor) {
+        let changedDocument = documentID != document.id
+        let changedTextStyle = self.fontSize != fontSize || self.color != color
+        guard changedDocument || changedTextStyle || container.size.width != width else { return }
+        container.size.width = width
+        if changedDocument || changedTextStyle {
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.alignment = .center
+            paragraph.lineBreakMode = .byWordWrapping
+            storage.setAttributedString(NSAttributedString(string: document.text, attributes: [
+                .font: NSFont.systemFont(ofSize: fontSize, weight: .semibold),
+                .paragraphStyle: paragraph,
+                .foregroundColor: color
+            ]))
+        }
+        // Shaping during layout changes glyph indices in mixed-direction and fallback-font runs.
+        layoutManager.ensureLayout(for: container)
+        if changedDocument { setAccessibilityValue(document.text) }
+        documentID = document.id
+        self.fontSize = fontSize
+        self.color = color
+        needsDisplay = true
+    }
+
+    func setAnchor(_ utf16Offset: Int, readingLine: Double) {
+        guard anchor != utf16Offset || self.readingLine != readingLine else { return }
+        let previousCenter = line(forUTF16Offset: anchor)?.center
+        let nextCenter = line(forUTF16Offset: utf16Offset)?.center
+        if previousCenter != nextCenter || self.readingLine != readingLine { needsDisplay = true }
+        anchor = utf16Offset
+        self.readingLine = readingLine
+    }
+
+    func line(forUTF16Offset offset: Int) -> (center: Double, range: NSRange)? {
+        guard storage.length > 0, layoutManager.numberOfGlyphs > 0 else { return nil }
+        let index = min(max(offset, 0), storage.length - 1)
+        let glyph = layoutManager.glyphIndexForCharacter(at: index)
+        var glyphRange = NSRange()
+        let rect = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &glyphRange)
+        return (rect.midY, layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil))
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let line = line(forUTF16Offset: anchor) else { return }
+        let origin = NSPoint(x: (bounds.width - container.size.width) / 2,
+                             y: bounds.height * readingLine - line.center)
+        let visible = dirtyRect.offsetBy(dx: -origin.x, dy: -origin.y)
+        let glyphs = layoutManager.glyphRange(forBoundingRect: visible, in: container)
+        layoutManager.drawGlyphs(forGlyphRange: glyphs, at: origin)
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        onScroll?(-event.scrollingDeltaY)
+    }
+}
+
+private struct TeleprompterTextSurface: NSViewRepresentable {
+    @ObservedObject var model: TeleprompterModel
+    let presenter: UUID
+    let width: Double
+
+    func makeNSView(context: Context) -> TeleprompterTextCanvas { TeleprompterTextCanvas(frame: .zero) }
+
+    func updateNSView(_ view: TeleprompterTextCanvas, context: Context) {
+        view.configure(document: model.document, fontSize: model.fontSize, width: width,
+                       color: NSColor(Color(teleprompterHex: model.textColorHex)))
+        view.setAnchor(model.document.utf16Offset(at: model.cursor.character), readingLine: model.readingLine)
+        view.onScroll = { [weak model] delta in model?.nudge(delta, from: presenter) }
     }
 }
 
 struct TeleprompterScrollArea: View {
     @ObservedObject var model: TeleprompterModel
     let presenter: UUID
-    @State private var scriptHeight = 0.0
 
     var body: some View {
         GeometryReader { geo in
             let textWidth = max(geo.size.width - 28, 10) * model.wrapWidth
             let eyeLine = geo.size.height * model.readingLine
-            let anchorY = TeleprompterLineMetrics.yOffset(ofCharacter: model.cursor.character, script: model.script,
-                                                         fontSize: model.fontSize, width: textWidth)
             ZStack(alignment: .top) {
                 if model.script.isEmpty {
                     Text("Add a script in the Teleprompter window.")
                         .font(.system(size: 13)).foregroundColor(.white.opacity(0.6)).padding(.top, geo.size.height * 0.3)
                 } else {
-                    Text(verbatim: model.script)
-                        .font(.system(size: model.fontSize, weight: .semibold))
-                        .foregroundColor(Color(teleprompterHex: model.textColorHex))
-                        .multilineTextAlignment(.center)
-                        .frame(width: textWidth)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .background(GeometryReader { Color.clear.preference(key: ScriptHeightKey.self, value: $0.size.height) })
-                        .offset(y: eyeLine - anchorY)
+                    TeleprompterTextSurface(model: model, presenter: presenter, width: textWidth)
+                        .frame(width: geo.size.width, height: geo.size.height)
                 }
                 // Eye-line marker: where the line being read should sit, just under the camera.
                 HStack {
@@ -80,18 +137,12 @@ struct TeleprompterScrollArea: View {
                     Image(systemName: "arrowtriangle.left.fill").foregroundColor(.orange)
                 }
                 .font(.system(size: 9))
-                .offset(y: eyeLine + model.fontSize * 0.4)
+                .offset(y: eyeLine - 5)
                 .accessibilityHidden(true)
+                .allowsHitTesting(false)
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
             .clipped()
-            .onPreferenceChange(ScriptHeightKey.self) {
-                scriptHeight = Double($0)
-                model.reportHeight(scriptHeight, from: presenter)
-            }
-            .onChange(of: model.activePresenter, initial: true) { _, _ in
-                model.reportHeight(scriptHeight, from: presenter)
-            }
             .scaleEffect(x: model.mirrored ? -1 : 1, y: 1)
         }
     }
@@ -112,7 +163,8 @@ struct TeleprompterView: View {
                 TextEditor(text: $model.script).font(.system(size: 13)).frame(minHeight: 120)
             } else {
                 TeleprompterScrollArea(model: model, presenter: presenter)
-                    .onDisappear { model.reportHeight(0, from: presenter) }
+                    .onAppear { model.setReaderVisible(true, from: presenter) }
+                    .onDisappear { model.setReaderVisible(false, from: presenter) }
             }
             controls
             if !compact { readerSettings }
@@ -152,11 +204,11 @@ struct TeleprompterView: View {
             Button { model.restart() } label: { Image(systemName: "backward.end.fill") }
                 .accessibilityLabel(Text("Restart"))
             if !compact || model.manual {
-                Button { model.nudge(-120) } label: { Image(systemName: "chevron.up") }
+                Button { model.nudge(-30, from: presenter) } label: { Image(systemName: "chevron.up") }
                     .accessibilityLabel(Text("Back"))
                     .keyboardShortcut(.upArrow, modifiers: [])
                     .disabled(!canNudge)
-                Button { model.nudge(120) } label: { Image(systemName: "chevron.down") }
+                Button { model.nudge(30, from: presenter) } label: { Image(systemName: "chevron.down") }
                     .accessibilityLabel(Text("Forward"))
                     .keyboardShortcut(.downArrow, modifiers: [])
                     .disabled(!canNudge)
