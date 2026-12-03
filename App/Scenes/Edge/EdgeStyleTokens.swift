@@ -54,11 +54,33 @@ struct EdgeStyleTokens {
 
 private struct EdgeTokensKey: EnvironmentKey { static let defaultValue = EdgeBarStyle.paper }
 
+/// SV-2: the Side Deck's appearance travels down the tree, so a card three views deep can colour itself without
+/// every call site carrying the preset as a parameter.
+private struct SideDeckStyleKey: EnvironmentKey { static let defaultValue = SideDeckStylePreset.vivid }
+/// SV-5: the accent of the page being drawn. `nil` in the classic preset — and `nil` is what makes every card
+/// draw exactly what it drew before this slice.
+private struct SideDeckPageTintKey: EnvironmentKey { static let defaultValue: SideDeckRGB? = nil }
+
 extension EnvironmentValues {
     var edgeBarStyle: EdgeBarStyle {
         get { self[EdgeTokensKey.self] }
         set { self[EdgeTokensKey.self] = newValue }
     }
+
+    var sideDeckStyle: SideDeckStylePreset {
+        get { self[SideDeckStyleKey.self] }
+        set { self[SideDeckStyleKey.self] = newValue }
+    }
+
+    var sideDeckPageTint: SideDeckRGB? {
+        get { self[SideDeckPageTintKey.self] }
+        set { self[SideDeckPageTintKey.self] = newValue }
+    }
+}
+
+/// SV-2: the one place a pure accent becomes a SwiftUI colour, so no view re-derives the conversion.
+extension SideDeckRGB {
+    var color: Color { Color(.sRGB, red: r, green: g, blue: b, opacity: 1) }
 }
 
 /// RS-2: the deck's shell — one owner for the panel's weight.

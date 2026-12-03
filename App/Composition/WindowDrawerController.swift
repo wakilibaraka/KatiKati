@@ -604,6 +604,18 @@ private struct WindowDrawerView: View {
     /// SD-1: which edge the deck is docked to, so the foot chevron can point away from it.
     @AppStorage(SideDeckConfig.defaultsKey + ".side") private var deckSideRaw = SideDeckConfig.Side.left.rawValue
     private var deckSide: SideDeckConfig.Side { SideDeckConfig.Side(rawValue: deckSideRaw) ?? .left }
+    /// SV-1: the deck's appearance. Absence of the key means vivid, which is why the default here is vivid and
+    /// not a migration: classic is an opt-out, never a rewrite of what the owner already had.
+    @AppStorage(SideDeckConfig.defaultsKey + ".stylePreset") private var stylePresetRaw = SideDeckStylePreset.vivid.rawValue
+    private var stylePreset: SideDeckStylePreset { SideDeckStylePreset(rawValue: stylePresetRaw) ?? .vivid }
+    private var theme: SideDeckTheme { SideDeckTheme(preset: stylePreset, isDark: colorScheme == .dark) }
+    private var pageAccent: SideDeckRGB? { theme.accent(for: controller.tab) }
+    /// SV-7: the strip's own preference, and the width rule that keeps it out of a narrow deck.
+    @AppStorage(SideDeckConfig.defaultsKey + ".edgeControls") private var edgeControlsEnabled = true
+    private var showsEdgeStrip: Bool {
+        SideDeckEdgeControls.shows(preset: stylePreset, enabled: edgeControlsEnabled,
+                                   panelWidth: controller.panelWidth, identityStrip: identityStripEnabled)
+    }
     @AppStorage("com.katikati.theme.followDockTheme") private var followDockTheme = true
     @AppStorage("com.katikati.theme.material") private var dockThemeToken = DockThemeStyle.auto.token
     @Environment(\.colorScheme) private var colorScheme
@@ -644,6 +656,12 @@ private struct WindowDrawerView: View {
                 if identityStripEnabled { identityStrip }
                 content
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // SV-7: the edge control column, on the side of the deck away from the rail. It is only built
+                // while it has room, so the default-width deck never pays for it and no window is created.
+                if showsEdgeStrip {
+                    SideDeckEdgeHUD()
+                        .frame(maxHeight: .infinity)
+                }
             }
             .padding(SideDeckMetrics.panelPadding)
             pageDock
@@ -662,7 +680,16 @@ private struct WindowDrawerView: View {
                 rimTint: followDockTheme && activeDockTheme.tintsPlate ? themeTokens.styleTokens.rim.color.opacity(0.28) : nil
             )
         }
+        // SV-4: the page's own wash sits over the glass, so the deck reads as its domain before a card is drawn.
+        // Nothing is added in the classic preset, where `pageAccent` is nil.
+        .background {
+            if let accent = pageAccent {
+                morphShape.fill(accent.color.opacity(theme.panelTint))
+            }
+        }
         .environment(\.dockThemeStyle, activeDockTheme)
+        .environment(\.sideDeckStyle, stylePreset)
+        .environment(\.sideDeckPageTint, pageAccent)
         .clipShape(morphShape)
         // RS-2/RS-5: entry and exit are one motion with two directions. The deck grows out of the edge it is
         // docked to — the nub is where the resting handle is — and the 0.98 scale and 8 pt travel are now the
@@ -846,7 +873,23 @@ private struct WindowDrawerView: View {
         }
         .padding(.horizontal, 12)
         .frame(height: 54)
-        .background(Capsule(style: .continuous).fill(Color.primary.opacity(0.06)))
+        .background(Capsule(style: .continuous).fill(headerPlate))
+    }
+
+    /// SV-4: the header capsule takes the page's accent instead of the neutral 6 % ink, so the top of the deck
+    /// changes with the page it is showing. Classic keeps the original fill.
+    private var headerPlate: Color {
+        guard let accent = pageAccent else { return Color.primary.opacity(0.06) }
+        return accent.color.opacity(theme.plateTint * 0.5)
+    }
+
+    /// SV-4: the page-dock pill wears the destination it selects, so the dock is a colour legend for the deck.
+    /// Classic keeps the ink pill, including its Increase Contrast step.
+    private func dockPlate(for tab: SideDeckTab) -> Color {
+        guard let accent = theme.accent(for: tab) else {
+            return Color.primary.opacity(colorSchemeContrast == .increased ? 0.26 : 0.14)
+        }
+        return accent.color.opacity(theme.plateTint * 0.7)
     }
 
     /// The avatar's letters: the owner's initials, which need no localized string.
@@ -915,7 +958,7 @@ private struct WindowDrawerView: View {
                         .background {
                             if selected {
                                 Capsule()
-                                    .fill(Color.primary.opacity(colorSchemeContrast == .increased ? 0.26 : 0.14))
+                                    .fill(dockPlate(for: tab))
                                     .matchedGeometryEffect(id: SideDeckSelectionPlate.pageDock, in: dockSelection)
                             }
                         }
@@ -1161,7 +1204,7 @@ private struct WindowDrawerView: View {
     /// RS-3: one rail item, with the shared selection namespace so the plate travels between items.
     private func railItem(_ symbol: String, _ title: Text, tab: SideDeckTab, badge: Int = 0) -> some View {
         SideDeckRailButton(symbol: symbol, title: title, selected: controller.tab == tab, badge: badge,
-                           selectionNamespace: railSelection) { controller.select(tab) }
+                           selectionNamespace: railSelection, accent: theme.accent(for: tab)) { controller.select(tab) }
     }
 
     private func railItem(_ symbol: String, _ title: Text, selected: Bool,

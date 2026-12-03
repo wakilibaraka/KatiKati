@@ -82,6 +82,12 @@ struct SideDeckConfig: Equatable, Sendable {
     var identityStrip: Bool
     /// Off by default: Weather stays a page, not a handle.
     var mergedWeatherHandle: Bool
+    /// SV-1: the deck's appearance. `vivid` is the default — the colourful preset — and `classic` keeps the
+    /// pre-Vivid look whole, so switching back restores the original deck rather than a faded copy of it.
+    var stylePreset: SideDeckStylePreset
+    /// SV-7: the in-deck edge control strip (Volume / Mute / Brightness). Vivid only, and only when the
+    /// panel has the room for it.
+    var edgeControls: Bool
     /// User-configurable default page when SideDeck opens without an explicit target tab.
     var defaultTab: SideDeckTab
     /// How SideDeck resolves a vertical Dock on its configured edge.
@@ -92,7 +98,8 @@ struct SideDeckConfig: Equatable, Sendable {
     init(side: Side = .left, width: CGFloat = 400, edgeActivation: Bool = false, dwell: Double = 0.18,
          identityStrip: Bool = false, mergedWeatherHandle: Bool = false,
          defaultTab: SideDeckTab = .dashboard, verticalDockCollision: VerticalDockCollision = .inward,
-         pinnedDisplayUUID: String? = nil, sizePreset: SizePreset = .standard) {
+         pinnedDisplayUUID: String? = nil, sizePreset: SizePreset = .standard,
+         stylePreset: SideDeckStylePreset = .vivid, edgeControls: Bool = true) {
         self.side = side
         self.width = min(max(width, Self.widthRange.lowerBound), Self.widthRange.upperBound)
         self.sizePreset = sizePreset
@@ -100,6 +107,8 @@ struct SideDeckConfig: Equatable, Sendable {
         self.dwell = min(max(dwell, Self.dwellRange.lowerBound), Self.dwellRange.upperBound)
         self.identityStrip = identityStrip
         self.mergedWeatherHandle = mergedWeatherHandle
+        self.stylePreset = stylePreset
+        self.edgeControls = edgeControls
         self.defaultTab = defaultTab
         self.verticalDockCollision = verticalDockCollision
         self.pinnedDisplayUUID = pinnedDisplayUUID?.isEmpty == true ? nil : pinnedDisplayUUID
@@ -284,7 +293,9 @@ struct SideDeckConfig: Equatable, Sendable {
             defaultTab: rawTab ?? standard.defaultTab,
             verticalDockCollision: rawCollision ?? standard.verticalDockCollision,
             pinnedDisplayUUID: defaults.string(forKey: defaultsKey + ".pinnedDisplayUUID"),
-            sizePreset: defaults.string(forKey: sizePresetKey).flatMap(SizePreset.init(rawValue:)) ?? .standard
+            sizePreset: defaults.string(forKey: sizePresetKey).flatMap(SizePreset.init(rawValue:)) ?? .standard,
+            stylePreset: SideDeckStylePreset.stored(in: defaults),
+            edgeControls: defaults.object(forKey: defaultsKey + ".edgeControls") as? Bool ?? standard.edgeControls
         )
     }
 
@@ -296,6 +307,8 @@ struct SideDeckConfig: Equatable, Sendable {
         defaults.set(dwell, forKey: Self.defaultsKey + ".dwell")
         defaults.set(identityStrip, forKey: Self.defaultsKey + ".identityStrip")
         defaults.set(mergedWeatherHandle, forKey: Self.defaultsKey + ".mergedWeatherHandle")
+        defaults.set(stylePreset.rawValue, forKey: Self.defaultsKey + ".stylePreset")
+        defaults.set(edgeControls, forKey: Self.defaultsKey + ".edgeControls")
         defaults.set(defaultTab.rawValue, forKey: Self.defaultsKey + ".defaultTab")
         defaults.set(verticalDockCollision.rawValue, forKey: Self.defaultsKey + ".verticalDockCollision")
         defaults.set(pinnedDisplayUUID, forKey: Self.defaultsKey + ".pinnedDisplayUUID")

@@ -661,7 +661,10 @@
 		DE000000000000000000E022 /* DownloadEngineState.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE000000000000000000E020 /* DownloadEngineState.swift */; };
 		F1000000000000000000F011 /* SideDeckConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000F010 /* SideDeckConfig.swift */; };
 		F1000000000000000000F021 /* SideDeckHandleWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000F020 /* SideDeckHandleWindow.swift */; };
+		F5B000000000000000000011 /* SideDeckEdgeHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5B000000000000000000010 /* SideDeckEdgeHUDView.swift */; };
 		F1000000000000000000F012 /* SideDeckConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000F010 /* SideDeckConfig.swift */; };
+		F5A000000000000000000011 /* SideDeckStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A000000000000000000010 /* SideDeckStyle.swift */; };
+		F5A000000000000000000012 /* SideDeckStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A000000000000000000010 /* SideDeckStyle.swift */; };
 		DE000000000000000000E012 /* DownloadEnginePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE000000000000000000E010 /* DownloadEnginePolicy.swift */; };
 		DC000000000000000000C012 /* DevCacheCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC000000000000000000C010 /* DevCacheCatalog.swift */; };
 		5D000000000000000000A012 /* StorageScanMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000A010 /* StorageScanMath.swift */; };
@@ -2174,7 +2177,9 @@
 		F3000000000000000000B020 /* SideDeckDictionaryPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckDictionaryPane.swift; path = App/Scenes/Edge/SideDeckDictionaryPane.swift; sourceTree = SOURCE_ROOT; };
 		DE000000000000000000E050 /* DownloadEngineStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DownloadEngineStateTests.swift; path = Tests/Unit/DownloadEngineStateTests.swift; sourceTree = SOURCE_ROOT; };
 		F1000000000000000000F010 /* SideDeckConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckConfig.swift; path = Core/Support/SideDeckConfig.swift; sourceTree = SOURCE_ROOT; };
+		F5A000000000000000000010 /* SideDeckStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckStyle.swift; path = Core/Support/SideDeckStyle.swift; sourceTree = SOURCE_ROOT; };
 		F1000000000000000000F020 /* SideDeckHandleWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckHandleWindow.swift; path = App/Scenes/Edge/SideDeckHandleWindow.swift; sourceTree = SOURCE_ROOT; };
+		F5B000000000000000000010 /* SideDeckEdgeHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckEdgeHUDView.swift; path = App/Scenes/Edge/SideDeckEdgeHUDView.swift; sourceTree = SOURCE_ROOT; };
 		F1000000000000000000F040 /* SideDeckConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckConfigTests.swift; path = Tests/Unit/SideDeckConfigTests.swift; sourceTree = SOURCE_ROOT; };
 		DE000000000000000000E040 /* DownloadEnginePolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DownloadEnginePolicyTests.swift; path = Tests/Unit/DownloadEnginePolicyTests.swift; sourceTree = SOURCE_ROOT; };
 		DC000000000000000000C040 /* DevCacheCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DevCacheCatalogTests.swift; path = Tests/Unit/DevCacheCatalogTests.swift; sourceTree = SOURCE_ROOT; };
@@ -4495,7 +4500,9 @@
 				F4000000000000000000C011 /* NotificationDigest.swift in Sources */,
 				F4000000000000000000C021 /* SideDeckDashboardView.swift in Sources */,
 				F1000000000000000000F011 /* SideDeckConfig.swift in Sources */,
+				F5A000000000000000000011 /* SideDeckStyle.swift in Sources */,
 				F1000000000000000000F021 /* SideDeckHandleWindow.swift in Sources */,
+				F5B000000000000000000011 /* SideDeckEdgeHUDView.swift in Sources */,
 				5D000000000000000000A021 /* StorageScanService.swift in Sources */,
 				5D000000000000000000B011 /* StorageScanRun.swift in Sources */,
 				5D000000000000000000B021 /* StoragePageModel.swift in Sources */,
@@ -5001,6 +5008,7 @@
 				F4000000000000000000C012 /* NotificationDigest.swift in Sources */,
 				F4000000000000000000C041 /* NotificationDigestTests.swift in Sources */,
 				F1000000000000000000F012 /* SideDeckConfig.swift in Sources */,
+				F5A000000000000000000012 /* SideDeckStyle.swift in Sources */,
 				F1000000000000000000F041 /* SideDeckConfigTests.swift in Sources */,
 				5D000000000000000000A072 /* NotchEdgeStyle.swift in Sources */,
 				5D000000000000000000A081 /* NotchEdgeStyleTests.swift in Sources */,

@@ -1025,10 +1025,12 @@ struct ScratchpadPane: View {
 /// notch's palette and leaves deck text sitting on a surface that belongs to another panel.
 struct SideDeckCardSurface: ViewModifier {
     var radius: CGFloat = 18
+    /// SV-5: the page's accent, published once by the shell. Nil in classic, which keeps the untinted glass.
+    @Environment(\.sideDeckPageTint) private var pageTint
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        return content.background(EdgeGlassSurface(shape: shape))
+        return content.background(EdgeGlassSurface(shape: shape, tint: pageTint?.color))
     }
 }
 
@@ -1441,6 +1443,12 @@ struct SideDeckWeatherView: View {
     @AppStorage(WeatherUnits.windKey) private var windUnit: WindSpeedUnit = .kmh
     @AppStorage(WeatherService.refreshIntervalKey) private var refreshMinutes: Int = 30
     @AppStorage(WeatherHeroStyle.storageKey) private var heroStyle: WeatherHeroStyle = .scene
+    /// SV-6: the layout preset the standalone weather surface uses, honoured here too. `fullScreen` is the
+    /// scenery hero, `glance` the sky hero without the landscape, `classic` the flat accent card.
+    @AppStorage(WeatherLayoutPreset.storageKey) private var heroLayout: WeatherLayoutPreset = .fullScreen
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// SV-6: the deck is only ever on screen while it is presented, so scenery animates exactly while visible.
+    @State private var isVisible = false
     @State private var showingCitySearch = false
     @State private var cityQuery = ""
     @State private var cityResults: [SavedCity] = []
@@ -1466,7 +1474,11 @@ struct SideDeckWeatherView: View {
             }
             .padding(12)
         }
-        .onAppear { Task { await service.refresh() } }
+        .onAppear {
+            isVisible = true
+            Task { await service.refresh() }
+        }
+        .onDisappear { isVisible = false }
         .onChange(of: refreshMinutes) { _ in service.syncRefreshInterval() }
         .accessibilityIdentifier("SideDeckWeatherPage")
     }
@@ -1540,8 +1552,20 @@ struct SideDeckWeatherView: View {
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            if heroStyle == .scene && state.hasData {
-                WeatherArt.gradient(condition: state.conditionFamily, isNight: state.isNight).opacity(0.32)
+            // SV-6: Scene is the sky wash; the Glance layout adds the flat-vector landscape behind it, and only
+            // while the page is on screen. Classic is the plain accent card.
+            if heroStyle == .scene, state.hasData {
+                if heroLayout == .fullScreen {
+                    ZStack {
+                        WeatherArt.gradient(condition: state.conditionFamily, isNight: state.isNight)
+                            .opacity(0.34)
+                        WeatherScenery(condition: state.conditionFamily, isNight: state.isNight,
+                                       animate: isVisible && !reduceMotion)
+                            .opacity(0.55)
+                    }
+                } else {
+                    WeatherArt.gradient(condition: state.conditionFamily, isNight: state.isNight).opacity(0.32)
+                }
             } else {
                 LinearGradient(colors: [accent.opacity(0.14), accent.opacity(0.02)], startPoint: .topLeading, endPoint: .bottomTrailing)
             }
@@ -1593,7 +1617,7 @@ struct SideDeckWeatherView: View {
         let slice = Array(hours.prefix(8))
         return VStack(alignment: .leading, spacing: 8) {
             Text("Hourly").font(.system(size: 10, weight: .heavy, design: .monospaced)).foregroundStyle(.secondary)
-            if slice.count >= 2 {
+            if slice.count >= 2 && heroLayout != .classic {
                 let temps = slice.map(\.temperature)
                 let lo = temps.min() ?? 0, hi = max((temps.max() ?? 1), lo + 1)
                 GeometryReader { geo in
@@ -1673,6 +1697,20 @@ struct SideDeckWeatherView: View {
 
     private var controlsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
+            // SV-6: every weather style is reachable from the deck, not only from Settings › Widgets.
+            HStack(spacing: 8) {
+                Picker("Style", selection: $heroStyle) {
+                    Text("Scene").tag(WeatherHeroStyle.scene)
+                    Text("Classic").tag(WeatherHeroStyle.classic)
+                }
+                .pickerStyle(.segmented).labelsHidden().frame(width: 118)
+                Picker("Layout", selection: $heroLayout) {
+                    Text("Glance").tag(WeatherLayoutPreset.fullScreen)
+                    Text("Overview").tag(WeatherLayoutPreset.glance)
+                    Text("Classic").tag(WeatherLayoutPreset.classic)
+                }
+                .pickerStyle(.menu).labelsHidden().fixedSize()
+            }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
                     weatherUnits
@@ -2074,9 +2112,12 @@ struct SideDeckRailButton: View {
     /// RS-6: which selection plate this button answers to. Every rail destination shares the rail's plate — one
     /// plate travels between them — while Pin owns its own, so pinning never drags the plate off a destination.
     var plateID: String = SideDeckSelectionPlate.rail
+    /// SV-4: the destination's own accent, so the column reads as a colour map of the deck. Nil in classic.
+    var accent: SideDeckRGB? = nil
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
     @State private var hovering = false
 
     var body: some View {
@@ -2109,11 +2150,18 @@ struct SideDeckRailButton: View {
     @ViewBuilder private var plate: some View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         if selected {
-            shape.fill(Color.accentColor.opacity(0.26))
+            shape.fill(selectedPlate)
                 .matchedGeometryEffect(id: plateID, in: selectionNamespace)
         } else {
             shape.fill(Color.primary.opacity(hovering ? 0.10 : 0))
         }
+    }
+
+    /// SV-4: the coloured plate in vivid, the system accent in classic.
+    private var selectedPlate: Color {
+        guard let accent else { return Color.accentColor.opacity(0.26) }
+        let tint = SideDeckTheme(preset: .vivid, isDark: colorScheme == .dark).plateTint
+        return accent.color.opacity(tint)
     }
 }
 

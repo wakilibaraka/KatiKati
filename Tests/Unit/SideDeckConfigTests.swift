@@ -436,4 +436,97 @@ final class SideDeckConfigTests: XCTestCase {
         XCTAssertEqual(SideDeckEdgeSwap.exchange(bothRight), bothRight,
                        "two surfaces already on one edge cannot exchange anything")
     }
+
+    // MARK: - SV-1/SV-2: the Vivid preset
+
+    /// The new preset is the default: an install with no stored choice, and a fresh config, both come up vivid.
+    func testVividIsTheDefaultAndClassicIsAnOptOut() throws {
+        let suite = "SideDeckStyleDefaultTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        XCTAssertEqual(SideDeckConfig.standard.stylePreset, .vivid)
+        XCTAssertEqual(SideDeckConfig.stored(in: defaults).stylePreset, .vivid,
+                       "absence of the key means vivid, with no migration stamp")
+        XCTAssertTrue(SideDeckConfig.standard.edgeControls, "the edge strip ships on")
+
+        var classic = SideDeckConfig.standard
+        classic.stylePreset = .classic
+        classic.edgeControls = false
+        classic.write(to: defaults)
+        XCTAssertEqual(SideDeckConfig.stored(in: defaults).stylePreset, .classic)
+        XCTAssertFalse(SideDeckConfig.stored(in: defaults).edgeControls)
+        XCTAssertEqual(SideDeckConfig.stored(in: defaults), classic, "every field round-trips")
+    }
+
+    /// Classic restores today's deck exactly: no accent, no card wash, no panel wash. Every consumer treats a
+    /// zero tint as "draw what the deck drew before", so this is the guard that keeps the old look intact.
+    func testClassicCarriesNoColourAtAll() {
+        for dark in [false, true] {
+            let theme = SideDeckTheme(preset: .classic, isDark: dark)
+            XCTAssertNil(theme.accent(for: .weather))
+            XCTAssertEqual(theme.panelTint, 0)
+            for tab in SideDeckTab.allCases {
+                XCTAssertEqual(theme.cardTint(for: tab), 0)
+            }
+            XCTAssertEqual(theme.plateTint, 0)
+        }
+    }
+
+    /// Vivid: every page has its own accent, every component is a real colour, and the tints stay low enough
+    /// that contrast is carried by the glass rather than by the accent.
+    func testEveryPageHasItsOwnAccentInRange() {
+        let theme = SideDeckTheme(preset: .vivid, isDark: false)
+        var seen: Set<String> = []
+        for tab in SideDeckTab.allCases {
+            let accent = theme.accent(for: tab)
+            let colour = SideDeckAccents.vivid(tab)
+            XCTAssertTrue(colour.isInRange, "\(tab.rawValue) has a component outside 0...1")
+            XCTAssertNotNil(accent)
+            seen.insert("\(colour.r),\(colour.g),\(colour.b)")
+            XCTAssertGreaterThan(theme.cardTint(for: tab), 0)
+            XCTAssertLessThanOrEqual(theme.cardTint(for: tab), 0.3)
+        }
+        XCTAssertLessThanOrEqual(theme.plateTint, 0.4)
+        XCTAssertEqual(seen.count, SideDeckTab.allCases.count, "no two pages share an accent")
+        XCTAssertGreaterThan(theme.panelTint, 0)
+    }
+
+    /// Dark mode lifts the accent without leaving the gamut, in both presets' terms.
+    func testDarkAccentsLiftButStayInRange() {
+        for tab in SideDeckTab.allCases {
+            let light = SideDeckAccents.vivid(tab)
+            let dark = light.resolved(dark: true)
+            XCTAssertTrue(dark.isInRange)
+            XCTAssertGreaterThanOrEqual(dark.r + dark.g + dark.b, light.r + light.g + light.b)
+        }
+    }
+
+    /// SV-7: the strip is a wide-panel affordance only — vivid, opted in, and the panel wide enough for the
+    /// two-column floor beside it.
+    func testEdgeControlsOnlyShowWhenThePanelHasRoom() {
+        let twoColumnPanel = SideDeckConfig.twoColumnMinimum + SideDeckMetrics.chromeWidth
+        XCTAssertTrue(SideDeckEdgeControls.shows(preset: .vivid, enabled: true, panelWidth: twoColumnPanel))
+        XCTAssertFalse(SideDeckEdgeControls.shows(preset: .vivid, enabled: true, panelWidth: twoColumnPanel - 1))
+        XCTAssertFalse(SideDeckEdgeControls.shows(preset: .vivid, enabled: false, panelWidth: 900))
+        XCTAssertFalse(SideDeckEdgeControls.shows(preset: .classic, enabled: true, panelWidth: 900))
+        XCTAssertFalse(SideDeckEdgeControls.shows(preset: .vivid, enabled: true,
+                                                  panelWidth: twoColumnPanel, identityStrip: true),
+                       "the identity strip takes the room the strip needed")
+    }
+
+    /// The strip's arithmetic: clamped fills, integer percentages, and a badge that only ever reports the real
+    /// system mute (this build has no Focus source).
+    func testEdgeStripLevelsClampAndBadgeOnlyOnRealMute() {
+        XCTAssertEqual(SideDeckEdgeControls.fill(-1), 0)
+        XCTAssertEqual(SideDeckEdgeControls.fill(2), 1)
+        XCTAssertEqual(SideDeckEdgeControls.percent(0.456), 46)
+        XCTAssertEqual(SideDeckEdgeControls.percent(5), 100)
+        XCTAssertEqual(SideDeckEdgeControls.stepped(0.50, direction: 1), 0.55, accuracy: 0.0001)
+        XCTAssertEqual(SideDeckEdgeControls.stepped(0.50, direction: -1, fine: true), 0.49, accuracy: 0.0001)
+        XCTAssertEqual(SideDeckEdgeControls.stepped(1, direction: 1), 1)
+        XCTAssertEqual(SideDeckEdgeControls.badge(systemMuted: true, displayVolume: 0.5), .silent)
+        XCTAssertEqual(SideDeckEdgeControls.badge(systemMuted: false, displayVolume: 0), .mutedDisplay)
+        XCTAssertEqual(SideDeckEdgeControls.badge(systemMuted: false, displayVolume: nil), .none)
+    }
 }
