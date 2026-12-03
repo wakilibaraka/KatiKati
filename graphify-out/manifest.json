@@ -1008,9 +1008,9 @@
     "semantic_hash": "76901a4b3d6e8bfc6ff0eba7825639ae"
   },
   "App/Scenes/Notch/NotchMusicPanel.swift": {
-    "mtime": 1796226273.9173336,
-    "seen": 1796236617.6521852,
-    "ast_hash": "d56e230cb7f0179a7a5062cc7680ec89",
+    "mtime": 1796257725.695946,
+    "seen": 1796258392.494493,
+    "ast_hash": "f2456c07f2c16476221e58369d2e598f",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchNotificationsPageView.swift": {
@@ -11553,6 +11553,18 @@
     "mtime": 1796256714.1661093,
     "seen": 1796256918.715321,
     "ast_hash": "b268e8d0de7a7453a17cf5189bba8f5a",
+    "semantic_hash": ""
+  },
+  "Core/Support/LyricsPresentation.swift": {
+    "mtime": 1796257538.0099027,
+    "seen": 1796258392.4948428,
+    "ast_hash": "fb83ece710fad78cf60373d27faf9c2f",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/LyricsPresentationTests.swift": {
+    "mtime": 1796257538.9505708,
+    "seen": 1796258392.495399,
+    "ast_hash": "f94a5e163f13b99424221ee392c2b925",
     "semantic_hash": ""
   }
 }
