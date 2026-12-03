@@ -343,7 +343,11 @@ final class WallpaperCacheTests: XCTestCase {
 
     func testOnlyTheRenderersOwnNamesCount() {
         for name in [own(), own(generation: 3),
-                     own("alpine", "golden", "rain", size: "5120x2880", digest: "0f3a91")] {
+                     own("alpine", "golden", "rain", size: "5120x2880", digest: "0f3a91"),
+                     "terrain-coast-dusk-cloudy-5120x2880-42417-12107-428354f96.png",
+                     "terrain-coast-dusk-cloudy-5120x2880--42417--12107-428354f96-g2.png",
+                     "music-0123456789abcdef-3420x2224-b-blurredAlbum.png",
+                     "music-0123456789abcdef-1710x1112-ba0-blurredAlbum.jpg"] {
             XCTAssertTrue(WallpaperCache.isOwnRender(named: name), name)
         }
         for name in ["default.heic", "dusk-rain.png", "terrain-note.txt",
@@ -352,7 +356,9 @@ final class WallpaperCacheTests: XCTestCase {
                      "terrain-Countryside-night-clear-3420x2224-d600c2af.png",
                      "terrain-countryside-night-clear-3420-2224-d600c2af.png",
                      "terrain-countryside-night-clear-3420x2224-d600c2af-gX.png",
-                     "terrain-countryside-night-clear-3420x2224-d600c2af-g.png"] {
+                     "terrain-countryside-night-clear-3420x2224-d600c2af-g.png",
+                     "terrain-coast-dusk-cloudy-5120x2880-42417-428354f96.png",
+                     "music-nothex-3420x2224-b-blurredAlbum.png"] {
             XCTAssertFalse(WallpaperCache.isOwnRender(named: name), name)
         }
     }
@@ -426,6 +432,69 @@ final class WallpaperCacheTests: XCTestCase {
     func testMissingFoldersAreNotAnError() {
         XCTAssertEqual(WallpaperCache.prune(in: base.appendingPathComponent("missing")), [])
         XCTAssertEqual(WallpaperCache.removeLegacyRenders(in: base.appendingPathComponent("missing")), [])
+    }
+
+    func testPruneEnforcesMaximumBytesEvictingOldestOwnRenders() throws {
+        let directory = WallpaperCache.generatedDirectory(in: base)
+        let oldest = try write("terrain-coast-dusk-cloudy-5120x2880-42417-12107-aaaa1111.png", in: directory, age: 300)
+        let middle = try write("music-0123456789abcdef-1710x1112-ba0-blurredAlbum.jpg", in: directory, age: 200)
+        let newest = try write("terrain-coast-dusk-cloudy-5120x2880-42417-12107-cccc3333.png", in: directory, age: 50)
+        let foreign = try write("default.heic", in: directory, age: 500)
+        // Each file is "frame" (5 bytes); cap at 10 bytes keeps the 2 newest own renders and leaves foreign alone.
+        let removed = WallpaperCache.prune(in: directory, maximumBytes: 10)
+        XCTAssertEqual(Set(removed.map(\.lastPathComponent)), Set([oldest.lastPathComponent]))
+        XCTAssertFalse(fileManager.fileExists(atPath: oldest.path))
+        XCTAssertTrue(fileManager.fileExists(atPath: middle.path))
+        XCTAssertTrue(fileManager.fileExists(atPath: newest.path))
+        XCTAssertTrue(fileManager.fileExists(atPath: foreign.path))
+    }
+
+    func testOriginalArchivePruneRemovesOnlyUnreferencedOriginals() throws {
+        let originals = WallpaperCache.originalsDirectory(in: base)
+        let kept = try write("original-1111.png", in: originals)
+        let stale = try write("original-2222.png", in: originals)
+        let foreign = try write("note.txt", in: originals)
+        let removed = WallpaperOriginalArchive.prune(keeping: [kept], in: originals)
+        XCTAssertEqual(Set(removed.map(\.lastPathComponent)), Set([stale.lastPathComponent]))
+        XCTAssertTrue(fileManager.fileExists(atPath: kept.path))
+        XCTAssertFalse(fileManager.fileExists(atPath: stale.path))
+        XCTAssertTrue(fileManager.fileExists(atPath: foreign.path))
+    }
+
+    func testPrunePreservesProtectedActiveURLsEvenWhenOldestAndOverBudget() throws {
+        let directory = WallpaperCache.generatedDirectory(in: base)
+        let activeOldest = try write("terrain-coast-dusk-cloudy-5120x2880-42417-12107-aaaa1111.png", in: directory, age: 9_999)
+        let middle = try write("terrain-coast-dusk-cloudy-5120x2880-42417-12107-bbbb2222.png", in: directory, age: 200)
+        let newest = try write("terrain-coast-dusk-cloudy-5120x2880-42417-12107-cccc3333.png", in: directory, age: 50)
+        let removed = WallpaperCache.prune(in: directory, maximumAge: 100, maximumBytes: 10, keeping: [activeOldest])
+        XCTAssertEqual(Set(removed.map(\.lastPathComponent)), Set([middle.lastPathComponent]))
+        XCTAssertTrue(fileManager.fileExists(atPath: activeOldest.path))
+        XCTAssertTrue(fileManager.fileExists(atPath: newest.path))
+    }
+
+    func testSystemWallpaperCachePrunesStaleBMPsWhileProtectingNewestAndMetadata() throws {
+        let now = Date(timeIntervalSince1970: 50_000)
+        let dir = base.appendingPathComponent("mac-cache", isDirectory: true)
+        try fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
+        func writeBMP(_ name: String, bytes: Int, age: TimeInterval) throws -> URL {
+            let url = dir.appendingPathComponent(name)
+            try Data(repeating: 0x1, count: bytes).write(to: url)
+            try fileManager.setAttributes([.modificationDate: now.addingTimeInterval(-age)], ofItemAtPath: url.path)
+            return url
+        }
+        let old5k = try writeBMP("aaaa-5120-2880-0-1.bmp", bytes: 400, age: 3_600)
+        let new5k = try writeBMP("bbbb-5120-2880-0-2.bmp", bytes: 400, age: 60)
+        let db = dir.appendingPathComponent("cacheVersion.db")
+        try Data("sqlite".utf8).write(to: db)
+
+        let autoResult = SystemWallpaperCache.pruneIfNeeded(
+            in: dir, now: now, maxBytes: 500, keepPerResolution: 1, minimumAge: 600
+        )
+        XCTAssertEqual(autoResult.removedCount, 1)
+        XCTAssertEqual(autoResult.freedBytes, 400)
+        XCTAssertFalse(fileManager.fileExists(atPath: old5k.path))
+        XCTAssertTrue(fileManager.fileExists(atPath: new5k.path))
+        XCTAssertTrue(fileManager.fileExists(atPath: db.path))
     }
 }
 
@@ -613,6 +682,17 @@ final class SignatureTests: XCTestCase {
         XCTAssertNotEqual(signature(version: current), signature(version: current + 1))
         XCTAssertTrue(signature(version: current + 1).hasPrefix("\(current + 1)"))
     }
+
+    func testSignatureIgnoresSubBucketMoonDrift() {
+        let environment = TerrainMimicCatalog.environment(scene: .alpine, phase: .night, sky: .clear)
+        var a = SkyAtmosphere.plan(phase: .night, sky: .clear, date: day, seed: 42, latitude: 51.5, longitude: -0.1)
+        var b = a
+        a.moon.altitude = 21.1
+        a.moon.azimuth = 141.2
+        b.moon.altitude = 21.4
+        b.moon.azimuth = 141.9
+        XCTAssertEqual(WallpaperFrameSignature.of(environment, a), WallpaperFrameSignature.of(environment, b))
+    }
 }
 
 final class WallpaperMotionGuardTests: XCTestCase {
@@ -647,8 +727,8 @@ final class WallpaperMotionGuardTests: XCTestCase {
         XCTAssertTrue(WallpaperRefreshPolicy.shouldRefresh(forWake: true, isSleep: false))
 
         XCTAssertEqual(WallpaperRefreshPolicy.nextGeneration(current: 3, force: false, keyAlreadyApplied: true, lowPower: false), 0)
-        XCTAssertEqual(WallpaperRefreshPolicy.nextGeneration(current: 3, force: true, keyAlreadyApplied: true, lowPower: false), 4)
-        XCTAssertEqual(WallpaperRefreshPolicy.nextGeneration(current: 3, force: true, keyAlreadyApplied: true, lowPower: true), 3)
+        XCTAssertEqual(WallpaperRefreshPolicy.nextGeneration(current: 3, force: true, keyAlreadyApplied: true, lowPower: false), 0)
+        XCTAssertEqual(WallpaperRefreshPolicy.nextGeneration(current: 3, force: true, keyAlreadyApplied: true, lowPower: true), 0)
 
         XCTAssertFalse(WallpaperMotionGuard.isMusicSwapAllowed(
             isEnabled: true, isAnimated: true, isPlaying: true,

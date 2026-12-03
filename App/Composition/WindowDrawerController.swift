@@ -35,6 +35,7 @@ final class WindowDrawerController: ObservableObject {
     @Published private(set) var windowSelection = SideDeckSelection()
     @Published private(set) var notificationSelection = SideDeckSelection()
     @Published private(set) var genericSelection = SideDeckSelection()
+    @Published private(set) var panelWidth: CGFloat = SideDeckConfig.standard.width
 
     private let runtime: AppRuntime
     private let onSearch: () -> Void
@@ -46,6 +47,11 @@ final class WindowDrawerController: ObservableObject {
     private var handle: SideDeckHandleWindow?
     private var peekWork: DispatchWorkItem?
     private var defaultsObserver: NSObjectProtocol?
+    private var screenObserver: NSObjectProtocol?
+    private var workspaceObserver: NSObjectProtocol?
+    private var focusDebounceWork: DispatchWorkItem?
+    /// Supplies macOS + KatiKati Dock obstacles on a display so SideDeck clears both Docks and auto-hide lanes.
+    var dockObstaclesProvider: ((NSScreen) -> [SideDeckConfig.DockObstacle])?
     /// RS-2: dismissal is a motion now, so `close()` no longer tears the panel down on the same run loop. The
     /// view reads `isClosing` to slide back toward its docked edge, and one scheduled `orderOut` finishes the
     /// job; a re-open before it fires cancels it and springs back from the current on-screen state.
@@ -61,7 +67,21 @@ final class WindowDrawerController: ObservableObject {
     func start() {
         defaultsObserver = NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.applyEdgeHover() }
+            Task { @MainActor in
+                self?.applyEdgeHover()
+                self?.reclampFrame()
+            }
+        }
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in
+                self?.applyEdgeHover()
+                self?.reclampFrame()
+            }
+        }
+        workspaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.scheduleFocusDisplayUpdate() }
         }
         applyEdgeHover()
         TendederoClotheslineController.shared.onNewScreenshot = { [weak self] in
@@ -105,21 +125,147 @@ final class WindowDrawerController: ObservableObject {
             handle = nil
             return
         }
+        // Release 1: Weather Handle only shows while SideDeck is closed.
+        if panel != nil && !isClosing {
+            handle?.hide()
+            return
+        }
         if handle == nil {
             handle = SideDeckHandleWindow(onOpen: { [weak self] in
                 guard let self, self.panel == nil else { return }
                 self.open()
             })
         }
-        let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
-        if let screen {
-            handle?.show(on: screen, side: config.side, mergedWeatherHandle: config.mergedWeatherHandle)
+        if let screen = resolvedScreen(for: config) {
+            let obstacles = dockObstaclesProvider?(screen) ?? []
+            let anchor = Self.handleAnchorFrame(in: screen.visibleFrame, side: config.side, obstacles: obstacles)
+            handle?.show(on: screen, side: config.side, mergedWeatherHandle: config.mergedWeatherHandle,
+                         anchorFrame: anchor)
         }
+    }
+
+    /// Keeps the resting handle flush on the screen bezel, shifting inward only past a visible vertical Dock
+    /// on the same edge so edge-throws always hit it.
+    private static func handleAnchorFrame(
+        in visible: CGRect,
+        side: SideDeckConfig.Side,
+        obstacles: [SideDeckConfig.DockObstacle]
+    ) -> CGRect {
+        var safe = visible
+        for o in obstacles where !o.autoHide && o.matches(side) {
+            if side == .left {
+                let minX = max(safe.minX, o.frame.maxX + o.magnificationPad)
+                safe = CGRect(x: minX, y: safe.minY, width: max(0, safe.maxX - minX), height: safe.height)
+            } else {
+                let maxX = min(safe.maxX, o.frame.minX - o.magnificationPad)
+                safe = CGRect(x: safe.minX, y: safe.minY, width: max(0, maxX - safe.minX), height: safe.height)
+            }
+        }
+        return safe
+    }
+
+    private func scheduleFocusDisplayUpdate() {
+        focusDebounceWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                self.applyEdgeHover()
+                if self.panel != nil && !self.isClosing {
+                    self.reclampFrame()
+                }
+            }
+        }
+        focusDebounceWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: work)
+    }
+
+    func reclampFrame() {
+        guard let panel, !isClosing else { return }
+        let config = SideDeckConfig.migrating(from: .standard)
+        guard let screen = resolvedScreen(for: config) else { return }
+        let target = config.panelFrame(
+            in: screen.visibleFrame,
+            screenFrame: screen.frame,
+            dockObstacles: dockObstaclesProvider?(screen) ?? []
+        )
+        if panel.frame != target {
+            panel.setFrame(target, display: true)
+        }
+        panelWidth = target.width
+    }
+
+    private func resolvedScreen(for config: SideDeckConfig) -> NSScreen? {
+        let screens = NSScreen.screens
+        guard !screens.isEmpty else { return nil }
+        let uuids = screens.map { WijetiBridgeService.displayUUID(for: $0) }
+        let cursorUUID = screens.first { $0.frame.contains(NSEvent.mouseLocation) }
+            .flatMap { WijetiBridgeService.displayUUID(for: $0) }
+        let idx = SideDeckConfig.resolveScreenIndex(
+            pinnedUUID: config.pinnedDisplayUUID,
+            focusedWindowDisplayUUID: focusedWindowDisplayUUID(screens: screens, uuids: uuids),
+            cursorDisplayUUID: cursorUUID,
+            screenUUIDs: uuids
+        )
+        return idx.map { screens[$0] } ?? screens.first
+    }
+
+    private func focusedWindowDisplayUUID(screens: [NSScreen], uuids: [String?]) -> String? {
+        guard let front = NSWorkspace.shared.frontmostApplication,
+              front.bundleIdentifier != Bundle.main.bundleIdentifier,
+              let focusedRect = Self.focusedAXWindowRect(pid: front.processIdentifier) else {
+            return nil
+        }
+        // Convert Quartz top-left rect to AppKit bottom-left using primary screen height.
+        let primaryHeight = screens.first?.frame.height ?? 0
+        let appKitRect = CGRect(
+            x: focusedRect.minX,
+            y: primaryHeight - focusedRect.maxY,
+            width: focusedRect.width,
+            height: focusedRect.height
+        )
+        let center = CGPoint(x: appKitRect.midX, y: appKitRect.midY)
+        if let idx = screens.firstIndex(where: { $0.frame.contains(center) }) {
+            return uuids[idx]
+        }
+        if let idx = screens.firstIndex(where: { $0.frame.intersects(appKitRect) }) {
+            return uuids[idx]
+        }
+        return nil
+    }
+
+    private static func focusedAXWindowRect(pid: pid_t) -> CGRect? {
+        let appEl = AXUIElementCreateApplication(pid)
+        var winRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(appEl, kAXFocusedWindowAttribute as CFString, &winRef) == .success,
+              let winRef else { return nil }
+        let winEl = winRef as! AXUIElement
+        var posRef: CFTypeRef?
+        var sizeRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(winEl, kAXPositionAttribute as CFString, &posRef) == .success,
+              AXUIElementCopyAttributeValue(winEl, kAXSizeAttribute as CFString, &sizeRef) == .success,
+              let posRef, let sizeRef else { return nil }
+        var pt = CGPoint.zero
+        var sz = CGSize.zero
+        guard AXValueGetValue(posRef as! AXValue, .cgPoint, &pt),
+              AXValueGetValue(sizeRef as! AXValue, .cgSize, &sz),
+              sz.width > 1, sz.height > 1 else { return nil }
+        return CGRect(origin: pt, size: sz)
     }
 
     /// RS-2: a deck that is on its way out counts as closed, so the hotkey re-opens it instead of stacking a
     /// second dismissal on top of the one already in flight.
     func toggle() { panel == nil || isClosing ? open() : close() }
+
+    /// Opens to `target`, switches to `target` if already open on another tab, or closes if already on `target`.
+    func toggle(_ target: Tab) {
+        if panel == nil || isClosing {
+            show(target)
+        } else if tab == target {
+            close()
+        } else {
+            select(target)
+        }
+    }
 
     /// Gesture entry point: reveals the Windows section, opening the drawer when it is closed.
     func showWindows() { show(.windows) }
@@ -306,15 +452,20 @@ final class WindowDrawerController: ObservableObject {
             return Item(id: id.rawValue, title: w.title, appName: app?.localizedName ?? w.bundleIdentifier ?? "",
                         bundleID: w.bundleIdentifier, cgWindowID: w.cgWindowID, isMinimized: w.status == .minimized)
         }
-        query = ""; tab = .windows; thumbnails = [:]
+        let config = SideDeckConfig.migrating(from: .standard)
+        query = ""; tab = config.defaultTab; thumbnails = [:]
         windowSelection = SideDeckSelection(); notificationSelection = SideDeckSelection()
 
-        let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main ?? NSScreen.screens[0]
-        let area = screen.visibleFrame
+        let screen = resolvedScreen(for: config) ?? NSScreen.main ?? NSScreen.screens[0]
         // SD-1: the shell's geometry is `SideDeckConfig`'s, not a literal — full height, inset below the menu
-        // bar and above the Dock, on whichever edge the owner chose.
-        let frame = SideDeckConfig.migrating(from: .standard).panelFrame(in: area)
+        // bar and above the Dock, clearing both macOS and KatiKati Docks on whichever edge the owner chose.
+        let frame = config.panelFrame(
+            in: screen.visibleFrame,
+            screenFrame: screen.frame,
+            dockObstacles: dockObstaclesProvider?(screen) ?? []
+        )
+        panelWidth = frame.width
+        handle?.hide()
         let panel = DrawerPanel(frame: frame)
         panel.onEscape = { [weak self] in self?.close() }
         panel.contentView = NSHostingView(rootView: WindowDrawerView(controller: self))
@@ -390,6 +541,7 @@ final class WindowDrawerController: ObservableObject {
         isClosing = false
         items = []
         thumbnails = [:]
+        applyEdgeHover()
     }
 }
 
@@ -415,6 +567,8 @@ private struct WindowDrawerView: View {
     @ObservedObject private var mirror = NotificationMirrorService.shared
     @ObservedObject private var shelf = TendederoClotheslineController.shared
     @ObservedObject private var monitor = ProductivityServices.shared.systemMonitor
+    @ObservedObject private var weather = WeatherService.shared
+    @AppStorage(WeatherUnits.temperatureKey) private var tempUnit: TemperatureUnit = .celsius
     @AppStorage(SideDeckPrefs.pinKey) private var pinned = false
     // OW-1: the HUD's two densities and the label scale live in `WidgetHUDDensityMode` / `WidgetTextScale`.
     @AppStorage(WidgetHUDDensityMode.defaultsKey) private var densityRaw = WidgetHUDDensityMode.expanded.rawValue
@@ -428,9 +582,10 @@ private struct WindowDrawerView: View {
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     /// RS-1: the deck's motion contract, shared by the shell, the rail and the page dock.
     private let motion = SideDeckMotion.standard
-    @State private var identityStripEnabled = SideDeckConfig.stored().identityStrip
+    @AppStorage(SideDeckConfig.defaultsKey + ".identityStrip") private var identityStripEnabled = false
     /// SD-1: which edge the deck is docked to, so the foot chevron can point away from it.
-    @State private var deckSide = SideDeckConfig.stored().side
+    @AppStorage(SideDeckConfig.defaultsKey + ".side") private var deckSideRaw = SideDeckConfig.Side.left.rawValue
+    private var deckSide: SideDeckConfig.Side { SideDeckConfig.Side(rawValue: deckSideRaw) ?? .left }
     @AppStorage("com.katikati.theme.followDockTheme") private var followDockTheme = true
     @AppStorage("com.katikati.theme.material") private var dockThemeToken = DockThemeStyle.auto.token
     @Environment(\.colorScheme) private var colorScheme
@@ -537,19 +692,60 @@ private struct WindowDrawerView: View {
         let size = textScale.scaled(11)
         let unread = SideDeckBadges.unreadNotificationCount(mirror.historyStore.entries)
         let staged = SideDeckBadges.stagedShelfCount(shelf.store.items)
-        return HStack(spacing: 12) {
-            compactPageMenu
-            reading("cpu", SystemMonitorFormat.percent(s.cpu), size: size)
-            reading("memorychip", SystemMonitorFormat.percent(s.memory.fraction), size: size)
-            reading("arrow.down", SystemMonitorFormat.bytes(s.down) + "/s", size: size)
-            if unread > 0 { reading("bell.fill", "\(unread)", size: size) }
-            if staged > 0 { reading("tray.full", "\(staged)", size: size) }
-            Spacer(minLength: 0)
+        return ViewThatFits(in: .horizontal) {
+            compactRow(size: size, cpu: s.cpu, mem: s.memory.fraction, down: s.down,
+                       unread: unread, staged: staged, showNet: true, showSystem: true)
+            compactRow(size: size, cpu: s.cpu, mem: s.memory.fraction, down: s.down,
+                       unread: unread, staged: staged, showNet: false, showSystem: true)
+            compactRow(size: size, cpu: s.cpu, mem: s.memory.fraction, down: s.down,
+                       unread: unread, staged: staged, showNet: false, showSystem: false)
         }
         .lineLimit(1)
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func compactRow(size: CGFloat, cpu: Double, mem: Double, down: Double,
+                            unread: Int, staged: Int, showNet: Bool, showSystem: Bool) -> some View {
+        HStack(spacing: 10) {
+            compactPageMenu
+            compactWeatherChip(size: size)
+            if showSystem {
+                reading("cpu", SystemMonitorFormat.percent(cpu), size: size)
+                reading("memorychip", SystemMonitorFormat.percent(mem), size: size)
+            }
+            if showNet {
+                reading("arrow.down", SystemMonitorFormat.bytes(down) + "/s", size: size)
+            }
+            if unread > 0 { reading("bell.fill", "\(unread)", size: size) }
+            if staged > 0 { reading("tray.full", "\(staged)", size: size) }
+            Spacer(minLength: 0)
+        }
+    }
+
+    @ViewBuilder
+    private func compactWeatherChip(size: CGFloat) -> some View {
+        let state = weather.currentState
+        if state.hasData {
+            let temp = WeatherUnits.degrees(state.temperatureCelsius, tempUnit)
+            let pop = state.detail?.hourly.first?.precipProbability ?? 0
+            let context: String = {
+                if pop >= 20 { return "\(Int(pop.rounded()))%" }
+                if let today = state.detail?.daily.first {
+                    return "H:\(WeatherUnits.degrees(today.high, tempUnit)) L:\(WeatherUnits.degrees(today.low, tempUnit))"
+                }
+                return ""
+            }()
+            Button { controller.select(.weather) } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: state.glyphName).font(.system(size: size)).foregroundStyle(.secondary)
+                    Text(verbatim: context.isEmpty ? temp : "\(temp) · \(context)")
+                        .font(.system(size: size, weight: .medium)).monospacedDigit()
+                }
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     /// RS-4: compact used to drop the rail and everything it reaches, leaving no way to change pages. The
@@ -721,7 +917,7 @@ private struct WindowDrawerView: View {
     /// RS-1: the shell's own measurements, subtracted in one place, so a rail-width change cannot desync the
     /// grids from the column they are drawn beside.
     private var panelColumns: Int {
-        SideDeckConfig.columns(forPanelWidth: SideDeckConfig.stored().width)
+        SideDeckConfig.columns(forPanelWidth: controller.panelWidth)
     }
 
     /// SD-2: one field for every tab. Its placeholder is the pure tab helper, so it always names what

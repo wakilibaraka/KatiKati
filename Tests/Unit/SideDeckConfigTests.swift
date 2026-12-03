@@ -268,9 +268,109 @@ final class SideDeckConfigTests: XCTestCase {
         let defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
         let config = SideDeckConfig(side: .right, width: 480, edgeActivation: true, dwell: 0.3,
-                                    identityStrip: true, mergedWeatherHandle: true)
+                                    identityStrip: true, mergedWeatherHandle: true,
+                                    defaultTab: .weather, verticalDockCollision: .centered,
+                                    pinnedDisplayUUID: "DISPLAY-UUID-1")
         config.write(to: defaults)
         XCTAssertEqual(SideDeckConfig.stored(in: defaults), config)
+    }
+
+    // MARK: - Release 1: Dock clearance & display selection
+
+    func testBottomDockLeaves12To16PtGapIncludingMagnification() {
+        let screen = CGRect(x: 0, y: 0, width: 1512, height: 982)
+        let visible = CGRect(x: 0, y: 0, width: 1512, height: 950)
+        let dock = SideDeckConfig.DockObstacle(
+            edge: .bottom,
+            frame: CGRect(x: 300, y: 0, width: 900, height: 72),
+            magnificationPad: 12,
+            autoHide: false
+        )
+        let frame = SideDeckConfig(side: .left).panelFrame(in: visible, screenFrame: screen, dockObstacles: [dock])
+        let gapAboveMagnification = frame.minY - (dock.frame.maxY + dock.magnificationPad)
+        XCTAssertGreaterThanOrEqual(gapAboveMagnification, 12)
+        XCTAssertLessThanOrEqual(gapAboveMagnification, 16)
+    }
+
+    func testAutoHideDockPreservesClearRevealLaneOnAllThreeEdges() {
+        let screen = CGRect(x: 0, y: 0, width: 1512, height: 950)
+        let bottomHidden = SideDeckConfig.DockObstacle(edge: .bottom, frame: .zero, autoHide: true)
+        let bottomFrame = SideDeckConfig(side: .left).panelFrame(in: screen, screenFrame: screen, dockObstacles: [bottomHidden])
+        XCTAssertGreaterThanOrEqual(bottomFrame.minY, screen.minY + SideDeckConfig.autoHideRevealLane)
+
+        let leftHidden = SideDeckConfig.DockObstacle(edge: .left, frame: .zero, autoHide: true)
+        let leftFrame = SideDeckConfig(side: .left).panelFrame(in: screen, screenFrame: screen, dockObstacles: [leftHidden])
+        XCTAssertGreaterThanOrEqual(leftFrame.minX, screen.minX + SideDeckConfig.autoHideRevealLane)
+
+        let rightHidden = SideDeckConfig.DockObstacle(edge: .right, frame: .zero, autoHide: true)
+        let rightFrame = SideDeckConfig(side: .right).panelFrame(in: screen, screenFrame: screen, dockObstacles: [rightHidden])
+        XCTAssertLessThanOrEqual(rightFrame.maxX, screen.maxX - SideDeckConfig.autoHideRevealLane)
+    }
+
+    func testVerticalDockCollisionPresetsResolveSameEdgeCollisions() {
+        let screen = CGRect(x: 0, y: 0, width: 1512, height: 950)
+        let leftDock = SideDeckConfig.DockObstacle(
+            edge: .left,
+            frame: CGRect(x: 0, y: 0, width: 68, height: 950),
+            magnificationPad: 10,
+            autoHide: false
+        )
+
+        let inward = SideDeckConfig(side: .left, width: 400, verticalDockCollision: .inward)
+            .panelFrame(in: screen, screenFrame: screen, dockObstacles: [leftDock])
+        XCTAssertGreaterThanOrEqual(inward.minX, leftDock.frame.maxX + leftDock.magnificationPad + 12)
+
+        let opposite = SideDeckConfig(side: .left, width: 400, verticalDockCollision: .oppositeEdge)
+            .panelFrame(in: screen, screenFrame: screen, dockObstacles: [leftDock])
+        XCTAssertEqual(opposite.maxX, screen.maxX - 8)
+
+        let centered = SideDeckConfig(side: .left, width: 400, verticalDockCollision: .centered)
+            .panelFrame(in: screen, screenFrame: screen, dockObstacles: [leftDock])
+        XCTAssertGreaterThan(centered.minX, 300)
+        XCTAssertLessThan(centered.maxX, screen.maxX - 300)
+    }
+
+    func testPinnedDisplayFallsBackToPrimaryAndSnapsBackOnReconnect() {
+        let pinned = "EXT-4K-UUID"
+        // Connected: pinned wins over focused/cursor.
+        XCTAssertEqual(
+            SideDeckConfig.resolveScreenIndex(
+                pinnedUUID: pinned,
+                focusedWindowDisplayUUID: "BUILT-IN",
+                cursorDisplayUUID: "BUILT-IN",
+                screenUUIDs: ["BUILT-IN", pinned]
+            ),
+            1
+        )
+        // Disconnected: falls back to primary (index 0).
+        XCTAssertEqual(
+            SideDeckConfig.resolveScreenIndex(
+                pinnedUUID: pinned,
+                focusedWindowDisplayUUID: "OTHER",
+                cursorDisplayUUID: "OTHER",
+                screenUUIDs: ["BUILT-IN", "OTHER"]
+            ),
+            0
+        )
+        // Auto: focused window wins, cursor is fallback.
+        XCTAssertEqual(
+            SideDeckConfig.resolveScreenIndex(
+                pinnedUUID: nil,
+                focusedWindowDisplayUUID: "EXT-2",
+                cursorDisplayUUID: "BUILT-IN",
+                screenUUIDs: ["BUILT-IN", "EXT-2"]
+            ),
+            1
+        )
+        XCTAssertEqual(
+            SideDeckConfig.resolveScreenIndex(
+                pinnedUUID: nil,
+                focusedWindowDisplayUUID: nil,
+                cursorDisplayUUID: "EXT-2",
+                screenUUIDs: ["BUILT-IN", "EXT-2"]
+            ),
+            1
+        )
     }
 
     /// SD-8: the shared swap exchanges both edges at once, and is its own inverse.

@@ -209,6 +209,9 @@ struct SettingsWallpaperPane: View {
     @State private var previewHour = 12.0
     @State private var previewSky: WallpaperSky = .clear
     @State private var draftStops: [String] = []
+    @State private var cacheBytes: Int64 = 0
+    @State private var cacheFileCount = 0
+    @State private var isClearingCache = false
 
     private var mode: WallpaperMode { WallpaperMode(rawValue: store.wallpaperMode) ?? .both }
 
@@ -229,7 +232,10 @@ struct SettingsWallpaperPane: View {
                 restoreCard
             }
         }
-        .onAppear(perform: loadDraft)
+        .onAppear {
+            loadDraft()
+            refreshCacheStats()
+        }
     }
 
     // MARK: Stage
@@ -640,6 +646,40 @@ struct SettingsWallpaperPane: View {
                 note: store.wallpaperEnabled ? nil : Text("Turn Dynamic Wallpaper on to restore it.")
             ) { WallpaperEngine.shared.restoreNow() }
                 .disabled(!store.wallpaperEnabled)
+            SettingsDivider()
+            SettingsRow(
+                Text("Wallpaper Cache"),
+                note: Text(verbatim: "\(ByteCountFormatter.string(fromByteCount: cacheBytes, countStyle: .file)) (\(cacheFileCount))")
+            ) {
+                Button("Clear Wallpaper Cache") { clearWallpaperCaches() }
+                    .buttonStyle(SettingsGelButtonStyle())
+                    .disabled(isClearingCache)
+            }
+        }
+    }
+
+    private func refreshCacheStats() {
+        DispatchQueue.global(qos: .utility).async {
+            let stats = WallpaperEngine.cacheStats()
+            Task { @MainActor in
+                cacheBytes = stats.totalBytes
+                cacheFileCount = stats.fileCount
+            }
+        }
+    }
+
+    private func clearWallpaperCaches() {
+        guard !isClearingCache else { return }
+        isClearingCache = true
+        let activeURLs = Set(NSScreen.screens.compactMap { NSWorkspace.shared.desktopImageURL(for: $0) })
+        DispatchQueue.global(qos: .utility).async {
+            _ = WallpaperEngine.clearWallpaperCaches(keeping: activeURLs)
+            let stats = WallpaperEngine.cacheStats()
+            Task { @MainActor in
+                cacheBytes = stats.totalBytes
+                cacheFileCount = stats.fileCount
+                isClearingCache = false
+            }
         }
     }
 

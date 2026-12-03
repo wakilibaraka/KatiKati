@@ -16,8 +16,10 @@ public final class WeatherService: NSObject, ObservableObject, CLLocationManager
     /// the tiles show the city search instead of a made-up default city.
     @Published public private(set) var needsLocation = false
 
+    public static let refreshIntervalKey = "com.katikati.weather.refreshIntervalMinutes"
     private let logger = Logger(subsystem: "com.katikati.app", category: "WeatherService")
     private var refreshTimer: Timer?
+    private var activeRefreshMinutes: Int = 30
     private var configObserver: NSObjectProtocol?
     private let cache: WeatherCache?
     private let session: URLSession
@@ -81,9 +83,21 @@ public final class WeatherService: NSObject, ObservableObject, CLLocationManager
         refreshTimer = nil
     }
 
+    private func configuredRefreshMinutes() -> Int {
+        let raw = UserDefaults.standard.integer(forKey: Self.refreshIntervalKey)
+        return [15, 30, 60].contains(raw) ? raw : 30
+    }
+
+    public func syncRefreshInterval() {
+        guard isEnabled, refreshTimer != nil, configuredRefreshMinutes() != activeRefreshMinutes else { return }
+        startPeriodicUpdates()
+    }
+
     public func startPeriodicUpdates() {
         stopPeriodicUpdates()
-        refreshTimer = Timer.scheduledTimer(withTimeInterval: 900.0, repeats: true) { [weak self] _ in
+        let minutes = configuredRefreshMinutes()
+        activeRefreshMinutes = minutes
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: Double(minutes * 60), repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 await self?.refresh()
             }

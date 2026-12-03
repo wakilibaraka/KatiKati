@@ -1415,65 +1415,285 @@ struct SideDeckStorageView: View {
 
 struct SideDeckWeatherView: View {
     @ObservedObject private var service = WeatherService.shared
+    @AppStorage(WeatherUnits.temperatureKey) private var tempUnit: TemperatureUnit = .celsius
+    @AppStorage(WeatherUnits.windKey) private var windUnit: WindSpeedUnit = .kmh
+    @AppStorage(WeatherService.refreshIntervalKey) private var refreshMinutes: Int = 30
+    @AppStorage(WeatherHeroStyle.storageKey) private var heroStyle: WeatherHeroStyle = .scene
+    @State private var showingCitySearch = false
+    @State private var cityQuery = ""
+    @State private var cityResults: [SavedCity] = []
+    @State private var isSearchingCities = false
 
-    /// SD-2: width-matched to the panel, so the forecast never sits in a narrow column in a wide deck.
+    /// SD-2 / Release 1: adaptive glass Weather page modeled on the Weather dashboard's depth and hierarchy.
     var body: some View {
         let state = service.currentState
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: state.cityName).font(.system(size: 13, weight: .semibold))
-                        Text(verbatim: state.conditionText).foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                    Text(verbatim: "\(Int(state.temperatureCelsius.rounded()))°")
-                        .font(.system(size: 34, weight: .light)).monospacedDigit()
-                    Image(systemName: state.glyphName).font(.system(size: 22))
-                }
+        let c = WeatherModernSpec.accent(condition: state.conditionFamily, isNight: state.isNight)
+        let accent = Color(red: c.r, green: c.g, blue: c.b)
+
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 12) {
+                heroCard(state: state, accent: accent)
+                if showingCitySearch { citySearchCard }
                 if let detail = state.detail {
-                    hourly(detail.hourly)
-                    daily(detail.daily)
+                    hourlyCard(detail.hourly, accent: accent)
+                    dailyCard(detail.daily, accent: accent)
                 } else {
-                    Text("Weather data unavailable").foregroundStyle(.secondary)
-                        .font(.system(size: 11)).frame(maxWidth: .infinity, alignment: .leading)
+                    emptyCard(state: state)
                 }
+                controlsCard(state: state)
             }
             .padding(12)
         }
         .onAppear { Task { await service.refresh() } }
+        .onChange(of: refreshMinutes) { _ in service.syncRefreshInterval() }
     }
 
-    private func hourly(_ hours: [WeatherHourPoint]) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Hourly").font(.system(size: 11, weight: .semibold))
-            HStack(spacing: 8) {
-                ForEach(Array(hours.prefix(8).enumerated()), id: \.element.id) { index, hour in
-                    VStack(spacing: 4) {
-                        Text(index == 0 ? "Now" : hour.hourLabel)
-                        Image(systemName: WeatherResponseParsing.mapWeatherCode(code: hour.code).symbol)
-                        Text(verbatim: "\(Int(hour.temperature.rounded()))°").monospacedDigit()
+    private func heroCard(state: WeatherState, accent: Color) -> some View {
+        let today = state.detail?.daily.first
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Circle().fill(accent).frame(width: 7, height: 7)
+                        Menu {
+                            Button { service.select(.current) } label: {
+                                Label("Current Location", systemImage: "location.fill")
+                            }
+                            if !service.savedCities.cities.isEmpty {
+                                Divider()
+                                ForEach(service.savedCities.cities) { city in
+                                    Button { service.select(.city(city.id)) } label: {
+                                        Text(verbatim: city.subtitle.isEmpty ? city.name : "\(city.name), \(city.subtitle)")
+                                    }
+                                }
+                            }
+                            Divider()
+                            Button { showingCitySearch.toggle() } label: {
+                                Label("Add City…", systemImage: "magnifyingglass")
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(verbatim: state.hasData ? state.cityName : String(localized: "Select Location"))
+                                    .font(.system(size: 14, weight: .semibold))
+                                Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .menuStyle(.borderlessButton)
+                        .fixedSize()
                     }
-                    .font(.system(size: 9)).foregroundStyle(index == 0 ? Color.primary : Color.secondary)
+                    Text(verbatim: state.hasData ? state.conditionText : String(localized: "No weather data yet"))
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(.secondary)
+                    if let lat = state.latitude, let lon = state.longitude {
+                        Text(verbatim: String(format: "%.2f°, %.2f°", lat, lon))
+                            .font(.system(size: 9.5, design: .monospaced))
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+                Spacer(minLength: 0)
+                if state.hasData {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(verbatim: WeatherUnits.degrees(state.temperatureCelsius, tempUnit))
+                                .font(.system(size: 36, weight: .light, design: .rounded))
+                                .monospacedDigit()
+                            Image(systemName: state.glyphName)
+                                .font(.system(size: 22))
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundStyle(accent)
+                        }
+                        HStack(spacing: 8) {
+                            if let today {
+                                Text(verbatim: "H:\(WeatherUnits.degrees(today.high, tempUnit)) L:\(WeatherUnits.degrees(today.low, tempUnit))")
+                            }
+                            if let detail = state.detail {
+                                Text(verbatim: "· \(WeatherUnits.wind(detail.windSpeed, windUnit)) \(WeatherUnits.compass(detail.windDirection))")
+                            }
+                        }.font(.system(size: 10, design: .monospaced)).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            if heroStyle == .scene && state.hasData {
+                WeatherArt.gradient(condition: state.conditionFamily, isNight: state.isNight).opacity(0.32)
+            } else {
+                LinearGradient(colors: [accent.opacity(0.14), accent.opacity(0.02)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            }
+        }.sideDeckCard()
+    }
+
+    private var citySearchCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(.secondary)
+                TextField("Search city…", text: $cityQuery).textFieldStyle(.plain).font(.system(size: 12))
+                    .onSubmit { runCitySearch() }
+                if isSearchingCities { ProgressView().controlSize(.small) }
+                else { Button("Search") { runCitySearch() }.buttonStyle(.plain).font(.system(size: 11, weight: .semibold)) }
+                Button { showingCitySearch = false } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                }.buttonStyle(.plain)
+            }
+            ForEach(cityResults.prefix(5)) { city in
+                Button {
+                    _ = service.addCity(city); service.select(.city(city.id))
+                    showingCitySearch = false; cityQuery = ""; cityResults = []
+                } label: {
+                    HStack {
+                        Text(verbatim: city.subtitle.isEmpty ? city.name : "\(city.name), \(city.subtitle)").font(.system(size: 11.5))
+                        Spacer(minLength: 0)
+                        Text(verbatim: String(format: "%.1f, %.1f", city.latitude, city.longitude))
+                            .font(.system(size: 9.5, design: .monospaced)).foregroundStyle(.secondary)
+                    }.padding(.vertical, 3)
+                }.buttonStyle(.plain)
+            }
+        }
+        .padding(12)
+        .sideDeckCard()
+    }
+
+    private func runCitySearch() {
+        let q = cityQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return }
+        isSearchingCities = true
+        Task {
+            let results = await service.searchCities(q)
+            cityResults = results
+            isSearchingCities = false
+        }
+    }
+
+    private func hourlyCard(_ hours: [WeatherHourPoint], accent: Color) -> some View {
+        let slice = Array(hours.prefix(8))
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Hourly").font(.system(size: 10, weight: .heavy, design: .monospaced)).foregroundStyle(.secondary)
+            if slice.count >= 2 {
+                let temps = slice.map(\.temperature)
+                let lo = temps.min() ?? 0, hi = max((temps.max() ?? 1), lo + 1)
+                GeometryReader { geo in
+                    Path { p in
+                        for (i, t) in temps.enumerated() {
+                            let x = geo.size.width * (CGFloat(i) + 0.5) / CGFloat(slice.count)
+                            let y = geo.size.height * (1 - CGFloat((t - lo) / (hi - lo)))
+                            if i == 0 { p.move(to: CGPoint(x: x, y: y)) } else { p.addLine(to: CGPoint(x: x, y: y)) }
+                        }
+                    }
+                    .stroke(accent.opacity(0.8), style: StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round))
+                }.frame(height: 18)
+            }
+            HStack(spacing: 6) {
+                ForEach(Array(slice.enumerated()), id: \.element.id) { index, hour in
+                    VStack(spacing: 4) {
+                        Text(index == 0 ? String(localized: "Now") : hour.hourLabel)
+                            .font(.system(size: 9, weight: index == 0 ? .semibold : .regular, design: .monospaced))
+                        Image(systemName: WeatherResponseParsing.mapWeatherCode(code: hour.code).symbol)
+                            .font(.system(size: 12))
+                            .foregroundStyle(index == 0 ? accent : .secondary)
+                        Text(verbatim: WeatherUnits.degrees(hour.temperature, tempUnit))
+                            .font(.system(size: 10, weight: .medium)).monospacedDigit()
+                        if hour.precipProbability >= 10 {
+                            Text(verbatim: "\(Int(hour.precipProbability.rounded()))%")
+                                .font(.system(size: 8.5, weight: .semibold, design: .monospaced))
+                                .foregroundStyle(.cyan)
+                        }
+                    }
+                    .foregroundStyle(index == 0 ? Color.primary : Color.secondary)
                     .frame(maxWidth: .infinity)
                 }
             }
         }
+        .padding(12)
+        .sideDeckCard()
     }
 
-    private func daily(_ days: [WeatherDayPoint]) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text("Forecast").font(.system(size: 11, weight: .semibold))
+    private func dailyCard(_ days: [WeatherDayPoint], accent: Color) -> some View {
+        let weekLow = days.prefix(7).map(\.low).min() ?? 0
+        let weekHigh = days.prefix(7).map(\.high).max() ?? 1
+        let span = max(1, weekHigh - weekLow)
+
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("Forecast").font(.system(size: 10, weight: .heavy, design: .monospaced)).foregroundStyle(.secondary)
             ForEach(Array(days.prefix(7))) { day in
-                HStack {
-                    Text(verbatim: day.id == days.first?.id ? "Today" : DailyTile.weekday(day.date))
-                    Spacer(minLength: 0)
-                    Text(verbatim: "\(Int(day.low.rounded()))°")
-                        .foregroundStyle(.secondary).frame(width: 38, alignment: .trailing)
-                    Text(verbatim: "\(Int(day.high.rounded()))°").frame(width: 38, alignment: .trailing)
-                }
-                .font(.system(size: 10)).monospacedDigit()
+                HStack(spacing: 8) {
+                    Text(verbatim: day.id == days.first?.id ? String(localized: "Today") : DailyTile.weekday(day.date))
+                        .frame(width: 44, alignment: .leading)
+                    Image(systemName: WeatherResponseParsing.mapWeatherCode(code: day.code).symbol)
+                        .font(.system(size: 11)).foregroundStyle(.secondary).frame(width: 18)
+                    Text(verbatim: WeatherUnits.degrees(day.low, tempUnit)).foregroundStyle(.secondary).frame(width: 34, alignment: .trailing)
+                    GeometryReader { geo in
+                        let startFrac = max(0, min(1, (day.low - weekLow) / span))
+                        let endFrac = max(startFrac, min(1, (day.high - weekLow) / span))
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.primary.opacity(0.08))
+                            Capsule().fill(accent.opacity(0.75))
+                                .frame(width: max(6, geo.size.width * (endFrac - startFrac))).offset(x: geo.size.width * startFrac)
+                        }
+                    }.frame(height: 5)
+                    Text(verbatim: WeatherUnits.degrees(day.high, tempUnit)).frame(width: 34, alignment: .trailing)
+                }.font(.system(size: 10.5)).monospacedDigit()
             }
+        }.padding(12).sideDeckCard()
+    }
+
+    private func emptyCard(state: WeatherState) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Weather data unavailable").font(.system(size: 12, weight: .semibold))
+            if service.needsLocation {
+                Button("Use Current Location") { service.requestLocationAccess() }
+                    .buttonStyle(.borderedProminent).controlSize(.small)
+            }
+        }.padding(14).frame(maxWidth: .infinity, alignment: .leading).sideDeckCard()
+    }
+
+    private func controlsCard(state: WeatherState) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Picker("Temperature Unit", selection: $tempUnit) {
+                    Text(verbatim: "°C").tag(TemperatureUnit.celsius)
+                    Text(verbatim: "°F").tag(TemperatureUnit.fahrenheit)
+                }
+                .pickerStyle(.segmented).labelsHidden().frame(width: 84)
+                Picker("Wind", selection: $windUnit) {
+                    Text(verbatim: "km/h").tag(WindSpeedUnit.kmh)
+                    Text(verbatim: "mph").tag(WindSpeedUnit.mph)
+                    Text(verbatim: "m/s").tag(WindSpeedUnit.ms)
+                }
+                .pickerStyle(.menu).labelsHidden().fixedSize()
+                Spacer(minLength: 0)
+                Picker("Refresh", selection: $refreshMinutes) {
+                    Text(verbatim: "15m").tag(15)
+                    Text(verbatim: "30m").tag(30)
+                    Text(verbatim: "60m").tag(60)
+                }
+                .pickerStyle(.menu).labelsHidden().fixedSize()
+                Button { Task { await service.refresh() } } label: {
+                    Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .semibold))
+                }.buttonStyle(.plain).help(Text("Refresh"))
+            }
+            HStack(spacing: 6) {
+                Text(verbatim: "Open-Meteo · \(locationStatusLabel)")
+                    .font(.system(size: 9.5, design: .monospaced)).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Button {
+                    if service.locationStatus == .notDetermined { service.requestLocationAccess() }
+                    else { showingCitySearch.toggle() }
+                } label: {
+                    Text(verbatim: service.locationStatus == .notDetermined ? String(localized: "Allow Location") : String(localized: "Choose City"))
+                }.buttonStyle(.plain).font(.system(size: 10, weight: .semibold))
+            }
+        }
+        .padding(12).sideDeckCard()
+    }
+
+    private var locationStatusLabel: String {
+        switch service.locationStatus {
+        case .authorizedAlways, .authorized: return String(localized: "Location On")
+        case .denied, .restricted: return String(localized: "Location Off")
+        case .notDetermined: return String(localized: "Location Needed")
+        @unknown default: return String(localized: "Location")
         }
     }
 }

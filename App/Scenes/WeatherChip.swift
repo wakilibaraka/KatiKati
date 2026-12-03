@@ -222,19 +222,19 @@ public struct WeatherChip: View {
         if !state.hasData {
             // No place and no cached forecast: say that, instead of a temperature for a city we made up.
             WeatherNoPlaceHint(needsLocation: weatherService.needsLocation)
-                .onTapGesture { WidgetPanelController.weather.toggle() }
+                .onTapGesture { WeatherPanelHost.togglePrimaryWeatherSurface() }
         } else if chipPreset == .modern {
             WeatherModernChip(state: state, size: widgetSize)
-                .onTapGesture { WidgetPanelController.weather.toggle() }
+                .onTapGesture { WeatherPanelHost.togglePrimaryWeatherSurface() }
         } else if chipPreset == .ipad {
             WeatherIPadChip(state: state, size: widgetSize)
-                .onTapGesture { WidgetPanelController.weather.toggle() }
+                .onTapGesture { WeatherPanelHost.togglePrimaryWeatherSurface() }
         } else if chipPreset == .samsung || chipPreset == .orion || chipPreset == .notBoring {
             WeatherStyledSkinChip(state: state, size: widgetSize, preset: chipPreset)
-                .onTapGesture { WidgetPanelController.weather.toggle() }
+                .onTapGesture { WeatherPanelHost.togglePrimaryWeatherSurface() }
         } else if chipPreset.isDetailed {
             DetailedWeatherPodView(state: state, widgetSize: widgetSize, sky: sky)
-                .onTapGesture { WidgetPanelController.weather.toggle() }
+                .onTapGesture { WeatherPanelHost.togglePrimaryWeatherSurface() }
         } else {
             Group {
                 if widgetSize == .small {
@@ -256,7 +256,7 @@ public struct WeatherChip: View {
                     .stroke(Color.white.opacity(0.18), lineWidth: 1)
             )
             .contentShape(Rectangle())
-            .onTapGesture { WidgetPanelController.weather.toggle() }
+            .onTapGesture { WeatherPanelHost.togglePrimaryWeatherSurface() }
         }
     }
 
@@ -438,7 +438,7 @@ struct RailWeatherTile: View {
         })
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
-        .onTapGesture { WidgetPanelController.weather.toggle() }
+        .onTapGesture { WeatherPanelHost.togglePrimaryWeatherSurface() }
         .dockHoverPreview { WeatherPreviewCard().environmentObject(weatherService) }
     }
 }

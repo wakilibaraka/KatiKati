@@ -14,6 +14,33 @@ struct SideDeckConfig: Equatable, Sendable {
         var toggled: Side { self == .left ? .right : .left }
     }
 
+    /// Placement when a visible vertical Dock (macOS or KatiKati) occupies SideDeck's configured edge.
+    enum VerticalDockCollision: String, CaseIterable, Sendable {
+        case inward
+        case oppositeEdge
+        case centered
+    }
+
+    /// Pure geometry description of a macOS or KatiKati Dock strip on one display.
+    struct DockObstacle: Equatable, Sendable {
+        enum Edge: String, Equatable, Sendable { case bottom, left, right }
+        var edge: Edge
+        var frame: CGRect
+        var magnificationPad: CGFloat
+        var autoHide: Bool
+
+        init(edge: Edge, frame: CGRect, magnificationPad: CGFloat = 0, autoHide: Bool = false) {
+            self.edge = edge
+            self.frame = frame
+            self.magnificationPad = max(0, magnificationPad)
+            self.autoHide = autoHide
+        }
+
+        func matches(_ side: Side) -> Bool {
+            (edge == .left && side == .left) || (edge == .right && side == .right)
+        }
+    }
+
     static let defaultsKey = "com.katikati.sidedeck.prefs.v1"
     static let migrationKey = "com.katikati.migration.sidedeck.v1"
     static let widthRange: ClosedRange<CGFloat> = 360...560
@@ -22,6 +49,10 @@ struct SideDeckConfig: Equatable, Sendable {
     /// the traffic lights never sit under glass.
     static let topInset: CGFloat = 20
     static let bottomInset: CGFloat = 16
+    /// Release 1 target: 12–16 pt clearance above a visible bottom Dock (and its magnification zone).
+    static let bottomDockGap: CGFloat = 14
+    /// Clear edge lane preserved when a Dock is auto-hidden so pointer-reveal still triggers.
+    static let autoHideRevealLane: CGFloat = 6
     /// The plan's bento breakpoints: 3 columns at ≥900 pt of content, 2 at 620–900, 1 below.
     static let threeColumnMinimum: CGFloat = 900
     static let twoColumnMinimum: CGFloat = 620
@@ -36,31 +67,148 @@ struct SideDeckConfig: Equatable, Sendable {
     var identityStrip: Bool
     /// Off by default: Weather stays a page, not a handle.
     var mergedWeatherHandle: Bool
+    /// User-configurable default page when SideDeck opens without an explicit target tab.
+    var defaultTab: SideDeckTab
+    /// How SideDeck resolves a vertical Dock on its configured edge.
+    var verticalDockCollision: VerticalDockCollision
+    /// Optional display UUID to pin SideDeck to; nil = Auto (follow focused window, cursor fallback).
+    var pinnedDisplayUUID: String?
 
     init(side: Side = .left, width: CGFloat = 400, edgeActivation: Bool = false, dwell: Double = 0.18,
-         identityStrip: Bool = false, mergedWeatherHandle: Bool = false) {
+         identityStrip: Bool = false, mergedWeatherHandle: Bool = false,
+         defaultTab: SideDeckTab = .dashboard, verticalDockCollision: VerticalDockCollision = .inward,
+         pinnedDisplayUUID: String? = nil) {
         self.side = side
         self.width = min(max(width, Self.widthRange.lowerBound), Self.widthRange.upperBound)
         self.edgeActivation = edgeActivation
         self.dwell = min(max(dwell, Self.dwellRange.lowerBound), Self.dwellRange.upperBound)
         self.identityStrip = identityStrip
         self.mergedWeatherHandle = mergedWeatherHandle
+        self.defaultTab = defaultTab
+        self.verticalDockCollision = verticalDockCollision
+        self.pinnedDisplayUUID = pinnedDisplayUUID?.isEmpty == true ? nil : pinnedDisplayUUID
     }
 
     static let standard = SideDeckConfig()
 
     // MARK: - Panel geometry
 
-    /// Full height, inset below the menu bar and above the Dock, hugging the active edge.
-    func panelFrame(in visible: CGRect, edgeGap: CGFloat = 8) -> CGRect {
-        let width = min(max(self.width, Self.widthRange.lowerBound), max(Self.widthRange.lowerBound, visible.width - 2 * edgeGap))
-        let top = min(Self.topInset, max(0, visible.height / 4))
-        let bottom = min(Self.bottomInset, max(0, visible.height / 4))
+    /// Full height, inset below the menu bar and above the Dock, hugging the active edge and clearing
+    /// both macOS and KatiKati Docks (including magnification zones and auto-hide reveal lanes).
+    func panelFrame(
+        in visible: CGRect,
+        screenFrame: CGRect? = nil,
+        dockObstacles: [DockObstacle] = [],
+        edgeGap: CGFloat = 8
+    ) -> CGRect {
+        let screen = screenFrame ?? visible
+        var safe = visible
+        var hasVisibleBottomDock = false
+        var hasVisibleSameEdgeVerticalDock = false
+
+        for obstacle in dockObstacles {
+            switch obstacle.edge {
+            case .bottom:
+                if obstacle.autoHide {
+                    let minAllowedY = screen.minY + Self.autoHideRevealLane
+                    if safe.minY < minAllowedY {
+                        let delta = min(minAllowedY - safe.minY, safe.height)
+                        safe = CGRect(x: safe.minX, y: safe.minY + delta, width: safe.width, height: safe.height - delta)
+                    }
+                } else {
+                    hasVisibleBottomDock = true
+                    let targetMinY = obstacle.frame.maxY + obstacle.magnificationPad + Self.bottomDockGap
+                    if targetMinY > safe.minY {
+                        let delta = min(targetMinY - safe.minY, safe.height)
+                        safe = CGRect(x: safe.minX, y: safe.minY + delta, width: safe.width, height: safe.height - delta)
+                    }
+                }
+            case .left:
+                if obstacle.autoHide {
+                    let minAllowedX = screen.minX + Self.autoHideRevealLane
+                    if safe.minX < minAllowedX {
+                        let delta = min(minAllowedX - safe.minX, safe.width)
+                        safe = CGRect(x: safe.minX + delta, y: safe.minY, width: safe.width - delta, height: safe.height)
+                    }
+                } else {
+                    if obstacle.matches(side) { hasVisibleSameEdgeVerticalDock = true }
+                    let targetMinX = obstacle.frame.maxX + obstacle.magnificationPad + Self.bottomDockGap
+                    if targetMinX > safe.minX {
+                        let delta = min(targetMinX - safe.minX, safe.width)
+                        safe = CGRect(x: safe.minX + delta, y: safe.minY, width: safe.width - delta, height: safe.height)
+                    }
+                }
+            case .right:
+                if obstacle.autoHide {
+                    let maxAllowedX = screen.maxX - Self.autoHideRevealLane
+                    if safe.maxX > maxAllowedX {
+                        let delta = min(safe.maxX - maxAllowedX, safe.width)
+                        safe = CGRect(x: safe.minX, y: safe.minY, width: safe.width - delta, height: safe.height)
+                    }
+                } else {
+                    if obstacle.matches(side) { hasVisibleSameEdgeVerticalDock = true }
+                    let targetMaxX = obstacle.frame.minX - obstacle.magnificationPad - Self.bottomDockGap
+                    if targetMaxX < safe.maxX {
+                        let delta = min(safe.maxX - targetMaxX, safe.width)
+                        safe = CGRect(x: safe.minX, y: safe.minY, width: safe.width - delta, height: safe.height)
+                    }
+                }
+            }
+        }
+
+        let maxW = max(Self.widthRange.lowerBound, safe.width - 2 * edgeGap)
+        let width = min(min(max(self.width, Self.widthRange.lowerBound), maxW), safe.width)
+        let top = min(Self.topInset, max(0, safe.height / 4))
+        let bottom = hasVisibleBottomDock ? 0 : min(Self.bottomInset, max(0, safe.height / 4))
         // RS-6: never shorter than the floor the rail is proved at, and never taller than the display it hangs on.
-        let inset = min(max(visible.height - top - bottom, 0), visible.height)
-        let height = min(max(inset, SideDeckMetrics.minimumPanelHeight), visible.height)
-        let x = side == .left ? visible.minX + edgeGap : visible.maxX - edgeGap - width
-        return CGRect(x: x.rounded(), y: visible.minY + bottom, width: width.rounded(), height: height.rounded())
+        let inset = min(max(safe.height - top - bottom, 0), safe.height)
+        let height = min(max(inset, SideDeckMetrics.minimumPanelHeight), safe.height)
+
+        let rawX: CGFloat
+        if hasVisibleSameEdgeVerticalDock {
+            switch verticalDockCollision {
+            case .inward:
+                rawX = side == .left ? safe.minX : safe.maxX - width
+            case .oppositeEdge:
+                rawX = side.toggled == .left ? safe.minX + edgeGap : safe.maxX - edgeGap - width
+            case .centered:
+                rawX = safe.midX - width / 2
+            }
+        } else {
+            rawX = side == .left ? safe.minX + edgeGap : safe.maxX - edgeGap - width
+        }
+
+        let minClampX = safe.width >= width + 2 * edgeGap && !(hasVisibleSameEdgeVerticalDock && verticalDockCollision == .inward && side == .left)
+            ? safe.minX + edgeGap : safe.minX
+        let maxClampX = safe.width >= width + 2 * edgeGap && !(hasVisibleSameEdgeVerticalDock && verticalDockCollision == .inward && side == .right)
+            ? safe.maxX - edgeGap - width : safe.maxX - width
+        let x = min(max(rawX, minClampX), max(minClampX, maxClampX))
+        return CGRect(x: x.rounded(), y: (safe.minY + bottom).rounded(), width: width.rounded(), height: height.rounded())
+    }
+
+    /// Resolves which display SideDeck should target: pinned UUID (falling back to primary while keeping the
+    /// UUID stored) or Auto (focused window display -> cursor display -> primary).
+    static func resolveScreenIndex(
+        pinnedUUID: String?,
+        focusedWindowDisplayUUID: String?,
+        cursorDisplayUUID: String?,
+        screenUUIDs: [String?],
+        primaryIndex: Int = 0
+    ) -> Int? {
+        guard !screenUUIDs.isEmpty else { return nil }
+        let fallback = screenUUIDs.indices.contains(primaryIndex) ? primaryIndex : 0
+        if let pinnedUUID, !pinnedUUID.isEmpty {
+            return screenUUIDs.firstIndex(where: { $0 == pinnedUUID }) ?? fallback
+        }
+        if let focusedWindowDisplayUUID, !focusedWindowDisplayUUID.isEmpty,
+           let idx = screenUUIDs.firstIndex(where: { $0 == focusedWindowDisplayUUID }) {
+            return idx
+        }
+        if let cursorDisplayUUID, !cursorDisplayUUID.isEmpty,
+           let idx = screenUUIDs.firstIndex(where: { $0 == cursorDisplayUUID }) {
+            return idx
+        }
+        return fallback
     }
 
     /// Bento columns from the content width, not the panel width: padding and the rail are already off it.
@@ -95,6 +243,9 @@ struct SideDeckConfig: Equatable, Sendable {
         let rawSide = defaults.string(forKey: defaultsKey + ".side").flatMap(Side.init(rawValue:))
         let width = defaults.object(forKey: defaultsKey + ".width") as? Double
         let dwell = defaults.object(forKey: defaultsKey + ".dwell") as? Double
+        let rawTab = defaults.string(forKey: defaultsKey + ".defaultTab").flatMap(SideDeckTab.init(rawValue:))
+        let rawCollision = defaults.string(forKey: defaultsKey + ".verticalDockCollision")
+            .flatMap(VerticalDockCollision.init(rawValue:))
         return SideDeckConfig(
             side: rawSide ?? standard.side,
             width: width.map { CGFloat($0) } ?? standard.width,
@@ -102,7 +253,10 @@ struct SideDeckConfig: Equatable, Sendable {
             dwell: dwell ?? standard.dwell,
             identityStrip: defaults.object(forKey: defaultsKey + ".identityStrip") as? Bool ?? standard.identityStrip,
             mergedWeatherHandle: defaults.object(forKey: defaultsKey + ".mergedWeatherHandle") as? Bool
-                ?? standard.mergedWeatherHandle
+                ?? standard.mergedWeatherHandle,
+            defaultTab: rawTab ?? standard.defaultTab,
+            verticalDockCollision: rawCollision ?? standard.verticalDockCollision,
+            pinnedDisplayUUID: defaults.string(forKey: defaultsKey + ".pinnedDisplayUUID")
         )
     }
 
@@ -113,6 +267,9 @@ struct SideDeckConfig: Equatable, Sendable {
         defaults.set(dwell, forKey: Self.defaultsKey + ".dwell")
         defaults.set(identityStrip, forKey: Self.defaultsKey + ".identityStrip")
         defaults.set(mergedWeatherHandle, forKey: Self.defaultsKey + ".mergedWeatherHandle")
+        defaults.set(defaultTab.rawValue, forKey: Self.defaultsKey + ".defaultTab")
+        defaults.set(verticalDockCollision.rawValue, forKey: Self.defaultsKey + ".verticalDockCollision")
+        defaults.set(pinnedDisplayUUID, forKey: Self.defaultsKey + ".pinnedDisplayUUID")
     }
 
     /// One-way, stamped, and only when v1 has nothing to say: the old opt-in edge hover becomes the deck's own

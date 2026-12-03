@@ -289,20 +289,60 @@ enum WallpaperCache {
     static func legacyDirectory(in base: URL) -> URL { base.appendingPathComponent(legacyPath, isDirectory: true) }
     static func skyPackDirectory(in base: URL) -> URL { base.appendingPathComponent(skyPackPath, isDirectory: true) }
 
-    /// The renderer's own file-name shape: `terrain-<scene>-<phase>-<sky>-<WxH>-<digest>[-gN].png`.
+    /// The renderer's own file-name shapes:
+    /// - `terrain-<scene>-<phase>-<sky>-<WxH>-[<lat>-<lon>-]<digest>[-gN].png`
+    /// - `music-<hex>-<WxH>-<mode>-<style>[...].(png|jpg)`
     /// Anything else — a user's `default.heic`, a Sky-pack copy, a note — is not ours to delete.
     static func isOwnRender(named name: String) -> Bool {
+        if name.hasPrefix("terrain-") { return isTerrainRender(named: name) }
+        if name.hasPrefix("music-") { return isMusicRender(named: name) }
+        return false
+    }
+
+    private static func isTerrainRender(named name: String) -> Bool {
         guard name.hasSuffix(".png") else { return false }
         let parts = name.dropLast(4).split(separator: "-", omittingEmptySubsequences: false)
-        guard parts.count == 6 || parts.count == 7, parts[0] == "terrain" else { return false }
+        guard parts.count >= 6, parts[0] == "terrain" else { return false }
         guard parts[1...3].allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isLowercase) }) else { return false }
-        let size = parts[4].split(separator: "x", omittingEmptySubsequences: false)
-        guard size.count == 2, size.allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isNumber) }) else { return false }
-        guard !parts[5].isEmpty, parts[5].allSatisfy(\.isHexDigit) else { return false }
-        if parts.count == 7 {
-            guard parts[6].first == "g", parts[6].count > 1, parts[6].dropFirst().allSatisfy(\.isNumber) else { return false }
+        guard isDimensions(parts[4]) else { return false }
+        var digestIndex = parts.count - 1
+        if parts[digestIndex].first == "g", parts[digestIndex].count > 1,
+           parts[digestIndex].dropFirst().allSatisfy(\.isNumber) {
+            digestIndex -= 1
         }
-        return true
+        guard digestIndex >= 5, !parts[digestIndex].isEmpty, parts[digestIndex].allSatisfy(\.isHexDigit) else {
+            return false
+        }
+        if digestIndex == 5 { return true }
+        return isCoordinatePair(parts[5..<digestIndex].joined(separator: "-"))
+    }
+
+    private static func isMusicRender(named name: String) -> Bool {
+        let extLength: Int
+        if name.hasSuffix(".png") || name.hasSuffix(".jpg") { extLength = 4 } else { return false }
+        let parts = name.dropLast(extLength).split(separator: "-", omittingEmptySubsequences: false)
+        guard parts.count >= 5, parts[0] == "music" else { return false }
+        guard !parts[1].isEmpty, parts[1].allSatisfy(\.isHexDigit) else { return false }
+        guard isDimensions(parts[2]) else { return false }
+        return !parts[3].isEmpty && !parts[4].isEmpty
+    }
+
+    private static func isDimensions(_ part: Substring) -> Bool {
+        let size = part.split(separator: "x", omittingEmptySubsequences: false)
+        return size.count == 2 && size.allSatisfy { !$0.isEmpty && $0.allSatisfy(\.isNumber) }
+    }
+
+    private static func isCoordinatePair(_ s: String) -> Bool {
+        var idx = s.startIndex
+        func consumeSignedInt() -> Bool {
+            if idx < s.endIndex, s[idx] == "-" { idx = s.index(after: idx) }
+            let start = idx
+            while idx < s.endIndex, s[idx].isNumber { idx = s.index(after: idx) }
+            return idx > start
+        }
+        guard consumeSignedInt(), idx < s.endIndex, s[idx] == "-" else { return false }
+        idx = s.index(after: idx)
+        return consumeSignedInt() && idx == s.endIndex
     }
 
     /// The pre-DW-2 render names — `night-clear-3420x2224-d600c2af[-gN].png`, phase and sky spelled out
@@ -333,25 +373,52 @@ enum WallpaperCache {
         return String(stem[..<range.lowerBound])
     }
 
-    /// Drops expired renders and keeps at most `keepGenerations` files per picture, touching only our own.
+    /// Drops expired renders, keeps at most `keepGenerations` files per picture, and enforces `maximumBytes`,
+    /// touching only our own renders and preserving any `activeURLs` currently shown on a screen.
     @discardableResult
     static func prune(in directory: URL, now: Date = Date(), maximumAge: TimeInterval = 14 * 86_400,
-                      keepGenerations: Int = 2, fileManager: FileManager = .default) -> [URL] {
+                      keepGenerations: Int = 2, maximumBytes: Int = 150 * 1024 * 1024,
+                      keeping activeURLs: Set<URL> = [],
+                      fileManager: FileManager = .default) -> [URL] {
         guard let names = try? fileManager.contentsOfDirectory(atPath: directory.path) else { return [] }
+        let protectedPaths = Set(activeURLs.map { $0.standardizedFileURL.path })
         var removed: [URL] = []
-        var generations: [String: [(url: URL, date: Date)]] = [:]
+        var generations: [String: [(url: URL, date: Date, size: Int, isProtected: Bool)]] = [:]
         for name in names where isOwnRender(named: name) {
             let url = directory.appendingPathComponent(name)
-            let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
-            if now.timeIntervalSince(date) > maximumAge {
+            let isProtected = protectedPaths.contains(url.standardizedFileURL.path)
+            let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+            let date = values?.contentModificationDate ?? .distantPast
+            let size = values?.fileSize ?? 0
+            if !isProtected, now.timeIntervalSince(date) > maximumAge {
                 if (try? fileManager.removeItem(at: url)) != nil { removed.append(url) }
                 continue
             }
-            generations[baseName(of: name) ?? name, default: []].append((url, date))
+            generations[baseName(of: name) ?? name, default: []].append((url, date, size, isProtected))
         }
-        for list in generations.values where list.count > keepGenerations {
-            for stale in list.sorted(by: { $0.date > $1.date }).dropFirst(keepGenerations) {
+        var kept: [(url: URL, date: Date, size: Int, isProtected: Bool)] = []
+        for list in generations.values {
+            let sorted = list.sorted(by: {
+                if $0.isProtected != $1.isProtected { return $0.isProtected }
+                return $0.date > $1.date
+            })
+            let pinnedCount = max(keepGenerations, sorted.filter(\.isProtected).count)
+            kept.append(contentsOf: sorted.prefix(pinnedCount))
+            for stale in sorted.dropFirst(pinnedCount) where !stale.isProtected {
                 if (try? fileManager.removeItem(at: stale.url)) != nil { removed.append(stale.url) }
+            }
+        }
+        var totalBytes = kept.reduce(0) { $0 + $1.size }
+        if totalBytes > maximumBytes {
+            let minKeep = maximumBytes > 0 ? 1 : 0
+            var remainingCount = kept.count
+            for stale in kept.sorted(by: { $0.date < $1.date }) where !stale.isProtected {
+                guard totalBytes > maximumBytes, remainingCount > minKeep else { break }
+                if (try? fileManager.removeItem(at: stale.url)) != nil {
+                    removed.append(stale.url)
+                    totalBytes -= stale.size
+                    remainingCount -= 1
+                }
             }
         }
         return removed
@@ -396,6 +463,21 @@ enum WallpaperOriginalArchive {
         fileManager.fileExists(atPath: url.path)
     }
 
+    /// Removes archived `original-*` files that are no longer referenced by any saved screen capture.
+    @discardableResult
+    static func prune(keeping: Set<URL>, in originalsDirectory: URL,
+                      fileManager: FileManager = .default) -> [URL] {
+        guard let names = try? fileManager.contentsOfDirectory(atPath: originalsDirectory.path) else { return [] }
+        let keepPaths = Set(keeping.map { $0.standardizedFileURL.path })
+        var removed: [URL] = []
+        for name in names where name.hasPrefix("original-") {
+            let url = originalsDirectory.appendingPathComponent(name)
+            guard !keepPaths.contains(url.standardizedFileURL.path) else { continue }
+            if (try? fileManager.removeItem(at: url)) != nil { removed.append(url) }
+        }
+        return removed
+    }
+
     /// FNV-1a over the screen and frame name: stable across launches, no framework hash seeding to drift.
     private static func digest(_ string: String) -> String {
         var hash: UInt64 = 0xcbf2_9ce4_8422_2325
@@ -434,9 +516,10 @@ enum WallpaperRefreshPolicy {
         forWake && !isSleep
     }
 
+    /// Generation copies (`-g1`, `-g2`, …) are disabled so repeated refreshes never duplicate files or
+    /// churn macOS's `WallpaperImageExtension` `.bmp` cache.
     static func nextGeneration(current: Int, force: Bool, keyAlreadyApplied: Bool, lowPower: Bool) -> Int {
-        guard force, keyAlreadyApplied else { return 0 }
-        return lowPower ? current : current &+ 1
+        0
     }
 }
 
@@ -536,11 +619,12 @@ enum WallpaperFrameSignature {
                    version: Int = version) -> String {
         func part(_ c: SkyRGB) -> String { "\(Int((c.r * 255).rounded()))-\(Int((c.g * 255).rounded()))-\(Int((c.b * 255).rounded()))" }
         func q(_ v: Double) -> String { String(Int((v * 1_000).rounded())) }
+        func degBucket(_ v: Double) -> String { String(Int((v / 5.0).rounded())) }
         var parts = ["\(version)", environment.scene.rawValue, String(environment.layers.count), q(environment.glowStrength),
                      q(atmosphere.starOpacity), String(atmosphere.starCount), q(atmosphere.twinkleDepth),
                      atmosphere.meteor.rawValue, q(atmosphere.horizonGlow), q(atmosphere.moon.visibility),
                      q(atmosphere.moon.halo), q(atmosphere.moon.haze), q(atmosphere.moon.illumination),
-                     atmosphere.moon.waxing ? "w" : "n", q(atmosphere.moon.altitude), q(atmosphere.moon.azimuth)]
+                     atmosphere.moon.waxing ? "w" : "n", degBucket(atmosphere.moon.altitude), degBucket(atmosphere.moon.azimuth)]
         parts += [environment.skyTop, environment.skyBottom, environment.glow].map(part) + environment.layers.map(part)
         for band in atmosphere.clouds {
             parts += [band.family.rawValue, q(band.coverage), q(band.opacity), q(band.thickness), q(band.drift), q(band.speed)]
@@ -738,5 +822,164 @@ enum WallpaperClockFormatter {
         // The feed's "no reading yet" placeholder is not weather: show the temperature alone, never "0° · ...".
         guard !text.isEmpty, text != "...", text != "…" else { return "\(degrees)°" }
         return "\(degrees)° · \(text)"
+    }
+}
+
+/// Safe inspector and pruner for macOS's `extension-com.apple.wallpaper.extension.image` `.bmp` cache.
+///
+/// Only touches regular `*.bmp` files (never symlinks or `cacheVersion.db`), preserves the newest entry per
+/// resolution bucket so active desktop pictures stay intact, and fails closed if container access is restricted.
+enum SystemWallpaperCache {
+    struct Entry: Equatable {
+        let url: URL
+        let sizeBytes: Int64
+        let modificationDate: Date
+        let resolutionKey: String
+    }
+
+    struct Stats: Equatable {
+        let fileCount: Int
+        let totalBytes: Int64
+        let reclaimableBytes: Int64
+    }
+
+    struct PruneResult: Equatable {
+        let removedCount: Int
+        let freedBytes: Int64
+        let remainingBytes: Int64
+    }
+
+    static let defaultMaxBytes: Int64 = 250 * 1024 * 1024
+    static let defaultKeepPerResolution = 2
+    static let manualKeepPerResolution = 1
+    static let defaultMinimumAge: TimeInterval = 600
+
+    static var defaultDirectoryURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
+            "Library/Containers/com.apple.wallpaper.agent/Data/Library/Caches/com.apple.wallpaper.caches/extension-com.apple.wallpaper.extension.image",
+            isDirectory: true
+        )
+    }
+
+    static func resolutionKey(forFileName name: String) -> String? {
+        guard name.lowercased().hasSuffix(".bmp") else { return nil }
+        let stem = String(name.dropLast(4))
+        let parts = stem.split(separator: "-", omittingEmptySubsequences: false)
+        if parts.count >= 5,
+           !parts[1].isEmpty, parts[1].allSatisfy(\.isNumber), (Int(parts[1]) ?? 0) > 0,
+           !parts[2].isEmpty, parts[2].allSatisfy(\.isNumber), (Int(parts[2]) ?? 0) > 0 {
+            return "\(parts[1])x\(parts[2])"
+        }
+        return "unknown"
+    }
+
+    static func evictions(entries: [Entry], now: Date = Date(),
+                          maxBytes: Int64 = defaultMaxBytes,
+                          keepPerResolution: Int = defaultKeepPerResolution,
+                          minimumAge: TimeInterval = defaultMinimumAge) -> [Entry] {
+        guard !entries.isEmpty else { return [] }
+        let keepCount = max(0, keepPerResolution)
+        var protected = Set<URL>()
+        if keepCount > 0 {
+            for group in Dictionary(grouping: entries, by: \.resolutionKey).values {
+                let newestFirst = group.sorted {
+                    $0.modificationDate != $1.modificationDate
+                        ? $0.modificationDate > $1.modificationDate
+                        : $0.url.path < $1.url.path
+                }
+                for entry in newestFirst.prefix(keepCount) { protected.insert(entry.url) }
+            }
+        }
+        for entry in entries where now.timeIntervalSince(entry.modificationDate) < minimumAge {
+            protected.insert(entry.url)
+        }
+        let eligible = entries
+            .filter { !protected.contains($0.url) }
+            .sorted {
+                $0.modificationDate != $1.modificationDate
+                    ? $0.modificationDate < $1.modificationDate
+                    : $0.url.path < $1.url.path
+            }
+        if maxBytes <= 0 { return eligible }
+        var remaining = entries.reduce(Int64(0)) { $0 + max(0, $1.sizeBytes) }
+        guard remaining > maxBytes else { return [] }
+        var evicted: [Entry] = []
+        for entry in eligible {
+            guard remaining > maxBytes else { break }
+            evicted.append(entry)
+            remaining -= max(0, entry.sizeBytes)
+        }
+        return evicted
+    }
+
+    static func entries(in directory: URL = defaultDirectoryURL,
+                        fileManager: FileManager = .default) -> [Entry] {
+        let keys: [URLResourceKey] = [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .contentModificationDateKey]
+        guard let urls = try? fileManager.contentsOfDirectory(
+            at: directory, includingPropertiesForKeys: keys, options: []
+        ) else { return [] }
+        var result: [Entry] = []
+        for url in urls {
+            guard let key = resolutionKey(forFileName: url.lastPathComponent),
+                  let values = try? url.resourceValues(forKeys: Set(keys)),
+                  values.isSymbolicLink != true,
+                  values.isRegularFile == true else { continue }
+            result.append(Entry(
+                url: url,
+                sizeBytes: Int64(max(0, values.fileSize ?? 0)),
+                modificationDate: values.contentModificationDate ?? .distantPast,
+                resolutionKey: key
+            ))
+        }
+        return result
+    }
+
+    static func stats(in directory: URL = defaultDirectoryURL,
+                      now: Date = Date(),
+                      fileManager: FileManager = .default) -> Stats {
+        let current = entries(in: directory, fileManager: fileManager)
+        let total = current.reduce(Int64(0)) { $0 + $1.sizeBytes }
+        let reclaimable = evictions(
+            entries: current, now: now, maxBytes: 0,
+            keepPerResolution: manualKeepPerResolution, minimumAge: 0
+        ).reduce(Int64(0)) { $0 + $1.sizeBytes }
+        return Stats(fileCount: current.count, totalBytes: total, reclaimableBytes: reclaimable)
+    }
+
+    @discardableResult
+    static func pruneIfNeeded(in directory: URL = defaultDirectoryURL,
+                              now: Date = Date(),
+                              maxBytes: Int64 = defaultMaxBytes,
+                              keepPerResolution: Int = defaultKeepPerResolution,
+                              minimumAge: TimeInterval = defaultMinimumAge,
+                              fileManager: FileManager = .default) -> PruneResult {
+        let current = entries(in: directory, fileManager: fileManager)
+        let totalBefore = current.reduce(Int64(0)) { $0 + $1.sizeBytes }
+        let doomed = evictions(
+            entries: current, now: now, maxBytes: maxBytes,
+            keepPerResolution: keepPerResolution, minimumAge: minimumAge
+        )
+        var removedCount = 0
+        var freedBytes: Int64 = 0
+        for entry in doomed where (try? fileManager.removeItem(at: entry.url)) != nil {
+            removedCount += 1
+            freedBytes += entry.sizeBytes
+        }
+        return PruneResult(
+            removedCount: removedCount,
+            freedBytes: freedBytes,
+            remainingBytes: max(0, totalBefore - freedBytes)
+        )
+    }
+
+    @discardableResult
+    static func clearStale(in directory: URL = defaultDirectoryURL,
+                           now: Date = Date(),
+                           fileManager: FileManager = .default) -> PruneResult {
+        pruneIfNeeded(
+            in: directory, now: now, maxBytes: 0,
+            keepPerResolution: manualKeepPerResolution, minimumAge: 0,
+            fileManager: fileManager
+        )
     }
 }

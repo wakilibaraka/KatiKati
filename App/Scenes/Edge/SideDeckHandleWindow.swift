@@ -34,7 +34,8 @@ final class SideDeckHandleWindow {
     }
 
     /// Places the handle on `screen`'s active edge, vertically centred between the menu bar and the Dock.
-    func show(on screen: NSScreen, side: SideDeckConfig.Side, mergedWeatherHandle: Bool = false) {
+    func show(on screen: NSScreen, side: SideDeckConfig.Side, mergedWeatherHandle: Bool = false,
+              anchorFrame: CGRect? = nil) {
         currentScreen = screen
         currentSide = side
         currentMergedWeatherHandle = mergedWeatherHandle
@@ -42,7 +43,7 @@ final class SideDeckHandleWindow {
         let showsWeather = mergedWeatherHandle && WeatherService.shared.currentState.hasData
         let inkW = showsWeather ? Self.weatherWidth : Self.inkWidth
         let inkH = showsWeather ? Self.weatherHeight : Self.inkHeight
-        let visible = screen.visibleFrame
+        let visible = anchorFrame ?? screen.visibleFrame
         let width = inkW + 2 * Self.hitPadding
         let height = inkH + 2 * Self.hitPadding
         let x = side == .left ? visible.minX : visible.maxX - width
@@ -150,36 +151,58 @@ private struct SideDeckHandleCapsule: View {
 
     var body: some View {
         let state = weather.currentState
+        let left = side == .left
+        let tabShape = UnevenRoundedRectangle(
+            topLeadingRadius: left ? 0 : 12,
+            bottomLeadingRadius: left ? 0 : 12,
+            bottomTrailingRadius: left ? 12 : 0,
+            topTrailingRadius: left ? 12 : 0,
+            style: .continuous
+        )
         if mergedWeatherHandle, state.hasData {
+            let c = WeatherModernSpec.accent(condition: state.conditionFamily, isNight: state.isNight)
+            let accent = Color(red: c.r, green: c.g, blue: c.b)
             VStack(spacing: 3) {
                 Image(systemName: state.glyphName)
                     .font(.system(size: 11, weight: .semibold))
                     .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(accent)
                 Text(verbatim: WeatherUnits.degrees(state.temperatureCelsius, tempUnit))
                     .font(.system(size: 9.5, weight: .semibold))
                     .monospacedDigit()
             }
             .foregroundStyle(.primary)
-            .frame(width: SideDeckHandleWindow.weatherWidth, height: SideDeckHandleWindow.weatherHeight)
+            .frame(width: SideDeckHandleWindow.weatherWidth + (hover.isHovered && !reduceMotion ? 3 : 0),
+                   height: SideDeckHandleWindow.weatherHeight + (hover.isHovered && !reduceMotion ? 4 : 0))
             .background(
-                Capsule(style: .continuous)
+                tabShape
                     .fill(.ultraThinMaterial)
-                    .overlay(Capsule(style: .continuous).strokeBorder(Color.white.opacity(0.22), lineWidth: 0.75))
+                    .overlay(tabShape.fill(accent.opacity(hover.isHovered ? 0.18 : 0.08)))
+                    .overlay(tabShape.strokeBorder(Color.white.opacity(hover.isHovered ? 0.35 : 0.20), lineWidth: 0.75))
             )
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: left ? .leading : .trailing)
+            .animation(.spring(response: 0.26, dampingFraction: 0.78), value: hover.isHovered)
             .accessibilityLabel(Text("Open Side Deck"))
         } else {
-            // 4 x 44 pt of ink, padded to the tracking area's 14 x 54 pt target. On hover it becomes 6 x 48,
-            // deepens its accent and leans one point toward the deck, so the extra ink appears on the side the
-            // deck grows out of — a hint that points at where it is about to open, in the same language as the
-            // rail's hover plate. Reduce Motion keeps the colour change and drops the growth and the lean.
-            Capsule(style: .continuous)
-                .fill(Color.accentColor.opacity(hover.isHovered ? 0.45 : 0.25))
-                .frame(width: SideDeckHandleWindow.inkWidth + (hover.isHovered && !reduceMotion ? 2 : 0),
-                       height: SideDeckHandleWindow.inkHeight + (hover.isHovered && !reduceMotion ? 4 : 0))
-                .offset(x: hover.isHovered && !reduceMotion ? (side == .left ? 1 : -1) : 0)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .animation(.spring(response: 0.2, dampingFraction: 0.9), value: hover.isHovered)
+            // Bezel-docked organic tab that blooms smoothly inward on hover with an accent core.
+            let activeW: CGFloat = hover.isHovered && !reduceMotion ? 10 : 5
+            let activeH: CGFloat = hover.isHovered && !reduceMotion ? 52 : SideDeckHandleWindow.inkHeight
+            tabShape
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color.accentColor.opacity(hover.isHovered ? 0.85 : 0.42),
+                            Color.accentColor.opacity(hover.isHovered ? 0.45 : 0.22)
+                        ],
+                        startPoint: left ? .leading : .trailing,
+                        endPoint: left ? .trailing : .leading
+                    )
+                )
+                .overlay(tabShape.strokeBorder(Color.white.opacity(hover.isHovered ? 0.38 : 0.14), lineWidth: 0.75))
+                .shadow(color: Color.accentColor.opacity(hover.isHovered ? 0.35 : 0), radius: 6, x: left ? 2 : -2)
+                .frame(width: activeW, height: activeH)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: left ? .leading : .trailing)
+                .animation(.spring(response: 0.26, dampingFraction: 0.76), value: hover.isHovered)
                 .accessibilityLabel(Text("Open Side Deck"))
         }
     }

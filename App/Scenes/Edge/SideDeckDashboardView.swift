@@ -9,6 +9,7 @@ struct SideDeckDashboardView: View {
     @ObservedObject private var mirror = NotificationMirrorService.shared
     @ObservedObject private var weather = WeatherService.shared
     @ObservedObject private var calendar = DockCalendarFeed.shared
+    @AppStorage(WeatherUnits.temperatureKey) private var tempUnit: TemperatureUnit = .celsius
     @State private var freeBytes: Int64 = 0
     /// SD-3d/SD-7: what the Storage page last measured, read from preferences — the dashboard never scans.
     @State private var reclaimableBytes: Int64?
@@ -16,11 +17,17 @@ struct SideDeckDashboardView: View {
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 12) {
-            downloadsCard
-            clearDiskCard
-            digestCard
-            todayCard
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: 12) {
+                weatherHeroCard
+                LazyVGrid(columns: columns, spacing: 12) {
+                    downloadsCard
+                    clearDiskCard
+                    digestCard
+                    todayCard
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .top)
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .onAppear {
@@ -28,11 +35,104 @@ struct SideDeckDashboardView: View {
             calendar.retain()
             freeBytes = StorageScanService.freeBytes()
             reclaimableBytes = DevCacheSnapshotStore.load()?.reclaimableBytes
+            Task { await weather.refresh() }
         }
         .onDisappear {
             downloads.release()
             calendar.release()
         }
+    }
+
+    // MARK: - Flagship Weather Card
+
+    private var weatherHeroCard: some View {
+        let state = weather.currentState
+        let c = WeatherModernSpec.accent(condition: state.conditionFamily, isNight: state.isNight)
+        let accent = Color(red: c.r, green: c.g, blue: c.b)
+        let today = state.detail?.daily.first
+        let hours = Array((state.detail?.hourly ?? []).prefix(6))
+
+        return Button { onOpenTab(.weather) } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) {
+                            Circle().fill(accent).frame(width: 7, height: 7)
+                            Text(verbatim: state.hasData ? state.cityName : String(localized: "Weather"))
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
+                        }
+                        Text(verbatim: state.hasData ? state.conditionText : String(localized: "Tap to configure location"))
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    if state.hasData {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text(verbatim: WeatherUnits.degrees(state.temperatureCelsius, tempUnit))
+                                    .font(.system(size: 32, weight: .light, design: .rounded))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.primary)
+                                if let today {
+                                    Text(verbatim: "H:\(WeatherUnits.degrees(today.high, tempUnit)) L:\(WeatherUnits.degrees(today.low, tempUnit))")
+                                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            Image(systemName: state.glyphName)
+                                .font(.system(size: 24, weight: .medium))
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundStyle(accent)
+                        }
+                    } else {
+                        Image(systemName: "cloud.sun.fill")
+                            .font(.system(size: 22))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                if !hours.isEmpty {
+                    Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1)
+                    HStack(spacing: 6) {
+                        ForEach(Array(hours.enumerated()), id: \.element.id) { index, hour in
+                            VStack(spacing: 3) {
+                                Text(index == 0 ? String(localized: "Now") : hour.hourLabel)
+                                    .font(.system(size: 9, weight: index == 0 ? .semibold : .regular, design: .monospaced))
+                                    .foregroundStyle(index == 0 ? .primary : .secondary)
+                                Image(systemName: WeatherResponseParsing.mapWeatherCode(code: hour.code).symbol)
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(index == 0 ? accent : .secondary)
+                                Text(verbatim: WeatherUnits.degrees(hour.temperature, tempUnit))
+                                    .font(.system(size: 10, weight: .medium))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.primary)
+                                if hour.precipProbability >= 10 {
+                                    Text(verbatim: "\(Int(hour.precipProbability.rounded()))%")
+                                        .font(.system(size: 8.5, weight: .semibold, design: .monospaced))
+                                        .foregroundStyle(Color.cyan)
+                                }
+                            }
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                LinearGradient(
+                    colors: [accent.opacity(0.14), accent.opacity(0.02)],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+            .sideDeckCard()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Weather"))
     }
 
     // MARK: - Active downloads
@@ -61,7 +161,7 @@ struct SideDeckDashboardView: View {
             } else {
                 Text("Nothing downloading.")
                     .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             openButton("Downloads", tab: .downloads)
@@ -125,7 +225,7 @@ struct SideDeckDashboardView: View {
             if entries.isEmpty {
                 Text("No notifications yet.")
                     .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             HStack(spacing: 10) {
@@ -153,7 +253,7 @@ struct SideDeckDashboardView: View {
                 HStack(spacing: 5) {
                     Image(systemName: state.symbolName)
                         .font(.system(size: 12))
-                    Text(verbatim: "\(Int(state.temperatureCelsius.rounded()))° \(state.conditionText)")
+                    Text(verbatim: "\(WeatherUnits.degrees(state.temperatureCelsius, tempUnit)) \(state.conditionText)")
                         .font(.system(size: 11))
                         .lineLimit(1)
                     Spacer(minLength: 0)
@@ -190,7 +290,7 @@ struct SideDeckDashboardView: View {
                     .foregroundStyle(.secondary)
                 Text(title)
                     .font(.system(size: 10, weight: .heavy, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.primary.opacity(0.82))
                 Spacer(minLength: 0)
             }
             content()

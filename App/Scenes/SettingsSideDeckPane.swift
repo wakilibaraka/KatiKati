@@ -58,6 +58,38 @@ struct SettingsSideDeckPane: View {
             .disabled(!config.edgeActivation)
             SettingsDivider()
             SettingsToggleRow(Text("Weather Handle"), isOn: binding(\.mergedWeatherHandle))
+                .disabled(!config.edgeActivation)
+            SettingsDivider()
+            SettingsPickerRow(Text("Default Page"), selection: Binding(
+                get: { config.defaultTab },
+                set: { config.defaultTab = $0; config.write() }
+            )) {
+                ForEach(SideDeckTab.allCases, id: \.self) { tab in
+                    Text(verbatim: tab.title).tag(tab)
+                }
+            }
+            SettingsDivider()
+            SettingsPickerRow(Text("Vertical Dock Collision"), selection: Binding(
+                get: { config.verticalDockCollision },
+                set: { config.verticalDockCollision = $0; config.write() }
+            )) {
+                Text("Open Inward").tag(SideDeckConfig.VerticalDockCollision.inward)
+                Text("Opposite Edge").tag(SideDeckConfig.VerticalDockCollision.oppositeEdge)
+                Text("Centered").tag(SideDeckConfig.VerticalDockCollision.centered)
+            }
+            SettingsDivider()
+            SettingsPickerRow(Text("Display"), selection: Binding(
+                get: { config.pinnedDisplayUUID ?? "" },
+                set: { config.pinnedDisplayUUID = $0.isEmpty ? nil : $0; config.write() }
+            )) {
+                Text("Auto (Follow Focus)").tag("")
+                ForEach(Array(NSScreen.screens.enumerated()), id: \.offset) { idx, screen in
+                    if let uuid = DisplayIdentity.uuidString(for: screen) {
+                        Text(verbatim: screen.localizedName.isEmpty ? "Display \(idx + 1)" : screen.localizedName)
+                            .tag(uuid)
+                    }
+                }
+            }
         }
     }
 

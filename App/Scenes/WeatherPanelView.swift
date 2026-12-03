@@ -9,6 +9,16 @@ import SwiftUI
 enum WeatherPanelHost {
     /// Set once by `AppDelegate` so the panel controller (which has no view-tree environment) can reach it.
     @MainActor static var service: WeatherService?
+    /// Release 1: primary click on Dock Weather opens/toggles SideDeck to `.weather`.
+    @MainActor static var onPrimaryClick: (() -> Void)?
+
+    @MainActor static func togglePrimaryWeatherSurface() {
+        if let onPrimaryClick {
+            onPrimaryClick()
+        } else {
+            WidgetPanelController.weather.toggle()
+        }
+    }
 }
 
 enum WeatherPrefs {

@@ -231,7 +231,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch tab {
         case .launcher: launcherPanel.show()
         case .commandBar: presentCommandBar(query: "")
-        case .sideDeck: showSideDeck(.windows)
+        case .sideDeck: showSideDeck(SideDeckConfig.migrating(from: .standard).defaultTab)
         case .controlCenter:
             let mode = ControlCenterSurfaceMode.parse(UserDefaults.standard.string(forKey: ControlCenterSurfaceMode.storageKey))
             if !ControlCenterHosting.resolve(mode).standaloneShowsBackgroundActivity { controlCenterPanel.show() }
@@ -660,7 +660,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .dockFocus: NotificationCenter.default.post(name: .dockFocusToggle, object: nil)
         case .desktopQuickReveal: NotificationCenter.default.post(name: DesktopCanvasNotification.quickReveal, object: nil)
         case .desktopToggleHidden: NotificationCenter.default.post(name: DesktopCanvasNotification.toggleHidden, object: nil)
-        case .weather: WidgetPanelController.weather.toggle()
+        case .weather: windowDrawer.toggle(.weather)
         case .clock: WidgetPanelController.calendar.toggle()
         case .keepAwake:
             let engine = QuickToggleEngine.shared
@@ -849,6 +849,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         WallpaperEngine.shared.configure(settings: settingsStore, weather: weatherService)
         ContextPresetController.shared.configure(settings: settingsStore)
         WeatherPanelHost.service = weatherService
+        WeatherPanelHost.onPrimaryClick = { [weak self] in self?.windowDrawer.toggle(.weather) }
         // 行缓冲 stdout：从命令行/后台启动时，print() 输出到文件默认是块缓冲，
         // 日志要攒满缓冲区才落盘。改成行缓冲后每条 print 立即写出，便于实时读日志。
         setvbuf(stdout, nil, _IOLBF, 0)
@@ -2059,6 +2060,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         desktopCanvasCoordinator?.dockBandsProvider = { WijetiBridgeService.shared.dockBandsForPlacement() }
         desktopCanvasCoordinator?.dockClearanceProvider = { DesktopDockClearance.policy() }
+        windowDrawer.dockObstaclesProvider = { [weak self] screen in
+            self?.sideDeckDockObstacles(for: screen) ?? []
+        }
 
         guard !placementWired else { return }
         placementWired = true
@@ -2084,7 +2088,52 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let changed = signature != lastPlacementSignature
         lastPlacementSignature = signature
         if changed { desktopCanvasCoordinator?.reapplyPlacementPolicy() }
+        windowDrawer.reclampFrame()
         WijetiBridgeService.shared.publishLive()
+    }
+
+    /// Combines macOS Dock (via `com.apple.dock` + `visibleFrame`) and KatiKati Dock (`dockStrip`) into
+    /// obstacles so SideDeck clears both Docks, their magnification zones, and auto-hide reveal lanes.
+    private func sideDeckDockObstacles(for screen: NSScreen) -> [SideDeckConfig.DockObstacle] {
+        var obstacles: [SideDeckConfig.DockObstacle] = []
+
+        // 1. macOS Dock
+        let dockDefaults = UserDefaults(suiteName: "com.apple.dock")
+        let orientation = dockDefaults?.string(forKey: "orientation") ?? "bottom"
+        let macAutoHide = dockDefaults?.bool(forKey: "autohide") ?? false
+        let macMagnify = dockDefaults?.bool(forKey: "magnification") ?? false
+        let macMagPad: CGFloat = macMagnify ? 12 : 0
+        let sf = screen.frame
+        let vf = screen.visibleFrame
+        switch orientation {
+        case "left":
+            let w = max(0, vf.minX - sf.minX)
+            let rect = CGRect(x: sf.minX, y: sf.minY, width: w, height: sf.height)
+            obstacles.append(.init(edge: .left, frame: rect, magnificationPad: macMagPad, autoHide: macAutoHide))
+        case "right":
+            let w = max(0, sf.maxX - vf.maxX)
+            let rect = CGRect(x: vf.maxX, y: sf.minY, width: w, height: sf.height)
+            obstacles.append(.init(edge: .right, frame: rect, magnificationPad: macMagPad, autoHide: macAutoHide))
+        default:
+            let h = max(0, vf.minY - sf.minY)
+            let rect = CGRect(x: sf.minX, y: sf.minY, width: sf.width, height: h)
+            obstacles.append(.init(edge: .bottom, frame: rect, magnificationPad: macMagPad, autoHide: macAutoHide))
+        }
+
+        // 2. KatiKati Dock
+        let uuid = WijetiBridgeService.displayUUID(for: screen)
+        let placement = settingsStore.stripPlacement(forDisplay: uuid)
+        let kkAutoHide = settingsStore.edgeAutoHideEnabled
+        if let strip = dockStrip(for: screen) {
+            let kkEdge: SideDeckConfig.DockObstacle.Edge = switch placement {
+            case .bottom: .bottom
+            case .left: .left
+            case .right: .right
+            }
+            obstacles.append(.init(edge: kkEdge, frame: strip, magnificationPad: 12, autoHide: kkAutoHide))
+        }
+
+        return obstacles
     }
 
     /// Everything the layout depends on, in one string: cheap way to skip a reflow on an unrelated

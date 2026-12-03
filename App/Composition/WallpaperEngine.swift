@@ -23,6 +23,9 @@ final class WallpaperEngine: ObservableObject {
     }
 
     private static let savedKey = "com.katikati.wallpaper.original.v1"
+    private static let systemCachePruneLock = NSLock()
+    private static var lastSystemCachePruneDate: Date?
+    private static let systemCachePruneInterval: TimeInterval = 6 * 3600
     private let defaults = UserDefaults.standard
     private var settings: AppSettingsStore?
     private weak var weather: WeatherService?
@@ -177,6 +180,7 @@ final class WallpaperEngine: ObservableObject {
         }
         lastApplied = [:]
         refresh(force: true)
+        scheduleSystemWallpaperCachePruneIfDue()
     }
 
     /// Disable: put the original wallpaper back and stop everything.
@@ -284,17 +288,87 @@ final class WallpaperEngine: ObservableObject {
     private func applyRendered(_ rendered: [(id: String, url: URL)], appliedValue: String, label: String) -> Bool {
         let screensByKey = Dictionary(NSScreen.screens.map { (Self.screenKey($0), $0) }, uniquingKeysWith: { first, _ in first })
         var applied = false
+        var changedSystemPicture = false
         for item in rendered {
             guard let screen = screensByKey[item.id] else { continue }
+            if let current = NSWorkspace.shared.desktopImageURL(for: screen),
+               current.standardizedFileURL == item.url.standardizedFileURL {
+                lastApplied[item.id] = appliedValue
+                applied = true
+                continue
+            }
             do {
                 try NSWorkspace.shared.setDesktopImageURL(item.url, for: screen, options: [:])
                 lastApplied[item.id] = appliedValue
                 applied = true
+                changedSystemPicture = true
             } catch {
                 NSLog("WallpaperEngine: \(label) failed: \(error)")
             }
         }
+        if changedSystemPicture {
+            scheduleSystemWallpaperCachePruneIfDue()
+        }
         return applied
+    }
+
+    func scheduleSystemWallpaperCachePruneIfDue(now: Date = Date()) {
+        let shouldRun = Self.systemCachePruneLock.withLock {
+            if let last = Self.lastSystemCachePruneDate,
+               now.timeIntervalSince(last) < Self.systemCachePruneInterval {
+                return false
+            }
+            Self.lastSystemCachePruneDate = now
+            return true
+        }
+        guard shouldRun else { return }
+        DispatchQueue.global(qos: .utility).async {
+            let result = SystemWallpaperCache.pruneIfNeeded(now: now)
+            if result.removedCount > 0 {
+                NSLog("WallpaperEngine: pruned %d stale macOS wallpaper bitmap(s), freed %lld MB",
+                      result.removedCount, result.freedBytes / 1_048_576)
+            }
+        }
+    }
+
+    nonisolated static func cacheStats() -> (totalBytes: Int64, fileCount: Int, reclaimableBytes: Int64) {
+        let sys = SystemWallpaperCache.stats()
+        var genBytes: Int64 = 0
+        var genCount = 0
+        if let dir = TerrainWallpaperRenderer.directory(),
+           let urls = try? FileManager.default.contentsOfDirectory(
+            at: dir, includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey], options: []
+           ) {
+            for url in urls where WallpaperCache.isOwnRender(named: url.lastPathComponent) {
+                let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
+                if values?.isRegularFile == true {
+                    genCount += 1
+                    genBytes += Int64(max(0, values?.fileSize ?? 0))
+                }
+            }
+        }
+        return (sys.totalBytes + genBytes, sys.fileCount + genCount, sys.reclaimableBytes + genBytes)
+    }
+
+    nonisolated static func clearWallpaperCaches(keeping activeURLs: Set<URL>) -> SystemWallpaperCache.PruneResult {
+        var removedCount = 0
+        var freedBytes: Int64 = 0
+        if let dir = TerrainWallpaperRenderer.directory() {
+            let pngs = WallpaperCache.prune(in: dir, maximumBytes: 0, keeping: activeURLs)
+            removedCount += pngs.count
+            freedBytes += pngs.reduce(Int64(0)) { sum, url in
+                let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+                return sum + Int64(max(0, size))
+            }
+        }
+        let sys = SystemWallpaperCache.clearStale()
+        removedCount += sys.removedCount
+        freedBytes += sys.freedBytes
+        return SystemWallpaperCache.PruneResult(
+            removedCount: removedCount,
+            freedBytes: freedBytes,
+            remainingBytes: sys.remainingBytes
+        )
     }
 
     /// Paints the artwork as the desktop picture for every screen: one cached file per track, one
@@ -323,34 +397,17 @@ final class WallpaperEngine: ObservableObject {
                 }
             }
             guard !Task.isCancelled else { return }
+            let finalRendered = rendered
+            TerrainWallpaperRenderer.prune(keeping: Set(finalRendered.map(\.url)))
             await MainActor.run { [weak self] in
                 guard let self, self.musicRenderRevision == rev, self.lease.holders.contains(.music) else { return }
-                if self.applyRendered(rendered, appliedValue: "music-\(trackKey)", label: "music artwork") {
+                if self.applyRendered(finalRendered, appliedValue: "music-\(trackKey)", label: "music artwork") {
                     self.musicArtworkKey = trackKey
+                    MusicWallpaperController.shared.handleRenderedArtworkURLs(finalRendered, trackKey: trackKey)
                 }
             }
         }
         return true
-    }
-
-    /// Animated path: the frames are already-rendered files, so a tick is one `setDesktopImageURL` per screen
-    /// and nothing else. No CoreImage work happens while the animation is running.
-    @discardableResult
-    func applyMusicFrame(urls: [URL], trackKey: String) -> Bool {
-        guard !urls.isEmpty else { return false }
-        if !lease.holders.contains(.music) { _ = acquireWallpaperLease(.music) }
-        var applied = false
-        for (index, screen) in NSScreen.screens.enumerated() where index < urls.count {
-            do {
-                try NSWorkspace.shared.setDesktopImageURL(urls[index], for: screen, options: [:])
-                lastApplied[Self.screenKey(screen)] = "music-\(trackKey)-\(urls[index].lastPathComponent)"
-                applied = true
-            } catch {
-                NSLog("WallpaperEngine: music frame failed: \(error)")
-            }
-        }
-        if applied { musicArtworkKey = trackKey }
-        return applied
     }
 
     /// Pause / stop / disable / quit: hand the desktop back (only the last holder actually restores).
@@ -358,6 +415,7 @@ final class WallpaperEngine: ObservableObject {
         musicRenderTask?.cancel()
         musicRenderTask = nil
         musicRenderRevision &+= 1
+        MusicWallpaperOverlay.shared.hide()
         guard musicArtworkKey != nil || lease.holders.contains(.music) else { return }
         musicArtworkKey = nil
         lastApplied = lastApplied.filter { !$0.value.hasPrefix("music-") }
@@ -403,6 +461,7 @@ final class WallpaperEngine: ObservableObject {
         let currentGen = generation
         let lat = state.latitude
         let lon = state.longitude
+        let activeScreenURLs = Set(NSScreen.screens.compactMap { NSWorkspace.shared.desktopImageURL(for: $0) })
         refreshTask?.cancel()
         refreshRevision &+= 1
         let rev = refreshRevision
@@ -433,16 +492,19 @@ final class WallpaperEngine: ObservableObject {
                     )
                 if let url { rendered.append((spec.id, url, key)) }
             }
-            if !Task.isCancelled { TerrainWallpaperRenderer.prune() }
+            let finalRendered = rendered
+            if !Task.isCancelled {
+                TerrainWallpaperRenderer.prune(keeping: activeScreenURLs.union(finalRendered.map(\.url)))
+            }
             guard !Task.isCancelled else { return }
             await MainActor.run { [weak self] in
                 guard let self, self.isRunning, self.refreshRevision == rev,
                       !self.lease.holders.contains(.music) else { return }
                 self.generation = useGeneration
-                self.applyRendered(rendered.map { ($0.id, $0.url) }, appliedValue: sharedKey ?? terrainKey,
+                self.applyRendered(finalRendered.map { ($0.id, $0.url) }, appliedValue: sharedKey ?? terrainKey,
                                    label: "setDesktopImageURL")
                 // Each display keeps its own scene key, so a later refresh only repaints a screen that changed.
-                for item in rendered { self.lastApplied[item.id] = item.key }
+                for item in finalRendered { self.lastApplied[item.id] = item.key }
             }
         }
     }
@@ -503,6 +565,12 @@ final class WallpaperEngine: ObservableObject {
         } else if let encoded = try? JSONEncoder().encode(remaining) {
             defaults.set(encoded, forKey: Self.savedKey)
         }
+        if let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
+            WallpaperOriginalArchive.prune(
+                keeping: Set(remaining.compactMap { URL(string: $0.url) }),
+                in: WallpaperCache.originalsDirectory(in: base)
+            )
+        }
     }
 
     /// DW-10: one guard decision per event, never per frame. Inactive hides the window *and* removes its animations.
@@ -511,6 +579,7 @@ final class WallpaperEngine: ObservableObject {
         overlayCheckRevision &+= 1
         guard isRunning, let atmosphere = lastAtmosphere, let settings else {
             WallpaperOverlay.shared.hide()
+            MusicWallpaperController.shared.syncOverlayMotion()
             return
         }
         // A probe pins the overlay so its presence is a fact of the build, not of the desk: no desktop-coverage
@@ -519,10 +588,12 @@ final class WallpaperEngine: ObservableObject {
         case "on":
             desktopCovered = false
             WallpaperOverlay.shared.update(atmosphere: atmosphere, active: true)
+            MusicWallpaperController.shared.syncOverlayMotion()
             return
         case "off":
             desktopCovered = false
             WallpaperOverlay.shared.hide()
+            MusicWallpaperController.shared.syncOverlayMotion()
             return
         default:
             break
@@ -541,12 +612,14 @@ final class WallpaperEngine: ObservableObject {
         ) else {
             desktopCovered = false
             WallpaperOverlay.shared.hide()
+            MusicWallpaperController.shared.syncOverlayMotion()
             return
         }
         // MD-3: the overlay follows the display the pointer is on, not the menu-bar display.
         guard let screenFrame = CursorPopoverGeometry.screen()?.frame else {
             desktopCovered = false
             WallpaperOverlay.shared.update(atmosphere: atmosphere, active: true)
+            MusicWallpaperController.shared.syncOverlayMotion()
             return
         }
         let rev = overlayCheckRevision
@@ -563,6 +636,7 @@ final class WallpaperEngine: ObservableObject {
                     desktopCovered: covered
                 )
                 WallpaperOverlay.shared.update(atmosphere: currentAtmosphere, active: active)
+                MusicWallpaperController.shared.syncOverlayMotion()
             }
         }
     }
@@ -704,7 +778,9 @@ enum MusicWallpaperRenderer {
         let width = Int(size.width.rounded()), height = Int(size.height.rounded())
         let name = "music-\(signature(trackKey))-\(width)x\(height)-\(blur ? "b" : "p")-\(style.rawValue)\(style.isAtmospheric ? "-" + paletteTag(palette) : "").png"
         let url = dir.appendingPathComponent(name)
-        if FileManager.default.fileExists(atPath: url.path) { return url }
+        if FileManager.default.fileExists(atPath: url.path) {
+            return url
+        }
 
         let target = CGRect(x: 0, y: 0, width: width, height: height)
         guard let fitted = fittedImage(artwork: artwork, target: target, blur: blur, blurRadius: blurRadius) else { return nil }
@@ -713,55 +789,6 @@ enum MusicWallpaperRenderer {
               let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)
         else { return nil }
         CGImageDestinationAddImage(destination, cgImage, nil)
-        guard CGImageDestinationFinalize(destination) else {
-            try? FileManager.default.removeItem(at: url)
-            return nil
-        }
-        return url
-    }
-
-    /// Animated sequence: `frameCount` frames of a slow zoom + drift around the same cached artwork.
-    /// Rendered once per track and size, then looped by swapping URLs — no per-frame CoreImage work.
-    static func materializeFrames(artwork: Data, trackKey: String, size: CGSize, frameCount: Int = 8,
-                                  blur: Bool = true, blurRadius: Double = 45,
-                                  style: MusicWallpaperStyle = .blurredAlbum,
-                                  palette: MusicArtworkPalette = .fallback) -> [URL] {
-        let count = max(2, frameCount)
-        return (0..<count).compactMap {
-            materializeFrame(artwork: artwork, trackKey: trackKey, size: size, index: $0, frameCount: count,
-                             blur: blur, blurRadius: blurRadius, style: style, palette: palette)
-        }
-    }
-
-    static func materializeFrame(artwork: Data, trackKey: String, size: CGSize, index: Int, frameCount: Int,
-                                 blur: Bool, blurRadius: Double,
-                                 style: MusicWallpaperStyle = .blurredAlbum,
-                                 palette: MusicArtworkPalette = .fallback) -> URL? {
-        guard let dir = directory(), size.width >= 1, size.height >= 1 else { return nil }
-        let width = Int(size.width.rounded()), height = Int(size.height.rounded())
-        let name = "music-\(signature(trackKey))-\(width)x\(height)-\(blur ? "ba" : "pa")\(index)-\(style.rawValue).jpg"
-        let url = dir.appendingPathComponent(name)
-        if FileManager.default.fileExists(atPath: url.path) { return url }
-
-        let target = CGRect(x: 0, y: 0, width: width, height: height)
-        guard let fitted = fittedImage(artwork: artwork, target: target, blur: blur, blurRadius: blurRadius) else { return nil }
-        var image = fitted.blurred
-        let progress = CGFloat(index) / CGFloat(max(1, frameCount))
-        let zoom = 1.05 + 0.05 * (0.5 - 0.5 * cos(2 * .pi * progress))
-        let panX = 0.010 * sin(2 * .pi * progress)
-        let panY = 0.008 * cos(2 * .pi * progress)
-        image = image
-            .transformed(by: CGAffineTransform(translationX: -target.midX, y: -target.midY))
-            .transformed(by: CGAffineTransform(scaleX: zoom, y: zoom))
-            .transformed(by: CGAffineTransform(translationX: target.midX + panX * target.width,
-                                               y: target.midY + panY * target.height))
-            .cropped(to: target)
-        image = painted(blurred: image, clear: image, target: target, style: style, palette: palette)
-        guard let cgImage = ciContext.createCGImage(image, from: target),
-              let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.jpeg.identifier as CFString, 1, nil)
-        else { return nil }
-        let options = [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary
-        CGImageDestinationAddImage(destination, cgImage, options)
         guard CGImageDestinationFinalize(destination) else {
             try? FileManager.default.removeItem(at: url)
             return nil
@@ -870,7 +897,8 @@ enum MusicWallpaperRenderer {
 }
 
 /// ML-2 — the only observer of `NowPlayingService` for wallpaper purposes. Deduped by track and artwork
-/// size, so a once-per-second position tick never touches the desktop.
+/// signature; animated playback uses a GPU desktop-level `CALayer` drift/zoom window over the single
+/// cached track image rather than rotating 8 separate files through `setDesktopImageURL`.
 @MainActor
 final class MusicWallpaperController {
     static let shared = MusicWallpaperController()
@@ -879,15 +907,8 @@ final class MusicWallpaperController {
     private var stateCancellable: AnyCancellable?
     private var changeObserver: NSObjectProtocol?
     private var staticKey: String?
-    private var timer: Timer?
-    private var frameSets: [[URL]] = []
-    private var frameIndex = 0
     private var animatedKey: String?
-    private var generation = 0
-    /// One swap every 4 s. Each swap makes WindowServer decode a frame, and that decode — not our code — is
-    /// what a tighter cadence would cost. 0.25 Hz still reads as a slow drift.
-    private let frameInterval: TimeInterval = 4
-    private let frameCount = 6
+    private var renderedByScreen: [(id: String, url: URL)] = []
 
     func start(service: NowPlayingService) {
         guard self.service == nil else { return }
@@ -917,7 +938,35 @@ final class MusicWallpaperController {
         changeObserver = nil
         service = nil
         staticKey = nil
+        renderedByScreen = []
         WallpaperEngine.shared.clearMusicArtwork()
+    }
+
+    func handleRenderedArtworkURLs(_ rendered: [(id: String, url: URL)], trackKey: String) {
+        guard staticKey == trackKey || animatedKey == trackKey else { return }
+        renderedByScreen = rendered
+        syncOverlayMotion()
+    }
+
+    func syncOverlayMotion() {
+        let engine = WallpaperEngine.shared
+        guard let animatedKey,
+              !renderedByScreen.isEmpty,
+              MusicSurfaceConfig.isWallpaperEnabled,
+              MusicSurfaceConfig.isAnimatedBackdrop,
+              service?.state.isPlaying == true,
+              WallpaperMotionGuard.isMusicSwapAllowed(
+                isEnabled: MusicSurfaceConfig.isWallpaperEnabled,
+                isAnimated: MusicSurfaceConfig.isAnimatedBackdrop,
+                isPlaying: service?.state.isPlaying == true,
+                screenLocked: engine.screenLocked,
+                isAsleep: engine.isAsleep,
+                desktopCovered: engine.desktopCovered
+              ) else {
+            MusicWallpaperOverlay.shared.hide()
+            return
+        }
+        MusicWallpaperOverlay.shared.update(rendered: renderedByScreen, trackKey: animatedKey)
     }
 
     private func apply(_ state: NowPlayingState) {
@@ -926,107 +975,135 @@ final class MusicWallpaperController {
               let title = state.title, !title.isEmpty else {
             stopAnimation()
             staticKey = nil
+            renderedByScreen = []
             WallpaperEngine.shared.clearMusicArtwork()
             return
         }
         // Content identity, not byte count: a re-send of the same art must not re-render frames.
         let key = "\(title)|\(state.artist ?? "")|\(MusicArtworkSignature.of(data))"
-        // Off, paused, or not playing: the cached static frame is the whole picture. No timer survives this.
+        if staticKey != key {
+            renderedByScreen = []
+            if WallpaperEngine.shared.applyMusicArtwork(data, trackKey: key) {
+                staticKey = key
+            }
+        }
         guard MusicSurfaceConfig.isAnimatedBackdrop, state.isPlaying else {
             stopAnimation()
-            guard staticKey != key else { return }
-            if WallpaperEngine.shared.applyMusicArtwork(data, trackKey: key) { staticKey = key }
             return
         }
-        startAnimation(data: data, key: key)
-    }
-
-    /// Frames are pre-rendered off the main thread once per track, then looped at `frameInterval` (0.5 Hz).
-    private func startAnimation(data: Data, key: String) {
-        guard animatedKey != key || timer == nil else { return }
-        generation += 1
-        let generation = generation
-        timer?.invalidate()
-        timer = nil
-        frameSets = []
-        frameIndex = 0
         animatedKey = key
-        staticKey = nil
-        let classic = MusicSurfaceConfig.isClassicBackdrop
-        let count = frameCount
-        // Point size, not backing size: these frames are blurred art shown full-bleed, and the smaller file
-        // is what keeps a 0.5 Hz swap cheap for WindowServer to decode.
-        let sizes = NSScreen.screens.map { screen -> CGSize in
-            CGSize(width: min(screen.frame.width, 5120), height: min(screen.frame.height, 2880))
-        }
-        Task.detached(priority: .utility) {
-            let sets = sizes.map {
-                MusicWallpaperRenderer.materializeFrames(
-                    artwork: data, trackKey: key, size: $0, frameCount: count, blur: !classic,
-                    style: MusicSurfaceConfig.wallpaperStyle(),
-                    palette: MusicArtworkPaletteCache.shared.palette(for: data)
-                )
-            }
-            await MainActor.run { [weak self] in
-                guard let self, self.generation == generation,
-                      sets.contains(where: { !$0.isEmpty }) else { return }
-                self.frameSets = sets
-                self.frameIndex = 0
-                self.applyFrame()
-                self.startTimer()
-            }
-        }
-    }
-
-    private func startTimer() {
-        timer?.invalidate()
-        let timer = Timer(timeInterval: frameInterval, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.advance() }
-        }
-        timer.tolerance = 0.5
-        RunLoop.main.add(timer, forMode: .common)
-        self.timer = timer
-    }
-
-    private func advance() {
-        guard timer != nil, !frameSets.isEmpty,
-              MusicSurfaceConfig.isWallpaperEnabled,
-              MusicSurfaceConfig.isAnimatedBackdrop,
-              service?.state.isPlaying == true else {
-            stopAnimation()
-            return
-        }
-        let engine = WallpaperEngine.shared
-        guard WallpaperMotionGuard.isMusicSwapAllowed(
-            isEnabled: MusicSurfaceConfig.isWallpaperEnabled,
-            isAnimated: MusicSurfaceConfig.isAnimatedBackdrop,
-            isPlaying: service?.state.isPlaying == true,
-            screenLocked: engine.screenLocked,
-            isAsleep: engine.isAsleep,
-            desktopCovered: engine.desktopCovered
-        ) else { return }
-        let length = frameSets.map(\.count).min() ?? 0
-        guard length > 0 else { return }
-        frameIndex = (frameIndex + 1) % length
-        applyFrame()
-    }
-
-    private func applyFrame() {
-        guard !frameSets.isEmpty, let key = animatedKey else { return }
-        let urls = frameSets.compactMap { set -> URL? in
-            guard !set.isEmpty else { return nil }
-            return set[min(frameIndex, set.count - 1)]
-        }
-        _ = WallpaperEngine.shared.applyMusicFrame(urls: urls, trackKey: key)
+        syncOverlayMotion()
     }
 
     private func stopAnimation() {
-        generation += 1
-        timer?.invalidate()
-        timer = nil
-        frameSets = []
-        frameIndex = 0
         animatedKey = nil
+        MusicWallpaperOverlay.shared.hide()
+    }
+}
+
+/// GPU-only desktop-level drift & gentle zoom layer above the static blurred album artwork.
+/// Keeps WindowServer and `WallpaperImageExtension` free of repeated `setDesktopImageURL` swaps.
+@MainActor
+private final class MusicWallpaperOverlay {
+    static let shared = MusicWallpaperOverlay()
+
+    private var windowsByScreenID: [String: NSWindow] = [:]
+    private var currentTrackKey: String?
+    private var isShowing = false
+
+    func hide() {
+        guard isShowing || !windowsByScreenID.isEmpty else { return }
+        for window in windowsByScreenID.values {
+            window.contentView?.layer?.sublayers?.forEach { $0.removeAllAnimations() }
+            window.orderOut(nil)
+        }
+        isShowing = false
+    }
+
+    func update(rendered: [(id: String, url: URL)], trackKey: String) {
+        let screensByKey = Dictionary(
+            NSScreen.screens.map { (DisplayIdentity.uuidString(for: $0) ?? $0.localizedName, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let urlByScreenID = Dictionary(rendered.map { ($0.id, $0.url) }, uniquingKeysWith: { first, _ in first })
+        let validKeys = Set(screensByKey.keys).intersection(urlByScreenID.keys)
+
+        for key in Array(windowsByScreenID.keys) where !validKeys.contains(key) {
+            windowsByScreenID[key]?.orderOut(nil)
+            windowsByScreenID.removeValue(forKey: key)
+        }
+
+        let trackChanged = currentTrackKey != trackKey
+        currentTrackKey = trackKey
+
+        for screenKey in validKeys {
+            guard let screen = screensByKey[screenKey], let url = urlByScreenID[screenKey] else { continue }
+            let window: NSWindow
+            let newlyCreated: Bool
+            if let existing = windowsByScreenID[screenKey] {
+                window = existing
+                newlyCreated = false
+            } else {
+                window = makeWindow(for: screen)
+                windowsByScreenID[screenKey] = window
+                newlyCreated = true
+            }
+            window.setFrame(screen.frame, display: false)
+            if trackChanged || newlyCreated || !isShowing {
+                if let image = NSImage(contentsOf: url)?.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+                    applyMotion(to: window, image: image)
+                }
+            }
+            window.orderFront(nil)
+        }
+        isShowing = !windowsByScreenID.isEmpty
+    }
+
+    private func makeWindow(for screen: NSScreen) -> NSWindow {
+        let window = NSWindow(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.hasShadow = false
+        window.ignoresMouseEvents = true
+        window.isReleasedWhenClosed = false
+        window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) + 1)
+        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenNone]
+        let view = NSView(frame: CGRect(origin: .zero, size: screen.frame.size))
+        view.wantsLayer = true
+        view.layer?.masksToBounds = true
+        window.contentView = view
+        return window
+    }
+
+    private func applyMotion(to window: NSWindow, image: CGImage) {
+        guard let root = window.contentView?.layer else { return }
+        root.sublayers?.forEach { $0.removeFromSuperlayer() }
+
+        let bounds = root.bounds
+        let layer = CALayer()
+        layer.frame = bounds
+        layer.contents = image
+        layer.contentsGravity = .resizeAspectFill
+        layer.setAffineTransform(CGAffineTransform(scaleX: 1.05, y: 1.05))
+        root.addSublayer(layer)
+
+        let zoom = CABasicAnimation(keyPath: "transform.scale")
+        zoom.fromValue = 1.04
+        zoom.toValue = 1.10
+        zoom.duration = 22
+        zoom.autoreverses = true
+        zoom.repeatCount = .infinity
+        zoom.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        layer.add(zoom, forKey: "musicZoom")
+
+        let driftX = CABasicAnimation(keyPath: "position.x")
+        driftX.fromValue = bounds.midX - bounds.width * 0.008
+        driftX.toValue = bounds.midX + bounds.width * 0.008
+        driftX.duration = 17
+        driftX.autoreverses = true
+        driftX.repeatCount = .infinity
+        driftX.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        layer.add(driftX, forKey: "musicDriftX")
     }
 }
 
@@ -1074,9 +1151,9 @@ enum TerrainWallpaperRenderer {
     /// Drops yesterday's pictures and keeps at most two generations per picture: the cache cannot grow without
     /// bound while Space switches keep asking for fresh URLs. Only KatiKati's own render names are candidates
     /// (DW-7) — a file the user dropped into the folder survives.
-    static func prune(now: Date = Date()) {
+    static func prune(now: Date = Date(), keeping activeURLs: Set<URL> = []) {
         guard let dir = directory() else { return }
-        WallpaperCache.prune(in: dir, now: now)
+        WallpaperCache.prune(in: dir, now: now, keeping: activeURLs)
     }
 
     /// The pre-DW-7 renders are retired once, after a frame exists in the new cache, and only when they carry
