@@ -4213,9 +4213,9 @@
     "semantic_hash": "daa0c0baeb958721f0b5015101ffb89a"
   },
   "Tests/Unit/TeleprompterTests.swift": {
-    "mtime": 1796248360.7683175,
-    "seen": 1796248699.993887,
-    "ast_hash": "9766b4e8c2b724ac2bab220ffe09b539",
+    "mtime": 1796261700.2868369,
+    "seen": 1796262012.178354,
+    "ast_hash": "a3c8278a49f14c8de59775109c324ab2",
     "semantic_hash": ""
   },
   "Tests/Unit/TestDefaults.swift": {
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796260944.56589,
-    "seen": 1796261009.943527,
-    "ast_hash": "093e57031db69207d7e05c940d335abc",
+    "mtime": 1796261956.05917,
+    "seen": 1796262012.1787279,
+    "ast_hash": "0b6f056d417e18859846e680faafdd88",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -11613,6 +11613,24 @@
     "mtime": 1796260495.2347763,
     "seen": 1796261009.943819,
     "ast_hash": "f3231af829ad303754a826cf2bdecd1e",
+    "semantic_hash": ""
+  },
+  "Core/Support/LiveEventMatrix.swift": {
+    "mtime": 1796261429.8298216,
+    "seen": 1796262012.1778612,
+    "ast_hash": "566f38de22e946827551b3d555d409f9",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/LiveEventMatrixTests.swift": {
+    "mtime": 1796261394.064514,
+    "seen": 1796262012.178247,
+    "ast_hash": "74b3a8b1c5576c3664b0f574bcc50b14",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-8/observations.md": {
+    "mtime": 1796261830.6201437,
+    "seen": 1796262012.1787388,
+    "ast_hash": "084740da0ca24ff8f8e3b7e1d5592c68",
     "semantic_hash": ""
   }
 }
