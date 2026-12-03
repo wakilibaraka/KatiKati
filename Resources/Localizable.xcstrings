@@ -1,6 +1,44 @@
 {
   "sourceLanguage": "en",
   "strings": {
+  "Player Style": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "\u0646\u0645\u0637 \u0627\u0644\u0645\u0634\u063a\u0644" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Player-Stil" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Player Style" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Estilo del reproductor" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Estilo del reproductor" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Style du lecteur" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Stile lettore" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "\u30d7\u30ec\u30a4\u30e4\u30fc\u30b9\u30bf\u30a4\u30eb" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "\ud50c\ub808\uc774\uc5b4 \uc2a4\ud0c0\uc77c" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Spelerstijl" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Estilo do player" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Estilo do leitor" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "\u0412\u0438\u0434 \u043f\u043b\u0435\u0435\u0440\u0430" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "\u64ad\u653e\u5668\u6837\u5f0f" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "\u64ad\u653e\u5668\u6a23\u5f0f" } }
+    }
+  },
+  "Cover Shelf": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "\u0631\u0641 \u0627\u0644\u0623\u063a\u0644\u0641\u0629" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Cover-Regal" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Cover Shelf" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Estante de portadas" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Estante de portadas" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "\u00c9tag\u00e8re de pochettes" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Scaffale copertine" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "\u30ab\u30d0\u30fc\u30b7\u30a7\u30eb\u30d5" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "\ucee4\ubc84 \uc120\ubc18" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Coverplank" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Estante de capas" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Estante de capas" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "\u041f\u043e\u043b\u043a\u0430 \u043e\u0431\u043b\u043e\u0436\u0435\u043a" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "\u5c01\u9762\u67b6" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "\u5c01\u9762\u67b6" } }
+    }
+  },
   "Lyrics Unavailable": {
     "localizations": {
       "ar": { "stringUnit": { "state": "translated", "value": "\u0627\u0644\u0643\u0644\u0645\u0627\u062a \u063a\u064a\u0631 \u0645\u062a\u0627\u062d\u0629" } },

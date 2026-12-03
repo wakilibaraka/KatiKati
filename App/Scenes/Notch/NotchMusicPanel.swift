@@ -21,12 +21,16 @@ struct NotchMusicPanel: View {
     @State private var showQueuePopover = false
     @State private var upcomingQueue: [NowPlayingQueueItem] = []
     @AppStorage(NotchTransportControl.defaultsKey) private var transportRaw = NotchTransportControl.initialRaw
+    @AppStorage(PlayerPresentation.defaultsKey) private var playerVariantRaw = PlayerVariant.standard.rawValue
+    @ObservedObject private var queueFetcher = MusicQueueFetcher.shared
     var isIdle = false
     var compact = false
     var onExpand: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var artworkSize: CGFloat { compact ? 82 : NotchLayoutSpec.albumArtSize }
+
+    private var playerVariant: PlayerVariant { .stored(playerVariantRaw) }
 
     /// The artwork's reduced colour, white when the art is grey or missing.
     private func accent(_ state: NowPlayingState) -> Color {
@@ -82,16 +86,28 @@ struct NotchMusicPanel: View {
                                 }
                             } else {
                             if !compact {
-                                HStack(spacing: 4) {
-                                    Circle()
-                                        .fill(state.isPlaying ? accent(state) : Color.orange)
-                                        .frame(width: 5, height: 5)
-                                    Text(verbatim: state.isPlaying ? "PLAYING" : "PAUSED")
-                                        .font(.system(size: 8.5, weight: .bold, design: .rounded))
-                                        .foregroundStyle(state.isPlaying ? accent(state) : Color.orange)
+                                if playerVariant == .standard {
+                                    HStack(spacing: 4) {
+                                        Circle()
+                                            .fill(state.isPlaying ? accent(state) : Color.orange)
+                                            .frame(width: 5, height: 5)
+                                        Text(verbatim: state.isPlaying ? "PLAYING" : "PAUSED")
+                                            .font(.system(size: 8.5, weight: .bold, design: .rounded))
+                                            .foregroundStyle(state.isPlaying ? accent(state) : Color.orange)
+                                    }
+                                    .padding(.horizontal, 6).padding(.vertical, 2)
+                                    .background(Capsule().fill((state.isPlaying ? accent(state) : Color.orange).opacity(0.16)))
+                                } else {
+                                    // Phase 7.3: the richer variants trade the state badge for the facts the
+                                    // player actually publishes (remaining time, owning app, known queue).
+                                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                                        Text(verbatim: statsText(state, at: context.date))
+                                            .font(.system(size: 8.5, weight: .semibold, design: .rounded).monospacedDigit())
+                                            .foregroundStyle(.white.opacity(0.6))
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.8)
+                                    }
                                 }
-                                .padding(.horizontal, 6).padding(.vertical, 2)
-                                .background(Capsule().fill((state.isPlaying ? accent(state) : Color.orange).opacity(0.16)))
                             }
                             // NP-3: a still title that shrinks before it truncates. The marquee started
                             // scrolling after 1.2 s, so every capture clipped the title on both edges.
@@ -100,7 +116,7 @@ struct NotchMusicPanel: View {
                                 .foregroundStyle(.white)
                                 .lineLimit(compact ? 2 : 1)
                                 .minimumScaleFactor(0.8)
-                            Text(verbatim: state.artist ?? "")
+                            Text(verbatim: artistLine(state))
                                 .font(.system(size: 12))
                                 .foregroundStyle(.white.opacity(0.6))
                                 .lineLimit(1)
@@ -120,7 +136,20 @@ struct NotchMusicPanel: View {
         }
         .frame(height: compact ? 104 : NotchLayoutSpec.albumArtSize)
         .foregroundStyle(.white)
+        .onAppear { refreshQueueIfNeeded(state) }
+        .onChange(of: state.title) { _, _ in refreshQueueIfNeeded(state) }
+        .onChange(of: queueFetcher.upcoming) { _, upcoming in
+            upcomingQueue = upcoming.map {
+                NowPlayingQueueItem(id: $0.id, title: $0.title, artist: $0.artist ?? "")
+            }
+        }
         .background {
+            if !isIdle, playerVariant == .coverShelf, let data = state.artworkData, let image = NSImage(data: data) {
+                // Cover Shelf: the real cover sits behind the whole card, blurred so text stays legible.
+                Image(nsImage: image).resizable().scaledToFill()
+                    .blur(radius: 22).opacity(0.45)
+                    .allowsHitTesting(false).clipped()
+            }
             if !isIdle {
                 // Artwork wash: the accent fades out left to right behind the card.
                 LinearGradient(
@@ -136,10 +165,15 @@ struct NotchMusicPanel: View {
 
     /// The player's own artwork when it hands one over; the vinyl otherwise, spinning only while the
     /// track is playing (Phase 43 — it used to be a static note glyph either way).
+    @ViewBuilder
     private func art(_ data: Data?, isPlaying: Bool) -> some View {
         let glow = ArtworkAccentCache.accent(for: data).map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? Color.black
         let size = artworkSize
-        return Group {
+        if playerVariant == .vinyl {
+            VinylArtwork(data: data, isPlaying: isPlaying, glow: glow, size: size)
+                .opensSourceApp(isIdle ? nil : feed.nowPlayingState.bundleIdentifier)
+        } else {
+        Group {
             if let data, let image = NSImage(data: data) {
                 Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
             } else {
@@ -151,6 +185,7 @@ struct NotchMusicPanel: View {
         .clipShape(RoundedRectangle(cornerRadius: NotchLayoutSpec.albumArtCorner, style: .continuous))
         .shadow(color: glow.opacity(0.55), radius: 12, y: 3)
         .opensSourceApp(isIdle ? nil : feed.nowPlayingState.bundleIdentifier)
+        }
     }
 
     @ViewBuilder
@@ -189,6 +224,41 @@ struct NotchMusicPanel: View {
         }
     }
 
+    /// The card's facts line: only values the player and the shared queue fetcher actually returned.
+    private func statsText(_ state: NowPlayingState, at now: Date) -> String {
+        let elapsed = (state.progress(at: now) ?? 0) * (state.duration ?? 0)
+        let facts = PlayerStats.make(
+            state: state,
+            elapsed: elapsed,
+            lyrics: lyricsStore.state(title: state.title, artist: state.artist),
+            upNextCount: queueFetcher.upcoming.count
+        )
+        var parts: [String] = []
+        if let remaining = facts.remaining {
+            parts.append(String(localized: "Remaining") + " " + Self.clock(remaining))
+        }
+        if let source = facts.sourceName { parts.append(source) }
+        if facts.hasUpNext {
+            parts.append(String(localized: "Upcoming") + " " + String(facts.upNextCount))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    /// Compact cards have one line for artist; the remaining time rides on it so the stat is still
+    /// visible in the home overview, where the variants render too.
+    private func artistLine(_ state: NowPlayingState) -> String {
+        let artist = state.artist ?? ""
+        guard let duration = state.duration, duration > 0 else { return artist }
+        let elapsed = (state.progress(at: Date()) ?? 0) * duration
+        let clock = Self.clock(max(0, duration - elapsed))
+        return artist.isEmpty ? clock : artist + " · " + clock
+    }
+
+    private func refreshQueueIfNeeded(_ state: NowPlayingState) {
+        guard playerVariant == .coverShelf else { return }
+        queueFetcher.refreshIfNeeded(appName: state.appName, currentTitle: state.title)
+    }
+
     private func currentLyrics(_ state: NowPlayingState) -> [LyricsLine] {
         lyricsStore.lines(title: state.title, artist: state.artist)
     }
@@ -217,7 +287,12 @@ struct NotchMusicPanel: View {
                 transportButton(control, state: state)
             }
             if !compact {
-                Button { showQueuePopover.toggle() } label: {
+                Button {
+                    showQueuePopover.toggle()
+                    if showQueuePopover {
+                        queueFetcher.refreshIfNeeded(appName: state.appName, currentTitle: state.title)
+                    }
+                } label: {
                     Image(systemName: "list.bullet")
                         .font(.system(size: 13))
                         .foregroundStyle(.white.opacity(showQueuePopover ? 1.0 : 0.6))
@@ -226,6 +301,7 @@ struct NotchMusicPanel: View {
                     NotchQueuePopoverView(queue: $upcomingQueue)
                 }
                 LyricsModeMenu(presentation: lyrics, isAllowed: lyricsAllowed, tint: accent(state))
+                PlayerVariantMenu(variant: playerVariant)
                 AudioOutputMenu {
                     Image(systemName: "airplayaudio")
                         .font(.system(size: 12))
@@ -292,6 +368,90 @@ struct NotchMusicPageView: View {
                 .padding(NotchDesignSpec.cardPadding)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .notchCard()
+        }
+    }
+}
+
+/// Phase 7.3 — the cover as a record. Real artwork when the player hands one over; the shipped
+/// `TurntableView` glyph otherwise. It turns only while the track plays, and never with Reduce Motion.
+private struct VinylArtwork: View {
+    let data: Data?
+    let isPlaying: Bool
+    let glow: Color
+    let size: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var rotation: Double = 0
+
+    var body: some View {
+        ZStack {
+            if let data, let image = NSImage(data: data) {
+                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+                    .frame(width: size, height: size)
+                    .clipShape(Circle())
+            } else {
+                TurntableView(isPlaying: false)
+            }
+            ForEach(0..<4, id: \.self) { index in
+                Circle()
+                    .stroke(Color.black.opacity(0.25), lineWidth: 0.5)
+                    .padding(CGFloat(index) * 6 + size * 0.08)
+            }
+            Circle().fill(Color.black.opacity(0.55)).frame(width: size * 0.16, height: size * 0.16)
+            Circle().fill(Color.black).frame(width: size * 0.05, height: size * 0.05)
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+        .overlay(Circle().strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+        .shadow(color: glow.opacity(0.55), radius: 12, y: 3)
+        .rotationEffect(.degrees(rotation))
+        .animation(isPlaying && !reduceMotion
+                   ? Animation.linear(duration: 8).repeatForever(autoreverses: false)
+                   : .default,
+                   value: isPlaying)
+        .onChange(of: isPlaying) { playing in
+            if playing, !reduceMotion {
+                rotation += 360
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Standard / Vinyl / Cover Shelf, persisted. Matches the lyric menu's shape: a checkmark on the
+/// current choice, plain labels otherwise.
+private struct PlayerVariantMenu: View {
+    let variant: PlayerVariant
+
+    var body: some View {
+        Menu {
+            ForEach(PlayerVariant.allCases) { candidate in
+                Button {
+                    PlayerPresentation(variant: candidate).save()
+                } label: {
+                    if candidate == variant {
+                        Label { Text(verbatim: Self.title(candidate)) } icon: { Image(systemName: "checkmark") }
+                    } else {
+                        Text(verbatim: Self.title(candidate))
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "square.on.square")
+                .font(.system(size: 12))
+                .foregroundStyle(variant == .standard ? .white.opacity(0.6) : .white)
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(Text("Player Style"))
+        .accessibilityLabel(Text("Player Style"))
+    }
+
+    private static func title(_ variant: PlayerVariant) -> String {
+        switch variant {
+        case .standard: return String(localized: "Standard")
+        case .vinyl: return String(localized: "Vinyl")
+        case .coverShelf: return String(localized: "Cover Shelf")
         }
     }
 }
