@@ -6,6 +6,8 @@ All notable changes to KatiKati are documented in this file.
 
 ### Changed — modular notch
 
+- The notch has a Storage page again (ID 13): startup capacity and mounted volumes using the same important-usage free space as the resting Disk Space chip, with an explicitly started scan that can be cancelled without losing partial results, a Full Disk Access route, and Review in Side Deck for cleanup. Opening the page never starts a scan, and only the surface that started a run can cancel it.
+- New Downloads & Torrents page (ID 14) over the shared transfer queue: Downloads/Torrents views, an active summary, determinate or unknown-length progress, per-source pause/resume/retry/reveal, and paste for direct links, magnets and `.torrent` URLs. Closing the page leaves transfers running; resolver setup and destructive actions stay in the Side Deck.
 - Hand off the current teleprompter position between the notch and floating reader, and pause when the last reader closes. Manual mode provides step controls in both readers. Voice Pace gates scrolling on local microphone activity when explicitly started.
 
 - Create and reorder native widget pages in Notch Settings, assign separate pages to Home and the Dock Widgets popover, and restore the built-in Home.
