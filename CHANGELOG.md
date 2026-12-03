@@ -4,6 +4,14 @@ All notable changes to KatiKati are documented in this file.
 
 ## [Unreleased]
 
+### Added — SideDeck Vivid
+
+- The Side Deck ships a new appearance preset, **Vivid**, and it is the default. Every page gets its own accent — weather amber, Windows cobalt, notifications coral, downloads emerald, storage indigo, dashboard violet — carried by the panel wash, the header capsule, the rail's selection plates and every card, in light and dark. Settings › Side Deck › **Style** switches back to **Classic**, which restores the previous deck exactly (no tints at all). Geometry, Dock clearance and the glass ladder are unchanged.
+- The deck gains **Edge Controls**: a 44 pt column on the side away from the rail with the system volume, a mute button with a red *Muted* badge, display brightness and the external display's own volume, plus the same controls as a Dashboard row at the deck's default width. Drag a gauge or scroll over it; they drive the app's existing audio and brightness services and are only read while the strip is on screen. Settings › Side Deck turns it off.
+- The Weather page has its styles back: Scene/Classic hero and Glance/Overview/Classic layout, the scenery in Glance only while the page is visible, the 6-hour curve, and the saved-cities menu. The Dashboard weather card follows the same Scene/Classic wash and shows the same curve.
+
+### Changed — modular notch
+
 - FunNotch and Spacious show how soon the next calendar event starts and switch to Now while it is in progress.
 - Notch and Dock lyrics distinguish recordings by album and duration. Timed lyrics require a duration match, and a late cover image cannot replace the artwork on a different recording.
 
