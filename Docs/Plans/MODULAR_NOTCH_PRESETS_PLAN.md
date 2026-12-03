@@ -264,11 +264,12 @@ This is the first major feature after the registry. Use D04, D05, D02, D03, D08,
 - [ ] **10.2 · Motion and idle measurements.** Record fast hover reversal, trackpad page swipe, cross-display resize and HUD interruption at 60 Hz and 120 Hz where available. Check actual point bounds, no clipping or one-frame jump, correct keyboard focus, and no animation loops after settle. Compare three matched idle runs with `Scripts/bench_katikati.sh --idle-only`, the same build settings, widgets, display and settle window. Track process CPU/wakeups and render clock life; accept within measured baseline variability and zero new idle display-link or preset poller activity. Record unavailable hardware or capture permission as pending.
 - [ ] **10.3 · Release note and rollout.** Existing users keep their selections and layouts by default. Keep the existing animation preference and apply it through each compatible renderer. Offer new presets and optional capabilities through Settings. Verify a round trip through export/import and an older build encountering unknown IDs or bridge version without corrupting data. Remove transitional views after cutover and keep documented migration aliases. Close the tracker only with signed-off UX captures, verified CI and the observed remote commit.
 
-## Phase 11 · Restore the Storage page= redesigned afresh, based on code.
+## Phase 11 · Storage and Downloads & Torrents
 
 - [x] **11.1 · Ground the page and persistence.** Trace the old Notch storage entry and existing Side Deck Storage view, scanner, telemetry feed, and disk permissions. Record the last implementation and a fixture screenshot before wiring navigation. Reserve a stable new Notch page ID and cover old integer preferences, page visibility, pinning and reorder migration.
 - [x] **11.2 · Restore a native storage page.** Start with volume capacity, used and available space, and existing volume metadata. Offer a route to the Side Deck for detailed scans. Keep acquisition scoped to visible capacity data. Start directory scans only from an explicit action and retain permission, cancellation, and failure handling.
-- [x] **11.3 · Prove the layout and lifecycle.** Test unknown or offline volumes, low space, system and external volumes, and narrow notch layouts. Capture both displays and confirm the resting Storage preset and expanded page use consistent units. Confirm no directory scan occurs just by showing the resting notch.
+- [x] **11.3 · Downloads & Torrents.** Expose the shared download queue with browser observations, direct transfers and torrents. Support adding HTTP(S) downloads, magnets and HTTP(S) torrent files, with row actions limited by the source and lifecycle. Advanced transfer administration lives in the Side Deck.
+- [~] **11.4 · Layout and lifecycle acceptance.** Storage capacity, mount/unmount, explicit scan and the empty downloads queue have signed evidence on Spacious. Capture compact layout and the LG. Drive owner-only cancellation and restart, a local HTTP transfer, a legal torrent fixture and the missing-engine state. Confirm consistent capacity units between the resting preset and expanded page. Local torrent file selection remains open. The existing manager accepts torrent URLs and magnets.
 
 
 ### Phase 11 implementation receipt — 2026-12-02
@@ -318,6 +319,12 @@ This is the first major feature after the registry. Use D04, D05, D02, D03, D08,
 - Each surface uses the same lyric key derived from Now Playing title, artist, album and duration. The existing opt-in request includes album and duration when available. Timed lyrics require a usable duration match within two seconds. A version or duration mismatch produces No Lyrics, and untimed text stays untimed when duration cannot be verified. [LRCLIB API](https://lrclib.net/docs)
 - The fallback artwork callback checks the current player and recording before publishing. The system player path also clears carried artwork when the recording changes. Wallpaper lyrics now follow the shared position calculation.
 - Remaining acceptance includes rapid track changes in signed playback, timed and untimed results on both displays, and measuring cancellation of obsolete artwork requests. The callback guard protects the current display during an outstanding request.
+
+## Phase 7.1 and 9.1 verification — 2026-12-03
+
+- Recording identity: `01b14c4a`. Meeting countdown: `4cca6533`. Settings search regeneration: `32e68618`, following a stale-generated-file CI failure.
+- Focused lyric and playback tests passed 30/30. The full XCTest run on both code slices executed **4,552 tests, 2 skipped, 0 failures**. Localization, Settings search, debug switches, input hygiene and cross-version availability checks passed.
+- The rebuilt app was re-signed with the Accessibility-compatible local identity. Calendar countdown arithmetic and current/finished event selection use the existing tested Dock rules. A signed calendar event and a signed wrong-version track fixture remain open.
 
 ## Phase 7.3 player variants — receipt — 2026-12-03
 
