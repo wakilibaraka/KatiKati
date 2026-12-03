@@ -1,5 +1,25 @@
 import SwiftUI
 
+enum SideDeckWidgetSize {
+    case compact, medium, large, full
+
+    var padding: CGFloat {
+        switch self {
+        case .compact: return 8
+        case .medium: return 12
+        case .large: return 16
+        case .full: return 20
+        }
+    }
+
+    var radius: CGFloat { padding + 6 }
+    var spacing: CGFloat { padding / 2 }
+
+    func hairline(in scheme: ColorScheme) -> Color {
+        Color.primary.opacity(scheme == .dark ? 0.16 : 0.10)
+    }
+}
+
 /// The numbers and colours one `EdgeBarStyle` gives the whole edge bar (pill, tabs, buttons, flyout plates, note sheets), so
 /// the bar and the content behind it never drift into two designs. Paper tokens reproduce the original look exactly.
 struct EdgeStyleTokens {

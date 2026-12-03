@@ -94,7 +94,7 @@ struct SettingsSideDeckPane: View {
                 }
             }
         }
-        .onChange(of: sizePreset) { preset in config.sizePreset = preset }
+        .onChange(of: sizePreset) { config.sizePreset = sizePreset }
     }
 
     private func binding(_ key: WritableKeyPath<SideDeckConfig, Bool>) -> Binding<Bool> {

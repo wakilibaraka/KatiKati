@@ -1813,7 +1813,7 @@ struct SideDeckNotificationsView: View {
     @ObservedObject var controller: WindowDrawerController
     @ObservedObject private var mirror = NotificationMirrorService.shared
     @AppStorage(NotificationHistoryStore.StorageKey.quietMode) private var quietMode = false
-    @State private var hoveredID: String?
+    @State private var collapsedApps: Set<String?> = []
 
     init(controller: WindowDrawerController) {
         self.controller = controller
@@ -1833,6 +1833,9 @@ struct SideDeckNotificationsView: View {
             mirror.loadHistory()
         }
         .onDisappear { mirror.stopBanners() }
+        .onChange(of: controller.selectedNotification?.id) {
+            if let selected = controller.selectedNotification { collapsedApps.remove(selected.appBundleId) }
+        }
     }
 
     /// All / Unread plus the two bulk actions. The pills drive the same filter the deck's search bar feeds,
@@ -1870,6 +1873,7 @@ struct SideDeckNotificationsView: View {
                 .background(Capsule().fill(isOn ? Color.accentColor : Color.primary.opacity(0.08)))
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     /// The banner Notification Center is drawing right now. It carries no app name: the accessibility tree
@@ -1885,7 +1889,7 @@ struct SideDeckNotificationsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8).padding(.vertical, 5)
-        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(0.06)))
+        .sideDeckCard(radius: SideDeckWidgetSize.compact.radius)
     }
 
     /// One door at a time: the grant that blocks the live banners comes before the one that blocks the
@@ -1916,11 +1920,19 @@ struct SideDeckNotificationsView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
                 ForEach(NotificationDigest.groups(entries)) { group in
-                    VStack(alignment: .leading, spacing: 4) {
+                    DisclosureGroup(isExpanded: Binding(
+                        get: { !collapsedApps.contains(group.bundleID) },
+                        set: { if $0 { collapsedApps.remove(group.bundleID) } else { collapsedApps.insert(group.bundleID) } }
+                    )) {
+                        ForEach(group.entries) { entry in
+                            card(entry, selected: controller.selectedNotification?.id == entry.id)
+                        }
+                    } label: {
                         HStack(spacing: 6) {
-                            Text(verbatim: NotificationDigest.label(for: group.bundleID))
-                                .font(.system(size: 10, weight: .heavy, design: .monospaced))
-                                .foregroundStyle(.secondary)
+                            Image(nsImage: NotificationAppIcon.icon(for: group.bundleID))
+                                .resizable().frame(width: 18, height: 18).accessibilityHidden(true)
+                            Text(verbatim: NotificationAppIcon.name(for: group.bundleID))
+                                .font(.caption.weight(.semibold)).lineLimit(1)
                             if group.unreadCount > 0 {
                                 Text(verbatim: "\(group.unreadCount)")
                                     .font(.system(size: 9, weight: .bold, design: .monospaced))
@@ -1929,10 +1941,9 @@ struct SideDeckNotificationsView: View {
                             }
                             Spacer(minLength: 0)
                         }
-                        ForEach(group.entries) { entry in
-                            card(entry, selected: controller.selectedNotification?.id == entry.id)
-                        }
                     }
+                    .padding(SideDeckWidgetSize.compact.padding)
+                    .sideDeckCard(radius: SideDeckWidgetSize.compact.radius)
                 }
             }
             .padding(.bottom, 4)
@@ -1940,55 +1951,42 @@ struct SideDeckNotificationsView: View {
     }
 
     private func card(_ entry: NotificationHistoryEntry, selected: Bool) -> some View {
-        Button { controller.openNotification(entry) } label: {
-            HStack(alignment: .top, spacing: 8) {
-                Circle()
-                    .fill(entry.isRead ? Color.clear : Color.accentColor)
-                    .frame(width: 6, height: 6)
-                    .padding(.top, 6)
-                Image(nsImage: NotificationAppIcon.icon(for: entry.appBundleId))
-                    .resizable().frame(width: 18, height: 18)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(verbatim: NotificationAppIcon.name(for: entry.appBundleId))
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(.secondary).lineLimit(1)
-                        Spacer(minLength: 0)
-                        Text(verbatim: entry.timestamp.formatted(date: .abbreviated, time: .shortened))
-                            .font(.system(size: 9).monospacedDigit())
-                            .foregroundStyle(.tertiary).lineLimit(1)
-                    }
-                    Text(verbatim: entry.title)
-                        .font(.system(size: 12, weight: entry.isRead ? .regular : .semibold))
-                        .lineLimit(2)
-                    if let body = entry.body {
-                        Text(verbatim: body).font(.system(size: 11))
-                            .foregroundStyle(.secondary).lineLimit(2)
+        HStack(alignment: .top, spacing: 8) {
+            Button { controller.openNotification(entry) } label: {
+                HStack(alignment: .top, spacing: 6) {
+                    Circle()
+                        .fill(entry.isRead ? Color.clear : Color.accentColor)
+                        .frame(width: 6, height: 6)
+                        .padding(.top, 6)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: entry.title)
+                            .font(.system(size: 12, weight: entry.isRead ? .regular : .semibold))
+                            .lineLimit(2)
+                        if let body = entry.body {
+                            Text(verbatim: body).font(.system(size: 11))
+                                .foregroundStyle(.secondary).lineLimit(2)
+                        }
+                        Text(verbatim: entry.timestamp.formatted(.relative(presentation: .named)))
+                            .font(.caption2).foregroundStyle(.secondary)
                     }
                 }
-                if hoveredID == entry.id || selected {
-                    Button { controller.dismissNotification(entry) } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                    .help(Text("Dismiss"))
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .padding(8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(selected ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.06)))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(selected ? Color.accentColor : Color.clear, lineWidth: 1.5))
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+            Button { controller.dismissNotification(entry) } label: {
+                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Dismiss"))
+            .help(Text("Dismiss"))
         }
-        .buttonStyle(.plain)
-        .onHover { inside in
-            if inside { hoveredID = entry.id } else if hoveredID == entry.id { hoveredID = nil }
-        }
-        .contextMenu {
-            Button { controller.dismissNotification(entry) } label: { Text("Dismiss") }
-        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 10).fill(
+            selected ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.06)
+        ))
+        .contextMenu { Button("Dismiss") { controller.dismissNotification(entry) } }
     }
 
     private func message(_ text: Text) -> some View {

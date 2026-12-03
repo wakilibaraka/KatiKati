@@ -86,9 +86,14 @@ enum WindowSnapService {
         let appElement = AXMessagingPolicy.applyTimeout(AXUIElementCreateApplication(app.processIdentifier))
         var windowRef: CFTypeRef?
         guard AXUIElementCopyAttributeValue(appElement, kAXFocusedWindowAttribute as CFString, &windowRef) == .success,
-              let windowRef, CFGetTypeID(windowRef) == AXUIElementGetTypeID(),
-              let primary = NSScreen.screens.first?.frame else { return .noWindow }
-        let window = AXMessagingPolicy.applyTimeout(windowRef as! AXUIElement)
+              let windowRef, CFGetTypeID(windowRef) == AXUIElementGetTypeID() else { return .noWindow }
+        return apply(position, to: windowRef as! AXUIElement)
+    }
+
+    @discardableResult
+    static func apply(_ position: SnapPosition, to target: AXUIElement) -> Outcome {
+        guard let primary = NSScreen.screens.first?.frame else { return .noWindow }
+        let window = AXMessagingPolicy.applyTimeout(target)
         guard let screen = screenContaining(window, primaryMaxY: primary.maxY) ?? NSScreen.main else { return .noWindow }
 
         guard isTileable(window) else { return .noWindow }

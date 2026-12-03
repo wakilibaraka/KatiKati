@@ -22,6 +22,7 @@ final class WindowDrawerController: ObservableObject {
         let bundleID: String?
         let cgWindowID: CGWindowID?
         let isMinimized: Bool
+        let isActive: Bool
     }
 
     @Published var tab: Tab = .windows
@@ -287,6 +288,18 @@ final class WindowDrawerController: ObservableObject {
 
     func activate(_ id: String) { close(); runtime.activate(windowID: id) }
 
+    func canSnap(_ item: Item) -> Bool { item.cgWindowID != nil && !item.isMinimized }
+
+    func snap(_ item: Item, to position: SnapPosition) {
+        guard canSnap(item),
+              let record = runtime.snapshot.windows[WindowID(rawValue: item.id)],
+              let cgID = record.cgWindowID, record.status == .active || record.status == .inactive else { return }
+        let candidates = AXWindowReader().inventoryWindows(forPID: record.pid,
+                                                           messagingTimeout: TimeInterval(AXMessagingPolicy.defaultTimeoutSeconds))
+        guard let window = candidates.windowsOrEmpty.first(where: { $0.cgWindowID == cgID && !$0.isMinimized }) else { return }
+        if case .moved = WindowSnapService.apply(position, to: window.element) { close() }
+    }
+
     func closeWindow(_ id: String) {
         runtime.close(windowID: id)
         items.removeAll { $0.id == id }
@@ -450,7 +463,8 @@ final class WindowDrawerController: ObservableObject {
             }
             let app = NSRunningApplication(processIdentifier: w.pid)
             return Item(id: id.rawValue, title: w.title, appName: app?.localizedName ?? w.bundleIdentifier ?? "",
-                        bundleID: w.bundleIdentifier, cgWindowID: w.cgWindowID, isMinimized: w.status == .minimized)
+                        bundleID: w.bundleIdentifier, cgWindowID: w.cgWindowID,
+                        isMinimized: w.status == .minimized, isActive: w.status == .active)
         }
         let config = SideDeckConfig.migrating(from: .standard)
         query = ""; tab = config.defaultTab; thumbnails = [:]
@@ -662,7 +676,7 @@ private struct WindowDrawerView: View {
             appeared = true
         }
         .onChange(of: densityRaw) { _ in syncMonitorHold() }
-        .onChange(of: sizePreset) { _ in
+        .onChange(of: sizePreset) {
             controller.reclampFrame()
             syncMonitorHold()
         }
@@ -1192,31 +1206,67 @@ private struct WindowDrawerView: View {
     }
 
     private func card(_ item: WindowDrawerController.Item, selected: Bool = false) -> some View {
-        VStack(spacing: 4) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.black.opacity(0.18))
-                if let image = controller.thumbnails[item.id] {
-                    Image(nsImage: image).resizable().aspectRatio(contentMode: .fit).padding(3)
-                } else if let id = item.bundleID {
-                    Image(nsImage: AppIconResolver.icon(for: id)).resizable().frame(width: 40, height: 40)
-                        .opacity(item.isMinimized ? 0.5 : 1)
+        let size: SideDeckWidgetSize = panelColumns == 1 ? .medium : .large
+        let icon = item.bundleID.map { Image(nsImage: AppIconResolver.icon(for: $0)) }
+            ?? Image(systemName: "macwindow")
+        return VStack(alignment: .leading, spacing: size.spacing) {
+            Button { controller.activate(item.id) } label: {
+                RoundedRectangle(cornerRadius: size.radius / 2)
+                    .fill(Color.primary.opacity(0.08))
+                    .aspectRatio(16.0 / 10.0, contentMode: .fit)
+                    .overlay {
+                        GeometryReader { proxy in
+                            if let image = controller.thumbnails[item.id] {
+                                Image(nsImage: image).resizable().scaledToFit()
+                                    .frame(width: proxy.size.width, height: proxy.size.height)
+                            } else {
+                                icon.resizable().scaledToFit().frame(width: 36, height: 36)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            }
+                        }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: size.radius / 2))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(verbatim: item.title.isEmpty ? item.appName : item.title))
+            HStack(spacing: 6) {
+                icon.resizable().scaledToFit().frame(width: 16, height: 16).accessibilityHidden(true)
+                Text(verbatim: item.appName).font(.caption.weight(.semibold)).lineLimit(1)
+                Spacer(minLength: 0)
+                if item.isMinimized || item.isActive {
+                    (item.isMinimized ? Text("Minimized") : Text("Active"))
+                        .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
-            .frame(height: 78)
-            .overlay(alignment: .topTrailing) {
+            if !item.title.isEmpty {
+                Text(verbatim: item.title).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            }
+            HStack {
+                Button("Focus") { controller.activate(item.id) }.accessibilityIdentifier("SideDeckFocusWindow")
+                Spacer(minLength: 0)
+                Menu {
+                    Button("Left Half") { controller.snap(item, to: .leftHalf) }
+                    Button("Right Half") { controller.snap(item, to: .rightHalf) }
+                    Button("Maximize") { controller.snap(item, to: .maximize) }
+                } label: {
+                    Image(systemName: "rectangle.split.2x1").accessibilityLabel(Text("Snap Window"))
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .disabled(!controller.canSnap(item))
                 Button { controller.closeWindow(item.id) } label: {
-                    Image(systemName: "xmark.circle.fill").symbolRenderingMode(.hierarchical)
+                    Image(systemName: "xmark").accessibilityLabel(Text("Close window"))
                 }
-                .buttonStyle(.plain).padding(3).help("Close window")
+                .help(Text("Close window"))
             }
-            Text(verbatim: item.title.isEmpty ? item.appName : item.title)
-                .font(.system(size: 11, weight: .medium)).lineLimit(1)
+            .controlSize(.small)
         }
-        .padding(2)
-        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous)
-            .strokeBorder(selected ? Color.accentColor : Color.clear, lineWidth: 2))
-        .contentShape(Rectangle())
-        .onTapGesture { controller.activate(item.id) }
+        .padding(size.padding)
+        .sideDeckCard(radius: size.radius)
+        .overlay(RoundedRectangle(cornerRadius: size.radius)
+            .strokeBorder(selected ? Color.accentColor : size.hairline(in: colorScheme), lineWidth: 1)
+            .allowsHitTesting(false))
     }
 }
 
