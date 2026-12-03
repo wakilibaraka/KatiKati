@@ -1037,8 +1037,11 @@ extension View {
 }
 
 struct SideDeckStorageView: View {
+    let columnCount: Int
     @ObservedObject private var scanner = StorageScanService.shared
     @State private var scanOwner = UUID()
+    @State private var cacheScan: Task<Void, Never>?
+    @State private var volumes: [DriveVolume] = []
     @ObservedObject private var cleaner = CleanerService.shared
     /// SD-3b: the notch Storage page's "Scan App Leftovers" result, kept alive here now that the page is gone.
     @State private var leftoverCandidates: [CleanupCandidate] = []
@@ -1049,9 +1052,11 @@ struct SideDeckStorageView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 capacity
-                categoryBreakdown
+                mountedVolumes
                 devCacheSection
-                HStack(alignment: .top, spacing: 8) {
+                let columns = columnCount > 1 ? AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+                    : AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                columns {
                     itemColumn(title: "Large Files", items: scanner.files)
                     itemColumn(title: String(localized: "Developer & Cache"), items: scanner.dev)
                 }
@@ -1064,18 +1069,26 @@ struct SideDeckStorageView: View {
                 Button(String(localized: "Scan")) {
                     scanner.scan(owner: scanOwner)
                     measureDevCaches()
+                    volumes = DriveInventory.volumes()
                 }
-                .disabled(scanner.state == .scanning)
+                .disabled(scanner.state == .scanning || cacheScan != nil)
+                .accessibilityIdentifier("SideDeckScanStorage")
                 Spacer()
             }.padding(.horizontal, 12)
         }
-        .onDisappear { scanner.cancel(owner: scanOwner) }
+        .onAppear { volumes = DriveInventory.volumes() }
+        .onDisappear {
+            scanner.cancel(owner: scanOwner)
+            cacheScan?.cancel()
+            cacheScan = nil
+        }
     }
 
     private var capacity: some View {
         let disk = SystemMonitorSampler.disk()
         let used = Double(disk.total > disk.free ? disk.total - disk.free : 0)
         let fraction = disk.total == 0 ? 0 : used / Double(disk.total)
+        // The large-file and developer-folder lists are rankings and can cover the same bytes as this catalogue.
         let reclaimable = DevCacheCatalog.reclaimableBytes(devCaches)
         let reclaimableFraction = disk.total == 0 ? 0
             : min(fraction, Double(reclaimable) / Double(disk.total))
@@ -1083,19 +1096,21 @@ struct SideDeckStorageView: View {
             HStack {
                 Text("Storage").font(.system(size: 13, weight: .semibold))
                 Spacer(minLength: 0)
-                Text(verbatim: "\(SystemMonitorFormat.bytes(Double(disk.total - disk.free))) used")
+                Text("Used")
+                    .font(.caption2).foregroundStyle(.secondary)
+                Text(verbatim: SystemMonitorFormat.bytes(used))
                     .font(.system(size: 10)).foregroundStyle(.secondary).monospacedDigit()
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.primary.opacity(0.10))
                     Capsule().fill(Color.accentColor)
-                        .frame(width: max(4, geo.size.width * fraction))
+                        .frame(width: geo.size.width * fraction)
                     // SD-3d: the slice of that bar this card can reclaim in one click, so the gauge answers
                     // "how much can I get back" and not just "how full am I".
                     if reclaimableFraction > 0 {
                         Capsule().fill(Color.orange)
-                            .frame(width: max(2, geo.size.width * reclaimableFraction))
+                            .frame(width: geo.size.width * reclaimableFraction)
                     }
                 }
             }
@@ -1104,12 +1119,16 @@ struct SideDeckStorageView: View {
                 Image(systemName: "hammer").font(.system(size: 8)).foregroundStyle(.orange)
                 Text(verbatim: ByteCountFormatter.string(fromByteCount: reclaimable, countStyle: .file))
                     .font(.system(size: 9)).foregroundStyle(.secondary).monospacedDigit()
-                Text("Developer").font(.system(size: 9)).foregroundStyle(.secondary)
+                Text("Reclaimable").font(.system(size: 9)).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
+                Text("Available").font(.caption2).foregroundStyle(.secondary)
+                Text(verbatim: SystemMonitorFormat.bytes(Double(disk.free)))
+                    .font(.caption2.monospacedDigit())
             }
+            .lineLimit(1).minimumScaleFactor(0.7)
         }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.06)))
+        .padding(SideDeckWidgetSize.full.padding)
+        .sideDeckCard(radius: SideDeckWidgetSize.full.radius)
     }
 
     /// SD-3d: the ClearDisk-style catalogue. Each row is one known cache root with what it weighs and how
@@ -1164,7 +1183,7 @@ struct SideDeckStorageView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(0.05)))
+        .sideDeckCard(radius: SideDeckWidgetSize.compact.radius)
     }
 
     private func riskTint(_ risk: DevCacheTarget.Risk) -> Color {
@@ -1175,10 +1194,11 @@ struct SideDeckStorageView: View {
         }
     }
 
-    /// Measured on appear and after a reclaim — never on a timer, so a closed deck costs nothing.
+    /// Only Scan and explicit cleanup actions request a measurement.
     private func measureDevCaches() {
+        cacheScan?.cancel()
         let home = NSHomeDirectory()
-        Task.detached(priority: .utility) {
+        cacheScan = Task.detached(priority: .utility) {
             let readings = DevCacheCatalog.snapshot(
                 home: home,
                 isDirectory: { path in
@@ -1186,7 +1206,7 @@ struct SideDeckStorageView: View {
                     return FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory)
                         && isDirectory.boolValue
                 },
-                size: { StorageScanService.size(of: $0) },
+                size: { Task.isCancelled ? 0 : StorageScanService.size(of: $0) },
                 children: { path in
                     ((try? FileManager.default.contentsOfDirectory(atPath: path)) ?? [])
                         .filter { !$0.hasPrefix(".") }
@@ -1194,9 +1214,11 @@ struct SideDeckStorageView: View {
                 }
             )
             await MainActor.run {
+                guard !Task.isCancelled else { return }
                 devCaches = readings
                 // The page that measured is the only writer; the dashboard reads this instead of scanning.
                 DevCacheSnapshotStore.save(readings)
+                cacheScan = nil
             }
         }
     }
@@ -1222,25 +1244,23 @@ struct SideDeckStorageView: View {
         measureDevCaches()
     }
 
-    private var categoryBreakdown: some View {
-        HStack(spacing: 8) {
-            category("Apps", "shippingbox", scanner.dev.reduce(0) { $0 + $1.bytes } / 4)
-            category("Developer", "hammer", scanner.dev.reduce(0) { $0 + $1.bytes })
-            category("Downloads", "arrow.down.circle", scanner.files.reduce(0) { $0 + $1.bytes })
-            category("Large Files", "doc", scanner.files.reduce(0) { $0 + $1.bytes })
+    @ViewBuilder private var mountedVolumes: some View {
+        if !volumes.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Drives").font(.caption.weight(.semibold))
+                ForEach(volumes) { volume in
+                    HStack {
+                        Image(systemName: "internaldrive")
+                        Text(verbatim: volume.name).lineLimit(1)
+                        Spacer(minLength: 4)
+                        Text(verbatim: volume.capacityText).monospacedDigit().foregroundStyle(.secondary)
+                    }
+                    .font(.caption2)
+                }
+            }
+            .padding(SideDeckWidgetSize.medium.padding)
+            .sideDeckCard(radius: SideDeckWidgetSize.medium.radius)
         }
-    }
-
-    private func category(_ title: String, _ symbol: String, _ bytes: Int64) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Image(systemName: symbol).foregroundStyle(.secondary)
-            Text(title).font(.system(size: 9, weight: .semibold)).lineLimit(1)
-            Text(verbatim: ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))
-                .font(.system(size: 9)).foregroundStyle(.secondary).monospacedDigit()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(8)
-        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(0.05)))
     }
 
     private func itemColumn(title: String, items: [StorageItem]) -> some View {
@@ -1273,6 +1293,8 @@ struct SideDeckStorageView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(SideDeckWidgetSize.compact.padding)
+        .sideDeckCard(radius: SideDeckWidgetSize.compact.radius)
     }
 
     /// SD-3b: the row menu the notch's Storage page carried — reveal, copy the path, or move the item to the
@@ -1446,6 +1468,7 @@ struct SideDeckWeatherView: View {
         }
         .onAppear { Task { await service.refresh() } }
         .onChange(of: refreshMinutes) { _ in service.syncRefreshInterval() }
+        .accessibilityIdentifier("SideDeckWeatherPage")
     }
 
     private func heroCard(state: WeatherState, accent: Color) -> some View {
@@ -1848,6 +1871,7 @@ struct SideDeckNotificationsView: View {
             filterPill(Text("Unread"), isOn: controller.notificationsUnreadOnly) {
                 controller.notificationsUnreadOnly = true
             }
+            .accessibilityIdentifier(controller.notificationsUnreadOnly ? "SideDeckUnreadSelected" : "SideDeckUnreadFilter")
             Spacer(minLength: 0)
             Button { mirror.markAllRead() } label: {
                 Image(systemName: "checkmark.circle").font(.system(size: 12, weight: .medium))
@@ -2040,10 +2064,14 @@ struct SideDeckRailButton: View {
             Image(systemName: symbol)
                 .font(.system(size: 16, weight: selected || hovering ? .medium : .regular))
                 .foregroundStyle(Color.primary.opacity(selected ? 1 : (hovering ? 0.94 : 0.72)))
-                .frame(width: 36, height: 36)
+                .frame(width: SideDeckRailLayout.itemHeight, height: SideDeckRailLayout.itemHeight)
                 .background { plate }
                 .overlay(alignment: .topTrailing) {
-                    if badge > 0 { SideDeckBadgeCount(count: badge).offset(x: 4, y: -3) }
+                    if badge > 0 {
+                        SideDeckBadgeCount(count: badge)
+                            .offset(x: 2, y: -2)
+                            .accessibilityHidden(true)
+                    }
                 }
                 .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
@@ -2052,6 +2080,7 @@ struct SideDeckRailButton: View {
         .animation(.easeOut(duration: 0.14), value: hovering)
         .help(title)
         .accessibilityLabel(title)
+        .accessibilityValue(Text(verbatim: badge > 0 ? badge.formatted() : ""))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 

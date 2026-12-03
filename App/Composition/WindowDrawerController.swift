@@ -685,7 +685,7 @@ private struct WindowDrawerView: View {
     }
 
     private var showsReadings: Bool {
-        (sizePreset == .compact || density.isCompact) && controller.tab != .aiMissionControl
+        (sizePreset == .compact || density.isCompact) && controller.tab != .aiMissionControl && controller.tab != .storage
     }
 
     /// Compact needs readings, and readings cost a 1 s timer: hold it only while the strip is on screen.
@@ -924,8 +924,14 @@ private struct WindowDrawerView: View {
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
             Menu {
-                ForEach(SideDeckTab.allCases, id: \.self) { tab in
-                    Button { controller.select(tab) } label: { Text(verbatim: tab.title) }
+                ForEach(SideDeckRailLayout.Group.allCases, id: \.self) { group in
+                    if group != .reach { Divider() }
+                    let tabs = SideDeckRailLayout.tabs(in: group) + (group == .pages ? [.markets] : [])
+                    ForEach(tabs, id: \.self) { tab in
+                        Button { controller.select(tab) } label: {
+                            Label { Text(verbatim: tab.title) } icon: { Image(systemName: tab.symbol) }
+                        }
+                    }
                 }
             } label: {
                 Image(systemName: "plus")
@@ -937,6 +943,7 @@ private struct WindowDrawerView: View {
             .menuIndicator(.hidden)
             .fixedSize()
             .help(Text("Open"))
+            .accessibilityLabel(Text("Open"))
         }
         .padding(.horizontal, 8)
         .frame(height: 44)
@@ -1007,10 +1014,10 @@ private struct WindowDrawerView: View {
         switch controller.tab {
         case .windows: windows
         case .notifications: SideDeckNotificationsView(controller: controller)
-        case .downloads: SideDeckDownloadsPane(feed: LiveActivityFeed.shared)
+        case .downloads: SideDeckDownloadsPane(feed: LiveActivityFeed.shared, columnCount: panelColumns)
         case .dictionary: SideDeckDictionaryPane(query: $controller.query)
         case .dashboard: SideDeckDashboardView(columnCount: panelColumns) { controller.select($0) }
-        case .storage: SideDeckStorageView()
+        case .storage: SideDeckStorageView(columnCount: panelColumns)
         case .weather: SideDeckWeatherView()
         case .aiMissionControl:
             SideDeckAIMissionControlView(query: controller.query, textScale: textScale,
@@ -1267,6 +1274,9 @@ private struct WindowDrawerView: View {
         .overlay(RoundedRectangle(cornerRadius: size.radius)
             .strokeBorder(selected ? Color.accentColor : size.hairline(in: colorScheme), lineWidth: 1)
             .allowsHitTesting(false))
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier(selected ? "SideDeckSelectedWindow" : "SideDeckWindow")
     }
 }
 

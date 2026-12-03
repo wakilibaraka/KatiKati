@@ -207,7 +207,9 @@ public struct WeatherChip: View {
     public init() {}
 
     public var body: some View {
-        chip.dockHoverPreview { WeatherPreviewCard().environmentObject(weatherService) }
+        chip
+            .dockWeatherAccessibility(weatherService.currentState)
+            .dockHoverPreview { WeatherPreviewCard().environmentObject(weatherService) }
     }
 
     @ViewBuilder
@@ -439,7 +441,21 @@ struct RailWeatherTile: View {
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
         .onTapGesture { WeatherPanelHost.togglePrimaryWeatherSurface() }
+        .dockWeatherAccessibility(state)
         .dockHoverPreview { WeatherPreviewCard().environmentObject(weatherService) }
+    }
+}
+
+private extension View {
+    func dockWeatherAccessibility(_ state: WeatherState) -> some View {
+        accessibilityElement(children: .combine)
+            .accessibilityLabel(Text("Weather"))
+            .accessibilityValue(Text(verbatim: state.hasData
+                ? "\(state.cityName), \(state.conditionText), \(WeatherUnits.degrees(state.temperatureCelsius, .celsius))"
+                : ""))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("DockWeatherSideDeck")
+            .accessibilityAction { WeatherPanelHost.togglePrimaryWeatherSurface() }
     }
 }
 

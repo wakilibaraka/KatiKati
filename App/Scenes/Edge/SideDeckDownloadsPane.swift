@@ -7,6 +7,7 @@ import SwiftUI
 
 struct SideDeckDownloadsPane: View {
     @ObservedObject var feed: LiveActivityFeed
+    let columnCount: Int
     @ObservedObject private var downloadService = DownloadManagerService.shared
 
     @State private var inputURLText: String = ""
@@ -22,17 +23,17 @@ struct SideDeckDownloadsPane: View {
     @State private var resolveName = ""
 
     var body: some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 12) {
-                // Card A: Browser Downloads & In-Flight Transfers
-                cardABrowserDownloads
-
-                // Card B: Torrent & Link Ingestion Hub
-                cardBTorrentIngestion
+        let layout = columnCount > 1 ? AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+        return ScrollView {
+            VStack(spacing: 12) {
+                layout {
+                    cardABrowserDownloads
+                    cardBTorrentIngestion
+                }
+                resolverBar
             }
-
-            // SD-5: the opt-in resolver, under both cards so it is on the path the pane already has.
-            resolverBar
+            .padding(2)
         }
         .onAppear {
             downloadService.retain()
@@ -50,50 +51,12 @@ struct SideDeckDownloadsPane: View {
                 Toggle(isOn: $resolverEnabled) {
                     Text(verbatim: "URL RESOLVER")
                         .font(.system(size: 10, weight: .heavy, design: .monospaced))
-                        .foregroundStyle(.white.opacity(0.8))
+                        .foregroundStyle(.primary)
                 }
                 .toggleStyle(.switch)
                 .controlSize(.mini)
-
-                if resolverEnabled {
-                    TextField(toolPrompt, text: $resolverTool)
-                        .textFieldStyle(.plain)
-                        .font(.system(size: 11, design: .monospaced))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(Color.white.opacity(0.08)))
-                        .frame(maxWidth: 280)
-
-                    Menu {
-                        ForEach(MediaQuality.allCases, id: \.self) { quality in
-                            Button(quality.label) { resolveQuality = quality }
-                        }
-                    } label: {
-                        Text(verbatim: resolveQuality.label)
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    }
-                    .menuStyle(.borderlessButton)
-                    .fixedSize()
-
-                    Toggle(isOn: $resolveMute) {
-                        Text(verbatim: "MUTE")
-                            .font(.system(size: 10, weight: .bold, design: .monospaced))
-                    }
-                    .toggleStyle(.switch)
-                    .controlSize(.mini)
-                    .disabled(resolveQuality == .audio)
-
-                    TextField(namePrompt, text: $resolveName)
-                        .textFieldStyle(.plain)
-                        .font(.system(size: 11, design: .monospaced))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(Color.white.opacity(0.08)))
-                        .frame(maxWidth: 180)
-                }
-
-                Spacer()
-
+                .accessibilityIdentifier("SideDeckURLResolver")
+                Spacer(minLength: 0)
                 if resolverEnabled {
                     Button {
                         resolver.resolve(url: resolveTarget, options: resolveOptions)
@@ -106,12 +69,49 @@ struct SideDeckDownloadsPane: View {
                         }
                     }
                     .buttonStyle(.plain)
-                    .disabled(resolver.isResolving)
-                    .opacity(resolveTargetIsValid ? 1 : 0.4)
+                    .disabled(resolver.isResolving || !resolveTargetIsValid)
                 }
             }
-
             if resolverEnabled {
+                VStack(alignment: .leading, spacing: 6) {
+                    TextField(toolPrompt, text: $resolverTool)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 11, design: .monospaced))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Color.primary.opacity(0.08)))
+                        .frame(maxWidth: 280)
+
+                    HStack {
+                        Menu {
+                            ForEach(MediaQuality.allCases, id: \.self) { quality in
+                                Button(quality.label) { resolveQuality = quality }
+                            }
+                        } label: {
+                            Text(verbatim: resolveQuality.label)
+                                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        }
+                        .menuStyle(.borderlessButton)
+                        .fixedSize()
+
+                        Toggle(isOn: $resolveMute) {
+                            Text(verbatim: "MUTE")
+                                .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        }
+                        .toggleStyle(.switch)
+                        .controlSize(.mini)
+                        .disabled(resolveQuality == .audio)
+                    }
+
+                    TextField(namePrompt, text: $resolveName)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 11, design: .monospaced))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Color.primary.opacity(0.08)))
+                        .frame(maxWidth: 180)
+                }
+
                 if let failure = resolver.lastFailure {
                     Text(verbatim: failure)
                         .font(.system(size: 10, design: .monospaced))
@@ -123,14 +123,14 @@ struct SideDeckDownloadsPane: View {
                 } else if !resolver.hasTool {
                     Text(verbatim: "Point it at a yt-dlp you installed or an endpoint you host.")
                         .font(.system(size: 10, design: .monospaced))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(.secondary)
                 }
             }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.05)))
+        .sideDeckCard(radius: SideDeckWidgetSize.compact.radius)
     }
 
     /// Plain `String` placeholders (a literal would become a localized key): the tool path is technical text.
@@ -160,7 +160,7 @@ struct SideDeckDownloadsPane: View {
                         .foregroundStyle(.green)
                     Text(verbatim: "IN-FLIGHT TRANSFERS")
                         .font(.system(size: 10, weight: .heavy, design: .monospaced))
-                        .foregroundStyle(.white.opacity(0.8))
+                        .foregroundStyle(.secondary)
                 }
 
                 Spacer()
@@ -185,26 +185,20 @@ struct SideDeckDownloadsPane: View {
                     Spacer(minLength: 0)
                     Text(verbatim: "No Active Browser Downloads")
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(.secondary)
                     Text(verbatim: "Downloads from Safari or Chrome appear here live")
                         .font(.system(size: 9.5))
-                        .foregroundStyle(.white.opacity(0.4))
+                        .foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(spacing: 6) {
-                        ForEach(browserItems) { item in
-                            transferRow(item)
-                        }
-                    }
-                }
+                LazyVStack(spacing: 6) { ForEach(browserItems) { transferRow($0) } }
             }
         }
-        .padding(12)
+        .padding(SideDeckWidgetSize.medium.padding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .sideDeckCard()
+        .sideDeckCard(radius: SideDeckWidgetSize.medium.radius)
     }
 
     private func transferRow(_ item: DownloadItem) -> some View {
@@ -273,7 +267,7 @@ struct SideDeckDownloadsPane: View {
                         .foregroundStyle(.cyan)
                     Text(verbatim: "TORRENT HUB")
                         .font(.system(size: 10, weight: .heavy, design: .monospaced))
-                        .foregroundStyle(.white.opacity(0.8))
+                        .foregroundStyle(.secondary)
                 }
 
                 Spacer()
@@ -314,28 +308,22 @@ struct SideDeckDownloadsPane: View {
                     Spacer(minLength: 0)
                     Text(verbatim: "No Active Torrents")
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.55))
+                        .foregroundStyle(.secondary)
                     Text(verbatim: TorrentEngine.shared.isAvailable
                          ? "Paste a magnet link or .torrent URL above"
                          : "Install aria2 to download magnet links")
                         .font(.system(size: 9.5))
-                        .foregroundStyle(.white.opacity(0.4))
+                        .foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(spacing: 6) {
-                        ForEach(torrentItems) { item in
-                            transferRow(item)
-                        }
-                    }
-                }
+                LazyVStack(spacing: 6) { ForEach(torrentItems) { transferRow($0) } }
             }
         }
-        .padding(12)
+        .padding(SideDeckWidgetSize.medium.padding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .sideDeckCard()
+        .sideDeckCard(radius: SideDeckWidgetSize.medium.radius)
     }
 
     // MARK: - Input Bar
@@ -345,7 +333,7 @@ struct SideDeckDownloadsPane: View {
             HStack(spacing: 4) {
                 Image(systemName: "link")
                     .font(.system(size: 10))
-                    .foregroundStyle(.white.opacity(0.4))
+                    .foregroundStyle(.secondary)
 
                 TextField(
                     String(""),
@@ -353,8 +341,9 @@ struct SideDeckDownloadsPane: View {
                     prompt: Text(verbatim: "Paste magnet or link")
                 )
                 .textFieldStyle(.plain)
+                .accessibilityIdentifier("SideDeckDownloadInput")
                 .font(.system(size: 10, design: .monospaced))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
 
                 if !inputURLText.isEmpty {
                     Button {
@@ -362,7 +351,7 @@ struct SideDeckDownloadsPane: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 10))
-                            .foregroundStyle(.white.opacity(0.4))
+                            .foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
                 } else {
@@ -380,10 +369,10 @@ struct SideDeckDownloadsPane: View {
             .padding(.vertical, 5)
             .background(
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
-                    .fill(Color.white.opacity(0.08))
+                    .fill(Color.primary.opacity(0.08))
                     .overlay(
                         RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .stroke(Color.white.opacity(0.12), lineWidth: 0.5)
+                            .stroke(Color.primary.opacity(0.12), lineWidth: 0.5)
                     )
             )
 
@@ -392,13 +381,14 @@ struct SideDeckDownloadsPane: View {
             } label: {
                 Text(verbatim: "Download")
                     .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .background(Capsule().fill(Color.white.opacity(0.16)))
-                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 1))
+                    .background(Capsule().fill(Color.primary.opacity(0.16)))
+                    .overlay(Capsule().strokeBorder(Color.primary.opacity(0.10), lineWidth: 1))
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("SideDeckDownloadSubmit")
         }
     }
 
