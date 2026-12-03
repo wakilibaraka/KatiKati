@@ -25,8 +25,8 @@ enum Aria2RPC {
                                                     "method": method, "params": params])
     }
 
-    static func addParams(secret: String, uri: String, directory: String) -> [Any] {
-        ["token:" + secret, [uri], ["dir": directory]]
+    static func addParams(secret: String, uri: String, directory: String, paused: Bool = false) -> [Any] {
+        ["token:" + secret, [uri], transferOptions(directory: directory, paused: paused)]
     }
 
     static func isLocalTorrent(_ url: URL) -> Bool {
@@ -34,8 +34,12 @@ enum Aria2RPC {
             && url.pathExtension.lowercased() == "torrent"
     }
 
-    static func localTorrentParams(secret: String, data: Data, directory: String) -> [Any] {
-        ["token:" + secret, data.base64EncodedString(), [String](), ["dir": directory]]
+    static func localTorrentParams(secret: String, data: Data, directory: String, paused: Bool = false) -> [Any] {
+        ["token:" + secret, data.base64EncodedString(), [String](), transferOptions(directory: directory, paused: paused)]
+    }
+
+    private static func transferOptions(directory: String, paused: Bool) -> [String: String] {
+        paused ? ["dir": directory, "pause": "true"] : ["dir": directory]
     }
 
     static func statusParams(secret: String, gid: String) -> [Any] {
@@ -217,6 +221,7 @@ struct TorrentSessionEntry: Codable, Equatable {
     var name: String
     var infoHash: String?
     var addedAt: Date
+    var paused: Bool? = nil
 }
 
 /// What the download hub needs from a BitTorrent engine. `TorrentEngine` is the aria2c-backed
@@ -229,7 +234,7 @@ protocol TorrentEngineClient: AnyObject {
     var isAvailable: Bool { get }
 
     /// Starts the engine if needed and hands the magnet / `.torrent` URL over, returning the GID to poll.
-    func add(uri: String, directory: URL) async throws -> String
+    func add(uri: String, directory: URL, paused: Bool) async throws -> String
 
     func status(gid: String) async throws -> Aria2RPC.Status
     func pause(gid: String) async throws

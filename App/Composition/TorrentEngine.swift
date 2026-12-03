@@ -42,7 +42,7 @@ final class TorrentEngine: TorrentEngineClient {
 
     // MARK: - Transfers
 
-    func add(uri: String, directory: URL) async throws -> String {
+    func add(uri: String, directory: URL, paused: Bool = false) async throws -> String {
         let localFile = URL(string: uri).flatMap { Aria2RPC.isLocalTorrent($0) ? $0 : nil }
         let metadata: Data?
         if let localFile {
@@ -68,10 +68,10 @@ final class TorrentEngine: TorrentEngineClient {
         let value: Any
         if let metadata {
             value = try await call("aria2.addTorrent", Aria2RPC.localTorrentParams(
-                secret: token, data: metadata, directory: directory.path
+                secret: token, data: metadata, directory: directory.path, paused: paused
             ))
         } else {
-            value = try await call("aria2.addUri", Aria2RPC.addParams(secret: token, uri: uri, directory: directory.path))
+            value = try await call("aria2.addUri", Aria2RPC.addParams(secret: token, uri: uri, directory: directory.path, paused: paused))
         }
         guard let gid = value as? String else { throw TorrentEngineError.engine("the engine accepted the link but returned no GID") }
         return gid

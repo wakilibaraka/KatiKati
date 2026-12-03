@@ -349,6 +349,72 @@ final class DownloadManagerTests: XCTestCase {
     }
 
     @MainActor
+    func testPausedLocalTorrentRestoresWithoutStartingItsTransfer() async throws {
+        let suite = "PausedTorrent.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let engine = FakeTorrentEngine(available: true)
+        engine.metadataStatus = Self.payloadStatus()
+        let service = DownloadManagerService(torrent: engine, sessionDefaults: defaults)
+        XCTAssertTrue(service.addTorrentFile(URL(fileURLWithPath: "/tmp/Paused.torrent")))
+        await waitUntil({ service.items.first?.state == .active })
+        let original = try XCTUnwrap(service.items.first)
+        service.pause(id: original.id)
+        await waitUntil({ engine.pausedGIDs == ["metagid"] })
+
+        let restoredEngine = FakeTorrentEngine(available: true)
+        let restored = DownloadManagerService(torrent: restoredEngine, sessionDefaults: defaults)
+        restored.restoreTorrentSession()
+        await waitUntil({ restoredEngine.startedPaused == [true] })
+        XCTAssertEqual(restored.items.first?.addedAt, original.addedAt)
+        XCTAssertEqual(restored.items.first?.sourceURL, original.sourceURL)
+
+        let params = Aria2RPC.localTorrentParams(secret: "fixture", data: Data([0]), directory: "/tmp", paused: true)
+        XCTAssertEqual(params[3] as? [String: String], ["dir": "/tmp", "pause": "true"])
+    }
+
+    @MainActor
+    func testLocalTorrentRoundTripWithInstalledEngine() async throws {
+        let engine = TorrentEngine()
+        try XCTSkipUnless(engine.isAvailable, "aria2c is not installed")
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let suite = "LocalTransfer.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer {
+            engine.shutdown()
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: folder)
+        }
+
+        let source = folder.appendingPathComponent("Fixture.torrent")
+        try Data("invalid fixture".utf8).write(to: source)
+        let service = DownloadManagerService(torrent: engine, sessionDefaults: defaults, downloadsDirectory: folder)
+        XCTAssertTrue(service.addTorrentFile(source))
+        await waitUntil({ service.items.first?.state.isTerminal == true })
+        let id = try XCTUnwrap(service.items.first?.id)
+        // Private, trackerless and without peers or web seeds.
+        let prefix = Data("d4:infod6:lengthi8e4:name11:fixture.txt12:piece lengthi16384e6:pieces20:".utf8)
+        let fixture = prefix + Data(repeating: 1, count: 20) + Data("7:privatei1eee".utf8)
+        try fixture.write(to: source, options: .atomic)
+        service.retry(id: id)
+        await waitUntil({ service.items.first?.state == .active }, timeout: 8)
+        XCTAssertEqual(service.items.first?.id, id)
+        service.pause(id: id)
+        await waitUntil({ service.items.first?.state == .paused })
+        engine.shutdown()
+
+        let restored = DownloadManagerService(torrent: engine, sessionDefaults: defaults, downloadsDirectory: folder)
+        restored.restoreTorrentSession()
+        await waitUntil({ restored.items.first?.state == .paused }, timeout: 8)
+        let restoredID = try XCTUnwrap(restored.items.first?.id)
+        restored.resume(id: restoredID)
+        await waitUntil({ restored.items.first?.state == .active })
+        restored.cancel(id: restoredID)
+        XCTAssertTrue(restored.items.isEmpty)
+    }
+
+    @MainActor
     func testCancellingWhileTorrentIsBeingAddedDropsTheLateGID() async throws {
         let suite = "CancelledTorrent.\(UUID())"
         let defaults = UserDefaults(suiteName: suite)!
@@ -649,6 +715,7 @@ private final class FakeTorrentEngine: TorrentEngineClient {
     var metadataStatus: Aria2RPC.Status?
     var payloadStatus: Aria2RPC.Status?
     private(set) var addedURIs: [String] = []
+    private(set) var startedPaused: [Bool] = []
     private(set) var removedGIDs: [String] = []
     private(set) var pausedGIDs: [String] = []
     private(set) var unpausedGIDs: [String] = []
@@ -656,7 +723,8 @@ private final class FakeTorrentEngine: TorrentEngineClient {
 
     init(available: Bool) { isAvailable = available }
 
-    func add(uri: String, directory: URL) async throws -> String {
+    func add(uri: String, directory: URL, paused: Bool) async throws -> String {
+        startedPaused.append(paused)
         addedURIs.append(uri)
         await beforeAddCompletes?()
         if let addError { throw addError }

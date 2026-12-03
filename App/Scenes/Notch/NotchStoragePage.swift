@@ -34,13 +34,16 @@ struct NotchStoragePage: View {
                     volumesCard
                 }
                 .frame(width: 220)
-                scanCard.frame(minWidth: 300, maxWidth: .infinity)
+                scanCard(showActions: true).frame(minWidth: 300, maxWidth: .infinity)
             }
-            ScrollView(.vertical, showsIndicators: false) {
-                VStack(spacing: 8) {
-                    capacityStrip
-                    volumesCard
-                    scanCard
+            VStack(spacing: 5) {
+                scanActions.padding(.horizontal, cardPadding)
+                ScrollView(.vertical) {
+                    VStack(spacing: 8) {
+                        capacityStrip
+                        volumesCard
+                        scanCard(showActions: false)
+                    }
                 }
             }
         }
@@ -48,8 +51,13 @@ struct NotchStoragePage: View {
             refreshVolumes()
             // A capture lever, never a normal path: the page still starts no scan merely by appearing.
             if DebugSwitch.storageScanDemo.isEnabled() {
-                try? await Task.sleep(nanoseconds: 1_000_000_000)
-                scanner.scan(owner: owner)
+                do {
+                    try await Task.sleep(for: .seconds(1))
+                    guard !Task.isCancelled else { return }
+                    scanner.scan(owner: owner)
+                } catch {
+                    return
+                }
             }
         }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didMountNotification)) { _ in
@@ -200,29 +208,33 @@ struct NotchStoragePage: View {
 
     // MARK: - Scan
 
-    private var scanCard: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                scanControl
-                statusLine
-                Spacer(minLength: 4)
-                Button {
-                    AppDelegate.shared?.showSideDeck(.storage)
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "arrow.up.right.square")
-                            .font(.system(size: 9, weight: .semibold))
-                        Text("Review in Side Deck")
-                            .font(.system(size: 9.5, weight: .semibold))
-                    }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(Capsule().fill(Color.white.opacity(0.12)))
+    private var scanActions: some View {
+        HStack(spacing: 6) {
+            scanControl
+            statusLine
+            Spacer(minLength: 4)
+            Button {
+                AppDelegate.shared?.showSideDeck(.storage)
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.up.right.square")
+                        .font(.system(size: 9, weight: .semibold))
+                    Text("Review in Side Deck")
+                        .font(.system(size: 9.5, weight: .semibold))
                 }
-                .buttonStyle(.plain)
-                .help(Text("Review in Side Deck"))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(Color.white.opacity(0.12)))
             }
+            .buttonStyle(.plain)
+            .help(Text("Review in Side Deck"))
+        }
+    }
+
+    private func scanCard(showActions: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if showActions { scanActions }
 
             if summary.accessLimited {
                 Button {

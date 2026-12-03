@@ -45,6 +45,7 @@ public final class DownloadManagerService: NSObject, ObservableObject {
     // magnet row starts on the GID the engine hands to the magnet itself; once the engine has followed it
     // into the payload, `payloadGIDs` takes over so size/peers/speed describe the real download.
     private let torrent: TorrentEngineClient
+    private var pausedTorrentIDs: Set<UUID> = []
     private var torrentGIDs: [UUID: String] = [:]
     private var payloadGIDs: [UUID: String] = [:]
     private let sessionDefaults: UserDefaults
@@ -313,7 +314,10 @@ public final class DownloadManagerService: NSObject, ObservableObject {
 
     /// Adds one torrent row and hands its URI to the engine. Shared by a fresh magnet and by Retry, so a
     /// retried torrent is the same kind of row as the first attempt.
-    private func insertTorrent(id: UUID, uri: String, name: String, infoHash: String?) {
+    private func insertTorrent(
+        id: UUID, uri: String, name: String, infoHash: String?, addedAt: Date = Date(), paused: Bool = false
+    ) {
+        if paused { pausedTorrentIDs.insert(id) }
         let item = DownloadItem(
             id: id,
             name: name,
@@ -325,7 +329,7 @@ public final class DownloadManagerService: NSObject, ObservableObject {
             totalBytes: 0,
             downloadSpeedBps: 0,
             etaSeconds: nil,
-            addedAt: Date()
+            addedAt: addedAt
         )
         items.insert(item, at: 0)
         saveTorrentSession()
@@ -334,7 +338,7 @@ public final class DownloadManagerService: NSObject, ObservableObject {
         Task { [weak self] in
             guard let self else { return }
             do {
-                let gid = try await self.torrent.add(uri: uri, directory: self.downloadsDirectory)
+                let gid = try await self.torrent.add(uri: uri, directory: self.downloadsDirectory, paused: paused)
                 guard self.items.contains(where: { $0.id == id }) else {
                     await self.torrent.remove(gid: gid)
                     self.stopEngineIfIdle()
@@ -360,19 +364,23 @@ public final class DownloadManagerService: NSObject, ObservableObject {
               let entries = try? JSONDecoder().decode([TorrentSessionEntry].self, from: data),
               !entries.isEmpty else { return }
         sessionDefaults.removeObject(forKey: Self.torrentSessionKey)
-        for entry in entries {
-            if let url = URL(string: entry.uri), url.isFileURL {
-                addTorrentFile(url)
-            } else {
-                addDownload(input: entry.uri)
-            }
+        for entry in entries.reversed() {
+            let isTorrentURL = URL(string: entry.uri).map {
+                Aria2RPC.isLocalTorrent($0)
+                    || (["http", "https"].contains($0.scheme?.lowercased() ?? "")
+                        && $0.host != nil && $0.pathExtension.lowercased() == "torrent")
+            } ?? false
+            guard isTorrentURL || MagnetURIParser.parse(entry.uri) != nil else { continue }
+            insertTorrent(id: UUID(), uri: entry.uri, name: entry.name, infoHash: entry.infoHash,
+                          addedAt: entry.addedAt, paused: entry.paused == true)
         }
     }
 
     private func saveTorrentSession() {
         let entries = items.filter { $0.type == .torrent && !$0.state.isTerminal }.compactMap { item -> TorrentSessionEntry? in
             guard let uri = item.sourceURL, !uri.isEmpty else { return nil }
-            return TorrentSessionEntry(uri: uri, name: item.name, infoHash: item.infoHash, addedAt: item.addedAt)
+            return TorrentSessionEntry(uri: uri, name: item.name, infoHash: item.infoHash, addedAt: item.addedAt,
+                                       paused: pausedTorrentIDs.contains(item.id))
         }
         if entries.isEmpty {
             sessionDefaults.removeObject(forKey: Self.torrentSessionKey)
@@ -624,6 +632,8 @@ public final class DownloadManagerService: NSObject, ObservableObject {
         // The payload GID is the transfer once the engine has followed the magnet into it (pausing the
         // metadata GID afterwards is meaningless — it has nothing left to do).
         if let gid = payloadGIDs[id] ?? torrentGIDs[id], items[idx].type == .torrent {
+            pausedTorrentIDs.insert(id)
+            saveTorrentSession()
             Task { [weak self] in try? await self?.torrent.pause(gid: gid) }
         }
         reconcileTicker()
@@ -652,6 +662,8 @@ public final class DownloadManagerService: NSObject, ObservableObject {
             }
         }
         if let gid = payloadGIDs[id] ?? torrentGIDs[id], items[idx].type == .torrent {
+            pausedTorrentIDs.remove(id)
+            saveTorrentSession()
             Task { [weak self] in try? await self?.torrent.unpause(gid: gid) }
         }
         reconcileTicker()
@@ -775,6 +787,7 @@ public final class DownloadManagerService: NSObject, ObservableObject {
         }
         if status.state == .completed { items[idx].completedAt = items[idx].completedAt ?? Date() }
         if status.state.isTerminal {
+            pausedTorrentIDs.remove(id)
             saveTorrentSession()
             reconcileTicker()
             stopEngineIfIdle()
@@ -782,6 +795,7 @@ public final class DownloadManagerService: NSObject, ObservableObject {
     }
 
     private func fail(id: UUID, reason: String) {
+        pausedTorrentIDs.remove(id)
         guard let idx = items.firstIndex(where: { $0.id == id }) else { return }
         items[idx].state = .failed(reason)
         items[idx].downloadSpeedBps = 0
@@ -796,6 +810,7 @@ public final class DownloadManagerService: NSObject, ObservableObject {
     /// then stops the engine if that was the last row. Dropping runs first so the removals still land
     /// before the process goes away.
     private func dropTorrentGIDs(_ id: UUID) {
+        pausedTorrentIDs.remove(id)
         let gids = Set([torrentGIDs[id], payloadGIDs[id]].compactMap { $0 })
         torrentGIDs.removeValue(forKey: id)
         payloadGIDs.removeValue(forKey: id)

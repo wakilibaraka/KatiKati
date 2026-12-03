@@ -60,3 +60,17 @@ calls the page's own Scan action one second after it appears; nothing else ever 
 - **Torrents view contents, the resolver hand-off, and the "aria2 isn't installed" inline message**:
   the engine is installed on this Mac and the tab needs a press to switch.
 - **Compact width** as above.
+
+## Compact and transfer follow-up — 2026-12-03
+
+The signed Classic notch on the built-in display settled at 480 × 190 pt. In the previous compact layout, Scan and Review were below the fold. The revised layout keeps the scan action, status and Review above the scrolling capacity and volume cards. The downloads page fit its tabs and link entry at the same width.
+
+![Compact storage controls during the scan](compact-storage-controls.png)
+
+![Compact Downloads page showing an empty queue](compact-downloads.png)
+
+The signed app ran with launch-only fixture settings and the registered Storage scan lever. Opening Storage, advancing to Downloads and returning to Storage logged `started → cancelled → started` in the same process. This demonstrates cancellation and restart on page transitions. The owner-only and stale-callback cases also passed the scan-run tests.
+
+The installed aria2 handled a generated private, trackerless torrent through the shared queue in a temporary directory. The test rejected malformed metainfo, retried on the same row with the corrected fixture, restored the paused transfer after engine restart, exercised Resume and removed the fixture row. The focused run executed 49 tests, with 2 public-network tests skipped and 0 failures. The loopback HTTP transfer test passed in the same run.
+
+Still open for signed interactive acceptance are the file picker, manual Pause/Resume/Retry/Reveal presses, the missing-engine presentation and a compact expanded LG capture. The LG was connected and its resting Classic frame measured 480 × 30 pt. The native GUI tool exposed the Dock only, so no notch buttons were driven through it. The fixture launch was stopped and the normal build relaunched.
