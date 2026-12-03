@@ -39,24 +39,55 @@ struct TeleprompterScroll: Equatable, Sendable {
     mutating func reset() { offset = 0 }
 }
 
-/// Phase 6.1b — the reading position as a stable character index into the script, not a fraction of
-/// laid-out height. A font-size, wrap-width or presenter change re-derives the same word from this
-/// index instead of scaling the old scroll fraction, which is what moved the eye line in Voice Pace.
-struct TeleprompterCursor: Equatable, Sendable {
-    private(set) var character = 0
+/// Document offsets are grapheme boundaries. TextKit uses UTF-16, so index the conversion once per edit.
+struct TeleprompterDocument: Sendable {
+    private let utf16Offsets: [Int]
 
-    init(character: Int = 0) { self.character = max(character, 0) }
+    init(_ text: String) {
+        var offsets = [0]
+        var offset = 0
+        for character in text {
+            offset += String(character).utf16.count
+            offsets.append(offset)
+        }
+        utf16Offsets = offsets
+    }
+
+    var characterCount: Int { utf16Offsets.count - 1 }
+
+    func utf16Offset(at character: Int) -> Int {
+        utf16Offsets[min(max(0, character), characterCount)]
+    }
+}
+
+/// The reading position belongs to the document. Preserve sub-character motion between clock ticks.
+struct TeleprompterCursor: Equatable, Sendable {
+    private var position = 0.0
+    var character: Int { Int(position) }
 
     static func clamp(_ index: Int, in script: String) -> Int { min(max(index, 0), script.count) }
 
-    mutating func move(to index: Int, in script: String) { character = Self.clamp(index, in: script) }
+    mutating func move(to index: Int, limit: Int) {
+        position = Double(min(max(index, 0), limit))
+    }
+
+    mutating func move(to index: Int, in script: String) { move(to: index, limit: script.count) }
 
     /// Advance by an estimated character count; negative values move back. Returns false once the end
     /// is reached so the caller can stop the timer.
     mutating func shift(byCharacters count: Double, in script: String) -> Bool {
-        guard count.isFinite, count != 0 else { return character < script.count }
-        move(to: character + Int(count.rounded(.down)), in: script)
-        return character < script.count
+        shift(byCharacters: count, limit: script.count)
+    }
+
+    @discardableResult
+    mutating func shift(byCharacters count: Double, limit: Int) -> Bool {
+        if count.isFinite { position = min(max(position + count, 0), Double(limit)) }
+        return character < limit
+    }
+
+    mutating func advance(elapsed: TimeInterval, wpm: Double, limit: Int, allowsAdvance: Bool) -> Bool {
+        guard allowsAdvance, elapsed > 0, elapsed < 1 else { return character < limit }
+        return shift(byCharacters: elapsed * TeleprompterSpeed.charactersPerSecond(wpm: wpm), limit: limit)
     }
 
     func fraction(in script: String) -> Double {
@@ -94,7 +125,7 @@ enum TeleprompterSections {
     static func parse(_ script: String) -> [TeleprompterSection] {
         var sections: [TeleprompterSection] = []
         var offset = 0
-        for line in script.components(separatedBy: .newlines) {
+        for line in script.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if let range = trimmed.range(of: "#", options: .anchored), !range.isEmpty {
                 let title = trimmed.drop(while: { $0 == "#" }).trimmingCharacters(in: .whitespaces)

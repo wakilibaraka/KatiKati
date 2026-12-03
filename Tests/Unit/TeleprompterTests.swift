@@ -117,6 +117,43 @@ final class TeleprompterTests: XCTestCase {
         XCTAssertEqual(cursor.wordStart(in: script), 8)
     }
 
+    func testDocumentMapsTheSameRepeatedWordAfterMixedLanguageText() {
+        let prefix = "A👩🏿‍💻e\u{301} 中文 العربية go "
+        let document = TeleprompterDocument(prefix + "go")
+        var cursor = TeleprompterCursor()
+        cursor.move(to: prefix.count, limit: document.characterCount)
+        XCTAssertEqual(cursor.character, prefix.count)
+        XCTAssertEqual(document.utf16Offset(at: cursor.character), prefix.utf16.count)
+        XCTAssertEqual(document.utf16Offset(at: 1), 1)
+        XCTAssertEqual(document.utf16Offset(at: 2), "A👩🏿‍💻".utf16.count)
+    }
+
+    func testLongDocumentIndexesItsLastOccurrenceAndEnd() {
+        let paragraph = "中文 e\u{301} 🌍 repeat\n"
+        let text = String(repeating: paragraph, count: 10_000)
+        let document = TeleprompterDocument(text)
+        XCTAssertEqual(document.characterCount, text.count)
+        XCTAssertEqual(document.utf16Offset(at: document.characterCount), text.utf16.count)
+        XCTAssertEqual(document.utf16Offset(at: text.count - paragraph.count), text.utf16.count - paragraph.utf16.count)
+    }
+
+    func testVoicePaceAccumulatesShortTicksAndHoldsTheAnchorInSilence() {
+        var gate = TeleprompterVoiceGate()
+        var cursor = TeleprompterCursor()
+        XCTAssertTrue(cursor.advance(elapsed: 1.0 / 30, wpm: 120, limit: 30, allowsAdvance: gate.allowsAdvance(at: 1)))
+        XCTAssertEqual(cursor.character, 0)
+        gate.observe(level: 0.03, at: 2)
+        for frame in 1...9 {
+            let elapsed = Double(frame) / 30
+            XCTAssertTrue(cursor.advance(elapsed: 1.0 / 30, wpm: 120, limit: 30, allowsAdvance: gate.allowsAdvance(at: 2 + elapsed)))
+        }
+        XCTAssertEqual(cursor.character, 3)
+        XCTAssertTrue(cursor.advance(elapsed: 1.0 / 30, wpm: 120, limit: 30, allowsAdvance: gate.allowsAdvance(at: 3)))
+        XCTAssertEqual(cursor.character, 3)
+        XCTAssertTrue(cursor.advance(elapsed: 2, wpm: 120, limit: 30, allowsAdvance: true))
+        XCTAssertEqual(cursor.character, 3)
+    }
+
     func testCursorWordStartFindsTheSameOccurrenceOnRepeatedWords() {
         let script = "go go go now"
         var cursor = TeleprompterCursor()
@@ -142,6 +179,8 @@ final class TeleprompterTests: XCTestCase {
         let sections = TeleprompterSections.parse(script)
         XCTAssertEqual(sections.map(\.title), ["First", "Second"])
         XCTAssertEqual(sections.map(\.character), ["Intro line\n".count, "Intro line\n# First\nbody\n".count])
+        let intro = "Intro 👋🏾\r\n\r\n"
+        XCTAssertEqual(TeleprompterSections.parse(intro + "# Chapter").first?.character, intro.count)
     }
 
     func testCharacterPaceIsIndependentOfFontSize() {
