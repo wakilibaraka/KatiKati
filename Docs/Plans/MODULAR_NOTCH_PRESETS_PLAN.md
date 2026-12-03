@@ -324,6 +324,7 @@ This is the first major feature after the registry. Use D04, D05, D02, D03, D08,
 
 - Recording identity: `01b14c4a`. Meeting countdown: `4cca6533`. Settings search regeneration: `32e68618`, following a stale-generated-file CI failure.
 - Focused lyric and playback tests passed 30/30. The full XCTest run on both code slices executed **4,552 tests, 2 skipped, 0 failures**. Localization, Settings search, debug switches, input hygiene and cross-version availability checks passed.
+- On the signed build, the LG attached Spacious preset opened from a top-flush 181 × 30 pt resting footprint to 820 × 292 pt, then returned to 185 × 30 pt at the same top edge. The built-in overlay remained 340 × 38 pt during the LG interaction. The check used the existing process-local display override and restored the pointer and normal app launch afterward.
 - The rebuilt app was re-signed with the Accessibility-compatible local identity. Calendar countdown arithmetic and current/finished event selection use the existing tested Dock rules. A signed calendar event and a signed wrong-version track fixture remain open.
 
 ## Phase 7.3 player variants — receipt — 2026-12-03
