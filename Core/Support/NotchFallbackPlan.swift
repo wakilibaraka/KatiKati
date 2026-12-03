@@ -148,6 +148,7 @@ enum NotchColorPreset: String, CaseIterable, Identifiable, Codable, Sendable {
     case obsidianEmerald
     case warmEspresso
     case crimsonVelvet
+    case snow, forest, sunset
     case custom
 
     var id: String { rawValue }
@@ -160,6 +161,9 @@ enum NotchColorPreset: String, CaseIterable, Identifiable, Codable, Sendable {
         case .obsidianEmerald: return String(localized: "Obsidian Emerald")
         case .warmEspresso: return String(localized: "Warm Espresso")
         case .crimsonVelvet: return String(localized: "Crimson Velvet")
+        case .snow: return String(localized: "Snow")
+        case .forest: return String(localized: "Forest")
+        case .sunset: return String(localized: "Sunset")
         case .custom: return String(localized: "Custom")
         }
     }
@@ -174,6 +178,9 @@ enum NotchColorPreset: String, CaseIterable, Identifiable, Codable, Sendable {
         case .obsidianEmerald: return rgba(0x03130E)
         case .warmEspresso: return rgba(0x170D08)
         case .crimsonVelvet: return rgba(0x1C0407)
+        case .snow: return rgba(0xDCE7F3)
+        case .forest: return rgba(0x11362B)
+        case .sunset: return rgba(0x492139)
         case .custom: return rgba(0x000000)
         }
     }
@@ -187,6 +194,9 @@ enum NotchColorPreset: String, CaseIterable, Identifiable, Codable, Sendable {
         case .obsidianEmerald: return rgba(0x1F8A66)
         case .warmEspresso: return rgba(0xB07A4A)
         case .crimsonVelvet: return rgba(0xB02B42)
+        case .snow: return rgba(0x839EB5)
+        case .forest: return rgba(0x5EAF86)
+        case .sunset: return rgba(0xD48368)
         case .custom: return rgba(0x8E8E93)
         }
     }
@@ -196,7 +206,7 @@ enum NotchColorPreset: String, CaseIterable, Identifiable, Codable, Sendable {
         switch self {
         case .oledBlack: return 0.18
         case .custom: return 0.30
-        case .graphiteSmoke, .warmEspresso: return 0.30
+        case .graphiteSmoke, .warmEspresso, .snow, .forest, .sunset: return 0.30
         case .midnightIndigo, .obsidianEmerald, .crimsonVelvet: return 0.34
         }
     }
@@ -266,6 +276,8 @@ struct NotchSurfaceAppearance: Equatable, Codable, Sendable {
         static let preset = "com.katikati.notch.surface.preset"
         static let customHex = "com.katikati.notch.surface.customHex"
         static let transparency = "com.katikati.notch.surface.transparency"
+        static let displays = "com.katikati.notch.surface.displays"
+        static let favorites = "com.katikati.notch.surface.favorites"
     }
 
     var preset: NotchColorPreset
@@ -350,6 +362,21 @@ struct NotchSurfaceAppearance: Equatable, Codable, Sendable {
             transparency: surface.transparency, shouldRenderBlurMaterial: surface.shouldRenderBlurMaterial,
             isPowerSavingOpaque: surface.isPowerSavingOpaque
         )
+    }
+
+    static func displayRecipes(_ raw: String) -> [String: Self] {
+        guard raw.utf8.count <= 16_384,
+              let recipes = try? JSONDecoder().decode([String: Self].self, from: Data(raw.utf8)),
+              recipes.count <= 32 else { return [:] }
+        return recipes.filter { UUID(uuidString: $0.key) != nil }
+    }
+
+    static func updatingDisplayRecipe(_ raw: String, displayID: String, appearance: Self?) -> String? {
+        guard UUID(uuidString: displayID) != nil else { return nil }
+        var recipes = displayRecipes(raw)
+        recipes[displayID] = appearance
+        guard recipes.count <= 32, let bytes = try? JSONEncoder().encode(recipes) else { return nil }
+        return String(decoding: bytes, as: UTF8.self)
     }
 
     static func load(_ defaults: UserDefaults = .standard) -> NotchSurfaceAppearance {

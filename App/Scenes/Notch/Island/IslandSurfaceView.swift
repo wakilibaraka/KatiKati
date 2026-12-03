@@ -25,6 +25,7 @@ struct IslandSurfaceView<SuiteContent: View>: View {
     @ObservedObject var driver: IslandSurfaceDriver
     @ObservedObject var registry: IslandPresetRegistry
     var themeResolution: NotchTheme.Resolution? = nil
+    var plate: ResolvedNotchSurface?
     var suiteTitle: String = String(localized: "Suite")
     var activityTabTitle: String = String(localized: "Activity")
     @ViewBuilder var suiteContent: () -> SuiteContent
@@ -39,11 +40,13 @@ struct IslandSurfaceView<SuiteContent: View>: View {
         driver: IslandSurfaceDriver,
         registry: IslandPresetRegistry,
         themeResolution: NotchTheme.Resolution? = nil,
+        plate: ResolvedNotchSurface? = nil,
         @ViewBuilder suiteContent: @escaping () -> SuiteContent = { EmptyView() }
     ) {
         self.driver = driver
         self.registry = registry
         self.themeResolution = themeResolution
+        self.plate = plate
         self.suiteContent = suiteContent
     }
 
@@ -59,11 +62,15 @@ struct IslandSurfaceView<SuiteContent: View>: View {
             isOLEDDisplay: driver.topology.isOLED,
             metrics: driver.metrics
         )
-        return base * driver.keylineDimMultiplier
+        return max(base * driver.keylineDimMultiplier, plate?.rimOpacity ?? 0)
     }
 
     private var surfaceFillColor: Color {
-        if driver.topology.cutout.isPhysicalCutout || driver.topology.isOLED {
+        if driver.topology.cutout.isPhysicalCutout {
+            return .black
+        }
+        if let plate { return plate.baseColor.color.opacity(plate.baseOpacity) }
+        if driver.topology.isOLED {
             return .black
         }
         guard let plate = themeResolution?.plate else { return .black }
@@ -235,13 +242,14 @@ struct IslandSurfaceView<SuiteContent: View>: View {
                 target: liquidState,
                 notchHalfWidth: hasCutout ? driver.metrics.idle.width / 2.0 : 0,
                 notchHeight: hasCutout ? driver.metrics.idle.height : 0,
-                reduceMotion: true
+                reduceMotion: true,
+                plate: plate
             )
             .frame(width: driver.stageWidth, height: stageHeight)
             .allowsHitTesting(false)
         } else {
             ZStack(alignment: .topLeading) {
-                if usesLiquidGlass {
+                if usesLiquidGlass && plate == nil {
                     let glassTint = DockRGBA(r: 0.04, g: 0.05, b: 0.07, a: 0.62)
                     let glassOverlay = DockRGBA(r: 0, g: 0, b: 0, a: 0.36)
                     DockGlassBackdrop(
@@ -282,7 +290,7 @@ struct IslandSurfaceView<SuiteContent: View>: View {
 
                 // Rec. 709 luma-adaptive rim keyline.
                 if resolvedKeylineAlpha > 0.005 {
-                    let strokeColor = Color.white.opacity(resolvedKeylineAlpha)
+                    let strokeColor = (plate?.rimColor.color ?? .white).opacity(resolvedKeylineAlpha)
                     Path(frame.pillPath).stroke(strokeColor, lineWidth: driver.metrics.keyline.width)
                     if !frame.bubblePath.isEmpty {
                         Path(frame.bubblePath).stroke(strokeColor, lineWidth: driver.metrics.keyline.width)

@@ -9,6 +9,8 @@ All notable changes to KatiKati are documented in this file.
 
 ### Changed — modular notch
 
+- Notch Appearance supports per-display recipes, searchable swatches, favorites and shuffle. The detached Liquid and Dynamic Island presets can use the saved theme, alongside traditional and FunNotch plates.
+
 - Custom notch and Dock pages can show native Wijeti clocks and day progress after enabling sharing in Wijeti. The page editor shows slot usage and supports drag reordering alongside keyboard controls.
 
 - The Torrents tab can open local torrent files through Browse and uses the same queue, Retry and restore paths as magnet links.

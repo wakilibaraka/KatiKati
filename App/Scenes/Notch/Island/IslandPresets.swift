@@ -1087,8 +1087,9 @@ enum LiquidShaderSource {
         g += (hash12(in.position.xy) - 0.5) * u.glow.z * step(1e-3, u.glow.x);
         g = saturate(g) * (1.0 - coverage);
         float gp = u.pulse.w * exp(-max(f.glow, 0.0) / 34.0) * (1.0 - coverage);
-        float3 rgb = u.fill.rgb * coverage + u.aura.rgb * g + u.pulse.rgb * gp;
-        float a = coverage + g + gp;
+        float plateAlpha = coverage * u.fill.a;
+        float3 rgb = u.fill.rgb * plateAlpha + u.aura.rgb * g + u.pulse.rgb * gp;
+        float a = plateAlpha + g + gp;
         if (u.hair.x > 0.0) {
             float line = u.hair.x * saturate(1.0 - abs(f.fill / px) / max(u.hair.y, 0.5)) * step(0.5, p.y);
             rgb += float3(line);
@@ -1205,6 +1206,7 @@ final class LiquidMetalNSView: NSView {
     private var targetState: LiquidShapeState
     private var notchHalfWidth: Double = 92.5
     private var notchHeight: Double = 32
+    private var plate: ResolvedNotchSurface?
 
     init(initial: LiquidShapeState) {
         self.currentState = initial
@@ -1250,10 +1252,15 @@ final class LiquidMetalNSView: NSView {
         drawCurrent()
     }
 
-    func update(target: LiquidShapeState, notchHalfWidth: Double, notchHeight: Double, reduceMotion: Bool) {
+    func update(target: LiquidShapeState, notchHalfWidth: Double, notchHeight: Double, reduceMotion: Bool, plate: ResolvedNotchSurface?) {
+        let styleChanged = self.plate != plate || self.notchHalfWidth != notchHalfWidth || self.notchHeight != notchHeight
+        self.plate = plate
         self.notchHalfWidth = notchHalfWidth
         self.notchHeight = notchHeight
-        guard target != targetState else { return }
+        guard target != targetState else {
+            if styleChanged { drawCurrent() }
+            return
+        }
         targetState = target
         if reduceMotion {
             currentState = target
@@ -1302,7 +1309,8 @@ final class LiquidMetalNSView: NSView {
             notchHalfWidth: max(0, notchHalfWidth - 1),
             notchHeight: max(0, notchHeight - 1),
             kNotch: notchHalfWidth > 0 ? 10 : 0,
-            cardNeck: cardNeck
+            cardNeck: cardNeck,
+            plate: plate
         )
         renderer?.draw(to: metalLayer, uniforms: uniforms)
     }
@@ -1313,10 +1321,11 @@ struct LiquidSurfaceRepresentable: NSViewRepresentable {
     let notchHalfWidth: Double
     let notchHeight: Double
     let reduceMotion: Bool
+    var plate: ResolvedNotchSurface? = nil
 
     func makeNSView(context: Context) -> LiquidMetalNSView { LiquidMetalNSView(initial: target) }
     func updateNSView(_ nsView: LiquidMetalNSView, context: Context) {
-        nsView.update(target: target, notchHalfWidth: notchHalfWidth, notchHeight: notchHeight, reduceMotion: reduceMotion)
+        nsView.update(target: target, notchHalfWidth: notchHalfWidth, notchHeight: notchHeight, reduceMotion: reduceMotion, plate: plate)
     }
 }
 
@@ -1325,6 +1334,7 @@ struct LiquidNotchShellView: View {
     @ObservedObject var model: NotchModel
     @ObservedObject var feed: LiveActivityFeed
     let metrics: NotchMetrics
+    var plate: ResolvedNotchSurface? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isPeekingEars = false
     @State private var showLyrics = false
@@ -1422,7 +1432,8 @@ struct LiquidNotchShellView: View {
                 target: targetState,
                 notchHalfWidth: metrics.hasHardwareNotch ? Double(metrics.closedSize.width) / 2 : 0,
                 notchHeight: metrics.hasHardwareNotch ? Double(metrics.closedSize.height) : 0,
-                reduceMotion: reduceMotion
+                reduceMotion: reduceMotion,
+                plate: plate
             )
             .allowsHitTesting(false)
 

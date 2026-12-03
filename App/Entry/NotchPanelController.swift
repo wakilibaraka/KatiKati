@@ -106,7 +106,7 @@ final class NotchPanelController: LiveEventSink {
         let window = BoringNotchWindow(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         window.collectionBehavior.remove(.fullScreenAuxiliary)
         window.acceptsMouseMovedEvents = true
-        window.contentView = container(for: NotchIslandView(model: model, metrics: metrics, theme: theme(), wideBar: isWide, attached: design == .attached))
+        window.contentView = container(for: NotchIslandView(model: model, metrics: metrics, theme: theme(), wideBar: isWide, attached: design == .attached, appearanceDisplayID: DisplayIdentity.uuidString(for: screen)))
         panel = window
         window.ignoresMouseEvents = !allowsDashboard
         model.isSurfaceVisible = true
@@ -567,7 +567,7 @@ final class NotchPanelController: LiveEventSink {
         metrics = Self.metrics(for: screen)
         syncModelSizes()
         syncDynamicIslandConfiguration()
-        panel?.contentView = container(for: NotchIslandView(model: model, metrics: metrics, theme: theme(), wideBar: isWide, attached: design == .attached))
+        panel?.contentView = container(for: NotchIslandView(model: model, metrics: metrics, theme: theme(), wideBar: isWide, attached: design == .attached, appearanceDisplayID: DisplayIdentity.uuidString(for: screen)))
         syncWindow(immediate: true)
     }
 

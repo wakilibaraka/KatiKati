@@ -317,6 +317,35 @@ final class NotchFallbackPlanTests: XCTestCase {
 }
 
 extension NotchFallbackPlanTests {
+    func testDisplayRecipeIsolatedResetAndValidation() throws {
+        let lg = UUID().uuidString
+        let builtIn = UUID().uuidString
+        let snow = NotchSurfaceAppearance(preset: .snow, transparency: 0.4)
+        let forest = NotchSurfaceAppearance(preset: .forest)
+        let first = try XCTUnwrap(NotchSurfaceAppearance.updatingDisplayRecipe("", displayID: lg, appearance: snow))
+        let second = try XCTUnwrap(NotchSurfaceAppearance.updatingDisplayRecipe(first, displayID: builtIn, appearance: forest))
+        XCTAssertEqual(NotchSurfaceAppearance.displayRecipes(second), [lg: snow, builtIn: forest])
+        let removed = try XCTUnwrap(NotchSurfaceAppearance.updatingDisplayRecipe(second, displayID: lg, appearance: nil))
+        XCTAssertEqual(NotchSurfaceAppearance.displayRecipes(removed), [builtIn: forest])
+        XCTAssertNil(NotchSurfaceAppearance.updatingDisplayRecipe(first, displayID: "../unknown", appearance: snow))
+        XCTAssertTrue(NotchSurfaceAppearance.displayRecipes("invalid").isEmpty)
+    }
+
+    func testLiquidUniformsUsePremultiplicationInputsAndKeepDefaultOpaque() {
+        let appearance = NotchSurfaceAppearance(preset: .forest, transparency: 0.4)
+        let plate = appearance.fixedLightInkSurface(reduceTransparency: false, increaseContrast: true)
+        let state = LiquidShapeTargets.resting(mode: .idle, notchHalfWidth: 0, notchHeight: 28,
+                                              hasHardwareNotch: false, earExtent: 0)
+        let defaults = LiquidShapeUniforms(state: state, viewSize: SIMD2(200, 36), scale: 2,
+                                          notchHalfWidth: 0, notchHeight: 0)
+        let custom = LiquidShapeUniforms(state: state, viewSize: SIMD2(200, 36), scale: 2,
+                                        notchHalfWidth: 0, notchHeight: 0, plate: plate)
+        XCTAssertEqual(defaults.fill, SIMD4(0, 0, 0, 1))
+        XCTAssertEqual(custom.fill.y, Float(plate.baseColor.g))
+        XCTAssertEqual(custom.fill.w, 0.6, accuracy: 0.001)
+        XCTAssertEqual(custom.hair.x, 0.55, accuracy: 0.001)
+    }
+
     func testNotchAppearanceRecipeAndAccessibilityResolution() throws {
         let appearance = NotchSurfaceAppearance(preset: .custom, customHex: "#224466", transparency: 0.6)
         let data = try JSONEncoder().encode(appearance)

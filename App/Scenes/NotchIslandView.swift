@@ -108,6 +108,7 @@ struct NotchIslandView: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
     /// NS-2: the stored plate look, read straight from defaults so Settings repaints the notch live.
+    @AppStorage(NotchSurfaceAppearance.StorageKey.displays) private var displayAppearances = ""
     @AppStorage(NotchSurfaceAppearance.StorageKey.preset) private var surfacePresetRaw = NotchColorPreset.oledBlack.rawValue
     @AppStorage(NotchSurfaceAppearance.StorageKey.customHex) private var surfaceCustomHex = NotchSurfaceAppearance.defaultCustomHex
     @AppStorage(NotchSurfaceAppearance.StorageKey.transparency) private var surfaceTransparency = NotchSurfaceAppearance.defaultTransparency
@@ -118,6 +119,7 @@ struct NotchIslandView: View {
     /// 51h: external-display wide bar — the closed state shows `NotchWideBarView` instead of the ear chips.
     var wideBar = false
     var attached = false
+    var appearanceDisplayID: String? = nil
 
     private var activeDockThemeStyle: DockThemeStyle {
         followDockTheme ? (DockThemeStyle(token: dockThemeToken) ?? .obsidianDark) : .obsidianDark
@@ -126,7 +128,11 @@ struct NotchIslandView: View {
     /// NS-1/NS-2: the plate actually drawn this frame. Low Power Mode and the clamp live in the pure
     /// model; this view only reads the three stored values.
     private var surfaceAppearance: NotchSurfaceAppearance {
-        NotchSurfaceAppearance(
+        if let appearanceDisplayID,
+           let recipe = NotchSurfaceAppearance.displayRecipes(displayAppearances)[appearanceDisplayID] {
+            return recipe
+        }
+        return NotchSurfaceAppearance(
             preset: NotchColorPreset(rawValue: surfacePresetRaw) ?? .oledBlack,
             customHex: surfaceCustomHex,
             transparency: surfaceTransparency
@@ -215,7 +221,7 @@ struct NotchIslandView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         } else if route == .liquidShell {
-            LiquidNotchShellView(model: model, feed: feed, metrics: metrics)
+            LiquidNotchShellView(model: model, feed: feed, metrics: metrics, plate: fixedLightInkPlate)
         } else if route == .islandSurface, let bridge = model.islandBridge {
             let dockStyle = activeDockThemeStyle.tintsPlate ? activeDockThemeStyle : .obsidianDark
             let resolution = NotchTheme.resolve(
@@ -224,7 +230,7 @@ struct NotchIslandView: View {
                 tokens: DockThemeStyleTokens.resolve(style: dockStyle, appearance: .dark)
             )
             Color.clear.overlay(alignment: .top) {
-                IslandSurfaceView(driver: bridge.driver, registry: bridge.registry, themeResolution: resolution) {
+                IslandSurfaceView(driver: bridge.driver, registry: bridge.registry, themeResolution: resolution, plate: followDockTheme && activeDockThemeStyle.tintsPlate ? nil : fixedLightInkPlate) {
                     bentoSuiteView
                 }
             }

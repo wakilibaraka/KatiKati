@@ -564,7 +564,8 @@ struct LiquidShapeUniforms: Sendable {
         edgeFeather: Double = 1.1,
         cardNeck: Double = 0,
         earGlowOffset: Double = 0,
-        hairline: Double = 0.14
+        hairline: Double = 0.14,
+        plate: ResolvedNotchSurface? = nil
     ) {
         let dr = dropRadii ?? SIMD2(s.dropRadius, s.dropRadius)
         let auraRGB = LiquidOKLab.toSRGB(L: s.auraL, a: s.auraA, b: s.auraB)
@@ -575,11 +576,12 @@ struct LiquidShapeUniforms: Sendable {
         merge = SIMD4(Float(kNotch), Float(kDrop), Float(max(s.kBezel, 0)), Float(max(neckRadius, 0)))
         glow = SIMD4(Float(max(s.glowIntensity, 0)), Float(max(s.glowFalloff, 0.1)), Float(1.0 / 255.0), 0)
         aura = SIMD4(Float(auraRGB.x), Float(auraRGB.y), Float(auraRGB.z), 0)
-        fill = .zero
+        let base = plate?.baseColor
+        fill = SIMD4(Float(base?.r ?? 0), Float(base?.g ?? 0), Float(base?.b ?? 0), Float(plate?.baseOpacity ?? 1))
         card = SIMD4(Float(max(s.cardHalfWidth, 0)), Float(s.cardTop), Float(max(s.cardHeight, 0)), Float(max(s.cardRadius, 0)))
         card2 = SIMD4(Float(max(cardNeck, 0)), Float(earGlowOffset), Float(s.cardX), Float(s.mainX))
         pulse = .zero
-        hair = SIMD4(Float(hairline), Float(0.5 * scale), 0, 0)
+        hair = SIMD4(Float(plate?.rimOpacity ?? hairline), Float(0.5 * scale), 0, 0)
         let ball = { (x: Double, r: Double, nx: Double, nr: Double) -> SIMD4<Float> in
             let gap = abs(x - nx) - max(r, 0) - nr
             let k = r > 0.05 ? kDrop * min(max(1 - gap / 10, 0), 1) : 0

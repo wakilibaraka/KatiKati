@@ -331,12 +331,15 @@ struct LiveIslandSettingsBlock: View {
             NotchControlsCard()
         } else {
             NotchActivityCard()
-            NotchAppearanceCard()
             NotchLayoutCard()
             SettingsCard(Text("Appearance"), appearance: .quiet) { NotchAnimationPicker() }
             NotchControlsCard()
             DroppyCustomizationCard()
         }
+        NotchAppearanceCard(
+            displayID: activeScreen.flatMap { DisplayIdentity.uuidString(for: $0) },
+            displayName: activeScreen?.localizedName
+        )
         SettingsCard(Text("Focus"), appearance: .quiet) {
             SettingsToggleRow(Text("Focus"), isOn: $timeTravel.focusDeferralEnabled)
             SettingsRow(Text("Suggestions")) {
@@ -443,6 +446,14 @@ private struct NotchControlsCard: View {
 /// NS-2: the notch plate's material. Presets are milled colours, the custom swatch is the owner's own
 /// hex, and transparency defaults to 0 % — solid OLED black with no blur pass behind it.
 private struct NotchAppearanceCard: View {
+    var displayID: String?
+    var displayName: String?
+    @AppStorage(NotchSurfaceAppearance.StorageKey.displays) private var displayAppearances = ""
+    @AppStorage(NotchSurfaceAppearance.StorageKey.favorites) private var favoriteIDs = ""
+    @State private var displayScope = false
+    @State private var search = ""
+    @State private var onlyFavorites = false
+    @State private var expandedPreview = false
     @AppStorage(NotchSurfaceAppearance.StorageKey.preset) private var presetRaw = NotchColorPreset.oledBlack.rawValue
     @AppStorage(NotchSurfaceAppearance.StorageKey.customHex) private var customHex = NotchSurfaceAppearance.defaultCustomHex
     @AppStorage(NotchSurfaceAppearance.StorageKey.transparency) private var transparency = NotchSurfaceAppearance.defaultTransparency
@@ -451,10 +462,36 @@ private struct NotchAppearanceCard: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @State private var appearanceFileError: String?
 
-    private var preset: NotchColorPreset { NotchColorPreset(rawValue: presetRaw) ?? .oledBlack }
+    private var preset: NotchColorPreset { appearance.preset }
+    private var scopedDisplayID: String? { displayScope ? displayID : nil }
+    private var favoritePresets: Set<String> { Set(favoriteIDs.split(separator: ",").map(String.init)) }
+    private var visiblePresets: [NotchColorPreset] {
+        NotchColorPreset.allCases.filter { option in
+            (!onlyFavorites || favoritePresets.contains(option.rawValue))
+                && (search.isEmpty || option.title.localizedStandardContains(search))
+        }
+    }
 
     private var appearance: NotchSurfaceAppearance {
-        NotchSurfaceAppearance(preset: preset, customHex: customHex, transparency: transparency)
+        if let scopedDisplayID, let recipe = NotchSurfaceAppearance.displayRecipes(displayAppearances)[scopedDisplayID] {
+            return recipe
+        }
+        return NotchSurfaceAppearance(preset: NotchColorPreset(rawValue: presetRaw) ?? .oledBlack,
+                                      customHex: customHex, transparency: transparency)
+    }
+
+    private func edit(_ change: (inout NotchSurfaceAppearance) -> Void) {
+        var next = appearance
+        change(&next)
+        if let scopedDisplayID {
+            if let raw = NotchSurfaceAppearance.updatingDisplayRecipe(displayAppearances, displayID: scopedDisplayID, appearance: next) {
+                displayAppearances = raw
+            }
+        } else {
+            presetRaw = next.preset.rawValue
+            customHex = next.customHex
+            transparency = next.clampedTransparency
+        }
     }
 
     var body: some View {
@@ -464,10 +501,45 @@ private struct NotchAppearanceCard: View {
             appearance: .quiet
         ) {
             VStack(alignment: .leading, spacing: 8) {
+                if let displayName, displayID != nil {
+                    Picker("Display", selection: $displayScope) {
+                        Text("All Displays").tag(false)
+                        Text(verbatim: displayName).tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    if let scopedDisplayID, NotchSurfaceAppearance.displayRecipes(displayAppearances)[scopedDisplayID] != nil {
+                        Button("Default") {
+                            if let raw = NotchSurfaceAppearance.updatingDisplayRecipe(
+                                displayAppearances, displayID: scopedDisplayID, appearance: nil
+                            ) { displayAppearances = raw }
+                        }
+                    }
+                }
                 Text("Color Preset").font(.system(size: 13))
-                HStack(spacing: 10) {
-                    ForEach(NotchColorPreset.allCases) { swatch($0) }
-                    Spacer(minLength: 0)
+                HStack {
+                    TextField("Search", text: $search)
+                    Toggle("Favorites", isOn: $onlyFavorites)
+                    Toggle("Favorite", isOn: Binding(
+                        get: { favoritePresets.contains(preset.rawValue) },
+                        set: { enabled in
+                            var ids = favoritePresets
+                            if enabled { ids.insert(preset.rawValue) } else { ids.remove(preset.rawValue) }
+                            favoriteIDs = ids.sorted().joined(separator: ",")
+                        }
+                    ))
+                    Button("Shuffle") {
+                        if let next = visiblePresets.filter({ $0 != preset && $0 != .custom }).randomElement() {
+                            edit { $0.preset = next }
+                        }
+                    }
+                    .disabled(!visiblePresets.contains { $0 != preset && $0 != .custom })
+                }
+                if visiblePresets.isEmpty {
+                    Text("No matches").foregroundStyle(.secondary)
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 32, maximum: 42))], alignment: .leading) {
+                        ForEach(visiblePresets) { swatch($0) }
+                    }
                 }
             }
             .padding(.vertical, 4)
@@ -480,9 +552,10 @@ private struct NotchAppearanceCard: View {
                 valueText: "\(Int((appearance.clampedTransparency * 100).rounded()))%",
                 note: Text("0% keeps the plate solid OLED black; 85% lets the desktop frost through.")
             ) { percent in
-                transparency = percent / 100
+                edit { $0.transparency = percent / 100 }
             }
             SettingsDivider()
+            Toggle("Expand", isOn: $expandedPreview)
             appearancePreview
             HStack {
                 Button("Import", action: importAppearance)
@@ -504,9 +577,10 @@ private struct NotchAppearanceCard: View {
         let surface = appearance.fixedLightInkSurface(
             reduceTransparency: reduceTransparency, increaseContrast: contrast == .increased
         )
+        let radii = expandedPreview ? NotchDesignSpec.openCornerRadii : NotchDesignSpec.closedCornerRadii
         return NotchContinuousMaskShape(
-            topCornerRadius: NotchDesignSpec.closedCornerRadii.topFlaring,
-            bottomCornerRadius: NotchDesignSpec.closedCornerRadii.bottomSquircle,
+            topCornerRadius: radii.topFlaring,
+            bottomCornerRadius: radii.bottomSquircle,
             flaringTopEars: false
         )
         .themedPlate(surface)
@@ -515,7 +589,7 @@ private struct NotchAppearanceCard: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.white)
         }
-        .frame(width: 170, height: 32)
+        .frame(width: expandedPreview ? 250 : 170, height: expandedPreview ? 85 : 32)
     }
 
     private func importAppearance() {
@@ -529,9 +603,9 @@ private struct NotchAppearanceCard: View {
             let bytes = try file.read(upToCount: 4097) ?? Data()
             guard bytes.count <= 4096 else { throw CocoaError(.fileReadCorruptFile) }
             let recipe = try JSONDecoder().decode(NotchSurfaceAppearance.self, from: bytes)
-            presetRaw = recipe.preset.rawValue
-            customHex = recipe.customHex
-            transparency = recipe.clampedTransparency
+            edit { $0 = NotchSurfaceAppearance(
+                preset: recipe.preset, customHex: recipe.customHex, transparency: recipe.clampedTransparency
+            ) }
         } catch {
             appearanceFileError = error.localizedDescription
         }
@@ -559,7 +633,7 @@ private struct NotchAppearanceCard: View {
                     .opacity(preset == .custom ? 1 : 0))
                 .help(Text("Custom"))
         } else {
-            Button { presetRaw = option.rawValue } label: {
+            Button { edit { $0.preset = option } } label: {
                 Circle()
                     .fill(option.baseHex.color)
                     .frame(width: 26, height: 26)
@@ -578,22 +652,20 @@ private struct NotchAppearanceCard: View {
     /// notch immediately wears the picked colour.
     private var customColor: Binding<Color> {
         Binding(
-            get: { NotchHexColor.rgba(customHex).color },
+            get: { NotchHexColor.rgba(appearance.customHex).color },
             set: { newValue in
                 let color = NSColor(newValue).usingColorSpace(.sRGB) ?? .black
-                customHex = String(format: "#%02X%02X%02X",
+                let hex = String(format: "#%02X%02X%02X",
                                    Int((color.redComponent * 255).rounded()),
                                    Int((color.greenComponent * 255).rounded()),
                                    Int((color.blueComponent * 255).rounded()))
-                presetRaw = NotchColorPreset.custom.rawValue
+                edit { $0.customHex = hex; $0.preset = .custom }
             }
         )
     }
 
     private func reset() {
-        presetRaw = NotchColorPreset.oledBlack.rawValue
-        customHex = NotchSurfaceAppearance.defaultCustomHex
-        transparency = NotchSurfaceAppearance.defaultTransparency
+        edit { $0 = NotchSurfaceAppearance() }
     }
 }
 
