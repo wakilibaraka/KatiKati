@@ -420,9 +420,9 @@
     "semantic_hash": "828693f4b26c61123ef7e7b60afe2aef"
   },
   "App/Composition/TeleprompterModel.swift": {
-    "mtime": 1796248360.7552993,
-    "seen": 1796248699.9908202,
-    "ast_hash": "87c9822aeade7b69330c745179cb4a14",
+    "mtime": 1796260550.9392266,
+    "seen": 1796261009.9420512,
+    "ast_hash": "3dcfff774fdb7013be433f3bbb8e20f1",
     "semantic_hash": ""
   },
   "App/Composition/TilingEngine.swift": {
@@ -1008,9 +1008,9 @@
     "semantic_hash": "76901a4b3d6e8bfc6ff0eba7825639ae"
   },
   "App/Scenes/Notch/NotchMusicPanel.swift": {
-    "mtime": 1796260092.9905217,
-    "seen": 1796260107.418476,
-    "ast_hash": "ff9e140081ebbb236f4e3a59607860d9",
+    "mtime": 1796260156.5054374,
+    "seen": 1796261009.942215,
+    "ast_hash": "920f1832f9264db443ed55249d054d50",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchNotificationsPageView.swift": {
@@ -1248,9 +1248,9 @@
     "semantic_hash": "4eae51be476cc4a8a78c1273c3c3e8a8"
   },
   "App/Scenes/TeleprompterView.swift": {
-    "mtime": 1796248360.7673159,
-    "seen": 1796248699.99151,
-    "ast_hash": "ae09054a293c5d9b0a9bbd7315a09884",
+    "mtime": 1796260926.5410464,
+    "seen": 1796261009.942278,
+    "ast_hash": "0334b4ddbf9b2865306b94fcf44790d5",
     "semantic_hash": ""
   },
   "App/Scenes/TranslateCardView.swift": {
@@ -2388,9 +2388,9 @@
     "semantic_hash": "daf64191f0c639e5161dfb8bf3b7ce96"
   },
   "Core/Support/Teleprompter.swift": {
-    "mtime": 1796248360.7653167,
-    "seen": 1796248699.9922931,
-    "ast_hash": "6b94a20454bf500749c160ac73be8dc0",
+    "mtime": 1796260434.5244458,
+    "seen": 1796261009.9425669,
+    "ast_hash": "eca95388ad90ad063c2f2490e088276a",
     "semantic_hash": ""
   },
   "Core/Support/TilingGaps.swift": {
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796260030.0368264,
-    "seen": 1796260107.4194958,
-    "ast_hash": "7f8634d31856f83422c97b32ca37215a",
+    "mtime": 1796260944.56589,
+    "seen": 1796261009.943527,
+    "ast_hash": "093e57031db69207d7e05c940d335abc",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -11580,15 +11580,39 @@
     "semantic_hash": ""
   },
   "Core/Support/PlayerPresentation.swift": {
-    "mtime": 1796259980.4037693,
-    "seen": 1796260107.418731,
-    "ast_hash": "d874211fade10fda5fb818c3fa0b884c",
+    "mtime": 1796260207.649714,
+    "seen": 1796261009.9425,
+    "ast_hash": "7965a1d473a27e4b7ade226ce772433d",
     "semantic_hash": ""
   },
   "Tests/Unit/PlayerPresentationTests.swift": {
     "mtime": 1796259980.892,
     "seen": 1796260107.419093,
     "ast_hash": "2ac01bb2ca12d236e65b48d4a7716741",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-7/observations.md": {
+    "mtime": 1796260512.218497,
+    "seen": 1796261009.9435399,
+    "ast_hash": "5fbe435c6b2103e8ea4d6b59634dc671",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-7/player-cover-shelf.png": {
+    "mtime": 1796260495.2371697,
+    "seen": 1796261009.943817,
+    "ast_hash": "c3132f09d59daaf55bd6ba6b9e83668f",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-7/player-standard.png": {
+    "mtime": 1796260495.232265,
+    "seen": 1796261009.943818,
+    "ast_hash": "17dd7f2d3b82deb3d8124e415bd477f5",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-7/player-vinyl.png": {
+    "mtime": 1796260495.2347763,
+    "seen": 1796261009.943819,
+    "ast_hash": "f3231af829ad303754a826cf2bdecd1e",
     "semantic_hash": ""
   }
 }
