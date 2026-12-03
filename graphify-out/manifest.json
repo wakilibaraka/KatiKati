@@ -450,16 +450,16 @@
     "semantic_hash": "904215081c1a07c1ab8bc2266e62424c"
   },
   "App/Composition/WallpaperEngine.swift": {
-    "mtime": 1796298685.2032974,
-    "seen": 1796298828.1249092,
-    "ast_hash": "87d47dedba3c72bbcffd83665e8c0aac",
+    "mtime": 1796322205.4205055,
+    "seen": 1796324528.634188,
+    "ast_hash": "8c03287c0d5b5d44379148ce94add8ca",
     "semantic_hash": ""
   },
   "App/Composition/WeatherService.swift": {
-    "mtime": 1795545675.3776524,
-    "seen": 1796236617.651718,
-    "ast_hash": "34927f1e831408c2d9f120ce06d892d7",
-    "semantic_hash": "34927f1e831408c2d9f120ce06d892d7"
+    "mtime": 1796323072.0486765,
+    "seen": 1796324528.63419,
+    "ast_hash": "d3bb3cb61ac0790c7cc6aa74d68f67e2",
+    "semantic_hash": ""
   },
   "App/Composition/WindowLayoutRestoreController.swift": {
     "mtime": 1795911759.17732,
@@ -858,9 +858,9 @@
     "semantic_hash": "4b19f91bad3ca2ac9c0f4adeb8642006"
   },
   "App/Scenes/Edge/DeckViews.swift": {
-    "mtime": 1796307304.0014932,
-    "seen": 1796307864.9046981,
-    "ast_hash": "02e1cfc15202330927451f3244622c5a",
+    "mtime": 1796323098.4537919,
+    "seen": 1796324528.6343648,
+    "ast_hash": "8f1a8dd0e56a4bb54b8509a74a499cde",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/NoteSheetView.swift": {
@@ -1122,10 +1122,10 @@
     "semantic_hash": "336cbfa6769f9a32f2bea78a84b85725"
   },
   "App/Scenes/SettingsAppearancePane.swift": {
-    "mtime": 1796048296.209269,
-    "seen": 1796236617.65225,
-    "ast_hash": "338da8e1fc41e6ea3bfb47fb660cd024",
-    "semantic_hash": "338da8e1fc41e6ea3bfb47fb660cd024"
+    "mtime": 1796322206.849682,
+    "seen": 1796324528.6345658,
+    "ast_hash": "8295a5cc6769c5837a11ceec5f7a7b0c",
+    "semantic_hash": ""
   },
   "App/Scenes/SettingsCard.swift": {
     "mtime": 1796048461.9199429,
@@ -2430,10 +2430,10 @@
     "semantic_hash": "cd97cac05cd3a7f28f954a13e46f8f4c"
   },
   "Core/Support/WallpaperSelector.swift": {
-    "mtime": 1796044719.305173,
-    "seen": 1796236617.653028,
-    "ast_hash": "bba01a29eb88c7285aaa500a2683efc9",
-    "semantic_hash": "bba01a29eb88c7285aaa500a2683efc9"
+    "mtime": 1796320616.189035,
+    "seen": 1796324528.635159,
+    "ast_hash": "7ae986b01fd9c9c2c4516031ffc34ed0",
+    "semantic_hash": ""
   },
   "Core/Support/WeatherCache.swift": {
     "mtime": 1795545666.9566681,
@@ -4075,10 +4075,10 @@
     "semantic_hash": "23ee01802ca8483d8b31acaa69dd65cd"
   },
   "Tests/Unit/SolarPhaseTests.swift": {
-    "mtime": 1796044719.3202827,
-    "seen": 1796236617.6540449,
-    "ast_hash": "bf9fb86c2b75d619a72431a6cfe79a08",
-    "semantic_hash": "bf9fb86c2b75d619a72431a6cfe79a08"
+    "mtime": 1796320625.4790072,
+    "seen": 1796324528.6356711,
+    "ast_hash": "1cd314f5fa04b6db8bb52a9ab84b8051",
+    "semantic_hash": ""
   },
   "Tests/Unit/StackAndContextTests.swift": {
     "mtime": 1791999130.954192,
@@ -7061,9 +7061,9 @@
     "semantic_hash": "54c8748118e5357c57fd85a1ef8a20b0"
   },
   "App/Composition/WindowDrawerController.swift": {
-    "mtime": 1796307236.3581688,
-    "seen": 1796307864.9045959,
-    "ast_hash": "1afeedd15f92d22ffa5bbe0b3efdaf3d",
+    "mtime": 1796323059.9215994,
+    "seen": 1796324528.634197,
+    "ast_hash": "f866502d24c099c199acf3d4a46a782f",
     "semantic_hash": ""
   },
   "App/Composition/WindowStripController.swift": {
@@ -8453,9 +8453,9 @@
     "semantic_hash": "edfb084fe16e9a258f9c8b3ae120c82a"
   },
   "App/Scenes/Edge/SideDeckDashboardView.swift": {
-    "mtime": 1796307187.1143918,
-    "seen": 1796307864.904706,
-    "ast_hash": "bc8c4bb790b0873cb31869bbf113127f",
+    "mtime": 1796323030.0335248,
+    "seen": 1796324528.634381,
+    "ast_hash": "0777b0f825e99b3d313d25f3aa653578",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/SideDeckDictionaryPane.swift": {
@@ -8471,15 +8471,15 @@
     "semantic_hash": "aefbf868e5eb62d896dc667ae14686fb"
   },
   "App/Scenes/Edge/SideDeckHandleWindow.swift": {
-    "mtime": 1796307115.9195426,
-    "seen": 1796307864.9047081,
-    "ast_hash": "4b1f43d6e6f6e09bcd08de54cb8cebdd",
+    "mtime": 1796323025.3252597,
+    "seen": 1796324528.6343849,
+    "ast_hash": "10d3560ae6eb9d0bdd1649aebcbe88d2",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsSideDeckPane.swift": {
-    "mtime": 1796307606.0044146,
-    "seen": 1796307864.904781,
-    "ast_hash": "9c132558de283b896f9c1aeb29a407dd",
+    "mtime": 1796323030.9853876,
+    "seen": 1796324528.634581,
+    "ast_hash": "21be62d9fb73a778bce3d52d5cc684f3",
     "semantic_hash": ""
   },
   "Core/Support/DevCacheCatalog.swift": {
