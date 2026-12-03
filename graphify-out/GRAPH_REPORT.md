@@ -6,12 +6,12 @@
 - Unclassified: 30 file(s) not represented in the graph (top: (none) 9, .csv 7, .plist 2)
 
 ## Summary
-- 37780 nodes · 104960 edges · 823 communities (712 shown, 111 thin omitted)
-- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 15885 edges (avg confidence: 0.86)
+- 37781 nodes · 104972 edges · 815 communities (719 shown, 96 thin omitted)
+- Extraction: 85% EXTRACTED · 15% INFERRED · 0% AMBIGUOUS · INFERRED: 15896 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dbb203e8`
+- Built from commit: `dbe5966c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -32,7 +32,7 @@
 - DockStripView
 - CreditsTests
 - Foundation
-- InMemoryCredentialStore
+- OAuthCredentials
 - Codable
 - 1. Executive Summary Table (All 13 Pillars)
 - TileEnv
@@ -71,12 +71,12 @@
 - DockEvent
 - DebugSwitch
 - NotchDownloadsPage
-- LiveActivityFeed
+- URL
 - LiquidNotchShellView
 - WindowLiftAvoidanceController
 - BarSection
 - WindowLiftAvoidanceTests
-- GestureClassificationReducer
+- Bool
 - LauncherPanelController
 - ProviderID
 - Error
@@ -114,7 +114,7 @@
 - ProviderID
 - BarMacro
 - FunNotchEarWidget
-- .body
+- PeripheralWidgetLayoutStyle
 - EdgeBarPanelController
 - .panelCurrentScreen
 - MusicDesktopWidgetPreset
@@ -127,14 +127,14 @@
 - MissionControlSession
 - PerAppAudioEngine
 - LiveEvent
-- StorageScanService
+- WallpaperWidgetConfig
 - DisplayArrangement
 - LiveSurfaceRoutingTests
-- BackgroundAppClassifier
-- MusicCardLayout
+- BackgroundActivityDeckView
+- MusicSurfaceTheme
 - WidgetPanelController
-- DeckViewModel
-- LoadoutProfile
+- View
+- AIProviderKind
 - FakeClient
 - SideDeckConfig
 - LaunchAtLoginState
@@ -152,7 +152,7 @@
 - 1. Executive Summary Table (All 13 Pillars)
 - DesktopWidgetPanelController
 - GlobalHotKeyMonitor
-- HydrationController
+- Quicklink
 - WidgetPreset
 - TileKind
 - LauncherChip
@@ -162,7 +162,7 @@
 - StripOrderStore
 - .isEligible
 - DockFriendContact
-- LiveIslandDockCapsule
+- NowPlayingTapPreset
 - TendederoClotheslineController
 - ProviderClientTests
 - DesktopAutoStackCategory
@@ -170,9 +170,9 @@
 - FunNotchGrid
 - WeatherIPadChip
 - IconShaderPreset
-- .file
+- Window
 - IslandPresets.swift
-- Bool
+- DesktopBoxStore
 - .evaluate
 - DesktopFolderBoxView
 - PinnedFolderStore
@@ -185,29 +185,29 @@
 - DesktopInteractionLock
 - WidgetTallTests
 - PanelVisibilityState
-- .contains
+- LiveEvent
 - FolderGridCell
 - WindowLiftAvoidance
 - SettingsTab
 - PermissionRecoveryCoordinator
-- MusicDesktopWidgetInteractionTests
+- 1.2 Wishlist item → reality
 - FinderNewWindowTargetTests
 - DockRGBA
 - IntentFeedbackState
 - SideDeckTab
 - WindowSwitcherController
 - DockWindowManager
-- NowPlayingState
+- LiveActivityFeed
 - LockScreenMusicCardController
 - ClaudeApprovalService
 - EdgeBarPrefs
-- DragLandingPlanTests
-- .capture
+- DragLandingFlight
+- GlanceAccount
 - LiveIconKind
 - ChipPanelController
 - SystemResizeCursor
 - AppearanceTheme
-- .closeFolderPopup
+- SnapGridDensity
 - .build
 - .showWelcomeWindow
 - String
@@ -221,7 +221,7 @@
 - StorageVolumeCapacity
 - MessagingAppStore
 - GestureActionTarget
-- ClaudeHookConfig
+- WindowSnapTests
 - View
 - TickerFeed
 - LoopbackPageTexts
@@ -237,14 +237,14 @@
 - keyGuardTapCallback
 - Content
 - KeepAwakeService
-- DesktopPerformanceSettings
+- DesktopPerformanceSettingsCard
 - AppNameRegistry
 - DragConversionPlanTests
-- Transport
+- FakeClient
 - MissionControlSurface
 - .accent
-- DockTelemetryFeed
-- DisplayTilingProfile
+- SystemMonitorController
+- DockHoverAnimationStyle
 - WebDAVBackupService
 - BatteryStatus
 - DriveVolume
@@ -257,7 +257,7 @@
 - CameraMirrorService
 - String
 - WebDAVClient
-- DownloadStallDetector
+- DownloadResumeRecord
 - Bool
 - PowerFacts
 - AppLanguageOption
@@ -265,7 +265,7 @@
 - CredentialStore
 - QuickAddState
 - NotesSyncPlanTests
-- 2. Complete 24-Item Code-Grounded Status Matrix
+- SnapDragMonitor
 - .items
 - ChipPanelModel
 - RadialDialPanelController
@@ -274,33 +274,33 @@
 - RegionalProvidersTests
 - SpotifyAuthService
 - DailyHelpersService
-- FolderContentsLoader
+- .sorted
 - SurfaceTimeTravelCoordinator
 - DeckState
-- DockUtilitiesClusterView
+- NotchPanelCoordinator
 - PreVerdict
 - ScanAdmissionDecision
 - .parseBilling
 - DownloadsMonitor
-- DragCarrierGeometryTests
+- QuotaContractTests
 - NotchDesign
 - PermissionEvent
 - DevCacheReading
-- DockWidgetStyle
+- DeckButton
 - DockSnapshot
 - LoopbackListener
 - QuitAppRules
 - .body
 - DiskUsage
-- .project
-- StopwatchModel
+- DesktopManualStack
+- Verdict
 - DownloadItemState
 - MusicGlassCardView
 - .write
 - benchtool.swift
 - ConfiguredWidgetPlanningTests
 - SparkleUpdateService
-- DrawerCapsulePager
+- SnapPosition
 - TorrentEngine
 - WindowStatus
 - WijetiWidgetPreset
@@ -312,7 +312,7 @@
 - NotificationLedger
 - .uuidString
 - 功能
-- BackupValue
+- SettingsBackupTests
 - MultitouchPoint
 - DockDevicesFeed
 - AccessibilityPermissionModel
@@ -320,55 +320,55 @@
 - TerminalThemePreset
 - IslandSurfaceView
 - String
-- Double
+- AutoHideToggleMenuModel
 - TimeInterval
 - AppTrackerCGWindowSnapshot
 - SettingsBackupServiceTests
 - DesktopWidgetChromeView
 - FinderAppleEventMatcherTests
 - .isWithinAllowedBoundary
-- .stripEntryContent
+- WindowSubscriptionLedgerTests
 - ModernUtilitySquircleIcon
 - MenuSearchEntry
 - WindowDisplayAttribution
 - Verdict
 - package_release.sh
-- StripDropRouting
+- KeyGuard.swift
 - HubScheduleRule
 - SettingsBackupService
 - RadialDialGeometryTests
 - String
 - .evaluate
-- GlanceCredit
+- NSView
 - CodexUsageParserTests
 - ControlCenterGlassStyle
 - DriveMenuBarItem
 - ClockChip
 - DragShakeWatcher
-- ClaudeApprovalService
+- .badge
 - DesktopAssetStore
 - StripContextMenuZoneTests
 - Decodable
 - LauncherIconStyle
 - StripScrollService
 - KeptAppStore
-- DesktopQuickCaptureStore
-- MusicSurfaceTheme
+- GestureDispatchRoute
+- DockResourceFeed
 - ManualPanelHostTests
 - LocalizedTextsTests
 - HabitStreakStore
 - live_check_input_hygiene.py
 - ClipboardMonitor
-- Binding
+- DesktopBoxAppearancePopover
 - AgentUsageService
 - DockAppGroup
 - WindowInspectorController
-- Control Centre → Quick Settings Hub (`CC-1` → `CC-5`)
+- ChipPillMetricsTests
 - String
 - MusicArtworkPalette
 - IslandSlotSet
 - DockGlassRefractionObserver
-- IdentityDecision
+- WindowDrawerView
 - TaskList
 - UsageHTTPClient
 - LauncherPrefs
@@ -377,7 +377,7 @@
 - AutomationCommandTests
 - .isDelegated
 - String
-- PermissionOnboardingTests
+- SnapPickerController
 - .plan
 - AgentLifecycleEvent
 - DesktopSearchResult
@@ -393,8 +393,8 @@
 - ControlCenterLayout.swift
 - .copyVerifiedTree
 - WindowSwitcherStyle
-- ObservationAdmissionGate
-- UpdateControlStub
+- WindowInventoryAnomalyLog
+- TrashGridPopupView
 - .parseRows
 - RadialDialWedgeView
 - NotificationSlot
@@ -402,13 +402,13 @@
 - TasksController
 - ClockChipContentTests
 - DockSwipeEventPoster
-- Step
+- DockHoverPreviewPreset
 - DayProgress
 - PreferencesAndLedgerTests
-- HyperkeyTapAction
+- KeyModifierDoubleTapDetector
 - DockWindowManagerTests
 - AppIconPresentationPreset
-- DockStripView
+- StripWheelScroll
 - AXElementCache
 - ControlCenterPanelController
 - NowPlayingProgressTests
@@ -420,12 +420,12 @@
 - ScrollReverserEventTapThread
 - FunNotchDialSession
 - DesktopSolarTerm
-- 4.4 Findings from this investigation (verified unless marked)
-- NotchContinuousMaskShape
+- HubSwitchID
+- SnapshotStatus
 - WindowTitleTooltip.swift
 - WindowLiftRecoveryEntry
 - FinderTrashClient
-- StorageItem
+- CleanupCandidate
 - FocusFollowService
 - NotificationEvaluatorTests
 - AccountRepository
@@ -435,7 +435,7 @@
 - TeleprompterModel
 - NotePaletteEntry
 - StripResizeGripView
-- .eventRows
+- CommandTabShared
 - Verdict
 - HyperkeyService
 - Phase 7.3 player variants — receipt — 2026-12-03
@@ -446,10 +446,10 @@
 - DockBadgeReader
 - FrontmostWindowGeometryObserver
 - RecentlyClosedList
-- DateCalculator
-- Bool
-- String
-- DesktopCapsuleView
+- Phase 4 — Genuine wishlist gaps
+- DrawerCapsulePaging
+- ResizeCursorGlyph
+- CodingKey
 - SystemPreviewTabsView
 - IslandPath.swift
 - Scene
@@ -467,11 +467,11 @@
 - UninstallerEntry
 - YearProgress
 - Note
-- FunNotchLayoutCase
+- .mainWindowID
 - live_check_side_deck.py
 - .fallbacks
 - ScreenEdgeTopology
-- AgentLimitWindow
+- AIUsageAlert
 - steps
 - live_check_wallpapers.py
 - LocalizedTextsTests
@@ -479,8 +479,8 @@
 - FullscreenIntentDecision.swift
 - FunNotchTileKind
 - TerminalTabs
-- WheelScrollInterceptorView
-- .loadRules
+- WheelAction
+- SettingsCoordinator
 - FunNotchDialView
 - LauncherSearchPosition
 - Bool
@@ -488,25 +488,25 @@
 - ShelfTrayKind
 - MediaKeyTapShared
 - .verdict
-- ChipView
+- PinnedFolderCoverStore
 - live_check_tiling_presets.py
-- IdleAppAction
+- NotchTrackPillModel
 - AppMembershipProjectionTests
 - FocusFollowPolicy
 - .recognise
 - AppOpeningTests
 - ForwardingView
-- FocusTimerController
+- TrashStateReducer
 - LiquidAgentHub
 - ShortcutToastPresenter
-- LiveSurface
-- FluidRailBody
+- LiveEventMatrixTests
+- Shape
 - ScrollWheelDeltas
 - .mainWindowIdentifiableBundleIDs
 - .suspendInput
 - StripHoverResolutionTests
-- DroppyFileTrayItem
-- WeatherChipPreset
+- EdgeStyleTokens
+- NowPlayingPreset
 - MediaResolveService
 - FunNotchFocusPhase
 - SelectionAction
@@ -518,78 +518,77 @@
 - FullscreenIntentEventBridge
 - SettingsSearchIndex
 - FunNotchFocusBlocker
-- .login
+- .resolve
 - StripDropRoutingTests
 - .parse
 - .seal
 - NotificationPlacementRule
 - DesktopSearchService
 - WindowTitleSettle
-- DockWingHostView
+- DockWidgetStyle
 - Features
-- DockStyleTests
+- BarLayoutMode
 - MockWebDAVURLProtocol
 - SettingsStagePanels.swift
-- .read
+- Scope in
 - TerminalPanelModel
 - .record
 - DesktopCapsuleMode
 - WiFiVolumeFABView
 - .itemKinds
 - NotchHoverMachineTests
-- FileQuery
+- SharedWiFiMonitor
 - Int
 - DockSnapshot
-- ShelfCardPresentation
-- MenuBarStatModel.swift
+- DesktopStackPopoverView
+- HubAppearancePreset
 - NotesSyncService
-- Task
+- WindowBorderController
 - AgentProcess
-- .poll
+- MixSession
 - LoopbackRedirectTests
-- .dismissWindowTitleTooltip
 - DockAppGroupStore
 - FunNotchScreenshotCatcher
 - Env
 - MRCommand
-- MusicQueueFetcher
+- ScreenTimeFlyoutView
 - WeatherPreviewCard
 - String
 - UVLevel
 - TerminalPanelController
 - Runtime
 - ChipPressGestureModifier
-- ClipboardCaptureMode
+- UnsmoothedLabel
 - WidgetPagerDotsStrip
-- NotesSyncIndex
+- .info
 - NotchStageTransition
 - MissionControlPresence
-- MessagingWindowOrderingTests
-- MusicWallpaperStyle
+- .reconcile
+- MissionControlReadiness
 - PermissionOnboardingView
-- DockPreviewCard
-- CodingKeys
-- NotchStoragePage
+- WidgetLook
+- WeatherCarouselSlotMode
+- String
 - NotchDownloadsPage
-- CleanerService
+- DevicePollOutcome
 - DiagnosticReport
 - PermissionOnboardingTests
 - NotchMusicGlow
-- .frontmostLiftCandidate
-- NotchPeripheralsPageView
+- PeripheralBadgeState
+- AudioOutputSwitcher
 - .entries
 - IdleAppNotifier
 - SpaceTransitionController
-- ClipboardAudioEvent
+- SettingsGlowSchedule
 - ChipSnapshotter
-- .body
+- DictionaryEntry
 - PopChip
-- ShelfChip
+- .cardFrameHeight
 - WeatherDayPoint
 - Mode
-- SettingsWindowContent
+- SettingsTabState
 - WindowDisplayTitleTests
-- CodingKey
+- FinderAutomationStatus
 - DrawerCapsuleScrollView
 - MediaResolveOptions
 - .make
@@ -601,64 +600,64 @@
 - MediaResolveState
 - GestureMonitorInstaller
 - BuildProvenanceTests
-- .runIfRequested
+- .unread
 - RunningDotEdge
 - DesktopSearchPanelController
 - LauncherOrbController
-- DockPanelMaterial
+- ShelfBatchTransformAction
 - ClipEntry
-- SideDeckStorageView
+- RadialDialPageID
 - CGFloat
 - SettingsWindowController
 - DockLayeringMode
 - DockWidgetPresetType
 - subprocess
-- GesturePreviewStage
+- BackupValue
 - ObservableObject
 - TeleprompterScroll
-- WeatherCacheTests
+- .capture
 - DockVpnFeed
 - NotchIslandView
 - NotchTrackPillContent
-- DesktopThumbnailCache
+- FinderTrashOutcome
 - attributes
 - GreenButtonSettingsBlock
 - TeleprompterView
 - ShelfTrayArt
 - .resizeImage
-- TaskbarScreenPlacement.swift
+- DesktopCanvasConfig
 - HubModuleTests
 - WidgetEditOverlay
-- 2026-10-18 — live walk of the redesigned Settings window and the vertical dock rails
+- EdgeNotesPopupController
 - .parseSFL
 - .clean
-- .entry
+- IslandKeylineSetting
 - steps
 - Failure
 - IslandDisplayTopology
 - graphify_autocommit.sh
 - ShelfItem
 - NotesSyncFolder
-- HyperkeyEngineTests
+- WindowTitleTooltipView
 - StripBlockLandingTests
-- .name
+- .parseDeviceAuthorization
 - NotchDesignSpecTests
 - DrawerOrderStore
 - .shouldTick
 - LinkReaderModel
 - Placement
 - DesktopSearchProvider
-- TaskDue
+- .display
 - SyncPassSchedulerTests
 - BackupSettingsBlock
-- DesktopCaptureEntry
+- DesktopQuickCaptureStore
 - .updateMessagingContext
-- TerminalThemePreset
+- SnapPreviewStyle
 - WidgetPreset
 - StripDisplayFilter
 - PlayerVariant
-- NotchStageDecision
-- Bookmark
+- planLabel
+- CodingKeys
 - FullscreenIntentRefreshCoalescer
 - body
 - pathlib
@@ -666,11 +665,11 @@
 - StripPointerBoxTests
 - DesktopSearchPanelView
 - ClipboardFlyoutView
-- NotesStore
+- .clamped
 - SearchPathFilter
 - .make
 - DockDrivesFeed
-- Selection
+- RadialMouseTrigger
 - TaskbarScreenPlacementTests
 - RadialDialView
 - .run
@@ -679,18 +678,18 @@
 - HoverPollThrottle
 - TaskbarPerDisplaySeedController
 - StoreError
-- StripPlacementMap
+- HoverStyle
 - .make
 - .request
 - json
-- Verdict
-- WelcomeGuideSetting
-- .add
+- .release
+- WelcomeGuideStep
+- DiscordPresence
 - StorageScanRunGate
-- USBEjectPillModel
+- DailyHelpersService
 - .matchScore
 - Text
-- CountdownUrgency
+- WindowStripController
 - GestureDispatcher
 - ConfiguredRingTextTests
 - StripEntranceModifier
@@ -705,34 +704,34 @@
 - .evaluate
 - BluetoothRuneGeometry
 - DirectoryWatcher
-- Action
+- AgentBudgetPreset
 - BarLayoutMode
 - Bookmark
 - KatiKati modular notch upgrade
 - .rows
-- .themeStrokeWidth
+- .code
 - RadialDialTheme
 - check_input_hygiene.py
 - DictionaryPanelController
-- ShelfFloatingCardView
+- ShelfGridPopupView
 - CodingKeys
 - LoopbackSignInRace
-- ShortcutChord
+- PowerNotificationKind
 - OverviewRouter
-- DockClipboardUtilityHostedView
-- StorageCategory
-- DockFocusModelTests
-- SnapPosition
+- InventoryAdmissionProbeVerdict
+- MotionTests
+- WidgetHUDDensityMode
+- SnapPickerModel
 - MediaQuality
 - MacDockWindowLevel
 - NotificationHistoryEntry
 - FileReachability
 - WelcomeGuideView
-- TaskbarScreenPlacement
+- WindowsFlyoutView
 - SideDeck replatform — runtime evidence (2026-11-25)
 - CodingKeys
 - Debounce
-- .run
+- .stored
 - .resolveTopology
 - BlankDesktopClickMonitor
 - .loadNodes
@@ -741,31 +740,30 @@
 - UnitBezierEase
 - SettingsGroup
 - .frame
-- FastingProtocol
+- .setDeckYRatio
 - ScreenTimeController
-- WelcomeGuideStep
+- KeyAudioSoundpack
 - Environment
 - .mask
 - Motion
-- Control Centre — dock-anchored pass (2026-11-25)
+- .startTime
 - Control Centre on the edge host — presets, drag, Reduced Motion, AX
 - .card
-- TasksStore
+- BluetoothListeningMode
 - build_and_run.sh
 - RunningApplicationStore
-- MenuHostNSView
-- CodingKeys
+- .screens
+- ActionKind
 - MRARepeatMode
 - StubBadgeReader
 - ValidationStage
-- .desiredUnitKeys
+- Wave `LQ-4` — Activities, 3D AirPods, Draggable HUD & Double-Click Tray
 - MenuBarHubPanelController
 - .generation
 - KatiKati — Baseline Rules (Phase 0 import contract)
-- FunNotchSiteBlocklist
-- TrashGridPopupView
+- Lanes (what each owns)
+- FinderTrashTests
 - .rule
-- BackgroundActivityIconMode
 - DesktopSearchModel.swift
 - NotchMirrorPageView.swift
 - MediaResolverFailure
@@ -773,38 +771,35 @@
 - TeleprompterView.swift
 - Item
 - OAuthFlowsTests
-- ShortcutCategory
+- LauncherScrollDirection
 - SettingsPageSection
-- 1. Control Centre dropdown ↔ Creative Hub, both directions
+- RadialTrackpadEdgeTrigger
 - FolderPrimaryAction
-- .card
+- RadialTriggerMode
 - contact_links
-- Hybrid Remediation and Wishlist Plan
-- .confirm
-- NotificationMoveGuard
+- KatiKati Consolidation Wishlist Audit & Easiest → Hardest Roadmap
+- AccessoryKind
+- NotificationTarget
 - MusicQuickControlsPopoverController
 - Page fit — the five pages past the 1074 pt clamp, brought inside it (2026-10-15)
 - String
-- ChipMenuPresenterKey
-- Failure
+- NotesError
+- Mode
 - CalendarPanelModels.swift
-- AgentPricing
+- 6. Phases 50–58 — new features (each slice ≤ ~300 lines; "Est." is a first guess)
 - AppearanceMode
 - Phase 6 Log: Settings Layout Tab, Welcome Step & Polish
 - Settings taxonomy
-- ShortcutRecorderButton
+- RestoreOutcome
 - verify_release_hashes.sh
 - MRClient
 - Control Centre in the menu bar — parity with the edge host
 - DictionaryTerminalSettingsTests
 - TEDockGlassEffectObservation
-- .clamped
 - Settings sweep — baseline (2026-10-15, installed Release 0.17.0 (51))
-- .hex
-- String
+- DesktopFestival
 - Aesthetic — photographic time-of-day pack
 - UsageLimitsContainer.swift
-- FullscreenIntentHandoffGate
 - test_install_rollback.sh
 - .shouldRetainMissingFallback
 - .prunableDeadWindowKeys
@@ -819,10 +814,9 @@
 - BadgeUptimeBox
 - main.swift
 - StackGridLayout
-- WelcomeGuideOnboardingTests
-- Control Centre presets — shipped panel, one screenshot each
-- Outcome
-- BottomEdgeChoice
+- NotchMetrics
+- ShortcutsTests.swift
+- MusicArtworkPalette
 - Phase 3 live display check · 2026-12-02
 - Wijeti integration
 - ContainerFile
@@ -843,29 +837,29 @@
 10. `NSScreen` - 222 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Phase 2 · Replace AI with Activity, Limits, and Issues` --references--> `NotchAIPageView`  [INFERRED]
+  Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md → App/Scenes/Notch/NotchAIPageView.swift
+- `Phase 7 · Music and lyrics` --references--> `AudioOutputMenu`  [INFERRED]
+  Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md → Platform/SystemStatus/AudioOutputSwitcher.swift
 - `Defect found and fixed` --references--> `SettingsButtonRow`  [INFERRED]
   Docs/Plans/SIDEDECK_RUNTIME_EVIDENCE.md → App/Scenes/SettingsCard.swift
 - `2. What each page gave up — cards, not controls` --references--> `SettingsRowPair`  [INFERRED]
   Docs/Archive/Planning/evidence/2026-10-15-page-fit/README.md → App/Scenes/SettingsCard.swift
 - `4. One drift found and fixed (rule 1)` --references--> `SettingsRowPair`  [INFERRED]
   Docs/Archive/Planning/evidence/2026-10-15-page-fit/README.md → App/Scenes/SettingsCard.swift
-- `Still gated, named in the matrix` --references--> `LiveEvent`  [INFERRED]
-  Docs/Plans/NotchPresetEvidence/live/phase-8/observations.md → Core/Support/LiveEventDetector.swift
-- `Wave `LQ-5` — Opt-In Extras (Sports, Video-in-Island, Lock Screen, Notifications)` --references--> `LiveEventCenter`  [INFERRED]
-  Docs/Plans/LIQUID_NOTCH_PORT_PLAN.md → App/Composition/LiveEventCenter.swift
 
 ## Import Cycles
 - None detected.
 
-## Communities (823 total, 111 thin omitted)
+## Communities (815 total, 96 thin omitted)
 
 ### Community 0 - "SettingsLayoutPane"
-Cohesion: 0.02
-Nodes (236): .body, BehaviourSettingsBlock, .body, .fullscreenIntentNote, DesktopWindowSettingsBlock, .body, DockLayeringSettingsBlock, .body (+228 more)
+Cohesion: 0.01
+Nodes (290): DesktopCanvasManager, .body, BehaviourSettingsBlock, .body, .fullscreenIntentNote, DesktopWindowSettingsBlock, .body, DockLayeringSettingsBlock (+282 more)
 
 ### Community 1 - "GlanceAccount"
 Cohesion: 0.05
-Nodes (29): Array, HeadlineCandidate, headlineRank(), GlanceAccount, GlanceModel, GlanceRow, GlanceSeverityStep, overviewAccountIDPrecedes() (+21 more)
+Nodes (23): Array, HeadlineCandidate, headlineRank(), ClaudeCodeMoodTests, Expectation, Mood, asleep, dancing (+15 more)
 
 ### Community 2 - "App Tracker & AX Cache"
 Cohesion: 0.02
@@ -876,72 +870,72 @@ Cohesion: 0.03
 Nodes (51): DrawerPlacement, left, right, CursorPopoverGeometry, CursorPopoverInsets, .metrics, PanelGeometry, DockWingPanelLayout (+43 more)
 
 ### Community 4 - "IslandSurfaceDriver"
-Cohesion: 0.07
-Nodes (45): .stageWidth, absorbsBubble(), appearEdges(), bubblePose(), Core_followingClipCGPath(), Core_frameAt(), Core_leadJoin(), Core_retargetPress() (+37 more)
+Cohesion: 0.08
+Nodes (41): absorbsBubble(), appearEdges(), bubblePose(), Core_followingClipCGPath(), Core_leadJoin(), Core_retargetPress(), Core_retargetShape(), IslandBubblePose (+33 more)
 
 ### Community 5 - "MusicSurfaceConfig"
 Cohesion: 0.04
-Nodes (46): .edgeMargin, .snapGap, .card, .theme, .theme, LockScreenCalendarCard, .hasFullAccess, LockScreenStackView (+38 more)
+Nodes (58): DesktopVinylBoxView, .assignment, .body, .layout, .body, .card, .theme, .theme (+50 more)
 
 ### Community 6 - "DeviceLoginChallenge"
-Cohesion: 0.03
-Nodes (42): OAuthCredentials, CodexDeviceLogin, .headers, DeviceLoginChallenge, DeviceLoginError, declined, .errorDescription, expired (+34 more)
+Cohesion: 0.05
+Nodes (24): CodexDeviceLogin, .headers, DeviceLoginChallenge, DeviceLoginError, declined, .errorDescription, expired, malformedResponse (+16 more)
 
 ### Community 7 - "DockAccentSpec"
-Cohesion: 0.03
-Nodes (69): .hoverAnimation, .pressAnimation, .sampledAccentHexes, DockAccentColor, .hex, .rgba, DockAccentFill, Stops (+61 more)
+Cohesion: 0.07
+Nodes (21): .sampledAccentHexes, DockAccentColor, .hex, .rgba, DockAccentFill, Stops, .isActive, .primary (+13 more)
 
 ### Community 8 - ".file"
-Cohesion: 0.12
-Nodes (12): PathScanner, .atEnd, StatusIconGlyphs, Element, close, curve, move, .points (+4 more)
+Cohesion: 0.07
+Nodes (14): PinnedAccounts, OverviewCreditSummary, Winner, PathScanner, .atEnd, StatusIconGlyphs, Element, close (+6 more)
 
 ### Community 9 - "XCTest"
 Cohesion: 0.03
-Nodes (17): CommonCrypto, CryptoKit, FoundationNetworking, KatiKati, Network, DockHoverPreviewPresetTests, DockSnapshotEqualityTests, IslandStripProjectionTests (+9 more)
+Nodes (13): CommonCrypto, CryptoKit, FoundationNetworking, KatiKati, Metal, Network, IslandStripProjectionTests, StayAwakePresetTests (+5 more)
 
 ### Community 10 - "NowPlayingProgress.swift"
-Cohesion: 0.04
-Nodes (50): .heroLyricWindow, .lyricLines, .lyricLinesActive, .body, .body, FloatingPlayerSize, .defaultDimensions, expanded (+42 more)
+Cohesion: 0.03
+Nodes (61): .heroLyricWindow, .lyricLines, .lyricLinesActive, .body, .body, FloatingPlayerSize, .defaultDimensions, expanded (+53 more)
 
 ### Community 11 - "DockSlotLayout"
 Cohesion: 0.02
-Nodes (86): .dockSectionOrder, .dockVisibleUtilityCount, .showsBackgroundAppsSlot, .showsDrawerSlot, .showsShelfSlot, .showsTrashSlot, split3, split4 (+78 more)
+Nodes (89): .dockSectionOrder, .dockVisibleUtilityCount, .showsBackgroundAppsSlot, .showsDrawerSlot, .showsShelfSlot, .showsTrashSlot, split3, split4 (+81 more)
 
 ### Community 12 - "AppKit"
 Cohesion: 0.02
-Nodes (39): Accelerate, PanelCollectionBehavior, View, Notification.Name, Style, MaccyKeyAction.Modifiers, SideDeckSettings, AppKit (+31 more)
+Nodes (35): Accelerate, PanelCollectionBehavior, Notification.Name, Style, MaccyKeyAction.Modifiers, SideDeckSelectionPlate, AppKit, AVFAudio (+27 more)
 
 ### Community 13 - "DockStripView"
-Cohesion: 0.04
-Nodes (54): DockStripView, .body, .chipFrames, .dockBarLayoutStyle, .dockScale, .dockScreenEdge, .draggingFolderPath, .draggingMessagingBundleID (+46 more)
+Cohesion: 0.02
+Nodes (78): DockStripView, DockClipboardMicroTile, .badgeText, .body, DockFocusKeyCatcher, DockFocusKeyView, .acceptsFirstResponder, DockStripView (+70 more)
 
 ### Community 14 - "CreditsTests"
 Cohesion: 0.03
-Nodes (35): CreditBalance, CodingKeys, amount, currency, label, resetsAt, total, unlimited (+27 more)
+Nodes (48): CreditBalance, CodingKeys, amount, currency, label, resetsAt, total, unlimited (+40 more)
 
 ### Community 15 - "Foundation"
 Cohesion: 0.02
-Nodes (16): ApplicationServices, AuthenticationServices, Carbon, Contacts, DockMagnificationMath, SnapRects, StripBlockLanding, CoreGraphics (+8 more)
+Nodes (16): ApplicationServices, AuthenticationServices, Contacts, DockMagnificationMath, StripBlockLanding, CoreGraphics, Darwin, Foundation (+8 more)
 
-### Community 16 - "InMemoryCredentialStore"
-Cohesion: 0.05
-Nodes (19): .query, CredentialStoreError, decodingFailed, encodingFailed, keychain, InMemoryCredentialStore, KeychainCredentialStore, .accessibility (+11 more)
+### Community 16 - "OAuthCredentials"
+Cohesion: 0.03
+Nodes (44): .query, CredentialStore, CredentialStoreError, decodingFailed, encodingFailed, keychain, InMemoryCredentialStore, KeychainCredentialStore (+36 more)
 
 ### Community 17 - "Codable"
-Cohesion: 0.03
-Nodes (122): ActionKind, activateWindow, closeWindow, hideApp, minimizeWindow, newWindow, quitApp, MissionControlBlocker (+114 more)
+Cohesion: 0.04
+Nodes (79): InventoryAdmissionProbePayload, InventoryAdmissionProbeReadResult, success, unread, InventoryAdmissionProbeSource, scan, seed, InventoryAdmissionReadMode (+71 more)
 
 ### Community 18 - "1. Executive Summary Table (All 13 Pillars)"
-Cohesion: 0.05
-Nodes (32): DesktopWeatherBoxView, WeatherFullScreenView, .body, .glass, .hourly, WeatherModernPanel, .rule, .tiles (+24 more)
+Cohesion: 0.06
+Nodes (32): DesktopWeatherBoxView, .body, WeatherFullScreenView, .body, .glass, .hourly, .tiles, MoonPhase (+24 more)
 
 ### Community 19 - "TileEnv"
 Cohesion: 0.04
-Nodes (77): BandCard, .body, DailyRangeRows, DetailGrid, .body, NumberBand, .body, RainBand (+69 more)
+Nodes (79): BandCard, .body, DailyRangeRows, .body, DetailGrid, .body, NumberBand, .body (+71 more)
 
 ### Community 20 - "Sendable"
 Cohesion: 0.01
-Nodes (253): StatusMenuClickAction, toggleHub, AgentApprovalDecision, allow, deny, AppRemoval, deleteData, .needsQuitFirst (+245 more)
+Nodes (259): Item, StatusMenuClickAction, toggleHub, EdgeAppItem, .id, LiquidAgentNeed, permission, question (+251 more)
 
 ### Community 21 - "NSScreen"
 Cohesion: 0.05
@@ -949,123 +943,127 @@ Nodes (14): TilingEngine, .debugStripState, .focusedColumnWidth, .isRibbonActive
 
 ### Community 22 - "EdgeItem"
 Cohesion: 0.02
-Nodes (93): StageEdgeBars, .activeItems, .body, EdgeBarComposition, EdgeBarContent, analogClock, apps, batteryWifi (+85 more)
+Nodes (114): Tab, countdown, focus, stopwatch, timer, StageEdgeBars, .activeItems, .body (+106 more)
 
 ### Community 23 - "DeckMetrics"
-Cohesion: 0.04
-Nodes (52): .weekdaySymbols, DeckFont, .font, .measure, .nsFont, .size, .tracking, DeckLabelWidthCache (+44 more)
+Cohesion: 0.03
+Nodes (59): .weekdaySymbols, DeckFont, .font, .measure, .nsFont, .size, .tracking, DeckLabelWidthCache (+51 more)
 
 ### Community 24 - "WallpaperSky"
 Cohesion: 0.04
-Nodes (42): SkyPalette, SolarPhase, dawn, day, dusk, golden, night, CelestialMath (+34 more)
+Nodes (44): SolarPhase, dawn, day, dusk, golden, night, CelestialMath, CelestialPosition (+36 more)
+
+### Community 25 - "DragControllerConversionTests"
+Cohesion: 0.05
+Nodes (5): AppMembershipController, DrawerStore, AppMembershipControllerTests, AppMembershipInvariantTests, DragControllerConversionTests
 
 ### Community 26 - "DragController"
 Cohesion: 0.03
-Nodes (50): CarrierContainerView, DragController, Candidate, .carriedPayload, .carriedScale, .carrierContainer, .carrierLayer, .carrierPanel (+42 more)
+Nodes (53): CarrierContainerView, DragController, Candidate, .carriedPayload, .carriedScale, .carrierContainer, .carrierLayer, CarrierLayerActionGate (+45 more)
 
 ### Community 27 - "ShortcutAction"
 Cohesion: 0.01
-Nodes (143): ShortcutStageFocus, .filteredFeatureShortcuts, .filteredTilingShortcuts, .body, ShortcutAction, captureArea, captureWindow, .category (+135 more)
+Nodes (140): ShortcutStageFocus, .filteredFeatureShortcuts, .filteredTilingShortcuts, ShortcutAction, captureArea, captureWindow, .category, clipboardMenu (+132 more)
 
 ### Community 28 - "AppTracker"
 Cohesion: 0.05
-Nodes (32): AppEntry, AppTracker, CGSnapshotAcquisition, CGSnapshotReuseTicket, DisplayKeyHold, brief, none, untilVisible (+24 more)
+Nodes (32): AppTrackerWindowReading, AppEntry, AppTracker, CGSnapshotAcquisition, CGSnapshotReuseTicket, DisplayKeyHold, brief, none (+24 more)
 
 ### Community 29 - "PanelCoordinator"
-Cohesion: 0.03
-Nodes (29): .chipPanelIsShowing, FrameCommit, animated, instant, unchanged, .isLabelFollowActive, .stripPlacement, PanelCoordinator (+21 more)
+Cohesion: 0.02
+Nodes (35): .chipPanelIsShowing, DrawerAnimation, FrameCommit, animated, instant, unchanged, .isLabelFollowActive, .stripPlacement (+27 more)
 
 ### Community 30 - "GlanceSnapshotCodecTests"
 Cohesion: 0.06
-Nodes (20): GlanceSnapshotCodec, CreditsLoad, corrupt, empty, loaded, missing, unreadable, FileState (+12 more)
+Nodes (22): GlanceSnapshotCodec, CreditsLoad, corrupt, empty, loaded, missing, unreadable, FileState (+14 more)
 
 ### Community 31 - "NotchPanelController"
-Cohesion: 0.04
-Nodes (37): NotchPanelController, .allowsDashboard, .hasCompactLiquidActivity, .isUsable, .isWide, .keylineEnabled, .nonNotchBehavior, .skin (+29 more)
+Cohesion: 0.06
+Nodes (22): NotchPanelController, .allowsDashboard, .hasCompactLiquidActivity, .isUsable, .isWide, .keylineEnabled, .nonNotchBehavior, .skin (+14 more)
 
 ### Community 32 - "AgentTokens"
 Cohesion: 0.06
-Nodes (40): AgentBudgetPreset, .badgeTitle, .dailyCapUSD, heavy50, light5, .next, off, standard15 (+32 more)
+Nodes (48): AgentLimits, AgentLimitWindow, Kind, other, session, weekly, .remainingFraction, .usedFraction (+40 more)
 
 ### Community 33 - "NativeDockPreferencesService"
 Cohesion: 0.06
-Nodes (12): NativeDockAutohideState, NativeDockOriginal, NativeDockPreferencesError, commandFailed, .errorDescription, operationInProgress, sandboxed, NativeDockPreferencesService (+4 more)
+Nodes (13): NativeDockOriginal, NativeDockPinnedApps, NativeDockPreferencesError, commandFailed, .errorDescription, operationInProgress, sandboxed, NativeDockPreferencesService (+5 more)
 
 ### Community 34 - ".parse"
-Cohesion: 0.12
-Nodes (9): .days, OpenMeteoResponse, Current, CurrentWeather, Daily, Hourly, WeatherResponseParsing, WeatherDetailTests (+1 more)
+Cohesion: 0.13
+Nodes (8): OpenMeteoResponse, Current, CurrentWeather, Daily, Hourly, WeatherResponseParsing, WeatherDetailTests, WeatherResponseParsingTests
 
 ### Community 35 - "LauncherView"
 Cohesion: 0.05
-Nodes (46): LauncherActions, LauncherGearPopover, .body, LauncherIconCache, LauncherModel, .query, LauncherRecentItem, .id (+38 more)
+Nodes (49): LauncherActions, LauncherGearPopover, .body, LauncherIconCache, LauncherModel, .query, LauncherRecentItem, .id (+41 more)
 
 ### Community 36 - "CommandBarPanelController"
-Cohesion: 0.04
-Nodes (49): ProcessLister, CommandBarPanel, .canBecomeKey, CommandBarPanelController, .isShown, CommandBarActionPanelView, .body, CommandBarActionRow (+41 more)
+Cohesion: 0.05
+Nodes (27): ProcessLister, CommandBarPanel, .canBecomeKey, CommandBarPanelController, .isShown, CommandBarActionPanelView, .body, CommandBarActionRow (+19 more)
 
 ### Community 37 - "WebDAVSyncDomain"
-Cohesion: 0.06
-Nodes (26): WebDAVRestoreMode, merge, snapshotFaithful, WebDAVSchedule, daily, .interval, off, weekly (+18 more)
+Cohesion: 0.04
+Nodes (43): .capsuleRimOverlay, .modeBinding, .restoreModeBinding, .scheduleBinding, DesktopPerformanceAnimation, capsuleEffects, glanceRotation, marquee (+35 more)
 
 ### Community 38 - "FunNotchTileHeader"
 Cohesion: 0.05
-Nodes (59): FunNotchTheme, FunNotchTileHeader, .body, FunNotchTileSurface, View, FunNotchBatteryTile, .body, FunNotchCalendarTile (+51 more)
+Nodes (59): MusicLocalFilePicker, FunNotchTheme, FunNotchTileHeader, .body, FunNotchTileSurface, View, FunNotchBatteryTile, .body (+51 more)
 
 ### Community 39 - "LauncherApp"
-Cohesion: 0.05
-Nodes (35): .matches, .matchingActions, .matchingFolders, LauncherActionSearch, LauncherAppIndex, LauncherClutterFilter, LauncherGrid, LauncherMatch (+27 more)
+Cohesion: 0.04
+Nodes (40): .matches, .matchingActions, .matchingFolders, LauncherActionSearch, LauncherAppIndex, LauncherClutterFilter, LauncherGrid, LauncherMatch (+32 more)
 
 ### Community 40 - "IslandContentMeasure"
 Cohesion: 0.11
-Nodes (29): EnvironmentValues, .islandTouchMode, IslandActivityViews, IslandExpandedValueStack, .body, IslandPillButton, IslandRoundButton, IslandTileArtwork (+21 more)
+Nodes (28): EnvironmentValues, .islandTouchMode, IslandActivityViews, IslandExpandedValueStack, .body, IslandPillButton, IslandRoundButton, IslandTileArtwork (+20 more)
 
 ### Community 41 - "IslandStore"
-Cohesion: 0.11
-Nodes (22): IslandPressTarget, bubble, pill, deriveIslandScene(), isActivityShown(), IslandActivityContentDescriptor, IslandActivityRecord, .contentIdentity (+14 more)
+Cohesion: 0.10
+Nodes (29): IslandPresentationKind, compact, expanded, idle, minimal, IslandPressTarget, bubble, pill (+21 more)
 
 ### Community 42 - "ShortcutTrigger"
-Cohesion: 0.04
-Nodes (49): .boundKey, .conflict, .keyboard, MacOSShortcutOwnership, PinnedAppHotkey, .id, .key, PinnedAppHotkeyValidation (+41 more)
+Cohesion: 0.03
+Nodes (75): .boundKey, PinnedAppHotkeySettings, .body, .runningApps, .conflict, .keyboard, .body, MacOSShortcutOwnership (+67 more)
 
 ### Community 43 - "MenuBarCreativeHubView"
 Cohesion: 0.04
-Nodes (54): HubActionRowEntry, .id, HubAgentCard, .inkSoft, .theme, HubModuleCardHeader, .body, MenuBarCreativeHubView (+46 more)
+Nodes (43): HubActionRowEntry, .id, HubAgentCard, .inkSoft, .theme, HubModuleCardHeader, .body, MenuBarCreativeHubView (+35 more)
 
 ### Community 44 - "AXWindowReader"
-Cohesion: 0.04
-Nodes (60): ValidationOutcome, ready, transient, unsupported, AppTrackerWindowReading, AXWindowAttributeSettableStatus, .isSettable, notSettable (+52 more)
+Cohesion: 0.05
+Nodes (30): AXWindowAttributeSettableStatus, .isSettable, notSettable, settable, unread, AXWindowFrameSettableStatus, .canSetFrame, .canSetSize (+22 more)
 
 ### Community 45 - "TilingTree"
 Cohesion: 0.05
-Nodes (26): result, TilingGaps, Plan, TilingLayout, TilingLayoutOptions, TilingOverflow, TilingTree, .allWindowIDs (+18 more)
+Nodes (26): WindowID, result, TilingGaps, SpaceWindowCap, Plan, TilingLayout, TilingLayoutOptions, TilingOverflow (+18 more)
 
 ### Community 46 - ".isEnabled"
 Cohesion: 0.07
 Nodes (11): DockTaskbarLiquidGlassBackgroundView, DockLiquidGlassConfiguration, DockLiquidGlassPanelGeometry, DockLiquidGlassPanelLifecyclePlan, DockLiquidGlassPanelRole, background, content, DockLiquidGlassRenderPath (+3 more)
 
 ### Community 47 - "SettingsCoordinator"
-Cohesion: 0.08
-Nodes (12): NativeDockPreferencesServicing, HotKeyChangeError, registrationFailed, rejected, NativeDockApplyOutcome, SettingsCoordinator, .automaticallyChecksForUpdates, .canCheckForUpdates (+4 more)
+Cohesion: 0.06
+Nodes (15): HotKeyChangeError, registrationFailed, rejected, NativeDockApplyOutcome, ControlledLaunchService, ControlledLaunchStateReader, ControlledNativeDockService, ControlledNativeDockStateReader (+7 more)
 
 ### Community 48 - "LiveIslandSkin"
 Cohesion: 0.04
-Nodes (49): NotchGeometry, NotchMetrics, LiveIslandSkin, boring, classic, dynamicIsland, funNotch, lintel (+41 more)
+Nodes (52): .activeSkin, .body, .previewSkin, NotchDisplaySkin, LiveIslandSkin, boring, classic, dynamicIsland (+44 more)
 
 ### Community 49 - "Hashable"
 Cohesion: 0.02
-Nodes (127): .messagesBody, .artwork, .customBundleIDs, .filteredLive, AppActivityLiveMetrics, AntigravityQuota, CursorBudgetEstimator, FinderCompanionGeometry (+119 more)
+Nodes (129): AILiveIconOverlay, .accentColor, .body, .isTurnActive, .resolvedUsedPercent, .mailBody, .messagesBody, DockLaunchEffect (+121 more)
 
 ### Community 50 - "AppRuntime"
 Cohesion: 0.05
-Nodes (26): AppRuntime, HeldAction, .isRunning, LaunchProcessIdentity, LaunchSession, LaunchWindowIdentity, DebugRuntimeState, IntentPipeline (+18 more)
+Nodes (22): AppRuntime, HeldAction, .isRunning, LaunchProcessIdentity, LaunchSession, LaunchWindowIdentity, DebugRuntimeState, IntentPipeline (+14 more)
 
 ### Community 51 - "WallpaperCacheTests"
-Cohesion: 0.11
-Nodes (5): WallpaperCache, WallpaperMotionGuard, WallpaperOriginalArchive, WallpaperRefreshPolicy, WallpaperCacheTests
+Cohesion: 0.14
+Nodes (3): WallpaperCache, WallpaperOriginalArchive, WallpaperCacheTests
 
 ### Community 52 - "DockEvent"
-Cohesion: 0.07
-Nodes (24): Array, CalendarDockActions, CalendarDockChip, .body, CalendarPreviewCard, .body, DateBadge, .body (+16 more)
+Cohesion: 0.04
+Nodes (32): CalendarAccess, denied, granted, unknown, DockCalendarFeed, Array, CalendarDockActions, CalendarDockChip (+24 more)
 
 ### Community 53 - "DebugSwitch"
 Cohesion: 0.02
@@ -1075,97 +1073,97 @@ Nodes (112): DebugSwitch, axElementCache, badgePause, badgeTargeted, cgSnapshotR
 Cohesion: 0.12
 Nodes (9): DownloadsPageRules, DownloadsPageSummary, .hasActiveTransfers, DownloadsPaneView, downloads, .id, torrents, TransferRowCapabilities (+1 more)
 
-### Community 55 - "LiveActivityFeed"
-Cohesion: 0.09
-Nodes (16): LiveActivityFeed, .isTicking, .mediaSessions, .nowPlayingState, .playerAccess, DockShareAnchorRepresentable, DockSpotifyWidgetView, .body (+8 more)
+### Community 55 - "URL"
+Cohesion: 0.08
+Nodes (11): DesktopDropTransferMode, copy, move, DesktopFileMenuCallbacks, DesktopFileOperations, DesktopMenuItem, DesktopTrashResult, failed (+3 more)
 
 ### Community 56 - "LiquidNotchShellView"
 Cohesion: 0.04
-Nodes (47): LiquidNotchShellView, .agentEarsRow, .albumAuraLab, .artworkImage, .cardSize, DecodedArtworkPreview, .hasActivity, .hasAgents (+39 more)
+Nodes (46): LiquidNotchShellView, .agentEarsRow, .albumAuraLab, .artworkImage, .cardSize, DecodedArtworkPreview, .hasActivity, .hasAgents (+38 more)
 
 ### Community 57 - "WindowLiftAvoidanceController"
-Cohesion: 0.08
-Nodes (13): WindowLiftAvoidanceController, ManagedFrames, RestoreOutcome, handled, unreachable, SuppressionRequest, none, untilNative (+5 more)
+Cohesion: 0.07
+Nodes (12): WindowLiftAvoidanceController, ManagedFrames, SuppressionRequest, none, untilNative, .usesFastPollCadence, WindowLiftAvoidanceHost, WindowLiftCGCandidate (+4 more)
 
 ### Community 58 - "BarSection"
 Cohesion: 0.03
-Nodes (50): .showDictionaryChip, .showTerminalChip, SmartStackSlot, .body, SmartStackState, BarSection, ai, apps (+42 more)
+Nodes (53): .showDictionaryChip, .showTerminalChip, SmartStackSlot, .body, SmartStackState, BarSection, ai, apps (+45 more)
 
 ### Community 59 - "WindowLiftAvoidanceTests"
 Cohesion: 0.07
 Nodes (3): WindowLiftAvoidanceTests, .liftScreen, .liftTaskbarTop
 
-### Community 60 - "GestureClassificationReducer"
-Cohesion: 0.16
-Nodes (10): GestureClassificationReducer, 3. Easiest → Hardest Implementation Roadmap (Tiers 1–4), [ ] Slice T2.4 — Focus App Blocker / Throttler (Pause-Style Mindful Activation Curtain) (#22), [ ] Slice T2.5 — Menuist-Style Menu Bar Quick-Path Browser & Fast `FileMover` Actions (#7), [ ] Slice T2.6 — Mission Control / App Exposé / Show Desktop Trigger Hooks & Instant Overlay Wake (#23), [ ] Slice T4.1 — Touch-Tab / Windowbunny Continuous 3-/4-Finger Trackpad App Switcher Scrubbing (#16), [ ] Slice T4.2 — Black Music App Per-App Volume Mixer & Isolated Output Routing (`AudioHardwareCreateProcessTap`) (#9), Tier 2 — Medium (`M`) (+2 more)
+### Community 60 - "Bool"
+Cohesion: 0.06
+Nodes (24): GestureConflict, clash, clear, .isClash, unverifiable, MacOSGestureOwner, appExpose, appsPinch (+16 more)
 
 ### Community 61 - "LauncherPanelController"
-Cohesion: 0.04
-Nodes (12): LauncherPanel, .canBecomeKey, LauncherPanelController, .isShown, .body, BarPinSeed, LauncherBackdrop, LauncherIndexer (+4 more)
+Cohesion: 0.05
+Nodes (13): LauncherPanel, .canBecomeKey, LauncherPanelController, .isShown, BarPinSeed, LauncherPresentation, centred, drawer (+5 more)
 
 ### Community 62 - "ProviderID"
 Cohesion: 0.03
-Nodes (69): AIUsageAccounts, AccountError, busy, differentAccount, .errorDescription, signInUnavailable, AIUsageAccountSheet, .accountList (+61 more)
+Nodes (56): AIUsageAccounts, AccountError, busy, differentAccount, .errorDescription, signInUnavailable, AIUsageAccountSheet, .accountList (+48 more)
 
 ### Community 63 - "Error"
-Cohesion: 0.04
-Nodes (30): SyncEngine, Exchange, SyncEngineError, credentialsAbsent, .errorDescription, providerNotRegistered, SyncOutcome, failure (+22 more)
+Cohesion: 0.06
+Nodes (20): SyncEngine, Exchange, SyncEngineError, credentialsAbsent, .errorDescription, providerNotRegistered, SyncOutcome, failure (+12 more)
 
 ### Community 64 - "PreferenceSliderMenuItemView"
 Cohesion: 0.05
 Nodes (15): EndpointDotView, .isFlipped, .isOn, MenuActionButton, .intrinsicContentSize, .isHovering, .isPressed, MenuTrackingSlider (+7 more)
 
 ### Community 65 - "AppTrackerReadSemanticsTests"
-Cohesion: 0.07
-Nodes (11): WindowInventoryAnomalyLog, .currentFileURL, .isEnabled, .lockFileURL, WindowInventoryLogConfiguration, AppTrackerReadSemanticsTests, ControlledAppTrackerReader, .readCount (+3 more)
+Cohesion: 0.08
+Nodes (12): AXWindowReadResult, .isSuccess, success, unread, .windowsOrEmpty, AppTrackerReadSemanticsTests, ControlledAppTrackerReader, .readCount (+4 more)
 
 ### Community 66 - "AIQuotaAccount"
-Cohesion: 0.09
-Nodes (23): .body, AIDockPopoverView, .body, .body, .buttonContent, AIQuotaText, AIUsageEdgeTile, .body (+15 more)
+Cohesion: 0.11
+Nodes (17): AIDockChip, .body, .buttonContent, AIQuotaText, AIUsageEdgeTile, .body, AIUsageMeter, .body (+9 more)
 
 ### Community 67 - "AppDelegate"
 Cohesion: 0.04
-Nodes (9): AppDelegate, .localizedDisplayName, .notesController, RecentlyClosedMenuSource, .terminalHasForegroundJob, Key Changes, Phase 1 Log: Settings & Base Infrastructure, Summary (+1 more)
+Nodes (11): WijetiWidgetInstaller, AppDelegate, .localizedDisplayName, .notesController, RecentlyClosedMenuSource, .terminalHasForegroundJob, StallProbeClock, Key Changes (+3 more)
 
 ### Community 68 - "TopologyDisplay"
 Cohesion: 0.07
-Nodes (18): NormalizedWidgetRect, DesktopTopologyWidget, DisplayDisconnectPlanner, DisplayTopologyPlan, .isEmpty, DisplayWidgetMove, DesktopDisconnectAction, capsule (+10 more)
+Nodes (21): NormalizedWidgetRect, DesktopTopologyWidget, DisplayDisconnectPlanner, DisplayTopologyPlan, .isEmpty, DisplayWidgetMove, DesktopDisconnectAction, capsule (+13 more)
 
 ### Community 69 - "WindowID"
-Cohesion: 0.07
-Nodes (18): names, WindowID, layouts, WorkspaceID, named, numbered, .shortcutKeyCode, .sortIndex (+10 more)
+Cohesion: 0.06
+Nodes (17): names, layouts, WorkspaceID, named, numbered, .shortcutKeyCode, .sortIndex, .token (+9 more)
 
 ### Community 70 - "WeatherModernChip"
-Cohesion: 0.05
-Nodes (34): .body, .tint, HourLine, .body, WeatherModernCalendarSlotView, .body, WeatherModernChip, .activePageBody (+26 more)
+Cohesion: 0.04
+Nodes (37): .tint, HourLine, .body, WeatherModernCalendarSlotView, .body, WeatherModernChip, .activePageBody, .body (+29 more)
 
 ### Community 71 - "NotchColorPreset"
-Cohesion: 0.04
-Nodes (45): .customColor, .accentColor, .resolvedPlate, .surfaceAppearance, NotchActivityItem, .systemImage, NotchActivityPriority, critical (+37 more)
+Cohesion: 0.05
+Nodes (40): .customColor, .accentColor, .resolvedPlate, .surfaceAppearance, NotchActivityItem, .systemImage, NotchActivityPriority, critical (+32 more)
 
 ### Community 72 - "WindowID"
-Cohesion: 0.05
-Nodes (46): .body, StripCamera, ColumnWidthPreset, .fraction, full, .glyph, half, .next (+38 more)
+Cohesion: 0.04
+Nodes (57): .body, StripCamera, ColumnWidthPreset, .fraction, full, .glyph, half, .next (+49 more)
 
 ### Community 73 - ".parse"
-Cohesion: 0.06
-Nodes (5): monthly, ClaudeUsageParser, .usageWindowKeys, ClaudeUsageParserTests, QuotaContractTests
+Cohesion: 0.11
+Nodes (3): ClaudeUsageParser, .usageWindowKeys, ClaudeUsageParserTests
 
 ### Community 74 - "String"
 Cohesion: 0.05
-Nodes (25): .toolsPane, UtilitySettingsBlock, .commandEditorPopover, .ignoreTags, .parsedCommands, .parsedSnippets, .snippetEditorPopover, CustomCommand (+17 more)
+Nodes (26): .toolsPane, UtilitySettingsBlock, .commandEditorPopover, .ignoreTags, .parsedCommands, .parsedSnippets, .snippetEditorPopover, Kind (+18 more)
 
 ### Community 75 - "SystemObservation"
 Cohesion: 0.05
 Nodes (30): IdentityMemory, IdentityResolution, RememberedIdentityLookup, conflict, matched, none, RememberedMatchKind, coarse (+22 more)
 
 ### Community 76 - "WindowSnapService"
-Cohesion: 0.06
-Nodes (16): WindowFrameHistory, .trackedWindowCount, .area, AXMessagingPolicy, GreenButtonPress, GreenButtonZoomTap, RememberedFrame, GreenButtonZoomTapThread (+8 more)
+Cohesion: 0.05
+Nodes (15): BarActionService, WindowFrameHistory, .trackedWindowCount, .area, AXMessagingPolicy, GreenButtonPress, GreenButtonZoomTapThread, GreenButtonZoomTarget (+7 more)
 
 ### Community 77 - "MissionControlWindowFrame"
-Cohesion: 0.09
-Nodes (16): MissionControlFilter, MissionControlGrouping, MissionControlInteraction, Effect, dismiss, raise, render, .isFiltering (+8 more)
+Cohesion: 0.10
+Nodes (15): MissionControlGrouping, MissionControlInteraction, Effect, dismiss, raise, render, .isFiltering, Source (+7 more)
 
 ### Community 78 - "SettingsStage"
 Cohesion: 0.16
@@ -1176,272 +1174,272 @@ Cohesion: 0.09
 Nodes (9): ScreenTimeExport, ScreenTimeLedger, ScreenTimeLimits, ScreenTimeLimitState, ScreenTimeTracker, Phase 9 · Remaining approved feature parity, ScreenTimeLimitTests, ScreenTimeStoreTests (+1 more)
 
 ### Community 80 - "SystemStatusService"
-Cohesion: 0.05
-Nodes (18): HardwareControlAvailabilityBox, HardwareHUDTakeoverService, .isEnabled, .body, .body, .body, .volumeRow, .body (+10 more)
+Cohesion: 0.03
+Nodes (41): DockControlCenterSliderCard, DockControlCenterWidgetView, .body, .brightnessButton, .body, .body, .volumeRow, NotchAgentHeartbeatChip (+33 more)
 
 ### Community 81 - "ProcessMemory"
-Cohesion: 0.09
-Nodes (15): .current, DockResourceFeed, ProcessMemoryReader, DockResourceMarks, .body, DockResourceUsage, ProcessMemory, AppIdentity (+7 more)
+Cohesion: 0.14
+Nodes (10): DockResourceUsage, ProcessMemory, AppIdentity, Proc, ProcessEntry, Tier, high, low (+2 more)
 
 ### Community 82 - "QuitOnLastWindowService"
-Cohesion: 0.08
-Nodes (6): quitOnLastWindowCallback(), QuitOnLastWindowService, .isEnabled, .isIdleTimerRunning, Wave 1: Zero-Idle-CPU Fixes & Broken Live Readout Repairs, [x] DONE — `cf03222f` · Slice 1.2 — Eliminate Unconditional Idle Timers in `HydrationController`, `NutritionController` & `QuitOnLastWindowService` (Pillars 4, 11, 13)
+Cohesion: 0.05
+Nodes (25): quitOnLastWindowCallback(), QuitOnLastWindowService, .isEnabled, .isIdleTimerRunning, IdleAppAction, hide, .id, keep (+17 more)
 
 ### Community 83 - "WeatherService"
-Cohesion: 0.04
-Nodes (26): WeatherService, .isEnabled, .topBar, .savedCitiesView, .header, .body, CitySearchPopover, .body (+18 more)
+Cohesion: 0.06
+Nodes (16): WeatherService, .isEnabled, .savedCitiesView, .body, WeatherPanelHost, SavedCities, SavedCity, .subtitle (+8 more)
 
 ### Community 84 - "KeyGuardService"
-Cohesion: 0.05
-Nodes (9): KeyGuardService, .hasPermission, .onGlobalPasteHandler, .passthroughPolicy, .slowQuitPolicy, SlowQuitOverlayController, fn, Repository & Build Gates (+1 more)
+Cohesion: 0.04
+Nodes (27): KeyGuardService, .hasPermission, .passthroughPolicy, .slowQuitPolicy, SlowQuitHoldModel, SlowQuitOverlayController, CapsLockProtectionMode, doubleTap (+19 more)
 
 ### Community 85 - "StatusMenuController"
-Cohesion: 0.04
-Nodes (4): StatusMenuController, DesktopBoxesMenuHooks, MenuBarHubHooks, RecentlyClosedEntry
+Cohesion: 0.05
+Nodes (6): StatusMenuController, DesktopBoxesMenuHooks, MenuBarHubHooks, RecentlyClosedEntry, Checks, Menu-bar Control Centre — exclusivity explained, row actions proven
 
 ### Community 86 - "WindowPresentationTests"
-Cohesion: 0.04
-Nodes (38): FillState, noFill, stale, ReadingValidity, current, error, resetDue, stale (+30 more)
+Cohesion: 0.03
+Nodes (41): FillState, noFill, stale, ReadingValidity, current, error, resetDue, stale (+33 more)
 
 ### Community 87 - "WindowDrawerController"
-Cohesion: 0.05
-Nodes (35): DrawerPanel, .canBecomeKey, EmojiDrawerPane, .body, WindowDrawerController, .filtered, .isPinnedOpen, Item (+27 more)
+Cohesion: 0.06
+Nodes (17): DrawerPanel, .canBecomeKey, EmojiDrawerPane, .body, WindowDrawerController, .filtered, .isPinnedOpen, Item (+9 more)
 
 ### Community 88 - "DesktopWidgetKind"
 Cohesion: 0.05
-Nodes (44): DesktopFilenameLines, hidden, one, two, DesktopFolderViewStyle, compactList, iconGrid, DesktopSortMode (+36 more)
+Nodes (36): DesktopFilenameLines, hidden, one, two, DesktopFolderViewStyle, compactList, iconGrid, DesktopSortMode (+28 more)
 
 ### Community 89 - "UsageLimitsContainer"
-Cohesion: 0.07
-Nodes (11): AppSettings, UsageLimitsContainer, ResetCreditError, alreadyRedeeming, .errorDescription, noneApplicable, notAvailable, AppearanceSettingsTests (+3 more)
+Cohesion: 0.05
+Nodes (18): AppSettings, UsageLimitsContainer, ResetCreditError, alreadyRedeeming, .errorDescription, noneApplicable, notAvailable, RateLimitCooldownTests (+10 more)
 
 ### Community 90 - "AccessibilityWindowActionExecutor"
 Cohesion: 0.07
 Nodes (17): AccessibilityWindowActionExecutor, ActionExecution, WindowHandle, WindowTarget, ActionExecutionSwitches, axBoolAttribute(), axCopyAttributeValue(), axElementAttribute() (+9 more)
 
 ### Community 91 - "DockEvent"
-Cohesion: 0.04
-Nodes (42): .body, MeetingCallAction, endCall, toggleCamera, toggleMute, MeetingCallPlatform, .displayName, faceTime (+34 more)
+Cohesion: 0.03
+Nodes (42): .body, DockBarLayoutStyle, .id, segmentedIslands, unifiedBar, DockEvent, LockScreenDetailMode, busyOnly (+34 more)
 
 ### Community 92 - "DownloadManagerService"
 Cohesion: 0.08
-Nodes (12): DownloadManagerService, .defaultDownloadsDirectory, DownloadTaskContextStore, .cardABrowserDownloads, .cardBTorrentIngestion, single, DownloadItem, .formattedETA (+4 more)
+Nodes (10): DownloadManagerService, .defaultDownloadsDirectory, DownloadTaskContextStore, single, DownloadItem, .formattedETA, .formattedSizeProgress, .formattedSpeed (+2 more)
 
 ### Community 93 - "TaskbarScreenOrchestrator"
 Cohesion: 0.06
-Nodes (19): TaskbarScreenOrchestrator, .currentPanelScreenCGFrames, DragHost, .stashTargetFrame, .hoverMonitorsNeeded, .nowPlayingService, .onRequestTaskbarMenu, Unit (+11 more)
+Nodes (18): TaskbarScreenOrchestrator, .currentPanelScreenCGFrames, DragHost, .stashTargetFrame, .hoverMonitorsNeeded, .nowPlayingService, .onRequestTaskbarMenu, Unit (+10 more)
 
 ### Community 94 - "1. Executive Summary Table (All 13 Pillars)"
 Cohesion: 0.07
-Nodes (22): BatteryPeripheralsPopoverCard, .body, DockTelemetryPreviewCard, .body, DockTelemetryWidgetView, .body, DisplaySpec, .peripheralOverview (+14 more)
+Nodes (22): BatteryPeripheralsPopoverCard, .body, DockTelemetryPreviewCard, .body, DockTelemetryWidgetView, .body, DisplaySpec, .verticalTagLabel (+14 more)
 
 ### Community 95 - "ProviderID"
-Cohesion: 0.05
-Nodes (28): .subscriptionUsesKey, DeviceLoginSupport, .supported, LoopbackChallenge, LoopbackLogin, Redirect, planLabel(), ProviderID (+20 more)
+Cohesion: 0.04
+Nodes (25): .subscriptionUsesKey, DeviceLoginSupport, .supported, LoopbackChallenge, LoopbackLogin, Redirect, ProviderID, antigravity (+17 more)
 
 ### Community 96 - "BarMacro"
 Cohesion: 0.02
 Nodes (96): BarMacro, bluetooth, cleanKeyboard, darkMode, dockAutoHide, eject, emptyTrash, .geometryIncrement (+88 more)
 
 ### Community 97 - "FunNotchEarWidget"
-Cohesion: 0.05
-Nodes (35): FunNotchClosedView, .batterySymbol, .body, .closedWidth, .earWidth, .plan, .strip, FunNotchEarPreferences (+27 more)
+Cohesion: 0.04
+Nodes (38): FunNotchClosedView, .batterySymbol, .body, .closedWidth, .earWidth, .plan, .strip, FunNotchEarPreferences (+30 more)
 
-### Community 98 - ".body"
-Cohesion: 0.06
-Nodes (18): DockDevicesFeed, batteryText(), batteryTint(), DevicesDockChip, .body, DevicesPreviewCard, .body, .shortTitle (+10 more)
+### Community 98 - "PeripheralWidgetLayoutStyle"
+Cohesion: 0.12
+Nodes (9): .body, .shortTitle, PeripheralWidgetLayoutStyle, iconOnly, .id, ring, status, PeripheralWidgetPrefs (+1 more)
 
 ### Community 99 - "EdgeBarPanelController"
-Cohesion: 0.08
-Nodes (8): DeckSettings, EdgeBarPanelController, .allSpacesPanels, .effectiveRatio, EdgeNotesPopupController, .isShown, NotesFlyoutPanel, .canBecomeKey
+Cohesion: 0.07
+Nodes (19): DeckSettings, EdgeBarPanelController, .allSpacesPanels, .effectiveRatio, DeckPillView, .body, .dashes, DeckRootView (+11 more)
 
 ### Community 100 - ".panelCurrentScreen"
-Cohesion: 0.11
+Cohesion: 0.08
 Nodes (3): FullscreenIntentTransaction, FullscreenSpaceHold, .currentScreen
 
 ### Community 101 - "MusicDesktopWidgetPreset"
-Cohesion: 0.05
-Nodes (27): MusicDesktopWidgetController, MusicSurfacePanel, .canBecomeKey, .canBecomeMain, MusicDesktopPresetView, .accent, .backdrop, .layout (+19 more)
+Cohesion: 0.04
+Nodes (25): MusicDesktopWidgetController, MusicSurfacePanel, .canBecomeKey, .canBecomeMain, MusicDesktopPresetView, .accent, .backdrop, .layout (+17 more)
 
 ### Community 102 - "59.2 Slices"
-Cohesion: 0.06
-Nodes (33): PowerNotificationCenter, PowerNotificationPillPresenter, PowerNotificationPillView, .accent, BatteryBuddyPolicy, PowerNotification, .id, PowerNotificationHistory (+25 more)
+Cohesion: 0.07
+Nodes (23): PowerNotificationCenter, PowerNotificationPillPresenter, PowerNotificationPillView, .accent, BatteryBuddyPolicy, PowerNotification, .id, PowerNotificationHistory (+15 more)
 
 ### Community 103 - "FinderP0Tests"
-Cohesion: 0.05
-Nodes (12): .stableKeptRanks, WindowIdentityEngine, AppID, FinderP0Tests, StripOrdering, Placement, PlacementReason, headPreferred (+4 more)
+Cohesion: 0.06
+Nodes (12): WindowIdentityEngine, AppID, FinderP0Tests, ObservationAdmissionGate, ClusterKey, PendingCluster, ObservationRoundAdmissionDecision, ObservationRoundAdmissionKind (+4 more)
 
 ### Community 104 - "DisplayBrightness"
 Cohesion: 0.03
-Nodes (47): .isActiveDock, .statusAudioBody, .sliderRows, ActiveDockCue, CursorCrossingPlan, DDCCommand, DDCServiceOrder, DDCValue (+39 more)
+Nodes (43): .isActiveDock, ActiveDockCue, CursorCrossingPlan, DDCCommand, DDCServiceOrder, DDCValue, DDCWriteCoalescer, Key (+35 more)
 
 ### Community 105 - "ShortcutTapKey"
-Cohesion: 0.09
-Nodes (14): ModifierDoubleTapDetector, ShortcutHold, .threshold, ShortcutTapKey, .glyph, .isRight, .keyCode, leftCommand (+6 more)
+Cohesion: 0.08
+Nodes (16): .onGlobalPasteHandler, ModifierDoubleTapDetector, ShortcutHold, .threshold, ShortcutTapKey, fn, .glyph, .isRight (+8 more)
 
 ### Community 106 - "PopItem"
 Cohesion: 0.05
-Nodes (30): PopStore, .isFull, .iconPath, DrawerDropTargetPolicy, GroupedItems, ValidationResult, DrawerItemPayload, application (+22 more)
+Nodes (31): PopStore, .isFull, StackPopupSnapshotProbe, .iconPath, DrawerDropTargetPolicy, GroupedItems, ValidationResult, DrawerItemPayload (+23 more)
 
 ### Community 107 - "WorkspaceRulesTests"
-Cohesion: 0.06
-Nodes (25): AppRuleCategory, media, WorkspaceDisposition, float, ignore, manage, pin, route (+17 more)
+Cohesion: 0.03
+Nodes (41): IslandMediaVisibility, Display, .allowsHiding, DisplayOverflowPolicy, floatCentered, .localizedTitleKey, nextWorkspace, otherDisplay (+33 more)
 
 ### Community 108 - "MissionControlSession"
-Cohesion: 0.08
+Cohesion: 0.09
 Nodes (5): MissionControlSession, .focusedID, .frames, .hoveredID, .query
 
 ### Community 109 - "PerAppAudioEngine"
-Cohesion: 0.06
-Nodes (26): .body, HubAudioMixerSection, .audible, .body, .ink, .inkSoft, .palette, .theme (+18 more)
+Cohesion: 0.09
+Nodes (20): HubAudioMixerSection, .audible, .body, .ink, .inkSoft, .palette, .theme, PerAppAudioFailure (+12 more)
 
 ### Community 110 - "LiveEvent"
-Cohesion: 0.05
-Nodes (21): .isCriticalForFocus, LiveEventPresentation, LiveActivitySources, LiveIslandFormat, LiveEvent, alarmDue, clipboardCopied, clipboardPasted (+13 more)
+Cohesion: 0.08
+Nodes (5): LiveActivitySources, LiveIslandFormat, LiveEventDetector, LiveActivitySourcesTests, LiveEventDetectorTests
 
-### Community 111 - "StorageScanService"
-Cohesion: 0.13
-Nodes (10): StorageScanService, State, idle, scanning, .storageSection, .scanControl, Not verified live, Phase 11 live observations — 2026-12-02 (+2 more)
+### Community 111 - "WallpaperWidgetConfig"
+Cohesion: 0.07
+Nodes (19): WallpaperClockFace, .body, .textAlignment, WallpaperLockClockView, .body, .isEnabled, DesktopClockBoxView, .body (+11 more)
 
 ### Community 112 - "DisplayArrangement"
 Cohesion: 0.06
-Nodes (14): .arrangementRow, .displayModeRow, DisplayArrangement, DisplayArrangementEntry, DisplayArrangementGeometry, DisplayArrangementStore, DisplayModeCatalog, DisplayModeOption (+6 more)
+Nodes (13): .arrangementRow, DisplayArrangement, DisplayArrangementEntry, DisplayArrangementGeometry, DisplayArrangementStore, DisplayModeCatalog, DisplayModeOption, .isHiDPI (+5 more)
 
 ### Community 113 - "LiveSurfaceRoutingTests"
-Cohesion: 0.08
-Nodes (18): LiveEventDeduper, LiveEventDispatcher, Plan, LiveEventRoute, automatic, both, dock, notch (+10 more)
+Cohesion: 0.09
+Nodes (15): LiveEventDeduper, LiveEventDispatcher, Plan, LiveEventRoute, automatic, both, dock, notch (+7 more)
 
-### Community 114 - "BackgroundAppClassifier"
-Cohesion: 0.12
-Nodes (12): Item, BackgroundAppClassifier, Context, Policy, accessory, prohibited, regular, Process (+4 more)
+### Community 114 - "BackgroundActivityDeckView"
+Cohesion: 0.06
+Nodes (30): BackgroundAppsStore, Fact, .memberIDs, .memberIDs, .backgroundMembers, BackgroundActivityDeckView, .body, .countBadge (+22 more)
 
-### Community 115 - "MusicCardLayout"
-Cohesion: 0.05
-Nodes (42): DesktopVinylBoxView, .assignment, .body, .layout, .resolved, MusicCardLayout, .artworkSide, full (+34 more)
+### Community 115 - "MusicSurfaceTheme"
+Cohesion: 0.02
+Nodes (91): .resolved, DesktopBoxMaterialStyle, clearMinimal, frostedGlass, inheritDock, solidCard, tintedGlass, MusicCardLayout (+83 more)
 
 ### Community 116 - "WidgetPanelController"
+Cohesion: 0.07
+Nodes (20): PeekController, .body, WeatherPanelView, .body, WidgetFloatingPanel, .canBecomeKey, WidgetPanelController, .isVisible (+12 more)
+
+### Community 117 - "View"
 Cohesion: 0.06
-Nodes (21): PeekController, .body, WeatherPanelView, .body, WidgetFloatingPanel, .canBecomeKey, WidgetPanelController, .isVisible (+13 more)
+Nodes (33): .content, .pageDock, ScratchpadPane, SideDeckBadgeCount, .body, SideDeckDockButtonStyle, SideDeckNotificationsView, .body (+25 more)
 
-### Community 117 - "DeckViewModel"
-Cohesion: 0.02
-Nodes (115): .pageDock, .rail, DeckPressStyle, ButtonFramesKey, DeckButton, .accent, analogClock, app (+107 more)
-
-### Community 118 - "LoadoutProfile"
-Cohesion: 0.10
-Nodes (11): LoadoutConfigCodec, CodecError, invalidJSONObject, LoadoutProfile, allOn, .id, leanCoding, offlineLocal (+3 more)
+### Community 118 - "AIProviderKind"
+Cohesion: 0.05
+Nodes (38): .body, AgentCodexParser, AgentCopilotParser, AgentOpenCodeParser, AgentStoreRow, AIProviderKind, aider, claudeCode (+30 more)
 
 ### Community 119 - "FakeClient"
-Cohesion: 0.07
-Nodes (6): FinderTrashClienting, TrashStateStore, .active, TrashStateStoreTests, FakeClient, StampBox
+Cohesion: 0.11
+Nodes (3): FinderTrashClienting, TrashStateStore, .active
 
 ### Community 120 - "SideDeckConfig"
-Cohesion: 0.04
-Nodes (27): .body, .morphProgress, .panelColumns, EdgeLine, EdgeTabShape, SideDeckMorphReveal, .animatableData, SideDeckMorphShape (+19 more)
+Cohesion: 0.05
+Nodes (23): .morphProgress, .panelColumns, .rail, SideDeckSettings, SideDeckConfig, Side, left, right (+15 more)
 
 ### Community 121 - "LaunchAtLoginState"
-Cohesion: 0.07
-Nodes (14): LaunchAtLoginBackend, LaunchAtLoginMenuModel, LaunchAtLoginMenuPresentation, LaunchAtLoginService, LaunchAtLoginServicing, LaunchAtLoginState, off, on (+6 more)
+Cohesion: 0.08
+Nodes (13): LaunchAtLoginBackend, LaunchAtLoginMenuModel, LaunchAtLoginMenuPresentation, LaunchAtLoginService, LaunchAtLoginServicing, LaunchAtLoginState, off, on (+5 more)
 
 ### Community 122 - "1. Executive Summary Table (All 13 Pillars)"
 Cohesion: 0.04
-Nodes (31): PhaseSurfaceTint, .body, .previewEnvironment, TerrainMimicCatalog, WallpaperFrameSignature, WallpaperScene, alpine, city (+23 more)
+Nodes (35): PhaseSurfaceTint, .body, .previewEnvironment, SkyPalette, SkyRGB, WallpaperArt, WallpaperSkyLight, TerrainMimicCatalog (+27 more)
 
 ### Community 123 - "SettingsMetricsTests"
 Cohesion: 0.14
 Nodes (8): Advanced is the last tab, Reproducing the numbers, Slice 6 — the Shortcuts pane, and Layout emptied: verified, no work needed, Slice 7 — the Advanced/About tidy, Slices 6 + 7, two rows to a line, and Advanced last — live evidence (2026-10-15), Still owed (not claimed), Two rows to a line, SettingsMetricsTests
 
 ### Community 124 - "NSMenu"
-Cohesion: 0.10
-Nodes (18): .onAddFolder, AppMenuBuilder, ClosureMenuItem, DockMenuChrome, Tile, DockMenuHeaderView, .body, DockUtilityMenuBuilder (+10 more)
+Cohesion: 0.06
+Nodes (31): .chipPanel, .onAddFolder, AppMenuBuilder, ChipMenuPresenterKey, ClosureMenuItem, DockMenuChrome, Tile, DockMenuHeaderView (+23 more)
 
 ### Community 125 - "DockPanelMaterial"
 Cohesion: 0.05
-Nodes (49): .color, .glyphColor, .effectiveShelfTile, DockThemeStyleTokens, DockChipPillGlass, DockEdgePreset, bottomEdgeAnchored, bottomFloating (+41 more)
+Nodes (45): .color, .glyphColor, .effectiveShelfTile, DockChipPillGlass, DockEdgePreset, bottomEdgeAnchored, bottomFloating, .defaultBottomGap (+37 more)
 
 ### Community 126 - "MenuBarMetric"
 Cohesion: 0.06
-Nodes (32): MenuBarSystemItem, RenderKey, .body, .body, MenuBarMetricRow, .body, MenuBarBattery, MenuBarBatteryPillTone (+24 more)
+Nodes (32): MenuBarSystemItem, RenderKey, .body, MenuBarMetricRow, .body, MenuBarBattery, MenuBarBatteryPillTone, charging (+24 more)
 
 ### Community 127 - "DaylightPhase"
 Cohesion: 0.06
-Nodes (22): DaylightPhase, dawn, dusk, goldenHour, morning, night, noon, .solarPhase (+14 more)
+Nodes (23): DaylightPhase, dawn, dusk, goldenHour, morning, night, noon, .solarPhase (+15 more)
 
 ### Community 128 - "SpaceSwitchPlan.swift"
 Cohesion: 0.05
-Nodes (32): .body, MissionControlActions, MissionControlBadge, MissionControlButtons, .shownActions, MissionControlConfiguration, MissionControlHoverKeys, MissionControlModifier (+24 more)
+Nodes (28): .body, MissionControlActions, MissionControlBadge, MissionControlButtons, .shownActions, MissionControlConfiguration, MissionControlHoverKeys, MissionControlModifier (+20 more)
 
 ### Community 129 - "ShortcutCheatSheetService"
-Cohesion: 0.09
-Nodes (9): ShortcutCheatSheetService, .isOverlayOnScreen, .overlayWindowNumber, KeyableCheatSheetPanel, .canBecomeKey, ShortcutCheatSheetOverlayController, .isPanelVisible, .panelWindowNumber (+1 more)
+Cohesion: 0.06
+Nodes (25): ShortcutCheatSheetService, .isOverlayOnScreen, .overlayWindowNumber, KeyableCheatSheetPanel, .canBecomeKey, ShortcutCheatSheetOverlayController, .isPanelVisible, .panelWindowNumber (+17 more)
 
 ### Community 130 - ".int64"
 Cohesion: 0.06
 Nodes (7): JSONSupport, .secondsBound, KimiUsageParser, MetaUsageParser, Identity, JSONSupportParityTests, KimiUsageParserTests
 
 ### Community 131 - "WeatherChipPreset"
-Cohesion: 0.06
-Nodes (13): LauncherTelemetrySnapshot, .formattedCPU, .formattedDiskFree, .formattedRAM, .ramPercent, .summaryText, MacRigSpecSnapshot, .coreSummary (+5 more)
+Cohesion: 0.04
+Nodes (34): ClockPreset, flipTiles, minimal, modernMac, pixelRetro, stackedCard, .title, LauncherTelemetrySnapshot (+26 more)
 
 ### Community 132 - "AppTrackerPeriodicBatchTests"
 Cohesion: 0.11
 Nodes (13): AppTrackerPeriodicBatchTests, BatchFixedProcessProvider, BatchMutableProcessProvider, CGCallCounters, .captures, .probes, PeriodicBatchReader, .readCount (+5 more)
 
 ### Community 133 - "1. Executive Summary Table (All 13 Pillars)"
-Cohesion: 0.08
-Nodes (15): TerrainWallpaperRenderer, Seeded, WallpaperStageView, .body, SkyRGB, WallpaperArt, WallpaperSkyLight, Meteor (+7 more)
+Cohesion: 0.09
+Nodes (13): TerrainWallpaperRenderer, Seeded, WallpaperOverlay, WallpaperStageView, .body, Meteor, bright, faint (+5 more)
 
 ### Community 134 - "DesktopWidgetPanelController"
-Cohesion: 0.08
-Nodes (13): DesktopWidgetHostState, DesktopWidgetPanel, .canBecomeKey, .canBecomeMain, DesktopWidgetPanelCallbacks, DesktopWidgetPanelController, .activeWidgetID, .currentFrame (+5 more)
+Cohesion: 0.05
+Nodes (23): DesktopWidgetHostState, DesktopWidgetPanel, .canBecomeKey, .canBecomeMain, DesktopWidgetPanelCallbacks, DesktopWidgetPanelController, .activeWidgetID, .currentFrame (+15 more)
 
 ### Community 135 - "GlobalHotKeyMonitor"
-Cohesion: 0.06
+Cohesion: 0.07
 Nodes (15): CarbonHotKeyBackend, GlobalHotKeyMonitor, RegistrationStatus, handlerInstallFailed, registered, registrationFailed, GlobalHotKeyShortcut, .hotKeyID (+7 more)
 
-### Community 136 - "HydrationController"
-Cohesion: 0.09
-Nodes (15): .body, .body, HydrationController, .dailyGoalGlasses, .dayProgress, .formattedRemainingTime, .goalMillilitres, .history (+7 more)
+### Community 136 - "Quicklink"
+Cohesion: 0.08
+Nodes (14): CommandQueryScope, applications, calculator, files, googleSearch, mode, quicklink, Quicklink (+6 more)
 
 ### Community 137 - "WidgetPreset"
-Cohesion: 0.05
-Nodes (40): .widgetCatalogItems, .widgetCatalogMatches, WidgetCatalog, WidgetCatalogAction, hide, install, remove, WidgetCatalogItem (+32 more)
+Cohesion: 0.06
+Nodes (34): .widgetCatalogItems, .widgetCatalogMatches, WidgetCatalog, WidgetCatalogAction, hide, install, remove, WidgetCatalogItem (+26 more)
 
 ### Community 138 - "TileKind"
-Cohesion: 0.04
-Nodes (37): AudioRecorderTile, .body, WidgetRecorderModel, .recordingsDir, CalculatorTile, .body, .body, .body (+29 more)
+Cohesion: 0.03
+Nodes (50): AudioRecorderTile, .body, WidgetRecorderModel, .recordingsDir, CalculatorTile, .body, .body, .body (+42 more)
 
 ### Community 139 - "LauncherChip"
-Cohesion: 0.06
-Nodes (23): DictionaryService, .quietHoverFeedback, DockDominantColor, DockIconHoverEffect, DockIconPressEffect, LauncherChip, .body, .displayName (+15 more)
+Cohesion: 0.07
+Nodes (18): DockDominantColor, DockIconHoverEffect, DockIconPressEffect, LauncherChip, .body, .faceWidth, .isHovering, .runningIndicatorStyle (+10 more)
 
 ### Community 140 - "WeatherStaleness"
-Cohesion: 0.05
-Nodes (27): .body, .body, .accent, .accent, .heroPage, .accent, WeatherScenery, .body (+19 more)
+Cohesion: 0.04
+Nodes (34): .body, .accent, .accent, .heroPage, WeatherModernPanel, .accent, .body, .rule (+26 more)
 
 ### Community 141 - "EnglishPinnedAccountTexts"
 Cohesion: 0.06
 Nodes (20): german, ConnectionStatus, connected, reconnectRequired, unknown, PinnedAccountEntry, .id, PinnedAccountText (+12 more)
 
 ### Community 142 - "NotchPage"
-Cohesion: 0.04
-Nodes (56): NotchPagesCard, .body, .layout, .pages, FunNotchHeader, .body, .gear, .pages (+48 more)
+Cohesion: 0.05
+Nodes (34): NotchPagesCard, .body, .layout, .pages, FunNotchHeader, .body, .pages, .split (+26 more)
 
 ### Community 143 - "StripOrderStore"
-Cohesion: 0.08
-Nodes (6): StripOrderStore, .isInventoryLogEnabled, KeptAppPositionTests, TimeBox, TestDefaults, BundleObserver
+Cohesion: 0.07
+Nodes (8): StripOrderStore, .isInventoryLogEnabled, InventoryOrderProjectionChangedPayload, InventoryOrderProjectionSample, KeptAppPositionTests, TimeBox, TestDefaults, BundleObserver
 
 ### Community 144 - ".isEligible"
 Cohesion: 0.06
 Nodes (19): Hot files (integrator only), AccessibilitySource, CGWindowSnapshot, CoreGraphicsSource, AppTrackerWindowEligibility, Application, AXTaskbarWindowRules, Decision (+11 more)
 
 ### Community 145 - "DockFriendContact"
-Cohesion: 0.09
-Nodes (9): DockFriendsStore, ImportedContactCandidate, DockFriendActionCard, DockFriendsWidgetView, .body, .maxAvatars, DockIIConfigureSheet, .friendsSection (+1 more)
-
-### Community 146 - "LiveIslandDockCapsule"
 Cohesion: 0.06
-Nodes (22): LiveIslandDockCapsule, .hasAITakeover, MusicScrubBar, .body, .body, NowPlayingTapRunner, OpensSourceApp, RailMediaTile (+14 more)
+Nodes (19): DockFriendsStore, ImportedContactCandidate, DockFriendActionCard, DockFriendsWidgetView, .body, .maxAvatars, .friendsSection, DockFriendAppKind (+11 more)
+
+### Community 146 - "NowPlayingTapPreset"
+Cohesion: 0.13
+Nodes (12): NowPlayingArtworkAccent, .isOn, NowPlayingOpenTap, NowPlayingTapAction, openPlayer, openSourceApp, playPause, NowPlayingTapPreset (+4 more)
 
 ### Community 147 - "TendederoClotheslineController"
 Cohesion: 0.06
@@ -1449,19 +1447,19 @@ Nodes (20): TendederoClotheslineController, DockScreenshotsFlyoutView, .body, .s
 
 ### Community 148 - "ProviderClientTests"
 Cohesion: 0.05
-Nodes (9): AntigravityClient, .quotaHosts, ClaudeClient, CodexClient, XaiClient, ProviderClientTests, Transport, ProviderTokenRefreshTests (+1 more)
+Nodes (10): AntigravityClient, .quotaHosts, ClaudeClient, CodexClient, XaiClient, SyncProvider, ProviderClientTests, Transport (+2 more)
 
 ### Community 149 - "DesktopAutoStackCategory"
 Cohesion: 0.06
 Nodes (30): DesktopAutoOrganizeSheet, .body, .previewArea, .selectedMoveCount, DesktopAutoOrganizeWindowController, DesktopAutoOrganizeEngine, DesktopOrganizeBucket, .id (+22 more)
 
 ### Community 150 - "IslandSurfaceDriver"
-Cohesion: 0.08
-Nodes (16): IslandLiveBridge, PlaygroundScenario, aiAgentAndCall, downloadAlert, etaDelivery, singleTimer, splitMusicAndTimer, IslandPlaygroundSheet (+8 more)
+Cohesion: 0.10
+Nodes (13): IslandLiveBridge, PlaygroundScenario, aiAgentAndCall, downloadAlert, etaDelivery, singleTimer, splitMusicAndTimer, IslandPlaygroundSheet (+5 more)
 
 ### Community 151 - "FunNotchGrid"
-Cohesion: 0.10
-Nodes (14): FunNotchShellView, .contextChip, .contexts, .contextState, .grid, .gridBody, .liveContextState, FunNotchGrid (+6 more)
+Cohesion: 0.06
+Nodes (32): FunNotchShellView, .activeCase, .contextChip, .contexts, .contextState, .grid, .gridBody, .liveContextState (+24 more)
 
 ### Community 152 - "WeatherIPadChip"
 Cohesion: 0.05
@@ -1469,27 +1467,27 @@ Nodes (31): FunNotchPixelWeather, .animates, .body, WeatherIPadChip, .ink, .ladd
 
 ### Community 153 - "IconShaderPreset"
 Cohesion: 0.06
-Nodes (26): PanelHeightResizingKey, RunningDotEdgeKey, ChipPillUsesGlassKey, DockAccentKey, DockThemeStyleKey, DragCarrierSnapshotKey, EnvironmentValues, .chipPillUsesGlass (+18 more)
+Nodes (26): IconMetalShaderNSView, IconMetalShaderView, IconShaderAnimationPolicy, IconShaderEngine, IconShaderUniforms, IconShaderPreset, brushedMetal, carvedMarble (+18 more)
 
-### Community 154 - ".file"
-Cohesion: 0.04
-Nodes (17): PinnedAccounts, RateLimitCooldown, GlanceRowBoundaryTests, GlanceSnapshotWireTests, HeadlineVectorsTests, Vector, VectorFile, Window (+9 more)
+### Community 154 - "Window"
+Cohesion: 0.11
+Nodes (7): HeadlineVectorsTests, Vector, VectorFile, Window, .glanceRow, .usageWindow, millis()
 
 ### Community 155 - "IslandPresets.swift"
-Cohesion: 0.06
-Nodes (17): StallProbeClock, CADisplayLink, DisplayLinkHandle, WeakDisplayLinkProxy, LiquidBudsStage, LiquidMetalNSView, LiquidRenderer, LiquidRoutePickerView (+9 more)
+Cohesion: 0.08
+Nodes (12): CADisplayLink, DisplayLinkHandle, WeakDisplayLinkProxy, LiquidBudsStage, LiquidMetalNSView, LiquidRenderer, LiquidRoutePickerView, LiquidShaderSource (+4 more)
 
-### Community 156 - "Bool"
-Cohesion: 0.11
-Nodes (14): Color, .missionColor, MissionControlAppCategory, browser, code, comms, .defaultColor, .defaultTintOpacity (+6 more)
+### Community 156 - "DesktopBoxStore"
+Cohesion: 0.08
+Nodes (9): DesktopBoxesManageRows, DesktopWidgetAppearance, DesktopBoxStore, .backupURL, .corruptArchiveURL, .defaultStarterInboxURL, .defaultStorageURL, DesktopBoxStoreTests (+1 more)
 
 ### Community 157 - ".evaluate"
 Cohesion: 0.07
-Nodes (26): PercentDisplay, left, used, PercentToken, AccountSummary, NotificationEvaluator, AccountState, CodingKeys (+18 more)
+Nodes (25): PercentDisplay, left, used, PercentToken, AccountSummary, NotificationEvaluator, AccountState, CodingKeys (+17 more)
 
 ### Community 158 - "DesktopFolderBoxView"
-Cohesion: 0.03
-Nodes (31): DesktopFolderBoxModel, LoadState, error, loaded, loading, needsPermission, volumeUnavailable, DesktopFileIconView (+23 more)
+Cohesion: 0.06
+Nodes (22): DesktopFolderBoxModel, LoadState, error, loaded, loading, needsPermission, volumeUnavailable, DesktopFileIconView (+14 more)
 
 ### Community 160 - "NotchEnvironmentSnapshot"
 Cohesion: 0.06
@@ -1512,44 +1510,44 @@ Cohesion: 0.10
 Nodes (19): NotchWidgetPagesCard, .body, .data, .trimmedName, NotchWidgetPageBody, .availablePages, .defaultID, .page (+11 more)
 
 ### Community 165 - "Bool"
-Cohesion: 0.07
-Nodes (16): DockAccentEnvironment, .isActive, .primary, DockEffectSwitches, DockShadowModifier, DockThemeTokens, .drawsEffectiveThickness, .effectiveBackdropSaturation (+8 more)
+Cohesion: 0.05
+Nodes (35): PanelHeightResizingKey, RunningDotEdgeKey, ChipPillUsesGlassKey, DockAccentEnvironment, .isActive, .primary, DockAccentKey, DockEffectSwitches (+27 more)
 
 ### Community 166 - "DesktopInteractionLock"
-Cohesion: 0.08
-Nodes (19): DesktopCapsuleHoverPolicy, DesktopCanvasNotification, DesktopCanvasVisibility, desktopLayer, hiddenAll, quickRevealed, DesktopDismissReason, appDeactivated (+11 more)
+Cohesion: 0.10
+Nodes (18): DesktopCanvasNotification, DesktopCanvasVisibility, desktopLayer, hiddenAll, quickRevealed, DesktopDismissReason, appDeactivated, escapeKey (+10 more)
 
 ### Community 167 - "WidgetTallTests"
-Cohesion: 0.09
-Nodes (12): capped, CountdownTimerModel, .progress, TallLayoutPlanner, TallTile, WidgetAnimationPreset, instant, slide (+4 more)
+Cohesion: 0.05
+Nodes (18): .timerPresets, CountdownTimerController, capped, CountdownTimerModel, .progress, EventCountdown, StopwatchModel, .isRunning (+10 more)
 
 ### Community 168 - "PanelVisibilityState"
 Cohesion: 0.07
 Nodes (20): AllSpacesMembership, EdgeAutoHideInhibitor, dragging, drawerOpen, folderPopupOpen, interactiveResize, taskbarMenuOpen, EdgeAutoHideRuntimeRules (+12 more)
 
-### Community 169 - ".contains"
-Cohesion: 0.09
-Nodes (5): AppMembershipController, DrawerStore, LauncherMembershipItem, AppMembershipControllerTests, AppMembershipInvariantTests
+### Community 169 - "LiveEvent"
+Cohesion: 0.06
+Nodes (25): LiveEventBannerPoster, .isCriticalForFocus, LiveEventCenter, LiveEventSink, LiveEventToastPresenter, LiveEventToastView, LiveEventPresentation, LiveEvent (+17 more)
 
 ### Community 170 - "FolderGridCell"
 Cohesion: 0.08
-Nodes (23): contextMenu, FolderGridCell, .core, .iconImage, Preview, .theme, .thumbnailID, FolderGridPopupView (+15 more)
+Nodes (24): contextMenu, FolderGridCell, .core, .iconImage, Preview, .theme, .thumbnailID, FolderGridPopupView (+16 more)
 
 ### Community 171 - "WindowLiftAvoidance"
-Cohesion: 0.10
+Cohesion: 0.09
 Nodes (25): AbandonedSession, AbandonReason, reliftLimitReached, writeFailed, Action, abandon, clear, none (+17 more)
 
 ### Community 172 - "SettingsTab"
-Cohesion: 0.04
-Nodes (50): .hueColor, SettingsTab, advanced, aiTracking, appearance, appIcons, backupSync, barWidgets (+42 more)
+Cohesion: 0.03
+Nodes (57): .hueColor, SettingsTab, advanced, aiTracking, appearance, appIcons, backupSync, barWidgets (+49 more)
 
 ### Community 173 - "PermissionRecoveryCoordinator"
 Cohesion: 0.07
 Nodes (5): .actions, PermissionEffectHandler, PermissionRecoveryCoordinator, .phase, PermissionWatchdogGate
 
-### Community 174 - "MusicDesktopWidgetInteractionTests"
-Cohesion: 0.11
-Nodes (6): MusicDesktopWidgetFrameStore, MusicDesktopWidgetInteraction, MusicDesktopWidgetPlacement, .interaction, .restoredFrame, MusicDesktopWidgetInteractionTests
+### Community 174 - "1.2 Wishlist item → reality"
+Cohesion: 0.08
+Nodes (14): FinderKeyMap, KeyGuardEvent, flagsChanged, keyDown, keyUp, SlowQuitPassthrough, SlowQuitPolicy, SnapRects (+6 more)
 
 ### Community 175 - "FinderNewWindowTargetTests"
 Cohesion: 0.06
@@ -1557,7 +1555,7 @@ Nodes (19): BoundedDirectoryProbe, Answer, directory, notDirectory, unknown, Res
 
 ### Community 176 - "DockRGBA"
 Cohesion: 0.03
-Nodes (40): AppearanceMode, dark, .displayName, light, system, .color, ThemeSwatch, .body (+32 more)
+Nodes (42): AppearanceMode, dark, .displayName, light, system, .color, ThemeSwatch, .body (+34 more)
 
 ### Community 177 - "IntentFeedbackState"
 Cohesion: 0.14
@@ -1565,79 +1563,79 @@ Nodes (16): IntentFeedbackState, Entry, FeedbackPhase, failure, pending, .retent
 
 ### Community 178 - "SideDeckTab"
 Cohesion: 0.05
-Nodes (38): SideDeckSearch, SideDeckTab, aiMissionControl, clipboard, dashboard, dictionary, downloads, emoji (+30 more)
+Nodes (34): DictionaryService, SideDeckSearch, SideDeckTab, aiMissionControl, clipboard, dashboard, dictionary, downloads (+26 more)
 
 ### Community 179 - "WindowSwitcherController"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (11): tiles, SwitcherPanel, .canBecomeKey, WindowSwitcherController, .accentColor, Action, close, minimize (+3 more)
 
 ### Community 180 - "DockWindowManager"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (5): DockWindowManager, .layeringMode, OverlapCheckResult, UncheckedSendableBox, WindowListBox
 
-### Community 181 - "NowPlayingState"
-Cohesion: 0.08
-Nodes (24): CarrierLayerActionGate, MusicLocalFilePicker, ExpandedArtwork, .body, ExpandedLyricList, .emptyStateText, ExpandedLyricsPage, .body (+16 more)
+### Community 181 - "LiveActivityFeed"
+Cohesion: 0.02
+Nodes (100): LiveActivityFeed, .isTicking, .mediaSessions, .nowPlayingState, .playerAccess, DesktopWidgetServices, .body, DockMusicAtmosphericWingView (+92 more)
 
 ### Community 182 - "LockScreenMusicCardController"
-Cohesion: 0.05
-Nodes (19): WallpaperClockFace, .body, .textAlignment, WallpaperLockClockView, .body, LockScreenMusicCardController, .isEnabled, LockScreenMusicCardPanel (+11 more)
+Cohesion: 0.10
+Nodes (8): LockScreenMusicCardController, LockScreenMusicCardPanel, .canBecomeKey, .canBecomeMain, LockScreenFullArtBackdropView, .body, OverlaySpaceHost, Symbols
 
 ### Community 183 - "ClaudeApprovalService"
-Cohesion: 0.07
-Nodes (21): .body, AgentApproval, AgentApprovalRequest, AgentPermissionPolicy, LiquidAgentHookLine, LiquidAgentNeed, permission, question (+13 more)
+Cohesion: 0.03
+Nodes (31): ClaudeApprovalPanelController, ClaudeApprovalService, .aliveURL, .decidedDirectory, .isRunning, .pendingDirectory, .body, AgentApproval (+23 more)
 
 ### Community 184 - "EdgeBarPrefs"
-Cohesion: 0.12
-Nodes (7): .body, EdgeBarPrefs, .zoneInset, EdgeDwell, TendederoPolicy, EdgeBarPrefsTests, TendederoPolicyTests
-
-### Community 185 - "DragLandingPlanTests"
-Cohesion: 0.07
-Nodes (6): DragLandingCurve, DragLandingFlight, .isStationary, DragLandingPlan, DragLandingSwitches, DragLandingPlanTests
-
-### Community 186 - ".capture"
 Cohesion: 0.10
-Nodes (10): StatusIconContent, Content, error, exhausted, figure, glyphOnly, unknown, PinnedAccountsCapture (+2 more)
+Nodes (12): .body, EdgeBarPrefs, .zoneInset, EdgeDwell, EdgeMagnifyAmount, bold, .peak, standard (+4 more)
+
+### Community 185 - "DragLandingFlight"
+Cohesion: 0.14
+Nodes (5): DragLandingCurve, DragLandingFlight, .isStationary, DragLandingPlan, DragLandingSwitches
+
+### Community 186 - "GlanceAccount"
+Cohesion: 0.04
+Nodes (40): StatusIconContent, Content, error, exhausted, figure, glyphOnly, unknown, WindowCategory (+32 more)
 
 ### Community 187 - "LiveIconKind"
-Cohesion: 0.05
-Nodes (33): IconAssetLoader, IconBakeActor, IconStudioController, AppIconsSettingsBlock, .body, EnvironmentValues, .settingsWingDisplay, IconStudioBackdropMode (+25 more)
+Cohesion: 0.03
+Nodes (70): AIQuotaDetails, .body, AppActivityLiveIconOverlay, .body, .chromeBody, .focusRing, .installBody, DockSettingsSpin (+62 more)
 
 ### Community 188 - "ChipPanelController"
 Cohesion: 0.09
 Nodes (5): ChipPanelController, .isMenuOpen, .isVisible, .shownChipID, .usesLiquidGlass
 
 ### Community 189 - "SystemResizeCursor"
-Cohesion: 0.06
-Nodes (12): SystemCursorHider, .isHidden, SystemResizeCursor, .isActive, .isAvailable, Native, ResizeCursorGlyph, .body (+4 more)
+Cohesion: 0.11
+Nodes (7): SystemCursorHider, .isHidden, SystemResizeCursor, .isActive, .isAvailable, Native, ResizeCursorTests
 
 ### Community 190 - "AppearanceTheme"
 Cohesion: 0.06
 Nodes (27): AppearanceFigureFont, ibmPlexMono, jetBrainsMono, robotoMono, AppearancePalette, AppearanceTextFont, figtree, ibmPlexSans (+19 more)
 
-### Community 191 - ".closeFolderPopup"
-Cohesion: 0.08
-Nodes (10): DrawerAnimation, PopupContent, appGroup, clipboard, folder, pop, screenshots, shelf (+2 more)
+### Community 191 - "SnapGridDensity"
+Cohesion: 0.06
+Nodes (23): SnapGridDensity, .captionFontSize, .captionGap, .captionHeight, .captionLabelWidth, .captionNumberFontSize, .captionNumberGap, .captionNumberWidth (+15 more)
 
 ### Community 192 - ".build"
-Cohesion: 0.05
-Nodes (16): UsageSnapshot, CachedWindow, .failed, .heldResetCredits, .nextReset, .quotaSeverity, .restrictedWindows, .severity (+8 more)
+Cohesion: 0.04
+Nodes (21): ProviderAccount, .label, .pinKey, UsageSnapshot, CachedWindow, .failed, .heldResetCredits, .severity (+13 more)
 
 ### Community 193 - ".showWelcomeWindow"
-Cohesion: 0.08
-Nodes (10): WelcomeGuideDecision, Outcome, present, skipAndMarkSeen, NativeDockRecommendations, .isEmpty, WelcomeGuideSelection, .isEmpty (+2 more)
+Cohesion: 0.09
+Nodes (8): Outcome, present, skipAndMarkSeen, NativeDockRecommendations, .isEmpty, WelcomeGuideSelection, .isEmpty, WelcomeGuideDecisionTests
 
 ### Community 194 - "String"
-Cohesion: 0.11
-Nodes (17): .visibleEntries, ClipboardCardMetadata, ContentType, hexColor, image, text, ClipboardCategory, all (+9 more)
+Cohesion: 0.04
+Nodes (44): .visibleEntries, ClipboardCaptureMode, active, .isPaused, .isSkippingNextCopy, paused, skipNextCopy, ClipboardCardMetadata (+36 more)
 
 ### Community 195 - "DroppyFileTrayView"
-Cohesion: 0.10
-Nodes (18): .shelf, DroppyFileTrayView, .body, .entries, TransformKind, pdf, resize, zip (+10 more)
+Cohesion: 0.07
+Nodes (23): .shelf, DroppyFileTrayView, .body, .entries, TransformKind, pdf, resize, zip (+15 more)
 
 ### Community 196 - "WeatherState"
 Cohesion: 0.06
-Nodes (31): Scene, clear, cloudy, fog, rain, snow, storm, StackSignals (+23 more)
+Nodes (24): WeatherCache, .standard, DailyForecast, .id, HourlyForecast, Notification.Name, WeatherCondition, clear (+16 more)
 
 ### Community 197 - "RefreshCoalescerTests"
 Cohesion: 0.08
@@ -1645,71 +1643,71 @@ Nodes (10): RefreshCoalescer, RefreshCoalescerTests, Announcements, Caller, .isR
 
 ### Community 198 - "CGRect"
 Cohesion: 0.02
-Nodes (39): StripHoverFramePreferenceKey, AccessoryWindowPresentation, ChipPanelLayout, Placement, CodableFrameRect, .cgRect, DesktopCapsuleLayout, DesktopLayoutEngine (+31 more)
+Nodes (43): TabFramesKey, StripHoverFramePreferenceKey, AccessoryWindowPresentation, CodableFrameRect, .cgRect, DesktopPanoramaEngine, DesktopPanoramaSlice, DesktopPanoramaScaleMode (+35 more)
 
 ### Community 199 - "IslandPrimitives.swift"
-Cohesion: 0.06
-Nodes (38): .body, IslandContinuousRectShape, islandFormatClock(), IslandIconRing, .body, IslandInteractiveLevelBar, .body, IslandLevelMeter (+30 more)
+Cohesion: 0.07
+Nodes (37): .body, IslandContinuousRectShape, IslandIconRing, .body, IslandInteractiveLevelBar, .body, IslandLevelMeter, .body (+29 more)
 
 ### Community 200 - "CommandBarResult"
-Cohesion: 0.03
-Nodes (64): .currentActions, .results, BarProfileSummary, CommandBarActionResolver, CommandBarFrecency, CommandBarLearning, CommandBarPositionPreset, center (+56 more)
+Cohesion: 0.02
+Nodes (95): BookmarkService, GeneratorService, .currentActions, .panelSize, .results, BarProfileSummary, Bookmark, BookmarkImport (+87 more)
 
 ### Community 201 - "AppWindowObserver"
-Cohesion: 0.03
-Nodes (34): AppWindowObserver, .isActive, Registration, attempted, none, retryDue, AXElementKey, WindowSubscriptionAttemptReport (+26 more)
+Cohesion: 0.04
+Nodes (41): AppWindowObserver, .isActive, Registration, attempted, none, retryDue, AXElementKey, WindowSubscriptionAttemptReport (+33 more)
 
 ### Community 202 - "StorageVolumeCapacity"
-Cohesion: 0.10
-Nodes (9): StorageScanSummary, .hasResults, .isPartial, StorageVolumeCapacity, .id, .isAvailable, .usedBytes, .usedFraction (+1 more)
+Cohesion: 0.13
+Nodes (6): StorageVolumeCapacity, .id, .isAvailable, .usedBytes, .usedFraction, StoragePageModelTests
 
 ### Community 204 - "GestureActionTarget"
-Cohesion: 0.06
-Nodes (32): GestureActionTarget, centerRestore, commandBar, .id, launcher, maximize, nextDisplay, none (+24 more)
+Cohesion: 0.05
+Nodes (37): GestureActionTarget, centerRestore, commandBar, .id, launcher, maximize, nextDisplay, none (+29 more)
 
-### Community 205 - "ClaudeHookConfig"
-Cohesion: 0.12
-Nodes (4): ClaudeHookConfig, ClaudeHookConfigError, notAJSONObject, AgentApprovalTests
+### Community 205 - "WindowSnapTests"
+Cohesion: 0.09
+Nodes (10): SnapGaps, SnapZonePlanner, Layout, centerAndMaximize, edgesAndCorners, thirds, verticalThirds, Zone (+2 more)
 
 ### Community 206 - "View"
 Cohesion: 0.02
-Nodes (118): BackgroundActivityIconView, .body, CircularGaugeDiscView, .body, DrawerCapsuleBackgroundDiscView, .body, DynamicGaugeCompactDiscView, .body (+110 more)
+Nodes (121): .body, ScreenIdentifyBadge, .body, IconBadgeEffectView, .body, IconDressUpOverlayView, .body, ContentView (+113 more)
 
 ### Community 207 - "TickerFeed"
-Cohesion: 0.07
-Nodes (23): TickerFeed, .defaultDirectory, .lastSuccess, TickerPane, .badge, .body, SideDeckPrefs, TendederoItemKind (+15 more)
+Cohesion: 0.06
+Nodes (32): TickerFeed, .defaultDirectory, .lastSuccess, .body, EdgeIconSet, classic, modern, realistic (+24 more)
 
 ### Community 208 - "LoopbackPageTexts"
 Cohesion: 0.09
 Nodes (8): EnglishLoopbackPageTexts, LoopbackPageTexts, LoopbackRedirect, Outcome, code, ignored, rejected, GermanTestLoopbackTexts
 
 ### Community 209 - "NowPlayingService"
-Cohesion: 0.05
-Nodes (25): AppleScriptNowPlaying, .transientArtworkPath, NowPlayingService, .scriptablePlayer, 1. Executive Summary & Strategy, 2. License & Attribution Checklist, 5. Atomic Slice Roadmap (`LQ-1` → `LQ-6`), 6. Verification Commands (+17 more)
+Cohesion: 0.06
+Nodes (19): AppleScriptNowPlaying, .transientArtworkPath, NowPlayingService, .scriptablePlayer, Control Centre presets — shipped panel, one screenshot each, Environment notes worth keeping, Idle CPU / memory (installed Release, `Scripts/bench_katikati.sh --idle-only`), Secondary-text readability (1:1 crops) (+11 more)
 
 ### Community 210 - "DeckRichCards.swift"
 Cohesion: 0.06
-Nodes (37): DeckBatteryWifiCardView, .batteryLevel, .isCharging, .isWifiConnected, DeckButton, .isRichCard, DeckClockCardView, .body (+29 more)
+Nodes (34): DeckBatteryWifiCardView, .batteryLevel, .isCharging, .isWifiConnected, DeckButton, .isRichCard, DeckClockCardView, .body (+26 more)
 
 ### Community 211 - "NotificationHistoryEntry"
-Cohesion: 0.07
-Nodes (16): NotificationHistoryReader, Result, entries, noAccess, unsupported, .filterStrip, MirroredNotification, .detail (+8 more)
+Cohesion: 0.10
+Nodes (10): MirroredNotification, .detail, NotificationBannerText, NotificationHistoryEntry, NotificationHistoryStore, StorageKey, .unreadCount, NotificationRecord (+2 more)
 
 ### Community 212 - "LauncherQuery"
 Cohesion: 0.07
-Nodes (15): LauncherRunner, .isEnabled, .routed, LauncherCommandParser, LauncherQuery, apps, math, path (+7 more)
+Nodes (18): LauncherRunner, .isEnabled, .routed, LauncherCommandParser, LauncherQuery, apps, math, path (+10 more)
 
 ### Community 213 - "NutritionController"
-Cohesion: 0.09
-Nodes (16): .body, NutritionController, .calorieProgress, .customFastHours, .dailyCalorieGoal, .elapsedFastSeconds, .fastProgress, .fastStartTime (+8 more)
+Cohesion: 0.07
+Nodes (25): .body, FastingProtocol, custom, fast14_10, fast16_8, fast18_6, none, .targetEatingHours (+17 more)
 
 ### Community 214 - "HoverStyle"
-Cohesion: 0.06
-Nodes (27): HoverStyle, .isExpressive, quiet, standard, Keys, NowPlayingTapPreset, .displayTitle, NowPlayingTheme (+19 more)
+Cohesion: 0.08
+Nodes (20): Keys, NowPlayingTapPreset, .displayTitle, NowPlayingTheme, auto, dark, .displayTitle, light (+12 more)
 
 ### Community 215 - "BluetoothDevice"
 Cohesion: 0.08
-Nodes (18): BluetoothDevice, .batteryBreakdown, .id, .isAudioPeripheral, .isLowBattery, .lowestBattery, .richSymbolName, .symbolName (+10 more)
+Nodes (17): .peripheralOverview, BluetoothDevice, .batteryBreakdown, .id, .isAudioPeripheral, .isLowBattery, .lowestBattery, .richSymbolName (+9 more)
 
 ### Community 216 - "WindowStashService"
 Cohesion: 0.09
@@ -1725,51 +1723,47 @@ Nodes (5): cgFlags(), keycapSymbol(), keyGuardTapCallback(), keyModifiers(), typ
 
 ### Community 219 - "Content"
 Cohesion: 0.09
-Nodes (22): Mode, between, offset, CountdownContent, FocusContent, Content, clock, countdown (+14 more)
+Nodes (19): CountdownContent, FocusContent, Content, clock, countdown, focus, music, stopwatch (+11 more)
 
 ### Community 220 - "KeepAwakeService"
-Cohesion: 0.11
-Nodes (11): IOKit.ps, IOKit.pwr_mgt, KeepAwakeAgentRow, .id, KeepAwakeService, .agentsEnabled, .customAgentNames, .floorPercent (+3 more)
+Cohesion: 0.10
+Nodes (11): .keepAwakeCard, IOKit.pwr_mgt, KeepAwakeAgentRow, .id, KeepAwakeService, .agentsEnabled, .customAgentNames, .floorPercent (+3 more)
 
-### Community 221 - "DesktopPerformanceSettings"
-Cohesion: 0.09
-Nodes (17): DesktopPerformanceSettingsCard, .hiddenSurfaceBinding, .modeBinding, .settings, DesktopPerformanceAnimation, capsuleEffects, glanceRotation, marquee (+9 more)
+### Community 221 - "DesktopPerformanceSettingsCard"
+Cohesion: 0.29
+Nodes (3): DesktopPerformanceSettingsCard, .hiddenSurfaceBinding, .settings
 
 ### Community 222 - "AppNameRegistry"
-Cohesion: 0.15
-Nodes (6): AppDisplayNameResolver, .displayName, AppDisplayNameCache, AppNameRegistry, Entry, AppDisplayNameCacheTests
+Cohesion: 0.12
+Nodes (9): .appName, AppDisplayNameResolver, .displayName, .displayName, MessagingZoneDiagnostics, AppDisplayNameCache, AppNameRegistry, Entry (+1 more)
 
 ### Community 223 - "DragConversionPlanTests"
 Cohesion: 0.07
 Nodes (17): DragConversionPlan, EndAction, commitDrawerToStrip, fallbackUnstash, none, stashMessagingChip, DragSource, drawer (+9 more)
 
-### Community 224 - "Transport"
-Cohesion: 0.11
-Nodes (8): RateLimitCooldownTests, Transport, Reply, .totalCount, Vector, .attempts, MovableClock, .now
+### Community 224 - "FakeClient"
+Cohesion: 0.14
+Nodes (3): TrashStateStoreTests, FakeClient, StampBox
 
 ### Community 225 - "MissionControlSurface"
+Cohesion: 0.03
+Nodes (69): MissionControlColor, .color, MissionControlControlCluster, .body, .clusterBackground, .fill, .isLight, MissionControlSurface (+61 more)
+
+### Community 227 - "SystemMonitorController"
 Cohesion: 0.05
-Nodes (41): MissionControlColor, .color, MissionControlControlCluster, .body, .clusterBackground, .fill, .isLight, MissionControlSurface (+33 more)
+Nodes (28): DockTelemetryFeed, .iohidEnabled, .body, CircularGaugeDiscView, .body, DrawerCapsuleBackgroundDiscView, .body, DynamicGaugeCompactDiscView (+20 more)
 
-### Community 226 - ".accent"
-Cohesion: 0.23
-Nodes (3): ArtworkAccentCache, ArtworkAccent, ArtworkAccentTests
-
-### Community 227 - "DockTelemetryFeed"
-Cohesion: 0.11
-Nodes (5): DockTelemetryFeed, .iohidEnabled, SampleHistory, .latest, DockWidgetLogicTests
-
-### Community 228 - "DisplayTilingProfile"
-Cohesion: 0.11
-Nodes (12): DisplayOverflowPolicy, floatCentered, .localizedTitleKey, nextWorkspace, otherDisplay, DisplayProfiles, DisplayRole, builtin (+4 more)
+### Community 228 - "DockHoverAnimationStyle"
+Cohesion: 0.06
+Nodes (29): .hoverAnimation, .pressAnimation, .isUsable, .normalized, DockHoverAnimationStyle, colorAura, .id, jiggle (+21 more)
 
 ### Community 229 - "WebDAVBackupService"
 Cohesion: 0.07
 Nodes (20): WebDAVBackupService, .backupService, .serverURL, ServiceError, badPayload, .errorDescription, missingSystemSettingsFile, noPassword (+12 more)
 
 ### Community 230 - "BatteryStatus"
-Cohesion: 0.07
-Nodes (29): BatteryStatus, .hasBattery, .symbolName, NetworkLinkKind, bluetoothAudio, ethernet, hotspot, offline (+21 more)
+Cohesion: 0.05
+Nodes (35): StatusTrioIconRenderer, .tabs, .activeRightClickTokens, MenuBarIconMode, classic, date, statusTrio, MenuBarRightClickConfig (+27 more)
 
 ### Community 231 - "DriveVolume"
 Cohesion: 0.10
@@ -1777,43 +1771,39 @@ Nodes (7): DriveInventory, DriveVolume, .capacityText, .id, .usedBytes, .usedFra
 
 ### Community 232 - "Bool"
 Cohesion: 0.03
-Nodes (32): SpaceWindowCap, GreenButtonExceptions, GreenButtonHitTest, Window, GreenButtonZoom, Action, fill, restore (+24 more)
+Nodes (30): WindowFit, GreenButtonHitTest, Window, GreenButtonZoom, Action, fill, restore, shrink (+22 more)
 
 ### Community 233 - "DockThemeTests"
-Cohesion: 0.06
-Nodes (4): .effectivePanelMaterial, DockThemeTests, DockThemeTokens, .allTints
+Cohesion: 0.04
+Nodes (22): .nsMaterial, .drawsEffectiveThickness, .effectiveBackdropSaturation, .effectivePanelMaterial, DockPanelMaterial, contentBackground, fullScreenUI, headerView (+14 more)
 
 ### Community 234 - "SettingsWallpaperPane"
-Cohesion: 0.07
-Nodes (17): MusicQuickControlsView, .body, SettingsMusicPane, .icons, .preset, .presetAlignment, .previewHeight, .previewWidth (+9 more)
+Cohesion: 0.06
+Nodes (24): MusicQuickControlsView, .body, SettingsAppearancePane, .body, .choices, SettingsLockScreenMusicCard, SettingsMusicPane, .icons (+16 more)
 
 ### Community 235 - "TrackingView"
-Cohesion: 0.10
-Nodes (8): MainQueueScreenRectDeliveryScheduler, ScreenRectDeliveryScheduling, ScreenRectDeliveryTask, ScreenRectReader, TrackingView, ScreenRectReaderTests, Scheduler, Scheduled
+Cohesion: 0.07
+Nodes (10): DictationController, MainQueueScreenRectDeliveryScheduler, ScreenRectDeliveryScheduling, ScreenRectDeliveryTask, ScreenRectReader, TrackingView, ScreenRectReaderTests, Scheduler (+2 more)
 
 ### Community 236 - "ShelfActions"
-Cohesion: 0.09
-Nodes (13): ShelfActions, ShelfFloatingBackdropHost, .body, ShelfGridPopupView, .body, .dockTheme, .exampleShowcaseSection, .floatingCardStackView (+5 more)
+Cohesion: 0.14
+Nodes (7): ShelfActions, Failure, failed, unsupported, .floatingCardStackView, Pillar 4: Productivity Apps (Tasks, Reminders, Goals, Bookmarks, Notes, Focus, Shelf, Clipboard), [x] DONE — `09c73eeb` & `51830adc` · Slice 2.3 — Shelf Vision Background Removal & Transform Parity + Clipboard `⌘1`–`⌘9` & `Work` Category (Pillars 4 & 5)
 
 ### Community 237 - "DownloadStallDetector"
-Cohesion: 0.10
-Nodes (16): DownloadEnginePolicy, DownloadEngineState, Action, assemble, start, steal, wait, .isComplete (+8 more)
+Cohesion: 0.07
+Nodes (17): DownloadEnginePolicy, DownloadStallDetector, .canReconnect, Sample, DownloadTransferMath, DownloadEngineState, Action, assemble (+9 more)
 
 ### Community 238 - "CameraMirrorService"
-Cohesion: 0.11
-Nodes (9): CameraMirrorService, .isAuthorized, CameraMirrorDevice, CameraMirrorRules, Availability, denied, noCameras, ready (+1 more)
+Cohesion: 0.09
+Nodes (11): CameraMirrorService, .isAuthorized, .body, .currentName, CameraMirrorDevice, CameraMirrorRules, Availability, denied (+3 more)
 
 ### Community 239 - "String"
-Cohesion: 0.15
+Cohesion: 0.13
 Nodes (4): GermanTestNotificationTexts, .countdown, GermanTestTexts, ScriptedTransport
 
 ### Community 240 - "WebDAVClient"
-Cohesion: 0.09
-Nodes (12): WebDAVClient, WebDAVCredentials, WebDAVError, .errorDescription, invalidURL, malformedResponse, notFound, status (+4 more)
-
-### Community 241 - "DownloadStallDetector"
-Cohesion: 0.10
-Nodes (7): DownloadDestinationPolicy, DownloadResumeRecord, DownloadStallDetector, .canReconnect, Sample, DownloadTransferMath, DownloadEnginePolicyTests
+Cohesion: 0.11
+Nodes (13): WebDAVClient, WebDAVCredentials, WebDAVError, .errorDescription, invalidURL, malformedResponse, notFound, status (+5 more)
 
 ### Community 242 - "Bool"
 Cohesion: 0.06
@@ -1824,24 +1814,28 @@ Cohesion: 0.09
 Nodes (12): .timeText, .batteryRemainingSummary, PowerFacts, .summary, PowerThermal, critical, fair, .name (+4 more)
 
 ### Community 244 - "AppLanguageOption"
-Cohesion: 0.07
-Nodes (21): AppLanguageOption, .appleLanguagesValue, .displayName, english, french, italian, japanese, korean (+13 more)
+Cohesion: 0.06
+Nodes (22): .languagePicker, AppLanguageOption, .appleLanguagesValue, .displayName, english, french, italian, japanese (+14 more)
 
 ### Community 245 - "BundleDocumentUsage"
 Cohesion: 0.10
-Nodes (9): DocumentUsageDisk, Archive, .storeURL, DocumentUsageStore, .chipPanel, BundleDocumentUsage, DocumentUsageRanking, DocumentUsageRecord (+1 more)
+Nodes (8): DocumentUsageDisk, Archive, .storeURL, DocumentUsageStore, BundleDocumentUsage, DocumentUsageRanking, DocumentUsageRecord, DocumentUsageRankingTests
 
 ### Community 246 - "CredentialStore"
-Cohesion: 0.10
-Nodes (4): CredentialStore, CreditRepository, Stored, CreditSyncEngine
+Cohesion: 0.09
+Nodes (4): CreditRepository, Stored, CreditSyncEngine, RateLimitCooldown
 
 ### Community 247 - "QuickAddState"
-Cohesion: 0.09
-Nodes (12): GlassQuickAddView, .body, .menu, .morph, .saveBubble, QuickAddState, .canSave, Save (+4 more)
+Cohesion: 0.06
+Nodes (23): GlassQuickAddView, .body, .menu, .morph, .saveBubble, QuickAddState, .canSave, Due (+15 more)
 
-### Community 249 - "2. Complete 24-Item Code-Grounded Status Matrix"
-Cohesion: 0.04
-Nodes (42): DockReserve, SnapDragSession, .isIdle, .isTracking, Phase, idle, rejected, seeded (+34 more)
+### Community 248 - "NotesSyncPlanTests"
+Cohesion: 0.11
+Nodes (14): NotesSyncIndex, Entry, NotesSyncPlan, Action, adopt, conflict, deleteLocal, deleteRemote (+6 more)
+
+### Community 249 - "SnapDragMonitor"
+Cohesion: 0.08
+Nodes (18): SnapDragSession, .isIdle, .isTracking, Phase, idle, rejected, seeded, seeding (+10 more)
 
 ### Community 250 - ".items"
 Cohesion: 0.15
@@ -1849,79 +1843,83 @@ Nodes (8): AppMembershipMenuPlan, Item, keep, messaging, Surface, drawer, strip,
 
 ### Community 251 - "ChipPanelModel"
 Cohesion: 0.08
-Nodes (27): ChipHoverRequest, ChipPanelAction, ChipPanelContent, .showsHeader, ChipPanelMenuBridge, ChipPanelMode, menu, ChipPanelModel (+19 more)
+Nodes (26): ChipHoverRequest, ChipPanelAction, ChipPanelContent, .showsHeader, ChipPanelMenuBridge, ChipPanelMode, menu, ChipPanelModel (+18 more)
 
 ### Community 252 - "RadialDialPanelController"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (9): RadialDialPanelController, .isEnabled, .mouseTrigger, RadialDialPanel, .canBecomeKey, .reduceMotion, .theme, .trackpadTrigger (+1 more)
 
 ### Community 253 - "CalendarService"
 Cohesion: 0.05
-Nodes (37): AgendaEvent, AlarmStore, CalendarAccess, denied, granted, unknown, CalendarService, .displayedMonth (+29 more)
+Nodes (37): AgendaEvent, AlarmStore, CalendarService, .displayedMonth, .selectedDate, ReminderEntry, WorldClockStore, done (+29 more)
 
 ### Community 254 - "DevinUsageParser"
-Cohesion: 0.08
-Nodes (13): data, DevinClient, DevinDigest, DevinUsageParser, Field, ProtoReader, Wire, bytes (+5 more)
+Cohesion: 0.10
+Nodes (12): data, DevinDigest, DevinUsageParser, Field, ProtoReader, Wire, bytes, fixed32 (+4 more)
 
 ### Community 255 - "RegionalProvidersTests"
 Cohesion: 0.04
-Nodes (9): MiniMaxUsageParser, OllamaUsageParser, OpenCodeUsageParser, ZaiClient, StableWindowIDs, ZaiUsageParser, RegionalProvidersTests, Transport (+1 more)
+Nodes (9): MiniMaxUsageParser, OllamaUsageParser, OpenCodeUsageParser, KimiClient, StableWindowIDs, ZaiUsageParser, RegionalProvidersTests, Transport (+1 more)
 
 ### Community 256 - "SpotifyAuthService"
-Cohesion: 0.07
-Nodes (7): DockSpotifyActions, DockSpotifyTrackKey, SpotifyAuthService, .clientID, .keychainQuery, StoredTokens, DockWingServicesTests
+Cohesion: 0.09
+Nodes (5): DockSpotifyActions, SpotifyAuthService, .clientID, .keychainQuery, StoredTokens
 
 ### Community 257 - "DailyHelpersService"
 Cohesion: 0.02
-Nodes (112): DailyHelperDefaultsSnapshot, DailyHelpersService, DockPauseWidgetView, .body, .caption, .horizontalBody, .symbolName, .symbolPlate (+104 more)
+Nodes (110): .horizontalBody, .body, .body, .body, .waterUnitSelection, BatteryNoticeRule, BreatherActivityType, eyes (+102 more)
 
-### Community 258 - "FolderContentsLoader"
-Cohesion: 0.04
-Nodes (24): FolderCover, Layer, PinnedFolderCoverStore, CacheEntry, PinnedFolderChip, .coverSlot, .folderName, StackLayout (+16 more)
+### Community 258 - ".sorted"
+Cohesion: 0.08
+Nodes (4): Entry, FolderNewFileBadgeModel, FolderContentsLoaderTests, FolderSortTests
 
 ### Community 259 - "SurfaceTimeTravelCoordinator"
-Cohesion: 0.05
-Nodes (21): LiveEventBannerPoster, LiveEventCenter, LiveEventSink, LiveEventToastPresenter, LiveEventToastView, .body, DeferredFocusQueue, IslandMediaVisibility (+13 more)
+Cohesion: 0.09
+Nodes (10): DeferredFocusQueue, NotchHUDPresentation, NotchTimeTravelBuffer, .currentPosition, NotchTimeTravelEntry, SuggestionBackoffTracker, SurfaceTimeTravelCoordinator, .focusDeferralEnabled (+2 more)
 
 ### Community 260 - "DeckState"
 Cohesion: 0.07
 Nodes (22): DeckEvent, escape, hoverRested, idle, keepOpenChanged, noteRemoved, outsideClick, pointerEntered (+14 more)
 
-### Community 261 - "DockUtilitiesClusterView"
-Cohesion: 0.07
-Nodes (21): NotchTrackingContainer, BackgroundActivityDockTile, .body, DockClipboardMicroTile, .badgeText, .body, DockFocusKeyCatcher, DockFocusKeyView (+13 more)
+### Community 261 - "NotchPanelCoordinator"
+Cohesion: 0.06
+Nodes (15): NotchPanelCoordinator, .canOpenSpacious, .isUsable, .keylineEnabled, .nonNotchBehavior, .onOpenSettings, .skin, .spaciousController (+7 more)
 
 ### Community 262 - "PreVerdict"
 Cohesion: 0.08
 Nodes (20): CGSnapshotReuseDecision, FreshReason, absenceClockRunning, cachedCaptureFailed, cacheExpired, disabled, eventSinceCache, noCache (+12 more)
 
 ### Community 263 - "ScanAdmissionDecision"
-Cohesion: 0.06
-Nodes (29): ScanAdmissionDecision, Prepared, ProcessIdentity, Verdict, admit, skipAlreadyTracked, skipIdentityMismatch, skipNoEligible (+21 more)
+Cohesion: 0.10
+Nodes (16): ScanAdmissionDecision, Prepared, ProcessIdentity, Verdict, admit, skipAlreadyTracked, skipIdentityMismatch, skipNoEligible (+8 more)
 
 ### Community 264 - ".parseBilling"
-Cohesion: 0.05
-Nodes (18): UsageScope, global, model, unknown, UsageSegment, UsageWindow, .hasConflictingAvailability, .remainingPercent (+10 more)
+Cohesion: 0.06
+Nodes (13): .nextReset, .quotaSeverity, .restrictedWindows, .statusMessage, UsageSegment, UsageWindow, .hasConflictingAvailability, .remainingPercent (+5 more)
 
 ### Community 265 - "DownloadsMonitor"
-Cohesion: 0.10
-Nodes (5): DownloadsMonitor, .directory, DownloadActivity, Entry, DownloadActivityTests
+Cohesion: 0.09
+Nodes (6): DownloadsMonitor, .directory, .body, DownloadActivity, Entry, DownloadActivityTests
+
+### Community 266 - "QuotaContractTests"
+Cohesion: 0.09
+Nodes (6): UsageScope, global, model, unknown, monthly, QuotaContractTests
 
 ### Community 267 - "NotchDesign"
-Cohesion: 0.09
-Nodes (16): .activeDesign, .screenContextHeader, NotchBehavior, NotchDesign, attached, autoHide, hudOnly, .id (+8 more)
+Cohesion: 0.07
+Nodes (21): .activeDesign, .screenContextHeader, NotchBehavior, NotchDesign, attached, autoHide, hudOnly, .id (+13 more)
 
 ### Community 268 - "PermissionEvent"
-Cohesion: 0.07
-Nodes (27): PermissionActivationPolicy, accessory, regular, PermissionEffect, cancelRecoveryTask, closeGuide, freezeLift, launchNewInstance (+19 more)
+Cohesion: 0.04
+Nodes (47): PermissionActivationPolicy, accessory, regular, PermissionEffect, cancelRecoveryTask, closeGuide, freezeLift, launchNewInstance (+39 more)
 
 ### Community 269 - "DevCacheReading"
 Cohesion: 0.07
-Nodes (24): DevCacheCatalog, DevCacheReading, .id, DevCacheSnapshot, DevCacheSnapshotStore, DevCacheTarget, .id, Kind (+16 more)
+Nodes (23): SideDeckStorageView, .actions, .capacity, .categoryBreakdown, .devCacheSection, DevCacheCatalog, DevCacheReading, .id (+15 more)
 
-### Community 270 - "DockWidgetStyle"
-Cohesion: 0.10
-Nodes (14): DockControlCenterSliderCard, .body, DockControlCenterWidgetView, .body, .brightnessButton, DockVpnPreviewCard, DockVpnWidgetView, .body (+6 more)
+### Community 270 - "DeckButton"
+Cohesion: 0.06
+Nodes (34): DeckButton, .accent, analogClock, app, batteryWifi, bluetoothWifi, captureAndScreenshot, clock (+26 more)
 
 ### Community 271 - "DockSnapshot"
 Cohesion: 0.15
@@ -1933,27 +1931,31 @@ Nodes (7): LoopbackListener, Finished, ListenError, .errorDescription, portUnava
 
 ### Community 273 - "QuitAppRules"
 Cohesion: 0.11
-Nodes (13): QuitAppRules, Option, .id, ownQuitKey, quitOnClose, skipHold, .ownQuitKeyList, .quitOnCloseList (+5 more)
+Nodes (15): PasteImageNaming, QuitAppRules, Option, .id, ownQuitKey, quitOnClose, skipHold, .ownQuitKeyList (+7 more)
 
 ### Community 275 - "DiskUsage"
-Cohesion: 0.04
-Nodes (40): TopAppsTile, .body, .storageCard, .body, BatteryHealth, CPUTicks, .total, DiskCounters (+32 more)
+Cohesion: 0.05
+Nodes (31): TopAppsTile, .body, .storageCard, .body, SystemMonitorFlyoutView, .body, .body, BatteryHealth (+23 more)
 
-### Community 277 - "StopwatchModel"
-Cohesion: 0.07
-Nodes (20): ProductivityServices, .body, .body, .timerPresets, ClockWideTile, .body, CountdownTile, .body (+12 more)
+### Community 276 - "DesktopManualStack"
+Cohesion: 0.15
+Nodes (4): DesktopAutoStackClassifier, DesktopManualStack, DesktopStackProjection, DesktopFileStackTests
+
+### Community 277 - "Verdict"
+Cohesion: 0.11
+Nodes (16): ScanProbeGateDecision, Input, Memo, Reason, captureFailed, cgSetChanged, fullScanDue, identityChanged (+8 more)
 
 ### Community 278 - "DownloadItemState"
 Cohesion: 0.08
-Nodes (21): DownloadItemState, active, .displayText, failed, initializing, .isTerminal, paused, DownloadSegment (+13 more)
+Nodes (23): DownloadItemState, active, .displayText, failed, initializing, .isTerminal, paused, DownloadSegment (+15 more)
 
 ### Community 279 - "MusicGlassCardView"
-Cohesion: 0.04
-Nodes (40): DesktopWidgetServices, MusicFavorites, .entries, MusicGlassCardView, .accent, .atmosphericHeader, .body, .content (+32 more)
+Cohesion: 0.05
+Nodes (32): MusicFavorites, .entries, MusicGlassCardView, .accent, .artwork, .atmosphericHeader, .content, .header (+24 more)
 
 ### Community 280 - ".write"
-Cohesion: 0.07
-Nodes (28): OperationOutcome, cancelled, completed, externalFrame, failed, reliftLimitReached, transientValidation, unsupportedValidation (+20 more)
+Cohesion: 0.04
+Nodes (50): OperationOutcome, cancelled, completed, externalFrame, failed, reliftLimitReached, transientValidation, unsupportedValidation (+42 more)
 
 ### Community 281 - "benchtool.swift"
 Cohesion: 0.18
@@ -1967,109 +1969,101 @@ Nodes (20): ConfiguredSelectionOutcome, corruptSource, missingAccount, missingPr
 Cohesion: 0.07
 Nodes (10): SparkleUpdateService, .automaticallyChecksForUpdates, .changes, .supportsGentleScheduledUpdateReminders, ScheduledUpdatePresentation, Outcome, announce, deferToSparkle (+2 more)
 
-### Community 284 - "DrawerCapsulePager"
-Cohesion: 0.27
-Nodes (4): DrawerCapsuleFlow, .animatableData, DrawerCapsulePager, .pointerAway
+### Community 284 - "SnapPosition"
+Cohesion: 0.06
+Nodes (32): Area, .zones, SnapPosition, bottomHalf, bottomLeft, bottomRight, bottomThird, bottomTwoThirds (+24 more)
 
 ### Community 285 - "TorrentEngine"
 Cohesion: 0.04
 Nodes (23): TorrentEngine, .binary, .downloadsDirectory, .isAvailable, .resolvedBinaryPath, Aria2RPC, Outcome, failure (+15 more)
 
 ### Community 286 - "WindowStatus"
-Cohesion: 0.07
-Nodes (15): LifecycleActionPlanner, OptimisticWindowState, WindowStatus, active, closedPending, disappeared, hidden, inactive (+7 more)
+Cohesion: 0.10
+Nodes (9): LifecycleActionPlanner, OptimisticWindowState, WindowStatus, active, closedPending, disappeared, hidden, inactive (+1 more)
 
 ### Community 287 - "WijetiWidgetPreset"
-Cohesion: 0.10
-Nodes (10): WijetiURLQueue, .isEmpty, WijetiWidgetCommandFailure, missingPresetID, notAddWidget, notAWijetiURL, unknownPreset, WijetiWidgetCommandRouter (+2 more)
+Cohesion: 0.14
+Nodes (4): WijetiURLQueue, .isEmpty, WijetiWidgetPresetCatalog, WijetiWidgetPresetTests
 
 ### Community 289 - "FullscreenClassificationTests"
 Cohesion: 0.09
 Nodes (6): FullscreenAXVerdict, fullscreen, notOnThisScreen, windowed, FullscreenWindowClassifier, FullscreenClassificationTests
 
-### Community 290 - "AgentUsageTests"
-Cohesion: 0.07
-Nodes (7): AgentCopilotReader, AgentOpenCodeReader, AgentCodexParser, AgentCopilotParser, AgentOpenCodeParser, AgentStoreRow, AgentUsageTests
-
 ### Community 291 - "StripParking"
-Cohesion: 0.11
-Nodes (9): StripParking, Side, bottom, left, right, WorkspaceParking, Record, .parkingSide (+1 more)
+Cohesion: 0.09
+Nodes (11): DockReserve, StripParking, Side, bottom, left, right, WorkspaceParking, Record (+3 more)
 
 ### Community 293 - "NotificationLedger"
 Cohesion: 0.15
 Nodes (3): NotificationLedger, Delivery, Stored
 
 ### Community 294 - ".uuidString"
-Cohesion: 0.06
-Nodes (19): WorkspaceHUDController, .isEnabled, LiveIslandSettingsBlock, .activeDisplayHasSkinOverride, .activeHasNotch, .activeIsBuiltIn, .activeScreen, .activeSkin (+11 more)
+Cohesion: 0.05
+Nodes (19): ScreenIdentifyOverlayController, WorkspaceHUDController, .isEnabled, .statusAudioBody, .sliderRows, LiveIslandSettingsBlock, .activeDisplayHasSkinOverride, .activeHasNotch (+11 more)
 
 ### Community 295 - "功能"
 Cohesion: 0.06
 Nodes (32): Mission Control overlays: what has worked, what has died, The landscape, What KatiKati does with this, Why the ambitious ones fail, Why the successful ones succeed, KatiKati, 任务栏, 刘海与灵动岛 (+24 more)
 
-### Community 296 - "BackupValue"
-Cohesion: 0.06
-Nodes (15): BackupValue, array, bool, data, date, dictionary, double, integer (+7 more)
-
 ### Community 297 - "MultitouchPoint"
 Cohesion: 0.07
-Nodes (8): MultitouchPoint, MTTouchFrameParser, PinchDetector, MultitouchFrameStream, FrameMailbox, .generation, MultitouchPinchMonitor, PinchGestureTests
+Nodes (9): MultitouchPoint, MTTouchFrameParser, PinchDetector, 4. Honest macOS API, TCC, Signing & Sandbox Constraints, MultitouchFrameStream, FrameMailbox, .generation, MultitouchPinchMonitor (+1 more)
 
 ### Community 298 - "DockDevicesFeed"
 Cohesion: 0.07
-Nodes (18): NotchPeripheralConnectBadge, .body, .targetProgress, NotchPeripheralPillView, .badgeState, .device, .subtitle, PeripheralBadgeState (+10 more)
+Nodes (8): DockDevicesFeed, .body, PeripheralDiff, PeripheralEvent, connected, disconnected, low, PeripheralDiffTests
 
 ### Community 299 - "AccessibilityPermissionModel"
 Cohesion: 0.15
 Nodes (4): AccessibilityPermissionModel, PermissionService, PermissionSpy, .service
 
 ### Community 300 - "LayoutCatalog"
-Cohesion: 0.03
-Nodes (58): WindowsFlyoutView, .body, .targetScreen, Zone, LayoutCatalog, fiveUp, fullscreen, halves (+50 more)
+Cohesion: 0.07
+Nodes (30): LayoutCatalog, fiveUp, fullscreen, halves, mainLeft, mainRight, .options, .preset (+22 more)
+
+### Community 301 - "TerminalThemePreset"
+Cohesion: 0.08
+Nodes (15): TerminalHost, .body, TerminalThemePreset, .backgroundRGB, .cursorRGB, .foregroundRGB, .id, katikatiDark (+7 more)
 
 ### Community 302 - "IslandSurfaceView"
-Cohesion: 0.06
-Nodes (21): IslandDisplayLinkAnchor, IslandSurfaceView, .body, .bubbleInteractionGesture, .effectiveReduceMotion, .hidesAtRest, .isLowPowerMode, .pillInteractionGesture (+13 more)
+Cohesion: 0.05
+Nodes (24): IslandSurfaceDriver, .measure, .metrics, .stageWidth, IslandDisplayLinkAnchor, IslandSurfaceView, .body, .bubbleInteractionGesture (+16 more)
 
 ### Community 303 - "String"
 Cohesion: 0.02
-Nodes (90): .overlapPolicy, WijetiBridgeService, .peer, .wallpaperAccentHexes, .wijetiState, DesktopDockClearance, .gap, DesktopPlacementSwitch (+82 more)
+Nodes (102): .overlapPolicy, WijetiBridgeService, .peer, .wallpaperAccentHexes, .wijetiState, .panelWidth, DesktopDockClearance, .gap (+94 more)
 
 ### Community 305 - "TimeInterval"
-Cohesion: 0.11
-Nodes (11): ClickCounterSampler, DoubleClick, EventPollCoalescer, Action, none, schedule, start, PollCadence (+3 more)
+Cohesion: 0.07
+Nodes (13): ClickCounterSampler, DoubleClick, EventPollCoalescer, Action, none, schedule, start, Geometry (+5 more)
 
 ### Community 306 - "AppTrackerCGWindowSnapshot"
 Cohesion: 0.11
 Nodes (5): AppTrackerCGWindowSnapshot, .failed, SnapshotBox, .value, CGWindowSnapshotTests
 
 ### Community 308 - "DesktopWidgetChromeView"
-Cohesion: 0.03
-Nodes (41): DesktopCapsuleView, .body, .capsuleDragGesture, .capsuleRimOverlay, .contextMenuItems, .effectiveAccentColor, .effectiveMaterial, .kindSymbol (+33 more)
+Cohesion: 0.04
+Nodes (23): DesktopCapsuleView, .capsuleDragGesture, .contextMenuItems, .effectiveMaterial, .kindSymbol, .theme, .background, DesktopTabWheelCatcher (+15 more)
 
 ### Community 309 - "FinderAppleEventMatcherTests"
-Cohesion: 0.06
-Nodes (20): AEFinderWindow, AEFinderWindowParseResult, FinderAppleEventMatcher, FinderWindowAppleEventsTarget, AXFinderWindow, FinderWindowContentsError, automationPermissionRequired, .errorDescription (+12 more)
+Cohesion: 0.05
+Nodes (21): AEFinderWindow, AEFinderWindowParseResult, FinderAppleEventMatcher, FinderWindowAppleEventsTarget, FinderAutomationPermission, AXFinderWindow, FinderWindowContentsError, automationPermissionRequired (+13 more)
 
 ### Community 310 - ".isWithinAllowedBoundary"
-Cohesion: 0.13
-Nodes (3): AppRemovalService, AppRemovalPlanner, AppRemovalPlannerTests
-
-### Community 311 - ".stripEntryContent"
-Cohesion: 0.10
-Nodes (6): DockStripView, DockStripView, NowPlayingChip, DockFocusModel, .focusedID, .isActive
+Cohesion: 0.12
+Nodes (9): AppRemovalService, AppRemoval, deleteData, .needsQuitFirst, .symbol, uninstall, AppRemovalPlan, AppRemovalPlanner (+1 more)
 
 ### Community 312 - "ModernUtilitySquircleIcon"
-Cohesion: 0.11
-Nodes (27): AIDockChip, AIDockPresentation, Summary, ClipboardUtilityDockChip, .body, DictionaryDockChip, .body, DockClipboardUtilityButton (+19 more)
+Cohesion: 0.10
+Nodes (29): AIDockPopoverView, AIDockPresentation, Summary, ClipboardUtilityDockChip, .body, DictionaryDockChip, .body, DockClipboardUtilityButton (+21 more)
 
 ### Community 313 - "MenuSearchEntry"
 Cohesion: 0.10
 Nodes (8): MenuSearch, MenuSearchEntry, .breadcrumb, .id, .shortcut, .title, MenuSearchTests, .fixture
 
 ### Community 314 - "WindowDisplayAttribution"
-Cohesion: 0.21
-Nodes (4): WindowDisplayAttribution, AppTrackerDisplayAttributionTests, TableBox, DisplayAttributionFixedProcessProvider
+Cohesion: 0.16
+Nodes (5): WindowDisplayAttribution, AppTrackerDisplayAttributionTests, TableBox, DisplayAttributionFixedProcessProvider, DisplayAttributionNoopReader
 
 ### Community 315 - "Verdict"
 Cohesion: 0.10
@@ -2079,20 +2073,20 @@ Nodes (18): PeriodicReconcileSkipDecision, Input, Reason, absenceClockRunning, c
 Cohesion: 0.12
 Nodes (27): install_local_release.sh script, katikati_pids_at(), replace_verified_katikati(), clean_stale_install.sh script, stop_katikati_at(), release_binary.sh script, strip_release_binary(), verify_release_binary() (+19 more)
 
-### Community 317 - "StripDropRouting"
-Cohesion: 0.11
-Nodes (6): DockStripView, StripFileDropDelegate, DragPasteboardInspector, Session, ResultBox, StripDropRouting
+### Community 317 - "KeyGuard.swift"
+Cohesion: 0.13
+Nodes (16): KeyChord, KeyGuardAction, slowQuitPressed, slowQuitReleased, unlock, KeyGuardDecision, consumeAndFire, passThrough (+8 more)
 
 ### Community 318 - "HubScheduleRule"
-Cohesion: 0.13
-Nodes (4): .addEvolutionForm, .schedulesBody, HubScheduleRule, HubScheduleCoordinator
+Cohesion: 0.16
+Nodes (6): .schedulesBody, HubScheduleRule, Kind, afterMinutes, daily, HubScheduleCoordinator
 
 ### Community 319 - "SettingsBackupService"
-Cohesion: 0.10
-Nodes (16): BackupCategory, barAndLauncher, .includesDefaults, notes, settingsAndShortcuts, tasks, SettingsBackupKeys, SettingsBackupService (+8 more)
+Cohesion: 0.09
+Nodes (16): BackupCategory, barAndLauncher, .includesDefaults, notes, settingsAndShortcuts, tasks, SettingsBackupFile, DecodeError (+8 more)
 
 ### Community 320 - "RadialDialGeometryTests"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (12): RadialDialGeometry, DualRingHitResult, center, inner, outside, DualRingMetrics, HitResult, center (+4 more)
 
 ### Community 322 - "String"
@@ -2100,48 +2094,48 @@ Cohesion: 0.09
 Nodes (4): Countdown, CountdownTexts, EnglishCountdownTexts, CountdownTests
 
 ### Community 323 - ".evaluate"
-Cohesion: 0.08
-Nodes (14): .result, .body, .answers, .answerSection, CalculatorEngine, Parser, .atEnd, .peek (+6 more)
+Cohesion: 0.09
+Nodes (10): .result, .body, .answers, CalculatorEngine, Parser, .atEnd, .peek, LauncherAnswers (+2 more)
 
-### Community 324 - "GlanceCredit"
-Cohesion: 0.10
-Nodes (9): .severity, CreditFormat, CreditSeverity, CreditThresholdField, Parsed, GlanceCredit, .headline, OverviewCreditSummary (+1 more)
+### Community 324 - "NSView"
+Cohesion: 0.11
+Nodes (3): WheelScrollInterceptorRepresentable, WheelScrollInterceptorView, .intrinsicContentSize
 
 ### Community 325 - "CodexUsageParserTests"
 Cohesion: 0.09
 Nodes (3): CodexUsageParser, ResetCredit, CodexUsageParserTests
 
 ### Community 326 - "ControlCenterGlassStyle"
-Cohesion: 0.14
-Nodes (9): ControlCenterReadability, ControlCenterScroll, State, Control Centre menu-bar home — live recheck after main sync, Not covered, Observed, Second pass on the newer HEAD, ControlCenterReadabilityTests (+1 more)
+Cohesion: 0.18
+Nodes (8): ControlCenterReadability, ControlCenterScroll, State, Control Centre menu-bar home — live recheck after main sync, Not covered, Observed, Second pass on the newer HEAD, ControlCenterScrollTests
 
 ### Community 327 - "DriveMenuBarItem"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (4): DriveMenuBarItem, .isOn, Pillar 3: Menubar Utility, [x] DONE — `a2a7f546` · Slice 1.1 — Fix Menu Bar Network Throughput Stat & Deep-Link Menu Bar Settings (Pillar 3)
 
 ### Community 328 - "ClockChip"
-Cohesion: 0.07
-Nodes (25): ClockArt, ClockCalendarPreviewCard, .body, ClockChip, .baseBody, .body, .dateFont, .timeFont (+17 more)
+Cohesion: 0.04
+Nodes (51): ClockArt, ClockCalendarPreviewCard, .body, ClockChip, .baseBody, .body, .dateFont, .timeFont (+43 more)
 
 ### Community 329 - "DragShakeWatcher"
-Cohesion: 0.07
-Nodes (8): DragShakeWatcher, .leftDown, ShelfDropTargetModel, ShelfDropTargetPanel, ShelfDropTargetView, .body, ShakeDetector, ShakeDetectorTests
-
-### Community 330 - "ClaudeApprovalService"
 Cohesion: 0.08
-Nodes (12): ClaudeApprovalCardView, .body, ClaudeApprovalPanelController, ClaudeApprovalService, .aliveURL, .decidedDirectory, .isRunning, .pendingDirectory (+4 more)
+Nodes (5): DragShakeWatcher, .leftDown, ShelfDropTargetPanel, ShakeDetector, ShakeDetectorTests
+
+### Community 330 - ".badge"
+Cohesion: 0.29
+Nodes (3): .enabledCount, AgentLoadoutSummary, AgentLoadoutSummaryTests
 
 ### Community 331 - "DesktopAssetStore"
-Cohesion: 0.10
+Cohesion: 0.09
 Nodes (11): .headerIconView, .headerIconView, DesktopAssetCacheBox, DesktopAssetKind, .maxPixelDimension, panorama, widgetBackground, widgetIcon (+3 more)
 
 ### Community 332 - "StripContextMenuZoneTests"
-Cohesion: 0.12
-Nodes (20): .fluidHoverCentre, StripChipFramesPreferenceKey, StripFrameBox, .chipFrames, .folderChipFrames, .messagingChipFrames, .popFrame, .sectionFrames (+12 more)
+Cohesion: 0.07
+Nodes (29): .fluidHoverCentre, StripFrameBox, .chipFrames, .folderChipFrames, .messagingChipFrames, .popFrame, .sectionFrames, .shelfFrame (+21 more)
 
 ### Community 333 - "Decodable"
 Cohesion: 0.02
-Nodes (72): invalid, PlacementReplayScenario, Step, ReplayScenario, ReplayObservation, Step, TransitionReplayScenario, Step (+64 more)
+Nodes (68): PlacementReplayScenario, Step, ReplayScenario, ReplayObservation, Step, TransitionReplayScenario, Step, VectorFile (+60 more)
 
 ### Community 334 - "LauncherIconStyle"
 Cohesion: 0.06
@@ -2151,21 +2145,21 @@ Nodes (24): LauncherIconStyle, glass, liquidBento, orbit, petal, starburstApertu
 Cohesion: 0.10
 Nodes (7): StripScrollService, .isEnabled, StripScrollGesture, StripScrollStep, next, previous, StripScrollGestureTests
 
-### Community 338 - "DesktopQuickCaptureStore"
-Cohesion: 0.17
-Nodes (4): DesktopQuickCaptureBoxView, .body, DesktopQuickCaptureStore, .defaultURL
+### Community 338 - "GestureDispatchRoute"
+Cohesion: 0.08
+Nodes (26): GestureDispatchRoute, moveDisplay, nothing, panel, snap, snapCycle, spaceSwitch, tiling (+18 more)
 
-### Community 339 - "MusicSurfaceTheme"
-Cohesion: 0.06
-Nodes (33): DockMusicLyricsWingView, .activeIndex, .body, .lines, .metrics, .palette, .state, .textColor (+25 more)
+### Community 339 - "DockResourceFeed"
+Cohesion: 0.10
+Nodes (10): .current, ActivityProcessMonitor, DockResourceFeed, ProcessMemoryReader, DockResourceBadge, DockResourceMarks, .body, .processesList (+2 more)
 
 ### Community 340 - "ManualPanelHostTests"
 Cohesion: 0.12
 Nodes (13): ManualPanelHost, .fittingSize, PanelHeightResizePresentation, ManualPanelHostTests, FittingProbeView, .fittingSize, .intrinsicContentSize, HeightChangesModel (+5 more)
 
 ### Community 341 - "LocalizedTextsTests"
-Cohesion: 0.11
-Nodes (5): LocalizedTextsTests, .notificationCases, .pageOutcomes, .resetApproachingEnabled, .utc
+Cohesion: 0.09
+Nodes (6): LocalizedTextsTests, NotificationCase, .notificationCases, .pageOutcomes, .resetApproachingEnabled, .utc
 
 ### Community 342 - "HabitStreakStore"
 Cohesion: 0.17
@@ -2176,60 +2170,60 @@ Cohesion: 0.12
 Nodes (14): active_displays(), attribute(), check_taps(), check_windows(), Display, display_labels(), find_katikati_pid(), katikati_windows() (+6 more)
 
 ### Community 344 - "ClipboardMonitor"
-Cohesion: 0.11
-Nodes (4): ClipboardMonitor, .captureMode, .isSkippingNextCopy, .pollInterval
+Cohesion: 0.07
+Nodes (12): ClipboardAudioEvent, copy, .defaultsKey, historyUpdated, linkCleaned, paste, .systemSoundName, ClipboardAudioPolicy (+4 more)
 
-### Community 345 - "Binding"
-Cohesion: 0.04
-Nodes (47): .body, DesktopBoxAppearancePopover, BackgroundMode, image, materialOnly, panorama, tint, .backgroundSection (+39 more)
+### Community 345 - "DesktopBoxAppearancePopover"
+Cohesion: 0.13
+Nodes (17): DesktopBoxAppearancePopover, BackgroundMode, image, materialOnly, panorama, tint, .backgroundSection, .body (+9 more)
 
 ### Community 346 - "AgentUsageService"
-Cohesion: 0.12
-Nodes (8): AgentUsageService, ClaudeHookInstaller, .settingsURL, .header, 2. Detailed Pillar-by-Pillar Findings (1–13), Pillar 11: Tracking (Screen Time, AI Activity/Spend, App Usage), 6. Phases 50–58 — new features (each slice ≤ ~300 lines; "Est." is a first guess), Phase 52 — AI status (Lanes A/D; after Q-utils)
+Cohesion: 0.10
+Nodes (6): AgentCopilotReader, AgentOpenCodeReader, AgentUsageService, ClaudeHookInstaller, .settingsURL, Phase 52 — AI status (Lanes A/D; after Q-utils)
 
 ### Community 347 - "DockAppGroup"
 Cohesion: 0.06
-Nodes (21): DockAppGroupStore, DockAppGroupChip, .body, .hasRunningApp, .appGroups, folders, DockAppGroup, DockAppGroupIconGrid (+13 more)
+Nodes (30): .drawerBody, .hasRunningApp, folders, DockAppGroup, DockAppGroupIconGrid, .columns, grid2x2, grid3x3 (+22 more)
 
 ### Community 348 - "WindowInspectorController"
 Cohesion: 0.12
 Nodes (9): WindowInspectorController, InspectorSnapshot, .isVisible, ScreenGeometrySnapshot, ScreenInfo, WindowInspectorView, .fill, .ink (+1 more)
 
-### Community 349 - "Control Centre → Quick Settings Hub (`CC-1` → `CC-5`)"
-Cohesion: 0.17
-Nodes (11): 4. Assumptions (stated, not asked), 5. Risks, 6. Copy-paste prompt (Antigravity / DeepSeek — no brackets), 7. Verification record, Blocked, with the specific gate, Commit size history, Control Centre → Quick Settings Hub (`CC-1` → `CC-5`), Dock-anchored pass (+3 more)
+### Community 349 - "ChipPillMetricsTests"
+Cohesion: 0.14
+Nodes (4): ChipPillMetrics, WindowTitleTextMetrics, ChipPillMetricsTests, WindowTitleTooltipTests
 
 ### Community 350 - "String"
-Cohesion: 0.19
+Cohesion: 0.18
 Nodes (8): ChromiumIdentityRule, FeishuIdentityRule, FinderIdentityRule, IdentityFallback, IdentityRule, IdentityRuleEngine, IdentityRuleResult, WeChatIdentityRule
 
 ### Community 351 - "MusicArtworkPalette"
-Cohesion: 0.05
-Nodes (20): MusicArtworkPaletteCache, MusicMenuBarLyricsBridge, MusicWallpaperController, MusicWallpaperRenderer, WallpaperEngine, Saved, WallpaperOverlay, .body (+12 more)
+Cohesion: 0.07
+Nodes (13): MusicMenuBarLyricsBridge, MusicWallpaperController, MusicWallpaperRenderer, WallpaperEngine, Saved, WallpaperLease, .isEmpty, WallpaperSource (+5 more)
 
 ### Community 352 - "IslandSlotSet"
 Cohesion: 0.09
 Nodes (18): IslandSlotSet, Diff, SlotKey, .description, 1. Scope & Execution Summary, 2. Invariants Preserved, 3. Idle CPU Measurement (Phase 2 Baseline vs Split4), Phase 2 Log — Island Panels (One Display, Tungsten Construction) (+10 more)
 
 ### Community 353 - "DockGlassRefractionObserver"
-Cohesion: 0.08
-Nodes (16): DockGlassBackdrop, .body, .overlayFill, DockGlassPresentation, .shouldAttemptTaskbarComposite, .usesSystemVariant, DockGlassRefractionObserver, DockGlassRim (+8 more)
+Cohesion: 0.07
+Nodes (18): DockGlassBackdrop, .body, .overlayFill, DockGlassPresentation, .shouldAttemptTaskbarComposite, .usesSystemVariant, DockGlassRefractionObserver, DockGlassRim (+10 more)
 
-### Community 354 - "IdentityDecision"
+### Community 354 - "WindowDrawerView"
 Cohesion: 0.11
-Nodes (15): LifecycleTransitionEngine, Confidence, high, low, medium, IdentityDecision, LifecycleDecision, PlacementResult (+7 more)
+Nodes (19): WindowDrawerView, .activeDockTheme, .body, .compactPageMenu, .compactStrip, .dragRow, .initials, .morphShape (+11 more)
 
 ### Community 355 - "TaskList"
-Cohesion: 0.15
-Nodes (8): TaskItem, TaskList, CodingKeys, items, .openCount, .runningID, Phase 56 — Widgets (Lane E; after 49c, Q-widgets), TaskListTests
+Cohesion: 0.09
+Nodes (18): Array, .smartOrdered, TaskDisplay, TaskDue, later, overdue, today, tomorrow (+10 more)
 
 ### Community 356 - "UsageHTTPClient"
-Cohesion: 0.04
-Nodes (31): HTTPError, insecureURL, invalidURL, rateLimited, status, transport, HTTPResponse, HTTPTransport (+23 more)
+Cohesion: 0.03
+Nodes (33): HTTPError, insecureURL, invalidURL, rateLimited, status, transport, HTTPResponse, HTTPTransport (+25 more)
 
 ### Community 357 - "LauncherPrefs"
-Cohesion: 0.06
-Nodes (19): .hiddenSuggested, .prefs, LauncherCategory, LauncherHidePresets, .bundleIDs, LauncherPrefs, LauncherQuickAction, askAI (+11 more)
+Cohesion: 0.09
+Nodes (18): .hiddenSuggested, .prefs, LauncherHidePresets, .bundleIDs, Entry, LauncherPrefs, LauncherQuickAction, askAI (+10 more)
 
 ### Community 358 - "ContextPresetRule"
 Cohesion: 0.11
@@ -2244,20 +2238,24 @@ Cohesion: 0.09
 Nodes (14): .boxWidths, AutomationCommand, .actionNames, AutomationCommandError, .message, missingAction, unknownAction, unknownCommand (+6 more)
 
 ### Community 361 - ".isDelegated"
-Cohesion: 0.09
-Nodes (12): WijetiWidgetInstaller, DelegatedSurface, .bridgeSurface, .defaultsKey, desktopWidgets, displayAppearance, lockScreen, .title (+4 more)
+Cohesion: 0.07
+Nodes (16): WijetiHandoffSettingsBlock, DelegatedSurface, .bridgeSurface, .defaultsKey, desktopWidgets, displayAppearance, lockScreen, .title (+8 more)
 
 ### Community 362 - "String"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (8): Reading, .bundleIdentifier, .source, MediaSession, MediaSessions, .source, MediaSessionSwitcher, MediaSessionSwitcherTests
+
+### Community 363 - "SnapPickerController"
+Cohesion: 0.12
+Nodes (7): SnapPickerController, .isVisible, SnapPickerPanel, .canBecomeKey, .canBecomeMain, SnapShapeButtonStyle, .snapPickerRow
 
 ### Community 364 - ".plan"
 Cohesion: 0.11
-Nodes (11): .stashedOuterFrame, MusicEdgeStash, MusicStashEdge, left, right, WindowStashEdge, left, .musicEdge (+3 more)
+Nodes (10): MusicEdgeStash, MusicStashEdge, left, right, WindowStashEdge, left, .musicEdge, right (+2 more)
 
 ### Community 365 - "AgentLifecycleEvent"
-Cohesion: 0.05
-Nodes (45): AIProviderKind, aider, claudeCode, codexCLI, .configRelativePath, cursor, .displayName, geminiCLI (+37 more)
+Cohesion: 0.10
+Nodes (22): AgentLifecycleEvent, awaitingPermission, callingTool, failed, subagentStarted, subagentStopped, toolFinished, turnCompleted (+14 more)
 
 ### Community 366 - "DesktopSearchResult"
 Cohesion: 0.16
@@ -2273,51 +2271,51 @@ Nodes (19): ClaudeCodeMood, asleep, dancing, hooray, idle, tired, working, Claud
 
 ### Community 369 - "LyricsPresentation"
 Cohesion: 0.10
-Nodes (12): .body, .presentation, .lyrics, LyricsPresentation, .showsLyrics, LyricsViewMode, expanded, .id (+4 more)
+Nodes (13): .body, .body, .presentation, .lyrics, LyricsPresentation, .showsLyrics, LyricsViewMode, expanded (+5 more)
 
 ### Community 370 - "WeatherEffects"
 Cohesion: 0.15
 Nodes (10): WeatherEffectsView, .body, WeatherEffectPlan, .isStatic, WeatherEffects, Cloud, Drop, Flake (+2 more)
 
 ### Community 371 - "DesktopCanvasCoordinator"
-Cohesion: 0.04
-Nodes (23): DesktopCanvasCoordinator, .canUndoMoveAll, .defaultCapsuleMode, .dockBands, .dockClearance, .doubleClickDesktop, .isHiddenAll, .isQuickRevealed (+15 more)
+Cohesion: 0.06
+Nodes (12): DesktopCanvasCoordinator, .canUndoMoveAll, .defaultCapsuleMode, .dockBands, .dockClearance, .doubleClickDesktop, .isHiddenAll, .isQuickRevealed (+4 more)
 
 ### Community 372 - "ShortcutService"
 Cohesion: 0.19
 Nodes (3): ShortcutService, ShortcutMonitorPolicy, .wantsFlagsMonitor
 
 ### Community 373 - "HotKeyRecorderNSView"
-Cohesion: 0.08
-Nodes (8): HotKeyGlyphs, HotKeyRecorder, HotKeyRecorderNSView, .acceptsFirstResponder, .canBecomeKeyView, .idleGlyphs, .intrinsicContentSize, HotKeyGlyphsTests
+Cohesion: 0.11
+Nodes (6): HotKeyRecorder, HotKeyRecorderNSView, .acceptsFirstResponder, .canBecomeKeyView, .idleGlyphs, .intrinsicContentSize
 
 ### Community 374 - ".rows"
 Cohesion: 0.19
 Nodes (3): AppNewMenuPlan, Entry, AppNewMenuPlanTests
 
 ### Community 375 - "TimeOfDayPalette"
-Cohesion: 0.27
-Nodes (4): .body, TimeOfDayPalette, RGB, TimeOfDayPaletteTests
+Cohesion: 0.18
+Nodes (8): TimeOfDayPalette, Phase, dawn, day, dusk, night, RGB, TimeOfDayPaletteTests
 
 ### Community 376 - "ControlCenterLayout.swift"
-Cohesion: 0.03
-Nodes (77): .cardFill, .gridMinHeight, .hidesNowPlaying, .hidesSystemRow, .packedSections, .switchGrid, .header, ControlCenterDedupe (+69 more)
+Cohesion: 0.02
+Nodes (100): .gridMinHeight, .hidesNowPlaying, .hidesSystemRow, .layoutSpec, .packedSections, .switchGrid, .header, ControlCenterAnchor (+92 more)
 
 ### Community 377 - ".copyVerifiedTree"
 Cohesion: 0.14
 Nodes (9): DesktopManagedStorage, .defaultRootURL, DesktopMigrationError, copyFailed, invalidTargetOverlap, sourceMissingOrNotDirectory, verificationFailed, DesktopMigrationReport (+1 more)
 
 ### Community 378 - "WindowSwitcherStyle"
-Cohesion: 0.05
-Nodes (31): .columns, .symbol, .title, NumberedWindowSwitcherModel, WindowFilterContext, WindowFilterPolicy, .ignoredBundleIDSet, WindowPredictiveRanker (+23 more)
+Cohesion: 0.06
+Nodes (30): .columns, .symbol, .title, NumberedWindowSwitcherModel, WindowFilterContext, WindowFilterPolicy, .ignoredBundleIDSet, WindowPredictiveRanker (+22 more)
 
-### Community 379 - "ObservationAdmissionGate"
-Cohesion: 0.19
-Nodes (3): ObservationAdmissionGate, ClusterKey, PendingCluster
+### Community 379 - "WindowInventoryAnomalyLog"
+Cohesion: 0.14
+Nodes (5): WindowInventoryAnomalyLog, .currentFileURL, .isEnabled, .lockFileURL, WindowInventoryLogConfiguration
 
-### Community 380 - "UpdateControlStub"
-Cohesion: 0.10
-Nodes (8): ControlledLaunchService, ControlledLaunchStateReader, ControlledNativeDockService, ControlledNativeDockStateReader, TestError, failed, UpdateControlStub, .changes
+### Community 380 - "TrashGridPopupView"
+Cohesion: 0.11
+Nodes (15): TrashGridPopupView, .body, .canEmpty, .items, .layout, .note, .tailCellCount, TrashItemIcon (+7 more)
 
 ### Community 381 - ".parseRows"
 Cohesion: 0.16
@@ -2340,56 +2338,52 @@ Cohesion: 0.08
 Nodes (11): ClockArtPhase, dawn, day, dusk, night, ClockChipDaylight, ClockTick, StandardClockProvider (+3 more)
 
 ### Community 387 - "DockSwipeEventPoster"
-Cohesion: 0.13
-Nodes (8): DockSwipeEventPoster, Phase, began, cancelled, changed, ended, .postedSign, .usesAugmentedEvents
+Cohesion: 0.07
+Nodes (18): Input, deleteBackward, escape, moveFocus, raise, text, SpaceSwitchPlan, .direction (+10 more)
 
-### Community 388 - "Step"
-Cohesion: 0.20
-Nodes (8): SpotlightHandoff, Step, openKeyboard, openShortcuts, selectSpotlight, testHere, uncheckShowSearch, SpotlightHandoffTests
+### Community 388 - "DockHoverPreviewPreset"
+Cohesion: 0.09
+Nodes (20): DockHoverPreviewPreset, .cornerRadius, Size, compact, .id, large, standard, .thumbWidth (+12 more)
 
 ### Community 389 - "DayProgress"
 Cohesion: 0.12
 Nodes (8): DayProgress, .duration, .elapsed, .fraction, .isComplete, .percent, .remaining, DayProgressTests
 
 ### Community 390 - "PreferencesAndLedgerTests"
-Cohesion: 0.05
-Nodes (15): saved, .staleAfter, Severity, error, exhausted, healthy, limited, low (+7 more)
+Cohesion: 0.08
+Nodes (4): saved, SettingsStore, PreferencesAndLedgerTests, SyncIntervalTests
 
-### Community 391 - "HyperkeyTapAction"
-Cohesion: 0.11
-Nodes (17): HyperkeyConfig, HyperkeyEngine, Decision, fire, forwardWithModifiers, passThrough, swallow, tapIfAlone (+9 more)
+### Community 391 - "KeyModifierDoubleTapDetector"
+Cohesion: 0.13
+Nodes (12): GestureClassificationConfig, KeyModifierDoubleTapDetector, StepResult, doubleTap, none, ModifierKey, command, control (+4 more)
 
 ### Community 392 - "DockWindowManagerTests"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (3): NativeDockPiggybackKeys, DefaultsValueParsing, DockWindowManagerTests
 
 ### Community 393 - "AppIconPresentationPreset"
-Cohesion: 0.05
-Nodes (25): MessagingMainWindowDecision, WindowFact, AppIconPresentationPreset, appPills, .groupingPolicy, iconsOnly, .id, .localizedTitle (+17 more)
+Cohesion: 0.06
+Nodes (21): AppIconPresentationPreset, appPills, .groupingPolicy, iconsOnly, .id, .localizedTitle, .maxLabelWidth, .showsLabel (+13 more)
 
-### Community 394 - "DockStripView"
-Cohesion: 0.10
-Nodes (11): DockStripView, Livecheck fix plan — 2026-11-04, Ordering rationale, Slice 0 — One chip-frame registry (structural, blocks further chip work), Slice 1 — Downloads pop: list `~/Downloads`, ask for access once, Slice 2 — Calendar prompt at launch, Slice 3 — Pop theme actually tints the pop plate, Slice 4 — Dock Items rows without the dev flag (+3 more)
+### Community 394 - "StripWheelScroll"
+Cohesion: 0.19
+Nodes (4): StripWheelScroll, Input, StripWheelScrollTests, WheelActionMapTests
 
 ### Community 395 - "AXElementCache"
 Cohesion: 0.18
 Nodes (5): AXElementCache, .countForTesting, Key, AXElementCacheRetention, AXElementCacheTests
 
 ### Community 396 - "ControlCenterPanelController"
-Cohesion: 0.10
-Nodes (10): .side, ControlCenterPanelController, .isShown, EdgeFlyoutController, .frame, .isShown, KeyableFlyoutPanel, .canBecomeKey (+2 more)
+Cohesion: 0.05
+Nodes (32): .side, ControlCenterPanelController, .isShown, EdgeFlyoutController, .frame, .isShown, KeyableFlyoutPanel, .canBecomeKey (+24 more)
 
 ### Community 397 - "NowPlayingProgressTests"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (11): .activePlayback, .elapsed, Refusal, NowPlayingProgress, PlayerAccess, readable, refused, unknown (+3 more)
 
-### Community 398 - "WindowInventoryAnomalyLogTests"
-Cohesion: 0.13
-Nodes (4): InventoryAbsenceEpisode, InventorySeatReleasePlan, InventorySeatReleaseSnapshot, WindowInventoryAnomalyLogTests
-
 ### Community 399 - "RunningStateSweepDecision"
-Cohesion: 0.17
-Nodes (14): RunningStateSweepDecision, ActivationPolicy, nonRegular, regular, Generation, Observation, Plan, Removal (+6 more)
+Cohesion: 0.21
+Nodes (12): RunningStateSweepDecision, ActivationPolicy, nonRegular, regular, Generation, Observation, Plan, Removal (+4 more)
 
 ### Community 400 - ".eligibleSources"
 Cohesion: 0.19
@@ -2400,43 +2394,43 @@ Cohesion: 0.17
 Nodes (5): FileMover, FakeFileSystem, Failure, requested, FileMoverTests
 
 ### Community 402 - "TrackingView"
-Cohesion: 0.09
-Nodes (6): SnapPickerPlate, PointerBox, StripPointerTracker, TrackingView, TerminalHost, .body
+Cohesion: 0.14
+Nodes (3): PointerBox, StripPointerTracker, TrackingView
 
 ### Community 403 - "ScrollReverserEventTapThread"
-Cohesion: 0.11
-Nodes (7): [ ] Slice T3.2 — LinearMouse Smooth Scroll Interpolation, Speed Curves & Per-Axis Toggle (#1), 1.1 Shape, 1. Ground truth (what the code actually contains), EventTapRecoveryBox, FullscreenEventTapRecoveryPolicy, ScrollReverserEventTapThread, ScrollReverserMonitor
+Cohesion: 0.15
+Nodes (5): [ ] Slice T3.2 — LinearMouse Smooth Scroll Interpolation, Speed Curves & Per-Axis Toggle (#1), 1.1 Shape, 1. Ground truth (what the code actually contains), ScrollReverserEventTapThread, ScrollReverserMonitor
 
 ### Community 404 - "FunNotchDialSession"
-Cohesion: 0.13
-Nodes (6): FunNotchDialMath, FunNotchDialSession, .isFinished, .isRunning, .progress, FunNotchFocusTests
+Cohesion: 0.09
+Nodes (12): FunNotchSnapshotProbe, FunNotchDialMath, FunNotchDialMode, countdown, .id, stopwatch, .title, FunNotchDialSession (+4 more)
 
 ### Community 405 - "DesktopSolarTerm"
-Cohesion: 0.06
-Nodes (29): DesktopGlanceEngine, DesktopSolarTerm, autumnEquinox, awakeningOfInsects, clearAndBright, coldDew, endOfHeat, frostDescent (+21 more)
+Cohesion: 0.07
+Nodes (25): DesktopSolarTerm, autumnEquinox, awakeningOfInsects, clearAndBright, coldDew, endOfHeat, frostDescent, grainBuds (+17 more)
 
-### Community 406 - "4.4 Findings from this investigation (verified unless marked)"
-Cohesion: 0.18
-Nodes (5): HyperkeyRemap, .ours, user, 4.4 Findings from this investigation (verified unless marked), HyperkeyRemapTests
+### Community 406 - "HubSwitchID"
+Cohesion: 0.11
+Nodes (17): HubSwitchCatalog, .defaultOrder, HubSwitchID, evolution, .id, shortcut, surface, system (+9 more)
 
-### Community 407 - "NotchContinuousMaskShape"
-Cohesion: 0.19
-Nodes (6): NotchContinuousMaskShape, .animatableData, .dynamicIslandShape, .silhouette, NotchPreviewContinuousShape, NotchContinuousMaskShapeTests
+### Community 407 - "SnapshotStatus"
+Cohesion: 0.10
+Nodes (11): SnapshotStatus, failed, ok, partial, Expected, Reading, .date, Vector (+3 more)
 
 ### Community 408 - "WindowTitleTooltip.swift"
-Cohesion: 0.04
-Nodes (25): ChipAnimationTrace, Runtime, ChipAnimationTraceBuffer, ChipAnimationTraceEvent, ChipAnimationTraceSample, ChipAnimationTraceState, ChipHoverVisual, ChipPillMetrics (+17 more)
+Cohesion: 0.10
+Nodes (15): ChipAnimationTrace, Runtime, ChipAnimationTraceBuffer, ChipAnimationTraceEvent, ChipAnimationTraceSample, ChipAnimationTraceState, ChipHoverVisual, LabelWidthAnimation (+7 more)
 
 ### Community 409 - "WindowLiftRecoveryEntry"
-Cohesion: 0.10
-Nodes (9): WindowLiftRecoveryEntry, WindowLiftRecoveryRect, .cgRect, WindowLiftRecoverySnapshot, WindowLiftRecoveryStore, .defaultURL, ProcessGenerationCache, Entry (+1 more)
+Cohesion: 0.13
+Nodes (7): WindowLiftRecoveryEntry, WindowLiftRecoveryRect, .cgRect, WindowLiftRecoverySnapshot, WindowLiftRecoveryStore, .defaultURL, WindowLiftRecoveryTests
 
-### Community 411 - "StorageItem"
-Cohesion: 0.12
-Nodes (6): CleanupPlan, StorageItem, .id, .name, StorageScanMath, StorageScanMathTests
+### Community 411 - "CleanupCandidate"
+Cohesion: 0.05
+Nodes (20): CleanerService, Outcome, AppLeftoverScanPlan, CleanupCandidate, .id, .name, CleanupPlan, StorageCategory (+12 more)
 
 ### Community 412 - "FocusFollowService"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (4): FocusFollowService, .isEnabled, Target, FocusFollowCoalescer
 
 ### Community 413 - "NotificationEvaluatorTests"
@@ -2444,52 +2438,52 @@ Cohesion: 0.10
 Nodes (5): NotificationEvaluatorTests, Publisher, ThresholdSequence, ThresholdStep, ThresholdVectors
 
 ### Community 414 - "AccountRepository"
-Cohesion: 0.05
-Nodes (25): SnapshotStatus, failed, ok, partial, AccountRepository, Loaded, empty, loaded (+17 more)
+Cohesion: 0.06
+Nodes (14): AccountRepository, Loaded, empty, loaded, unreadable, Stored, AccountStoreError, corrupt (+6 more)
 
 ### Community 415 - "ControlCenterView"
 Cohesion: 0.02
-Nodes (96): BackgroundActivityDeckView, .body, .countBadge, .hiddenBar, .homeBar, .ink, .inkSoft, .items (+88 more)
+Nodes (76): BluetoothFlyoutView, .body, .orderedDevices, BluetoothGlyph, ControlCenterAccountRow, .avatar, .body, ControlCenterCardLabel (+68 more)
 
 ### Community 416 - "DrawerCapsuleButton"
-Cohesion: 0.10
-Nodes (14): ChipNameTooltip, DrawerCapsuleAppIcon, .body, DrawerCapsuleButton, .body, .capsuleSide, .dockScale, .fluidTheme (+6 more)
+Cohesion: 0.08
+Nodes (17): ChipNameTooltip, DrawerCapsuleAppIcon, .body, DrawerCapsuleButton, .capsuleSide, .dockScale, .fluidTheme, .hoverEnabled (+9 more)
 
 ### Community 417 - "SideDeckHandleWindow"
 Cohesion: 0.15
 Nodes (4): HandleTrackingView, SideDeckHandleCapsule, SideDeckHandleHover, SideDeckHandleWindow
 
 ### Community 418 - "TeleprompterModel"
-Cohesion: 0.11
-Nodes (14): .body, TeleprompterModel, .fontSize, .manual, .mirrored, .progress, .readingLine, .script (+6 more)
+Cohesion: 0.14
+Nodes (11): TeleprompterModel, .fontSize, .manual, .mirrored, .progress, .readingLine, .textColorHex, .voicePace (+3 more)
 
 ### Community 419 - "NotePaletteEntry"
-Cohesion: 0.08
-Nodes (14): DeckPreviewCard, .body, .lines, .palette, .dashColor, .inkColor, .paperColor, NoteBodyEditor (+6 more)
+Cohesion: 0.12
+Nodes (9): DeckPreviewCard, .body, .lines, .palette, .dashColor, .inkColor, .paperColor, NotePalette (+1 more)
 
 ### Community 420 - "StripResizeGripView"
-Cohesion: 0.16
+Cohesion: 0.14
 Nodes (8): StripResizeGripController, StripResizeGripEvent, began, changed, ended, hover, StripResizeGripHost, StripResizeGripView
 
-### Community 421 - ".eventRows"
-Cohesion: 0.09
-Nodes (10): DockEvent, LockScreenDetailMode, busyOnly, .id, titles, LockScreenEventRow, LockScreenGlanceItem, LockScreenPrefs (+2 more)
+### Community 421 - "CommandTabShared"
+Cohesion: 0.13
+Nodes (4): commandTabCallback(), CommandTabShared, CommandTabTakeover, .isRunning
 
 ### Community 422 - "Verdict"
 Cohesion: 0.13
 Nodes (11): BadgeReadPlan, Input, Verdict, fullWalk, pause, targeted, WalkReason, noCache (+3 more)
 
 ### Community 423 - "HyperkeyService"
-Cohesion: 0.09
-Nodes (13): HyperkeyService, .hasPermission, HyperkeyShared, hyperkeyTapCallback(), PermissionBootstrap, .hasCompletedInitialRequest, .mayPromptFromFeature, HyperkeySourceKey (+5 more)
+Cohesion: 0.04
+Nodes (40): HyperkeyService, .hasPermission, HyperkeyShared, hyperkeyTapCallback(), PermissionBootstrap, .hasCompletedInitialRequest, .mayPromptFromFeature, HyperkeyConfig (+32 more)
 
 ### Community 424 - "Phase 7.3 player variants — receipt — 2026-12-03"
-Cohesion: 0.11
-Nodes (11): LyricsLookup, LyricsLookupResult, LyricsLookupState, .hasLines, idle, notFound, searching, synced (+3 more)
+Cohesion: 0.18
+Nodes (3): LyricsLookup, LyricsLookupResult, LyricsLookupTests
 
 ### Community 425 - "KeyGuardShared"
-Cohesion: 0.02
-Nodes (128): KeyGuardShared, NextEventCountdown, CapsLockGuard, CapsLockProtectionMode, doubleTap, hold, .id, FinderKeyMap (+120 more)
+Cohesion: 0.08
+Nodes (12): KeyGuardShared, CapsLockGuard, KeycapVisual, KeyVisualizerBuffer, KeyVisualizerFilter, allKeys, commandKeysOnly, .id (+4 more)
 
 ### Community 427 - ".trimmingSharedAffixes"
 Cohesion: 0.14
@@ -2507,80 +2501,76 @@ Nodes (6): FrontmostWindowGeometryObserver, Event, focusedWindowChanged, geometr
 Cohesion: 0.13
 Nodes (3): RecentlyClosedStore, RecentlyClosedList, RecentlyClosedListTests
 
-### Community 432 - "DateCalculator"
-Cohesion: 0.15
-Nodes (5): .calculatedDate, .diff, DateCalculator, DateDifference, DateCalculatorTests
+### Community 432 - "Phase 4 — Genuine wishlist gaps"
+Cohesion: 0.04
+Nodes (36): DateCalculatorView, .betweenBody, .body, .calculatedDate, .diff, Mode, between, offset (+28 more)
 
-### Community 433 - "Bool"
-Cohesion: 0.12
-Nodes (6): Geometry, .asBottomStrip, UserRestoreObservation, late, reached, takeover
+### Community 434 - "ResizeCursorGlyph"
+Cohesion: 0.10
+Nodes (5): ResizeCursorGlyph, .body, .hotSpot, .image, .size
 
-### Community 434 - "String"
-Cohesion: 0.23
-Nodes (3): AppLeftoverScanPlan, [ ] Slice T2.3 — Right-Click `"Uninstall with KatiKati"` (`NSServices`) & Unified App + Leftover Checklist (#18), AppLeftoverScanPlanTests
-
-### Community 435 - "DesktopCapsuleView"
-Cohesion: 0.06
-Nodes (36): DesktopBoxBackground, image, materialOnly, panorama, tint, DesktopBoxBorderStyle, glow, hairline (+28 more)
+### Community 435 - "CodingKey"
+Cohesion: 0.02
+Nodes (98): .effectiveAccentColor, .effectiveAccentColor, View, CodingKeys, isHidden, item, CodingKeys, edge (+90 more)
 
 ### Community 436 - "SystemPreviewTabsView"
-Cohesion: 0.09
-Nodes (20): DockSystemFeed, ActivityProcessMonitor, loadTint(), RailSystemTile, .body, SystemDockActions, SystemDockChip, .body (+12 more)
+Cohesion: 0.11
+Nodes (18): DockSystemFeed, loadTint(), RailSystemTile, .body, SystemDockActions, SystemDockChip, .body, SystemPreviewCard (+10 more)
 
 ### Community 437 - "IslandPath.swift"
 Cohesion: 0.24
-Nodes (15): appendSuperellipseQuadrant(), bridgeCGPath(), capsuleCGPath(), chamferCGPath(), computeEdgeEase(), continuousRectCGPath(), cuspCGPath(), EdgeEase (+7 more)
+Nodes (16): Core_frameAt(), appendSuperellipseQuadrant(), bridgeCGPath(), capsuleCGPath(), chamferCGPath(), computeEdgeEase(), continuousRectCGPath(), cuspCGPath() (+8 more)
 
 ### Community 438 - "Scene"
-Cohesion: 0.16
-Nodes (4): MacOSDockCCV2App, .body, ProcessEnvironmentScrub, ProcessEnvironmentScrubTests
+Cohesion: 0.11
+Nodes (11): MacOSDockCCV2App, .body, Scene, clear, cloudy, fog, rain, snow (+3 more)
 
 ### Community 439 - "AppLaunchTargetDecision"
 Cohesion: 0.16
 Nodes (5): AppLaunchOpenConfiguration, AppLaunchTargetDecision, Candidate, .isEligibleMainApplication, AppLaunchTargetDecisionTests
 
 ### Community 440 - "RadialSliceNode"
-Cohesion: 0.21
-Nodes (8): RadialDialNavigationState, .breadcrumbs, .canGoBack, .currentNodes, .currentTitle, .depth, RadialSliceNode, .isSubmenu
+Cohesion: 0.16
+Nodes (12): RadialDialNavigationState, .breadcrumbs, .canGoBack, .currentNodes, .currentTitle, .depth, RadialSliceSelection, enteredSubmenu (+4 more)
 
 ### Community 441 - "KeyGuardService.swift"
-Cohesion: 0.15
-Nodes (7): HotKeyShortcutRejection, forbiddenKey, missingPrimaryModifier, reservedBySystem, unreliableModifiers, HotKeyShortcutValidation, HotKeyShortcutValidationTests
+Cohesion: 0.09
+Nodes (11): HotKeyShortcutRejection, forbiddenKey, missingPrimaryModifier, reservedBySystem, unreliableModifiers, HotKeyShortcutValidation, AudioToolbox, Carbon.HIToolbox (+3 more)
 
 ### Community 442 - "pbxproj_add.py"
 Cohesion: 0.43
 Nodes (4): add_sources(), _insert_after(), _read(), _write()
 
 ### Community 443 - "Verdict"
-Cohesion: 0.13
-Nodes (10): Verdict, evict, keepFinder, keepHasSeats, keepIdentityChanged, keepPolicyUnknown, keepRegular, keepUntracked (+2 more)
+Cohesion: 0.12
+Nodes (11): NonRegularEvictionDecision, Verdict, evict, keepFinder, keepHasSeats, keepIdentityChanged, keepPolicyUnknown, keepRegular (+3 more)
 
 ### Community 444 - "CodingKeys"
 Cohesion: 0.07
 Nodes (27): CodingKeys, appearance, backingPath, capsuleMode, compactDensity, displayUUID, filenameLines, followMainDisplay (+19 more)
 
 ### Community 445 - "NotesStore"
-Cohesion: 0.06
-Nodes (19): .liveNotesController, InMemoryNoteKeyProvider, NoteCipher, CipherError, authenticationFailed, malformed, NoteKeyProviding, FileNoteKeyProvider (+11 more)
+Cohesion: 0.05
+Nodes (21): .liveNotesController, InMemoryNoteKeyProvider, NoteCipher, CipherError, authenticationFailed, malformed, NoteKeyProviding, FileNoteKeyProvider (+13 more)
 
 ### Community 446 - "ChipPanelHoverMachine"
 Cohesion: 0.14
 Nodes (9): ChipPanelHoverMachine, .isIdle, Output, close, none, open, switchTo, ChipPanelHoverMachineTests (+1 more)
 
 ### Community 447 - "SideDeckDictionaryPane"
-Cohesion: 0.13
-Nodes (4): .wordOfTheDayCard, DictionaryHistory, WordOfTheDay, DictionaryDeckTests
+Cohesion: 0.10
+Nodes (8): SideDeckDictionaryPane, .body, .definitionCard, .historyCard, .wordOfTheDayCard, DictionaryHistory, WordOfTheDay, DictionaryDeckTests
 
 ### Community 448 - "FolderChipDropZone"
 Cohesion: 0.14
 Nodes (6): FolderChipDropGeometry, FolderChipDropZone, folderZone, liveZone, outsideStrip, FolderChipDropZoneTests
 
 ### Community 449 - "NotchGestureTests"
-Cohesion: 0.07
-Nodes (19): NotchGestureAction, close, nextPage, nextTrack, open, previousPage, previousTrack, NotchGestureSupport (+11 more)
+Cohesion: 0.10
+Nodes (17): NotchGestureAction, close, nextPage, nextTrack, open, previousPage, previousTrack, NotchGestureSupport (+9 more)
 
 ### Community 450 - "UninstallerEntry"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (9): HubModuleCardChrome, HubUninstallerSheet, .body, .visible, View, UninstallerCatalog, UninstallerEntry, .id (+1 more)
 
 ### Community 451 - "YearProgress"
@@ -2588,12 +2578,12 @@ Cohesion: 0.12
 Nodes (7): .body, YearProgress, .daysLeft, .fraction, .percent, YearProgressTests, .cal
 
 ### Community 452 - "Note"
-Cohesion: 0.06
-Nodes (12): DockPinnedNoteBody, .body, .filteredTabs, .note, Array, Note, .displayTitle, .hasCustomTitle (+4 more)
+Cohesion: 0.05
+Nodes (14): .body, NoteBodyEditor, .body, .font, NoteSheetView, .note, Array, Note (+6 more)
 
-### Community 453 - "FunNotchLayoutCase"
-Cohesion: 0.10
-Nodes (18): .activeCase, FunNotchContextResolver, FunNotchContextState, FunNotchLayoutCase, charging, focusActive, .id, mediaPlaying (+10 more)
+### Community 453 - ".mainWindowID"
+Cohesion: 0.17
+Nodes (4): MessagingMainWindowDecision, WindowFact, MessagingMainWindowDecisionTests, W
 
 ### Community 454 - "live_check_side_deck.py"
 Cohesion: 0.19
@@ -2604,12 +2594,12 @@ Cohesion: 0.16
 Nodes (7): AppFallbackChipDecision, Fallback, GroupKey, bundle, unbundled, Process, AppFallbackChipDecisionTests
 
 ### Community 456 - "ScreenEdgeTopology"
-Cohesion: 0.17
-Nodes (8): outer, ScreenEdge, bottom, left, right, top, ScreenEdgeTopology, ScreenEdgeTopologyTests
+Cohesion: 0.11
+Nodes (14): outer, ScreenEdge, bottom, left, right, top, ScreenEdgeTopology, 2. Ranked defects (+6 more)
 
-### Community 457 - "AgentLimitWindow"
-Cohesion: 0.09
-Nodes (11): .json, .waits, AgentClaudeParser, AppSample, AgentLimits, AgentLimitWindow, .remainingFraction, .usedFraction (+3 more)
+### Community 457 - "AIUsageAlert"
+Cohesion: 0.27
+Nodes (3): AIUsageAlert, UsageThresholdPolicy, UsageThresholdPolicyTests
 
 ### Community 458 - "steps"
 Cohesion: 0.08
@@ -2624,12 +2614,12 @@ Cohesion: 0.06
 Nodes (34): StoredMessage, accountNamesNoProvider, antigravityProjectMissing, billingRejectedAuthentication, keyLacksAccountScope, keyRejected, keyUnreadable, malformedResponse (+26 more)
 
 ### Community 461 - "KeyVisualizerController"
-Cohesion: 0.25
-Nodes (4): KeyVisualizerController, KeyVisualizerModel, KeyVisualizerView, .keycapsRow
+Cohesion: 0.17
+Nodes (10): KeyVisualizerController, KeyVisualizerModel, KeyVisualizerView, .keycapsRow, KeyVisualizerConfig, KeyVisualizerStyle, darkBezel, glassCapsule (+2 more)
 
 ### Community 462 - "FullscreenIntentDecision.swift"
-Cohesion: 0.07
-Nodes (15): FullscreenIntentCacheDecision, FullscreenIntentDecision, FullscreenIntentRequest, FullscreenIntentSnapshot, FullscreenIntentSource, greenButton, keyboardShortcut, FullscreenSpaceSwitchDecision (+7 more)
+Cohesion: 0.05
+Nodes (24): EventTapRecoveryBox, FullscreenEventTapRecoveryPolicy, FullscreenIntentCacheDecision, FullscreenIntentDecision, FullscreenIntentHandoffGate, .currentState, State, cancelled (+16 more)
 
 ### Community 463 - "FunNotchTileKind"
 Cohesion: 0.08
@@ -2639,9 +2629,13 @@ Nodes (26): FunNotchTileKind, agents, .allowsDuplicates, battery, calendar, clip
 Cohesion: 0.18
 Nodes (6): TerminalTabs, .canAdd, .selected, Tab, .displayTitle, TerminalTabsTests
 
-### Community 465 - "WheelScrollInterceptorView"
-Cohesion: 0.04
-Nodes (36): .currentPage, WheelScrollInterceptorRepresentable, WheelScrollInterceptorView, .intrinsicContentSize, .pageIndex, .pageIndex, StripWheelScroll, Input (+28 more)
+### Community 465 - "WheelAction"
+Cohesion: 0.09
+Nodes (20): WheelAction, cycleWindows, ignore, scrollStrip, timeTravel, volume, WheelActionMap, WheelDirection (+12 more)
+
+### Community 466 - "SettingsCoordinator"
+Cohesion: 0.13
+Nodes (6): NativeDockPreferencesServicing, SettingsCoordinator, .automaticallyChecksForUpdates, .canCheckForUpdates, .pendingUpdateVersion, UpdateControlling
 
 ### Community 467 - "FunNotchDialView"
 Cohesion: 0.15
@@ -2652,64 +2646,64 @@ Cohesion: 0.13
 Nodes (8): LauncherScreenInsets, LauncherSearchPosition, bottom, .fieldWidth, left, right, top, LauncherLayoutTests
 
 ### Community 469 - "Bool"
-Cohesion: 0.09
-Nodes (17): DockDocumentArrival, .body, TrashChip, .body, .currentImage, DockMenuModel, DockMenuTileDescriptor, Headers on the item chips (+9 more)
+Cohesion: 0.11
+Nodes (14): TrashChip, .currentImage, DockMenuModel, DockMenuTileDescriptor, Headers on the item chips, Second pass — chip-level menus (2026-11-25, same day), Still open, Strip background right-click menu — live evidence (+6 more)
 
 ### Community 471 - "ShelfTrayKind"
 Cohesion: 0.12
-Nodes (11): ShelfTray, ShelfTrayKind, archives, documents, images, media, other, .symbol (+3 more)
+Nodes (11): ShelfTrayKind, archives, documents, images, media, other, .symbol, ShelfTrays (+3 more)
 
 ### Community 472 - "MediaKeyTapShared"
-Cohesion: 0.04
-Nodes (19): commandTabCallback(), CommandTabShared, CommandTabTakeover, .isRunning, MediaKeyDecode, MediaKeyEvent, MediaKeyKind, brightnessDown (+11 more)
+Cohesion: 0.05
+Nodes (18): HardwareControlAvailabilityBox, HardwareHUDTakeoverService, .isEnabled, MediaKeyDecode, MediaKeyEvent, MediaKeyKind, brightnessDown, brightnessUp (+10 more)
 
-### Community 474 - "ChipView"
-Cohesion: 0.02
-Nodes (99): .rows, WindowSwitcherView, .body, .carousel, .classicList, .emptyText, .hint, .hintText (+91 more)
+### Community 473 - ".verdict"
+Cohesion: 0.13
+Nodes (5): MinimizeSettleGate, Verdict, dispatchNow, hold, MinimizeSettleGateTests
+
+### Community 474 - "PinnedFolderCoverStore"
+Cohesion: 0.09
+Nodes (16): FolderCover, Layer, PinnedFolderCoverStore, CacheEntry, DownloadsFolderArtwork, PinnedFolderChip, .coverSlot, .folderName (+8 more)
 
 ### Community 475 - "live_check_tiling_presets.py"
 Cohesion: 0.17
 Nodes (14): frames(), geometry(), helper(), intersection(), main(), measure(), outside_area(), presets() (+6 more)
 
-### Community 476 - "IdleAppAction"
+### Community 476 - "NotchTrackPillModel"
 Cohesion: 0.15
-Nodes (10): IdleAppAction, hide, .id, keep, notify, off, quit, IdleAppAutoQuitPolicy (+2 more)
+Nodes (8): NotchBatteryPillView, .body, NotchEventPillView, .tint, NotchTrackPillController, NotchTrackPillModel, NotchTrackPillView, .body
 
 ### Community 478 - "FocusFollowPolicy"
-Cohesion: 0.14
-Nodes (6): FocusFollowPolicy, [ ] Slice T3.1 — AutoRaise Dwell Delay, Per-App Ignore List, Modifier Bypass & Focus-Only Mode (#17), 7.1 Reference-repo licence gate, 7.2 Vorssaint — what shipped recently and where it lands (rev 3), 7. Owner decisions needed, FocusFollowPolicyTests
+Cohesion: 0.11
+Nodes (8): DockClickPolicy, FocusFollowPolicy, [ ] Slice T3.1 — AutoRaise Dwell Delay, Per-App Ignore List, Modifier Bypass & Focus-Only Mode (#17), 7.1 Reference-repo licence gate, 7.2 Vorssaint — what shipped recently and where it lands (rev 3), 7. Owner decisions needed, Phase 54 — Window management (Lanes C+B; after Q-bar), FocusFollowPolicyTests
 
 ### Community 479 - ".recognise"
-Cohesion: 0.21
-Nodes (3): CaptureRules, Block, CaptureRulesTests
+Cohesion: 0.14
+Nodes (4): CaptureRules, Block, CaptureRecognitionTests, CaptureRulesTests
 
 ### Community 480 - "AppOpeningTests"
 Cohesion: 0.08
 Nodes (9): AppOpeningCoordinator, Phase, active, background, inactive, HoorayPresentation, AppOpeningTests, Gate (+1 more)
 
-### Community 481 - "ForwardingView"
-Cohesion: 0.08
-Nodes (3): StripDropBadgeOverlay, ForwardingView, SnapPreviewView
-
-### Community 482 - "FocusTimerController"
-Cohesion: 0.16
-Nodes (9): FocusTimerController, .body, .transport, FocusTimerModel, Phase, focus, longBreak, shortBreak (+1 more)
+### Community 482 - "TrashStateReducer"
+Cohesion: 0.21
+Nodes (9): TrashMenuPlan, Item, empty, open, TrashRefreshSource, external, postMutation, TrashStateReducer (+1 more)
 
 ### Community 483 - "LiquidAgentHub"
-Cohesion: 0.13
-Nodes (6): LiquidAgentHub, PendingApproval, .body, LiquidSportsFeed, LiquidESPNParser, LiquidWallpaperBackup
+Cohesion: 0.12
+Nodes (11): LiquidAgentHub, PendingApproval, .body, LiquidSportsFeed, LiquidAgentProvider, claude, codex, .displayName (+3 more)
 
 ### Community 484 - "ShortcutToastPresenter"
-Cohesion: 0.15
-Nodes (8): ColorPickerService, ShortcutToastPresenter, ToastView, [ ] Slice T1.4 — Command X (`FinderKeyMap`) Focused Text-Field AX Guard & Cut-Pending Toast (#6), [ ] Slice T1.7 — Fast Vision OCR Mode + OCR / Window / Color Picker / Quick-Toggle Shortcuts & Shelf Auto-Stash (#19, #24c–e), Tier 1 — Easiest (`S`), [x] DONE (`7d93358f`, 2026-11-24) · Slice T1.1 — Nested Battery Pill (`[ 87% ]`), Dynamic Battery Symbol Fix & Retina Menu Bar Polish (#20), [x] DONE (`b17cc800`, 2026-11-24) · Slice T1.5 — Snap Outer Border Padding, Inner Gaps & Dock Clearance Parity (#15)
+Cohesion: 0.11
+Nodes (6): ColorPickerService, ShortcutToastPresenter, ToastView, ColorFormat, [ ] Slice T1.7 — Fast Vision OCR Mode + OCR / Window / Color Picker / Quick-Toggle Shortcuts & Shelf Auto-Stash (#19, #24c–e), ColorFormatTests
 
-### Community 485 - "LiveSurface"
-Cohesion: 0.14
-Nodes (11): LiveEventMatrix, LiveMatrixCase, LiveMatrixExpectation, LiveMatrixResult, LiveMatrixStep, delivery, detection, LiveSurface (+3 more)
+### Community 485 - "LiveEventMatrixTests"
+Cohesion: 0.19
+Nodes (5): LiveEventMatrix, Phase 8.4 fixture matrix — live observation, 2026-12-03, Still gated, named in the matrix, What is verified instead, LiveEventMatrixTests
 
-### Community 486 - "FluidRailBody"
-Cohesion: 0.13
-Nodes (9): FluidRailBody, .body, .crestGlow, .endPoint, .shape, .startPoint, FluidRailShape, FluidRailGeometry (+1 more)
+### Community 486 - "Shape"
+Cohesion: 0.03
+Nodes (47): DeckPressStyle, EdgeLine, EdgeTabShape, SideDeckMorphShape, .animatableData, ButtonFramesKey, DeckContextAction, archive (+39 more)
 
 ### Community 487 - "ScrollWheelDeltas"
 Cohesion: 0.17
@@ -2720,36 +2714,36 @@ Cohesion: 0.21
 Nodes (3): MessagingZoneAdmission, WindowFact, MessagingZoneAdmissionTests
 
 ### Community 489 - ".suspendInput"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (18): InputRecoveryChord, InputSuspension, .generation, .isSuspended, Reason, accessibilityRecovery, privacySettings, sessionInactive (+10 more)
 
 ### Community 490 - "StripHoverResolutionTests"
 Cohesion: 0.13
 Nodes (5): ChipHoverInput, resolved, selfTracked, StripHoverResolution, StripHoverResolutionTests
 
-### Community 491 - "DroppyFileTrayItem"
-Cohesion: 0.18
-Nodes (5): DroppyFileTrayItem, .fileName, .url, DroppyFileTrayStore, DroppyTests
+### Community 491 - "EdgeStyleTokens"
+Cohesion: 0.12
+Nodes (17): EdgeStyleTokens, .ink, .isFluid, .isGlass, .plateRadius, .rim, .secondaryInk, .shadow (+9 more)
 
-### Community 492 - "WeatherChipPreset"
-Cohesion: 0.09
-Nodes (20): NowPlayingPreset, accentCard, expandedCard, graphiteCard, .isCard, miniChip, .title, WeatherChipPreset (+12 more)
+### Community 492 - "NowPlayingPreset"
+Cohesion: 0.20
+Nodes (7): NowPlayingPreset, accentCard, expandedCard, graphiteCard, .isCard, miniChip, .title
 
 ### Community 493 - "MediaResolveService"
 Cohesion: 0.16
 Nodes (6): MediaResolveService, .hasTool, .isResolving, .lastFailure, .lastFile, .outputDirectory
 
 ### Community 494 - "FunNotchFocusPhase"
-Cohesion: 0.17
-Nodes (9): FunNotchFocusLog, FunNotchFocusPhase, focus, .id, .isBreak, longBreak, shortBreak, .title (+1 more)
+Cohesion: 0.13
+Nodes (10): FunNotchFocusLog, FunNotchFocusPhase, focus, .id, .isBreak, longBreak, shortBreak, .title (+2 more)
 
 ### Community 495 - "SelectionAction"
-Cohesion: 0.04
-Nodes (29): GeneratorService, TranslatePanelController, .isShown, TranslatePanel, .canBecomeKey, QuicklinkTemplate, QuicklinkValues, DropClipPolicy (+21 more)
+Cohesion: 0.05
+Nodes (29): TranslatePanelController, .isShown, TranslatePanel, .canBecomeKey, SelectionActionPillView, SelectionPillContainerView, .body, TranslateCardView (+21 more)
 
 ### Community 496 - "WidgetMotionPreset"
 Cohesion: 0.04
-Nodes (35): .motion, NotchOpenAnimation, .contentTransition, .animation, View, .contentAnimation, NotchMotionSpec, NotchOpenAnimation (+27 more)
+Nodes (40): .motion, NotchOpenAnimation, .contentTransition, .body, ContentHeightReader, .body, .body, .body (+32 more)
 
 ### Community 497 - ".evaluate"
 Cohesion: 0.13
@@ -2761,19 +2755,27 @@ Nodes (20): WindowGeometryEdges, WindowGeometryIncrement, growBottom, growLeft, 
 
 ### Community 499 - "SettingsLayoutPane"
 Cohesion: 0.02
-Nodes (69): .edgeRowTitle, .bannerStatusNote, .controlCenterSections, .archivedEdgeBarStrings, .customRows, .liquidGlassSupported, LauncherDockGroupSyncRow, .body (+61 more)
+Nodes (69): .edgeRowTitle, .bannerStatusNote, .controlCenterSections, .displayRoutingRow, .archivedEdgeBarStrings, .customRows, .liquidGlassSupported, LauncherDockGroupSyncRow (+61 more)
 
 ### Community 501 - "FullscreenIntentEventBridge"
-Cohesion: 0.07
-Nodes (12): SpaceSwitchDirection, left, right, FullscreenIntentAtomicState, FullscreenIntentEventBridge, FullscreenIntentEventTapThread, FullscreenIntentMonitor, AXReadResult (+4 more)
+Cohesion: 0.05
+Nodes (18): SpaceSwitchDirection, left, right, FullscreenIntentAtomicState, FullscreenIntentEventBridge, FullscreenIntentEventTapThread, FullscreenIntentMonitor, AXReadResult (+10 more)
 
 ### Community 502 - "SettingsSearchIndex"
 Cohesion: 0.18
 Nodes (6): SettingsSearchIndex, CatalogRow, Result, .id, .title, SettingsSearchIndexTests
 
+### Community 503 - "FunNotchFocusBlocker"
+Cohesion: 0.18
+Nodes (3): FunNotchFocusBlocker, .blockedApps, .blocklist
+
+### Community 504 - ".resolve"
+Cohesion: 0.14
+Nodes (6): SettingsStagePreference, off, side, top, SettingsStageSize, SettingsLayoutClassTests
+
 ### Community 505 - "StripDropRoutingTests"
-Cohesion: 0.05
-Nodes (15): StripDropGhost, Zone, folder, live, OpenFolderGap, Target, addToPop, keepApp (+7 more)
+Cohesion: 0.04
+Nodes (21): DockStripView, StripFileDropDelegate, DragPasteboardInspector, Session, ResultBox, StripDropGhost, Zone, folder (+13 more)
 
 ### Community 506 - ".parse"
 Cohesion: 0.16
@@ -2784,40 +2786,40 @@ Cohesion: 0.16
 Nodes (6): NotesBackupEnvelope, EnvelopeError, malformed, newerVersion, wrongPassword, NotesBackupEnvelopeTests
 
 ### Community 508 - "NotificationPlacementRule"
-Cohesion: 0.17
-Nodes (6): NotificationPlacementRule, NotificationTarget, notch, .routesToNotch, slot, NotificationPlacementRuleTests
+Cohesion: 0.19
+Nodes (3): NotificationPlacementRule, NotificationUICapability, NotificationPlacementRuleTests
 
 ### Community 510 - "WindowTitleSettle"
 Cohesion: 0.16
 Nodes (5): WindowTitleSettle, Entry, .nextReleaseAt, Policy, WindowTitleSettleTests
 
-### Community 511 - "DockWingHostView"
-Cohesion: 0.06
-Nodes (36): .themeTuning, DockWordOfTheDayChipView, DockAIWingWidgetView, DockBadgesByBundleIDKey, DockClipboardChipView, DockFloatingDragHandle, DragHostView, .intrinsicContentSize (+28 more)
+### Community 511 - "DockWidgetStyle"
+Cohesion: 0.03
+Nodes (76): batteryText(), batteryTint(), DevicesDockChip, .body, DevicesPreviewCard, RailDevicesTile, .body, DockWordOfTheDayChipView (+68 more)
 
 ### Community 512 - "Features"
 Cohesion: 0.10
 Nodes (21): Clipboard, Control Center, Credits, Developers, Features, Install, KatiKati, Languages (+13 more)
 
-### Community 513 - "DockStyleTests"
-Cohesion: 0.09
-Nodes (10): .currentDockStyle, Decisions taken with the owner (before any code, Standing Rules §1.4), Evidence, Notes, Open (41e) — owed to the owner, Phase 41 — Vertical layout modes, rail space use, tighter gaps, Scope in, Scope out (+2 more)
+### Community 513 - "BarLayoutMode"
+Cohesion: 0.03
+Nodes (49): .currentDockStyle, DockStylePicker, .body, LayoutModePicker, .body, .cardSize, .minimumIslandThickness, LayoutModeThumbnail (+41 more)
 
 ### Community 514 - "MockWebDAVURLProtocol"
-Cohesion: 0.11
-Nodes (9): MockHTTPResponse, MockRecordedRequest, .authorization, .depth, MockWebDAVServer, MockWebDAVURLProtocol, WebDAVClientTests, .basicAuthorization (+1 more)
+Cohesion: 0.09
+Nodes (8): MockHTTPResponse, MockRecordedRequest, .authorization, .depth, MockWebDAVServer, MockWebDAVURLProtocol, WebDAVClientTests, .basicAuthorization
 
 ### Community 515 - "SettingsStagePanels.swift"
 Cohesion: 0.04
-Nodes (47): .screen, MissionControlAppIcon, Cache, .body, StageControlCenter, .body, StageDisplaySpaces, StageDockHover (+39 more)
+Nodes (48): .screen, MissionControlAppIcon, Cache, StageControlCenter, .body, StageDisplaySpaces, StageDockHover, .body (+40 more)
 
-### Community 516 - ".read"
-Cohesion: 0.14
-Nodes (10): NativeDockPinnedApps, Decisions taken with the owner (before any code, Standing Rules §1.4), Evidence, Notes, Open, Phase 42 — the rail packs at the Dock's spacing, the Dock's icons on the bar, Scope in, Scope out (+2 more)
+### Community 516 - "Scope in"
+Cohesion: 0.25
+Nodes (7): Decisions taken with the owner (before any code, Standing Rules §1.4), Evidence, Notes, Open, Phase 42 — the rail packs at the Dock's spacing, the Dock's icons on the bar, Scope in, The reference, measured before any code
 
 ### Community 517 - "TerminalPanelModel"
-Cohesion: 0.16
-Nodes (6): TerminalPanelModel, .hasForegroundJob, .selectedSession, TerminalPanelView, .findBar, .tabStrip
+Cohesion: 0.09
+Nodes (11): TerminalPanelModel, .hasForegroundJob, .selectedSession, TerminalPanelView, .findBar, .resizeGrip, .tabStrip, TerminalBufferSearch (+3 more)
 
 ### Community 518 - ".record"
 Cohesion: 0.21
@@ -2828,56 +2830,48 @@ Cohesion: 0.14
 Nodes (9): DesktopCapsuleMode, capsule, edgeDocked, expanded, DesktopMoveAllPlanner, MoveAllWidgetsUndoPlan, Change, .isEmpty (+1 more)
 
 ### Community 520 - "WiFiVolumeFABView"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (6): CapsuleOrTileModifier, CapsuleVolumeScrollCatcher, CapsuleVolumeScrollView, .intrinsicContentSize, WiFiVolumeFABView, .body
 
 ### Community 521 - ".itemKinds"
-Cohesion: 0.14
-Nodes (9): LauncherMenuItemKind, hide, membership, open, quit, recentDocuments, windowList, LauncherMenuPlan (+1 more)
+Cohesion: 0.13
+Nodes (10): LauncherMenuItemKind, hide, membership, open, quit, recentDocuments, show, windowList (+2 more)
 
 ### Community 522 - "NotchHoverMachineTests"
-Cohesion: 0.15
-Nodes (8): NotchHoverMachine, .nextDeadline, Camera mirror (page 8, `com.katikati.notch.mirror`), How it was driven, Notifications (page 9, `com.katikati.notch.notifications`), Phase 47b/47c — a live walk of the two new notch pages (2026-10-16), What is still unproven, NotchHoverMachineTests
-
-### Community 523 - "FileQuery"
-Cohesion: 0.18
-Nodes (5): FileSearchService, FileEntry, FileQuery, .isValid, FileQueryTests
+Cohesion: 0.09
+Nodes (10): NotchDefaultsReaction, NotchHoverMachine, .nextDeadline, Camera mirror (page 8, `com.katikati.notch.mirror`), How it was driven, Notifications (page 9, `com.katikati.notch.notifications`), Phase 47b/47c — a live walk of the two new notch pages (2026-10-16), What is still unproven (+2 more)
 
 ### Community 524 - "Int"
-Cohesion: 0.08
-Nodes (23): KeepAwakeDecision, KeepAwakeInputs, KeepAwakePolicy, KeepAwakeReason, agents, batteryLow, grace, manual (+15 more)
+Cohesion: 0.04
+Nodes (53): Step, openKeyboard, openShortcuts, selectSpotlight, testHere, uncheckShowSearch, CountdownUrgency, accent (+45 more)
 
 ### Community 525 - "DockSnapshot"
-Cohesion: 0.05
-Nodes (21): WindowLayoutRestoreController, .defaultURL, .isEnabled, .topologyKey, WindowFit, LayoutRestoreTrigger, WindowLayoutMemory, Display (+13 more)
+Cohesion: 0.07
+Nodes (16): WindowLayoutRestoreController, .defaultURL, .isEnabled, .topologyKey, LayoutRestoreTrigger, Display, WindowLayoutMemory, Display (+8 more)
 
-### Community 527 - "MenuBarStatModel.swift"
-Cohesion: 0.05
-Nodes (39): .appearance, .tabs, .activeRightClickTokens, HubActionLayout, HubActionWidth, full, half, HubAppearancePreset (+31 more)
+### Community 526 - "DesktopStackPopoverView"
+Cohesion: 0.12
+Nodes (8): DesktopStackPopoverView, .body, .theme, DesktopStackDisplayMode, adaptive, grid3x3, grid5x5, DesktopStackPopoverLayout
+
+### Community 527 - "HubAppearancePreset"
+Cohesion: 0.07
+Nodes (22): .appearance, .modules, HubAppearancePreset, .accentTint, .cardScale, contrast, glass, .id (+14 more)
 
 ### Community 528 - "NotesSyncService"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (5): NotesSyncIndexStore, NotesSyncService, PassJob, SyncPassScheduler, .isRunning
 
-### Community 529 - "Task"
-Cohesion: 0.14
-Nodes (3): DictationController, WindowBorderController, Task
-
 ### Community 530 - "AgentProcess"
-Cohesion: 0.25
-Nodes (3): AgentProcess, AgentProcessScan, ProcessRow
+Cohesion: 0.24
+Nodes (4): AgentProcess, AgentProcessScan, ProcessRow, AgentProcessScanTests
 
-### Community 531 - ".poll"
-Cohesion: 0.21
-Nodes (8): ClipboardIgnoreRules, Rule, regex, substring, ClipboardToastBadge, [x] DONE (`1985d55e`, 2026-11-24) · Slice T1.2 — Unified Clean URL Pasteboard Poll & Per-Event Clipboard Audio Cues (#12, #24a), .filterRules, ClipboardIgnoreRulesTests
-
-### Community 533 - ".dismissWindowTitleTooltip"
-Cohesion: 0.15
-Nodes (4): WindowTitleTooltipEvent, exit, update, WindowTitleTooltipRequest
+### Community 531 - "MixSession"
+Cohesion: 0.19
+Nodes (3): MixSession, OutputTarget, PerAppAudioSession
 
 ### Community 534 - "DockAppGroupStore"
-Cohesion: 0.09
-Nodes (14): PopViewMode, grid, .id, list, .title, StackPopupSnapshotProbe, DockAppGroupPopupView, .body (+6 more)
+Cohesion: 0.06
+Nodes (22): DockAppGroupStore, PopViewMode, grid, .id, list, .title, DockAppGroupChip, .body (+14 more)
 
 ### Community 535 - "FunNotchScreenshotCatcher"
 Cohesion: 0.17
@@ -2887,9 +2881,9 @@ Nodes (3): FunNotchScreenshotCatcher, .watchedDirectory, .body
 Cohesion: 0.11
 Nodes (19): MRCommand, kMRAddTrackToWishList, kMRBanTrack, kMREndBackwardSeek, kMREndForwardSeek, kMRGoBackFifteenSeconds, kMRLikeTrack, kMRNextTrack (+11 more)
 
-### Community 538 - "MusicQueueFetcher"
-Cohesion: 0.11
-Nodes (6): MusicQueueFetcher, .body, TurntableView, .body, Not observed, Phase 7.3 player variants — live observation, 2026-12-03
+### Community 538 - "ScreenTimeFlyoutView"
+Cohesion: 0.17
+Nodes (8): .body, data, ScreenTimeFlyoutView, .body, .limitsSection, ScreenTimeSummaryView, WeekStrip, .body
 
 ### Community 539 - "WeatherPreviewCard"
 Cohesion: 0.19
@@ -2900,84 +2894,92 @@ Cohesion: 0.16
 Nodes (5): .orderedIDs, .selectedResults, .resultsList, DesktopSearchHistory, DesktopSearchSelectionModel
 
 ### Community 541 - "UVLevel"
-Cohesion: 0.17
-Nodes (9): .name, .nowMinutes, UVLevel, extreme, high, low, moderate, veryHigh (+1 more)
+Cohesion: 0.12
+Nodes (11): SunArcShape, .body, .name, .nowMinutes, UVLevel, extreme, high, low (+3 more)
 
 ### Community 542 - "TerminalPanelController"
 Cohesion: 0.22
 Nodes (5): TerminalPanelController, .hasForegroundJob, .isShown, TerminalPanel, .canBecomeKey
 
 ### Community 543 - "Runtime"
-Cohesion: 0.28
+Cohesion: 0.27
 Nodes (3): ClickLatencyTrace, Runtime, Session
 
 ### Community 544 - "ChipPressGestureModifier"
 Cohesion: 0.13
-Nodes (6): ChipPressAnimation, ChipPressDecision, ChipPressGestureModifier, ChipPressSwitches, View, ChipPressFeedbackTests
+Nodes (7): ChipPressAnimation, ChipPressDecision, ChipPressGestureModifier, ChipPressSwitches, View, DispatchWorkItem, ChipPressFeedbackTests
 
-### Community 545 - "ClipboardCaptureMode"
-Cohesion: 0.16
-Nodes (10): ClipboardCaptureMode, active, .isPaused, .isSkippingNextCopy, paused, skipNextCopy, ClipboardPollResolution, MaccyPasteboardFilter (+2 more)
+### Community 545 - "UnsmoothedLabel"
+Cohesion: 0.18
+Nodes (4): UnsmoothedLabel, UnsmoothedLabelView, .isFlipped, .label
 
 ### Community 546 - "WidgetPagerDotsStrip"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (10): EnvironmentValues, .liveIslandVertical, LiveIslandVerticalKey, VerticalWheelNSView, VerticalWheelScrollNSViewRepresentable, WidgetPagerDotsStrip, .dots, .dotSpacing (+2 more)
 
-### Community 547 - "NotesSyncIndex"
-Cohesion: 0.15
-Nodes (13): NotesSyncIndex, Entry, NotesSyncPlan, Action, adopt, conflict, deleteLocal, deleteRemote (+5 more)
+### Community 547 - ".info"
+Cohesion: 0.21
+Nodes (3): DesktopGlanceEngine, DesktopGlanceTests, .calendar
 
 ### Community 548 - "NotchStageTransition"
 Cohesion: 0.21
 Nodes (4): NotchStageMotion, NotchStageTransition, .hasPendingShrink, NotchStageTransitionTests
 
 ### Community 549 - "MissionControlPresence"
-Cohesion: 0.10
-Nodes (13): Input, deleteBackward, escape, moveFocus, raise, text, MissionControlPresence, MissionControlThumbnailGeometry (+5 more)
+Cohesion: 0.19
+Nodes (3): MissionControlBadgeLayout, MissionControlPresence, MissionControlPresenceTests
 
-### Community 551 - "MusicWallpaperStyle"
-Cohesion: 0.04
-Nodes (46): MusicScrubberStyle, .barCount, dotted, .id, pill, slim, .trackHeight, waveform (+38 more)
+### Community 550 - ".reconcile"
+Cohesion: 0.06
+Nodes (11): .stableKeptRanks, MessagingWindowOrderingTests, TimeBox, StripOrdering, Placement, PlacementReason, headPreferred, sameAppSibling (+3 more)
+
+### Community 551 - "MissionControlReadiness"
+Cohesion: 0.12
+Nodes (14): MissionControlBlocker, accessibility, detectionUnavailable, screenRecording, MissionControlPermission, denied, granted, unknown (+6 more)
 
 ### Community 552 - "PermissionOnboardingView"
-Cohesion: 0.06
-Nodes (33): PermissionOnboardingView, .body, .header, .message, .presentation, .quitButton, .settingsPath, .subtitle (+25 more)
-
-### Community 553 - "DockPreviewCard"
-Cohesion: 0.08
-Nodes (20): DockHoverPreview, DockPopoverEdgeKey, DockPreviewCard, .body, DockRing, .body, DockSparkline, .body (+12 more)
-
-### Community 554 - "CodingKeys"
-Cohesion: 0.11
-Nodes (18): CodingKeys, accountLabel, baseSeverity, baseSeverityAfterResets, candidates, connectionStatus, createdAt, fetchedAt (+10 more)
-
-### Community 555 - "NotchStoragePage"
 Cohesion: 0.15
-Nodes (9): NotchStoragePage, .body, .capacityStrip, .results, .scanCard, .statusLine, .summary, .volumesCard (+1 more)
+Nodes (13): PermissionOnboardingView, .body, .header, .message, .presentation, .quitButton, .settingsPath, .subtitle (+5 more)
+
+### Community 553 - "WidgetLook"
+Cohesion: 0.13
+Nodes (9): DockWidgetChipFrame, .look, DockWidgetRailFrame, .look, WidgetLook, classic, .cornerRadius, tiles (+1 more)
+
+### Community 554 - "WeatherCarouselSlotMode"
+Cohesion: 0.15
+Nodes (11): WeatherCarouselConfig, WeatherCarouselSlotMode, conditionsDetail, focusCompanion, hourlyCurve, .id, nextCalendar, savedCities (+3 more)
+
+### Community 555 - "String"
+Cohesion: 0.20
+Nodes (9): AuthorizationRequest, .url, Base64URL, OAuthCallbackError, missingCode, providerError, stateMismatch, PKCEChallenge (+1 more)
 
 ### Community 556 - "NotchDownloadsPage"
-Cohesion: 0.08
-Nodes (17): SideDeckDownloadsPane, .body, .inputBar, .namePrompt, .resolveOptions, .resolveTarget, .toolPrompt, NotchDownloadsPage (+9 more)
+Cohesion: 0.07
+Nodes (21): SideDeckDownloadsPane, .body, .cardABrowserDownloads, .cardBTorrentIngestion, .inputBar, .namePrompt, .resolveOptions, .resolveTarget (+13 more)
 
-### Community 557 - "CleanerService"
-Cohesion: 0.17
-Nodes (4): CleanerService, Outcome, Pillar 12: Storage (ClearDisk-style Storage, Caches, Downloads, Unmounted Volumes), CleanupPlanTests
+### Community 557 - "DevicePollOutcome"
+Cohesion: 0.15
+Nodes (8): DeviceAuthorization, DevicePollOutcome, denied, expired, failure, pending, slowDown, success
 
 ### Community 558 - "DiagnosticReport"
 Cohesion: 0.20
 Nodes (4): DiagnosticReport, GlassReading, .text, DiagnosticReportTests
 
 ### Community 559 - "PermissionOnboardingTests"
-Cohesion: 0.06
-Nodes (29): AccessibilitySettingsLink, AppInstallLocation, .allowsAccessibilityPrompt, applications, appTranslocation, .isTransient, other, readOnlyVolume (+21 more)
+Cohesion: 0.05
+Nodes (31): AccessibilitySettingsLink, AppInstallLocation, .allowsAccessibilityPrompt, applications, appTranslocation, .isTransient, other, readOnlyVolume (+23 more)
 
 ### Community 560 - "NotchMusicGlow"
 Cohesion: 0.16
 Nodes (6): NotchMusicGlow, edge, halo, .id, pulse, NotchMusicGlowTests
 
-### Community 562 - "NotchPeripheralsPageView"
-Cohesion: 0.15
-Nodes (9): NotchCardSurface, NotchPeripheralsPageView, .heroCard, .overview, .peripheralsListCard, View, 7. Results, Live render pass (2026-12-02) (+1 more)
+### Community 561 - "PeripheralBadgeState"
+Cohesion: 0.16
+Nodes (12): NotchPeripheralConnectBadge, .body, .targetProgress, NotchPeripheralPillView, .badgeState, .device, .subtitle, PeripheralBadgeState (+4 more)
+
+### Community 562 - "AudioOutputSwitcher"
+Cohesion: 0.08
+Nodes (16): .body, NotchCardSurface, NotchPeripheralsPageView, .heroCard, .overview, .peripheralsListCard, View, .micPicker (+8 more)
 
 ### Community 563 - ".entries"
 Cohesion: 0.20
@@ -2988,60 +2990,64 @@ Cohesion: 0.10
 Nodes (3): IdleAppNotifier, .body, AppMemorySampler
 
 ### Community 565 - "SpaceTransitionController"
-Cohesion: 0.08
-Nodes (10): SpaceTransitionController, .canPostEvents, .isSupported, SpaceTransitionSettings, ManagedSpaceLayoutReader, WindowSpaceMembershipReader, 1.2 Files that must remain behavior-frozen, 1.3 Repository constraints (+2 more)
+Cohesion: 0.13
+Nodes (7): SpaceTransitionController, .canPostEvents, .isSupported, SpaceTransitionEffect, fade, instant, SpaceTransitionSettings
 
-### Community 566 - "ClipboardAudioEvent"
-Cohesion: 0.11
-Nodes (16): ClipboardAudioEvent, copy, .defaultsKey, historyUpdated, linkCleaned, paste, .systemSoundName, ClipboardAudioPolicy (+8 more)
+### Community 566 - "SettingsGlowSchedule"
+Cohesion: 0.12
+Nodes (15): SettingsGlowSchedule, clock, dawn, day, dusk, .fixedHour, night, off (+7 more)
 
 ### Community 567 - "ChipSnapshotter"
 Cohesion: 0.23
 Nodes (3): ChipSnapshotter, SnapshotRoot, .body
 
-### Community 568 - ".body"
-Cohesion: 0.04
-Nodes (45): .body, DesktopClipboardBoxView, .body, DesktopGlanceBoxView, .body, DesktopHabitStreakBoxView, DesktopKeepAwakeBoxView, .body (+37 more)
+### Community 568 - "DictionaryEntry"
+Cohesion: 0.14
+Nodes (8): .content, .words, DictionaryEntry, Block, .copyText, Sense, .senseTexts, DictionaryEntryTests
 
 ### Community 569 - "PopChip"
-Cohesion: 0.16
-Nodes (9): preview, PopChip, .body, .helpText, .quietHoverFeedback, .themeRing, .tile, PopChipFrameSink (+1 more)
+Cohesion: 0.17
+Nodes (8): preview, PopChip, .helpText, .quietHoverFeedback, .themeRing, .tile, PopChipFrameSink, .screenRect
 
-### Community 570 - "ShelfChip"
-Cohesion: 0.09
-Nodes (13): .slotSize, ShelfChip, .body, .helpText, .quietHoverFeedback, .theme, Checks, Modern context menus — widgets and the other surfaces (+5 more)
+### Community 570 - ".cardFrameHeight"
+Cohesion: 0.29
+Nodes (4): .slotSize, .body, .body, ChipIconPitchTests
 
 ### Community 571 - "WeatherDayPoint"
-Cohesion: 0.20
-Nodes (5): SideDeckWeatherView, .body, WeatherDayPoint, .id, WeatherWarningTests
+Cohesion: 0.13
+Nodes (12): WeatherPrefs, WeatherThresholds, WeatherWarningKind, freeze, heat, heavyRain, snow, .symbolName (+4 more)
 
 ### Community 572 - "Mode"
 Cohesion: 0.12
 Nodes (16): Mode, barWidgets, chips, controlCenter, edgeBars, geometry, gestures, keyboard (+8 more)
 
-### Community 573 - "SettingsWindowContent"
-Cohesion: 0.02
-Nodes (91): SettingsDraft, SettingsShell, .body, .keyboardShortcuts, .stagePicker, .stagePreference, SettingsSubsections, .body (+83 more)
+### Community 573 - "SettingsTabState"
+Cohesion: 0.07
+Nodes (22): SettingsDraft, SettingsShell, .body, .keyboardShortcuts, .stagePicker, .stagePreference, SettingsSubsections, .body (+14 more)
 
 ### Community 574 - "WindowDisplayTitleTests"
-Cohesion: 0.16
-Nodes (4): .appName, .fullTitle, WindowDisplayTitleTests, WindowDisplayTitle
+Cohesion: 0.18
+Nodes (3): .fullTitle, WindowDisplayTitleTests, WindowDisplayTitle
 
-### Community 575 - "CodingKey"
-Cohesion: 0.05
-Nodes (42): CodingKeys, isHidden, item, CodingKeys, edge, type, CodingKeys, blurRadius (+34 more)
+### Community 575 - "FinderAutomationStatus"
+Cohesion: 0.12
+Nodes (12): FinderAutomationStatus, denied, granted, notDetermined, unavailable, TrashPermissionTrigger, appActivated, emptyCommand (+4 more)
 
 ### Community 576 - "DrawerCapsuleScrollView"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (8): DrawerCapsuleScrollEvent, drag, dragEnded, step, DrawerCapsuleScrollReceiver, DrawerCapsuleScrollView, .enabled, .isPointerInside
 
 ### Community 577 - "MediaResolveOptions"
 Cohesion: 0.15
 Nodes (5): .resolveTargetIsValid, MediaResolveOptions, .requestedBaseName, MediaResolver, MediaResolverTests
 
+### Community 578 - ".make"
+Cohesion: 0.14
+Nodes (4): NativeDockAutohideState, absent, NativeDockRestoreTests, MockDock
+
 ### Community 580 - ".isFinder"
-Cohesion: 0.23
-Nodes (3): .isFinderChip, FinderTaskbarPolicy, FinderTaskbarPolicyTests
+Cohesion: 0.15
+Nodes (4): .isFinderChip, LauncherMembershipItem, FinderTaskbarPolicy, FinderTaskbarPolicyTests
 
 ### Community 581 - "NowPlayingTest.h"
 Cohesion: 0.17
@@ -3059,12 +3065,20 @@ Nodes (4): BatchResult, .hasIssues, FileMovingFileSystem, LiveFileMovingFileSyst
 Cohesion: 0.17
 Nodes (3): .route, MediaResolveState, MediaResolveServiceTests
 
+### Community 585 - "GestureMonitorInstaller"
+Cohesion: 0.12
+Nodes (4): SnapPickerPlate, DockShareAnchorRepresentable, GestureMonitorInstaller, Coordinator
+
 ### Community 586 - "BuildProvenanceTests"
 Cohesion: 0.20
 Nodes (3): .versionTitle, BuildProvenance, BuildProvenanceTests
 
+### Community 587 - ".unread"
+Cohesion: 0.17
+Nodes (3): PinnedFolderReadRule, FolderNewFileBadgeModelTests, PinnedFolderReadRuleTests
+
 ### Community 588 - "RunningDotEdge"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (10): EnvironmentValues, .labelBoxWidthTick, .runningDotEdge, LabelBoxWidthTickKey, .alignment, .paddingEdge, RunningDotEdge, bottom (+2 more)
 
 ### Community 589 - "DesktopSearchPanelController"
@@ -3073,59 +3087,63 @@ Nodes (4): DesktopSearchPanel, .canBecomeKey, DesktopSearchPanelController, .isS
 
 ### Community 590 - "LauncherOrbController"
 Cohesion: 0.08
-Nodes (5): LauncherOrbController, .isShown, OrbHitView, LauncherOrbPlacement, LauncherOrbPlacementTests
+Nodes (7): LauncherOrbController, .isShown, LauncherOrbView, OrbHitView, LauncherOrbPlacement, Phase 57 — Launcher modes & Control Center (Lane B; after Q-bar), LauncherOrbPlacementTests
 
-### Community 591 - "DockPanelMaterial"
+### Community 591 - "ShelfBatchTransformAction"
 Cohesion: 0.12
-Nodes (16): .nsMaterial, DockPanelMaterial, contentBackground, fullScreenUI, headerView, hudWindow, menu, popover (+8 more)
+Nodes (15): ImageTargetFormat, .fileExtension, jpeg, png, .uniformTypeIdentifier, webp, ShelfBatchTransformAction, airDropShare (+7 more)
 
 ### Community 592 - "ClipEntry"
-Cohesion: 0.20
-Nodes (5): ClipboardHistory, .displayOrder, ClipboardRetention, ClipEntry, ClipboardHistoryTests
+Cohesion: 0.07
+Nodes (19): .body, ClipboardFlyoutView, .body, DockClipboardStackFlyoutView, .body, .entries, DockClipboardUtilityHostedView, .body (+11 more)
 
-### Community 593 - "SideDeckStorageView"
-Cohesion: 0.22
-Nodes (6): SideDeckStorageView, .actions, .body, .capacity, .categoryBreakdown, .devCacheSection
+### Community 593 - "RadialDialPageID"
+Cohesion: 0.23
+Nodes (8): RadialDialItem, RadialDialPage, RadialDialPageID, apps, main, snapping, tools, RadialDialPresets
 
 ### Community 594 - "CGFloat"
 Cohesion: 0.02
-Nodes (52): CGFloat, .clampedToAtLeastOne, DrawerCapsulePaging, IconPose, DrawerCapsulePreviewMetrics, .contentWidth, .miniGridWidth, Box (+44 more)
+Nodes (70): CGFloat, .clampedToAtLeastOne, DrawerCapsulePreviewMetrics, .contentWidth, .miniGridWidth, Box, LabelBoxWidthDriver, .animatableData (+62 more)
 
 ### Community 596 - "DockLayeringMode"
-Cohesion: 0.12
+Cohesion: 0.10
 Nodes (16): DockLayeringMode, alwaysBelowWindowsWithEdgePeek, alwaysOnTop, clickThroughGhostFallback, dynamicSmartZOrder, .id, .isZeroPermission, nativeAutoHideDodge (+8 more)
 
 ### Community 597 - "DockWidgetPresetType"
 Cohesion: 0.04
-Nodes (56): DockSurfacePinMenuButton, .body, .body, .body, PopObservedSettingsHost, .body, EnvironmentValues, .dockHeight (+48 more)
+Nodes (60): DockBadgesByBundleIDKey, .body, .body, DockWingHostView, .activeDisplayUUID, .cornerRadius, .dockScale, .metrics (+52 more)
 
 ### Community 598 - "subprocess"
 Cohesion: 0.27
 Nodes (7): build_helper(), main(), run_helper(), main(), run(), tabs(), window_sizes()
 
-### Community 599 - "GesturePreviewStage"
-Cohesion: 0.20
-Nodes (6): GesturePreviewStage, .actionPane, .context, .resolved, .rule, .trackpadPane
+### Community 599 - "BackupValue"
+Cohesion: 0.13
+Nodes (10): BackupValue, array, bool, data, date, dictionary, double, integer (+2 more)
 
 ### Community 600 - "ObservableObject"
-Cohesion: 0.07
-Nodes (15): BackgroundAppsStore, Fact, MemoryOverlayController, .isEnabled, .memberIDs, .memberIDs, DrawerRootView, .body (+7 more)
+Cohesion: 0.20
+Nodes (3): MemoryOverlayController, .isEnabled, MemoryPill
 
 ### Community 601 - "TeleprompterScroll"
-Cohesion: 0.18
-Nodes (3): TeleprompterScroll, TeleprompterSpeed, TeleprompterTests
+Cohesion: 0.13
+Nodes (4): TeleprompterScroll, TeleprompterSpeed, TeleprompterVoiceGate, TeleprompterTests
 
 ### Community 603 - "DockVpnFeed"
 Cohesion: 0.10
 Nodes (9): DockVpnFeed, .isGeoIPEnabled, .body, VPNServiceParser, Entry, GeoIPLocation, .flagEmoji, .formattedPlace (+1 more)
 
 ### Community 604 - "NotchIslandView"
-Cohesion: 0.07
-Nodes (28): ActivityID, LiveIslandStyle, Section, activity, issues, limits, .title, NotchEventCard (+20 more)
+Cohesion: 0.05
+Nodes (39): LiveIslandStyle, .activityEarsRow, Section, activity, issues, limits, .title, NotchEventCard (+31 more)
 
 ### Community 605 - "NotchTrackPillContent"
-Cohesion: 0.31
-Nodes (4): MusicEqualizerBars, .body, NotchTrackPillContent, .body
+Cohesion: 0.15
+Nodes (8): MarqueeText, .body, .fade, .overflow, MusicEqualizerBars, .body, NotchTrackPillContent, .body
+
+### Community 607 - "FinderTrashOutcome"
+Cohesion: 0.14
+Nodes (12): FinderTrashOutcome, cancelled, count, denied, failed, finderUnavailable, needsInteraction, .permission (+4 more)
 
 ### Community 608 - "attributes"
 Cohesion: 0.13
@@ -3136,36 +3154,32 @@ Cohesion: 0.06
 Nodes (31): .isWingOwner, GreenButtonOverrideStatus, active, needsAccessibility, off, paused, starting, .symbol (+23 more)
 
 ### Community 610 - "TeleprompterView"
-Cohesion: 0.12
-Nodes (12): LinkReaderPane, TeleprompterWindowController, TeleprompterScrollArea, .body, TeleprompterView, .body, .canNudge, .controls (+4 more)
+Cohesion: 0.11
+Nodes (11): LinkReaderPane, .body, .script, TeleprompterWindowController, .body, TeleprompterView, .body, .canNudge (+3 more)
 
 ### Community 611 - "ShelfTrayArt"
-Cohesion: 0.09
-Nodes (13): .shelfIcon, PocketShape, ShelfTrayArt, .backPlate, .body, .frontPocket, .papers, ShelfIconState (+5 more)
+Cohesion: 0.08
+Nodes (16): .shelfIcon, DockDocumentArrival, .body, PocketShape, ShelfTrayArt, .backPlate, .body, .frontPocket (+8 more)
 
 ### Community 612 - ".resizeImage"
-Cohesion: 0.21
+Cohesion: 0.19
 Nodes (4): ImageReducePlan, PDFReducePlan, ImageReducePlanTests, PDFReducePlanTests
 
-### Community 613 - "TaskbarScreenPlacement.swift"
-Cohesion: 0.14
-Nodes (9): TaskbarScreenMode, allScreens, allScreensPerDisplay, followMouse, pinned, TaskbarScreenResolution, Outcome, fallback (+1 more)
-
-### Community 614 - "HubModuleTests"
-Cohesion: 0.22
-Nodes (4): .weeks, .body, HubCalendarGrid, HubModuleTests
+### Community 613 - "DesktopCanvasConfig"
+Cohesion: 0.24
+Nodes (3): .edgeMargin, .snapGap, DesktopCanvasConfig
 
 ### Community 615 - "WidgetEditOverlay"
 Cohesion: 0.19
 Nodes (4): WidgetEditMode, WidgetEditOverlay, .body, .compact
 
-### Community 616 - "2026-10-18 — live walk of the redesigned Settings window and the vertical dock rails"
-Cohesion: 0.15
-Nodes (12): 2026-10-18 — live walk of the redesigned Settings window and the vertical dock rails, How it was driven, Open items — both fixed the same day (see the next section), Re-run after the pass, The dock in both vertical placements, The fit pass (2026-10-18, later the same day), The ten pages after the pass (window = content + the 88 pt title bar and toolbar), The three states, captured live (+4 more)
+### Community 616 - "EdgeNotesPopupController"
+Cohesion: 0.24
+Nodes (4): EdgeNotesPopupController, .isShown, NotesFlyoutPanel, .canBecomeKey
 
-### Community 619 - ".entry"
-Cohesion: 0.20
-Nodes (4): ClipboardPasteboardProcessor, Phase 2 — P1 runtime and interaction reliability, ClipboardMonitorPrivacyTests, ClipboardRetentionTests
+### Community 619 - "IslandKeylineSetting"
+Cohesion: 0.23
+Nodes (10): .resolvedKeylineAlpha, islandColourLuma(), islandKeylineAlphaFor(), islandKeylineDimMultiplier(), IslandKeylineSetting, auto, off, on (+2 more)
 
 ### Community 620 - "steps"
 Cohesion: 0.08
@@ -3176,72 +3190,72 @@ Cohesion: 0.21
 Nodes (7): ClipboardImagePaster, Failure, automationRefused, .message, noFinderWindow, noImage, writeFailed
 
 ### Community 622 - "IslandDisplayTopology"
-Cohesion: 0.05
-Nodes (44): .expandedPullUpGesture, .resolvedKeylineAlpha, IslandDisplayTopology, IslandHardwareCutout, classicNotch, .isPhysicalCutout, .keepoutWidth, none (+36 more)
+Cohesion: 0.07
+Nodes (28): IslandDisplayTopology, IslandHardwareCutout, classicNotch, .isPhysicalCutout, .keepoutWidth, none, oledDynamicIsland, IslandNonNotchIdleBehavior (+20 more)
 
 ### Community 623 - "graphify_autocommit.sh"
 Cohesion: 0.30
 Nodes (13): commit_once(), graph_dirty(), graph_quiet(), head_is_graph_only(), install(), install_into_hook(), launch_block(), prune_isolated() (+5 more)
 
 ### Community 624 - "ShelfItem"
-Cohesion: 0.07
-Nodes (13): ShelfStore, .autoExpire, .expiryDays, .introSeen, .itemPaths, .shelfExamplesFolder, .shelfFolder, .storage (+5 more)
+Cohesion: 0.05
+Nodes (23): ShelfStore, .autoExpire, .expiryDays, .introSeen, .itemPaths, .shelfExamplesFolder, .shelfFolder, .storage (+15 more)
 
 ### Community 625 - "NotesSyncFolder"
-Cohesion: 0.12
-Nodes (8): NotesSyncFolder, .exists, File, Scan, NotesSyncRunner, Report, Device, SymmetricKeyBox
+Cohesion: 0.08
+Nodes (9): NotesSyncFolder, .exists, File, Scan, NotesSyncRunner, Report, NotesSyncRunnerTests, Device (+1 more)
 
-### Community 626 - "HyperkeyEngineTests"
-Cohesion: 0.14
-Nodes (10): [ ] Slice T3.3 — Mac Mouse Fix Global Extra Mouse Button (3/4/5) Remapper & Drag Gestures (#2), [ ] Slice T3.4 — Hyperkey Multi-Layered Chord Layers (HUD Legend) & Multi-Step Macro Sequencer (#14), [ ] Slice T3.5 — Kando Marking-Menu Drag-Through Trails, Custom Actions & Per-App Radial Profiles (#10), Tier 3 — Hard (`L`), 4.1 Four gates for every feature, 4.3 Past work: checks the repo already admits are owed (HYBRID_PLAN line refs), 4.5 Per-feature audit rows, 4.6 Q slices (+2 more)
+### Community 626 - "WindowTitleTooltipView"
+Cohesion: 0.18
+Nodes (6): WindowTitleTooltipShape, WindowTitleTooltipStyle, WindowTitleTooltipView, .body, .drawsOwnChrome, .theme
 
-### Community 628 - ".name"
-Cohesion: 0.20
-Nodes (3): ClipboardToastPolicy, ClipboardToastPolicyTests, PasteImageNamingTests
+### Community 631 - ".shouldTick"
+Cohesion: 0.24
+Nodes (3): FeedbackTickPolicy, DockSnapshotEqualityTests, FeedbackTickPolicyTests
 
 ### Community 632 - "LinkReaderModel"
 Cohesion: 0.12
 Nodes (12): LinkReaderModel, .isActive, State, failed, idle, loaded, loading, .linkChips (+4 more)
 
 ### Community 633 - "Placement"
-Cohesion: 0.25
-Nodes (3): .plateSize, PreviewGrid, ChipPanelLayoutTests
+Cohesion: 0.17
+Nodes (6): .previewBody, ChipPanelLayout, Placement, PreviewGrid, [ ] Slice T2.2 — Dock Hover Media Transport Controls & Opt-In Pinned Folder Hover Preview (#3), ChipPanelLayoutTests
 
 ### Community 634 - "DesktopSearchProvider"
 Cohesion: 0.15
 Nodes (9): .resultLimit, DesktopSearchConfig, DesktopSearchProvider, app, file, note, .priority, setting (+1 more)
 
-### Community 635 - "TaskDue"
-Cohesion: 0.17
-Nodes (8): Array, .smartOrdered, TaskDisplay, TaskDue, later, overdue, today, tomorrow
-
 ### Community 637 - "BackupSettingsBlock"
 Cohesion: 0.29
 Nodes (3): BackupSettingsBlock, .fileType, Report
 
-### Community 638 - "DesktopCaptureEntry"
-Cohesion: 0.20
-Nodes (5): DesktopCaptureEntry, DesktopCaptureLog, CodingKeys, entries, DesktopFeatureWidgetTests
+### Community 638 - "DesktopQuickCaptureStore"
+Cohesion: 0.10
+Nodes (7): DesktopQuickCaptureBoxView, .body, DesktopCaptureEntry, DesktopCaptureLog, DesktopQuickCaptureStore, .defaultURL, DesktopFeatureWidgetTests
 
-### Community 640 - "TerminalThemePreset"
-Cohesion: 0.21
-Nodes (11): TerminalThemePreset, .backgroundRGB, .cursorRGB, .foregroundRGB, .id, katikatiDark, midnightOcean, paperLight (+3 more)
+### Community 640 - "SnapPreviewStyle"
+Cohesion: 0.20
+Nodes (7): SnapPreviewStyle, .drawsPreview, filled, .id, off, outline, SnapPreviewView
+
+### Community 641 - "WidgetPreset"
+Cohesion: 0.28
+Nodes (3): WidgetPreset, WidgetPresetStore, WidgetPresetStoreTests
 
 ### Community 642 - "StripDisplayFilter"
 Cohesion: 0.17
 Nodes (6): StripDisplayFilter, Subject, launcher, runningWithoutWindow, window, StripDisplayFilterTests
 
 ### Community 643 - "PlayerVariant"
-Cohesion: 0.07
-Nodes (19): PlayerVariantMenu, .body, PlayerPresentation, PlayerStats, .hasTrack, .hasUpNext, .remaining, PlayerVariant (+11 more)
+Cohesion: 0.05
+Nodes (24): MusicQueueFetcher, LyricsLookupState, .hasLines, idle, notFound, searching, synced, unavailable (+16 more)
 
-### Community 644 - "NotchStageDecision"
-Cohesion: 0.25
-Nodes (5): NotchStageDecision, applyNow, scheduleShrink, unchanged, TeleprompterVoiceGate
+### Community 644 - "planLabel"
+Cohesion: 0.26
+Nodes (5): planLabel(), String, .canonical, .meansAvailable, PlanLabelTests
 
-### Community 645 - "Bookmark"
-Cohesion: 0.21
-Nodes (4): BookmarkService, Bookmark, BookmarkImport, BookmarkImportTests
+### Community 645 - "CodingKeys"
+Cohesion: 0.17
+Nodes (12): CodingKeys, createdAt, credentialReference, displayName, email, externalAccountID, id, instanceID (+4 more)
 
 ### Community 646 - "FullscreenIntentRefreshCoalescer"
 Cohesion: 0.35
@@ -3256,8 +3270,8 @@ Cohesion: 0.17
 Nodes (10): main(), main(), swift_files(), dock_window(), helper(), main(), pids(), run() (+2 more)
 
 ### Community 649 - "RadialDialActionType"
-Cohesion: 0.04
-Nodes (54): KeyAudioSoundpack, .id, mechanicalClick, retroBeep, softThud, typewriter, RadialDialActionType, captureArea (+46 more)
+Cohesion: 0.10
+Nodes (18): RadialDialActionType, captureArea, captureOCR, captureWindow, clipboard, custom, launchApp, mediaNext (+10 more)
 
 ### Community 650 - "StripPointerBoxTests"
 Cohesion: 0.15
@@ -3268,12 +3282,12 @@ Cohesion: 0.19
 Nodes (7): DesktopSearchPanelView, .body, .content, .folderBoxes, .idleContent, .searchBar, DesktopSearchRowFramesKey
 
 ### Community 652 - "ClipboardFlyoutView"
-Cohesion: 0.11
-Nodes (12): ClipboardFlyoutView, .body, MaccyKeyAction, clearAll, clearUnpinned, copy, delete, paste (+4 more)
+Cohesion: 0.12
+Nodes (14): ContentType, hexColor, image, text, MaccyKeyAction, clearAll, clearUnpinned, copy (+6 more)
 
-### Community 653 - "NotesStore"
-Cohesion: 0.11
-Nodes (3): NotesStore, LoadResult, NotesStoreTests
+### Community 653 - ".clamped"
+Cohesion: 0.24
+Nodes (4): .currentPage, .pageIndex, .pageIndex, WidgetPageCycle
 
 ### Community 654 - "SearchPathFilter"
 Cohesion: 0.18
@@ -3283,28 +3297,28 @@ Nodes (3): SearchPathFilter, DesktopSearchSpotlight, DesktopSearchTests
 Cohesion: 0.17
 Nodes (11): DockDrivesFeed, CapacityBar, .body, DrivesActions, DrivesDockChip, .body, DrivesPreviewCard, .body (+3 more)
 
-### Community 657 - "Selection"
-Cohesion: 0.13
-Nodes (12): Item, Row, header, option, separator, Selection, allScreens, allScreensPerDisplay (+4 more)
+### Community 657 - "RadialMouseTrigger"
+Cohesion: 0.18
+Nodes (11): RadialMouseTrigger, button4, button5, commandRightClick, controlRightClick, middleClick, off, optionMiddleClick (+3 more)
 
 ### Community 658 - "TaskbarScreenPlacementTests"
-Cohesion: 0.17
-Nodes (4): TaskbarScreenMenuPresentation, .items, .pinnedTitlePrefix, TaskbarScreenPlacementTests
+Cohesion: 0.04
+Nodes (41): TaskbarDisplaySet, Diff, PinnedScreenSelection, TaskbarScreenMenuPresentation, Item, .items, .pinnedTitlePrefix, Row (+33 more)
 
 ### Community 659 - "RadialDialView"
 Cohesion: 0.16
 Nodes (8): RadialDialMetrics, .center, RadialDialState, RadialDialView, .backdrop, .backdropTint, .outerBorderColor, .summonSpring
 
 ### Community 660 - ".run"
-Cohesion: 0.19
-Nodes (3): BoundedSystemCommand, kill, LidSleepGuard
+Cohesion: 0.12
+Nodes (5): BoundedSystemCommand, ProcessKillConfirm, Identity, kill, LidSleepGuard
 
 ### Community 661 - "FileIndex"
-Cohesion: 0.11
-Nodes (6): DirectoryScanner, FileIndexService, .isEnabled, FileIndex, .count, Entry
+Cohesion: 0.07
+Nodes (12): DirectoryScanner, FileIndexService, .isEnabled, FileSearchService, FileIndex, .count, Entry, FileEntry (+4 more)
 
 ### Community 663 - "HoverPollThrottle"
-Cohesion: 0.20
+Cohesion: 0.23
 Nodes (6): HoverPollThrottle, Verdict, drop, run, scheduleTrailing, HoverPollThrottleTests
 
 ### Community 664 - "TaskbarPerDisplaySeedController"
@@ -3315,9 +3329,13 @@ Nodes (8): DisplayTopologyStore, ScreenTopologySnapshot, TaskbarPerDisplaySeedCo
 Cohesion: 0.33
 Nodes (4): WebDAVCredentialStore, StoreError, .errorDescription, keychain
 
-### Community 666 - "StripPlacementMap"
-Cohesion: 0.29
-Nodes (3): .stripPlacement, .stripPlacement, StripPlacementMap
+### Community 666 - "HoverStyle"
+Cohesion: 0.05
+Nodes (29): HoverStyle, .isExpressive, quiet, standard, .quietHoverFeedback, .showsHover, BackgroundActivityDockTile, .body (+21 more)
+
+### Community 667 - ".make"
+Cohesion: 0.18
+Nodes (3): .body, FileDragItemProvider, FileDragItemProviderTests
 
 ### Community 668 - ".request"
 Cohesion: 0.14
@@ -3327,45 +3345,41 @@ Nodes (6): ScriptedTransport, Step, fail, respond, TransportFailure, UsageHTTPCl
 Cohesion: 0.29
 Nodes (7): inventory(), literals(), main(), span(), main(), pending(), surfaces()
 
-### Community 670 - "Verdict"
-Cohesion: 0.05
-Nodes (26): PhantomSeatDecision, Evaluation, HoldReason, absenceGraceNotElapsed, cgMissing, everSeenVisible, noAXPresentSibling, noEligibleWindows (+18 more)
-
-### Community 671 - "WelcomeGuideSetting"
+### Community 670 - ".release"
 Cohesion: 0.12
-Nodes (16): WelcomeGuideSetting, aiTracking, appIconPreset, clipboardToast, dockStyle, edgePlacement, launcherTrigger, loginItem (+8 more)
+Nodes (9): PhantomSeatDecision, Evaluation, HoldReason, absenceGraceNotElapsed, cgMissing, everSeenVisible, noAXPresentSibling, noEligibleWindows (+1 more)
 
-### Community 672 - ".add"
-Cohesion: 0.31
-Nodes (6): DockHydrateWidgetView, .body, .horizontalBody, .percentText, .statusText, .verticalBody
+### Community 671 - "WelcomeGuideStep"
+Cohesion: 0.05
+Nodes (28): WelcomeGuideHandover, WelcomeGuideSetting, aiTracking, appIconPreset, clipboardToast, dockStyle, edgePlacement, launcherTrigger (+20 more)
 
 ### Community 673 - "StorageScanRunGate"
-Cohesion: 0.28
-Nodes (4): StorageScanRunGate, .isScanning, Run, StorageScanRunTests
+Cohesion: 0.13
+Nodes (11): StorageScanService, State, idle, scanning, .storageSection, .body, .scanControl, StorageScanRunGate (+3 more)
 
-### Community 674 - "USBEjectPillModel"
-Cohesion: 0.15
-Nodes (10): USBEjectPillController, USBEjectPillModel, State, ejected, failed, ready, USBEjectPillView, .body (+2 more)
+### Community 674 - "DailyHelpersService"
+Cohesion: 0.05
+Nodes (24): DailyHelperDefaultsSnapshot, DailyHelpersService, USBEjectPillController, USBEjectPillModel, State, ejected, failed, ready (+16 more)
 
 ### Community 676 - "Text"
 Cohesion: 0.01
-Nodes (166): .body, MemoryPill, .body, WindowBoxView, .body, .card, .emptyState, .footer (+158 more)
+Nodes (173): ClaudeApprovalCardView, .body, ShelfDropTargetModel, ShelfDropTargetView, .body, .body, .body, WindowBoxView (+165 more)
 
 ### Community 678 - "GestureDispatcher"
-Cohesion: 0.07
-Nodes (25): GestureDispatcher, .mappings, .radialEdgeTrigger, GestureBindingRow, .conflict, .rule, .body, .body (+17 more)
+Cohesion: 0.05
+Nodes (36): GestureDispatcher, .mappings, .radialEdgeTrigger, GestureBindingRow, .body, .conflict, .rule, GesturePreviewStage (+28 more)
 
 ### Community 679 - "ConfiguredRingTextTests"
-Cohesion: 0.06
-Nodes (12): ConfiguredRingText, EnglishPercentTexts, PercentTexts, WidgetPercentText, RingCentre, bare, nothing, signed (+4 more)
+Cohesion: 0.07
+Nodes (8): ConfiguredRingText, EnglishPercentTexts, PercentTexts, WidgetPercentText, ConfiguredRingTextTests, GermanTestPercentTexts, RingCentreVectorsTests, Vector
 
 ### Community 681 - "TendederoThumbnailView"
 Cohesion: 0.20
 Nodes (5): TendederoThumbnailSource, .cacheKey, url, TendederoThumbnailView, .body
 
 ### Community 682 - "NotchRestContent"
-Cohesion: 0.09
-Nodes (22): NotchRestContent, battery, Ear, battery, batteryIcon, batteryPercent, cpu, date (+14 more)
+Cohesion: 0.15
+Nodes (12): NotchRestContent, battery, .id, .left, nothing, .right, storage, systemStats (+4 more)
 
 ### Community 684 - "CodingKeys"
 Cohesion: 0.15
@@ -3376,24 +3390,24 @@ Cohesion: 0.35
 Nodes (5): front(), helper(), main(), run(), window_set()
 
 ### Community 688 - "String"
-Cohesion: 0.18
-Nodes (6): .links, LinkFetchPolicy, ReadableText, ScriptLinks, TeleprompterSection, TeleprompterSections
+Cohesion: 0.17
+Nodes (7): .links, .sectionMenu, LinkFetchPolicy, ReadableText, ScriptLinks, TeleprompterSection, TeleprompterSections
 
 ### Community 690 - "BluetoothRuneGeometry"
 Cohesion: 0.29
 Nodes (3): .body, BluetoothRune, BluetoothRuneGeometry
 
-### Community 692 - "Action"
+### Community 692 - "AgentBudgetPreset"
 Cohesion: 0.20
-Nodes (7): DockClickPolicy, Action, hide, minimize, toggle, Phase 54 — Window management (Lanes C+B; after Q-bar), DockClickPolicyTests
+Nodes (8): AgentBudgetPreset, .badgeTitle, .dailyCapUSD, heavy50, light5, .next, off, standard15
 
 ### Community 693 - "BarLayoutMode"
-Cohesion: 0.02
-Nodes (48): .isCapsuleOwner, .layoutThumbnailInputs, DockStylePicker, .body, LayoutModePicker, .body, .cardSize, .minimumIslandThickness (+40 more)
+Cohesion: 0.03
+Nodes (23): .isCapsuleOwner, .layoutThumbnailInputs, .slotCount, BackgroundAppsAnchor, IslandChrome, IslandLayoutSolver, IslandLayout, Island (+15 more)
 
 ### Community 695 - "KatiKati modular notch upgrade"
-Cohesion: 0.12
-Nodes (17): Compact review fix, Connected-display baseline, Execution status · 2026-12-02, External resting follow-up, Findings to address before closing Phase 1, KatiKati modular notch upgrade, Phase 10 · Release and regression checks, Phase 2 integration receipt (+9 more)
+Cohesion: 0.11
+Nodes (18): Compact review fix, Connected-display baseline, Execution status · 2026-12-02, External resting follow-up, Findings to address before closing Phase 1, KatiKati modular notch upgrade, Phase 10 · Release and regression checks, Phase 2 integration receipt (+10 more)
 
 ### Community 698 - "RadialDialTheme"
 Cohesion: 0.18
@@ -3407,9 +3421,9 @@ Nodes (6): check_rule1(), check_rule2(), check_rule3(), file_annotations(), main
 Cohesion: 0.22
 Nodes (4): DictionaryPanelController, DictionaryPanel, .canBecomeKey, .isShown
 
-### Community 701 - "ShelfFloatingCardView"
-Cohesion: 0.09
-Nodes (13): ShelfCardQuickActions, ShelfFloatingCardView, .body, .cornerBadge, .documentCard, .exampleBadge, .hoverMetaPill, .hoverToolbar (+5 more)
+### Community 701 - "ShelfGridPopupView"
+Cohesion: 0.05
+Nodes (27): ShelfCardQuickActions, ShelfFloatingBackdropHost, .body, ShelfFloatingCardView, .body, .cornerBadge, .documentCard, .exampleBadge (+19 more)
 
 ### Community 702 - "CodingKeys"
 Cohesion: 0.20
@@ -3419,25 +3433,25 @@ Nodes (10): CodingKeys, archived, body, color, created, id, modified, order (+2 
 Cohesion: 0.19
 Nodes (6): LoopbackSignInRace, .terminalError, LoopbackSignInRaceTests, Failure, browserUnavailable, portUnavailable
 
-### Community 704 - "ShortcutChord"
-Cohesion: 0.14
-Nodes (14): ShortcutChord, commandSpace, controlOptionSpace, controlShiftSpace, controlSpace, .glyphs, .isReservedBySystem, .modifierGlyphs (+6 more)
+### Community 704 - "PowerNotificationKind"
+Cohesion: 0.20
+Nodes (10): PowerNotificationKind, charged, charging, lowBattery, peripheralConnected, peripheralDisconnected, peripheralLowBattery, pluggedIn (+2 more)
 
 ### Community 705 - "OverviewRouter"
 Cohesion: 0.25
 Nodes (7): OverviewDestination, account, overview, refreshOverview, unavailable, OverviewRouter, OverviewRoutingTests
 
-### Community 706 - "DockClipboardUtilityHostedView"
-Cohesion: 0.13
-Nodes (11): .body, DockClipboardStackFlyoutView, .body, .entries, DockClipboardUtilityHostedView, .body, .emptyState, .entries (+3 more)
-
-### Community 707 - "StorageCategory"
+### Community 706 - "InventoryAdmissionProbeVerdict"
 Cohesion: 0.20
-Nodes (7): StorageCategory, archives, documents, music, photos, .symbol, video
+Nodes (10): InventoryAdmissionProbeVerdict, admit, admitFinderPersistent, skipAlreadyTracked, skipIdentityMismatch, skipNoEligible, skipNotRegular, skipProcessUnavailable (+2 more)
 
-### Community 709 - "SnapPosition"
-Cohesion: 0.03
-Nodes (45): SnapPickerController, .isVisible, SnapPickerModel, .allAreas, SnapPickerPanel, .canBecomeKey, .canBecomeMain, SnapPickerView (+37 more)
+### Community 708 - "WidgetHUDDensityMode"
+Cohesion: 0.22
+Nodes (7): .density, WidgetHUDDensityMode, compactSingleLine, expanded, .isCompact, .toggled, .toggleSymbol
+
+### Community 709 - "SnapPickerModel"
+Cohesion: 0.11
+Nodes (14): SnapPickerModel, .allAreas, SnapPickerView, .accent, .body, .fill, .header, .ink (+6 more)
 
 ### Community 710 - "MediaQuality"
 Cohesion: 0.14
@@ -3448,24 +3462,24 @@ Cohesion: 0.22
 Nodes (7): MacDockWindowLevel, .aboveDesktopIcons, .aboveNativeDock, .belowNormalWindows, .edgeTriggerSensor, .nativeDock, .normalWindow
 
 ### Community 712 - "NotificationHistoryEntry"
-Cohesion: 0.11
-Nodes (12): NotificationMirrorService, .canReadBanners, HistoryState, idle, loaded, loading, noAccess, unsupported (+4 more)
+Cohesion: 0.08
+Nodes (16): NotificationHistoryReader, Result, entries, noAccess, unsupported, NotificationMirrorService, .canReadBanners, HistoryState (+8 more)
 
 ### Community 713 - "FileReachability"
 Cohesion: 0.32
 Nodes (4): FileReachability, exists, inaccessible, missing
 
 ### Community 714 - "WelcomeGuideView"
-Cohesion: 0.05
-Nodes (39): WindowThumbnailCapture, LayoutModeDetail, .body, PermissionsSettingsBlock, .body, DockLivePreviewStrip, .body, AmbientMesh (+31 more)
+Cohesion: 0.06
+Nodes (38): LayoutModeDetail, .body, PermissionsSettingsBlock, .body, DockLivePreviewStrip, .body, AmbientMesh, .body (+30 more)
 
-### Community 715 - "TaskbarScreenPlacement"
-Cohesion: 0.16
-Nodes (10): PinnedScreenSelection, TaskbarScreenPlacement, .allowsHoverScreenSwitching, allScreens, allScreensPerDisplay, followMouse, .mode, pinned (+2 more)
+### Community 715 - "WindowsFlyoutView"
+Cohesion: 0.31
+Nodes (4): WindowsFlyoutView, .body, .targetScreen, Zone
 
 ### Community 716 - "SideDeck replatform — runtime evidence (2026-11-25)"
-Cohesion: 0.13
-Nodes (14): Closeout gate run — merged tree `6259c01b`, Corrected figure (same bytes, same unit), Deck click path — driven on the closeout tree (2026-11-25), Defect found and fixed, Defect found and fixed — the deck's Settings gear, Idle cost — like-for-like, same sampler, 60 s each, Livecheck harness fix, Open / limitations (+6 more)
+Cohesion: 0.14
+Nodes (13): Closeout gate run — merged tree `6259c01b`, Corrected figure (same bytes, same unit), Defect found and fixed, Defect found and fixed — the deck's Settings gear, Idle cost — like-for-like, same sampler, 60 s each, Livecheck harness fix, Open / limitations, Re-measured on the closeout tree (2026-11-25, `docs/sidedeck-closeout`) (+5 more)
 
 ### Community 718 - "CodingKeys"
 Cohesion: 0.20
@@ -3476,24 +3490,16 @@ Cohesion: 0.25
 Nodes (4): Debounce, -call, -cancel, -initWithDelayqueue
 
 ### Community 727 - "SettingsGroup"
-Cohesion: 0.06
-Nodes (25): SettingsGroup, dock, experimental, .id, menuBar, notch, quickAccess, sidebar (+17 more)
-
-### Community 728 - ".frame"
-Cohesion: 0.28
-Nodes (3): NotificationPlacement, NotificationMoveGuardTests, NotificationPlacementTests
-
-### Community 729 - "FastingProtocol"
-Cohesion: 0.22
-Nodes (9): FastingProtocol, custom, fast14_10, fast16_8, fast18_6, none, .targetEatingHours, .targetFastHours (+1 more)
+Cohesion: 0.11
+Nodes (18): SettingsGroup, dock, experimental, .id, menuBar, notch, quickAccess, sidebar (+10 more)
 
 ### Community 730 - "ScreenTimeController"
 Cohesion: 0.07
-Nodes (11): ScreenTimeAlertPresenter, ScreenTimeAlertView, .body, .title, ScreenTimeLimitAction, reached, warn, ScreenTimeController (+3 more)
+Nodes (12): ScreenTimeAlertPresenter, ScreenTimeAlertView, .body, .title, ScreenTimeLimitAction, reached, warn, Pillar 11: Tracking (Screen Time, AI Activity/Spend, App Usage) (+4 more)
 
-### Community 731 - "WelcomeGuideStep"
-Cohesion: 0.15
-Nodes (11): WelcomeGuideHandover, WelcomeGuideStep, access, bar, feel, finale, .next, .previous (+3 more)
+### Community 731 - "KeyAudioSoundpack"
+Cohesion: 0.25
+Nodes (6): KeyAudioSoundpack, .id, mechanicalClick, retroBeep, softThud, typewriter
 
 ### Community 732 - "Environment"
 Cohesion: 0.41
@@ -3503,29 +3509,25 @@ Nodes (3): WebDAVBackupServiceTests, .basicAuthorization, Environment
 Cohesion: 0.18
 Nodes (9): Motion, contentSwap, enterAfterExit, enterAfterMove, exit, move, moveAfterExit, stateChange (+1 more)
 
-### Community 735 - "Control Centre — dock-anchored pass (2026-11-25)"
-Cohesion: 0.22
-Nodes (8): Accessibility, Control Centre — dock-anchored pass (2026-11-25), Drag → Custom (real pointer), Environment choices (test only, not product decisions), Not verified here, Presets — dock-anchored panel, one close/reopen per preset, Reduced Motion, What "dock host" means in this build
-
 ### Community 736 - "Control Centre on the edge host — presets, drag, Reduced Motion, AX"
 Cohesion: 0.25
 Nodes (7): Accessibility, Control Centre on the edge host — presets, drag, Reduced Motion, AX, Drag → Custom, Files, Preset switching, Reduced Motion, Test-environment notes
 
-### Community 737 - ".card"
-Cohesion: 0.15
-Nodes (4): .selectedNotification, .rows, NotificationDigest, NotificationDigestTests
+### Community 738 - "BluetoothListeningMode"
+Cohesion: 0.25
+Nodes (8): BluetoothListeningMode, adaptive, .id, noiseCancellation, off, .symbolName, .title, transparency
 
 ### Community 739 - "build_and_run.sh"
 Cohesion: 0.46
 Nodes (7): build_app(), file_time(), open_app(), run_cli(), build_and_run.sh script, sign_app(), wait_for_app()
 
 ### Community 740 - "RunningApplicationStore"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (6): RunningApplicationStore, PolicyObservation, PolicyRecheck, ProcessIdentity, ProcessState, TerminationRecheck
 
-### Community 742 - "CodingKeys"
-Cohesion: 0.25
-Nodes (8): CodingKeys, claimedSurfaces, lockScreenTokens, peer, schemaVersion, wallpaper, widgetLayout, widgets
+### Community 742 - "ActionKind"
+Cohesion: 0.29
+Nodes (7): ActionKind, activateWindow, closeWindow, hideApp, minimizeWindow, newWindow, quitApp
 
 ### Community 743 - "MRARepeatMode"
 Cohesion: 0.21
@@ -3536,28 +3538,32 @@ Cohesion: 0.21
 Nodes (7): StubBadgeReader, .fullWalkCount, .fullWalkResult, .legacyCount, .legacyResult, .targetedCount, .targetedResult
 
 ### Community 745 - "ValidationStage"
-Cohesion: 0.18
-Nodes (11): ValidationStage, candidateMoved, capabilityUnavailable, frameMismatch, frameUnavailable, fullscreen, handleUnavailable, minimized (+3 more)
+Cohesion: 0.13
+Nodes (15): ValidationOutcome, ready, transient, unsupported, ValidationStage, candidateMoved, capabilityUnavailable, frameMismatch (+7 more)
 
-### Community 746 - ".desiredUnitKeys"
-Cohesion: 0.24
-Nodes (3): TaskbarDisplaySet, Diff, TaskbarDisplaySetTests
+### Community 746 - "Wave `LQ-4` — Activities, 3D AirPods, Draggable HUD & Double-Click Tray"
+Cohesion: 0.29
+Nodes (7): 5. Atomic Slice Roadmap (`LQ-1` → `LQ-6`), Wave `LQ-1` — Preset Switcher & Liquid Shape Engine, Wave `LQ-2` — Music Ears, Expanded Player & Synced Lyrics, Wave `LQ-3` — Interactive Claude Code & Codex Permission Balls, Wave `LQ-4` — Activities, 3D AirPods, Draggable HUD & Double-Click Tray, Wave `LQ-5` — Opt-In Extras (Sports, Video-in-Island, Lock Screen, Notifications), Wave `LQ-6` — Settings Unification, Credits, 12-Locale Gate & Livecheck
 
 ### Community 747 - "MenuBarHubPanelController"
-Cohesion: 0.07
-Nodes (14): HubFlyoutPanel, .canBecomeKey, .canBecomeMain, HubPlate, MenuBarHubPanelController, .isShown, MenuBarStatusCoordinator, .isOutputMuted (+6 more)
+Cohesion: 0.12
+Nodes (8): HubFlyoutPanel, .canBecomeKey, .canBecomeMain, HubPlate, MenuBarHubPanelController, .isShown, MenuBarStatusCoordinator, .isOutputMuted
+
+### Community 748 - ".generation"
+Cohesion: 0.22
+Nodes (3): RunningApplicationStoreSweepTests, Box, RunningStateSweepDecisionTests
 
 ### Community 749 - "KatiKati — Baseline Rules (Phase 0 import contract)"
 Cohesion: 0.29
 Nodes (6): 1. What the baseline is, 2. Directory and target contract, 3. Forbidden in the baseline, 4. Baseline verification (exit gate for Phase 0), 5. Change control after baseline lock, KatiKati — Baseline Rules (Phase 0 import contract)
 
-### Community 751 - "TrashGridPopupView"
-Cohesion: 0.03
-Nodes (54): TrashGridPopupView, .body, .canEmpty, .items, .layout, .note, .tailCellCount, TrashItemIcon (+46 more)
+### Community 750 - "Lanes (what each owns)"
+Cohesion: 0.29
+Nodes (6): Claims, How to use, LANES.md — live claim board, Lanes (what each owns), Settings pages: batched (49e), Unknown
 
-### Community 753 - "BackgroundActivityIconMode"
-Cohesion: 0.25
-Nodes (8): BackgroundActivityIconMode, appCount, cpuPercent, grid3x3, .id, .localizedTitle, ramPercent, ramPressureRing
+### Community 751 - "FinderTrashTests"
+Cohesion: 0.10
+Nodes (6): FinderTrashEvent, TrashChangeStamp, TrashPath, TrashWindowAbsorption, TrashWindowLookup, FinderTrashTests
 
 ### Community 754 - "DesktopSearchModel.swift"
 Cohesion: 0.31
@@ -3572,60 +3578,76 @@ Cohesion: 0.29
 Nodes (6): CodingKeys, dismissalBehavior, flyoutPreset, hidden, order, popoverPlacement
 
 ### Community 758 - "TeleprompterView.swift"
-Cohesion: 0.29
-Nodes (3): Color, .teleprompterHex, TeleprompterLineMetrics
+Cohesion: 0.17
+Nodes (7): Color, .teleprompterHex, TeleprompterLineMetrics, TeleprompterScrollArea, .body, Phase 6 implementation receipt, Phase 6 · Teleprompter page and playback
 
 ### Community 759 - "Item"
 Cohesion: 0.20
 Nodes (9): NotchWideBarSpec, Item, battery, nowPlaying, status, system, time, timer (+1 more)
 
 ### Community 760 - "OAuthFlowsTests"
-Cohesion: 0.05
-Nodes (22): .parameters, AuthorizationRequest, .url, Base64URL, DeviceAuthorization, DevicePollOutcome, denied, expired (+14 more)
+Cohesion: 0.16
+Nodes (3): PKCE, SHA256, OAuthFlowsTests
 
-### Community 761 - "ShortcutCategory"
-Cohesion: 0.29
-Nodes (7): ShortcutCategory, core, desktopAndNotch, tiling, .titleKey, tools, windowAndSnap
+### Community 761 - "LauncherScrollDirection"
+Cohesion: 0.40
+Nodes (3): LauncherScrollDirection, horizontal, vertical
 
 ### Community 762 - "SettingsPageSection"
 Cohesion: 0.03
-Nodes (64): LauncherOrbView, .body, .body, .headerRow, .headerRow, LauncherIconView, .body, .gradientIcon (+56 more)
+Nodes (54): .body, .storedPreset, LauncherIconView, .body, .gradientIcon, .liquidBentoIcon, .mark, .starburstApertureIcon (+46 more)
 
-### Community 763 - "1. Control Centre dropdown ↔ Creative Hub, both directions"
-Cohesion: 0.29
-Nodes (6): 1. Control Centre dropdown ↔ Creative Hub, both directions, 2. Background Apps row menu, every action, Checks, Menu-bar Control Centre — exclusivity explained, row actions proven, Seen on screen, Seen on screen, with process state read back
+### Community 763 - "RadialTrackpadEdgeTrigger"
+Cohesion: 0.40
+Nodes (5): RadialTrackpadEdgeTrigger, bottomEdge, leftEdge, off, rightEdge
 
 ### Community 764 - "FolderPrimaryAction"
 Cohesion: 0.40
 Nodes (5): FolderInteraction, .primaryAction, FolderPrimaryAction, openFinderWindow, preview
 
+### Community 765 - "RadialTriggerMode"
+Cohesion: 0.40
+Nodes (5): RadialTriggerMode, holdRelease, hotkeyHold, tapToggle, .title
+
 ### Community 766 - "contact_links"
 Cohesion: 0.33
 Nodes (5): blank_issues_enabled, contact_links, about, name, url
 
-### Community 767 - "Hybrid Remediation and Wishlist Plan"
-Cohesion: 0.12
-Nodes (12): Agent approval and restored automation, Decisions and known limits, Hybrid Remediation and Wishlist Plan, Operating rules, Phase 0 — Evidence reconciliation, Phase 1 — P0 data safety and execution boundaries, Phase 3 — Complete and polish shipped features, Phase 5 — Cleanup and release readiness (+4 more)
+### Community 767 - "KatiKati Consolidation Wishlist Audit & Easiest → Hardest Roadmap"
+Cohesion: 0.17
+Nodes (7): 1. Live Progress Tracker, 5. Recommended First 3 Tier 1 Slices to Execute, KatiKati Consolidation Wishlist Audit & Easiest → Hardest Roadmap, Tier 1 — Easiest (`S`: ≤1–2 days per slice, existing engines/models), Tier 2 — Medium (`M`: multi-surface wiring, UX controls, or `Info.plist` Services), Tier 3 — Hard (`L`: `CGEventTap` / AX dwell engines & multi-layer input routing), Tier 4 — Hardest (`XL`: continuous Multitouch scrubbing & CoreAudio Process Taps)
+
+### Community 768 - "AccessoryKind"
+Cohesion: 0.50
+Nodes (4): AccessoryKind, drawer, popup, tooltip
+
+### Community 769 - "NotificationTarget"
+Cohesion: 0.23
+Nodes (6): NotificationMoveGuard, NotificationTarget, notch, .routesToNotch, slot, NotificationMoveGuardTests
 
 ### Community 771 - "Page fit — the five pages past the 1074 pt clamp, brought inside it (2026-10-15)"
 Cohesion: 0.33
 Nodes (5): 1. Heights (rule 10), 2. What each page gave up — cards, not controls, 4. One drift found and fixed (rule 1), 5. How this was verified, Page fit — the five pages past the 1074 pt clamp, brought inside it (2026-10-15)
 
 ### Community 772 - "String"
-Cohesion: 0.07
-Nodes (5): MediaRemoteAdapterStream, Update, DiscordPresence, LyricsStore, NowPlayingHelper
+Cohesion: 0.11
+Nodes (3): MediaRemoteAdapterStream, Update, NowPlayingHelper
 
-### Community 773 - "ChipMenuPresenterKey"
+### Community 773 - "NotesError"
 Cohesion: 0.50
-Nodes (3): ChipMenuPresenterKey, EnvironmentValues, .chipMenuPresenter
+Nodes (4): NotesError, passwordRequired, unavailable, wrongPassword
 
-### Community 774 - "Failure"
-Cohesion: 0.67
-Nodes (3): Failure, failed, unsupported
+### Community 774 - "Mode"
+Cohesion: 0.50
+Nodes (3): Mode, legacy, strict
 
 ### Community 775 - "CalendarPanelModels.swift"
-Cohesion: 0.05
-Nodes (40): .isJoinable, AgendaEventAction, AgendaEventTarget, calendar, join, AgendaFitting, AlarmItem, AlarmList (+32 more)
+Cohesion: 0.04
+Nodes (49): FocusTimerController, .isJoinable, AgendaEventOpener, .body, .body, .meetingCheckInCard, .transport, AgendaEventAction (+41 more)
+
+### Community 776 - "6. Phases 50–58 — new features (each slice ≤ ~300 lines; "Est." is a first guess)"
+Cohesion: 0.11
+Nodes (13): AgentPricing, AgentRate, StartupUIPolicy, WelcomeGuideDecision, 4.1 Four gates for every feature, 4.2 Present work: the tree was committed by another agent during this investigation, 4.3 Past work: checks the repo already admits are owed (HYBRID_PLAN line refs), 4.5 Per-feature audit rows (+5 more)
 
 ### Community 778 - "Phase 6 Log: Settings Layout Tab, Welcome Step & Polish"
 Cohesion: 0.40
@@ -3634,6 +3656,10 @@ Nodes (4): Gate (independent closure re-run, 2026-10-11), Open (owner, non-block
 ### Community 779 - "Settings taxonomy"
 Cohesion: 0.40
 Nodes (4): Placement and ownership, Search and routes, Settings taxonomy, Theme names
+
+### Community 780 - "RestoreOutcome"
+Cohesion: 0.67
+Nodes (3): RestoreOutcome, handled, unreachable
 
 ### Community 781 - "verify_release_hashes.sh"
 Cohesion: 0.70
@@ -3655,9 +3681,9 @@ Nodes (3): TEDockGlassEffectObservation, -dealloc, -observeValueForKeyPathofObje
 Cohesion: 0.50
 Nodes (3): Findings, Not yet exercised (next sweep pass), Settings sweep — baseline (2026-10-15, installed Release 0.17.0 (51))
 
-### Community 794 - "String"
-Cohesion: 0.01
-Nodes (354): .density, Item, ActivityTab, backgroundApps, processesRAM, EdgeAppItem, .id, .modules (+346 more)
+### Community 794 - "DesktopFestival"
+Cohesion: 0.14
+Nodes (14): DesktopFestival, christmas, doubleNinth, dragonBoat, laba, laborDay, lanternFestival, midAutumn (+6 more)
 
 ### Community 795 - "Aesthetic — photographic time-of-day pack"
 Cohesion: 0.50
@@ -3667,33 +3693,29 @@ Nodes (3): Aesthetic — photographic time-of-day pack, Using the pack, What is 
 Cohesion: 0.50
 Nodes (3): String, .nilIfEmpty, WidgetKit
 
-### Community 799 - "FullscreenIntentHandoffGate"
-Cohesion: 0.27
-Nodes (7): FullscreenIntentHandoffGate, .currentState, State, cancelled, completed, executing, pending
-
 ### Community 811 - "BadgeStore"
 Cohesion: 0.20
 Nodes (4): BadgeStore, .isReadingForTesting, .isTimerRunningForTesting, .shouldPauseTimer
 
 ### Community 816 - "main.swift"
-Cohesion: 0.12
-Nodes (35): analyze(), AnalyzedObservation, areClose(), baselineCandidates(), candidateByCGSelector(), candidateByIndexSelector(), collectAnalyzedRealObservations(), collectRealObservations() (+27 more)
+Cohesion: 0.06
+Nodes (54): LifecycleTransitionEngine, Confidence, high, low, medium, DecisionKind, ambiguous, knownWindow (+46 more)
 
 ### Community 817 - "StackGridLayout"
-Cohesion: 0.04
-Nodes (28): .plateWash, .layout, StackFrostedPlate, StackGlassContainer, StackGlassPlate, StackPopupBackdrop, .arrowH, .arrowW (+20 more)
+Cohesion: 0.03
+Nodes (55): DrawerRootView, .body, DrawerView, ActivityTab, backgroundApps, processesRAM, .body, .windowBackedIDs (+47 more)
 
-### Community 822 - "Control Centre presets — shipped panel, one screenshot each"
-Cohesion: 0.25
-Nodes (7): Control Centre presets — shipped panel, one screenshot each, Environment notes worth keeping, Idle CPU / memory (installed Release, `Scripts/bench_katikati.sh --idle-only`), Secondary-text readability (1:1 crops), Single-battery rule, seen rather than assumed, The three presets, What was not verified
+### Community 818 - "NotchMetrics"
+Cohesion: 0.09
+Nodes (11): ActivityID, .environment, .size, NotchGeometry, NotchMetrics, .preferredExpandedSize, EarZones, .openSize (+3 more)
 
-### Community 824 - "Outcome"
-Cohesion: 0.18
-Nodes (6): PeekHold, Outcome, hide, keepOpen, DictationTranscript, PeekHoldTests
+### Community 824 - "ShortcutsTests.swift"
+Cohesion: 0.11
+Nodes (9): PeekHold, Outcome, hide, keepOpen, DictationTranscript, DockFocusModelTests, PeekHoldTests, PinnedAppHotkeyTests (+1 more)
 
-### Community 827 - "BottomEdgeChoice"
-Cohesion: 0.33
-Nodes (4): BottomEdgeChoice, custom, floating, hugging
+### Community 827 - "MusicArtworkPalette"
+Cohesion: 0.11
+Nodes (11): MusicArtworkPaletteCache, BottomEdgeChoice, custom, floating, hugging, MusicArtworkPalette, MusicMeshStop, MusicMeshStops (+3 more)
 
 ### Community 838 - "Phase 3 live display check · 2026-12-02"
 Cohesion: 0.40
@@ -3704,28 +3726,28 @@ Cohesion: 0.50
 Nodes (3): Licensing, Updating, Wijeti integration
 
 ### Community 877 - "Bool"
-Cohesion: 0.10
-Nodes (13): .shortcutsEvolutionsBody, CoreBluetooth, Slice Roadmap, BluetoothPower, EvolutionRunner, KeyboardBacklight, .isAvailable, NightShift (+5 more)
+Cohesion: 0.11
+Nodes (12): .shortcutsEvolutionsBody, CoreBluetooth, BluetoothPower, EvolutionRunner, KeyboardBacklight, .isAvailable, NightShift, QuickToggleEngine (+4 more)
 
 ## Knowledge Gaps
-- **6213 isolated node(s):** `.glassMaterial`, `.accentTheme`, `.url`, `.fileName`, `zip` (+6208 more)
+- **6213 isolated node(s):** `-init`, `-setPlaybackRateelapsedTime`, `-updateMetadataWithTitleartistduration`, `-updateNowPlayingInfo`, `-initWithListener` (+6208 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 9810 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **111 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **96 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `CGFloat` connect `CGFloat` to `SettingsLayoutPane`, `DockStyleTests`, `App Tracker & AX Cache`, `StripPlacement`, `SettingsStagePanels.swift`, `MusicSurfaceConfig`, `DockAccentSpec`, `WiFiVolumeFABView`, `XCTest`, `NowPlayingProgress.swift`, `DockSlotLayout`, `AppKit`, `DockStripView`, `DockSnapshot`, `Foundation`, `1. Executive Summary Table (All 13 Pillars)`, `TileEnv`, `Sendable`, `NSScreen`, `DockAppGroupStore`, `DeckMetrics`, `EdgeItem`, `DragController`, `MusicQueueFetcher`, `PanelCoordinator`, `NotchPanelController`, `ChipPressGestureModifier`, `WidgetPagerDotsStrip`, `LauncherView`, `MissionControlPresence`, `FunNotchTileHeader`, `MusicWallpaperStyle`, `IslandContentMeasure`, `DockPreviewCard`, `PermissionOnboardingView`, `MenuBarCreativeHubView`, `NotchStoragePage`, `TilingTree`, `.isEnabled`, `AXWindowReader`, `LiveIslandSkin`, `SettingsCoordinator`, `NotchPeripheralsPageView`, `DockEvent`, `ChipSnapshotter`, `.body`, `WindowLiftAvoidanceController`, `LiveActivityFeed`, `PopChip`, `ShelfChip`, `LauncherPanelController`, `SettingsWindowContent`, `BarSection`, `DrawerCapsuleScrollView`, `PreferenceSliderMenuItemView`, `AIQuotaAccount`, `WindowLiftAvoidanceTests`, `TopologyDisplay`, `WeatherModernChip`, `NotchColorPreset`, `WindowID`, `.runIfRequested`, `RunningDotEdge`, `SystemObservation`, `SettingsStage`, `LauncherOrbController`, `WindowSnapService`, `ProcessMemory`, `MissionControlWindowFrame`, `DockWidgetPresetType`, `StatusMenuController`, `WindowDrawerController`, `ObservableObject`, `DesktopWidgetKind`, `DownloadManagerService`, `1. Executive Summary Table (All 13 Pillars)`, `DesktopThumbnailCache`, `FunNotchEarWidget`, `.body`, `EdgeBarPanelController`, `ShelfTrayArt`, `MusicDesktopWidgetPreset`, `WidgetEditOverlay`, `FinderP0Tests`, `DisplayBrightness`, `MissionControlSession`, `IslandDisplayTopology`, `DisplayArrangement`, `MusicCardLayout`, `WidgetPanelController`, `DeckViewModel`, `NotchDesignSpecTests`, `StripBlockLandingTests`, `SideDeckConfig`, `1. Executive Summary Table (All 13 Pillars)`, `SettingsMetricsTests`, `NSMenu`, `BackupSettingsBlock`, `DockPanelMaterial`, `1. Executive Summary Table (All 13 Pillars)`, `DesktopWidgetPanelController`, `HydrationController`, `TileKind`, `LauncherChip`, `StripPointerBoxTests`, `NotchPage`, `LiveIslandDockCapsule`, `RadialDialView`, `FunNotchGrid`, `WeatherIPadChip`, `IconShaderPreset`, `DesktopFolderBoxView`, `.add`, `Text`, `Bool`, `TendederoThumbnailView`, `FolderGridCell`, `DockHeightDragSession`, `.primaryHeight`, `DockRGBA`, `BluetoothRuneGeometry`, `WindowSwitcherController`, `DockWindowManager`, `BarLayoutMode`, `NowPlayingState`, `SideDeckTab`, `.themeStrokeWidth`, `DragLandingPlanTests`, `LiveIconKind`, `ChipPanelController`, `String`, `SnapPosition`, `CGRect`, `IslandPrimitives.swift`, `WelcomeGuideView`, `View`, `DeckRichCards.swift`, `.frame`, `.mask`, `MissionControlSurface`, `DisplayTilingProfile`, `Bool`, `DockThemeTests`, `SettingsWallpaperPane`, `MenuBarHubPanelController`, `ShelfActions`, `Bool`, `BundleDocumentUsage`, `Item`, `2. Complete 24-Item Code-Grounded Status Matrix`, `SettingsPageSection`, `ChipPanelModel`, `CalendarService`, `DailyHelpersService`, `FolderContentsLoader`, `SurfaceTimeTravelCoordinator`, `DockUtilitiesClusterView`, `CalendarPanelModels.swift`, `DragCarrierGeometryTests`, `NotchDesign`, `DockWidgetStyle`, `.body`, `DiskUsage`, `.project`, `StopwatchModel`, `.clamped`, `MusicGlassCardView`, `.write`, `String`, `DrawerCapsulePager`, `WindowStatus`, `FullscreenClassificationTests`, `StripParking`, `StripContextMenuZoneTests`, `DockDevicesFeed`, `IslandSurfaceView`, `Double`, `StackGridLayout`, `DesktopWidgetChromeView`, `.stripEntryContent`, `ModernUtilitySquircleIcon`, `BottomEdgeChoice`, `StripDropRouting`, `RadialDialGeometryTests`, `ControlCenterGlassStyle`, `MusicSurfaceTheme`, `ManualPanelHostTests`, `Binding`, `DockAppGroup`, `WindowInspectorController`, `MusicArtworkPalette`, `DockGlassRefractionObserver`, `.plan`, `DesktopCanvasCoordinator`, `ControlCenterLayout.swift`, `RadialDialWedgeView`, `AppIconPresentationPreset`, `ControlCenterPanelController`, `NotchContinuousMaskShape`, `WindowTitleTooltip.swift`, `ControlCenterView`, `DrawerCapsuleButton`, `SideDeckHandleWindow`, `.eventRows`, `Bool`, `DesktopCapsuleView`, `ChipPanelHoverMachine`, `FolderChipDropZone`, `ScreenEdgeTopology`, `KeyVisualizerController`, `WheelScrollInterceptorView`, `FunNotchDialView`, `Bool`, `ChipView`, `.recognise`, `FluidRailBody`, `StripHoverResolutionTests`, `WindowGeometryIncrement`, `SettingsLayoutPane`, `StripDropRoutingTests`, `DockWingHostView`?**
-  _High betweenness centrality (0.099) - this node is a cross-community bridge._
+- **Why does `CGFloat` connect `CGFloat` to `SettingsLayoutPane`, `BarLayoutMode`, `App Tracker & AX Cache`, `StripPlacement`, `SettingsStagePanels.swift`, `MusicSurfaceConfig`, `TerminalPanelModel`, `DockAccentSpec`, `WiFiVolumeFABView`, `NowPlayingProgress.swift`, `DockSlotLayout`, `AppKit`, `DockStripView`, `DesktopStackPopoverView`, `Foundation`, `DockSnapshot`, `1. Executive Summary Table (All 13 Pillars)`, `TileEnv`, `Sendable`, `NSScreen`, `DockAppGroupStore`, `DeckMetrics`, `EdgeItem`, `DragController`, `PanelCoordinator`, `NotchPanelController`, `ChipPressGestureModifier`, `UnsmoothedLabel`, `WidgetPagerDotsStrip`, `LauncherView`, `MissionControlPresence`, `FunNotchTileHeader`, `IslandContentMeasure`, `PermissionOnboardingView`, `WidgetLook`, `MenuBarCreativeHubView`, `AXWindowReader`, `TilingTree`, `.isEnabled`, `SettingsCoordinator`, `Hashable`, `AudioOutputSwitcher`, `PeripheralBadgeState`, `DockEvent`, `SettingsGlowSchedule`, `ChipSnapshotter`, `WindowLiftAvoidanceController`, `PopChip`, `.cardFrameHeight`, `BarSection`, `LauncherPanelController`, `SettingsTabState`, `WindowLiftAvoidanceTests`, `DrawerCapsuleScrollView`, `PreferenceSliderMenuItemView`, `AIQuotaAccount`, `TopologyDisplay`, `WeatherModernChip`, `NotchColorPreset`, `WindowID`, `SystemObservation`, `RunningDotEdge`, `WindowSnapService`, `SettingsStage`, `LauncherOrbController`, `SystemStatusService`, `MissionControlWindowFrame`, `StatusMenuController`, `DockWidgetPresetType`, `DesktopWidgetKind`, `DockEvent`, `DownloadManagerService`, `NotchTrackPillContent`, `1. Executive Summary Table (All 13 Pillars)`, `NotchIslandView`, `FunNotchEarWidget`, `PeripheralWidgetLayoutStyle`, `EdgeBarPanelController`, `ShelfTrayArt`, `DesktopCanvasConfig`, `MusicDesktopWidgetPreset`, `WidgetEditOverlay`, `FinderP0Tests`, `DisplayBrightness`, `WorkspaceRulesTests`, `MissionControlSession`, `IslandDisplayTopology`, `DisplayArrangement`, `WindowTitleTooltipView`, `MusicSurfaceTheme`, `WidgetPanelController`, `NotchDesignSpecTests`, `StripBlockLandingTests`, `SideDeckConfig`, `Placement`, `1. Executive Summary Table (All 13 Pillars)`, `SettingsMetricsTests`, `NSMenu`, `BackupSettingsBlock`, `DockPanelMaterial`, `1. Executive Summary Table (All 13 Pillars)`, `DesktopWidgetPanelController`, `TileKind`, `LauncherChip`, `WeatherStaleness`, `StripPointerBoxTests`, `NotchPage`, `RadialDialView`, `FunNotchGrid`, `WeatherIPadChip`, `HoverStyle`, `DesktopBoxStore`, `DesktopFolderBoxView`, `Text`, `Bool`, `TendederoThumbnailView`, `FolderGridCell`, `DockHeightDragSession`, `.primaryHeight`, `DockRGBA`, `BluetoothRuneGeometry`, `WindowSwitcherController`, `DockWindowManager`, `BarLayoutMode`, `LiveActivityFeed`, `DragLandingFlight`, `LiveIconKind`, `ChipPanelController`, `SnapGridDensity`, `String`, `CGRect`, `IslandPrimitives.swift`, `WelcomeGuideView`, `WindowSnapTests`, `View`, `DeckRichCards.swift`, `.frame`, `.mask`, `MissionControlSurface`, `SystemMonitorController`, `BatteryStatus`, `Bool`, `DockThemeTests`, `SettingsWallpaperPane`, `MenuBarHubPanelController`, `ShelfActions`, `Bool`, `Item`, `SnapDragMonitor`, `SettingsPageSection`, `ChipPanelModel`, `CalendarService`, `DailyHelpersService`, `SurfaceTimeTravelCoordinator`, `CalendarPanelModels.swift`, `NotchDesign`, `.body`, `DiskUsage`, `MusicGlassCardView`, `.write`, `WindowStatus`, `FullscreenClassificationTests`, `StripParking`, `StripContextMenuZoneTests`, `IslandSurfaceView`, `String`, `StackGridLayout`, `NotchMetrics`, `TimeInterval`, `DesktopWidgetChromeView`, `FinderAppleEventMatcherTests`, `ModernUtilitySquircleIcon`, `MusicArtworkPalette`, `RadialDialGeometryTests`, `NSView`, `ControlCenterGlassStyle`, `DockResourceFeed`, `ManualPanelHostTests`, `DesktopBoxAppearancePopover`, `WindowInspectorController`, `ChipPillMetricsTests`, `MusicArtworkPalette`, `DockGlassRefractionObserver`, `WindowDrawerView`, `.plan`, `DesktopCanvasCoordinator`, `ControlCenterLayout.swift`, `RadialDialWedgeView`, `DockHoverPreviewPreset`, `AppIconPresentationPreset`, `StripWheelScroll`, `ControlCenterPanelController`, `FunNotchDialSession`, `WindowTitleTooltip.swift`, `ControlCenterView`, `DrawerCapsuleButton`, `SideDeckHandleWindow`, `Phase 4 — Genuine wishlist gaps`, `DrawerCapsulePaging`, `CodingKey`, `ChipPanelHoverMachine`, `FolderChipDropZone`, `.mainWindowID`, `ScreenEdgeTopology`, `KeyVisualizerController`, `WheelAction`, `FunNotchDialView`, `Bool`, `PinnedFolderCoverStore`, `.recognise`, `Shape`, `StripHoverResolutionTests`, `EdgeStyleTokens`, `WidgetMotionPreset`, `WindowGeometryIncrement`, `SettingsLayoutPane`, `.resolve`, `StripDropRoutingTests`, `DockWidgetStyle`?**
+  _High betweenness centrality (0.079) - this node is a cross-community bridge._
 - **Are the 47 inferred relationships involving `CGFloat` (e.g. with `.sheet()` and `.renderExampleMoodboardPNG()`) actually correct?**
   _`CGFloat` has 47 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `.glassMaterial`, `.accentTheme`, `.url` to the rest of the system?**
+- **What connects `-init`, `-setPlaybackRateelapsedTime`, `-updateMetadataWithTitleartistduration` to the rest of the system?**
   _6213 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `SettingsLayoutPane` be split into smaller, more focused modules?**
-  _Cohesion score 0.017856179532826238 - nodes in this community are weakly interconnected._
-- **Why does `CGRect` connect `CGRect` to `SettingsLayoutPane`, `DockStyleTests`, `StripPlacement`, `IslandSurfaceDriver`, `DesktopCapsuleMode`, `XCTest`, `AppKit`, `DockSnapshot`, `DockStripView`, `Task`, `1. Executive Summary Table (All 13 Pillars)`, `TileEnv`, `Sendable`, `NSScreen`, `.dismissWindowTitleTooltip`, `DeckMetrics`, `Codable`, `DragControllerConversionTests`, `DragController`, `String`, `PanelCoordinator`, `TerminalPanelController`, `NotchPanelController`, `AppTracker`, `NotchStageTransition`, `MissionControlPresence`, `AXWindowReader`, `TilingTree`, `LiveIslandSkin`, `.frontmostLiftCandidate`, `AppRuntime`, `ChipSnapshotter`, `LiquidNotchShellView`, `WindowLiftAvoidanceController`, `PopChip`, `WindowLiftAvoidanceTests`, `LauncherPanelController`, `AppTrackerReadSemanticsTests`, `AppDelegate`, `TopologyDisplay`, `WeatherModernChip`, `WindowID`, `.runIfRequested`, `SystemObservation`, `MissionControlWindowFrame`, `SettingsStage`, `LauncherOrbController`, `WindowSnapService`, `CGFloat`, `SettingsWindowController`, `StatusMenuController`, `GesturePreviewStage`, `DesktopWidgetKind`, `AccessibilityWindowActionExecutor`, `NotchIslandView`, `TaskbarScreenOrchestrator`, `EdgeBarPanelController`, `.panelCurrentScreen`, `ShelfTrayArt`, `MusicDesktopWidgetPreset`, `FinderP0Tests`, `DisplayBrightness`, `MissionControlSession`, `IslandDisplayTopology`, `DisplayArrangement`, `StripBlockLandingTests`, `WidgetPanelController`, `DeckViewModel`, `NotchDesignSpecTests`, `SideDeckConfig`, `NotchStageDecision`, `1. Executive Summary Table (All 13 Pillars)`, `DesktopWidgetPanelController`, `AppTrackerPeriodicBatchTests`, `StripPointerBoxTests`, `DesktopSearchPanelView`, `LauncherChip`, `WeatherStaleness`, `.isEligible`, `TaskbarPerDisplaySeedController`, `Verdict`, `.matchScore`, `Text`, `.contains`, `WindowLiftAvoidance`, `MusicDesktopWidgetInteractionTests`, `.primaryHeight`, `BluetoothRuneGeometry`, `DockWindowManager`, `BarLayoutMode`, `DragLandingPlanTests`, `LiveIconKind`, `ChipPanelController`, `DictionaryPanelController`, `.closeFolderPopup`, `SnapPosition`, `View`, `BlankDesktopClickMonitor`, `DeckRichCards.swift`, `.frame`, `WindowStashService`, `ScreenTimeController`, `DragConversionPlanTests`, `MissionControlSurface`, `.accent`, `Bool`, `MenuBarHubPanelController`, `TrackingView`, `TrashGridPopupView`, `2. Complete 24-Item Code-Grounded Status Matrix`, `ChipPanelModel`, `SurfaceTimeTravelCoordinator`, `DragCarrierGeometryTests`, `DockSnapshot`, `.body`, `MusicGlassCardView`, `.write`, `benchtool.swift`, `WindowStatus`, `NotificationMoveService`, `FullscreenClassificationTests`, `StripParking`, `StripContextMenuZoneTests`, `.uuidString`, `LayoutCatalog`, `String`, `main.swift`, `StackGridLayout`, `TimeInterval`, `AppTrackerCGWindowSnapshot`, `DesktopWidgetChromeView`, `FinderAppleEventMatcherTests`, `.stripEntryContent`, `WindowDisplayAttribution`, `StripDropRouting`, `DragShakeWatcher`, `StripContextMenuZoneTests`, `WindowInspectorController`, `MusicArtworkPalette`, `.plan`, `WeatherEffects`, `DesktopCanvasCoordinator`, `ObservationAdmissionGate`, `RadialDialWedgeView`, `DockWindowManagerTests`, `DockStripView`, `ControlCenterPanelController`, `WindowInventoryAnomalyLogTests`, `NotchContinuousMaskShape`, `WindowTitleTooltip.swift`, `WindowLiftRecoveryEntry`, `FocusFollowService`, `Bool`, `IslandPath.swift`, `Verdict`, `ChipPanelHoverMachine`, `FolderChipDropZone`, `ScreenEdgeTopology`, `FullscreenIntentDecision.swift`, `LauncherSearchPosition`, `ChipView`, `.recognise`, `FluidRailBody`, `StripHoverResolutionTests`, `WindowGeometryIncrement`, `FullscreenIntentEventBridge`, `StripDropRoutingTests`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+  _Cohesion score 0.013114611245452367 - nodes in this community are weakly interconnected._
+- **Why does `CGRect` connect `CGRect` to `SettingsLayoutPane`, `BarLayoutMode`, `StripPlacement`, `IslandSurfaceDriver`, `DesktopCapsuleMode`, `NotchHoverMachineTests`, `DockSnapshot`, `DockStripView`, `Foundation`, `WindowBorderController`, `1. Executive Summary Table (All 13 Pillars)`, `TileEnv`, `Sendable`, `NSScreen`, `Codable`, `DeckMetrics`, `DragControllerConversionTests`, `DragController`, `String`, `PanelCoordinator`, `TerminalPanelController`, `NotchPanelController`, `UVLevel`, `AppTracker`, `NotchStageTransition`, `MissionControlPresence`, `AXWindowReader`, `TilingTree`, `AppRuntime`, `ChipSnapshotter`, `LiquidNotchShellView`, `WindowLiftAvoidanceController`, `PopChip`, `WindowLiftAvoidanceTests`, `LauncherPanelController`, `AppTrackerReadSemanticsTests`, `AppDelegate`, `TopologyDisplay`, `WeatherModernChip`, `WindowID`, `SystemObservation`, `WindowSnapService`, `MissionControlWindowFrame`, `SettingsStage`, `LauncherOrbController`, `CGFloat`, `SettingsWindowController`, `StatusMenuController`, `DesktopWidgetKind`, `AccessibilityWindowActionExecutor`, `NotchIslandView`, `TaskbarScreenOrchestrator`, `EdgeBarPanelController`, `.panelCurrentScreen`, `ShelfTrayArt`, `MusicDesktopWidgetPreset`, `FinderP0Tests`, `EdgeNotesPopupController`, `DisplayBrightness`, `MissionControlSession`, `IslandDisplayTopology`, `DisplayArrangement`, `WindowTitleTooltipView`, `StripBlockLandingTests`, `WidgetPanelController`, `NotchDesignSpecTests`, `.shouldTick`, `SideDeckConfig`, `Placement`, `AppTrackerPeriodicBatchTests`, `1. Executive Summary Table (All 13 Pillars)`, `DesktopWidgetPanelController`, `StripPointerBoxTests`, `DesktopSearchPanelView`, `WeatherStaleness`, `.isEligible`, `TaskbarPerDisplaySeedController`, `HoverStyle`, `DesktopBoxStore`, `.matchScore`, `Text`, `GestureDispatcher`, `WindowLiftAvoidance`, `.primaryHeight`, `BluetoothRuneGeometry`, `DockWindowManager`, `LiveActivityFeed`, `BarLayoutMode`, `DragLandingFlight`, `LiveIconKind`, `ChipPanelController`, `DictionaryPanelController`, `SnapGridDensity`, `GestureActionTarget`, `WindowSnapTests`, `View`, `BlankDesktopClickMonitor`, `DeckRichCards.swift`, `.frame`, `WindowStashService`, `ScreenTimeController`, `DragConversionPlanTests`, `MissionControlSurface`, `.screens`, `Bool`, `MenuBarHubPanelController`, `TrackingView`, `FinderTrashTests`, `SnapDragMonitor`, `ChipPanelModel`, `ScanAdmissionDecision`, `NotchDesign`, `DockSnapshot`, `.body`, `MusicGlassCardView`, `.write`, `benchtool.swift`, `SnapPosition`, `WindowStatus`, `NotificationMoveService`, `FullscreenClassificationTests`, `StripParking`, `StripContextMenuZoneTests`, `.uuidString`, `IslandSurfaceView`, `String`, `main.swift`, `StackGridLayout`, `NotchMetrics`, `TimeInterval`, `DesktopWidgetChromeView`, `FinderAppleEventMatcherTests`, `AppTrackerCGWindowSnapshot`, `WindowDisplayAttribution`, `MusicArtworkPalette`, `DragShakeWatcher`, `StripContextMenuZoneTests`, `WindowInspectorController`, `ChipPillMetricsTests`, `MusicArtworkPalette`, `SnapPickerController`, `.plan`, `WeatherEffects`, `DesktopCanvasCoordinator`, `RadialDialWedgeView`, `DockWindowManagerTests`, `ControlCenterPanelController`, `WindowInventoryAnomalyLogTests`, `FunNotchDialSession`, `WindowTitleTooltip.swift`, `WindowLiftRecoveryEntry`, `IslandPath.swift`, `Verdict`, `ChipPanelHoverMachine`, `FolderChipDropZone`, `ScreenEdgeTopology`, `FullscreenIntentDecision.swift`, `LauncherSearchPosition`, `NotchTrackPillModel`, `.recognise`, `Shape`, `StripHoverResolutionTests`, `WindowGeometryIncrement`, `FullscreenIntentEventBridge`, `StripDropRoutingTests`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **Should `GlanceAccount` be split into smaller, more focused modules?**
-  _Cohesion score 0.047619047619047616 - nodes in this community are weakly interconnected._
-- **Why does `Foundation` connect `Foundation` to `GlanceAccount`, `App Tracker & AX Cache`, `StripPlacement`, `IslandSurfaceDriver`, `DeviceLoginChallenge`, `.file`, `XCTest`, `NowPlayingProgress.swift`, `DockSlotLayout`, `AppKit`, `CreditsTests`, `InMemoryCredentialStore`, `Codable`, `1. Executive Summary Table (All 13 Pillars)`, `TileEnv`, `Sendable`, `EdgeItem`, `DeckMetrics`, `WallpaperSky`, `AppTracker`, `GlanceSnapshotCodecTests`, `AgentTokens`, `.parse`, `WebDAVSyncDomain`, `LauncherApp`, `IslandStore`, `ShortcutTrigger`, `MenuBarCreativeHubView`, `AXWindowReader`, `TilingTree`, `.isEnabled`, `SettingsCoordinator`, `Hashable`, `AppRuntime`, `DockEvent`, `DebugSwitch`, `NotchDownloadsPage`, `LiquidNotchShellView`, `BarSection`, `LauncherPanelController`, `ProviderID`, `Error`, `TopologyDisplay`, `WindowID`, `WeatherModernChip`, `NotchColorPreset`, `WindowID`, `.parse`, `String`, `SystemObservation`, `ScreenTimeLedger`, `ProcessMemory`, `WeatherService`, `WindowPresentationTests`, `DesktopWidgetKind`, `AccessibilityWindowActionExecutor`, `DockEvent`, `ProviderID`, `BarMacro`, `59.2 Slices`, `FinderP0Tests`, `DisplayBrightness`, `PopItem`, `WorkspaceRulesTests`, `LiveEvent`, `DisplayArrangement`, `LiveSurfaceRoutingTests`, `DeckViewModel`, `SideDeckConfig`, `LaunchAtLoginState`, `DockPanelMaterial`, `SpaceSwitchPlan.swift`, `.int64`, `1. Executive Summary Table (All 13 Pillars)`, `WidgetPreset`, `LauncherChip`, `WeatherStaleness`, `EnglishPinnedAccountTexts`, `StripOrderStore`, `LiveIslandDockCapsule`, `ProviderClientTests`, `DesktopAutoStackCategory`, `FunNotchGrid`, `.file`, `.evaluate`, `DesktopFolderBoxView`, `PinnedFolderStore`, `NotchEnvironmentSnapshot`, `LaunchGateDecisionTests`, `DesktopInteractionLock`, `WidgetTallTests`, `.contains`, `PermissionRecoveryCoordinator`, `FinderNewWindowTargetTests`, `ClaudeApprovalService`, `DragLandingPlanTests`, `.capture`, `AppearanceTheme`, `.build`, `.showWelcomeWindow`, `WeatherState`, `RefreshCoalescerTests`, `CGRect`, `CommandBarResult`, `AppWindowObserver`, `StorageVolumeCapacity`, `ClaudeHookConfig`, `TickerFeed`, `LoopbackPageTexts`, `NotificationHistoryEntry`, `LauncherQuery`, `HoverStyle`, `BluetoothDevice`, `BarProfile`, `Content`, `DesktopPerformanceSettings`, `AppNameRegistry`, `DragConversionPlanTests`, `.accent`, `DockTelemetryFeed`, `DisplayTilingProfile`, `WebDAVBackupService`, `BatteryStatus`, `DriveVolume`, `DownloadStallDetector`, `CameraMirrorService`, `WebDAVClient`, `DownloadStallDetector`, `PowerFacts`, `AppLanguageOption`, `BundleDocumentUsage`, `CredentialStore`, `QuickAddState`, `.items`, `DevinUsageParser`, `RegionalProvidersTests`, `DailyHelpersService`, `FolderContentsLoader`, `SurfaceTimeTravelCoordinator`, `DeckState`, `ScanAdmissionDecision`, `.parseBilling`, `DownloadsMonitor`, `PermissionEvent`, `DevCacheReading`, `DockSnapshot`, `DiskUsage`, `DownloadItemState`, `benchtool.swift`, `ConfiguredWidgetPlanningTests`, `SparkleUpdateService`, `TorrentEngine`, `WindowStatus`, `WijetiWidgetPreset`, `AgentUsageTests`, `StripParking`, `NotificationLedger`, `MultitouchPoint`, `DockDevicesFeed`, `String`, `Double`, `FinderAppleEventMatcherTests`, `MenuSearchEntry`, `SettingsBackupService`, `String`, `.evaluate`, `GlanceCredit`, `CodexUsageParserTests`, `DragShakeWatcher`, `Decodable`, `LauncherIconStyle`, `StripScrollService`, `DesktopQuickCaptureStore`, `HabitStreakStore`, `AgentUsageService`, `DockAppGroup`, `String`, `IslandSlotSet`, `IdentityDecision`, `UsageHTTPClient`, `LauncherPrefs`, `ContextPresetRule`, `Double`, `AutomationCommandTests`, `.isDelegated`, `String`, `.plan`, `AgentLifecycleEvent`, `.refreshScreenAccess`, `Pose`, `LyricsPresentation`, `WeatherEffects`, `DesktopCanvasCoordinator`, `.rows`, `ControlCenterLayout.swift`, `.copyVerifiedTree`, `WindowSwitcherStyle`, `.parseRows`, `ClockChipContentTests`, `DayProgress`, `PreferencesAndLedgerTests`, `HyperkeyTapAction`, `DockWindowManagerTests`, `AppIconPresentationPreset`, `NowPlayingProgressTests`, `RunningStateSweepDecision`, `.eligibleSources`, `FileMover`, `DesktopSolarTerm`, `WindowLiftRecoveryEntry`, `StorageItem`, `FocusFollowService`, `AccountRepository`, `ControlCenterView`, `NotePaletteEntry`, `.eventRows`, `Verdict`, `Phase 7.3 player variants — receipt — 2026-12-03`, `KeyGuardShared`, `.trimmingSharedAffixes`, `RecentlyClosedList`, `DateCalculator`, `DesktopCapsuleView`, `IslandPath.swift`, `Scene`, `KeyGuardService.swift`, `NotesStore`, `ChipPanelHoverMachine`, `SideDeckDictionaryPane`, `NotchGestureTests`, `UninstallerEntry`, `YearProgress`, `Note`, `.fallbacks`, `ScreenEdgeTopology`, `AgentLimitWindow`, `LocalizedTextsTests`, `FullscreenIntentDecision.swift`, `TerminalTabs`, `WheelScrollInterceptorView`, `ShelfTrayKind`, `MediaKeyTapShared`, `.verdict`, `AppMembershipProjectionTests`, `AppOpeningTests`, `LiveSurface`, `ScrollWheelDeltas`, `.mainWindowIdentifiableBundleIDs`, `FunNotchFocusPhase`, `SelectionAction`, `WidgetMotionPreset`, `.evaluate`, `SettingsSearchIndex`, `.parse`, `WindowTitleSettle`, `MockWebDAVURLProtocol`, `DesktopCapsuleMode`, `.itemKinds`, `FileQuery`, `Int`, `MenuBarStatModel.swift`, `NotesSyncService`, `AgentProcess`, `UVLevel`, `Runtime`, `WidgetPagerDotsStrip`, `NotesSyncIndex`, `DockPreviewCard`, `DiagnosticReport`, `PermissionOnboardingTests`, `NotchMusicGlow`, `.entries`, `ClipboardAudioEvent`, `.body`, `.isFinder`, `URL`, `BuildProvenanceTests`, `ClipEntry`, `DockVpnFeed`, `ShelfTrayArt`, `TaskbarScreenPlacement.swift`, `.parseSFL`, `.clean`, `IslandDisplayTopology`, `NotesSyncFolder`, `DrawerOrderStore`, `TaskDue`, `DesktopCaptureEntry`, `WidgetPreset`, `StripDisplayFilter`, `PlayerVariant`, `Bookmark`, `RadialDialActionType`, `NotesStore`, `SearchPathFilter`, `.make`, `.run`, `FileIndex`, `HoverPollThrottle`, `TaskbarPerDisplaySeedController`, `StorageScanRunGate`, `Text`, `CountdownUrgency`, `ConfiguredRingTextTests`, `String`, `DirectoryWatcher`, `Action`, `BarLayoutMode`, `LoopbackSignInRace`, `OverviewRouter`, `MediaQuality`, `MacDockWindowLevel`, `ScreenTimeController`, `WelcomeGuideStep`, `Motion`, `.card`, `TasksStore`, `.desiredUnitKeys`, `TrashGridPopupView`, `.rule`, `DesktopSearchModel.swift`, `OAuthFlowsTests`, `SettingsPageSection`, `FolderPrimaryAction`, `CalendarPanelModels.swift`, `AgentPricing`, `.hex`, `String`, `UsageLimitsContainer.swift`, `.shouldRetainMissingFallback`, `main.swift`, `StackGridLayout`, `Outcome`, `ContainerFile`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+  _Cohesion score 0.053544494720965306 - nodes in this community are weakly interconnected._
+- **Why does `Foundation` connect `Foundation` to `GlanceAccount`, `App Tracker & AX Cache`, `StripPlacement`, `IslandSurfaceDriver`, `DeviceLoginChallenge`, `DockAccentSpec`, `.file`, `XCTest`, `NowPlayingProgress.swift`, `DockSlotLayout`, `AppKit`, `CreditsTests`, `OAuthCredentials`, `Codable`, `1. Executive Summary Table (All 13 Pillars)`, `Sendable`, `EdgeItem`, `DeckMetrics`, `WallpaperSky`, `AppTracker`, `GlanceSnapshotCodecTests`, `AgentTokens`, `NativeDockPreferencesService`, `.parse`, `WebDAVSyncDomain`, `LauncherApp`, `IslandStore`, `ShortcutTrigger`, `AXWindowReader`, `TilingTree`, `.isEnabled`, `Hashable`, `AppRuntime`, `DockEvent`, `DebugSwitch`, `NotchDownloadsPage`, `URL`, `LiquidNotchShellView`, `BarSection`, `ProviderID`, `Error`, `AppDelegate`, `TopologyDisplay`, `WindowID`, `WeatherModernChip`, `NotchColorPreset`, `WindowID`, `.parse`, `String`, `SystemObservation`, `ScreenTimeLedger`, `ProcessMemory`, `WeatherService`, `WindowPresentationTests`, `AccessibilityWindowActionExecutor`, `DockEvent`, `ProviderID`, `BarMacro`, `59.2 Slices`, `FinderP0Tests`, `DisplayBrightness`, `PopItem`, `WorkspaceRulesTests`, `LiveEvent`, `DisplayArrangement`, `LiveSurfaceRoutingTests`, `BackgroundActivityDeckView`, `AIProviderKind`, `SideDeckConfig`, `LaunchAtLoginState`, `1. Executive Summary Table (All 13 Pillars)`, `DockPanelMaterial`, `MenuBarMetric`, `DaylightPhase`, `ShortcutCheatSheetService`, `.int64`, `WeatherChipPreset`, `Quicklink`, `WidgetPreset`, `LauncherChip`, `WeatherStaleness`, `EnglishPinnedAccountTexts`, `StripOrderStore`, `NowPlayingTapPreset`, `ProviderClientTests`, `DesktopAutoStackCategory`, `FunNotchGrid`, `.evaluate`, `DesktopFolderBoxView`, `PinnedFolderStore`, `NotchEnvironmentSnapshot`, `LaunchGateDecisionTests`, `DesktopInteractionLock`, `WidgetTallTests`, `LiveEvent`, `FinderNewWindowTargetTests`, `ClaudeApprovalService`, `DragLandingFlight`, `GlanceAccount`, `AppearanceTheme`, `.build`, `.showWelcomeWindow`, `String`, `WeatherState`, `RefreshCoalescerTests`, `CommandBarResult`, `AppWindowObserver`, `WindowSnapTests`, `TickerFeed`, `LoopbackPageTexts`, `NotificationHistoryEntry`, `LauncherQuery`, `HoverStyle`, `BluetoothDevice`, `BarProfile`, `Content`, `AppNameRegistry`, `DragConversionPlanTests`, `MissionControlSurface`, `.accent`, `SystemMonitorController`, `WebDAVBackupService`, `BatteryStatus`, `DriveVolume`, `DownloadStallDetector`, `CameraMirrorService`, `WebDAVClient`, `PowerFacts`, `AppLanguageOption`, `BundleDocumentUsage`, `CredentialStore`, `QuickAddState`, `NotesSyncPlanTests`, `.items`, `DevinUsageParser`, `RegionalProvidersTests`, `DailyHelpersService`, `SurfaceTimeTravelCoordinator`, `DeckState`, `ScanAdmissionDecision`, `.parseBilling`, `DownloadsMonitor`, `QuotaContractTests`, `PermissionEvent`, `DevCacheReading`, `DockSnapshot`, `DiskUsage`, `DownloadItemState`, `benchtool.swift`, `ConfiguredWidgetPlanningTests`, `SparkleUpdateService`, `TorrentEngine`, `WijetiWidgetPreset`, `AgentUsageTests`, `StripParking`, `NotificationLedger`, `MultitouchPoint`, `DockDevicesFeed`, `String`, `AutoHideToggleMenuModel`, `FinderAppleEventMatcherTests`, `MenuSearchEntry`, `KeyGuard.swift`, `SettingsBackupService`, `String`, `.evaluate`, `CodexUsageParserTests`, `DragShakeWatcher`, `Decodable`, `LauncherIconStyle`, `StripScrollService`, `HabitStreakStore`, `AgentUsageService`, `DockAppGroup`, `String`, `IslandSlotSet`, `TaskList`, `UsageHTTPClient`, `LauncherPrefs`, `ContextPresetRule`, `Double`, `AutomationCommandTests`, `.isDelegated`, `String`, `.plan`, `AgentLifecycleEvent`, `.refreshScreenAccess`, `Pose`, `LyricsPresentation`, `WeatherEffects`, `.rows`, `ControlCenterLayout.swift`, `.copyVerifiedTree`, `WindowSwitcherStyle`, `.parseRows`, `ClockChipContentTests`, `DayProgress`, `PreferencesAndLedgerTests`, `DockWindowManagerTests`, `NowPlayingProgressTests`, `RunningStateSweepDecision`, `.eligibleSources`, `FileMover`, `FunNotchDialSession`, `HubSwitchID`, `WindowLiftRecoveryEntry`, `CleanupCandidate`, `AccountRepository`, `NotePaletteEntry`, `Verdict`, `HyperkeyService`, `Phase 7.3 player variants — receipt — 2026-12-03`, `.trimmingSharedAffixes`, `RecentlyClosedList`, `Phase 4 — Genuine wishlist gaps`, `IslandPath.swift`, `Scene`, `KeyGuardService.swift`, `Verdict`, `NotesStore`, `ChipPanelHoverMachine`, `SideDeckDictionaryPane`, `NotchGestureTests`, `UninstallerEntry`, `YearProgress`, `Note`, `.mainWindowID`, `.fallbacks`, `ScreenEdgeTopology`, `AIUsageAlert`, `LocalizedTextsTests`, `FullscreenIntentDecision.swift`, `TerminalTabs`, `WheelAction`, `ShelfTrayKind`, `MediaKeyTapShared`, `.verdict`, `AppMembershipProjectionTests`, `FocusFollowPolicy`, `AppOpeningTests`, `ShortcutToastPresenter`, `ScrollWheelDeltas`, `.mainWindowIdentifiableBundleIDs`, `FunNotchFocusPhase`, `WidgetMotionPreset`, `.evaluate`, `SettingsSearchIndex`, `.parse`, `WindowTitleSettle`, `BarLayoutMode`, `MockWebDAVURLProtocol`, `DesktopCapsuleMode`, `.itemKinds`, `Int`, `NotesSyncService`, `AgentProcess`, `DockAppGroupStore`, `UVLevel`, `Runtime`, `WidgetPagerDotsStrip`, `.info`, `WidgetLook`, `String`, `DiagnosticReport`, `PermissionOnboardingTests`, `NotchMusicGlow`, `.entries`, `DictionaryEntry`, `.isFinder`, `URL`, `BuildProvenanceTests`, `ClipEntry`, `CGFloat`, `DockVpnFeed`, `NotchIslandView`, `ShelfTrayArt`, `.parseSFL`, `.clean`, `IslandKeylineSetting`, `ShelfItem`, `NotesSyncFolder`, `DrawerOrderStore`, `.shouldTick`, `DesktopQuickCaptureStore`, `WidgetPreset`, `StripDisplayFilter`, `PlayerVariant`, `SearchPathFilter`, `.make`, `TaskbarScreenPlacementTests`, `.run`, `FileIndex`, `HoverPollThrottle`, `TaskbarPerDisplaySeedController`, `.make`, `WelcomeGuideStep`, `StorageScanRunGate`, `Text`, `ConfiguredRingTextTests`, `String`, `DirectoryWatcher`, `BarLayoutMode`, `LoopbackSignInRace`, `OverviewRouter`, `MediaQuality`, `MacDockWindowLevel`, `ScreenTimeController`, `Motion`, `.card`, `FinderTrashTests`, `.rule`, `DesktopSearchModel.swift`, `FolderPrimaryAction`, `CalendarPanelModels.swift`, `6. Phases 50–58 — new features (each slice ≤ ~300 lines; "Est." is a first guess)`, `DesktopFestival`, `UsageLimitsContainer.swift`, `.shouldRetainMissingFallback`, `main.swift`, `StackGridLayout`, `ShortcutsTests.swift`, `ContainerFile`?**
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
