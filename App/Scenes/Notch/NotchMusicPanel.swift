@@ -7,7 +7,17 @@ import SwiftUI
 struct NotchMusicPanel: View {
     @ObservedObject var feed: LiveActivityFeed
     @ObservedObject private var lyricsStore = LyricsStore.shared
-    @AppStorage(LyricsTrack.enabledKey) private var showLyrics = false
+    @AppStorage(LyricsTrack.enabledKey) private var lyricsAllowed = false
+    @AppStorage(LyricsPresentation.modeKey) private var lyricsModeRaw = LyricsViewMode.off.rawValue
+    @AppStorage(LyricsPresentation.offsetKey) private var lyricsOffset = 0.0
+
+    /// Provider consent and the chosen presentation are separate: turning lyrics off keeps the consent,
+    /// and the mode remembers where the listener left it.
+    private var lyrics: LyricsPresentation {
+        LyricsPresentation(mode: LyricsViewMode.stored(lyricsModeRaw), offset: lyricsOffset)
+    }
+
+    private var showsLyrics: Bool { lyricsAllowed && lyrics.showsLyrics }
     @State private var showQueuePopover = false
     @State private var upcomingQueue: [NowPlayingQueueItem] = []
     @AppStorage(NotchTransportControl.defaultsKey) private var transportRaw = NotchTransportControl.initialRaw
@@ -64,6 +74,13 @@ struct NotchMusicPanel: View {
                 } else {
                     HStack(alignment: .top, spacing: 8) {
                         VStack(alignment: .leading, spacing: 2) {
+                            if showsLyrics && lyrics.mode == .lyricOnly {
+                                TimelineView(.periodic(from: .now, by: 1)) { context in
+                                    let elapsed = (state.progress(at: context.date) ?? 0) * (state.duration ?? 0)
+                                    LyricWindow(lines: currentLyrics(state), elapsed: elapsed, presentation: lyrics,
+                                                size: compact ? 2 : 3, font: compact ? 12 : 15, activeFont: compact ? 13 : 16.5)
+                                }
+                            } else {
                             if !compact {
                                 HStack(spacing: 4) {
                                     Circle()
@@ -87,8 +104,9 @@ struct NotchMusicPanel: View {
                                 .font(.system(size: 12))
                                 .foregroundStyle(.white.opacity(0.6))
                                 .lineLimit(1)
+                            }
                         }
-                        .opensSourceApp(state.bundleIdentifier)
+                                        .opensSourceApp(state.bundleIdentifier)
                         Spacer(minLength: 0)
                         MusicEqualizerBars(isActive: state.isPlaying && !reduceMotion, tint: accent(state))
                             .frame(width: 22, height: 18)
@@ -142,19 +160,11 @@ struct NotchMusicPanel: View {
             let fraction = state.progress(at: context.date) ?? 0
             let duration = state.duration ?? 0
             let elapsed = fraction * duration
-            let lyricLines = showLyrics && !compact ? lyricsStore.lines(title: state.title, artist: state.artist) : []
+            let lyricLines = showsLyrics && !compact && lyrics.mode == .songAndLyric
+                ? lyricsStore.lines(title: state.title, artist: state.artist) : []
             VStack(alignment: .leading, spacing: 3) {
-                if showLyrics && !compact {
-                    let window = LyricTimelineMatcher.window(in: lyricLines, at: elapsed, windowSize: 2)
-                    VStack(alignment: .leading, spacing: 1) {
-                        ForEach(Array(window.enumerated()), id: \.offset) { _, line in
-                            let isActive = (line.text == LyricsTrack.activeLine(in: lyricLines, at: elapsed))
-                            Text(verbatim: line.text)
-                                .font(.system(size: isActive ? 10.5 : 9, weight: isActive ? .semibold : .regular, design: .rounded))
-                                .foregroundStyle(isActive ? .white : .white.opacity(0.45))
-                                .lineLimit(1)
-                        }
-                    }
+                if !lyricLines.isEmpty {
+                    LyricWindow(lines: lyricLines, elapsed: elapsed, presentation: lyrics, size: 2, font: 9, activeFont: 10.5)
                 }
                 HStack(spacing: 8) {
                     Text(verbatim: Self.clock(elapsed)).frame(minWidth: 30, alignment: .trailing)
@@ -166,12 +176,16 @@ struct NotchMusicPanel: View {
                 .foregroundStyle(.white.opacity(0.55))
             }
             .onAppear {
-                if showLyrics && !compact { lyricsStore.loadIfNeeded(title: state.title, artist: state.artist) }
+                if showsLyrics { lyricsStore.loadIfNeeded(title: state.title, artist: state.artist) }
             }
             .onChange(of: state.title) { _, _ in
-                if showLyrics && !compact { lyricsStore.loadIfNeeded(title: state.title, artist: state.artist) }
+                if showsLyrics { lyricsStore.loadIfNeeded(title: state.title, artist: state.artist) }
             }
         }
+    }
+
+    private func currentLyrics(_ state: NowPlayingState) -> [LyricsLine] {
+        lyricsStore.lines(title: state.title, artist: state.artist)
     }
 
     private static func clock(_ seconds: TimeInterval) -> String {
@@ -193,11 +207,7 @@ struct NotchMusicPanel: View {
                 .popover(isPresented: $showQueuePopover) {
                     NotchQueuePopoverView(queue: $upcomingQueue)
                 }
-                Button { showLyrics.toggle() } label: {
-                    Image(systemName: "quote.bubble.fill")
-                        .font(.system(size: 12))
-                        .foregroundStyle(showLyrics ? accent(state) : .white.opacity(0.55))
-                }
+                LyricsModeMenu(presentation: lyrics, isAllowed: lyricsAllowed, tint: accent(state))
                 AudioOutputMenu {
                     Image(systemName: "airplayaudio")
                         .font(.system(size: 12))
@@ -244,16 +254,195 @@ struct NotchMusicPanel: View {
 struct NotchMusicPageView: View {
     @ObservedObject var feed: LiveActivityFeed
     var compact = false
+    @AppStorage(LyricsTrack.enabledKey) private var lyricsAllowed = false
+    @AppStorage(LyricsPresentation.modeKey) private var lyricsModeRaw = LyricsViewMode.off.rawValue
+    @AppStorage(LyricsPresentation.offsetKey) private var lyricsOffset = 0.0
+
+    private var presentation: LyricsPresentation {
+        LyricsPresentation(mode: LyricsViewMode.stored(lyricsModeRaw), offset: lyricsOffset)
+    }
 
     var body: some View {
         let state = feed.nowPlayingState
         let isIdle = (state.title ?? "").isEmpty
-        // NP-3: one full-width player. The 175 pt companion squeezed the title and, when only the
-        // output picker filled it, drew an almost-empty card; the output menu already lives in transport.
-        NotchMusicPanel(feed: feed, isIdle: isIdle, compact: compact)
-            .padding(NotchDesignSpec.cardPadding)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .notchCard()
+        if !compact, lyricsAllowed, presentation.mode == .expanded {
+            ExpandedLyricsPage(feed: feed, presentation: presentation)
+        } else {
+            // NP-3: one full-width player. The 175 pt companion squeezed the title and, when only the
+            // output picker filled it, drew an almost-empty card; the output menu already lives in transport.
+            NotchMusicPanel(feed: feed, isIdle: isIdle, compact: compact)
+                .padding(NotchDesignSpec.cardPadding)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .notchCard()
+        }
+    }
+}
+
+/// Phase 7.2 — Lyric Only / Song + Lyric / Expanded on the same provider consent and cache.
+private struct LyricWindow: View {
+    let lines: [LyricsLine]
+    let elapsed: TimeInterval
+    let presentation: LyricsPresentation
+    var size = 2
+    var font: CGFloat = 9
+    var activeFont: CGFloat = 10.5
+
+    var body: some View {
+        let window = presentation.window(in: lines, at: elapsed, size: size)
+        let active = presentation.activeLine(in: lines, at: elapsed)?.text
+        VStack(alignment: .leading, spacing: 1) {
+            ForEach(Array(window.enumerated()), id: \.offset) { _, line in
+                let isActive = line.text == active
+                Text(verbatim: line.text)
+                    .font(.system(size: isActive ? activeFont : font,
+                                  weight: isActive ? .semibold : .regular, design: .rounded))
+                    .foregroundStyle(isActive ? .white : .white.opacity(0.45))
+                    .lineLimit(1)
+            }
+        }
+    }
+}
+
+/// The lyric presentation picker plus the listener's timing offset. Earlier/Later are half-second
+/// steps; Reset clears the offset without changing the mode.
+private struct LyricsModeMenu: View {
+    let presentation: LyricsPresentation
+    let isAllowed: Bool
+    let tint: Color
+
+    var body: some View {
+        Menu {
+            ForEach(LyricsViewMode.allCases) { mode in
+                Button {
+                    presentation.withMode(mode).save()
+                } label: {
+                    if mode == presentation.mode {
+                        Label { Text(verbatim: Self.title(mode)) } icon: { Image(systemName: "checkmark") }
+                    } else {
+                        Text(verbatim: Self.title(mode))
+                    }
+                }
+            }
+            Divider()
+            Button("Sync Earlier") { presentation.shifted(bySteps: -1).save() }
+            Button("Sync Later") { presentation.shifted(bySteps: 1).save() }
+            Button("Reset Sync") { LyricsPresentation(mode: presentation.mode, offset: 0).save() }
+        } label: {
+            Image(systemName: "quote.bubble.fill")
+                .font(.system(size: 12))
+                .foregroundStyle(presentation.showsLyrics ? tint : .white.opacity(0.55))
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .disabled(!isAllowed)
+        .help(Text("Lyrics"))
+    }
+
+    private static func title(_ mode: LyricsViewMode) -> String {
+        switch mode {
+        case .off: return String(localized: "Lyrics Off")
+        case .songAndLyric: return String(localized: "Song + Lyric")
+        case .lyricOnly: return String(localized: "Lyric Only")
+        case .expanded: return String(localized: "Expanded")
+        }
+    }
+}
+
+/// The full page: a slim player row and the whole lyric list, scrolled to the active line once a second.
+struct ExpandedLyricsPage: View {
+    @ObservedObject var feed: LiveActivityFeed
+    let presentation: LyricsPresentation
+    @ObservedObject private var lyricsStore = LyricsStore.shared
+
+    var body: some View {
+        let state = feed.nowPlayingState
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                ExpandedArtwork(state: state)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: state.title ?? "Not Playing")
+                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white).lineLimit(1)
+                    Text(verbatim: state.artist ?? "")
+                        .font(.system(size: 10.5)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                }
+                Spacer(minLength: 4)
+                if presentation.offset != 0 {
+                    Text(verbatim: String(format: "%+.1fs", presentation.offset))
+                        .font(.system(size: 9, weight: .semibold, design: .rounded).monospacedDigit())
+                        .foregroundStyle(.white.opacity(0.45))
+                }
+                Button { feed.togglePlayPause() } label: {
+                    Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(state.isPlaying ? "Pause" : "Play"))
+            }
+
+            ExpandedLyricList(state: state, presentation: presentation)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .padding(NotchDesignSpec.cardPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .notchCard()
+        .onAppear { lyricsStore.loadIfNeeded(title: state.title, artist: state.artist) }
+        .onChange(of: state.title) { _, _ in
+            lyricsStore.loadIfNeeded(title: state.title, artist: state.artist)
+        }
+    }
+}
+
+private struct ExpandedArtwork: View {
+    let state: NowPlayingState
+    var body: some View {
+        Group {
+            if let data = state.artworkData, let image = NSImage(data: data) {
+                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+            } else {
+                RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color.white.opacity(0.10))
+                    .overlay(Image(systemName: "music.note").font(.system(size: 13)).foregroundStyle(.white.opacity(0.5)))
+            }
+        }
+        .frame(width: 34, height: 34)
+        .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+    }
+}
+
+private struct ExpandedLyricList: View {
+    let state: NowPlayingState
+    let presentation: LyricsPresentation
+    @ObservedObject private var lyricsStore = LyricsStore.shared
+
+    var body: some View {
+        let lines = lyricsStore.lines(title: state.title, artist: state.artist)
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let elapsed = (state.progress(at: context.date) ?? 0) * (state.duration ?? 0)
+            let activeIndex = LyricTimelineMatcher.activeIndex(in: lines, at: presentation.adjusted(elapsed))
+            ScrollViewReader { proxy in
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        if lines.isEmpty {
+                            Text("No lyrics available")
+                                .font(.system(size: 10)).foregroundStyle(.white.opacity(0.5))
+                        }
+                        ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                            Text(verbatim: line.text)
+                                .font(.system(size: index == activeIndex ? 12 : 10.5,
+                                              weight: index == activeIndex ? .semibold : .regular, design: .rounded))
+                                .foregroundStyle(index == activeIndex ? .white : .white.opacity(0.45))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .id(index)
+                        }
+                    }
+                }
+                .onChange(of: activeIndex) { _, index in
+                    guard let index else { return }
+                    withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(index, anchor: .center) }
+                }
+            }
+        }
     }
 }
 
