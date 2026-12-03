@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchToolsView.swift": {
-    "mtime": 1796234040.638003,
-    "seen": 1796236617.652195,
-    "ast_hash": "2b44250200a21614bb26fc97fba2047e",
+    "mtime": 1796263808.7847624,
+    "seen": 1796264068.741442,
+    "ast_hash": "cc8dbaf49a9baa5cbda566447ddc88de",
     "semantic_hash": ""
   },
   "App/Scenes/NotchIslandView.swift": {
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796263225.4889934,
-    "seen": 1796263286.411183,
-    "ast_hash": "7ca0e3fcfdd752be1bf42953d569744a",
+    "mtime": 1796264015.2407467,
+    "seen": 1796264068.742454,
+    "ast_hash": "ff76ec67b632e43ff9c7aa393d9f6406",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -11655,6 +11655,30 @@
     "mtime": 1796263099.7947965,
     "seen": 1796263286.411459,
     "ast_hash": "410211d4f9e5a377cbb00c7d5412ff6f",
+    "semantic_hash": ""
+  },
+  "Core/Support/ShelfTrays.swift": {
+    "mtime": 1796263573.0621755,
+    "seen": 1796264068.741714,
+    "ast_hash": "0e196efa124527d5eec0970dcbdcf996",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/ShelfTraysTests.swift": {
+    "mtime": 1796263529.3561614,
+    "seen": 1796264068.742081,
+    "ast_hash": "9f4bffbda02b958adb6b7d08b4817865",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-9/shelf-observations.md": {
+    "mtime": 1796263898.6427543,
+    "seen": 1796264068.742465,
+    "ast_hash": "53da086edc5326a65f7361e2c89d7ac8",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-9/shelf-trays.png": {
+    "mtime": 1796263878.9747765,
+    "seen": 1796264068.742722,
+    "ast_hash": "4a15b496f9250ca4c8e6b6c49c45c85b",
     "semantic_hash": ""
   }
 }
