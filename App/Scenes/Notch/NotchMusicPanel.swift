@@ -165,6 +165,11 @@ struct NotchMusicPanel: View {
             VStack(alignment: .leading, spacing: 3) {
                 if !lyricLines.isEmpty {
                     LyricWindow(lines: lyricLines, elapsed: elapsed, presentation: lyrics, size: 2, font: 9, activeFont: 10.5)
+                } else if lyrics.mode == .songAndLyric, showsLyrics, let status = lyricStatusText(state) {
+                    status
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .lineLimit(1)
                 }
                 HStack(spacing: 8) {
                     Text(verbatim: Self.clock(elapsed)).frame(minWidth: 30, alignment: .trailing)
@@ -186,6 +191,19 @@ struct NotchMusicPanel: View {
 
     private func currentLyrics(_ state: NowPlayingState) -> [LyricsLine] {
         lyricsStore.lines(title: state.title, artist: state.artist)
+    }
+
+    /// Why there is no lyric text yet: searching, nothing published, or a failed lookup. `nil` when
+    /// there is text to draw or lyrics are off.
+    private func lyricStatusText(_ state: NowPlayingState) -> Text? {
+        guard showsLyrics else { return nil }
+        switch lyricsStore.state(title: state.title, artist: state.artist) {
+        case .searching: return Text("Searching…")
+        case .notFound: return Text("No lyrics found")
+        case .unavailable: return Text("Lyrics Unavailable")
+        case .unsynced: return Text("Unsynced Lyrics")
+        case .synced, .idle: return nil
+        }
     }
 
     private static func clock(_ seconds: TimeInterval) -> String {
@@ -415,6 +433,16 @@ private struct ExpandedLyricList: View {
     let presentation: LyricsPresentation
     @ObservedObject private var lyricsStore = LyricsStore.shared
 
+    private var emptyStateText: String {
+        switch lyricsStore.state(title: state.title, artist: state.artist) {
+        case .searching: return String(localized: "Searching…")
+        case .notFound: return String(localized: "No lyrics found")
+        case .unavailable: return String(localized: "Lyrics Unavailable")
+        case .unsynced: return String(localized: "Unsynced Lyrics")
+        case .synced, .idle: return String(localized: "No lyrics available")
+        }
+    }
+
     var body: some View {
         let lines = lyricsStore.lines(title: state.title, artist: state.artist)
         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -424,7 +452,7 @@ private struct ExpandedLyricList: View {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 3) {
                         if lines.isEmpty {
-                            Text("No lyrics available")
+                            Text(verbatim: emptyStateText)
                                 .font(.system(size: 10)).foregroundStyle(.white.opacity(0.5))
                         }
                         ForEach(Array(lines.enumerated()), id: \.offset) { index, line in

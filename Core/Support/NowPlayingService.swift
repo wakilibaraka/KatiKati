@@ -748,6 +748,8 @@ public final class NowPlayingService: ObservableObject {
 final class LyricsStore: ObservableObject {
     static let shared = LyricsStore()
     @Published private(set) var linesByTrack: [String: [LyricsLine]] = [:]
+    /// Why a track has no lines, so the card can distinguish searching, no lyrics and a failed lookup.
+    @Published private(set) var states: [String: LyricsLookupState] = [:]
     private var inFlight: Set<String> = []
 
     static func cacheKey(title: String?, artist: String?) -> String? {
@@ -761,6 +763,11 @@ final class LyricsStore: ObservableObject {
         return linesByTrack[key] ?? []
     }
 
+    func state(title: String?, artist: String?) -> LyricsLookupState {
+        guard let key = Self.cacheKey(title: title, artist: artist) else { return .idle }
+        return states[key] ?? .idle
+    }
+
     func loadIfNeeded(title: String?, artist: String?) {
         guard UserDefaults.standard.bool(forKey: LyricsTrack.enabledKey),
               let key = Self.cacheKey(title: title, artist: artist),
@@ -769,6 +776,7 @@ final class LyricsStore: ObservableObject {
               let cleanTitle = title?.trimmingCharacters(in: .whitespacesAndNewlines), !cleanTitle.isEmpty else { return }
         let cleanArtist = artist?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         inFlight.insert(key)
+        states[key] = .searching
         var comps = URLComponents(string: "https://lrclib.net/api/get")
         comps?.queryItems = [
             URLQueryItem(name: "track_name", value: cleanTitle),
@@ -776,20 +784,16 @@ final class LyricsStore: ObservableObject {
         ]
         guard let url = comps?.url else { inFlight.remove(key); return }
         Task.detached(priority: .utility) {
-            var parsed: [LyricsLine] = []
-            if let (data, response) = try? await URLSession.shared.data(from: url),
-               (response as? HTTPURLResponse)?.statusCode == 200,
-               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-                if let synced = json["syncedLyrics"] as? String, !synced.isEmpty {
-                    parsed = LyricsTrack.parseLRC(synced)
-                } else if let plain = json["plainLyrics"] as? String, !plain.isEmpty {
-                    let firstLine = plain.split(whereSeparator: \.isNewline).first.map(String.init) ?? ""
-                    if !firstLine.isEmpty { parsed = [LyricsLine(time: 0, text: firstLine)] }
-                }
+            let result: LyricsLookupResult
+            if let (data, response) = try? await URLSession.shared.data(from: url) {
+                result = LyricsLookup.classify(status: (response as? HTTPURLResponse)?.statusCode ?? 0, data: data)
+            } else {
+                result = .unavailable
             }
             await MainActor.run {
                 LyricsStore.shared.inFlight.remove(key)
-                LyricsStore.shared.linesByTrack[key] = parsed
+                LyricsStore.shared.linesByTrack[key] = result.lines
+                LyricsStore.shared.states[key] = result.state
             }
         }
     }
