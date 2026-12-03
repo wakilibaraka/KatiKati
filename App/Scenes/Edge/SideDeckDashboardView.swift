@@ -15,7 +15,7 @@ struct SideDeckDashboardView: View {
     /// SD-3d/SD-7: what the Storage page last measured, read from preferences — the dashboard never scans.
     @State private var reclaimableBytes: Int64?
     /// SV-6: the hero wash follows the owner's Weather hero style, exactly as the Weather page does.
-    @AppStorage(WeatherHeroStyle.storageKey) private var heroStyle: WeatherHeroStyle = .scene
+    @AppStorage(WeatherHeroStyle.storageKey) private var heroStyle: WeatherHeroStyle = SideDeckWeatherStyle.defaultHero
     /// SV-7: the controls row is a vivid affordance; classic keeps today's four-card dashboard.
     @Environment(\.sideDeckStyle) private var stylePreset
 

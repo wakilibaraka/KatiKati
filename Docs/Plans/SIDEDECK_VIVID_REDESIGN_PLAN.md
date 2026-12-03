@@ -98,7 +98,9 @@ the deck exactly as before.
 | Check | Result |
 | --- | --- |
 | Compile (`xcodebuild build`, `CODE_SIGNING_ALLOWED=NO`, isolated derived data) | **BUILD SUCCEEDED** |
-| `xcodebuild test -only-testing:KatiKatiTests/SideDeckConfigTests` | **37/37 passed**, 0 failures (32 existing + 5 new) |
+| Full `xcodebuild test -only-testing:KatiKatiTests` | **4,588 tests, 2 skipped, 0 failures — TEST SUCCEEDED** |
+| `xcodebuild test -only-testing:KatiKatiTests/SideDeckConfigTests` | **40/40 passed**, 0 failures (32 existing + 8 new) |
+| Persistence proof (`SV-8`) | `stylePreset` (vivid/classic) and `edgeControls` round-trip through a real defaults domain; a domain with only `side`/`width` reads `.vivid` + controls on. `SideDeckWeatherStyle` round-trips every hero/layout pair, falls back to `scene`/`fullScreen` for a missing or garbage value, and the deck's Weather page and Dashboard hero take their defaults from it. |
 | `python3 Scripts/check_localization.py` | exit 0 — 3053 used keys = 3053 catalogue entries, 12 languages each |
 | `python3 Scripts/check_debug_switches.py` | exit 0 — 107 switches registered |
 | `python3 Scripts/check_input_hygiene.py` | exit 0 — all rules passed (the wheel catcher is a local `NSView`, not a monitor) |

@@ -173,3 +173,30 @@ enum SideDeckEdgeControls {
         return .none
     }
 }
+
+/// SV-6: the deck's Weather Style/Layout selection, read and written through the keys the rest of the app
+/// already uses.
+///
+/// The Weather page and the Dashboard hero card switch style with `@AppStorage`, which is the reactive read of
+/// the very same defaults — this type is the stored contract behind it, so the deck and the standalone weather
+/// surfaces can never drift onto different keys or different fallbacks, and the persistence is testable without
+/// a view. An install that has never chosen a style reads `scene` / `fullScreen`, the app's own defaults.
+enum SideDeckWeatherStyle {
+    static var heroKey: String { WeatherHeroStyle.storageKey }
+    static var layoutKey: String { WeatherLayoutPreset.storageKey }
+    static let defaultHero: WeatherHeroStyle = .scene
+    static let defaultLayout: WeatherLayoutPreset = .fullScreen
+
+    static func hero(in defaults: UserDefaults = .standard) -> WeatherHeroStyle {
+        defaults.string(forKey: heroKey).flatMap(WeatherHeroStyle.init(rawValue:)) ?? defaultHero
+    }
+
+    static func layout(in defaults: UserDefaults = .standard) -> WeatherLayoutPreset {
+        defaults.string(forKey: layoutKey).flatMap(WeatherLayoutPreset.init(rawValue:)) ?? defaultLayout
+    }
+
+    static func write(hero: WeatherHeroStyle, layout: WeatherLayoutPreset, to defaults: UserDefaults = .standard) {
+        defaults.set(hero.rawValue, forKey: heroKey)
+        defaults.set(layout.rawValue, forKey: layoutKey)
+    }
+}

@@ -1442,10 +1442,10 @@ struct SideDeckWeatherView: View {
     @AppStorage(WeatherUnits.temperatureKey) private var tempUnit: TemperatureUnit = .celsius
     @AppStorage(WeatherUnits.windKey) private var windUnit: WindSpeedUnit = .kmh
     @AppStorage(WeatherService.refreshIntervalKey) private var refreshMinutes: Int = 30
-    @AppStorage(WeatherHeroStyle.storageKey) private var heroStyle: WeatherHeroStyle = .scene
+    @AppStorage(WeatherHeroStyle.storageKey) private var heroStyle: WeatherHeroStyle = SideDeckWeatherStyle.defaultHero
     /// SV-6: the layout preset the standalone weather surface uses, honoured here too. `fullScreen` is the
     /// scenery hero, `glance` the sky hero without the landscape, `classic` the flat accent card.
-    @AppStorage(WeatherLayoutPreset.storageKey) private var heroLayout: WeatherLayoutPreset = .fullScreen
+    @AppStorage(WeatherLayoutPreset.storageKey) private var heroLayout: WeatherLayoutPreset = SideDeckWeatherStyle.defaultLayout
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// SV-6: the deck is only ever on screen while it is presented, so scenery animates exactly while visible.
     @State private var isVisible = false

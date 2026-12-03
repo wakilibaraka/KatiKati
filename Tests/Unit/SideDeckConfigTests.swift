@@ -502,6 +502,83 @@ final class SideDeckConfigTests: XCTestCase {
         }
     }
 
+    /// SV-1: persistence, proved rather than assumed — a config written and read back keeps both style presets
+    /// and the edge-control flag, through the real defaults domain.
+    func testStylePresetAndEdgeControlsRoundTripThroughDefaults() throws {
+        let suite = "SideDeckStyleRoundTripTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        for preset in SideDeckStylePreset.allCases {
+            for controls in [true, false] {
+                var config = SideDeckConfig.standard
+                config.stylePreset = preset
+                config.edgeControls = controls
+                config.write(to: defaults)
+
+                let read = SideDeckConfig.stored(in: defaults)
+                XCTAssertEqual(read.stylePreset, preset, "\(preset.rawValue) survives the write/read cycle")
+                XCTAssertEqual(read.edgeControls, controls)
+                XCTAssertEqual(read, config, "the whole config round-trips")
+                XCTAssertEqual(defaults.string(forKey: SideDeckConfig.defaultsKey + ".stylePreset"), preset.rawValue)
+            }
+        }
+    }
+
+    /// An install written by a build that had no style key at all — only the old fields — reads back vivid with
+    /// the edge controls on, and stays vivid after a write, without a migration stamp doing the work.
+    func testAConfigWithNoStyleKeysDecodesAsVivid() throws {
+        let suite = "SideDeckLegacyConfigTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        defaults.set("left", forKey: SideDeckConfig.defaultsKey + ".side")
+        defaults.set(480.0, forKey: SideDeckConfig.defaultsKey + ".width")
+        XCTAssertNil(defaults.string(forKey: SideDeckConfig.defaultsKey + ".stylePreset"))
+        XCTAssertNil(defaults.object(forKey: SideDeckConfig.defaultsKey + ".edgeControls"))
+
+        let legacy = SideDeckConfig.stored(in: defaults)
+        XCTAssertEqual(legacy.stylePreset, .vivid, "a missing key is the new default, not a migration")
+        XCTAssertTrue(legacy.edgeControls)
+        XCTAssertEqual(legacy.width, 480, "the old fields are still honoured")
+
+        legacy.write(to: defaults)
+        XCTAssertEqual(SideDeckConfig.stored(in: defaults).stylePreset, .vivid)
+        XCTAssertEqual(SideDeckConfig.stored(in: defaults), legacy)
+    }
+
+    /// SV-6: the Weather page's Style/Layout selection is stored on the keys the rest of the app uses, survives a
+    /// round trip for every case, and falls back to the app's defaults when nothing has been chosen.
+    func testWeatherStyleAndLayoutSelectionPersist() throws {
+        let suite = "SideDeckWeatherStyleTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        XCTAssertEqual(SideDeckWeatherStyle.hero(in: defaults), .scene)
+        XCTAssertEqual(SideDeckWeatherStyle.layout(in: defaults), .fullScreen)
+        XCTAssertEqual(SideDeckWeatherStyle.defaultHero, .scene)
+        XCTAssertEqual(SideDeckWeatherStyle.defaultLayout, .fullScreen)
+        // The deck writes and the standalone weather surfaces read the same two keys — no second pair.
+        XCTAssertEqual(SideDeckWeatherStyle.heroKey, WeatherHeroStyle.storageKey)
+        XCTAssertEqual(SideDeckWeatherStyle.layoutKey, WeatherLayoutPreset.storageKey)
+
+        for hero in WeatherHeroStyle.allCases {
+            for layout in WeatherLayoutPreset.allCases {
+                SideDeckWeatherStyle.write(hero: hero, layout: layout, to: defaults)
+                XCTAssertEqual(SideDeckWeatherStyle.hero(in: defaults), hero)
+                XCTAssertEqual(SideDeckWeatherStyle.layout(in: defaults), layout)
+                XCTAssertEqual(defaults.string(forKey: WeatherHeroStyle.storageKey), hero.rawValue)
+                XCTAssertEqual(defaults.string(forKey: WeatherLayoutPreset.storageKey), layout.rawValue)
+            }
+        }
+
+        // A garbage value falls back instead of blanking the picker.
+        defaults.set("not-a-style", forKey: WeatherHeroStyle.storageKey)
+        defaults.set("not-a-layout", forKey: WeatherLayoutPreset.storageKey)
+        XCTAssertEqual(SideDeckWeatherStyle.hero(in: defaults), .scene)
+        XCTAssertEqual(SideDeckWeatherStyle.layout(in: defaults), .fullScreen)
+    }
+
     /// SV-7: the strip is a wide-panel affordance only — vivid, opted in, and the panel wide enough for the
     /// two-column floor beside it.
     func testEdgeControlsOnlyShowWhenThePanelHasRoom() {
