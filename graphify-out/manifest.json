@@ -9725,9 +9725,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/WijetiBridgeTests.swift": {
-    "mtime": 1796209897.3068001,
-    "seen": 1796236617.654171,
-    "ast_hash": "110e02c6fd3c02e5755756e708e9cf06",
+    "mtime": 1796304926.6637497,
+    "seen": 1796305505.986161,
+    "ast_hash": "b4ba7b9d8953e98511eec42f3d8ff18b",
     "semantic_hash": ""
   },
   "Tests/Unit/WijetiWidgetPresetTests.swift": {
@@ -9737,15 +9737,15 @@
     "semantic_hash": "b909adb6901a9e8865dddfa888801ce8"
   },
   "Vendor/WijetiBridge/WijetiBridge.swift": {
-    "mtime": 1796302769.0686944,
-    "seen": 1796303203.6873431,
-    "ast_hash": "e004fb8e2bf6a8f3d355f4686d872fa0",
+    "mtime": 1796304915.4775896,
+    "seen": 1796305505.9868789,
+    "ast_hash": "3965cfbf1b22653dc33ce756325b77da",
     "semantic_hash": ""
   },
   "Vendor/WijetiBridge/README.md": {
-    "mtime": 1796044719.323481,
-    "seen": 1796236617.6550899,
-    "ast_hash": "506565eadc728636fdc67c2e75c4359a",
+    "mtime": 1796304924.2970963,
+    "seen": 1796305505.988478,
+    "ast_hash": "03cb13478f200ffafb2f10c787cf21f3",
     "semantic_hash": ""
   },
   "Resources/SettingsSearchContent.json": {
@@ -9983,9 +9983,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796303716.6153705,
-    "seen": 1796303991.225694,
-    "ast_hash": "b72abf80321dcbe8156cae86f7371899",
+    "mtime": 1796304561.9194145,
+    "seen": 1796305505.988288,
+    "ast_hash": "844cb35d90dceda93c435c47f4bde6af",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -11513,9 +11513,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/live/phase-11/observations.md": {
-    "mtime": 1796256749.0880182,
-    "seen": 1796256918.714865,
-    "ast_hash": "28e9b777505927e0f4eb90d295a4e030",
+    "mtime": 1796304561.9179604,
+    "seen": 1796305505.988312,
+    "ast_hash": "d8c657221913471f63bd6fccc066077f",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/live/phase-6/observations.md": {
@@ -11762,6 +11762,18 @@
     "mtime": 1796297015.014855,
     "seen": 1796298131.237254,
     "ast_hash": "964b7ada214600c84cc1cb36a68228e1",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-11/compact-downloads.png": {
+    "mtime": 1796304561.9171972,
+    "seen": 1796305505.9894662,
+    "ast_hash": "53eda4c879dba4631f0b1e637b6a44b0",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-11/compact-storage-controls.png": {
+    "mtime": 1796304561.9097435,
+    "seen": 1796305505.9894679,
+    "ast_hash": "6b5bdac0c89eb00dd99d6b32c2ea951d",
     "semantic_hash": ""
   }
 }
