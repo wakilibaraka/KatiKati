@@ -57,6 +57,14 @@ final class WijetiBridgeService {
         BridgeFile(url: paths.wijetiState).read(WijetiBridgeState.self)
     }
 
+    var inlineWidgets: [String: InlineWidgetKind] {
+        let state = wijetiState
+        let status = BridgePeer.status(
+            of: state?.peer, expectedBundleID: BridgeContract.wijetiBundleID, isAlive: Self.isRunning
+        )
+        return NotchWidgetPages.wijetiCatalog(state, peerIsRunning: status == .running)
+    }
+
     /// The strips Wijeti trims its widget work area with: the very same bands the desktop boxes
     /// are laid out against, so a box and a widget can never claim the same square of desktop.
     func dockBandsForPlacement() -> [DockBand] {

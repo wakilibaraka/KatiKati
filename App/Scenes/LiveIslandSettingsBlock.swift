@@ -962,6 +962,7 @@ private struct NotchPagesCard: View {
 private struct NotchWidgetPagesCard: View {
     @AppStorage(NotchWidgetPages.defaultsKey) private var raw = ""
     @State private var selectedID: UUID?
+    @State private var wijetiWidgets: [String: InlineWidgetKind] = [:]
     @State private var name = ""
     @State private var fileFailed = false
     @Environment(\.undoManager) private var undoManager
@@ -1009,6 +1010,7 @@ private struct NotchWidgetPagesCard: View {
             }
         }
         .onAppear { selectedID = data?.homeID }
+        .wijetiWidgetCatalog($wijetiWidgets)
         .alert("Widget Pages Unavailable", isPresented: $fileFailed) {
             Button("OK", role: .cancel) {}
         }
@@ -1049,9 +1051,15 @@ private struct NotchWidgetPagesCard: View {
                 HStack {
                     if let kind = NotchWidgetPages.kind(for: id) {
                         Label { Text(verbatim: kind.title) } icon: { Image(systemName: kind.symbol) }
+                    } else if let kind = wijetiWidgets[id] {
+                        kind.label
+                        Text(verbatim: "Wijeti").foregroundStyle(.secondary)
                     } else {
                         Text("Widget Unavailable")
                     }
+                    Text(NotchWidgetPages.kind(for: id).map(NotchWidgetPages.supportsDock) == true
+                         || NotchWidgetPages.isWijetiID(id) ? "Dock" : "Notch")
+                        .foregroundStyle(.secondary)
                     Spacer()
                     Button("Move Up", systemImage: "chevron.up") {
                         edit(page.id) { $0.widgets.swapAt(index, index - 1) }
@@ -1069,6 +1077,16 @@ private struct NotchWidgetPagesCard: View {
                     .labelStyle(.iconOnly)
                 }
                 .buttonStyle(.borderless)
+                .draggable(page.id.uuidString + ":" + id)
+                .dropDestination(for: String.self) { payloads, _ in
+                    let prefix = page.id.uuidString + ":"
+                    guard payloads.count == 1, let payload = payloads.first,
+                          payload.hasPrefix(prefix), var next = self.data,
+                          next.moveWidget(String(payload.dropFirst(prefix.count)), to: id, in: page.id),
+                          let encoded = next.encoded() else { return false }
+                    save(encoded)
+                    return true
+                }
             }
             HStack {
                 Menu("Add") {
@@ -1079,9 +1097,24 @@ private struct NotchWidgetPagesCard: View {
                         }
                         .disabled(page.widgets.contains(id))
                     }
+                    if !wijetiWidgets.isEmpty {
+                        Section {
+                            ForEach(wijetiWidgets.keys.sorted(), id: \.self) { id in
+                                Button { edit(page.id) { $0.widgets.append(id) } } label: {
+                                    wijetiWidgets[id]?.label
+                                }
+                                .disabled(page.widgets.contains(id))
+                            }
+                        } header: {
+                            Text(verbatim: "Wijeti")
+                        }
+                    }
                 }
                 .fixedSize()
                 .disabled(page.widgets.count >= NotchWidgetPages.widgetLimit)
+                Text(verbatim: "\(page.widgets.count) / \(NotchWidgetPages.widgetLimit)")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
                 Spacer()
                 Button("Use as Home") { update { $0.homeID = page.id } }
                     .disabled(page.id == data.homeID || page.widgets.isEmpty || data.hiddenIDs.contains(page.id))

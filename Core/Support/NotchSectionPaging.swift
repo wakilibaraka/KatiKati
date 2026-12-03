@@ -269,6 +269,16 @@ struct NotchWidgetPages: Codable, Equatable, Sendable {
         pages.swapAt(index, index + offset)
     }
 
+    @discardableResult
+    mutating func moveWidget(_ widget: String, to target: String, in pageID: UUID) -> Bool {
+        guard widget != target, let page = pages.firstIndex(where: { $0.id == pageID }),
+              let source = pages[page].widgets.firstIndex(of: widget),
+              let destination = pages[page].widgets.firstIndex(of: target) else { return false }
+        let item = pages[page].widgets.remove(at: source)
+        pages[page].widgets.insert(item, at: destination)
+        return true
+    }
+
     static func supportsDock(_ kind: FunNotchTileKind) -> Bool {
         switch kind {
         case .nowPlaying, .mediaScrubber, .calendar, .weather, .battery, .clipboard, .systemStats, .timer, .nextEvent, .diskSpace, .wifi:
@@ -279,7 +289,25 @@ struct NotchWidgetPages: Codable, Equatable, Sendable {
     }
 
     static func canUseInDock(_ page: Page) -> Bool {
-        !page.widgets.isEmpty && page.widgets.allSatisfy { kind(for: $0).map(supportsDock) ?? false }
+        !page.widgets.isEmpty && page.widgets.allSatisfy {
+            kind(for: $0).map(supportsDock) ?? isWijetiID($0)
+        }
+    }
+
+    static func isWijetiID(_ id: String) -> Bool {
+        id.hasPrefix("wijeti.") && id.utf8.count > "wijeti.".utf8.count && id.utf8.count <= 160
+    }
+
+    static func wijetiCatalog(_ state: WijetiBridgeState?, peerIsRunning: Bool) -> [String: InlineWidgetKind] {
+        guard peerIsRunning, let state, state.schemaVersion == BridgeContract.schemaVersion else { return [:] }
+        var result: [String: InlineWidgetKind] = [:]
+        for widget in state.widgets {
+            let id = "wijeti." + widget.id
+            if isWijetiID(id), let kind = widget.inlineKind {
+                result[id] = kind
+            }
+        }
+        return result
     }
 
     init() {}

@@ -298,6 +298,38 @@ final class NotchLayoutSpecTests: XCTestCase {
 }
 
 extension NotchLayoutSpecTests {
+    func testWijetiCapabilitiesRequireLiveCompatiblePeerAndPreserveDockPlacement() throws {
+        let widget = WidgetPublication(id: "clock-a", inlineKind: .clock)
+        let legacy = WidgetPublication(id: "old")
+        let hidden = WidgetPublication(id: "clock-b", hidden: true, inlineKind: .clock)
+        var state = WijetiBridgeState(
+            peer: BridgePeer(pid: 1, bundleIdentifier: BridgeContract.wijetiBundleID, updatedAt: 0),
+            widgets: [widget, legacy, hidden]
+        )
+        XCTAssertEqual(NotchWidgetPages.wijetiCatalog(state, peerIsRunning: true), ["wijeti.clock-a": .clock])
+        XCTAssertTrue(NotchWidgetPages.wijetiCatalog(state, peerIsRunning: false).isEmpty)
+        state.schemaVersion += 1
+        XCTAssertTrue(NotchWidgetPages.wijetiCatalog(state, peerIsRunning: true).isEmpty)
+
+        var layout = NotchWidgetPages()
+        let page = NotchWidgetPages.Page(id: UUID(), name: "Clock", widgets: ["wijeti.clock-a"])
+        layout.pages = [page]
+        layout.dockID = page.id
+        XCTAssertEqual(NotchWidgetPages.decode(try XCTUnwrap(layout.encoded()))?.dock, page)
+    }
+
+    func testWidgetDragReordersWithinPageAndRejectsUnknownIDs() {
+        var layout = NotchWidgetPages()
+        let id = UUID()
+        layout.pages = [.init(id: id, name: "Daily", widgets: ["a", "b", "c"])]
+        XCTAssertTrue(layout.moveWidget("a", to: "c", in: id))
+        XCTAssertEqual(layout.pages[0].widgets, ["b", "c", "a"])
+        XCTAssertTrue(layout.moveWidget("a", to: "b", in: id))
+        XCTAssertFalse(layout.moveWidget("a", to: "missing", in: id))
+        XCTAssertFalse(layout.moveWidget("a", to: "b", in: UUID()))
+        XCTAssertEqual(layout.pages[0].widgets, ["a", "b", "c"])
+    }
+
     func testWidgetPagesRoundTripAndRestoreWithoutDeletingThePage() throws {
         var layout = NotchWidgetPages()
         let widgets = [NotchWidgetPages.id(for: .nowPlaying), "wijeti.future"]

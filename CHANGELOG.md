@@ -9,6 +9,8 @@ All notable changes to KatiKati are documented in this file.
 
 ### Changed — modular notch
 
+- Custom notch and Dock pages can show native Wijeti clocks and day progress after enabling sharing in Wijeti. The page editor shows slot usage and supports drag reordering alongside keyboard controls.
+
 - The Torrents tab can open local torrent files through Browse and uses the same queue, Retry and restore paths as magnet links.
 
 - Detached FunNotch now follows the saved notch appearance. Its plate uses the same material, fill and edge renderer as the traditional notch. Settings previews that plate and can import or export its color and transparency as a JSON recipe.

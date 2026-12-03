@@ -218,6 +218,7 @@ struct NotchWidgetPageBody: View {
     var showsDockPages = false
     var onNavigate: (NotchPage) -> Void
     @State private var selectedID: UUID?
+    @State private var wijetiWidgets: [String: InlineWidgetKind] = [:]
 
     private var availablePages: [NotchWidgetPages.Page] {
         showsDockPages ? pages.visiblePages.filter(NotchWidgetPages.canUseInDock) : pages.visiblePages
@@ -256,7 +257,11 @@ struct NotchWidgetPageBody: View {
                                         DockTelemetryFeed.shared.release()
                                     } }
                             } else {
-                                Text("Widget Unavailable").foregroundStyle(.secondary)
+                                if let kind = wijetiWidgets[widgetID] {
+                                    WijetiInlineWidget(kind: kind)
+                                } else {
+                                    Text("Widget Unavailable").foregroundStyle(.secondary)
+                                }
                             }
                         }
                         .frame(height: 110)
@@ -265,6 +270,57 @@ struct NotchWidgetPageBody: View {
                 .id(page.id)
             }
             .onChange(of: defaultID) { selectedID = nil }
+            .wijetiWidgetCatalog($wijetiWidgets)
+        }
+    }
+}
+
+extension InlineWidgetKind {
+    var label: Text {
+        switch self {
+        case .clock: Text("Clock")
+        case .dayProgress: Text("Day")
+        }
+    }
+}
+
+extension View {
+    func wijetiWidgetCatalog(_ catalog: Binding<[String: InlineWidgetKind]>) -> some View {
+        let reload = { catalog.wrappedValue = WijetiBridgeService.shared.inlineWidgets }
+        return onAppear(perform: reload)
+            .onReceive(DistributedNotificationCenter.default().publisher(for: BridgeContract.wijetiChanged)) { _ in reload() }
+            .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { event in
+                let app = event.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                if app?.bundleIdentifier == BridgeContract.wijetiBundleID { reload() }
+            }
+    }
+}
+
+private struct WijetiInlineWidget: View {
+    let kind: InlineWidgetKind
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            VStack(alignment: .leading, spacing: 5) {
+                HStack {
+                    kind.label.font(.caption)
+                    Spacer()
+                    Text(verbatim: "Wijeti").font(.caption2)
+                }
+                .foregroundStyle(.secondary)
+                switch kind {
+                case .clock:
+                    Text(context.date, style: .time).font(.title2.monospacedDigit())
+                    Text(context.date, style: .date).font(.caption).lineLimit(1)
+                case .dayProgress:
+                    let progress = DayProgress.make(now: context.date)
+                    Text(verbatim: "\(progress.percent)%").font(.title2.monospacedDigit())
+                    ProgressView(value: progress.fraction)
+                }
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .notchCard()
         }
     }
 }

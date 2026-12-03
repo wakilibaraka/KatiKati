@@ -377,6 +377,20 @@ public enum WidgetPlacementRules {
 }
 
 /// Each app publishes the placement policy it is running, so the peer can show or log it.
+/// Where Wijeti may place widgets on one display, in Cocoa screen points.
+///
+/// Published so KatiKati can align its own desktop boxes with the same rectangle instead of
+/// inventing a second, subtly different safe area.
+public struct SafeAreaPublication: Codable, Equatable, Sendable {
+    public var displayUUID: String
+    public var rect: BridgeRect
+
+    public init(displayUUID: String, rect: BridgeRect) {
+        self.displayUUID = displayUUID
+        self.rect = rect
+    }
+}
+
 public struct WidgetLayoutPublication: Codable, Equatable, Sendable {
     public var dockClearance: String
     public var overlap: String
@@ -460,6 +474,12 @@ public struct WidgetSlot: Codable, Equatable, Sendable {
     }
 }
 
+public enum InlineWidgetKind: String, Sendable {
+    case clock, dayProgress
+
+    public static let sharingKey = "com.wijeti.shareInlineWidgets"
+}
+
 public struct WidgetPublication: Codable, Equatable, Sendable {
     public var id: String
     public var title: String
@@ -467,15 +487,23 @@ public struct WidgetPublication: Codable, Equatable, Sendable {
     public var screens: [Int]
     public var inBackground: Bool
     public var frame: WidgetSlot?
+    /// Optional capability. Older readers ignore it and unknown renderers stay unavailable.
+    public var inlineRenderer: String?
+
+    public var inlineKind: InlineWidgetKind? {
+        guard !hidden else { return nil }
+        return inlineRenderer.flatMap(InlineWidgetKind.init(rawValue:))
+    }
 
     public init(id: String, title: String = "", hidden: Bool = false, screens: [Int] = [],
-                inBackground: Bool = false, frame: WidgetSlot? = nil) {
+                inBackground: Bool = false, frame: WidgetSlot? = nil, inlineKind: InlineWidgetKind? = nil) {
         self.id = id
         self.title = title
         self.hidden = hidden
         self.screens = screens
         self.inBackground = inBackground
         self.frame = frame
+        self.inlineRenderer = inlineKind?.rawValue
     }
 }
 
@@ -505,11 +533,17 @@ public struct WijetiBridgeState: Codable, Equatable, Sendable {
     public var lockScreenTokens: [String: String]
     /// The placement policy Wijeti's desktop widgets are running.
     public var widgetLayout: WidgetLayoutPublication
+    /// Visible widget id → `WidgetRole` raw value. Lets KatiKati see that Wijeti already owns a
+    /// semantic surface (for example `nowPlaying`) without parsing each widget's manifest.
+    public var widgetRoles: [String: String]
+    /// The safe area Wijeti actually places inside, per display UUID.
+    public var safeAreas: [SafeAreaPublication]
 
     public init(schemaVersion: Int = BridgeContract.schemaVersion, peer: BridgePeer,
                 claimedSurfaces: [BridgeSurface] = [], wallpaper: WallpaperPublication = WallpaperPublication(),
                 widgets: [WidgetPublication] = [], lockScreenTokens: [String: String] = [:],
-                widgetLayout: WidgetLayoutPublication = WidgetLayoutPublication()) {
+                widgetLayout: WidgetLayoutPublication = WidgetLayoutPublication(),
+                widgetRoles: [String: String] = [:], safeAreas: [SafeAreaPublication] = []) {
         self.schemaVersion = schemaVersion
         self.peer = peer
         self.claimedSurfaces = claimedSurfaces
@@ -517,12 +551,23 @@ public struct WijetiBridgeState: Codable, Equatable, Sendable {
         self.widgets = widgets
         self.lockScreenTokens = lockScreenTokens
         self.widgetLayout = widgetLayout
+        self.widgetRoles = widgetRoles
+        self.safeAreas = safeAreas
     }
 
     public func claims(_ surface: BridgeSurface) -> Bool { claimedSurfaces.contains(surface) }
 
+    public mutating func updateWallpaper(_ publication: WallpaperPublication, claimed: Bool, peer: BridgePeer) {
+        self.peer = peer
+        wallpaper = publication
+        var surfaces = Set(claimedSurfaces)
+        if claimed { surfaces.insert(.wallpaper) } else { surfaces.remove(.wallpaper) }
+        claimedSurfaces = BridgeSurface.allCases.filter { surfaces.contains($0) }
+    }
+
     private enum CodingKeys: String, CodingKey {
         case schemaVersion, peer, claimedSurfaces, wallpaper, widgets, lockScreenTokens, widgetLayout
+        case widgetRoles, safeAreas
     }
 
     public init(from decoder: Decoder) throws {
@@ -537,6 +582,9 @@ public struct WijetiBridgeState: Codable, Equatable, Sendable {
         lockScreenTokens = try container.decodeIfPresent([String: String].self, forKey: .lockScreenTokens) ?? [:]
         widgetLayout = try container.decodeIfPresent(WidgetLayoutPublication.self, forKey: .widgetLayout)
             ?? WidgetLayoutPublication()
+        // Added after the first bridge files existed; an older writer must still load.
+        widgetRoles = try container.decodeIfPresent([String: String].self, forKey: .widgetRoles) ?? [:]
+        safeAreas = try container.decodeIfPresent([SafeAreaPublication].self, forKey: .safeAreas) ?? []
     }
 }
 
