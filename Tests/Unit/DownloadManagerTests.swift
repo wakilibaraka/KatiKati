@@ -324,6 +324,49 @@ final class DownloadManagerTests: XCTestCase {
 
     // MARK: - Hub ↔ engine (fake engine: no process, no transfer)
 
+    @MainActor
+    func testLocalTorrentUsesTheQueueAndRestoresWithoutAcceptingPastedFileURLs() async {
+        let suite = "LocalTorrent.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let engine = FakeTorrentEngine(available: true)
+        let service = DownloadManagerService(torrent: engine, sessionDefaults: defaults)
+        let file = URL(fileURLWithPath: "/tmp/Local Fixture.TORRENT")
+        XCTAssertFalse(service.addDownload(input: file.absoluteString))
+        XCTAssertFalse(service.addTorrentFile(file.deletingPathExtension().appendingPathExtension("zip")))
+        XCTAssertTrue(service.addTorrentFile(file))
+        await waitUntil({ engine.addedURIs == [file.absoluteString] })
+        XCTAssertEqual(service.items.first?.name, "Local Fixture.TORRENT")
+
+        let restoredEngine = FakeTorrentEngine(available: true)
+        let restored = DownloadManagerService(torrent: restoredEngine, sessionDefaults: defaults)
+        restored.restoreTorrentSession()
+        await waitUntil({ restoredEngine.addedURIs == [file.absoluteString] })
+        let params = Aria2RPC.localTorrentParams(secret: "fixture", data: Data([0, 1, 2]), directory: "/tmp")
+        XCTAssertEqual(params[1] as? String, "AAEC")
+        XCTAssertEqual(params[2] as? [String], [])
+        XCTAssertEqual(params[3] as? [String: String], ["dir": "/tmp"])
+    }
+
+    @MainActor
+    func testCancellingWhileTorrentIsBeingAddedDropsTheLateGID() async throws {
+        let suite = "CancelledTorrent.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let engine = FakeTorrentEngine(available: true)
+        var settle: CheckedContinuation<Void, Never>?
+        engine.beforeAddCompletes = { await withCheckedContinuation { settle = $0 } }
+        let service = DownloadManagerService(torrent: engine, sessionDefaults: defaults)
+        XCTAssertTrue(service.addTorrentFile(URL(fileURLWithPath: "/tmp/Fixture.torrent")))
+        let id = try XCTUnwrap(service.items.first?.id)
+        await waitUntil({ settle != nil })
+        service.cancel(id: id)
+        let shutdowns = engine.shutdowns
+        settle?.resume()
+        await waitUntil({ engine.removedGIDs == ["metagid"] && engine.shutdowns > shutdowns })
+        XCTAssertTrue(service.items.isEmpty)
+    }
+
     /// The row's whole life: magnet in, CONNECTING with no size, then the engine's real numbers, then done.
     /// Also witnesses that cancelling drops both GIDs and that the engine stops when the last row goes.
     @MainActor
@@ -602,6 +645,7 @@ private final class FakeTorrentEngine: TorrentEngineClient {
     var isAvailable: Bool
     /// Set to make `add` fail the way an unreachable engine does, so Retry has a failed row to act on.
     var addError: TorrentEngineError?
+    var beforeAddCompletes: (() async -> Void)?
     var metadataStatus: Aria2RPC.Status?
     var payloadStatus: Aria2RPC.Status?
     private(set) var addedURIs: [String] = []
@@ -614,6 +658,7 @@ private final class FakeTorrentEngine: TorrentEngineClient {
 
     func add(uri: String, directory: URL) async throws -> String {
         addedURIs.append(uri)
+        await beforeAddCompletes?()
         if let addError { throw addError }
         return "metagid"
     }

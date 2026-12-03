@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Phase 11.3 — the notch Downloads page: one queue, two views.
 ///
@@ -125,6 +126,11 @@ struct NotchDownloadsPage: View {
                     )
             )
 
+            if pane == .torrents {
+                iconButton("folder", label: Text("Browse"), action: browseForTorrent)
+                    .disabled(!engineAvailable)
+            }
+
             Button(action: submit) {
                 Text("Download")
                     .font(.system(size: 9.5, weight: .semibold))
@@ -136,6 +142,18 @@ struct NotchDownloadsPage: View {
             .buttonStyle(.plain)
             .disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             .opacity(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.5 : 1)
+        }
+    }
+
+    private func browseForTorrent() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [UTType(filenameExtension: "torrent") ?? .data]
+        panel.canChooseDirectories = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        rejection = nil
+        engineAvailable = TorrentEngine.shared.isAvailable
+        if !service.addTorrentFile(url) {
+            rejection = engineAvailable ? "Only magnet, .torrent or http(s) links can be downloaded" : engineUnavailableText
         }
     }
 

@@ -9,6 +9,8 @@ All notable changes to KatiKati are documented in this file.
 
 ### Changed — modular notch
 
+- The Torrents tab can open local torrent files through Browse and uses the same queue, Retry and restore paths as magnet links.
+
 - Detached FunNotch now follows the saved notch appearance. Its plate uses the same material, fill and edge renderer as the traditional notch. Settings previews that plate and can import or export its color and transparency as a JSON recipe.
 - Custom pages can use the media scrubber, Wi-Fi, Devices, Agents and Recent Shelf widgets. The media scrubber and Wi-Fi can also be added to Dock pages.
 

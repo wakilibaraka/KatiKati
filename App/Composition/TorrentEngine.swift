@@ -43,9 +43,36 @@ final class TorrentEngine: TorrentEngineClient {
     // MARK: - Transfers
 
     func add(uri: String, directory: URL) async throws -> String {
+        let localFile = URL(string: uri).flatMap { Aria2RPC.isLocalTorrent($0) ? $0 : nil }
+        let metadata: Data?
+        if let localFile {
+            metadata = try await Task.detached(priority: .utility) {
+                guard try localFile.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+                    throw CocoaError(.fileReadUnsupportedScheme)
+                }
+                let handle = try FileHandle(forReadingFrom: localFile)
+                defer { try? handle.close() }
+                // shortcut: 1 MiB keeps base64 metadata within aria2's standard RPC request limit.
+                let limit = 1_048_576
+                let data = try handle.read(upToCount: limit + 1) ?? Data()
+                guard !data.isEmpty, data.count <= limit else { throw CocoaError(.fileReadCorruptFile) }
+                return data
+            }.value
+        } else {
+            metadata = nil
+        }
+
         try await startIfNeeded()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let value = try await call("aria2.addUri", Aria2RPC.addParams(secret: secret ?? "", uri: uri, directory: directory.path))
+        let token = secret ?? ""
+        let value: Any
+        if let metadata {
+            value = try await call("aria2.addTorrent", Aria2RPC.localTorrentParams(
+                secret: token, data: metadata, directory: directory.path
+            ))
+        } else {
+            value = try await call("aria2.addUri", Aria2RPC.addParams(secret: token, uri: uri, directory: directory.path))
+        }
         guard let gid = value as? String else { throw TorrentEngineError.engine("the engine accepted the link but returned no GID") }
         return gid
     }
@@ -114,7 +141,7 @@ final class TorrentEngine: TorrentEngineClient {
         // Pass `rpc-secret` via a 0600 conf file so it never appears in `ps` argv, and omit `--no-conf`
         // because aria2 ignores `--conf-path` when `--no-conf` is set.
         process.arguments = ["--conf-path=\(confURL.path)", "--quiet", "--console-log-level=warn",
-                            "--enable-rpc=true", "--rpc-listen-all=false",
+                            "--enable-rpc=true", "--rpc-listen-all=false", "--rpc-save-upload-metadata=false",
                             "--rpc-listen-port=\(port)",
                             "--dir=\(downloadsDirectory.path)",
                             "--seed-ratio=\(options["seed-ratio"] ?? "0")",

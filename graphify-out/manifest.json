@@ -126,9 +126,9 @@
     "semantic_hash": "c84fb33438a81505f3f392f06a84bb7f"
   },
   "App/Composition/DownloadManagerService.swift": {
-    "mtime": 1796254895.2494142,
-    "seen": 1796256918.712588,
-    "ast_hash": "c568a3ca072ec745a34f0c85c6bd1c18",
+    "mtime": 1796300049.9001393,
+    "seen": 1796300102.176759,
+    "ast_hash": "63d39e42ec094fd6929453385183c1c4",
     "semantic_hash": ""
   },
   "App/Composition/DownloadsMonitor.swift": {
@@ -432,10 +432,10 @@
     "semantic_hash": "d7de3962d618def72c1f30059ce882ce"
   },
   "App/Composition/TorrentEngine.swift": {
-    "mtime": 1795778448.8507075,
-    "seen": 1796236617.6517131,
-    "ast_hash": "ed25419e5c734ba8cffcb31afe05a06d",
-    "semantic_hash": "ed25419e5c734ba8cffcb31afe05a06d"
+    "mtime": 1796299897.9825418,
+    "seen": 1796300102.176845,
+    "ast_hash": "2edd2fd98eadfc60b9786fc2c8951cec",
+    "semantic_hash": ""
   },
   "App/Composition/TrashStateStore+Live.swift": {
     "mtime": 1795977161.1633208,
@@ -1506,10 +1506,10 @@
     "semantic_hash": "eeab3e456c176b11a82eca348b86c2bc"
   },
   "Core/Support/Aria2RPC.swift": {
-    "mtime": 1792261093.5389051,
-    "seen": 1796236617.65245,
-    "ast_hash": "a553a21089e0353297698385c9f17766",
-    "semantic_hash": "a553a21089e0353297698385c9f17766"
+    "mtime": 1796299897.9823089,
+    "seen": 1796300102.17714,
+    "ast_hash": "e9359027e5433b3372d899104deb7fa9",
+    "semantic_hash": ""
   },
   "Core/Support/BackgroundAppClassifier.swift": {
     "mtime": 1795571217.949439,
@@ -3397,9 +3397,9 @@
     "semantic_hash": "cb72d23306f1197c67e74f8e22609cc4"
   },
   "Tests/Unit/DownloadManagerTests.swift": {
-    "mtime": 1796255150.5800734,
-    "seen": 1796256918.713952,
-    "ast_hash": "dc9a006939f4a14d0f04d07aa11daea3",
+    "mtime": 1796300049.9005404,
+    "seen": 1796300102.1776378,
+    "ast_hash": "d18d62787b3d65fb576b3ce3d6932104",
     "semantic_hash": ""
   },
   "Tests/Unit/DragCarrierGeometryTests.swift": {
@@ -9983,9 +9983,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796299764.9319675,
-    "seen": 1796299775.695432,
-    "ast_hash": "cf1a6cf700dec1ebee35988c274d51a0",
+    "mtime": 1796300025.158827,
+    "seen": 1796300102.178333,
+    "ast_hash": "0ba3e978ac7dd1069a711216faf1bb40",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -11459,9 +11459,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchDownloadsPage.swift": {
-    "mtime": 1796256660.8342488,
-    "seen": 1796256918.713016,
-    "ast_hash": "3e841f2211c4968cb68e9faad42a1ec5",
+    "mtime": 1796299897.9833484,
+    "seen": 1796300102.1770198,
+    "ast_hash": "3af29ed7c95a91b4072e41c9cfb76311",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchStoragePage.swift": {

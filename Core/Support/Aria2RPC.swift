@@ -29,6 +29,15 @@ enum Aria2RPC {
         ["token:" + secret, [uri], ["dir": directory]]
     }
 
+    static func isLocalTorrent(_ url: URL) -> Bool {
+        url.isFileURL && (url.host?.isEmpty != false || url.host == "localhost")
+            && url.pathExtension.lowercased() == "torrent"
+    }
+
+    static func localTorrentParams(secret: String, data: Data, directory: String) -> [Any] {
+        ["token:" + secret, data.base64EncodedString(), [String](), ["dir": directory]]
+    }
+
     static func statusParams(secret: String, gid: String) -> [Any] {
         ["token:" + secret, gid, statusKeys]
     }

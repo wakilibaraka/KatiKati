@@ -296,6 +296,12 @@ public final class DownloadManagerService: NSObject, ObservableObject {
         return addDirectURL(url)
     }
 
+    @discardableResult
+    func addTorrentFile(_ url: URL) -> Bool {
+        guard Aria2RPC.isLocalTorrent(url) else { return false }
+        return addTorrent(uri: url.absoluteString, name: url.lastPathComponent, infoHash: nil)
+    }
+
     /// Hands a magnet / `.torrent` link to the engine. Refused when no engine is installed. The row starts
     /// CONNECTING: the engine's own poll supplies the name, size, speeds and swarm counts — nothing here is
     /// guessed.
@@ -329,10 +335,16 @@ public final class DownloadManagerService: NSObject, ObservableObject {
             guard let self else { return }
             do {
                 let gid = try await self.torrent.add(uri: uri, directory: self.downloadsDirectory)
+                guard self.items.contains(where: { $0.id == id }) else {
+                    await self.torrent.remove(gid: gid)
+                    self.stopEngineIfIdle()
+                    return
+                }
                 self.torrentGIDs[id] = gid
                 await self.poll(gid: gid, item: id)
             } catch {
                 self.fail(id: id, reason: (error as? TorrentEngineError)?.message ?? error.localizedDescription)
+                self.stopEngineIfIdle()
             }
         }
     }
@@ -348,7 +360,13 @@ public final class DownloadManagerService: NSObject, ObservableObject {
               let entries = try? JSONDecoder().decode([TorrentSessionEntry].self, from: data),
               !entries.isEmpty else { return }
         sessionDefaults.removeObject(forKey: Self.torrentSessionKey)
-        for entry in entries { _ = addDownload(input: entry.uri) }
+        for entry in entries {
+            if let url = URL(string: entry.uri), url.isFileURL {
+                addTorrentFile(url)
+            } else {
+                addDownload(input: entry.uri)
+            }
+        }
     }
 
     private func saveTorrentSession() {
