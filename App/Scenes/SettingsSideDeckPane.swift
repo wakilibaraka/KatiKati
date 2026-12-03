@@ -7,6 +7,7 @@ struct SettingsSideDeckPane: View {
     @ObservedObject var store: AppSettingsStore
     /// The deck's stored shell, read once: every control here owns its field and writes it back.
     @State private var config = SideDeckConfig.migrating()
+    @AppStorage(SideDeckConfig.sizePresetKey) private var sizePreset: SideDeckConfig.SizePreset = .standard
 
     var body: some View {
         SettingsCard(
@@ -23,6 +24,12 @@ struct SettingsSideDeckPane: View {
             SettingsDivider()
             SettingsButtonRow(Text("Swap Left / Right Sides")) { swapSides() }
             SettingsDivider()
+            SettingsPickerRow(Text("Size Preset"), selection: $sizePreset) {
+                ForEach(SideDeckConfig.SizePreset.allCases, id: \.self) { preset in
+                    preset.title.tag(preset)
+                }
+            }
+            SettingsDivider()
             SettingsSliderRow(
                 Text("Size"),
                 value: config.width,
@@ -34,15 +41,11 @@ struct SettingsSideDeckPane: View {
                     config.write()
                 }
             )
+            .disabled(sizePreset != .standard)
             SettingsDivider()
-            SettingsRowPair(
-                left: {
-                    SettingsToggleRow(Text("Edge Activation"), isOn: binding(\.edgeActivation))
-                },
-                right: {
-                    SettingsToggleRow(Text("Identity Strip"), isOn: binding(\.identityStrip))
-                }
-            )
+            SettingsToggleRow(Text("Edge Activation"), isOn: binding(\.edgeActivation))
+            SettingsDivider()
+            SettingsToggleRow(Text("Identity Strip"), isOn: binding(\.identityStrip))
             SettingsDivider()
             SettingsSliderRow(
                 Text("Open Dwell"),
@@ -91,6 +94,7 @@ struct SettingsSideDeckPane: View {
                 }
             }
         }
+        .onChange(of: sizePreset) { preset in config.sizePreset = preset }
     }
 
     private func binding(_ key: WritableKeyPath<SideDeckConfig, Bool>) -> Binding<Bool> {
@@ -111,6 +115,17 @@ struct SettingsSideDeckPane: View {
     private func swapSides() {
         SideDeckSettings.swapSides(store: store)
         config = SideDeckConfig.stored()
+    }
+}
+
+extension SideDeckConfig.SizePreset {
+    var title: Text {
+        switch self {
+        case .compact: return Text("Compact")
+        case .standard: return Text("Standard")
+        case .expanded: return Text("Expanded")
+        case .fullScreen: return Text("Full Screen")
+        }
     }
 }
 

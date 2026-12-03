@@ -7235,3 +7235,8 @@ the left edge and the closed notch unchanged after 1 s and after 3 s — no Side
 - 2026-12-02 modular notch Phase 3 — added Workspace, Spacious and Lintel, shared external anchoring, separate preset and placement controls, and a Dock entry point. [Phase 3 receipt and open display checks](Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md#phase-3-implementation-receipt).
 - 2026-12-02 modular notch reconciliation — original preset stack moved to main. AI branch rebased and the shared Activity, Usage limits and Issues page replaces the old UI. [Evidence, checks and remaining slices](Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md).
 - 2026-12-03 modular notch Phase 9.2 OCR/search — shelf search now matches file names, tags and OCR text (Vision images, first 3 PDF pages), cached per file by modification date and size, pruned on removal, with a `Search shelf` field and `No matches` state. Full suite 4549 tests, 2 skipped, 1 environment-only failure (CaptureRecognitionTests, passed on focused rerun); all four gates exit 0. [Receipt](Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md#phase-92-ocrsearch--receipt--2026-12-03).
+
+## SideDeck Release 2
+
+- **SD-R2.1a:** Added four persisted sizes and Dock-safe width resolution. Expanded fits two content columns when the available width allows, including with the Identity Strip enabled.
+- **SD-R2.1b:** The header and Settings switch presets live. Compact keeps the page mounted under its readings, the page dock adapts to narrow labels, and Dashboard reflows using the shell's content width.

@@ -583,6 +583,7 @@ private struct WindowDrawerView: View {
     /// RS-1: the deck's motion contract, shared by the shell, the rail and the page dock.
     private let motion = SideDeckMotion.standard
     @AppStorage(SideDeckConfig.defaultsKey + ".identityStrip") private var identityStripEnabled = false
+    @AppStorage(SideDeckConfig.sizePresetKey) private var sizePreset: SideDeckConfig.SizePreset = .standard
     /// SD-1: which edge the deck is docked to, so the foot chevron can point away from it.
     @AppStorage(SideDeckConfig.defaultsKey + ".side") private var deckSideRaw = SideDeckConfig.Side.left.rawValue
     private var deckSide: SideDeckConfig.Side { SideDeckConfig.Side(rawValue: deckSideRaw) ?? .left }
@@ -618,21 +619,18 @@ private struct WindowDrawerView: View {
             headerCapsule
                 .padding(.horizontal, 4)
                 .padding(.top, 4)
-            if density.isCompact && controller.tab != .aiMissionControl {
+            if showsReadings {
                 compactStrip
-            } else {
-                // SD-1: the rail is a detached capsule, so nothing divides it from the panel and the gap is
-                // the plan's 12 pt rather than a rule.
-                HStack(spacing: 12) {
-                    rail
-                    if identityStripEnabled { identityStrip }
-                    content
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .padding(16)
-                pageDock
-                    .padding(.bottom, 10)
             }
+            HStack(spacing: SideDeckMetrics.railGap) {
+                rail
+                if identityStripEnabled { identityStrip }
+                content
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .padding(SideDeckMetrics.panelPadding)
+            pageDock
+                .padding(.bottom, 10)
         }
         // RS-5: the content is revealed by the silhouette's growth — dark while the deck is still a capsule,
         // there once it has unfolded — so there is no second fade to keep in step with the shape.
@@ -664,13 +662,21 @@ private struct WindowDrawerView: View {
             appeared = true
         }
         .onChange(of: densityRaw) { _ in syncMonitorHold() }
+        .onChange(of: sizePreset) { _ in
+            controller.reclampFrame()
+            syncMonitorHold()
+        }
         .onChange(of: controller.tab) { _ in syncMonitorHold() }
         .onDisappear { releaseMonitorHold() }
     }
 
+    private var showsReadings: Bool {
+        (sizePreset == .compact || density.isCompact) && controller.tab != .aiMissionControl
+    }
+
     /// Compact needs readings, and readings cost a 1 s timer: hold it only while the strip is on screen.
     private func syncMonitorHold() {
-        let shouldHold = density.isCompact && controller.tab != .aiMissionControl
+        let shouldHold = showsReadings
         if shouldHold, !holdsMonitor {
             monitor.acquire()
             holdsMonitor = true
@@ -702,8 +708,8 @@ private struct WindowDrawerView: View {
         }
         .lineLimit(1)
         .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(.top, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func compactRow(size: CGFloat, cpu: Double, mem: Double, down: Double,
@@ -795,16 +801,18 @@ private struct WindowDrawerView: View {
                 // RS-4: large text reads too far apart at default tracking; small text needs the opposite.
                 .tracking(-0.01)
                 .lineLimit(1)
-            searchPill
-            if controller.tab != .aiMissionControl {
-                Button { densityRaw = density.toggled.rawValue } label: {
-                    Image(systemName: density.toggleSymbol).font(.system(size: 12, weight: .medium))
-                        .frame(width: 28, height: 28)
-                        .background(Circle().fill(Color.primary.opacity(0.08)))
-                }
-                .buttonStyle(.plain)
-                .help(density.isCompact ? Text("Expand") : Text("Compact"))
+            searchPill.layoutPriority(1)
+            Button { sizePreset = sizePreset.next } label: {
+                Image(systemName: "arrow.left.and.right")
+                    .font(.system(size: 12, weight: .medium))
+                    .frame(width: 28, height: 28)
+                    .background(Circle().fill(Color.primary.opacity(0.08)))
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Size Preset"))
+            .accessibilityValue(sizePreset.title)
+            .accessibilityIdentifier("SideDeckSizePreset")
+            .help(sizePreset.next.title)
             Button { controller.select(.notifications) } label: {
                 Image(systemName: SideDeckTab.notifications.symbol)
                     .font(.system(size: 12, weight: .medium))
@@ -868,13 +876,24 @@ private struct WindowDrawerView: View {
     /// SD-2 (render 2): the floating page dock — a 44 pt capsule with a white selected pill and a trailing
     /// "+". SD-8 owns page visibility, so the plus is wired to page selection here and nothing more.
     private var pageDock: some View {
+        ViewThatFits(in: .horizontal) {
+            pageDock(iconOnly: false).fixedSize(horizontal: true, vertical: false)
+            pageDock(iconOnly: true)
+        }
+        .padding(.horizontal, 4)
+    }
+
+    private func pageDock(iconOnly: Bool) -> some View {
         HStack(spacing: 4) {
             ForEach([SideDeckTab.windows, .notifications, .downloads, .storage, .weather], id: \.self) { tab in
                 let selected = controller.tab == tab
                 Button { controller.select(tab) } label: {
-                    Text(verbatim: tab.title)
+                    Group {
+                        if iconOnly { Image(systemName: tab.symbol) }
+                        else { Text(verbatim: tab.title).lineLimit(1).minimumScaleFactor(0.85) }
+                    }
                         .font(.system(size: 11, weight: selected ? .semibold : .regular))
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, 6)
                         .padding(.vertical, 5)
                         .background {
                             if selected {
@@ -886,6 +905,8 @@ private struct WindowDrawerView: View {
                         .foregroundStyle(selected ? Color.primary : Color.primary.opacity(0.62))
                 }
                 .buttonStyle(SideDeckDockButtonStyle())
+                .accessibilityLabel(Text(verbatim: tab.title))
+                .help(Text(verbatim: tab.title))
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
             Menu {
@@ -917,7 +938,7 @@ private struct WindowDrawerView: View {
     /// RS-1: the shell's own measurements, subtracted in one place, so a rail-width change cannot desync the
     /// grids from the column they are drawn beside.
     private var panelColumns: Int {
-        SideDeckConfig.columns(forPanelWidth: controller.panelWidth)
+        SideDeckConfig.columns(forPanelWidth: controller.panelWidth, identityStrip: identityStripEnabled)
     }
 
     /// SD-2: one field for every tab. Its placeholder is the pure tab helper, so it always names what
@@ -974,7 +995,7 @@ private struct WindowDrawerView: View {
         case .notifications: SideDeckNotificationsView(controller: controller)
         case .downloads: SideDeckDownloadsPane(feed: LiveActivityFeed.shared)
         case .dictionary: SideDeckDictionaryPane(query: $controller.query)
-        case .dashboard: SideDeckDashboardView { controller.select($0) }
+        case .dashboard: SideDeckDashboardView(columnCount: panelColumns) { controller.select($0) }
         case .storage: SideDeckStorageView()
         case .weather: SideDeckWeatherView()
         case .aiMissionControl:
@@ -1027,7 +1048,7 @@ private struct WindowDrawerView: View {
             .accessibilityLabel(Text("Settings"))
         }
         .padding(.vertical, 8)
-        .frame(width: 26)
+        .frame(width: SideDeckMetrics.identityStripWidth)
     }
 
     /// RS-3/RS-6: the rail is three groups in one structural column, and the *whole* grouped run scrolls when

@@ -3,6 +3,7 @@ import SwiftUI
 /// SD-7: the deck's dashboard — the four bento widgets the plan lists, on the deck's own cards and surfaces.
 /// Feeds are acquired on appear and released on disappear, so an off-screen dashboard polls nothing.
 struct SideDeckDashboardView: View {
+    let columnCount: Int
     let onOpenTab: (SideDeckTab) -> Void
 
     @ObservedObject private var downloads = DownloadManagerService.shared
@@ -14,7 +15,9 @@ struct SideDeckDashboardView: View {
     /// SD-3d/SD-7: what the Storage page last measured, read from preferences — the dashboard never scans.
     @State private var reclaimableBytes: Int64?
 
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 12), count: columnCount)
+    }
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
@@ -176,6 +179,7 @@ struct SideDeckDashboardView: View {
             // so both figures here use the page's formatter (`SystemMonitorFormat.bytes`, 1000-based).
             Text(verbatim: SystemMonitorFormat.bytes(Double(freeBytes)))
                 .font(.system(size: 26, weight: .semibold, design: .rounded))
+                .lineLimit(1).minimumScaleFactor(0.8)
             if let reclaimableBytes {
                 HStack(spacing: 5) {
                     Image(systemName: "hammer")
@@ -290,6 +294,7 @@ struct SideDeckDashboardView: View {
                     .foregroundStyle(.secondary)
                 Text(title)
                     .font(.system(size: 10, weight: .heavy, design: .monospaced))
+                    .lineLimit(1).minimumScaleFactor(0.8)
                     .foregroundStyle(.primary.opacity(0.82))
                 Spacer(minLength: 0)
             }
