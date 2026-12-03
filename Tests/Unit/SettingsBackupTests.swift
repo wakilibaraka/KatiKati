@@ -179,3 +179,130 @@ final class SettingsBackupTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: second.path))
     }
 }
+
+/// 10.3 — the round trip and the compatibility promises: a backup this build writes restores
+/// value-for-value, and a file from a *newer* build (format, category or value type) is refused before
+/// anything is changed instead of being half-applied.
+final class SettingsBackupCompatibilityTests: XCTestCase {
+    private var suiteName = ""
+    private var defaults: UserDefaults!
+    private var dir: URL!
+
+    override func setUpWithError() throws {
+        suiteName = "katikati.backup.compat.\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suiteName)
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    }
+
+    override func tearDownWithError() throws {
+        defaults.removePersistentDomain(forName: suiteName)
+        try? FileManager.default.removeItem(at: dir)
+    }
+
+    private func service() -> SettingsBackupService {
+        SettingsBackupService(defaults: defaults, domainName: suiteName, supportDirectory: dir, appVersion: "1.0")
+    }
+
+    private var allCategories: Set<BackupCategory> { [.settingsAndShortcuts, .barAndLauncher, .tasks] }
+
+    func testRoundTripThroughDiskPreservesEveryValueTypeAndFile() throws {
+        let reference = Date(timeIntervalSinceReferenceDate: 800_000_000)
+        defaults.set(true, forKey: "com.katikati.notch.enabled")
+        defaults.set(42, forKey: "com.katikati.launcher.columns")
+        defaults.set(0.25, forKey: "com.katikati.hover.factor")
+        defaults.set("markdown", forKey: "com.katikati.layout.scratchpadFormat")
+        defaults.set(reference, forKey: "com.katikati.storage.lastOpenedAt")
+        defaults.set(Data([0, 1, 2, 255]), forKey: "com.katikati.windowStash.geometry")
+        defaults.set(["a", "b"], forKey: "keptAppBundleIDsV3")
+        defaults.set(["left": 1, "right": 2], forKey: "com.katikati.widgets.placement")
+        let tasks = Data(#"[{"id":"t1","title":"Round trip"}]"#.utf8)
+        let boxes = Data(#"[{"id":"box"}]"#.utf8)
+        try tasks.write(to: dir.appendingPathComponent("tasks.json"))
+        try boxes.write(to: dir.appendingPathComponent("desktop-boxes.json"))
+
+        let url = dir.appendingPathComponent("round-trip.katikati")
+        try service().export(categories: allCategories, to: url)
+
+        defaults.removePersistentDomain(forName: suiteName)
+        try FileManager.default.removeItem(at: dir.appendingPathComponent("tasks.json"))
+        try FileManager.default.removeItem(at: dir.appendingPathComponent("desktop-boxes.json"))
+        let summary = try service().restore(from: url, categories: allCategories)
+
+        XCTAssertEqual(defaults.object(forKey: "com.katikati.notch.enabled") as? Bool, true)
+        XCTAssertEqual(defaults.object(forKey: "com.katikati.launcher.columns") as? Int, 42)
+        XCTAssertEqual(defaults.object(forKey: "com.katikati.hover.factor") as? Double, 0.25)
+        XCTAssertEqual(defaults.string(forKey: "com.katikati.layout.scratchpadFormat"), "markdown")
+        XCTAssertEqual(defaults.object(forKey: "com.katikati.storage.lastOpenedAt") as? Date, reference)
+        XCTAssertEqual(defaults.data(forKey: "com.katikati.windowStash.geometry"), Data([0, 1, 2, 255]))
+        XCTAssertEqual(defaults.stringArray(forKey: "keptAppBundleIDsV3"), ["a", "b"])
+        XCTAssertEqual(defaults.dictionary(forKey: "com.katikati.widgets.placement") as? [String: Int], ["left": 1, "right": 2])
+        XCTAssertEqual(try Data(contentsOf: dir.appendingPathComponent("tasks.json")), tasks)
+        XCTAssertEqual(try Data(contentsOf: dir.appendingPathComponent("desktop-boxes.json")), boxes)
+        XCTAssertEqual(summary.filesWritten, 2)
+    }
+
+    func testNewerFormatIsRefusedBeforeAnythingChanges() throws {
+        defaults.set("current", forKey: "com.katikati.layout.mode")
+        let newer = Data(#"{"format":99,"appVersion":"9.9","created":0,"categories":["settingsAndShortcuts"],"defaults":{},"files":{},"notesPasswordProtected":false}"#.utf8)
+        XCTAssertThrowsError(try SettingsBackupFile.decode(newer)) {
+            XCTAssertEqual($0 as? SettingsBackupFile.DecodeError, .newerFormat(99))
+        }
+        XCTAssertEqual(defaults.string(forKey: "com.katikati.layout.mode"), "current", "nothing applied")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: service().backupsDirectory.path), "no safety copy either")
+    }
+
+    func testAnUnknownCategoryFromANewerBuildIsRefusedWhole() {
+        defaults.set("current", forKey: "com.katikati.layout.mode")
+        let futureCategory = Data(#"{"format":1,"appVersion":"9.9","created":0,"categories":["futureCategory"],"defaults":{},"files":{},"notesPasswordProtected":false}"#.utf8)
+        XCTAssertThrowsError(try SettingsBackupFile.decode(futureCategory)) {
+            XCTAssertEqual($0 as? SettingsBackupFile.DecodeError, .notABackup)
+        }
+        XCTAssertEqual(defaults.string(forKey: "com.katikati.layout.mode"), "current")
+    }
+
+    func testAnUnknownValueTypeFromANewerBuildIsRefusedWhole() {
+        defaults.set("current", forKey: "com.katikati.layout.mode")
+        let futureValue = Data(#"{"format":1,"appVersion":"9.9","created":0,"categories":["settingsAndShortcuts"],"defaults":{"com.katikati.future":{"type":"decimal","value":"1"}},"files":{},"notesPasswordProtected":false}"#.utf8)
+        XCTAssertThrowsError(try SettingsBackupFile.decode(futureValue)) {
+            XCTAssertEqual($0 as? SettingsBackupFile.DecodeError, .notABackup)
+        }
+        XCTAssertEqual(defaults.string(forKey: "com.katikati.layout.mode"), "current")
+    }
+
+    func testUnknownFilesAndForeignKeysAreDroppedWhileKnownOnesApply() throws {
+        defaults.set("old", forKey: "com.katikati.layout.mode")
+        let file = SettingsBackupFile(
+            appVersion: "1.0",
+            categories: [.barAndLauncher],
+            defaults: ["com.katikati.layout.mode": .string("new"), "someone.else.key": .string("x")],
+            files: ["future.json": Data([1])])
+        let summary = try service().restore(file, categories: [.barAndLauncher])
+        XCTAssertEqual(defaults.string(forKey: "com.katikati.layout.mode"), "new")
+        XCTAssertNil(defaults.object(forKey: "someone.else.key"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent("future.json").path))
+        XCTAssertEqual(summary.filesWritten, 0)
+    }
+
+    func testAnUnknownPresetIDFromANewerBuildFallsBackInsteadOfBlank() {
+        XCTAssertNil(NotchPresetID(storedValue: "presetFromTheFuture"))
+        XCTAssertEqual(NotchPresetID(storedValue: "superGlass"), .dynamicIsland, "documented legacy alias")
+        let resolved = NotchPresetRegistry.resolve(
+            display: "Built-in Retina Display",
+            displayUUID: "UUID-1",
+            fallback: .full,
+            overrides: ["UUID-1": "presetFromTheFuture", "Built-in Retina Display": "alsoFromTheFuture"])
+        XCTAssertEqual(resolved, .full, "an unreadable override never wins")
+    }
+
+    func testMergeKeepsLocalKeysTheBackupDoesNotMention() throws {
+        defaults.set("local", forKey: "com.katikati.layout.mode")
+        defaults.set("local-extra", forKey: "com.katikati.layout.extra")
+        let file = SettingsBackupFile(appVersion: "1.0", categories: [.barAndLauncher],
+                                      defaults: ["com.katikati.layout.mode": .string("imported")])
+        let summary = try service().merge(file, categories: [.barAndLauncher])
+        XCTAssertEqual(defaults.string(forKey: "com.katikati.layout.mode"), "imported")
+        XCTAssertEqual(defaults.string(forKey: "com.katikati.layout.extra"), "local-extra")
+        XCTAssertEqual(summary.defaultsRemoved, 0)
+    }
+}

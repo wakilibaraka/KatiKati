@@ -188,6 +188,11 @@ struct DroppyFileTrayView: View {
     @State private var statusText: String?
     @State private var selection = Set<String>()
     @State private var selectionAnchor: String?
+    /// Phase 9.2 — nil shows everything; otherwise only items carrying this tag.
+    @State private var tagFilter: UUID?
+    @State private var searchQuery = ""
+    /// OCR text for search, read only while a query is active and cached by file date/size.
+    @ObservedObject private var ocr = ShelfOCRStore.shared
 
     private struct TrayEntry: Identifiable {
         let id: String
@@ -204,8 +209,40 @@ struct DroppyFileTrayView: View {
         return tray.items.map { TrayEntry(id: $0.id.uuidString, path: $0.path, isPinned: $0.isPinned) }
     }
 
+    private var isFiltering: Bool {
+        tagFilter != nil || !searchQuery.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// The shelf's order, narrowed by the tag filter and then by the search query. Neither reorders or
+    /// edits the shelf: both only remove items, and an empty query returns everything.
+    private var shownEntries: [TrayEntry] {
+        var list = entries
+        if syncNotchTray, let tagFilter {
+            let allowed = Set(shelfStore.paths(tagged: tagFilter))
+            list = list.filter { allowed.contains($0.path) }
+        }
+        let tokens = ShelfSearch.tokens(searchQuery)
+        guard syncNotchTray, !tokens.isEmpty else { return list }
+        let documents = list.map { entry in
+            ShelfSearchDocument(
+                path: entry.path,
+                name: entry.fileName,
+                tagNames: shelfStore.tags(forPath: entry.path).map(\.name),
+                text: ocr.text(forPath: entry.path))
+        }
+        let matched = Set(ShelfSearch.filter(documents, query: searchQuery).map(\.path))
+        return list.filter { matched.contains($0.path) }
+    }
+
+    /// OCR is expensive, so it is only prepared once the person has typed something. Reads already cached
+    /// for unchanged files are reused by the store.
+    private func prepareOCRIfSearching() {
+        guard syncNotchTray, !searchQuery.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        ocr.prepare(paths: entries.map(\.path))
+    }
+
     var body: some View {
-        let items = entries
+        let items = shownEntries
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 4) {
                 Image(systemName: "tray.and.arrow.down.fill")
@@ -225,6 +262,40 @@ struct DroppyFileTrayView: View {
                         .background(Capsule().fill(accentColor.opacity(0.28)))
                 }
                 Spacer(minLength: 0)
+                if expanded, syncNotchTray {
+                    HStack(spacing: 3) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.5))
+                        TextField("Search shelf", text: $searchQuery)
+                            .textFieldStyle(.plain)
+                            .font(.system(size: 9.5, weight: .medium))
+                            .frame(width: 110)
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(Color.white.opacity(0.08)))
+                }
+                if expanded, syncNotchTray, !shelfStore.tagLibrary.isEmpty {
+                    Menu {
+                        Button("All Items") { tagFilter = nil }
+                        Divider()
+                        ForEach(shelfStore.tagLibrary.tags) { tag in
+                            Button {
+                                tagFilter = (tagFilter == tag.id ? nil : tag.id)
+                            } label: {
+                                Text(verbatim: tag.name)
+                            }
+                        }
+                    } label: {
+                        Image(systemName: tagFilter == nil ? "tag" : "tag.fill")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(tagFilter == nil ? .white.opacity(0.55) : accentColor)
+                    }
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    .help(Text("Tags"))
+                }
                 if !items.isEmpty {
                     Button {
                         if syncNotchTray { shelfStore.clear() } else { tray.clearUnpinned() }
@@ -258,13 +329,19 @@ struct DroppyFileTrayView: View {
                                 RoundedRectangle(cornerRadius: 9).fill(accentColor.opacity(isDropTargeted ? 0.22 : 0.10))
                             }
                         }
-                    Text(verbatim: isDropTargeted ? "Release\nto stage" : "Drop files\nor click +")
-                        .font(.system(size: 10, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.55))
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.85)
-                        .frame(maxWidth: .infinity)
+                    if isFiltering {
+                        Text("No matches")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.55))
+                    } else {
+                        Text(verbatim: isDropTargeted ? "Release\nto stage" : "Drop files\nor click +")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.55))
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
+                            .frame(maxWidth: .infinity)
+                    }
                     Spacer(minLength: 0)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -361,7 +438,12 @@ struct DroppyFileTrayView: View {
             }
         }
         .foregroundStyle(.white)
-        .onChange(of: items.map(\.id)) { _, ids in selection.formIntersection(ids) }
+        .onChange(of: items.map(\.id)) { _, ids in
+            selection.formIntersection(ids)
+            ocr.prune(keeping: entries.map(\.path))
+        }
+        .onChange(of: searchQuery) { _, _ in prepareOCRIfSearching() }
+        .onAppear { prepareOCRIfSearching() }
     }
 
     private static func trayTitle(_ kind: ShelfTrayKind) -> String {
@@ -401,6 +483,15 @@ struct DroppyFileTrayView: View {
                 .font(.system(size: 9.5, weight: .medium))
                 .lineLimit(1)
                 .truncationMode(.middle)
+            if expanded, syncNotchTray {
+                let tags = shelfStore.tags(forPath: item.path)
+                if !tags.isEmpty {
+                    Text(verbatim: tags.map(\.name).joined(separator: " · "))
+                        .font(.system(size: 8, weight: .medium))
+                        .foregroundStyle(accentColor.opacity(0.9))
+                        .lineLimit(1)
+                }
+            }
         }
         .padding(.horizontal, 7)
         .padding(.vertical, 5)
@@ -423,8 +514,40 @@ struct DroppyFileTrayView: View {
             Button("AirDrop") { ShelfActions.airDrop([item.url]) }
             Divider()
             Button(item.isPinned ? "Unpin" : "Pin") { togglePin(item) }
+            if syncNotchTray {
+                Divider()
+                Menu("Tags") {
+                    ForEach(shelfStore.tagLibrary.tags) { tag in
+                        Button {
+                            let assigned = shelfStore.tagLibrary.isAssigned(tag.id, toPath: item.path)
+                            shelfStore.setTag(tag.id, on: item.path, assigned: !assigned)
+                        } label: {
+                            Text(verbatim: (shelfStore.tagLibrary.isAssigned(tag.id, toPath: item.path) ? "✓ " : "") + tag.name)
+                        }
+                    }
+                    if !shelfStore.tagLibrary.isEmpty { Divider() }
+                    Button("New Tag…") { promptNewTag(for: item) }
+                }
+            }
             Button("Remove from Shelf") { removeEntry(item) }
         }
+    }
+
+    /// One text field, in the same NSAlert shape as the other naming flows. A blank or duplicate name
+    /// changes nothing (`addTag` refuses it).
+    private func promptNewTag(for item: TrayEntry?) {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Tags")
+        alert.informativeText = String(localized: "Tag Name")
+        alert.addButton(withTitle: String(localized: "OK"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 220, height: 24))
+        field.placeholderString = String(localized: "Tag Name")
+        alert.accessoryView = field
+        alert.window.initialFirstResponder = field
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        guard let tag = shelfStore.addTag(named: field.stringValue) else { return }
+        if let item { shelfStore.setTag(tag.id, on: item.path, assigned: true) }
     }
 
     private func select(_ item: TrayEntry) {

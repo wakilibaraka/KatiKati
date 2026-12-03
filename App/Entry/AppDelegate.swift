@@ -837,6 +837,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let defaults = UserDefaults.standard
         defaults.set(launchToken, forKey: Self.launchMarker)
         observeInputSafety()
+        // Watched folders are a shelf preference, not an accessibility-dependent surface: arm them
+        // even in a transient (untrusted) launch, where the block below is skipped.
+        ShelfWatchService.shared.start(store: shelfStore)
         // The surface Wijeti may own is decided here, from the same keys the engine reads, before
         // the engine and the bridge start:
         //   • the shared-data feed publishes real weather / media / calendar, then every 20 s;

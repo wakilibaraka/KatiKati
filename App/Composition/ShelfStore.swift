@@ -12,6 +12,8 @@ final class ShelfStore: ObservableObject {
     /// Bumped when a drag-shake pops the drop target; the dock's shelf chip pulses on each change.
     @Published private(set) var arrival = 0
     @Published private(set) var shakePulse = 0
+    /// Phase 9.2 — the person's own tags and which shelf item carries them.
+    @Published private(set) var tagLibrary = ShelfTagLibrary()
     func pulseForShake() { shakePulse += 1 }
     var itemPaths: [String] { items.map(\.path) }
 
@@ -35,6 +37,7 @@ final class ShelfStore: ObservableObject {
             items = ShelfPolicy.ordered(ShelfPolicy.migrated(paths: legacy, now: Date()))
             persist()
         }
+        tagLibrary = ShelfTagLibrary.load(defaults: defaults)
         if !items.isEmpty { defaults.set(true, forKey: Self.introSeenKey) }   // existing users are past the guide
         applyExpiry()
     }
@@ -232,6 +235,47 @@ final class ShelfStore: ObservableObject {
     private func persist() {
         if let data = try? JSONEncoder().encode(items) { defaults.set(data, forKey: itemsKey) }
         defaults.set(items.map(\.path), forKey: legacyKey)   // keep the old key readable for a downgrade
+        var library = tagLibrary
+        if library.prune(keepingPaths: Set(items.map(\.path))) {
+            tagLibrary = library
+            library.save(defaults: defaults)
+        }
+    }
+
+    // MARK: - Tags
+
+    /// Adds a tag and returns it, or nil for a blank/duplicate name or a full tag list.
+    @discardableResult
+    func addTag(named name: String) -> ShelfTag? {
+        var library = tagLibrary
+        guard let tag = library.addTag(named: name) else { return nil }
+        tagLibrary = library
+        library.save(defaults: defaults)
+        return tag
+    }
+
+    @discardableResult
+    func deleteTag(_ id: UUID) -> Bool {
+        var library = tagLibrary
+        guard library.removeTag(id) else { return false }
+        tagLibrary = library
+        library.save(defaults: defaults)
+        return true
+    }
+
+    func tags(forPath path: String) -> [ShelfTag] { tagLibrary.tags(forPath: path) }
+
+    func setTag(_ tagID: UUID, on path: String, assigned: Bool) {
+        var library = tagLibrary
+        library.setAssigned(assigned, tagID: tagID, toPath: path)
+        guard library != tagLibrary else { return }
+        tagLibrary = library
+        library.save(defaults: defaults)
+    }
+
+    /// The shelf's order, filtered to one tag (nil = everything).
+    func paths(tagged tagID: UUID?) -> [String] {
+        tagLibrary.filter(paths: itemPaths, by: tagID)
     }
 
     // MARK: copy storage

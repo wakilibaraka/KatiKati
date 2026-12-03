@@ -378,10 +378,10 @@
     "semantic_hash": "84a90fabc89e24dbb37cbf65fd290960"
   },
   "App/Composition/ShelfStore.swift": {
-    "mtime": 1795979660.0475588,
-    "seen": 1796236617.651687,
-    "ast_hash": "2fe96603e3a3d100dced71d79be3c279",
-    "semantic_hash": "2fe96603e3a3d100dced71d79be3c279"
+    "mtime": 1796294188.459404,
+    "seen": 1796295434.65359,
+    "ast_hash": "2a8ed970a9019b8b360a3e9d601e1d17",
+    "semantic_hash": ""
   },
   "App/Composition/ShortcutService.swift": {
     "mtime": 1795807555.2248604,
@@ -486,9 +486,9 @@
     "semantic_hash": "dcb9c43c0c92742dc048b08938bf49b9"
   },
   "App/Entry/AppDelegate.swift": {
-    "mtime": 1796236311.9598207,
-    "seen": 1796236617.651774,
-    "ast_hash": "2c71a2d1bd4bdb773b3f9cac09adfd37",
+    "mtime": 1796293339.4028294,
+    "seen": 1796293967.996983,
+    "ast_hash": "b617459878e35b12a9b0986a9f8dfef8",
     "semantic_hash": ""
   },
   "App/Entry/ChipPanelController.swift": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchToolsView.swift": {
-    "mtime": 1796263808.7847624,
-    "seen": 1796264068.741442,
-    "ast_hash": "cc8dbaf49a9baa5cbda566447ddc88de",
+    "mtime": 1796295725.8905804,
+    "seen": 1796298131.2362502,
+    "ast_hash": "742ed35640b4563fb503b97c923614b0",
     "semantic_hash": ""
   },
   "App/Scenes/NotchIslandView.swift": {
@@ -1278,10 +1278,10 @@
     "semantic_hash": "dc7bce48a0e983929947503b2964a563"
   },
   "App/Scenes/UtilitySettingsBlock.swift": {
-    "mtime": 1795515791.9548442,
-    "seen": 1796236617.6523259,
-    "ast_hash": "3fc7a4304ff53d5a70e9710631e40ec1",
-    "semantic_hash": "3fc7a4304ff53d5a70e9710631e40ec1"
+    "mtime": 1796292539.2790942,
+    "seen": 1796293967.997191,
+    "ast_hash": "af4e70b35bf32e74616a831f0d422325",
+    "semantic_hash": ""
   },
   "App/Scenes/WeatherChip.swift": {
     "mtime": 1795803890.816377,
@@ -7013,10 +7013,10 @@
     "semantic_hash": "df343c4f3646e7832460430e8e200316"
   },
   "Tests/Unit/SettingsBackupTests.swift": {
-    "mtime": 1796065136.0842128,
-    "seen": 1796236617.654013,
-    "ast_hash": "eb5831ddd25cfedc141d74f72efe0655",
-    "semantic_hash": "eb5831ddd25cfedc141d74f72efe0655"
+    "mtime": 1796294650.1407201,
+    "seen": 1796295434.6544619,
+    "ast_hash": "db30408084bb1b205e763dac8b1f1e9b",
+    "semantic_hash": ""
   },
   "Tools/Bench/benchtool.swift": {
     "mtime": 1793190233.6358829,
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796264015.2407467,
-    "seen": 1796264068.742454,
-    "ast_hash": "ff76ec67b632e43ff9c7aa393d9f6406",
+    "mtime": 1796298084.796121,
+    "seen": 1796298131.2378309,
+    "ast_hash": "d792b2765fbcd28f252cf355b0fdd38a",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -11679,6 +11679,90 @@
     "mtime": 1796263878.9747765,
     "seen": 1796264068.742722,
     "ast_hash": "4a15b496f9250ca4c8e6b6c49c45c85b",
+    "semantic_hash": ""
+  },
+  "App/Composition/ShelfWatchService.swift": {
+    "mtime": 1796293347.0727816,
+    "seen": 1796293967.996952,
+    "ast_hash": "192aeccc88980a8da84f7481fc2e802e",
+    "semantic_hash": ""
+  },
+  "Core/Support/ShelfWatchFolders.swift": {
+    "mtime": 1796264504.0699291,
+    "seen": 1796293967.997426,
+    "ast_hash": "8ac95dd8c6aef6f6073b4531397bf103",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/ShelfWatchFoldersTests.swift": {
+    "mtime": 1796264545.8857634,
+    "seen": 1796293967.997806,
+    "ast_hash": "0211bc880ace185390e575919192bd1b",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-9/watched-folders-observations.md": {
+    "mtime": 1796293438.7104554,
+    "seen": 1796293967.998197,
+    "ast_hash": "c8b3300ebe8d83cbd4eca08b733a5471",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-9/watched-folders.png": {
+    "mtime": 1796293420.9790525,
+    "seen": 1796293967.998454,
+    "ast_hash": "fc558d3d0adf45b768ee6e38eb1e7d67",
+    "semantic_hash": ""
+  },
+  "Core/Support/ShelfTags.swift": {
+    "mtime": 1796294163.3199258,
+    "seen": 1796295434.65407,
+    "ast_hash": "8334d096e3379ed436f2d5191f327c58",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/ShelfTagsTests.swift": {
+    "mtime": 1796294164.3250074,
+    "seen": 1796295434.65447,
+    "ast_hash": "07bee6ac18e162312c58f40fddaacefc",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-9/shelf-tags-observations.md": {
+    "mtime": 1796295389.8910544,
+    "seen": 1796295434.654906,
+    "ast_hash": "91a3d58844654e790ac112cebc7f725c",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-9/shelf-tags.png": {
+    "mtime": 1796295329.3906648,
+    "seen": 1796295434.655432,
+    "ast_hash": "f96399d03bf3500e89db2ab1ac0db5f3",
+    "semantic_hash": ""
+  },
+  "App/Composition/ShelfOCRStore.swift": {
+    "mtime": 1796295681.773661,
+    "seen": 1796298131.2359948,
+    "ast_hash": "d42fc4f609421a2ee68709bf476ac4db",
+    "semantic_hash": ""
+  },
+  "Core/Support/ShelfSearch.swift": {
+    "mtime": 1796295855.0714505,
+    "seen": 1796298131.236686,
+    "ast_hash": "0928001e9a42b4cf5b2f9150a6056369",
+    "semantic_hash": ""
+  },
+  "Core/Support/ShelfTextIndex.swift": {
+    "mtime": 1796295592.7602296,
+    "seen": 1796298131.2366889,
+    "ast_hash": "c58ee973fc00f9b5eff3222d032778ff",
+    "semantic_hash": ""
+  },
+  "Platform/Shelf/ShelfTextRecognizer.swift": {
+    "mtime": 1796295633.4180646,
+    "seen": 1796298131.2368908,
+    "ast_hash": "0fd60929b6cbcae0ba83ec4b60d35f49",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/ShelfSearchTests.swift": {
+    "mtime": 1796297015.014855,
+    "seen": 1796298131.237254,
+    "ast_hash": "964b7ada214600c84cc1cb36a68228e1",
     "semantic_hash": ""
   }
 }

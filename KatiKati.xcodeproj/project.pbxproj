@@ -695,6 +695,20 @@
 		5D000000000000000000B0J1 /* ShelfTrays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0J0 /* ShelfTrays.swift */; };
 		5D000000000000000000B0J2 /* ShelfTrays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0J0 /* ShelfTrays.swift */; };
 		5D000000000000000000B0K1 /* ShelfTraysTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0K0 /* ShelfTraysTests.swift */; };
+		5D000000000000000000B0L1 /* ShelfWatchFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0L0 /* ShelfWatchFolders.swift */; };
+		5D000000000000000000B0L2 /* ShelfWatchFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0L0 /* ShelfWatchFolders.swift */; };
+		5D000000000000000000B0M1 /* ShelfWatchService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0M0 /* ShelfWatchService.swift */; };
+		5D000000000000000000B0N1 /* ShelfWatchFoldersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0N0 /* ShelfWatchFoldersTests.swift */; };
+		5D000000000000000000B0P1 /* ShelfTags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0P0 /* ShelfTags.swift */; };
+		5D000000000000000000B0P2 /* ShelfTags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0P0 /* ShelfTags.swift */; };
+		5D000000000000000000B0Q1 /* ShelfTagsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0Q0 /* ShelfTagsTests.swift */; };
+		5D000000000000000000B0R1 /* ShelfSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0R0 /* ShelfSearch.swift */; };
+		5D000000000000000000B0R2 /* ShelfSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0R0 /* ShelfSearch.swift */; };
+		5D000000000000000000B0S1 /* ShelfTextIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0S0 /* ShelfTextIndex.swift */; };
+		5D000000000000000000B0S2 /* ShelfTextIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0S0 /* ShelfTextIndex.swift */; };
+		5D000000000000000000B0T1 /* ShelfTextRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0T0 /* ShelfTextRecognizer.swift */; };
+		5D000000000000000000B0U1 /* ShelfOCRStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0U0 /* ShelfOCRStore.swift */; };
+		5D000000000000000000B0V1 /* ShelfSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0V0 /* ShelfSearchTests.swift */; };
 		5D000000000000000000A051 /* NotchDockChips.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000A050 /* NotchDockChips.swift */; };
 		5D000000000000000000A071 /* NotchEdgeStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000A070 /* NotchEdgeStyle.swift */; };
 		5D000000000000000000A072 /* NotchEdgeStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000A070 /* NotchEdgeStyle.swift */; };
@@ -2189,6 +2203,16 @@
 		5D000000000000000000B0I0 /* DayProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DayProgressTests.swift; path = Tests/Unit/DayProgressTests.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B0J0 /* ShelfTrays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfTrays.swift; path = Core/Support/ShelfTrays.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B0K0 /* ShelfTraysTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfTraysTests.swift; path = Tests/Unit/ShelfTraysTests.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0L0 /* ShelfWatchFolders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfWatchFolders.swift; path = Core/Support/ShelfWatchFolders.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0M0 /* ShelfWatchService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfWatchService.swift; path = App/Composition/ShelfWatchService.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0N0 /* ShelfWatchFoldersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfWatchFoldersTests.swift; path = Tests/Unit/ShelfWatchFoldersTests.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0P0 /* ShelfTags.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfTags.swift; path = Core/Support/ShelfTags.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0Q0 /* ShelfTagsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfTagsTests.swift; path = Tests/Unit/ShelfTagsTests.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0R0 /* ShelfSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfSearch.swift; path = Core/Support/ShelfSearch.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0S0 /* ShelfTextIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfTextIndex.swift; path = Core/Support/ShelfTextIndex.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0T0 /* ShelfTextRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfTextRecognizer.swift; path = Platform/Shelf/ShelfTextRecognizer.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0U0 /* ShelfOCRStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfOCRStore.swift; path = App/Composition/ShelfOCRStore.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0V0 /* ShelfSearchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfSearchTests.swift; path = Tests/Unit/ShelfSearchTests.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000A040 /* StorageScanMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StorageScanMathTests.swift; path = Tests/Unit/StorageScanMathTests.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000101 /* NotchProductivityPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchProductivityPageView.swift; path = App/Scenes/Notch/NotchProductivityPageView.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000121 /* NotchFallbackPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchFallbackPlan.swift; path = Core/Support/NotchFallbackPlan.swift; sourceTree = SOURCE_ROOT; };
@@ -3071,6 +3095,7 @@
 				A00000000000000000009260 /* FileItemMenuBuilder.swift */,
 				A00000000000000000009910 /* FileMover.swift */,
 				A00000000000000000009310 /* ShelfStore.swift */,
+				5D000000000000000000B0M0 /* ShelfWatchService.swift */,
 				A00000000000000000009500 /* KeptAppStore.swift */,
 				A00000000000000000009510 /* RunningApplicationStore.swift */,
 				A00000000000000000009520 /* AppMembershipController.swift */,
@@ -3480,6 +3505,9 @@
 				A0000000000000000000ACC0 /* NonConstrainingPanelTests.swift */,
 				F1C0DE00000000000000BB01 /* DisplayModeCatalogTests.swift */,
 				C0FFEE000000000000000902 /* NowPlayingServiceTests.swift */,
+				5D000000000000000000B0N0 /* ShelfWatchFoldersTests.swift */,
+				5D000000000000000000B0Q0 /* ShelfTagsTests.swift */,
+				5D000000000000000000B0V0 /* ShelfSearchTests.swift */,
 			);
 			path = Unit;
 			sourceTree = "<group>";
@@ -3639,6 +3667,10 @@
 				D10000000000000000000065 /* StripBlockLanding.swift */,
 				C0FFEE000000000000000341 /* DisplayModeCatalog.swift */,
 				C0FFEE000000000000000361 /* DisplayArrangement.swift */,
+				5D000000000000000000B0L0 /* ShelfWatchFolders.swift */,
+				5D000000000000000000B0P0 /* ShelfTags.swift */,
+				5D000000000000000000B0R0 /* ShelfSearch.swift */,
+				5D000000000000000000B0S0 /* ShelfTextIndex.swift */,
 			);
 			path = Support;
 			sourceTree = "<group>";
@@ -4475,6 +4507,13 @@
 				5D000000000000000000B0F1 /* LiveEventMatrix.swift in Sources */,
 				5D000000000000000000B0H1 /* DayProgress.swift in Sources */,
 				5D000000000000000000B0J1 /* ShelfTrays.swift in Sources */,
+				5D000000000000000000B0L1 /* ShelfWatchFolders.swift in Sources */,
+				5D000000000000000000B0P1 /* ShelfTags.swift in Sources */,
+				5D000000000000000000B0R1 /* ShelfSearch.swift in Sources */,
+				5D000000000000000000B0S1 /* ShelfTextIndex.swift in Sources */,
+				5D000000000000000000B0T1 /* ShelfTextRecognizer.swift in Sources */,
+				5D000000000000000000B0U1 /* ShelfOCRStore.swift in Sources */,
+				5D000000000000000000B0M1 /* ShelfWatchService.swift in Sources */,
 				5D000000000000000000B071 /* NotchDownloadsPage.swift in Sources */,
 				5D000000000000000000A051 /* NotchDockChips.swift in Sources */,
 				5D000000000000000000A061 /* NotchEventCard.swift in Sources */,
@@ -4941,6 +4980,13 @@
 				5D000000000000000000B0I1 /* DayProgressTests.swift in Sources */,
 				5D000000000000000000B0J2 /* ShelfTrays.swift in Sources */,
 				5D000000000000000000B0K1 /* ShelfTraysTests.swift in Sources */,
+				5D000000000000000000B0L2 /* ShelfWatchFolders.swift in Sources */,
+				5D000000000000000000B0N1 /* ShelfWatchFoldersTests.swift in Sources */,
+				5D000000000000000000B0P2 /* ShelfTags.swift in Sources */,
+				5D000000000000000000B0Q1 /* ShelfTagsTests.swift in Sources */,
+				5D000000000000000000B0R2 /* ShelfSearch.swift in Sources */,
+				5D000000000000000000B0S2 /* ShelfTextIndex.swift in Sources */,
+				5D000000000000000000B0V1 /* ShelfSearchTests.swift in Sources */,
 				DC000000000000000000C012 /* DevCacheCatalog.swift in Sources */,
 				DC000000000000000000C041 /* DevCacheCatalogTests.swift in Sources */,
 				DE000000000000000000E012 /* DownloadEnginePolicy.swift in Sources */,

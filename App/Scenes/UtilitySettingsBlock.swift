@@ -344,6 +344,24 @@ struct ShelfSettingsBlock: View {
     @AppStorage(ShelfPolicy.showTextExcerptKey) private var showTextExcerpt = true
     @AppStorage(ShelfPolicy.notchAutoOpenOnDragKey) private var notchAutoOpenOnDrag = true
     @AppStorage(ShelfPolicy.syncNotchTrayKey) private var syncNotchTray = true
+    /// Phase 9.2 — folders whose new files land on the shelf, read from the same preference the service uses.
+    @State private var watchedFolders = ShelfWatchFolders.load()
+
+    private func updateWatchedFolders(_ folders: [ShelfWatchFolder]) {
+        watchedFolders = folders
+        ShelfWatchFolders.save(folders)
+        NotificationCenter.default.post(name: ShelfWatchService.changed, object: nil)
+    }
+
+    private func pickWatchFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.prompt = String(localized: "Add Folder…")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        updateWatchedFolders(ShelfWatchFolders.adding(url.path, to: watchedFolders))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: SettingsMetrics.sectionSpacing) {
@@ -403,6 +421,35 @@ struct ShelfSettingsBlock: View {
                     isOn: Binding(get: { fixedSpaces }, set: { confirmFixedSpaces($0) }),
                     note: Text("Stops macOS from rearranging Spaces by most recent use, so they stay in the order you made them. The Dock restarts once. Turning this off puts your earlier setting back.")
                 )
+            }
+            SettingsCard(Text("Watched Folders")) {
+                if watchedFolders.isEmpty {
+                    SettingsRow(Text("No watched folders")) { EmptyView() }
+                } else {
+                    ForEach(watchedFolders) { folder in
+                        SettingsRow(Text(verbatim: folder.name)) {
+                            HStack(spacing: 8) {
+                                Text(verbatim: folder.path)
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                                    .truncationMode(.middle)
+                                Button("Remove") { updateWatchedFolders(ShelfWatchFolders.removing(folder.id, from: watchedFolders)) }
+                                    .buttonStyle(SettingsGelButtonStyle())
+                                    .controlSize(.small)
+                            }
+                        }
+                        SettingsDivider()
+                    }
+                }
+                SettingsRow(Text("Add Folder…")) {
+                    Button("Add Folder…") { pickWatchFolder() }
+                        .buttonStyle(SettingsGelButtonStyle())
+                        .controlSize(.small)
+                        .disabled(watchedFolders.count >= ShelfWatchFolders.maxFolders)
+                }
+                SettingsDivider()
+                SettingsRow(Text("New files in these folders appear on the Shelf.")) { EmptyView() }
             }
             SettingsCard(Text("How to Use Shelf & File Tray")) {
                 HStack(alignment: .top, spacing: 10) {

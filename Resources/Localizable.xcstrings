@@ -1,6 +1,139 @@
 {
   "sourceLanguage": "en",
   "strings": {
+  "Tags": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "الوسوم" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Tags" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Tags" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Etiquetas" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Etiquetas" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Étiquettes" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Etichette" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "タグ" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "태그" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Labels" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Etiquetas" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Etiquetas" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Теги" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "标签" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "標籤" } }
+    }
+  },
+  "New Tag…": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "وسم جديد…" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Neuer Tag…" } },
+      "en": { "stringUnit": { "state": "translated", "value": "New Tag…" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Nueva etiqueta…" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Nueva etiqueta…" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Nouvelle étiquette…" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Nuova etichetta…" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "新規タグ…" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "새 태그…" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Nieuw label…" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Nova etiqueta…" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Nova etiqueta…" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Новый тег…" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "新建标签…" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "新增標籤…" } }
+    }
+  },
+  "Tag Name": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "اسم الوسم" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Tag-Name" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Tag Name" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Nombre de la etiqueta" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Nombre de la etiqueta" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Nom de l’étiquette" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Nome etichetta" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "タグ名" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "태그 이름" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Labelnaam" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Nome da etiqueta" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Nome da etiqueta" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Имя тега" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "标签名称" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "標籤名稱" } }
+    }
+  },
+  "All Items": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "كل العناصر" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Alle Objekte" } },
+      "en": { "stringUnit": { "state": "translated", "value": "All Items" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Todos los elementos" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Todos los elementos" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Tous les éléments" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Tutti gli elementi" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "すべての項目" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "모든 항목" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Alle items" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Todos os itens" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Todos os itens" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Все элементы" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "所有项目" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "所有項目" } }
+    }
+  },
+  "Watched Folders": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "المجلدات المراقَبة" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Überwachte Ordner" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Watched Folders" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Carpetas vigiladas" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Carpetas vigiladas" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Dossiers surveillés" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Cartelle controllate" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "監視フォルダ" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "감시 폴더" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Gecontroleerde mappen" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Pastas monitoradas" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Pastas vigiadas" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Отслеживаемые папки" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "监视的文件夹" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "監視的資料夾" } }
+    }
+  },
+  "No watched folders": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "لا توجد مجلدات مراقَبة" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Keine überwachten Ordner" } },
+      "en": { "stringUnit": { "state": "translated", "value": "No watched folders" } },
+      "es": { "stringUnit": { "state": "translated", "value": "No hay carpetas vigiladas" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "No hay carpetas vigiladas" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Aucun dossier surveillé" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Nessuna cartella controllata" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "監視フォルダはありません" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "감시 중인 폴더 없음" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Geen gecontroleerde mappen" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Nenhuma pasta monitorada" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Nenhuma pasta vigiada" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Нет отслеживаемых папок" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "没有监视的文件夹" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "沒有監視的資料夾" } }
+    }
+  },
+  "New files in these folders appear on the Shelf.": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "تظهر الملفات الجديدة في هذه المجلدات على الرف." } },
+      "de": { "stringUnit": { "state": "translated", "value": "Neue Dateien in diesen Ordnern erscheinen in der Ablage." } },
+      "en": { "stringUnit": { "state": "translated", "value": "New files in these folders appear on the Shelf." } },
+      "es": { "stringUnit": { "state": "translated", "value": "Los archivos nuevos de estas carpetas aparecen en el estante." } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Los archivos nuevos de estas carpetas aparecen en el estante." } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Les nouveaux fichiers de ces dossiers apparaissent sur l’étagère." } },
+      "it": { "stringUnit": { "state": "translated", "value": "I nuovi file in queste cartelle compaiono sul vassoio." } },
+      "ja": { "stringUnit": { "state": "translated", "value": "これらのフォルダに追加された新しいファイルはシェルフに表示されます。" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "이 폴더의 새 파일이 선반에 표시됩니다." } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Nieuwe bestanden in deze mappen verschijnen op de plank." } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Novos arquivos nessas pastas aparecem na bandeja." } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Novos ficheiros nestas pastas aparecem na prateleira." } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Новые файлы в этих папках появляются на полке." } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "这些文件夹中的新文件会出现在暂存架上。" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "這些資料夾中的新檔案會出現在暫存架上。" } }
+    }
+  },
   "Audio & Video": {
     "localizations": {
       "ar": { "stringUnit": { "state": "translated", "value": "\u0627\u0644\u0635\u0648\u062a \u0648\u0627\u0644\u0641\u064a\u062f\u064a\u0648" } },
