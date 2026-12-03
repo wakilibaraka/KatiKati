@@ -21,6 +21,19 @@ struct SideDeckConfig: Equatable, Sendable {
         case centered
     }
 
+    enum SizePreset: String, CaseIterable, Sendable {
+        case compact, standard, expanded, fullScreen
+
+        var next: Self {
+            switch self {
+            case .compact: return .standard
+            case .standard: return .expanded
+            case .expanded: return .fullScreen
+            case .fullScreen: return .compact
+            }
+        }
+    }
+
     /// Pure geometry description of a macOS or KatiKati Dock strip on one display.
     struct DockObstacle: Equatable, Sendable {
         enum Edge: String, Equatable, Sendable { case bottom, left, right }
@@ -42,6 +55,7 @@ struct SideDeckConfig: Equatable, Sendable {
     }
 
     static let defaultsKey = "com.katikati.sidedeck.prefs.v1"
+    static let sizePresetKey = defaultsKey + ".sizePreset"
     static let migrationKey = "com.katikati.migration.sidedeck.v1"
     static let widthRange: ClosedRange<CGFloat> = 360...560
     static let dwellRange: ClosedRange<Double> = 0.08...0.6
@@ -59,6 +73,7 @@ struct SideDeckConfig: Equatable, Sendable {
 
     var side: Side
     var width: CGFloat
+    var sizePreset: SizePreset
     /// Edge activation (a resting handle that opens on hover) is opt-in, exactly like the poll it replaces.
     var edgeActivation: Bool
     /// How long the pointer must rest on the handle before the deck opens.
@@ -77,9 +92,10 @@ struct SideDeckConfig: Equatable, Sendable {
     init(side: Side = .left, width: CGFloat = 400, edgeActivation: Bool = false, dwell: Double = 0.18,
          identityStrip: Bool = false, mergedWeatherHandle: Bool = false,
          defaultTab: SideDeckTab = .dashboard, verticalDockCollision: VerticalDockCollision = .inward,
-         pinnedDisplayUUID: String? = nil) {
+         pinnedDisplayUUID: String? = nil, sizePreset: SizePreset = .standard) {
         self.side = side
         self.width = min(max(width, Self.widthRange.lowerBound), Self.widthRange.upperBound)
+        self.sizePreset = sizePreset
         self.edgeActivation = edgeActivation
         self.dwell = min(max(dwell, Self.dwellRange.lowerBound), Self.dwellRange.upperBound)
         self.identityStrip = identityStrip
@@ -157,7 +173,17 @@ struct SideDeckConfig: Equatable, Sendable {
         }
 
         let maxW = max(Self.widthRange.lowerBound, safe.width - 2 * edgeGap)
-        let width = min(min(max(self.width, Self.widthRange.lowerBound), maxW), safe.width)
+        let targetWidth: CGFloat
+        switch sizePreset {
+        case .compact: targetWidth = Self.widthRange.lowerBound
+        case .standard: targetWidth = min(max(width, Self.widthRange.lowerBound), Self.widthRange.upperBound)
+        case .expanded:
+            let twoColumnPanelWidth = Self.twoColumnMinimum + SideDeckMetrics.chromeWidth
+                + (identityStrip ? SideDeckMetrics.identityStripChromeWidth : 0)
+            targetWidth = min(920, max(safe.width * 0.68, twoColumnPanelWidth))
+        case .fullScreen: targetWidth = max(0, safe.width - 2 * edgeGap)
+        }
+        let width = min(targetWidth, maxW, safe.width)
         let top = min(Self.topInset, max(0, safe.height / 4))
         let bottom = hasVisibleBottomDock ? 0 : min(Self.bottomInset, max(0, safe.height / 4))
         // RS-6: never shorter than the floor the rail is proved at, and never taller than the display it hangs on.
@@ -221,8 +247,9 @@ struct SideDeckConfig: Equatable, Sendable {
     /// RS-1: the same breakpoints, fed the panel width the shell actually stores, through `SideDeckMetrics`.
     /// The view used to subtract `60 + 12 + 32` by hand; one rail-width change would have desynced the grids
     /// from the column they are drawn beside.
-    static func columns(forPanelWidth width: CGFloat) -> Int {
-        columns(forContentWidth: width - SideDeckMetrics.chromeWidth)
+    static func columns(forPanelWidth width: CGFloat, identityStrip: Bool = false) -> Int {
+        let strip = identityStrip ? SideDeckMetrics.identityStripChromeWidth : 0
+        return columns(forContentWidth: width - SideDeckMetrics.chromeWidth - strip)
     }
 
     // MARK: - Motion
@@ -256,13 +283,15 @@ struct SideDeckConfig: Equatable, Sendable {
                 ?? standard.mergedWeatherHandle,
             defaultTab: rawTab ?? standard.defaultTab,
             verticalDockCollision: rawCollision ?? standard.verticalDockCollision,
-            pinnedDisplayUUID: defaults.string(forKey: defaultsKey + ".pinnedDisplayUUID")
+            pinnedDisplayUUID: defaults.string(forKey: defaultsKey + ".pinnedDisplayUUID"),
+            sizePreset: defaults.string(forKey: sizePresetKey).flatMap(SizePreset.init(rawValue:)) ?? .standard
         )
     }
 
     func write(to defaults: UserDefaults = .standard) {
         defaults.set(side.rawValue, forKey: Self.defaultsKey + ".side")
         defaults.set(Double(width), forKey: Self.defaultsKey + ".width")
+        defaults.set(sizePreset.rawValue, forKey: Self.sizePresetKey)
         defaults.set(edgeActivation, forKey: Self.defaultsKey + ".edgeActivation")
         defaults.set(dwell, forKey: Self.defaultsKey + ".dwell")
         defaults.set(identityStrip, forKey: Self.defaultsKey + ".identityStrip")
@@ -342,6 +371,8 @@ enum SideDeckMetrics {
     static let panelPadding: CGFloat = 16
     /// Rail + gap + the shell's horizontal padding on both sides — the chrome a grid never gets to use.
     static let chromeWidth = railWidth + railGap + panelPadding * 2
+    static let identityStripWidth: CGFloat = 26
+    static let identityStripChromeWidth = identityStripWidth + railGap
 }
 
 // MARK: - Morph (RS-5)

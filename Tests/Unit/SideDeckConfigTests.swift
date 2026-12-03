@@ -2,6 +2,57 @@ import XCTest
 @testable import KatiKati
 
 final class SideDeckConfigTests: XCTestCase {
+    func testSizePresetsRoundTripAndCycle() throws {
+        let suite = "SideDeckConfigTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertEqual(SideDeckConfig.stored(in: defaults).sizePreset, .standard)
+        let presets = SideDeckConfig.SizePreset.allCases
+        for (index, preset) in presets.enumerated() {
+            SideDeckConfig(width: 470, sizePreset: preset).write(to: defaults)
+            XCTAssertEqual(SideDeckConfig.stored(in: defaults).sizePreset, preset)
+            XCTAssertEqual(SideDeckConfig.stored(in: defaults).width, 470)
+            XCTAssertEqual(preset.next, presets[(index + 1) % presets.count])
+        }
+    }
+
+    func testPresetResizeClearsVisibleDocksAndAutoHideLane() {
+        let display = CGRect(x: 0, y: 0, width: 1150, height: 900)
+        let docks: [SideDeckConfig.DockObstacle] = [
+            .init(edge: .left, frame: CGRect(x: 0, y: 0, width: 120, height: 900), magnificationPad: 16),
+            .init(edge: .bottom, frame: CGRect(x: 0, y: 0, width: 1150, height: 60)),
+            .init(edge: .right, frame: .zero, autoHide: true)
+        ]
+        let frames = SideDeckConfig.SizePreset.allCases.map { preset in
+            SideDeckConfig(identityStrip: true, sizePreset: preset).panelFrame(in: display, dockObstacles: docks)
+        }
+        XCTAssertEqual(frames[0].width, 360)
+        XCTAssertEqual(frames[1].width, 400)
+        XCTAssertGreaterThan(frames[2].width, frames[1].width)
+        XCTAssertGreaterThan(frames[3].width, frames[2].width)
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: frames[2].width, identityStrip: true), 2)
+        for frame in frames {
+            XCTAssertGreaterThanOrEqual(frame.minX, 150)
+            XCTAssertLessThanOrEqual(frame.maxX, 1144)
+            XCTAssertGreaterThanOrEqual(frame.minY, 74)
+        }
+        let narrow = CGRect(x: 0, y: 0, width: 320, height: 900)
+        for preset in SideDeckConfig.SizePreset.allCases {
+            let frame = SideDeckConfig(sizePreset: preset).panelFrame(in: narrow, dockObstacles: docks)
+            XCTAssertGreaterThanOrEqual(frame.minX, 150)
+            XCTAssertLessThanOrEqual(frame.maxX, 314)
+        }
+    }
+
+    func testColumnBreakpointsAccountForIdentityStrip() {
+        let twoColumns = SideDeckConfig.twoColumnMinimum + SideDeckMetrics.chromeWidth
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: twoColumns), 2)
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: twoColumns, identityStrip: true), 1)
+        XCTAssertEqual(SideDeckConfig.columns(
+            forPanelWidth: twoColumns + SideDeckMetrics.identityStripChromeWidth, identityStrip: true
+        ), 2)
+    }
+
     func testDefaultsMatchTheDeckAsItShips() {
         let config = SideDeckConfig.standard
         XCTAssertEqual(config.side, .left)
