@@ -117,6 +117,25 @@ final class WijetiBridgeTests: XCTestCase {
                                                wijetiRunning: false), .katiKati)
         XCTAssertEqual(BridgeArbitration.owner(of: .wallpaper, katiKati: nil, wijeti: claimed,
                                                wijetiRunning: true), .conflict)
+        XCTAssertEqual(BridgeArbitration.owner(of: .wallpaper, katiKati: nil, wijeti: claimed,
+                                               wijetiRunning: false), .katiKati)
+    }
+
+    func testBridgeFileWriteSetsRestrictivePermissionsAndLeavesNoTempFiles() throws {
+        let nestedDir = paths.directory.appendingPathComponent("nested-bridge", isDirectory: true)
+        let stateURL = nestedDir.appendingPathComponent("wijeti-state.json")
+        let file = BridgeFile(url: stateURL)
+
+        try file.write(WijetiBridgeState(peer: peer(42, BridgeContract.wijetiBundleID)))
+        try file.write(WijetiBridgeState(peer: peer(43, BridgeContract.wijetiBundleID)))
+
+        let dirAttrs = try FileManager.default.attributesOfItem(atPath: nestedDir.path)
+        let fileAttrs = try FileManager.default.attributesOfItem(atPath: stateURL.path)
+        XCTAssertEqual((dirAttrs[.posixPermissions] as? NSNumber)?.intValue, 0o700)
+        XCTAssertEqual((fileAttrs[.posixPermissions] as? NSNumber)?.intValue, 0o600)
+
+        let entries = try FileManager.default.contentsOfDirectory(atPath: nestedDir.path)
+        XCTAssertEqual(entries, ["wijeti-state.json"])
     }
 
     func testRouterRoundTrips() {

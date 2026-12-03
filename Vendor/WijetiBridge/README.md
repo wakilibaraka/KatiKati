@@ -46,8 +46,8 @@ dictionary.
 - **An owner always exists.** `BridgeArbitration.owner(of:katiKati:wijeti:wijetiRunning:)` gives
   Wijeti a surface only when KatiKati delegated it, Wijeti claimed it and Wijeti is running. A quit
   or crashed Wijeti falls back to KatiKati, so no surface is ever ownerless. `(delegated: false,
-  claimed: true)` is `.conflict`: a bug signal, and the shell keeps painting so the desktop is
-  never blank.
+  claimed: true)` is `.conflict` while Wijeti is running (a bug signal where the shell keeps
+  painting so the desktop is never blank), and falls back to `.katiKati` once Wijeti stops.
 - **Unknown fields survive.** `BridgeFile.write` merges the encoded model over the raw JSON already
   on disk, so a newer peer's keys are not dropped by an older reader.
 

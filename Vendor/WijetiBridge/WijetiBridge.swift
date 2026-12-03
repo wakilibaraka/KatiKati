@@ -612,7 +612,7 @@ public enum BridgeArbitration {
         switch (delegated, claimed) {
         case (true, true): return wijetiRunning ? .wijeti : .katiKati
         case (true, false): return .katiKati
-        case (false, true): return .conflict
+        case (false, true): return wijetiRunning ? .conflict : .katiKati
         case (false, false): return .katiKati
         }
     }
@@ -697,10 +697,26 @@ public struct BridgeFile: Sendable {
         var merged = existing
         for (key, value) in fresh { merged[key] = value }
         let data = try JSONSerialization.data(withJSONObject: merged, options: [.prettyPrinted, .sortedKeys])
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
-                                                withIntermediateDirectories: true)
-        try data.write(to: url, options: .atomic)
-        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        let parent = url.deletingLastPathComponent()
+        try FileManager.default.createDirectory(
+            at: parent,
+            withIntermediateDirectories: true,
+            attributes: [.posixPermissions: 0o700]
+        )
+        let tempURL = parent.appendingPathComponent(".\(url.lastPathComponent).\(UUID().uuidString).tmp")
+        defer { try? FileManager.default.removeItem(at: tempURL) }
+        guard FileManager.default.createFile(
+            atPath: tempURL.path,
+            contents: data,
+            attributes: [.posixPermissions: 0o600]
+        ) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        if FileManager.default.fileExists(atPath: url.path) {
+            _ = try FileManager.default.replaceItemAt(url, withItemAt: tempURL)
+        } else {
+            try FileManager.default.moveItem(at: tempURL, to: url)
+        }
     }
 
     public func remove() throws {
