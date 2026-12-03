@@ -9749,11 +9749,10 @@
     "semantic_hash": ""
   },
   "Resources/SettingsSearchContent.json": {
-    "mtime": 1796048752.3591046,
-    "seen": 1796236617.653328,
-    "ast_hash": "5f75cd09f8499d806b68e424706f5a40",
-    "semantic_hash": "5f75cd09f8499d806b68e424706f5a40",
-    "ast_empty": true
+    "mtime": 1796298857.59635,
+    "seen": 1796298913.962794,
+    "ast_hash": "b95b25d073ce7191608975e3009b0f4f",
+    "semantic_hash": ""
   },
   "Scripts/generate_settings_search.py": {
     "mtime": 1796048751.5354285,
