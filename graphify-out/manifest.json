@@ -1008,9 +1008,9 @@
     "semantic_hash": "76901a4b3d6e8bfc6ff0eba7825639ae"
   },
   "App/Scenes/Notch/NotchMusicPanel.swift": {
-    "mtime": 1796257725.695946,
-    "seen": 1796258392.494493,
-    "ast_hash": "f2456c07f2c16476221e58369d2e598f",
+    "mtime": 1796258463.900698,
+    "seen": 1796259777.973721,
+    "ast_hash": "b0dab0ea72751a559404955b42107345",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchNotificationsPageView.swift": {
@@ -2124,10 +2124,10 @@
     "semantic_hash": "5ef49b9cf559c215a1fab55ba663e340"
   },
   "Core/Support/NowPlayingService.swift": {
-    "mtime": 1795977540.2685094,
-    "seen": 1796236617.652853,
-    "ast_hash": "425fa1eb8b03d5b5a4bcde4f5f5ce02a",
-    "semantic_hash": "425fa1eb8b03d5b5a4bcde4f5f5ce02a"
+    "mtime": 1796258448.6322548,
+    "seen": 1796259777.973977,
+    "ast_hash": "aae5cac128e0d9c24fa63fff4760b4e2",
+    "semantic_hash": ""
   },
   "Core/Support/PDFReducePlan.swift": {
     "mtime": 1796234040.6366737,
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796256948.1959984,
-    "seen": 1796257016.61334,
-    "ast_hash": "d23f0077e91ffe7a2054606f322fb80c",
+    "mtime": 1796259583.3829594,
+    "seen": 1796259777.974734,
+    "ast_hash": "47dba9ee5fce227c0db89d56f25c3373",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -11565,6 +11565,18 @@
     "mtime": 1796257538.9505708,
     "seen": 1796258392.495399,
     "ast_hash": "f94a5e163f13b99424221ee392c2b925",
+    "semantic_hash": ""
+  },
+  "Core/Support/LyricsLookup.swift": {
+    "mtime": 1796258432.8879323,
+    "seen": 1796259777.9739351,
+    "ast_hash": "78fb508fa9ee85cc446043865c251b57",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/LyricsLookupTests.swift": {
+    "mtime": 1796258433.8224506,
+    "seen": 1796259777.974303,
+    "ast_hash": "8eca276bb9243ba45df76ab64060fd15",
     "semantic_hash": ""
   }
 }
