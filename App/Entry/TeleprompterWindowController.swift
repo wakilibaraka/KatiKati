@@ -16,11 +16,12 @@ final class TeleprompterWindowController: NSObject, NSWindowDelegate {
             w.title = String(localized: "Teleprompter")
             w.level = .floating
             w.isReleasedWhenClosed = false
-            w.sharingType = .none
             w.delegate = self
             w.hidesOnDeactivate = false
             w.backgroundColor = .black
-            w.contentView = NSHostingView(rootView: TeleprompterView(presenter: presenter))
+            w.contentView = NSHostingView(rootView: TeleprompterView(presenter: presenter, onHide: { [weak self] in
+                self?.hide()
+            }))
             w.setFrameAutosaveName("KatiKatiTeleprompter")
             w.center()
             window = w

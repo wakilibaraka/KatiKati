@@ -5,9 +5,10 @@ import SwiftUI
 
 struct NotchTeleprompterPageView: View {
     @State private var presenter = UUID()
+    let onHide: () -> Void
 
     var body: some View {
-        TeleprompterView(presenter: presenter, compact: true)
+        TeleprompterView(presenter: presenter, compact: true, onHide: onHide)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(NotchDesignSpec.cardPadding)
             .background(

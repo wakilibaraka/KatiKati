@@ -104,6 +104,27 @@ final class TeleprompterTests: XCTestCase {
         XCTAssertTrue(gate.allowsAdvance(at: 2))
     }
 
+    @MainActor
+    func testHidePausesTheActivePresenterAndPreservesTheCursor() {
+        let suite = "TeleprompterHideTests.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = TeleprompterModel(defaults: defaults)
+        let active = UUID()
+        let inactive = UUID()
+        model.script = "First cue. Second cue."
+        model.present(active)
+        model.present(inactive)
+        model.jump(toCharacter: 11)
+        model.togglePlay(from: active)
+        model.hidePrompter(from: inactive)
+        XCTAssertTrue(model.isPlaying)
+        model.hidePrompter(from: active)
+        XCTAssertFalse(model.isPlaying)
+        XCTAssertFalse(model.isListening)
+        XCTAssertEqual(model.cursor.character, 11)
+    }
+
     func testCursorKeepsTheSameCharacterAcrossReflow() {
         let script = "One two three four five six seven"
         var cursor = TeleprompterCursor()

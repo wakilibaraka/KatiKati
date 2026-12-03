@@ -58,7 +58,7 @@ struct NotchHomeView: View {
                 case .peripherals:
                     NotchPeripheralsPageView()
                 case .teleprompter:
-                    NotchTeleprompterPageView()
+                    NotchTeleprompterPageView { model.collapse() }
                 case .cameraMirror:
                     NotchMirrorPageView()
                 case .studioHub:

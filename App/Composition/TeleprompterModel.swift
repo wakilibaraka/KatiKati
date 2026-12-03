@@ -173,8 +173,8 @@ final class TeleprompterModel: ObservableObject {
     }
 
     /// Explicit hide: stop playback and drop the microphone before the view hides itself.
-    func hidePrompter() {
-        pause()
+    func hidePrompter(from id: UUID) {
+        if activePresenter == id { pause() }
     }
 
     private func requestVoicePace() {

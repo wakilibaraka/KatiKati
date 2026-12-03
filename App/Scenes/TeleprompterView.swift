@@ -152,6 +152,7 @@ struct TeleprompterView: View {
     @ObservedObject var model = TeleprompterModel.shared
     let presenter: UUID
     var compact = false
+    let onHide: () -> Void
     @State private var editing = false
     @StateObject private var reader = LinkReaderModel()
 
@@ -219,16 +220,26 @@ struct TeleprompterView: View {
                     editing.toggle()
                     if playsHere { model.pause() }
                 }
-                Button { model.hidePrompter(); TeleprompterWindowController.shared.hide() } label: { Image(systemName: "eye.slash") }
-                    .accessibilityLabel(Text("Hide Prompter"))
+                Button(action: hide) {
+                    Label("Hide Prompter", systemImage: "eye.slash")
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                }
             } else {
                 Spacer(minLength: 0)
                 Button { TeleprompterWindowController.shared.show() } label: { Image(systemName: "rectangle.expand.vertical") }
                     .accessibilityLabel(Text("Open Teleprompter Window"))
+                Button(action: hide) { Image(systemName: "eye.slash") }
+                    .accessibilityLabel(Text("Hide Prompter"))
+                    .help(Text("Hide Prompter"))
             }
         }
         .buttonStyle(.plain)
         .font(.system(size: 13))
+    }
+
+    private func hide() {
+        model.hidePrompter(from: presenter)
+        onHide()
     }
 
     private var readerSettings: some View {
@@ -258,40 +269,43 @@ struct TeleprompterView: View {
         .font(.system(size: 11))
     }
 
-    /// Phase 6.3 — reading-line position, wrap width, text colour and section jumps, all on the same
-    /// shared model so the notch and the floating window stay in step.
     private var studioSettings: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "text.alignleft").accessibilityHidden(true)
-            Slider(value: $model.readingLine, in: 0.2...0.6) { Text("Reading Line") }
-                .labelsHidden().frame(width: 80)
-                .accessibilityLabel(Text("Reading Line"))
-            Image(systemName: "arrow.left.and.right").accessibilityHidden(true)
-            Slider(value: $model.wrapWidth, in: 0.4...1) { Text("Wrap Width") }
-                .labelsHidden().frame(width: 80)
-                .accessibilityLabel(Text("Wrap Width"))
+        HStack(alignment: .bottom, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Reading Line").lineLimit(1).minimumScaleFactor(0.75).accessibilityHidden(true)
+                Slider(value: $model.readingLine, in: 0.2...0.6) { Text("Reading Line") }
+                    .labelsHidden()
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Wrap Width").lineLimit(1).minimumScaleFactor(0.75).accessibilityHidden(true)
+                Slider(value: $model.wrapWidth, in: 0.4...1) { Text("Wrap Width") }
+                    .labelsHidden()
+            }
             ColorPicker(selection: Binding(
                 get: { Color(teleprompterHex: model.textColorHex) },
                 set: { model.textColorHex = $0.teleprompterHex }
             ), supportsOpacity: false) { Image(systemName: "paintpalette") }
                 .labelsHidden()
                 .accessibilityLabel(Text("Text Color"))
-            if !TeleprompterSections.parse(model.script).isEmpty { sectionMenu }
-            Spacer(minLength: 0)
+                .help(Text("Text Color"))
+            sectionMenu
         }
         .font(.system(size: 11))
     }
 
     private var sectionMenu: some View {
-        Menu {
-            ForEach(Array(TeleprompterSections.parse(model.script).enumerated()), id: \.offset) { _, section in
+        let sections = model.document.sections
+        return Menu {
+            ForEach(sections, id: \.character) { section in
                 Button(section.title) { model.jump(toCharacter: section.character) }
             }
         } label: {
-            Image(systemName: "list.bullet")
+            Label("Section Markers", systemImage: "list.bullet")
+                .lineLimit(1).minimumScaleFactor(0.75)
         }
         .menuStyle(.borderlessButton)
-        .accessibilityLabel(Text("Sections"))
+        .accessibilityLabel(Text("Section Markers"))
+        .disabled(sections.isEmpty)
     }
 
     private var linkChips: some View {
