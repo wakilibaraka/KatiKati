@@ -29,7 +29,9 @@ struct NotchCalendarPanel: View {
             }
             weekStrip(date)
             if Calendar.current.isDateInToday(date) { dayProgress }
-            events(for: date)
+            TimelineView(.periodic(from: .now, by: 15)) { context in
+                events(for: date, now: context.date)
+            }
             Spacer(minLength: 0)
         }
         .onAppear { calendar.startEvents(requestAccess: false) }
@@ -90,9 +92,8 @@ struct NotchCalendarPanel: View {
     }
 
     @ViewBuilder
-    private func events(for date: Date) -> some View {
-        let isToday = Calendar.current.isDateInToday(date)
-        let now = Date()
+    private func events(for date: Date, now: Date) -> some View {
+        let isToday = Calendar.current.isDate(date, inSameDayAs: now)
         let upcoming = calendar.events.filter { !isToday || $0.isAllDay || $0.end > now }
         if calendar.eventsAccess == .unknown {
             Button("Connect Calendar") { calendar.startEvents() }
@@ -106,7 +107,10 @@ struct NotchCalendarPanel: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: next.title).font(.system(size: 12, weight: .semibold)).lineLimit(1)
                     if !next.isAllDay {
-                        Text(verbatim: next.start.formatted(date: .omitted, time: .shortened)).font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
+                        let time = next.start.formatted(date: .omitted, time: .shortened)
+                        let countdown = isToday ? EventTimeUntil.resolve(start: next.start, end: next.end, now: now).label : nil
+                        Text(verbatim: countdown.map { "\(time) · \($0)" } ?? time)
+                            .font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
                     }
                 }
                 Spacer(minLength: 0)

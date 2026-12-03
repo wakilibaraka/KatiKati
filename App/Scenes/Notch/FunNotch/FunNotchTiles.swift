@@ -197,18 +197,21 @@ struct FunNotchCalendarTile: View {
     var onOpen: () -> Void
     @ObservedObject private var calendar = ProductivityServices.shared.calendar
 
-    private var next: DockEvent? { calendar.upcoming.first }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            FunNotchTileHeader(kind: .calendar,
-                               trailing: next.map { $0.start.formatted(date: .omitted, time: .shortened) })
-            Text(verbatim: next?.title ?? String(localized: "No events today"))
-                .font(FunNotchTheme.label(10, weight: .semibold))
-                .foregroundStyle(.white.opacity(next == nil ? 0.45 : 0.95))
-                .lineLimit(2)
-            dayProgress
-            Spacer(minLength: 0)
+        TimelineView(.periodic(from: .now, by: 15)) { context in
+            let next = UpcomingEvents.select(calendar.upcoming, now: context.date, limit: 1).first
+            let countdown = next.flatMap {
+                EventTimeUntil.resolve(start: $0.start, end: $0.end, now: context.date).label
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                FunNotchTileHeader(kind: .calendar, trailing: countdown)
+                Text(verbatim: next?.title ?? String(localized: "No events today"))
+                    .font(FunNotchTheme.label(10, weight: .semibold))
+                    .foregroundStyle(.white.opacity(next == nil ? 0.45 : 0.95))
+                    .lineLimit(2)
+                dayProgress
+                Spacer(minLength: 0)
+            }
         }
         .padding(FunNotchTheme.cardPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

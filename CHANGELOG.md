@@ -4,6 +4,9 @@ All notable changes to KatiKati are documented in this file.
 
 ## [Unreleased]
 
+- FunNotch and Spacious show how soon the next calendar event starts and switch to Now while it is in progress.
+- Notch and Dock lyrics distinguish recordings by album and duration. Timed lyrics require a duration match, and a late cover image cannot replace the artwork on a different recording.
+
 ### Changed — modular notch
 
 - The shelf takes tags: name a tag on any item, give the same file several, and filter the tray to one tag while pins, order and every existing action stay put. Names are trimmed, case-insensitively unique, capped at 12 tags and 6 per item, and an item's tags go away with it. Four new labels are translated in all 15 locales.
