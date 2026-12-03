@@ -1008,9 +1008,9 @@
     "semantic_hash": "76901a4b3d6e8bfc6ff0eba7825639ae"
   },
   "App/Scenes/Notch/NotchMusicPanel.swift": {
-    "mtime": 1796258463.900698,
-    "seen": 1796259777.973721,
-    "ast_hash": "b0dab0ea72751a559404955b42107345",
+    "mtime": 1796260092.9905217,
+    "seen": 1796260107.418476,
+    "ast_hash": "ff9e140081ebbb236f4e3a59607860d9",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchNotificationsPageView.swift": {
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796259583.3829594,
-    "seen": 1796259777.974734,
-    "ast_hash": "47dba9ee5fce227c0db89d56f25c3373",
+    "mtime": 1796260030.0368264,
+    "seen": 1796260107.4194958,
+    "ast_hash": "7f8634d31856f83422c97b32ca37215a",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -11577,6 +11577,18 @@
     "mtime": 1796258433.8224506,
     "seen": 1796259777.974303,
     "ast_hash": "8eca276bb9243ba45df76ab64060fd15",
+    "semantic_hash": ""
+  },
+  "Core/Support/PlayerPresentation.swift": {
+    "mtime": 1796259980.4037693,
+    "seen": 1796260107.418731,
+    "ast_hash": "d874211fade10fda5fb818c3fa0b884c",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/PlayerPresentationTests.swift": {
+    "mtime": 1796259980.892,
+    "seen": 1796260107.419093,
+    "ast_hash": "2ac01bb2ca12d236e65b48d4a7716741",
     "semantic_hash": ""
   }
 }
