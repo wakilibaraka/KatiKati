@@ -482,7 +482,10 @@ final class WindowDrawerController: ObservableObject {
         handle?.hide()
         let panel = DrawerPanel(frame: frame)
         panel.onEscape = { [weak self] in self?.close() }
-        panel.contentView = NSHostingView(rootView: WindowDrawerView(controller: self))
+        let host = NSHostingView(rootView: WindowDrawerView(controller: self))
+        // The Dock-safe frame owns sizing even when a page's ideal width is larger.
+        host.sizingOptions = []
+        panel.contentView = host
         panel.orderFrontRegardless()
         panel.makeKey()
         self.panel = panel

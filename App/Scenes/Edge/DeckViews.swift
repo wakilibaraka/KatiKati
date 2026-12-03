@@ -1462,7 +1462,7 @@ struct SideDeckWeatherView: View {
                 } else {
                     emptyCard(state: state)
                 }
-                controlsCard(state: state)
+                controlsCard
             }
             .padding(12)
         }
@@ -1498,12 +1498,12 @@ struct SideDeckWeatherView: View {
                             HStack(spacing: 4) {
                                 Text(verbatim: state.hasData ? state.cityName : String(localized: "Select Location"))
                                     .font(.system(size: 14, weight: .semibold))
+                                    .lineLimit(1).minimumScaleFactor(0.75)
                                 Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
                                     .foregroundStyle(.secondary)
                             }
                         }
                         .menuStyle(.borderlessButton)
-                        .fixedSize()
                     }
                     Text(verbatim: state.hasData ? state.conditionText : String(localized: "No weather data yet"))
                         .font(.system(size: 11.5))
@@ -1526,12 +1526,12 @@ struct SideDeckWeatherView: View {
                                 .symbolRenderingMode(.hierarchical)
                                 .foregroundStyle(accent)
                         }
-                        HStack(spacing: 8) {
+                        VStack(alignment: .trailing, spacing: 2) {
                             if let today {
                                 Text(verbatim: "H:\(WeatherUnits.degrees(today.high, tempUnit)) L:\(WeatherUnits.degrees(today.low, tempUnit))")
                             }
                             if let detail = state.detail {
-                                Text(verbatim: "· \(WeatherUnits.wind(detail.windSpeed, windUnit)) \(WeatherUnits.compass(detail.windDirection))")
+                                Text(verbatim: "\(WeatherUnits.wind(detail.windSpeed, windUnit)) \(WeatherUnits.compass(detail.windDirection))")
                             }
                         }.font(.system(size: 10, design: .monospaced)).foregroundStyle(.secondary)
                     }
@@ -1607,7 +1607,7 @@ struct SideDeckWeatherView: View {
                     .stroke(accent.opacity(0.8), style: StrokeStyle(lineWidth: 1.75, lineCap: .round, lineJoin: .round))
                 }.frame(height: 18)
             }
-            HStack(spacing: 6) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 32), spacing: 6)], spacing: 8) {
                 ForEach(Array(slice.enumerated()), id: \.element.id) { index, hour in
                     VStack(spacing: 4) {
                         Text(index == 0 ? String(localized: "Now") : hour.hourLabel)
@@ -1671,30 +1671,18 @@ struct SideDeckWeatherView: View {
         }.padding(14).frame(maxWidth: .infinity, alignment: .leading).sideDeckCard()
     }
 
-    private func controlsCard(state: WeatherState) -> some View {
+    private var controlsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Picker("Temperature Unit", selection: $tempUnit) {
-                    Text(verbatim: "°C").tag(TemperatureUnit.celsius)
-                    Text(verbatim: "°F").tag(TemperatureUnit.fahrenheit)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    weatherUnits
+                    weatherRefresh
                 }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 84)
-                Picker("Wind", selection: $windUnit) {
-                    Text(verbatim: "km/h").tag(WindSpeedUnit.kmh)
-                    Text(verbatim: "mph").tag(WindSpeedUnit.mph)
-                    Text(verbatim: "m/s").tag(WindSpeedUnit.ms)
+                .fixedSize(horizontal: true, vertical: false)
+                VStack(alignment: .leading, spacing: 8) {
+                    weatherUnits
+                    weatherRefresh
                 }
-                .pickerStyle(.menu).labelsHidden().fixedSize()
-                Spacer(minLength: 0)
-                Picker("Refresh", selection: $refreshMinutes) {
-                    Text(verbatim: "15m").tag(15)
-                    Text(verbatim: "30m").tag(30)
-                    Text(verbatim: "60m").tag(60)
-                }
-                .pickerStyle(.menu).labelsHidden().fixedSize()
-                Button { Task { await service.refresh() } } label: {
-                    Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .semibold))
-                }.buttonStyle(.plain).help(Text("Refresh"))
             }
             HStack(spacing: 6) {
                 Text(verbatim: "Open-Meteo · \(locationStatusLabel)")
@@ -1709,6 +1697,38 @@ struct SideDeckWeatherView: View {
             }
         }
         .padding(12).sideDeckCard()
+    }
+
+    private var weatherUnits: some View {
+        HStack(spacing: 8) {
+            Picker("Temperature Unit", selection: $tempUnit) {
+                Text(verbatim: "°C").tag(TemperatureUnit.celsius)
+                Text(verbatim: "°F").tag(TemperatureUnit.fahrenheit)
+            }
+            .pickerStyle(.segmented).labelsHidden().frame(width: 84)
+            Picker("Wind", selection: $windUnit) {
+                Text(verbatim: "km/h").tag(WindSpeedUnit.kmh)
+                Text(verbatim: "mph").tag(WindSpeedUnit.mph)
+                Text(verbatim: "m/s").tag(WindSpeedUnit.ms)
+            }
+            .pickerStyle(.menu).labelsHidden().fixedSize()
+        }
+    }
+
+    private var weatherRefresh: some View {
+        HStack(spacing: 8) {
+            Picker("Refresh", selection: $refreshMinutes) {
+                Text(verbatim: "15m").tag(15)
+                Text(verbatim: "30m").tag(30)
+                Text(verbatim: "60m").tag(60)
+            }
+            .pickerStyle(.menu).labelsHidden().fixedSize()
+            Button { Task { await service.refresh() } } label: {
+                Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .semibold))
+            }
+            .buttonStyle(.plain).help(Text("Refresh"))
+            .accessibilityLabel(Text("Refresh"))
+        }
     }
 
     private var locationStatusLabel: String {
