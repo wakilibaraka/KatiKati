@@ -143,3 +143,16 @@ struct NotchContinuousMaskShape: Shape {
         return path
     }
 }
+
+
+extension NotchContinuousMaskShape {
+    func themedPlate(_ surface: ResolvedNotchSurface) -> some View {
+        ZStack {
+            if surface.shouldRenderBlurMaterial {
+                fill(.ultraThinMaterial)
+            }
+            fill(surface.baseColor.color.opacity(surface.baseOpacity))
+            stroke(surface.rimColor.color.opacity(surface.rimOpacity), lineWidth: 1)
+        }
+    }
+}

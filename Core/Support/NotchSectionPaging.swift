@@ -243,8 +243,9 @@ struct NotchWidgetPages: Codable, Equatable, Sendable {
 
     static let defaultsKey = "com.katikati.notch.widgetPages"
     static let catalog: [FunNotchTileKind] = [
-        .nowPlaying, .calendar, .weather, .notes, .battery, .clipboard,
-        .quickActions, .systemStats, .mirror, .timer, .nextEvent, .diskSpace
+        .nowPlaying, .mediaScrubber, .calendar, .weather, .notes, .battery, .clipboard,
+        .quickActions, .systemStats, .mirror, .timer, .nextEvent, .diskSpace,
+        .wifi, .devices, .agents, .recentShelf
     ]
     static let pageLimit = 20
     static let widgetLimit = 12
@@ -270,7 +271,7 @@ struct NotchWidgetPages: Codable, Equatable, Sendable {
 
     static func supportsDock(_ kind: FunNotchTileKind) -> Bool {
         switch kind {
-        case .nowPlaying, .calendar, .weather, .battery, .clipboard, .systemStats, .timer, .nextEvent, .diskSpace:
+        case .nowPlaying, .mediaScrubber, .calendar, .weather, .battery, .clipboard, .systemStats, .timer, .nextEvent, .diskSpace, .wifi:
             return true
         default:
             return false

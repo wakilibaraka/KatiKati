@@ -447,6 +447,10 @@ private struct NotchAppearanceCard: View {
     @AppStorage(NotchSurfaceAppearance.StorageKey.customHex) private var customHex = NotchSurfaceAppearance.defaultCustomHex
     @AppStorage(NotchSurfaceAppearance.StorageKey.transparency) private var transparency = NotchSurfaceAppearance.defaultTransparency
 
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+    @State private var appearanceFileError: String?
+
     private var preset: NotchColorPreset { NotchColorPreset(rawValue: presetRaw) ?? .oledBlack }
 
     private var appearance: NotchSurfaceAppearance {
@@ -479,12 +483,70 @@ private struct NotchAppearanceCard: View {
                 transparency = percent / 100
             }
             SettingsDivider()
+            appearancePreview
             HStack {
+                Button("Import", action: importAppearance)
+                    .buttonStyle(SettingsGelButtonStyle())
+                Button("Export", action: exportAppearance)
+                    .buttonStyle(SettingsGelButtonStyle())
                 Button("Reset to OLED Black") { reset() }
                     .buttonStyle(SettingsGelButtonStyle())
                 Spacer(minLength: 0)
             }
             .padding(.vertical, 4)
+            if let appearanceFileError {
+                Text(verbatim: appearanceFileError).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var appearancePreview: some View {
+        let surface = appearance.fixedLightInkSurface(
+            reduceTransparency: reduceTransparency, increaseContrast: contrast == .increased
+        )
+        return NotchContinuousMaskShape(
+            topCornerRadius: NotchDesignSpec.closedCornerRadii.topFlaring,
+            bottomCornerRadius: NotchDesignSpec.closedCornerRadii.bottomSquircle,
+            flaringTopEars: false
+        )
+        .themedPlate(surface)
+        .overlay {
+            Label("Preview", systemImage: "rectangle.topthird.inset.filled")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.white)
+        }
+        .frame(width: 170, height: 32)
+    }
+
+    private func importAppearance() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        appearanceFileError = nil
+        do {
+            let file = try FileHandle(forReadingFrom: url)
+            defer { try? file.close() }
+            let bytes = try file.read(upToCount: 4097) ?? Data()
+            guard bytes.count <= 4096 else { throw CocoaError(.fileReadCorruptFile) }
+            let recipe = try JSONDecoder().decode(NotchSurfaceAppearance.self, from: bytes)
+            presetRaw = recipe.preset.rawValue
+            customHex = recipe.customHex
+            transparency = recipe.clampedTransparency
+        } catch {
+            appearanceFileError = error.localizedDescription
+        }
+    }
+
+    private func exportAppearance() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.json]
+        panel.nameFieldStringValue = "katikati-notch-appearance.json"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        appearanceFileError = nil
+        do {
+            try JSONEncoder().encode(appearance).write(to: url, options: .atomic)
+        } catch {
+            appearanceFileError = error.localizedDescription
         }
     }
 

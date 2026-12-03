@@ -3,6 +3,17 @@ import XCTest
 @testable import KatiKati
 
 final class NotchFallbackPlanTests: XCTestCase {
+    func testFixedLightInkPlateKeepsTintAndAppliesAccessibilityPreferences() {
+        let appearance = NotchSurfaceAppearance(preset: .custom, customHex: "#FF8000", transparency: 0.6)
+        let plate = appearance.fixedLightInkSurface(reduceTransparency: true, increaseContrast: true)
+
+        XCTAssertEqual(plate.baseColor.r, 0.38, accuracy: 0.001)
+        XCTAssertEqual(plate.baseColor.g / plate.baseColor.r, 128.0 / 255.0, accuracy: 0.001)
+        XCTAssertEqual(plate.baseOpacity, 1)
+        XCTAssertFalse(plate.shouldRenderBlurMaterial)
+        XCTAssertGreaterThanOrEqual(plate.rimOpacity, 0.55)
+    }
+
 
     func testHardwareNotchDetection() {
         XCTAssertTrue(NotchFallbackPlan.isNotchedDisplay(safeAreaTop: 32.0))

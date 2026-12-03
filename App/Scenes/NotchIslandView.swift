@@ -177,6 +177,15 @@ struct NotchIslandView: View {
         )
     }
 
+    private var fixedLightInkPlate: ResolvedNotchSurface? {
+        guard !metrics.hasHardwareNotch, !ProcessInfo.processInfo.isLowPowerModeEnabled,
+              surfaceAppearance.preset != .oledBlack || surfaceAppearance.clampedTransparency > 0 else { return nil }
+        return surfaceAppearance.fixedLightInkSurface(
+            reduceTransparency: reduceTransparency,
+            increaseContrast: contrast == .increased
+        )
+    }
+
     var body: some View {
         notchContent
             .environment(\.colorScheme, plateContentScheme)
@@ -199,9 +208,9 @@ struct NotchIslandView: View {
         } else if route == .funNotchShell {
             Group {
                 if model.isExpanded {
-                    FunNotchShellView(model: model, feed: feed, metrics: metrics)
+                    FunNotchShellView(model: model, feed: feed, metrics: metrics, plate: fixedLightInkPlate)
                 } else {
-                    FunNotchClosedView(model: model, feed: feed, metrics: metrics)
+                    FunNotchClosedView(model: model, feed: feed, metrics: metrics, plate: fixedLightInkPlate)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -259,18 +268,7 @@ struct NotchIslandView: View {
             usesBoringOutline: model.skin == .boring
         )
         ZStack(alignment: .top) {
-            // NS-2: vibrancy exists only while the plate is genuinely see-through. The default opaque
-            // OLED black therefore spends no blur pass and has nothing to leak the desktop through.
-            if surface.shouldRenderBlurMaterial {
-                Rectangle()
-                    .fill(.ultraThinMaterial)
-                    .mask(maskShape)
-            }
-            maskShape
-                .fill(surface.baseColor.color.opacity(surface.baseOpacity))
-            // The 1 pt milled edge: the preset's own rim, subtle enough to read as hardware glass.
-            maskShape
-                .stroke(surface.rimColor.color.opacity(surface.rimOpacity), lineWidth: 1)
+            maskShape.themedPlate(surface)
             if model.skin.usesAdaptiveDashboard, metrics.hasHardwareNotch {
                 Color.black
                     .frame(height: metrics.closedSize.height)

@@ -9,6 +9,9 @@ All notable changes to KatiKati are documented in this file.
 
 ### Changed — modular notch
 
+- Detached FunNotch now follows the saved notch appearance. Its plate uses the same material, fill and edge renderer as the traditional notch. Settings previews that plate and can import or export its color and transparency as a JSON recipe.
+- Custom pages can use the media scrubber, Wi-Fi, Devices, Agents and Recent Shelf widgets. The media scrubber and Wi-Fi can also be added to Dock pages.
+
 - The shelf takes tags: name a tag on any item, give the same file several, and filter the tray to one tag while pins, order and every existing action stay put. Names are trimmed, case-insensitively unique, capped at 12 tags and 6 per item, and an item's tags go away with it. Four new labels are translated in all 15 locales.
 - Settings backup was checked end to end: an export restores every value type and the Application Support files exactly, while a file from a newer build — a newer format, an unknown category or an unknown value type — is refused before anything is written, and an unknown preset id from a newer build falls back instead of blanking the notch.
 - The shelf can watch folders: add them in Settings › Shelf, and a file that appears in one is parked on the shelf automatically, through the same storage mode, pins, order and expiry as a manual drop. Hidden files, folders, the shelf's own examples and files already on the shelf are ignored, five files per change, six folders at most; a small event-driven watcher per folder means nothing runs while the folder is quiet. Three new labels are translated in all 15 locales.

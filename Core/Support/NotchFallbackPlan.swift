@@ -330,6 +330,28 @@ struct NotchSurfaceAppearance: Equatable, Codable, Sendable {
         )
     }
 
+    /// Detached shells with fixed white controls cap the plate tint brightness.
+    func fixedLightInkSurface(
+        reduceTransparency: Bool,
+        increaseContrast: Bool
+    ) -> ResolvedNotchSurface {
+        let surface = effectiveAppearance(
+            isLowPowerMode: false,
+            reduceTransparency: reduceTransparency,
+            increaseContrast: increaseContrast
+        )
+        let color = surface.baseColor
+        let peak = max(color.r, color.g, color.b)
+        guard peak > 0.38 else { return surface }
+        let scale = 0.38 / peak
+        return ResolvedNotchSurface(
+            preset: surface.preset, baseColor: DockRGBA(r: color.r * scale, g: color.g * scale, b: color.b * scale, a: 1),
+            baseOpacity: surface.baseOpacity, rimColor: surface.rimColor, rimOpacity: surface.rimOpacity,
+            transparency: surface.transparency, shouldRenderBlurMaterial: surface.shouldRenderBlurMaterial,
+            isPowerSavingOpaque: surface.isPowerSavingOpaque
+        )
+    }
+
     static func load(_ defaults: UserDefaults = .standard) -> NotchSurfaceAppearance {
         NotchSurfaceAppearance(
             preset: NotchColorPreset(rawValue: defaults.string(forKey: StorageKey.preset) ?? "") ?? .oledBlack,

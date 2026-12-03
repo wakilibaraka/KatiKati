@@ -10,6 +10,15 @@ final class NotchLayoutSpecTests: XCTestCase {
         return c
     }
 
+    func testNativeWidgetCatalogResolvesAdditionalWidgetsOnTheirSurfaces() {
+        for kind in [FunNotchTileKind.mediaScrubber, .wifi, .devices, .agents, .recentShelf] {
+            XCTAssertEqual(NotchWidgetPages.kind(for: NotchWidgetPages.id(for: kind)), kind)
+        }
+        XCTAssertTrue(NotchWidgetPages.supportsDock(.mediaScrubber))
+        XCTAssertTrue(NotchWidgetPages.supportsDock(.wifi))
+        XCTAssertFalse(NotchWidgetPages.supportsDock(.recentShelf))
+    }
+
     func testOpenSizeIsTheReferenceProportion() {
         XCTAssertEqual(NotchLayoutSpec.openSize, CGSize(width: 640, height: 190))
         XCTAssertEqual(NotchGeometry.openSize(for: .boring), CGSize(width: 640, height: 190))

@@ -14,6 +14,7 @@ struct FunNotchShellView: View {
     @ObservedObject var model: NotchModel
     @ObservedObject var feed: LiveActivityFeed
     let metrics: NotchMetrics
+    var plate: ResolvedNotchSurface? = nil
     /// Snapshot/probe seam: when set, the context rules read this instead of the live
     /// services, so one pass can draw every context. `nil` in the app.
     var contextStateOverride: FunNotchContextState? = nil
@@ -83,12 +84,16 @@ struct FunNotchShellView: View {
 
     var body: some View {
         ZStack {
-            NotchContinuousMaskShape(
+            let shape = NotchContinuousMaskShape(
                 topCornerRadius: NotchDesignSpec.openCornerRadii.topFlaring,
                 bottomCornerRadius: NotchDesignSpec.openCornerRadii.bottomSquircle,
                 flaringTopEars: metrics.hasHardwareNotch
             )
-            .fill(FunNotchTheme.matteBlack)
+            if let plate {
+                shape.themedPlate(plate)
+            } else {
+                shape.fill(FunNotchTheme.matteBlack)
+            }
 
             if model.activePage == .home {
                 VStack(spacing: 0) {

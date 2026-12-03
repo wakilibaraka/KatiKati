@@ -36,6 +36,7 @@ struct FunNotchClosedView: View {
     @ObservedObject var model: NotchModel
     @ObservedObject var feed: LiveActivityFeed
     let metrics: NotchMetrics
+    var plate: ResolvedNotchSurface? = nil
 
     @ObservedObject private var telemetry = DockTelemetryFeed.shared
     @ObservedObject private var calendar = ProductivityServices.shared.calendar
@@ -73,12 +74,16 @@ struct FunNotchClosedView: View {
 
     var body: some View {
         ZStack {
-            NotchContinuousMaskShape(
+            let shape = NotchContinuousMaskShape(
                 topCornerRadius: NotchDesignSpec.closedCornerRadii.topFlaring,
                 bottomCornerRadius: NotchDesignSpec.closedCornerRadii.bottomSquircle,
                 flaringTopEars: metrics.hasHardwareNotch
             )
-            .fill(FunNotchTheme.matteBlack)
+            if let plate {
+                shape.themedPlate(plate)
+            } else {
+                shape.fill(FunNotchTheme.matteBlack)
+            }
 
             if let peekTitle {
                 sneakPeek(peekTitle)
