@@ -9,6 +9,45 @@ private struct ScriptHeightKey: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
+private extension Color {
+    init(teleprompterHex hex: String) {
+        let cleaned = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
+        guard cleaned.count == 6, let value = UInt32(cleaned, radix: 16) else { self = .white; return }
+        self = Color(red: Double((value >> 16) & 0xFF) / 255,
+                     green: Double((value >> 8) & 0xFF) / 255,
+                     blue: Double(value & 0xFF) / 255)
+    }
+
+    var teleprompterHex: String {
+        guard let rgb = NSColor(self).usingColorSpace(.sRGB) else { return "#FFFFFF" }
+        return String(format: "#%02X%02X%02X", Int(rgb.redComponent * 255), Int(rgb.greenComponent * 255), Int(rgb.blueComponent * 255))
+    }
+}
+
+/// Phase 6.1b — the same wrap width and font as the SwiftUI text, measured with TextKit so the cursor's
+/// character can be placed back on the reading line after a font, width or presenter change.
+private enum TeleprompterLineMetrics {
+    static func yOffset(ofCharacter index: Int, script: String, fontSize: Double, width: Double) -> Double {
+        guard !script.isEmpty, width > 0 else { return 0 }
+        let font = NSFont.systemFont(ofSize: fontSize, weight: .semibold)
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        paragraph.lineBreakMode = .byWordWrapping
+        let attributed = NSAttributedString(string: script, attributes: [.font: font, .paragraphStyle: paragraph])
+        let storage = NSTextStorage(attributedString: attributed)
+        let manager = NSLayoutManager()
+        storage.addLayoutManager(manager)
+        let container = NSTextContainer(size: CGSize(width: width, height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = 0
+        manager.addTextContainer(container)
+        manager.ensureLayout(for: container)
+        guard manager.numberOfGlyphs > 0 else { return 0 }
+        let clamped = min(max(index, 0), max(script.count - 1, 0))
+        let glyph = min(manager.glyphIndexForCharacter(at: clamped), manager.numberOfGlyphs - 1)
+        return Double(manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: nil).minY)
+    }
+}
+
 struct TeleprompterScrollArea: View {
     @ObservedObject var model: TeleprompterModel
     let presenter: UUID
@@ -16,6 +55,10 @@ struct TeleprompterScrollArea: View {
 
     var body: some View {
         GeometryReader { geo in
+            let textWidth = max(geo.size.width - 28, 10) * model.wrapWidth
+            let eyeLine = geo.size.height * model.readingLine
+            let anchorY = TeleprompterLineMetrics.yOffset(ofCharacter: model.cursor.character, script: model.script,
+                                                         fontSize: model.fontSize, width: textWidth)
             ZStack(alignment: .top) {
                 if model.script.isEmpty {
                     Text("Add a script in the Teleprompter window.")
@@ -23,12 +66,12 @@ struct TeleprompterScrollArea: View {
                 } else {
                     Text(verbatim: model.script)
                         .font(.system(size: model.fontSize, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(Color(teleprompterHex: model.textColorHex))
                         .multilineTextAlignment(.center)
-                        .frame(width: max(geo.size.width - 28, 10))
+                        .frame(width: textWidth)
                         .fixedSize(horizontal: false, vertical: true)
                         .background(GeometryReader { Color.clear.preference(key: ScriptHeightKey.self, value: $0.size.height) })
-                        .offset(y: geo.size.height * 0.35 - model.progress * scriptHeight)
+                        .offset(y: eyeLine - anchorY)
                 }
                 // Eye-line marker: where the line being read should sit, just under the camera.
                 HStack {
@@ -37,7 +80,7 @@ struct TeleprompterScrollArea: View {
                     Image(systemName: "arrowtriangle.left.fill").foregroundColor(.orange)
                 }
                 .font(.system(size: 9))
-                .offset(y: geo.size.height * 0.35 + model.fontSize * 0.4)
+                .offset(y: eyeLine + model.fontSize * 0.4)
                 .accessibilityHidden(true)
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
@@ -73,6 +116,7 @@ struct TeleprompterView: View {
             }
             controls
             if !compact { readerSettings }
+            if !compact { studioSettings }
             if !compact && !reader.isActive && !model.links.isEmpty { linkChips }
         }
         .padding(compact ? 0 : 12)
@@ -123,6 +167,8 @@ struct TeleprompterView: View {
                     editing.toggle()
                     if playsHere { model.pause() }
                 }
+                Button { model.hidePrompter(); TeleprompterWindowController.shared.hide() } label: { Image(systemName: "eye.slash") }
+                    .accessibilityLabel(Text("Hide Prompter"))
             } else {
                 Spacer(minLength: 0)
                 Button { TeleprompterWindowController.shared.show() } label: { Image(systemName: "rectangle.expand.vertical") }
@@ -158,6 +204,42 @@ struct TeleprompterView: View {
             Spacer(minLength: 0)
         }
         .font(.system(size: 11))
+    }
+
+    /// Phase 6.3 — reading-line position, wrap width, text colour and section jumps, all on the same
+    /// shared model so the notch and the floating window stay in step.
+    private var studioSettings: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "text.alignleft").accessibilityHidden(true)
+            Slider(value: $model.readingLine, in: 0.2...0.6) { Text("Reading Line") }
+                .labelsHidden().frame(width: 80)
+                .accessibilityLabel(Text("Reading Line"))
+            Image(systemName: "arrow.left.and.right").accessibilityHidden(true)
+            Slider(value: $model.wrapWidth, in: 0.4...1) { Text("Wrap Width") }
+                .labelsHidden().frame(width: 80)
+                .accessibilityLabel(Text("Wrap Width"))
+            ColorPicker(selection: Binding(
+                get: { Color(teleprompterHex: model.textColorHex) },
+                set: { model.textColorHex = $0.teleprompterHex }
+            ), supportsOpacity: false) { Image(systemName: "paintpalette") }
+                .labelsHidden()
+                .accessibilityLabel(Text("Text Color"))
+            if !TeleprompterSections.parse(model.script).isEmpty { sectionMenu }
+            Spacer(minLength: 0)
+        }
+        .font(.system(size: 11))
+    }
+
+    private var sectionMenu: some View {
+        Menu {
+            ForEach(Array(TeleprompterSections.parse(model.script).enumerated()), id: \.offset) { _, section in
+                Button(section.title) { model.jump(toCharacter: section.character) }
+            }
+        } label: {
+            Image(systemName: "list.bullet")
+        }
+        .menuStyle(.borderlessButton)
+        .accessibilityLabel(Text("Sections"))
     }
 
     private var linkChips: some View {

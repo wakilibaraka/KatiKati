@@ -19,7 +19,7 @@ final class TeleprompterTests: XCTestCase {
         let suite = "TeleprompterPlaybackTests.\(UUID())"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set("A saved script", forKey: "com.katikati.teleprompter.script")
+        defaults.set("A saved script!!", forKey: "com.katikati.teleprompter.script")
         let model = TeleprompterModel(defaults: defaults)
         let notch = UUID()
         let floating = UUID()
@@ -63,7 +63,7 @@ final class TeleprompterTests: XCTestCase {
         let notch = UUID()
 
         XCTAssertFalse(model.manual)
-        model.script = "A saved script"
+        model.script = "A saved script!!"
         model.present(notch)
         model.reportHeight(400, from: notch)
         model.nudge(100)
@@ -100,6 +100,72 @@ final class TeleprompterTests: XCTestCase {
         XCTAssertFalse(gate.allowsAdvance(at: 2))
         gate.observe(level: 0.01, at: 2, sensitivity: 1)
         XCTAssertTrue(gate.allowsAdvance(at: 2))
+    }
+
+    func testCursorKeepsTheSameCharacterAcrossReflow() {
+        let script = "One two three four five six seven"
+        var cursor = TeleprompterCursor()
+        cursor.shift(byCharacters: 14, in: script)   // inside "four" (index 13 is its leading space)
+        XCTAssertEqual(cursor.character, 14)
+        XCTAssertEqual(cursor.wordStart(in: script), 14)
+        XCTAssertEqual(cursor.fraction(in: script), 14.0 / Double(script.count))
+        // Re-laying out at another width does not change the anchor character.
+        XCTAssertEqual(cursor.character, 14)
+        XCTAssertEqual(TeleprompterCursor.character(forFraction: cursor.fraction(in: script), in: script), 14)
+        // A cursor resting on the space before a word reports the previous word, not the next one.
+        cursor.move(to: 13, in: script)
+        XCTAssertEqual(cursor.wordStart(in: script), 8)
+    }
+
+    func testCursorWordStartFindsTheSameOccurrenceOnRepeatedWords() {
+        let script = "go go go now"
+        var cursor = TeleprompterCursor()
+        cursor.move(to: 8, in: script)              // the third "go"
+        XCTAssertEqual(cursor.wordStart(in: script), 6)
+        cursor.move(to: 0, in: script)
+        XCTAssertEqual(cursor.wordStart(in: script), 0)
+    }
+
+    func testCursorClampsAtBothEndsAndReportsEnd() {
+        let script = "abc"
+        var cursor = TeleprompterCursor()
+        XCTAssertFalse(cursor.shift(byCharacters: 10, in: script))
+        XCTAssertEqual(cursor.character, 3)
+        XCTAssertFalse(cursor.shift(byCharacters: 1, in: script))
+        cursor.move(to: -5, in: script)
+        XCTAssertEqual(cursor.character, 0)
+        XCTAssertEqual(TeleprompterCursor.character(forFraction: 0.5, in: script), 2)
+    }
+
+    func testSectionsParseHashHeadingsWithOffsets() {
+        let script = "Intro line\n# First\nbody\n## Second\nend"
+        let sections = TeleprompterSections.parse(script)
+        XCTAssertEqual(sections.map(\.title), ["First", "Second"])
+        XCTAssertEqual(sections.map(\.character), ["Intro line\n".count, "Intro line\n# First\nbody\n".count])
+    }
+
+    func testCharacterPaceIsIndependentOfFontSize() {
+        XCTAssertEqual(TeleprompterSpeed.charactersPerSecond(wpm: 140), 140.0 / 60 * 5.0)
+        XCTAssertGreaterThan(TeleprompterSpeed.charactersPerSecond(wpm: 200), TeleprompterSpeed.charactersPerSecond(wpm: 100))
+    }
+
+    @MainActor
+    func testHandoffKeepsTheCharacterAnchorAcrossDifferentPresenterHeights() {
+        let suite = "TeleprompterAnchorTests.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = TeleprompterModel(defaults: defaults)
+        let notch = UUID()
+        let floating = UUID()
+        model.script = "A single line of script that wraps differently at another width."
+        model.present(notch)
+        model.reportHeight(300, from: notch)
+        model.nudge(150)                      // half the height at this width
+        let anchored = model.cursor.character
+        XCTAssertGreaterThan(anchored, 0)
+        model.present(floating, takeOver: true)
+        model.reportHeight(900, from: floating)
+        XCTAssertEqual(model.cursor.character, anchored, "the character anchor survives a taller presenter")
     }
 
     func testSpeedScalesWithWPMAndFont() {

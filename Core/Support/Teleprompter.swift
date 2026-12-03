@@ -15,6 +15,13 @@ enum TeleprompterSpeed {
         let lineHeight = fontSize * 1.35
         return wpm / 60 / 6 * lineHeight
     }
+
+    /// Phase 6.1b — pace in characters, so changing the font size no longer changes reading speed and
+    /// the cursor can be anchored to a character. About five characters per word is the usual estimate.
+    static let averageCharactersPerWord = 5.0
+    static func charactersPerSecond(wpm: Double) -> Double {
+        wpm / 60 * averageCharactersPerWord
+    }
 }
 
 /// Scroll position of the script. `offset` is how far the text has moved up, in points.
@@ -30,6 +37,73 @@ struct TeleprompterScroll: Equatable, Sendable {
 
     mutating func nudge(_ points: Double, contentHeight: Double) { offset = min(max(offset + points, 0), max(contentHeight, 0)) }
     mutating func reset() { offset = 0 }
+}
+
+/// Phase 6.1b — the reading position as a stable character index into the script, not a fraction of
+/// laid-out height. A font-size, wrap-width or presenter change re-derives the same word from this
+/// index instead of scaling the old scroll fraction, which is what moved the eye line in Voice Pace.
+struct TeleprompterCursor: Equatable, Sendable {
+    private(set) var character = 0
+
+    init(character: Int = 0) { self.character = max(character, 0) }
+
+    static func clamp(_ index: Int, in script: String) -> Int { min(max(index, 0), script.count) }
+
+    mutating func move(to index: Int, in script: String) { character = Self.clamp(index, in: script) }
+
+    /// Advance by an estimated character count; negative values move back. Returns false once the end
+    /// is reached so the caller can stop the timer.
+    mutating func shift(byCharacters count: Double, in script: String) -> Bool {
+        guard count.isFinite, count != 0 else { return character < script.count }
+        move(to: character + Int(count.rounded(.down)), in: script)
+        return character < script.count
+    }
+
+    func fraction(in script: String) -> Double {
+        let n = script.count
+        return n > 0 ? min(1, Double(character) / Double(n)) : 0
+    }
+
+    static func character(forFraction fraction: Double, in script: String) -> Int {
+        let f = fraction.isFinite ? min(max(fraction, 0), 1) : 0
+        return clamp(Int((f * Double(script.count)).rounded()), in: script)
+    }
+
+    /// The start of the word containing the cursor, so a reflow keeps the same occurrence even when
+    /// the script repeats a word.
+    func wordStart(in script: String) -> Int {
+        guard character > 0, character < script.count else { return character }
+        var index = script.index(script.startIndex, offsetBy: character)
+        while index > script.startIndex {
+            let previous = script.index(before: index)
+            if script[previous].isWhitespace { break }
+            index = previous
+        }
+        return script.distance(from: script.startIndex, to: index)
+    }
+}
+
+/// A `#`-headed line is a section marker in the script editor; the view lists these so a presenter can
+/// jump without scrolling.
+struct TeleprompterSection: Equatable, Sendable {
+    let title: String
+    let character: Int
+}
+
+enum TeleprompterSections {
+    static func parse(_ script: String) -> [TeleprompterSection] {
+        var sections: [TeleprompterSection] = []
+        var offset = 0
+        for line in script.components(separatedBy: .newlines) {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if let range = trimmed.range(of: "#", options: .anchored), !range.isEmpty {
+                let title = trimmed.drop(while: { $0 == "#" }).trimmingCharacters(in: .whitespaces)
+                if !title.isEmpty { sections.append(TeleprompterSection(title: String(title), character: offset)) }
+            }
+            offset += line.count + 1
+        }
+        return sections
+    }
 }
 
 /// A short hold keeps the scroll moving between syllables. Audio samples never leave the tap.

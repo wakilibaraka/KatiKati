@@ -17,6 +17,9 @@ final class TeleprompterModel: ObservableObject {
     private static let voicePaceKey = "com.katikati.teleprompter.voicePace"
     private static let manualKey = "com.katikati.teleprompter.manual"
     private static let mirrorKey = "com.katikati.teleprompter.mirror"
+    private static let readingLineKey = "com.katikati.teleprompter.readingLine"
+    private static let wrapWidthKey = "com.katikati.teleprompter.wrapWidth"
+    private static let colorKey = "com.katikati.teleprompter.color"
 
     @Published var script: String {
         didSet {
@@ -29,6 +32,10 @@ final class TeleprompterModel: ObservableObject {
     @Published var wpm: Double { didSet { defaults.set(wpm, forKey: Self.wpmKey) } }
     @Published var fontSize: Double { didSet { defaults.set(fontSize, forKey: Self.fontKey) } }
     @Published var mirrored: Bool { didSet { defaults.set(mirrored, forKey: Self.mirrorKey) } }
+    /// Phase 6.3 — where the reading line sits (0.2...0.6 of the viewport) and how wide the text wraps.
+    @Published var readingLine: Double { didSet { defaults.set(readingLine, forKey: Self.readingLineKey) } }
+    @Published var wrapWidth: Double { didSet { defaults.set(wrapWidth, forKey: Self.wrapWidthKey) } }
+    @Published var textColorHex: String { didSet { defaults.set(textColorHex, forKey: Self.colorKey) } }
     @Published var manual: Bool {
         didSet {
             guard manual != oldValue else { return }
@@ -48,7 +55,8 @@ final class TeleprompterModel: ObservableObject {
     }
     @Published private(set) var isListening = false
     @Published private(set) var isRequestingMicrophone = false
-    @Published private(set) var progress = 0.0
+    @Published private(set) var cursor = TeleprompterCursor()
+    var progress: Double { cursor.fraction(in: script) }
     @Published private(set) var isPlaying = false
     @Published private(set) var activePresenter: UUID?
 
@@ -73,6 +81,9 @@ final class TeleprompterModel: ObservableObject {
         voicePace = d.bool(forKey: Self.voicePaceKey)
         manual = d.bool(forKey: Self.manualKey)
         mirrored = d.bool(forKey: Self.mirrorKey)
+        readingLine = (d.object(forKey: Self.readingLineKey) as? Double).map { min(max($0, 0.2), 0.6) } ?? 0.35
+        wrapWidth = (d.object(forKey: Self.wrapWidthKey) as? Double).map { min(max($0, 0.4), 1) } ?? 1
+        textColorHex = (d.string(forKey: Self.colorKey)).flatMap { $0.hasPrefix("#") ? $0 : nil } ?? "#FFFFFF"
         let workspace = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
                      NSWorkspace.sessionDidResignActiveNotification] {
@@ -146,19 +157,27 @@ final class TeleprompterModel: ObservableObject {
         timer?.invalidate(); timer = nil
     }
 
-    func restart() { progress = 0 }
+    func restart() { cursor = TeleprompterCursor() }
 
-    private var laidOutScroll: TeleprompterScroll {
-        var scroll = TeleprompterScroll()
-        scroll.nudge(progress * contentHeight, contentHeight: contentHeight)
-        return scroll
+    /// Phase 6.1b — a pointer step becomes a character step so the anchor survives a later reflow.
+    func nudge(_ points: Double) {
+        guard contentHeight > 0, !script.isEmpty else { return }
+        cursor.shift(byCharacters: points / contentHeight * Double(script.count), in: script)
     }
 
-    func nudge(_ points: Double) {
-        guard contentHeight > 0 else { return }
-        var scroll = laidOutScroll
-        scroll.nudge(points, contentHeight: contentHeight)
-        progress = scroll.offset / contentHeight
+    /// Jump to a section marker (or any character index) without changing play state.
+    func jump(toCharacter index: Int) {
+        cursor.move(to: index, in: script)
+    }
+
+    /// Report the word at the eye line so a manual scroll or a reflow keeps it anchored.
+    func anchor(toCharacter index: Int) {
+        cursor.move(to: index, in: script)
+    }
+
+    /// Explicit hide: stop playback and drop the microphone before the view hides itself.
+    func hidePrompter() {
+        pause()
     }
 
     private func requestVoicePace() {
@@ -224,9 +243,7 @@ final class TeleprompterModel: ObservableObject {
         let elapsed = now - last
         last = now
         guard contentHeight > 0, !isListening || voiceGate.allowsAdvance(at: now) else { return }
-        var scroll = laidOutScroll
-        let more = scroll.advance(dt: elapsed, wpm: wpm, fontSize: fontSize, contentHeight: contentHeight)
-        progress = scroll.offset / contentHeight
+        let more = cursor.shift(byCharacters: elapsed * TeleprompterSpeed.charactersPerSecond(wpm: wpm), in: script)
         if !more { pause() }
     }
 }

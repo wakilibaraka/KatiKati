@@ -1,6 +1,101 @@
 {
   "sourceLanguage": "en",
   "strings": {
+  "Reading Line": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "خط القراءة" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Leselinie" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Reading Line" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Línea de lectura" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Línea de lectura" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Ligne de lecture" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Linea di lettura" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "読書ライン" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "읽기 줄" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Leeslijn" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Linha de leitura" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Linha de leitura" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Строка чтения" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "阅读线" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "閱讀線" } }
+    }
+  },
+  "Wrap Width": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "عرض الالتفاف" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Umbruchbreite" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Wrap Width" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Ancho de ajuste" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Ancho de ajuste" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Largeur de retour" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Larghezza testo" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "折り返し幅" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "줄바꿈 너비" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Regelbreedte" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Largura do texto" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Largura do texto" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Ширина переноса" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "换行宽度" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "換行寬度" } }
+    }
+  },
+  "Text Color": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "لون النص" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Textfarbe" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Text Color" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Color del texto" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Color del texto" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Couleur du texte" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Colore del testo" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "文字色" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "텍스트 색상" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Tekstkleur" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Cor do texto" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Cor do texto" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Цвет текста" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "文字颜色" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "文字顏色" } }
+    }
+  },
+  "Hide Prompter": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "إخفاء الملقّن" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Teleprompter ausblenden" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Hide Prompter" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Ocultar teleprompter" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Ocultar teleprompter" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Masquer le téléprompteur" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Nascondi gobbo" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "プロンプターを隠す" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "프롬프터 숨기기" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Prompter verbergen" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Ocultar teleprompter" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Ocultar teleprompter" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Скрыть суфлёр" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "隐藏提词器" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "隱藏提詞器" } }
+    }
+  },
+  "Sections": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "الأقسام" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Abschnitte" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Sections" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Secciones" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Secciones" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Sections" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Sezioni" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "セクション" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "섹션" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Secties" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Seções" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Secções" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Разделы" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "章节" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "章節" } }
+    }
+  },
   "Player Style": {
     "localizations": {
       "ar": { "stringUnit": { "state": "translated", "value": "\u0646\u0645\u0637 \u0627\u0644\u0645\u0634\u063a\u0644" } },
