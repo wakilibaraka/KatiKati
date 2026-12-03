@@ -692,6 +692,9 @@
 		5D000000000000000000B0H1 /* DayProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0H0 /* DayProgress.swift */; };
 		5D000000000000000000B0H2 /* DayProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0H0 /* DayProgress.swift */; };
 		5D000000000000000000B0I1 /* DayProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0I0 /* DayProgressTests.swift */; };
+		5D000000000000000000B0J1 /* ShelfTrays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0J0 /* ShelfTrays.swift */; };
+		5D000000000000000000B0J2 /* ShelfTrays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0J0 /* ShelfTrays.swift */; };
+		5D000000000000000000B0K1 /* ShelfTraysTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0K0 /* ShelfTraysTests.swift */; };
 		5D000000000000000000A051 /* NotchDockChips.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000A050 /* NotchDockChips.swift */; };
 		5D000000000000000000A071 /* NotchEdgeStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000A070 /* NotchEdgeStyle.swift */; };
 		5D000000000000000000A072 /* NotchEdgeStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000A070 /* NotchEdgeStyle.swift */; };
@@ -2184,6 +2187,8 @@
 		5D000000000000000000B0G0 /* LiveEventMatrixTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LiveEventMatrixTests.swift; path = Tests/Unit/LiveEventMatrixTests.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B0H0 /* DayProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DayProgress.swift; path = Core/Support/DayProgress.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B0I0 /* DayProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DayProgressTests.swift; path = Tests/Unit/DayProgressTests.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0J0 /* ShelfTrays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfTrays.swift; path = Core/Support/ShelfTrays.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0K0 /* ShelfTraysTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShelfTraysTests.swift; path = Tests/Unit/ShelfTraysTests.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000A040 /* StorageScanMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StorageScanMathTests.swift; path = Tests/Unit/StorageScanMathTests.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000101 /* NotchProductivityPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchProductivityPageView.swift; path = App/Scenes/Notch/NotchProductivityPageView.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000121 /* NotchFallbackPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchFallbackPlan.swift; path = Core/Support/NotchFallbackPlan.swift; sourceTree = SOURCE_ROOT; };
@@ -4469,6 +4474,7 @@
 				5D000000000000000000B0D1 /* PlayerPresentation.swift in Sources */,
 				5D000000000000000000B0F1 /* LiveEventMatrix.swift in Sources */,
 				5D000000000000000000B0H1 /* DayProgress.swift in Sources */,
+				5D000000000000000000B0J1 /* ShelfTrays.swift in Sources */,
 				5D000000000000000000B071 /* NotchDownloadsPage.swift in Sources */,
 				5D000000000000000000A051 /* NotchDockChips.swift in Sources */,
 				5D000000000000000000A061 /* NotchEventCard.swift in Sources */,
@@ -4933,6 +4939,8 @@
 				5D000000000000000000B0G1 /* LiveEventMatrixTests.swift in Sources */,
 				5D000000000000000000B0H2 /* DayProgress.swift in Sources */,
 				5D000000000000000000B0I1 /* DayProgressTests.swift in Sources */,
+				5D000000000000000000B0J2 /* ShelfTrays.swift in Sources */,
+				5D000000000000000000B0K1 /* ShelfTraysTests.swift in Sources */,
 				DC000000000000000000C012 /* DevCacheCatalog.swift in Sources */,
 				DC000000000000000000C041 /* DevCacheCatalogTests.swift in Sources */,
 				DE000000000000000000E012 /* DownloadEnginePolicy.swift in Sources */,

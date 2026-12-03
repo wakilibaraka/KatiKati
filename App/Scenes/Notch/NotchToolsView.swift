@@ -278,14 +278,47 @@ struct DroppyFileTrayView: View {
                         .foregroundStyle(isDropTargeted ? accentColor : .white.opacity(0.18))
                 )
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(items) { item in
-                            trayPill(item)
+                let trays = ShelfTrays.group(items, path: \.path)
+                if expanded, trays.count > 1 {
+                    // Phase 9.2 — trays: the same pills, split by what the file is, so a full shelf says
+                    // what it holds instead of one undifferentiated row.
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 7) {
+                            ForEach(trays, id: \.kind) { tray in
+                                VStack(alignment: .leading, spacing: 3) {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: tray.kind.symbol)
+                                        Text(verbatim: Self.trayTitle(tray.kind))
+                                        Text(verbatim: "\(tray.items.count)")
+                                            .monospacedDigit()
+                                        Spacer(minLength: 0)
+                                    }
+                                    .font(.system(size: 9, weight: .semibold))
+                                    .foregroundStyle(.white.opacity(0.55))
+                                    .accessibilityElement(children: .ignore)
+                                    .accessibilityLabel(Text(verbatim: Self.trayTitle(tray.kind)))
+                                    .accessibilityValue(Text(verbatim: "\(tray.items.count)"))
+                                    ScrollView(.horizontal, showsIndicators: false) {
+                                        HStack(spacing: 6) {
+                                            ForEach(tray.items) { item in trayPill(item) }
+                                        }
+                                    }
+                                    .frame(maxHeight: 58)
+                                }
+                            }
                         }
                     }
+                    .frame(maxHeight: 200)
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(items) { item in
+                                trayPill(item)
+                            }
+                        }
+                    }
+                    .frame(maxHeight: expanded ? 68 : 58)
                 }
-                .frame(maxHeight: expanded ? 68 : 58)
                 Spacer(minLength: 0)
                 HStack(spacing: 4) {
                     if expanded {
@@ -329,6 +362,16 @@ struct DroppyFileTrayView: View {
         }
         .foregroundStyle(.white)
         .onChange(of: items.map(\.id)) { _, ids in selection.formIntersection(ids) }
+    }
+
+    private static func trayTitle(_ kind: ShelfTrayKind) -> String {
+        switch kind {
+        case .images: return String(localized: "Images")
+        case .documents: return String(localized: "Documents")
+        case .archives: return String(localized: "Archives")
+        case .media: return String(localized: "Audio & Video")
+        case .other: return String(localized: "Other Files")
+        }
     }
 
     private func trayPill(_ item: TrayEntry) -> some View {
