@@ -686,6 +686,9 @@
 		5D000000000000000000B0D1 /* PlayerPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0D0 /* PlayerPresentation.swift */; };
 		5D000000000000000000B0D2 /* PlayerPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0D0 /* PlayerPresentation.swift */; };
 		5D000000000000000000B0E1 /* PlayerPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0E0 /* PlayerPresentationTests.swift */; };
+		5D000000000000000000B0F1 /* LiveEventMatrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0F0 /* LiveEventMatrix.swift */; };
+		5D000000000000000000B0F2 /* LiveEventMatrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0F0 /* LiveEventMatrix.swift */; };
+		5D000000000000000000B0G1 /* LiveEventMatrixTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B0G0 /* LiveEventMatrixTests.swift */; };
 		5D000000000000000000A051 /* NotchDockChips.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000A050 /* NotchDockChips.swift */; };
 		5D000000000000000000A071 /* NotchEdgeStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000A070 /* NotchEdgeStyle.swift */; };
 		5D000000000000000000A072 /* NotchEdgeStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000A070 /* NotchEdgeStyle.swift */; };
@@ -2174,6 +2177,8 @@
 		5D000000000000000000B0C0 /* LyricsLookupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LyricsLookupTests.swift; path = Tests/Unit/LyricsLookupTests.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B0D0 /* PlayerPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerPresentation.swift; path = Core/Support/PlayerPresentation.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B0E0 /* PlayerPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PlayerPresentationTests.swift; path = Tests/Unit/PlayerPresentationTests.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0F0 /* LiveEventMatrix.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LiveEventMatrix.swift; path = Core/Support/LiveEventMatrix.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B0G0 /* LiveEventMatrixTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LiveEventMatrixTests.swift; path = Tests/Unit/LiveEventMatrixTests.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000A040 /* StorageScanMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StorageScanMathTests.swift; path = Tests/Unit/StorageScanMathTests.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000101 /* NotchProductivityPageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchProductivityPageView.swift; path = App/Scenes/Notch/NotchProductivityPageView.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000121 /* NotchFallbackPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchFallbackPlan.swift; path = Core/Support/NotchFallbackPlan.swift; sourceTree = SOURCE_ROOT; };
@@ -4457,6 +4462,7 @@
 				5D000000000000000000B091 /* LyricsPresentation.swift in Sources */,
 				5D000000000000000000B0B1 /* LyricsLookup.swift in Sources */,
 				5D000000000000000000B0D1 /* PlayerPresentation.swift in Sources */,
+				5D000000000000000000B0F1 /* LiveEventMatrix.swift in Sources */,
 				5D000000000000000000B071 /* NotchDownloadsPage.swift in Sources */,
 				5D000000000000000000A051 /* NotchDockChips.swift in Sources */,
 				5D000000000000000000A061 /* NotchEventCard.swift in Sources */,
@@ -4917,6 +4923,8 @@
 				5D000000000000000000B0C1 /* LyricsLookupTests.swift in Sources */,
 				5D000000000000000000B0D2 /* PlayerPresentation.swift in Sources */,
 				5D000000000000000000B0E1 /* PlayerPresentationTests.swift in Sources */,
+				5D000000000000000000B0F2 /* LiveEventMatrix.swift in Sources */,
+				5D000000000000000000B0G1 /* LiveEventMatrixTests.swift in Sources */,
 				DC000000000000000000C012 /* DevCacheCatalog.swift in Sources */,
 				DC000000000000000000C041 /* DevCacheCatalogTests.swift in Sources */,
 				DE000000000000000000E012 /* DownloadEnginePolicy.swift in Sources */,
