@@ -181,6 +181,41 @@ final class DownloadManagerTests: XCTestCase {
         XCTAssertTrue(service.items.isEmpty)
     }
 
+    /// Phase 11.3: Retry on a failed torrent keeps its row and hands the URI to the engine again.
+    @MainActor
+    func testRetryReaddsAFailedTorrentOnTheSameRow() async throws {
+        let engine = FakeTorrentEngine(available: true)
+        engine.addError = .unreachable("no engine")
+        let suite = UserDefaults(suiteName: "DownloadRetryTests")!
+        suite.removePersistentDomain(forName: "DownloadRetryTests")
+        let service = DownloadManagerService(torrent: engine, sessionDefaults: suite)
+
+        let magnet = "magnet:?xt=urn:btih:FEDCBA9876543210FEDCBA9876543210FEDCBA98&dn=TestTorrent"
+        XCTAssertTrue(service.addDownload(input: magnet))
+        let id = try XCTUnwrap(service.items.first?.id)
+
+        for _ in 0..<200 {
+            if let state = service.items.first?.state, case .failed = state { break }
+            try await Task.sleep(nanoseconds: 5_000_000)
+        }
+        guard let failed = service.items.first?.state, case .failed = failed else {
+            return XCTFail("the engine failure should mark the row failed")
+        }
+        XCTAssertEqual(engine.addedURIs.count, 1)
+
+        engine.addError = nil
+        service.retry(id: id)
+        XCTAssertEqual(service.items.count, 1, "Retry reuses the row instead of adding a second one")
+        XCTAssertEqual(service.items.first?.id, id)
+        XCTAssertEqual(service.items.first?.state, .initializing)
+
+        for _ in 0..<200 where engine.addedURIs.count < 2 {
+            try await Task.sleep(nanoseconds: 5_000_000)
+        }
+        XCTAssertEqual(engine.addedURIs.count, 2)
+        XCTAssertEqual(engine.addedURIs.last, magnet)
+    }
+
     // MARK: - Aria2RPC mapping (payloads captured from a live aria2c 1.37.0, 2026-10-16)
 
     /// The magnet's own GID describes only the metadata block it fetches: 21 307 bytes in the capture. The
@@ -565,6 +600,8 @@ final class DownloadManagerTests: XCTestCase {
 @MainActor
 private final class FakeTorrentEngine: TorrentEngineClient {
     var isAvailable: Bool
+    /// Set to make `add` fail the way an unreachable engine does, so Retry has a failed row to act on.
+    var addError: TorrentEngineError?
     var metadataStatus: Aria2RPC.Status?
     var payloadStatus: Aria2RPC.Status?
     private(set) var addedURIs: [String] = []
@@ -577,6 +614,7 @@ private final class FakeTorrentEngine: TorrentEngineClient {
 
     func add(uri: String, directory: URL) async throws -> String {
         addedURIs.append(uri)
+        if let addError { throw addError }
         return "metagid"
     }
 

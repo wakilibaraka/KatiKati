@@ -169,6 +169,9 @@ enum DebugSwitch: String, CaseIterable, Sendable {
     /// A `NotchPage` raw value (`4` = Teleprompter): the FunNotch header selects that page on open
     /// through the same `select` the icon buttons call, so a page can be reached without a pointer.
     case funNotchPage = "DOCK_NOTCH_PAGE"
+    /// `=1`: the notch Storage page runs one scan through its own Scan action after it appears, so the
+    /// scan/ownership lifecycle can be observed without a pointer. Never set in normal use.
+    case storageScanDemo = "DOCK_STORAGE_SCAN"
     /// `=1`: the FunNotch dial runs a short scripted drag through its own drag handlers (angle,
     /// commit, stopwatch, laps) so the dial can be seen working without synthesizing pointer events.
     case funNotchDialDemo = "DOCK_FUNNOTCH_DIAL_DEMO"
@@ -285,7 +288,7 @@ enum DebugSwitch: String, CaseIterable, Sendable {
              .hoverTrace, .edgehoverTrace, .stripWheelTrace, .chipAnimTrace, .labelProbe,
              .spaceIntentTrace, .scrollReverserTrace, .windowLiftTrace, .minimizeAppFallback,
              .devSkipPermissions, .welcomeGuide, .welcomeGuideNoPrompts, .edgeBars, .edgeFan,
-             .keyGuardTrace, .keyGuardOff, .surfacesDelegated:
+             .keyGuardTrace, .keyGuardOff, .surfacesDelegated, .storageScanDemo:
             return .trace
         case .reconcileAxTimeoutMs, .seedAxTimeoutMs, .dragFlightMs, .labelAnim, .inventoryLog,
              .panelLevel, .panelMaterial, .panelSaturation, .panelThickness,

@@ -17,6 +17,8 @@ enum NotchPage: Int, CaseIterable, Identifiable, Sendable {
     case teleprompter = 4   // Opt-in Teleprompter page
     case cameraMirror = 5   // Camera & Mic Check-in
     case keepAwake = 7
+    case storage = 13
+    case downloads = 14
     // Raw values 0 and 1 belonged to Downloads and Storage. Both pages moved to SideDeck and those
     // retired values remain absent so stored notch layouts cannot reintroduce their old surfaces.
 
@@ -36,6 +38,8 @@ enum NotchPage: Int, CaseIterable, Identifiable, Sendable {
         // Localised at the source: the title is rendered as data (`Text(page.title)`), so a bare literal
         // would ship English in every language — and the catalog gate reads it as an unreferenced key.
         case .cameraMirror: return String(localized: "Camera Mirror")
+        case .storage: return String(localized: "Storage")
+        case .downloads: return String(localized: "Downloads")
         case .keepAwake: return String(localized: "Keep Awake")
         }
     }
@@ -51,6 +55,8 @@ enum NotchPage: Int, CaseIterable, Identifiable, Sendable {
         case .studioHub: return "slider.horizontal.2.square"
         case .teleprompter: return "text.alignleft"
         case .cameraMirror: return "camera.viewfinder"
+        case .storage: return "internaldrive"
+        case .downloads: return "arrow.down.circle"
         case .keepAwake: return "cup.and.saucer.fill"
         }
     }

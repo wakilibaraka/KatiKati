@@ -87,14 +87,14 @@ final class NotchHoverMachineTests: XCTestCase {
 
     func testNotchPagesNeverIncludeTheNotificationInbox() {
         let pages = NotchPage.visible()
-        XCTAssertEqual(pages.count, 7)
+        XCTAssertEqual(pages.count, 9)
         XCTAssertEqual(Array(pages.prefix(2)), [.home, .shelf])
         XCTAssertFalse(pages.contains(.audioDeck))
         XCTAssertFalse(pages.contains(.calendar))
         XCTAssertTrue(pages.contains(.peripherals))
         XCTAssertEqual(NotchPage.peripherals.symbol, "airpodspro")
         XCTAssertFalse(pages.map(\.symbol).contains("bell.fill"), "the inbox moved to the Side Deck (SD-1)")
-        XCTAssertEqual(NotchPage.visible(teleprompter: false, mirror: false).count, 6)
+        XCTAssertEqual(NotchPage.visible(teleprompter: false, mirror: false).count, 8)
 
         let d = UserDefaults(suiteName: "NotchPinnedPageTests")!
         d.removePersistentDomain(forName: "NotchPinnedPageTests")

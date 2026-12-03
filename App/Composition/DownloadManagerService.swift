@@ -301,7 +301,13 @@ public final class DownloadManagerService: NSObject, ObservableObject {
     /// guessed.
     private func addTorrent(uri: String, name: String, infoHash: String?) -> Bool {
         guard torrent.isAvailable else { return false }
-        let id = UUID()
+        insertTorrent(id: UUID(), uri: uri, name: name, infoHash: infoHash)
+        return true
+    }
+
+    /// Adds one torrent row and hands its URI to the engine. Shared by a fresh magnet and by Retry, so a
+    /// retried torrent is the same kind of row as the first attempt.
+    private func insertTorrent(id: UUID, uri: String, name: String, infoHash: String?) {
         let item = DownloadItem(
             id: id,
             name: name,
@@ -329,7 +335,6 @@ public final class DownloadManagerService: NSObject, ObservableObject {
                 self.fail(id: id, reason: (error as? TorrentEngineError)?.message ?? error.localizedDescription)
             }
         }
-        return true
     }
 
     // MARK: - Session restore (Phase 44b)
@@ -632,6 +637,44 @@ public final class DownloadManagerService: NSObject, ObservableObject {
             Task { [weak self] in try? await self?.torrent.unpause(gid: gid) }
         }
         reconcileTicker()
+    }
+
+    /// Retries a failed transfer on the same row. Direct URLs restart from their source; torrents drop the
+    /// dead GIDs and hand the URI to the engine again. Browser transfers belong to the browser and are
+    /// left alone — their success or failure is not KatiKati's to restart.
+    public func retry(id: UUID) {
+        guard let idx = items.firstIndex(where: { $0.id == id }) else { return }
+        guard case .failed = items[idx].state else { return }
+        switch items[idx].type {
+        case .browser:
+            return
+        case .directUrl:
+            guard let source = items[idx].sourceURL, let url = URL(string: source) else { return }
+            items[idx].state = .active
+            items[idx].bytesDownloaded = 0
+            items[idx].totalBytes = 0
+            items[idx].downloadSpeedBps = 0
+            items[idx].uploadSpeedBps = 0
+            items[idx].etaSeconds = nil
+            previousBytes.removeValue(forKey: id)
+            resumeDataMap.removeValue(forKey: id)
+            segmentPlans.removeValue(forKey: id)
+            engineStates.removeValue(forKey: id)
+            partFiles.removeValue(forKey: id)
+            segmentResumeCompleted.removeValue(forKey: id)
+            DownloadResumeRecord.remove(id: id)
+            let destination = items[idx].destinationURL
+                ?? downloadsDirectory.appendingPathComponent(items[idx].name)
+            Task { [weak self] in await self?.startDirectDownload(id: id, url: url, destination: destination) }
+            reconcileTicker()
+        case .torrent:
+            guard torrent.isAvailable, let uri = items[idx].sourceURL else { return }
+            let name = items[idx].name
+            let hash = items[idx].infoHash
+            dropTorrentGIDs(id)
+            items.removeAll { $0.id == id }
+            insertTorrent(id: id, uri: uri, name: name, infoHash: hash)
+        }
     }
 
     public func cancel(id: UUID) {

@@ -1,6 +1,329 @@
 {
   "sourceLanguage": "en",
   "strings": {
+  "Torrents": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "تورنت" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Torrents" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Torrents" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Torrents" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Torrents" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Torrents" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Torrent" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "トレント" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "토렌트" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Torrents" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Torrents" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Torrents" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Торренты" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "种子" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "種子" } }
+    }
+  },
+  "Resume": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "استئناف" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Fortsetzen" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Resume" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Reanudar" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Reanudar" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Reprendre" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Riprendi" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "再開" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "재개" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Hervatten" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Retomar" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Retomar" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Продолжить" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "继续" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "繼續" } }
+    }
+  },
+  "No Active Transfers": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "لا توجد نقلات نشطة" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Keine aktiven Übertragungen" } },
+      "en": { "stringUnit": { "state": "translated", "value": "No Active Transfers" } },
+      "es": { "stringUnit": { "state": "translated", "value": "No hay transferencias activas" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "No hay transferencias activas" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Aucun transfert actif" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Nessun trasferimento attivo" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "進行中の転送はありません" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "진행 중인 전송 없음" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Geen actieve overdrachten" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Nenhuma transferência ativa" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Nenhuma transferência ativa" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Нет активных передач" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "没有正在进行的传输" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "沒有進行中的傳輸" } }
+    }
+  },
+  "Active Transfers": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "النقلات النشطة" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Aktive Übertragungen" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Active Transfers" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Transferencias activas" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Transferencias activas" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Transferts actifs" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Trasferimenti attivi" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "進行中の転送" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "진행 중인 전송" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Actieve overdrachten" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Transferências ativas" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Transferências ativas" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Активные передачи" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "正在进行的传输" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "進行中的傳輸" } }
+    }
+  },
+  "Paste magnet or link": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "الصق رابط مغناطيسي أو رابطًا" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Magnet- oder Link einfügen" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Paste magnet or link" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Pega un enlace magnet o un enlace" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Pega un enlace magnet o un enlace" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Coller un lien magnet ou un lien" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Incolla un link magnet o un link" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "マグネットまたはリンクを貼り付け" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "마그넷 또는 링크 붙여넣기" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Magnet- of link plakken" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Cole um ímã ou link" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Cole um íman ou link" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Вставьте magnet-ссылку или ссылку" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "粘贴磁力链接或链接" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "貼上磁力連結或連結" } }
+    }
+  },
+  "Connecting": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "جارٍ الاتصال" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Verbinden" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Connecting" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Conectando" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Conectando" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Connexion" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Connessione" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "接続中" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "연결 중" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Verbinden" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Conectando" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "A ligar" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Подключение" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "正在连接" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "正在連線" } }
+    }
+  },
+  "Failed": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "فشل" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Fehlgeschlagen" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Failed" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Falló" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Falló" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Échec" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Non riuscito" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "失敗" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "실패" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Mislukt" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Falhou" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Falhou" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Ошибка" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "失败" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "失敗" } }
+    }
+  },
+  "Review in Side Deck": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "المراجعة في Side Deck" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Im Side Deck prüfen" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Review in Side Deck" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Revisar en el Side Deck" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Revisar en el Side Deck" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Vérifier dans le Side Deck" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Rivedi nel Side Deck" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "Side Deck で確認" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "Side Deck에서 검토" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Controleren in Side Deck" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Revisar no Side Deck" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Rever no Side Deck" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Проверить в Side Deck" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "在 Side Deck 中查看" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "在 Side Deck 中檢視" } }
+    }
+  },
+  "Largest Files": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "أكبر الملفات" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Größte Dateien" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Largest Files" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Archivos más grandes" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Archivos más grandes" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Fichiers les plus volumineux" } },
+      "it": { "stringUnit": { "state": "translated", "value": "File più grandi" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "最大のファイル" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "가장 큰 파일" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Grootste bestanden" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Maiores arquivos" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Maiores ficheiros" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Самые большие файлы" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "最大的文件" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "最大的檔案" } }
+    }
+  },
+  "Mounted Volumes": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "وحدات التخزين المتصلة" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Eingebundene Volumes" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Mounted Volumes" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Volúmenes montados" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Volúmenes montados" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Volumes montés" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Volumi montati" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "マウント済みボリューム" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "마운트된 볼륨" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Gekoppelde volumes" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Volumes montados" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Volumes montados" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Подключённые тома" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "已挂载宗卷" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "已裝載卷宗" } }
+    }
+  },
+  "No Other Volumes": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "لا توجد وحدات تخزين أخرى" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Keine weiteren Volumes" } },
+      "en": { "stringUnit": { "state": "translated", "value": "No Other Volumes" } },
+      "es": { "stringUnit": { "state": "translated", "value": "No hay otros volúmenes" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "No hay otros volúmenes" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Aucun autre volume" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Nessun altro volume" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "他のボリュームはありません" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "다른 볼륨 없음" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Geen andere volumes" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Nenhum outro volume" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Nenhum outro volume" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Других томов нет" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "没有其他宗卷" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "沒有其他卷宗" } }
+    }
+  },
+  "Scan": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "فحص" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Scannen" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Scan" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Analizar" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Analizar" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Analyser" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Analizza" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "スキャン" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "스캔" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Scannen" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Examinar" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Analisar" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Сканировать" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "扫描" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "掃描" } }
+    }
+  },
+  "Startup Disk": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "قرص بدء التشغيل" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Startvolume" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Startup Disk" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Disco de arranque" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Disco de arranque" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Disque de démarrage" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Disco di avvio" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "起動ディスク" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "시동 디스크" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Opstartschijf" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Disco de inicialização" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Disco de arranque" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Загрузочный диск" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "启动磁盘" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "啟動磁碟" } }
+    }
+  },
+  "Unavailable": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "غير متاح" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Nicht verfügbar" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Unavailable" } },
+      "es": { "stringUnit": { "state": "translated", "value": "No disponible" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "No disponible" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Indisponible" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Non disponibile" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "利用不可" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "사용할 수 없음" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Niet beschikbaar" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Indisponível" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Indisponível" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Недоступно" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "不可用" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "無法使用" } }
+    }
+  },
+  "Scan Complete": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "اكتمل الفحص" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Scan abgeschlossen" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Scan Complete" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Análisis completo" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Análisis completo" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Analyse terminée" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Analisi completata" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "スキャン完了" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "스캔 완료" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Scannen voltooid" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Verificação concluída" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Análise concluída" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Сканирование завершено" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "扫描完成" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "掃描完成" } }
+    }
+  },
+  "Scan Cancelled": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "أُلغي الفحص" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Scan abgebrochen" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Scan Cancelled" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Análisis cancelado" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Análisis cancelado" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Analyse annulée" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Analisi annullata" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "スキャンを中止しました" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "스캔 취소됨" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Scannen geannuleerd" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Verificação cancelada" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Análise cancelada" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Сканирование отменено" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "扫描已取消" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "掃描已取消" } }
+    }
+  },
+  "Partial Results": {
+    "localizations": {
+      "ar": { "stringUnit": { "state": "translated", "value": "نتائج جزئية" } },
+      "de": { "stringUnit": { "state": "translated", "value": "Teilweise Ergebnisse" } },
+      "en": { "stringUnit": { "state": "translated", "value": "Partial Results" } },
+      "es": { "stringUnit": { "state": "translated", "value": "Resultados parciales" } },
+      "es-419": { "stringUnit": { "state": "translated", "value": "Resultados parciales" } },
+      "fr": { "stringUnit": { "state": "translated", "value": "Résultats partiels" } },
+      "it": { "stringUnit": { "state": "translated", "value": "Risultati parziali" } },
+      "ja": { "stringUnit": { "state": "translated", "value": "一部の結果" } },
+      "ko": { "stringUnit": { "state": "translated", "value": "일부 결과" } },
+      "nl": { "stringUnit": { "state": "translated", "value": "Gedeeltelijke resultaten" } },
+      "pt-BR": { "stringUnit": { "state": "translated", "value": "Resultados parciais" } },
+      "pt-PT": { "stringUnit": { "state": "translated", "value": "Resultados parciais" } },
+      "ru": { "stringUnit": { "state": "translated", "value": "Частичные результаты" } },
+      "zh-Hans": { "stringUnit": { "state": "translated", "value": "部分结果" } },
+      "zh-Hant": { "stringUnit": { "state": "translated", "value": "部分結果" } }
+    }
+  },
   "Remove Dock Pages": {
     "localizations": {
       "de": {

@@ -1,12 +1,16 @@
 import Foundation
+import os
 
-/// Walks the disk for the Side Deck's Storage page. Runs only while that page is on screen (`scan()` on appear,
-/// `cancel()` on disappear), off the main thread, and publishes the running top list as folders finish.
-/// Whole-disk reach needs Full Disk Access; `hasFullDiskAccess` probes a TCC-protected folder and the page
-/// shows a door to System Settings rather than ever prompting from code.
+/// Shared, explicitly started storage scan that publishes incremental results.
+///
+/// One surface at a time owns a run (`StorageScanRunGate`): closing the notch page cannot cancel a scan
+/// the Side Deck started, and a cancelled or restarted run's late callbacks are dropped. Whole-disk reach
+/// needs Full Disk Access; `hasFullDiskAccess` probes a TCC-protected folder and the page shows a door to
+/// System Settings rather than ever prompting from code.
 @MainActor
 final class StorageScanService: ObservableObject {
     static let shared = StorageScanService()
+    private static let log = Logger(subsystem: "com.katikati.app", category: "storage")
 
     enum State: Equatable { case idle, scanning, done }
 
@@ -16,18 +20,26 @@ final class StorageScanService: ObservableObject {
     @Published private(set) var dev: [StorageItem] = []
     @Published private(set) var state: State = .idle
     @Published private(set) var hasFullDiskAccess = true
+    /// True when the owner stopped the last run, so the page can label the partial list it still shows.
+    @Published private(set) var lastRunCancelled = false
+
     private var task: Task<Void, Never>?
+    private var gate = StorageScanRunGate()
 
     static let listLimit = 4
     /// Files under this size are not worth a row.
     static let minFileBytes: Int64 = 5_000_000
 
-    func scan() {
-        guard state != .scanning else { return }
+    /// Starts a run for `owner`. A request while another run is live is refused — the caller reads the
+    /// shared `state` instead of starting a second walk.
+    func scan(owner: UUID) {
+        guard let token = gate.begin(owner: owner) else { return }
+        lastRunCancelled = false
         hasFullDiskAccess = Self.probeFullDiskAccess()
         state = .scanning
         files = []
         dev = []
+        Self.log.notice("storage.scan.started")
         task = Task.detached(priority: .utility) { [weak self] in
             let home = NSHomeDirectory()
             var devFound: [StorageItem] = []
@@ -35,7 +47,7 @@ final class StorageScanService: ObservableObject {
                 guard FileManager.default.fileExists(atPath: path) else { continue }
                 devFound.append(StorageItem(path: path, bytes: Self.size(of: path)))
                 let top = StorageScanMath.top(devFound, limit: Self.listLimit)
-                await MainActor.run { self?.dev = top }
+                await self?.apply(dev: top, token: token)
             }
             var fileFound: [StorageItem] = []
             for root in StorageScanMath.personalRoots(home: home) where !Task.isCancelled {
@@ -54,17 +66,44 @@ final class StorageScanService: ObservableObject {
                                                     limit: Self.listLimit)
                     changed = true
                 }
-                if changed { let top = fileFound; await MainActor.run { self?.files = top } }
+                if changed {
+                    let top = fileFound
+                    await self?.apply(files: top, token: token)
+                }
             }
-            let finished = !Task.isCancelled
-            await MainActor.run { self?.state = finished ? .done : .idle }
+            await self?.finish(token: token, completed: !Task.isCancelled)
         }
     }
 
-    func cancel() {
+    /// Cancels only when `owner` started the run. Closing a surface that merely borrowed the shared
+    /// service while another surface scanned does nothing.
+    func cancel(owner: UUID) {
+        guard gate.cancel(owner: owner) else { return }
         task?.cancel()
         task = nil
         if state == .scanning { state = .idle }
+        lastRunCancelled = true
+        Self.log.notice("storage.scan.cancelled")
+    }
+
+    /// Whether this surface owns the live run (its Cancel is the only one that may act).
+    func isOwner(_ owner: UUID) -> Bool { gate.isOwner(owner) }
+
+    private func apply(dev top: [StorageItem], token: UUID) {
+        guard gate.isCurrent(token: token) else { return }
+        dev = top
+    }
+
+    private func apply(files top: [StorageItem], token: UUID) {
+        guard gate.isCurrent(token: token) else { return }
+        files = top
+    }
+
+    private func finish(token: UUID, completed: Bool) {
+        guard gate.finish(token: token) else { return }
+        state = completed ? .done : .idle
+        task = nil
+        Self.log.notice("storage.scan.finished")
     }
 
     /// Free bytes on the startup volume, counting what macOS can purge ("available" in Finder's sense).

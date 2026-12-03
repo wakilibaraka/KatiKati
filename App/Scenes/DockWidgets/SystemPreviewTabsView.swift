@@ -15,6 +15,7 @@ struct SystemPreviewTabsView: View {
     @ObservedObject private var feed = DockSystemFeed.shared
     @StateObject private var processMonitor = ActivityProcessMonitor()
     @StateObject private var storageScanner = StorageScanService()
+    @State private var scanOwner = UUID()
     @State private var volumes: [DriveVolume] = []
 
     private var page: SystemPreviewPage {
@@ -135,7 +136,7 @@ struct SystemPreviewTabsView: View {
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 6)
                 Button {
-                    storageScanner.scan()
+                    storageScanner.scan(owner: scanOwner)
                 } label: {
                     Image(systemName: storageScanner.state == .scanning ? "hourglass" : "arrow.clockwise")
                         .font(.system(size: 11, weight: .semibold))

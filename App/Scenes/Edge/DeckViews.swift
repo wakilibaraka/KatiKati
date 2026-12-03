@@ -1038,6 +1038,7 @@ extension View {
 
 struct SideDeckStorageView: View {
     @ObservedObject private var scanner = StorageScanService.shared
+    @State private var scanOwner = UUID()
     @ObservedObject private var cleaner = CleanerService.shared
     /// SD-3b: the notch Storage page's "Scan App Leftovers" result, kept alive here now that the page is gone.
     @State private var leftoverCandidates: [CleanupCandidate] = []
@@ -1058,11 +1059,17 @@ struct SideDeckStorageView: View {
             }
             .padding(12)
         }
-        .onAppear {
-            scanner.scan()
-            measureDevCaches()
+        .safeAreaInset(edge: .bottom) {
+            HStack {
+                Button(String(localized: "Scan")) {
+                    scanner.scan(owner: scanOwner)
+                    measureDevCaches()
+                }
+                .disabled(scanner.state == .scanning)
+                Spacer()
+            }.padding(.horizontal, 12)
         }
-        .onDisappear { scanner.cancel() }
+        .onDisappear { scanner.cancel(owner: scanOwner) }
     }
 
     private var capacity: some View {
