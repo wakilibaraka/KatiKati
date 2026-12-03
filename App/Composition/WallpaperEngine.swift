@@ -1962,10 +1962,11 @@ final class MusicMenuBarLyricsBridge {
             publish(nil)
             return
         }
-        LyricsStore.shared.loadIfNeeded(title: title, artist: state.artist)
-        let lines = LyricsStore.shared.lines(title: title, artist: state.artist)
-        let elapsed = (state.elapsed ?? 0)
-            + (state.isPlaying ? Date().timeIntervalSince(state.elapsedAsOf ?? Date()) : 0)
+        LyricsStore.shared.loadIfNeeded(for: state)
+        let lines = LyricsStore.shared.lines(for: state)
+        let elapsed = NowPlayingProgress.elapsed(
+            at: Date(), elapsed: state.elapsed, asOf: state.elapsedAsOf, rate: state.rate, duration: state.duration
+        ) ?? 0
         publish(lines.last { $0.time <= elapsed + 0.1 }?.text)
     }
 

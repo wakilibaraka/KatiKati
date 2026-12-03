@@ -485,7 +485,7 @@ struct MusicGlassCardView: View {
                                             rate: state.rate, duration: duration) ?? 0) * duration
     }
 
-    private var lyricLines: [LyricsLine] { lyricsStore.lines(title: state.title, artist: state.artist) }
+    private var lyricLines: [LyricsLine] { lyricsStore.lines(for: state) }
 
     var body: some View {
         content
@@ -498,12 +498,12 @@ struct MusicGlassCardView: View {
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .onAppear {
-                lyricsStore.loadIfNeeded(title: state.title, artist: state.artist)
+                lyricsStore.loadIfNeeded(for: state)
                 refreshDeviceName()
                 recordHistory()
             }
-            .onChange(of: state.title) { _, _ in
-                lyricsStore.loadIfNeeded(title: state.title, artist: state.artist)
+            .onChange(of: LyricsRecording(state)) { _, _ in
+                lyricsStore.loadIfNeeded(for: state)
                 if showLyrics { showLyrics = lyricLines.isEmpty ? false : showLyrics }
                 translatedLines = [:]
                 lyricsExpanded = false

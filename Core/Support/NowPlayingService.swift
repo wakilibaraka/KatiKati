@@ -523,7 +523,9 @@ public final class NowPlayingService: ObservableObject {
             return
         }
         let artist = update.artist
-        let sameTrack = state.title == title && state.artist == artist && helperHasTrack
+        let sameTrack = helperHasTrack && state.title == title && state.artist == artist
+            && state.album == update.album && state.duration == update.duration
+            && state.bundleIdentifier == update.bundleIdentifier
         let resolvedAppName: String? = {
             if let bid = update.bundleIdentifier,
                let app = NSRunningApplication.runningApplications(withBundleIdentifier: bid).first,
@@ -565,7 +567,7 @@ public final class NowPlayingService: ObservableObject {
     }
 
     private func apply(_ reading: AppleScriptNowPlaying.Reading) {
-        let sameTrack = state.title == reading.title && state.artist == reading.artist
+        let sameTrack = matchesArtworkRecording(reading)
         playerAccess = .readable
         fallbackApp = reading.app
         state = NowPlayingState(
@@ -584,9 +586,15 @@ public final class NowPlayingService: ObservableObject {
         if !sameTrack { loadArtwork(for: reading) }
     }
 
+    private func matchesArtworkRecording(_ reading: AppleScriptNowPlaying.Reading) -> Bool {
+        state.bundleIdentifier == reading.bundleIdentifier && state.title == reading.title
+            && state.artist == reading.artist && state.album == reading.album
+            && state.duration == (reading.duration > 0 ? reading.duration : nil)
+    }
+
     /// Artwork is cached per track, so the 2 s re-read never re-downloads (Spotify) or re-reads (Music).
     private func artworkKey(_ reading: AppleScriptNowPlaying.Reading) -> String {
-        reading.artworkURL?.absoluteString ?? "\(reading.app)|\(reading.artist)|\(reading.album)|\(reading.title)"
+        reading.artworkURL?.absoluteString ?? "\(reading.app)|\(reading.artist)|\(reading.album)|\(reading.title)|\(reading.duration)"
     }
 
     private func loadArtwork(for reading: AppleScriptNowPlaying.Reading) {
@@ -603,11 +611,10 @@ public final class NowPlayingService: ObservableObject {
                 DispatchQueue.main.async {
                     guard let self else { return }
                     self.artworkCache[key] = data
-                    if self.state.title == reading.title { self.state.artworkData = data }
+                    if self.matchesArtworkRecording(reading) { self.state.artworkData = data }
                 }
             }.resume()
         } else if let file = reading.artworkFile {
-            let expectedTitle = reading.title
             DispatchQueue.global(qos: .utility).async { [weak self] in
                 let data = try? Data(contentsOf: file)
                 try? FileManager.default.removeItem(at: file)
@@ -615,7 +622,7 @@ public final class NowPlayingService: ObservableObject {
                 DispatchQueue.main.async {
                     guard let self else { return }
                     self.artworkCache[key] = data
-                    if self.state.title == expectedTitle { self.state.artworkData = data }
+                    if self.matchesArtworkRecording(reading) { self.state.artworkData = data }
                 }
             }
         }
@@ -747,54 +754,37 @@ public final class NowPlayingService: ObservableObject {
 @MainActor
 final class LyricsStore: ObservableObject {
     static let shared = LyricsStore()
-    @Published private(set) var linesByTrack: [String: [LyricsLine]] = [:]
-    /// Why a track has no lines, so the card can distinguish searching, no lyrics and a failed lookup.
-    @Published private(set) var states: [String: LyricsLookupState] = [:]
-    private var inFlight: Set<String> = []
+    @Published private var results: [LyricsRecording: LyricsLookupResult] = [:]
+    private var inFlight: Set<LyricsRecording> = []
 
-    static func cacheKey(title: String?, artist: String?) -> String? {
-        guard let t = title?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else { return nil }
-        let a = artist?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return "\(t.lowercased())|\(a.lowercased())"
+    func lines(for state: NowPlayingState) -> [LyricsLine] {
+        LyricsRecording(state).flatMap { results[$0]?.lines } ?? []
     }
 
-    func lines(title: String?, artist: String?) -> [LyricsLine] {
-        guard let key = Self.cacheKey(title: title, artist: artist) else { return [] }
-        return linesByTrack[key] ?? []
+    func state(for state: NowPlayingState) -> LyricsLookupState {
+        LyricsRecording(state).flatMap { results[$0]?.state } ?? .idle
     }
 
-    func state(title: String?, artist: String?) -> LyricsLookupState {
-        guard let key = Self.cacheKey(title: title, artist: artist) else { return .idle }
-        return states[key] ?? .idle
-    }
-
-    func loadIfNeeded(title: String?, artist: String?) {
+    func loadIfNeeded(for state: NowPlayingState) {
         guard UserDefaults.standard.bool(forKey: LyricsTrack.enabledKey),
-              let key = Self.cacheKey(title: title, artist: artist),
-              linesByTrack[key] == nil,
-              !inFlight.contains(key),
-              let cleanTitle = title?.trimmingCharacters(in: .whitespacesAndNewlines), !cleanTitle.isEmpty else { return }
-        let cleanArtist = artist?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        inFlight.insert(key)
-        states[key] = .searching
-        var comps = URLComponents(string: "https://lrclib.net/api/get")
-        comps?.queryItems = [
-            URLQueryItem(name: "track_name", value: cleanTitle),
-            URLQueryItem(name: "artist_name", value: cleanArtist)
-        ]
-        guard let url = comps?.url else { inFlight.remove(key); return }
-        Task.detached(priority: .utility) {
+              let recording = LyricsRecording(state), let url = recording.requestURL,
+              results[recording] == nil, inFlight.insert(recording).inserted else { return }
+        results[recording] = .searching
+        var request = URLRequest(url: url)
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+        request.setValue("KatiKati/\(version) (https://github.com/wakilibaraka/KatiKati)", forHTTPHeaderField: "User-Agent")
+        Task { [request] in
             let result: LyricsLookupResult
-            if let (data, response) = try? await URLSession.shared.data(from: url) {
-                result = LyricsLookup.classify(status: (response as? HTTPURLResponse)?.statusCode ?? 0, data: data)
+            if let (data, response) = try? await URLSession.shared.data(for: request) {
+                result = LyricsLookup.classify(
+                    status: (response as? HTTPURLResponse)?.statusCode ?? 0,
+                    data: data, recording: recording
+                )
             } else {
                 result = .unavailable
             }
-            await MainActor.run {
-                LyricsStore.shared.inFlight.remove(key)
-                LyricsStore.shared.linesByTrack[key] = result.lines
-                LyricsStore.shared.states[key] = result.state
-            }
+            inFlight.remove(recording)
+            results[recording] = result
         }
     }
 }

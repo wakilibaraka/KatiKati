@@ -408,7 +408,7 @@ struct DockMusicLyricsWingView: View {
     private var theme: MusicSurfaceTheme { MusicSurfaceConfig.theme(for: .desktop) }
     private var palette: MusicArtworkPalette { MusicArtworkPaletteCache.shared.palette(for: state.artworkData) }
     private var textColor: Color { theme.isDark ? .white : .black }
-    private var lines: [LyricsLine] { lyricsStore.lines(title: state.title, artist: state.artist) }
+    private var lines: [LyricsLine] { lyricsStore.lines(for: state) }
 
     private var activeIndex: Int {
         guard !lines.isEmpty else { return 0 }
@@ -449,9 +449,9 @@ struct DockMusicLyricsWingView: View {
             .padding(8)
         }
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .onAppear { lyricsStore.loadIfNeeded(title: state.title, artist: state.artist) }
-        .onChange(of: state.title) { _, _ in
-            lyricsStore.loadIfNeeded(title: state.title, artist: state.artist)
+        .onAppear { lyricsStore.loadIfNeeded(for: state) }
+        .onChange(of: LyricsRecording(state)) { _, _ in
+            lyricsStore.loadIfNeeded(for: state)
         }
     }
 }

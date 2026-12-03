@@ -60,14 +60,14 @@ struct MusicPreviewTabsView: View {
         .onChange(of: pageRaw) { _, _ in
             syncPageData(for: page)
         }
-        .onChange(of: state.title) { _, _ in
+        .onChange(of: LyricsRecording(state)) { _, _ in
             syncPageData(for: page)
         }
     }
 
     private func syncPageData(for current: MusicPreviewPage) {
         if current == .lyrics {
-            lyricsStore.loadIfNeeded(title: state.title, artist: state.artist)
+            lyricsStore.loadIfNeeded(for: state)
         } else if current == .upNext {
             queueFetcher.refreshIfNeeded(appName: state.appName, currentTitle: state.title, allowAppleScript: true)
         }
@@ -201,7 +201,7 @@ struct MusicPreviewTabsView: View {
     }
 
     private func lyricsTab(hasTrack: Bool) -> some View {
-        let lines = hasTrack ? lyricsStore.lines(title: state.title, artist: state.artist) : []
+        let lines = hasTrack ? lyricsStore.lines(for: state) : []
         return Group {
             if lines.isEmpty {
                 Text("No lyrics cached. Enable synced lyrics in Now Playing settings to fetch.")

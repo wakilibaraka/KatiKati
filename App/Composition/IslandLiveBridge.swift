@@ -431,8 +431,8 @@ final class IslandLiveBridge: ObservableObject, LiveEventSink {
             )
             let lyricLine: String? = {
                 guard UserDefaults.standard.bool(forKey: LyricsTrack.enabledKey), let elapsed else { return nil }
-                LyricsStore.shared.loadIfNeeded(title: nowState.title, artist: nowState.artist)
-                let lines = LyricsStore.shared.lines(title: nowState.title, artist: nowState.artist)
+                LyricsStore.shared.loadIfNeeded(for: nowState)
+                let lines = LyricsStore.shared.lines(for: nowState)
                 return LyricsTrack.activeLine(in: lines, at: elapsed)
             }()
 

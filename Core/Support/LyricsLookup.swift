@@ -31,17 +31,60 @@ struct LyricsLookupResult: Equatable, Sendable {
     static let unsynced = LyricsLookupResult(lines: [], state: .unsynced)
 }
 
+struct LyricsRecording: Hashable, Sendable {
+    let title: String
+    let artist: String
+    let album: String
+    let duration: Int?
+
+    init?(_ state: NowPlayingState) {
+        title = Self.clean(state.title)
+        guard !title.isEmpty else { return nil }
+        artist = Self.clean(state.artist)
+        album = Self.clean(state.album)
+        duration = state.duration.flatMap { seconds in
+            (1...3600).contains(seconds) ? Int(seconds.rounded()) : nil
+        }
+    }
+
+    private static func clean(_ value: String?) -> String {
+        value?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
+
+    var requestURL: URL? {
+        var components = URLComponents(string: "https://lrclib.net/api/get")
+        components?.queryItems = [
+            URLQueryItem(name: "track_name", value: title),
+            URLQueryItem(name: "artist_name", value: artist),
+            URLQueryItem(name: "album_name", value: album.isEmpty ? nil : album),
+            URLQueryItem(name: "duration", value: duration.map(String.init))
+        ].filter { $0.value != nil }
+        return components?.url
+    }
+}
+
 enum LyricsLookup {
     /// Classify one `lrclib.net/api/get` response. A 404 is a real answer ("no lyrics"), any other
     /// non-200 or unreadable body is a failure, and a synced payload whose LRC does not parse counts as
     /// unsynced/absent instead of claiming timed lyrics it cannot follow.
-    static func classify(status: Int, data: Data) -> LyricsLookupResult {
+    static func classify(status: Int, data: Data, recording: LyricsRecording) -> LyricsLookupResult {
         if status == 404 { return .notFound }
         guard status == 200 else { return .unavailable }
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return .unavailable
         }
-        if let synced = json["syncedLyrics"] as? String, !synced.isEmpty {
+        for (field, expected) in [("trackName", recording.title), ("artistName", recording.artist), ("albumName", recording.album)] {
+            if !expected.isEmpty, let actual = json[field] as? String,
+               actual.caseInsensitiveCompare(expected) != .orderedSame {
+                return .notFound
+            }
+        }
+        let measured = json["duration"] as? Double
+        if let expected = recording.duration, let measured, abs(measured - Double(expected)) > 2 {
+            return .notFound
+        }
+        if recording.duration != nil, measured.map({ $0.isFinite && $0 > 0 }) == true,
+           let synced = json["syncedLyrics"] as? String, !synced.isEmpty {
             let parsed = LyricsTrack.parseLRC(synced)
             if !parsed.isEmpty { return LyricsLookupResult(lines: parsed, state: .synced) }
         }

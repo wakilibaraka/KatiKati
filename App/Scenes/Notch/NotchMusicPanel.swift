@@ -196,7 +196,7 @@ struct NotchMusicPanel: View {
             let duration = state.duration ?? 0
             let elapsed = fraction * duration
             let lyricLines = showsLyrics && !compact && lyrics.mode == .songAndLyric
-                ? lyricsStore.lines(title: state.title, artist: state.artist) : []
+                ? lyricsStore.lines(for: state) : []
             VStack(alignment: .leading, spacing: 3) {
                 if !lyricLines.isEmpty {
                     LyricWindow(lines: lyricLines, elapsed: elapsed, presentation: lyrics, size: 2, font: 9, activeFont: 10.5)
@@ -216,10 +216,10 @@ struct NotchMusicPanel: View {
                 .foregroundStyle(.white.opacity(0.55))
             }
             .onAppear {
-                if showsLyrics { lyricsStore.loadIfNeeded(title: state.title, artist: state.artist) }
+                if showsLyrics { lyricsStore.loadIfNeeded(for: state) }
             }
-            .onChange(of: state.title) { _, _ in
-                if showsLyrics { lyricsStore.loadIfNeeded(title: state.title, artist: state.artist) }
+            .onChange(of: LyricsRecording(state)) { _, _ in
+                if showsLyrics { lyricsStore.loadIfNeeded(for: state) }
             }
         }
     }
@@ -230,7 +230,7 @@ struct NotchMusicPanel: View {
         let facts = PlayerStats.make(
             state: state,
             elapsed: elapsed,
-            lyrics: lyricsStore.state(title: state.title, artist: state.artist),
+            lyrics: lyricsStore.state(for: state),
             upNextCount: queueFetcher.upcoming.count
         )
         var parts: [String] = []
@@ -260,14 +260,14 @@ struct NotchMusicPanel: View {
     }
 
     private func currentLyrics(_ state: NowPlayingState) -> [LyricsLine] {
-        lyricsStore.lines(title: state.title, artist: state.artist)
+        lyricsStore.lines(for: state)
     }
 
     /// Why there is no lyric text yet: searching, nothing published, or a failed lookup. `nil` when
     /// there is text to draw or lyrics are off.
     private func lyricStatusText(_ state: NowPlayingState) -> Text? {
         guard showsLyrics else { return nil }
-        switch lyricsStore.state(title: state.title, artist: state.artist) {
+        switch lyricsStore.state(for: state) {
         case .searching: return Text("Searching…")
         case .notFound: return Text("No lyrics found")
         case .unavailable: return Text("Lyrics Unavailable")
@@ -565,9 +565,9 @@ struct ExpandedLyricsPage: View {
         .padding(NotchDesignSpec.cardPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .notchCard()
-        .onAppear { lyricsStore.loadIfNeeded(title: state.title, artist: state.artist) }
-        .onChange(of: state.title) { _, _ in
-            lyricsStore.loadIfNeeded(title: state.title, artist: state.artist)
+        .onAppear { lyricsStore.loadIfNeeded(for: state) }
+        .onChange(of: LyricsRecording(state)) { _, _ in
+            lyricsStore.loadIfNeeded(for: state)
         }
     }
 }
@@ -594,7 +594,7 @@ private struct ExpandedLyricList: View {
     @ObservedObject private var lyricsStore = LyricsStore.shared
 
     private var emptyStateText: String {
-        switch lyricsStore.state(title: state.title, artist: state.artist) {
+        switch lyricsStore.state(for: state) {
         case .searching: return String(localized: "Searching…")
         case .notFound: return String(localized: "No lyrics found")
         case .unavailable: return String(localized: "Lyrics Unavailable")
@@ -604,7 +604,7 @@ private struct ExpandedLyricList: View {
     }
 
     var body: some View {
-        let lines = lyricsStore.lines(title: state.title, artist: state.artist)
+        let lines = lyricsStore.lines(for: state)
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let elapsed = (state.progress(at: context.date) ?? 0) * (state.duration ?? 0)
             let activeIndex = LyricTimelineMatcher.activeIndex(in: lines, at: presentation.adjusted(elapsed))
