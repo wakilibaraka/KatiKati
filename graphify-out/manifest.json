@@ -978,10 +978,10 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchCalendarPanel.swift": {
-    "mtime": 1795718850.798168,
-    "seen": 1796236617.652164,
-    "ast_hash": "de4dd1bc894aaa1e0c2e1049dd7e079c",
-    "semantic_hash": "de4dd1bc894aaa1e0c2e1049dd7e079c"
+    "mtime": 1796262250.5146675,
+    "seen": 1796263286.4101062,
+    "ast_hash": "6ed4d33fb43f65bf45365d2d8cf9bee3",
+    "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchContinuousMaskShape.swift": {
     "mtime": 1795717385.00674,
@@ -9924,9 +9924,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchTiles.swift": {
-    "mtime": 1796237088.7757776,
-    "seen": 1796237255.687841,
-    "ast_hash": "d29c739b5d96b26e19d1d35a0c87af1a",
+    "mtime": 1796262925.90756,
+    "seen": 1796263286.410099,
+    "ast_hash": "7838e04b498891f8bed338e932ac0d83",
     "semantic_hash": ""
   },
   "Core/Support/FunNotch/FunNotchDial.swift": {
@@ -9984,9 +9984,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
-    "mtime": 1796261956.05917,
-    "seen": 1796262012.1787279,
-    "ast_hash": "0b6f056d417e18859846e680faafdd88",
+    "mtime": 1796263225.4889934,
+    "seen": 1796263286.411183,
+    "ast_hash": "7ca0e3fcfdd752be1bf42953d569744a",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/brow-agents.jpg": {
@@ -11631,6 +11631,30 @@
     "mtime": 1796261830.6201437,
     "seen": 1796262012.1787388,
     "ast_hash": "084740da0ca24ff8f8e3b7e1d5592c68",
+    "semantic_hash": ""
+  },
+  "Core/Support/DayProgress.swift": {
+    "mtime": 1796262223.6460636,
+    "seen": 1796263286.410249,
+    "ast_hash": "b1d2c5adc9212073c1acc0e9f2f2f588",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/DayProgressTests.swift": {
+    "mtime": 1796262224.8841946,
+    "seen": 1796263286.410629,
+    "ast_hash": "7c649d784e4b5e4ad317f4346311ad92",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-9/observations.md": {
+    "mtime": 1796263115.7123744,
+    "seen": 1796263286.411194,
+    "ast_hash": "bce78360e4c2ad9727c4f66422017632",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/phase-9/day-progress-funnotch.png": {
+    "mtime": 1796263099.7947965,
+    "seen": 1796263286.411459,
+    "ast_hash": "410211d4f9e5a377cbb00c7d5412ff6f",
     "semantic_hash": ""
   }
 }
