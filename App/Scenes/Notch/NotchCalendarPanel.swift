@@ -28,10 +28,49 @@ struct NotchCalendarPanel: View {
                 }
             }
             weekStrip(date)
+            if Calendar.current.isDateInToday(date) { dayProgress }
             events(for: date)
             Spacer(minLength: 0)
         }
         .onAppear { calendar.startEvents(requestAccess: false) }
+    }
+
+    /// Phase 9.1 — how much of today has gone. Clock arithmetic only, refreshed once a minute while the
+    /// card is on screen; the model owns the maths and the accessibility text carries the same numbers.
+    private var dayProgress: some View {
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            let progress = DayProgress.make(now: context.date)
+            let remaining = Self.clock(progress.remaining)
+            HStack(spacing: 6) {
+                Text("Day")
+                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.45))
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(.white.opacity(0.10))
+                        Capsule()
+                            .fill(Color.accentColor.opacity(0.85))
+                            .frame(width: max(2, geo.size.width * progress.fraction))
+                    }
+                }
+                .frame(width: 54, height: 3)
+                Text(verbatim: "\(progress.percent)%")
+                    .font(.system(size: 9, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.65))
+                Spacer(minLength: 0)
+                Text(verbatim: "\(remaining) \(String(localized: "left"))")
+                    .font(.system(size: 9).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.45))
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Day"))
+            .accessibilityValue(Text(verbatim: "\(progress.percent)% · \(remaining) \(String(localized: "left"))"))
+        }
+    }
+
+    private static func clock(_ seconds: TimeInterval) -> String {
+        let total = Int(max(0, seconds))
+        return String(format: "%d:%02d", total / 3600, (total % 3600) / 60)
     }
 
     private func weekStrip(_ now: Date) -> some View {

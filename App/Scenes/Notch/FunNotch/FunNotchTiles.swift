@@ -207,6 +207,7 @@ struct FunNotchCalendarTile: View {
                 .font(FunNotchTheme.label(10, weight: .semibold))
                 .foregroundStyle(.white.opacity(next == nil ? 0.45 : 0.95))
                 .lineLimit(2)
+            dayProgress
             Spacer(minLength: 0)
         }
         .padding(FunNotchTheme.cardPadding)
@@ -214,6 +215,36 @@ struct FunNotchCalendarTile: View {
         .funNotchTile()
         .contentShape(Rectangle())
         .onTapGesture(perform: onOpen)
+    }
+
+    /// Phase 9.1 — how much of today has gone, from `DayProgress` alone (clock arithmetic, refreshed once
+    /// a minute while the tile is on screen).
+    private var dayProgress: some View {
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            let progress = DayProgress.make(now: context.date)
+            HStack(spacing: 4) {
+                Text("Day")
+                    .font(FunNotchTheme.label(8, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.4))
+                Capsule()
+                    .fill(.white.opacity(0.12))
+                    .overlay(alignment: .leading) {
+                        Capsule()
+                            .fill(Color.accentColor.opacity(0.85))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .scaleEffect(x: progress.fraction, y: 1, anchor: .leading)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 3, maxHeight: 3)
+                Text(verbatim: "\(progress.percent)%")
+                    .font(FunNotchTheme.label(8, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.55))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: 12)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Day"))
+            .accessibilityValue(Text(verbatim: "\(progress.percent)%"))
+        }
     }
 }
 
