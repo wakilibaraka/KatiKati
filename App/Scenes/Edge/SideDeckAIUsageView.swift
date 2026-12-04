@@ -119,38 +119,49 @@ struct SideDeckAIMissionControlView: View {
     let textScale: WidgetTextScale
     let onAccountSheetChange: (Bool) -> Void
 
+    @Environment(\.sideDeckStyle) private var deckStyle
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+
     var body: some View {
-        GeometryReader { geometry in
-            VStack(alignment: .leading, spacing: 10) {
-                header
+        Group {
+            if deckStyle == .graphite {
                 TimelineView(.everyMinute) { context in
-                    let all = accounts.accounts(local: usage.snapshot, at: context.date)
-                    let shown = all.filter(matches)
-                    ScrollViewReader { scroll in
-                        ScrollView {
-                            LazyVStack(alignment: .leading, spacing: 14) {
-                                if let selected = shown.first(where: { $0.id == selectedID }) {
-                                    details(selected).id("quota-details")
+                    graphitePage(now: context.date)
+                }
+            } else {
+                GeometryReader { geometry in
+                    VStack(alignment: .leading, spacing: 10) {
+                        header
+                        TimelineView(.everyMinute) { context in
+                            let all = accounts.accounts(local: usage.snapshot, at: context.date)
+                            let shown = all.filter(matches)
+                            ScrollViewReader { scroll in
+                                ScrollView {
+                                    LazyVStack(alignment: .leading, spacing: 14) {
+                                        if let selected = shown.first(where: { $0.id == selectedID }) {
+                                            details(selected).id("quota-details")
+                                        }
+                                        quotaCards(shown, width: geometry.size.width - 22)
+                                        resets(shown, now: context.date)
+                                        creditBalances(now: context.date)
+                                        if query.isEmpty { localActivity }
+                                    }
+                                    .padding(.horizontal, 10)
+                                    .padding(.bottom, 10)
                                 }
-                                quotaCards(shown, width: geometry.size.width - 22)
-                                resets(shown, now: context.date)
-                                creditBalances(now: context.date)
-                                if query.isEmpty { localActivity }
+                                .onChange(of: selectedID) { _, selection in
+                                    if selection != nil { scroll.scrollTo("quota-details", anchor: .top) }
+                                }
                             }
-                            .padding(.horizontal, 10)
-                            .padding(.bottom, 10)
-                        }
-                        .onChange(of: selectedID) { _, selection in
-                            if selection != nil { scroll.scrollTo("quota-details", anchor: .top) }
                         }
                     }
+                    .padding(.top, 10)
                 }
             }
-            .padding(.top, 10)
         }
         .font(.system(size: textScale.scaled(12)))
         .foregroundStyle(.white)
-        .background(AIUsagePalette.ground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(deckStyle == .graphite ? Color.clear : AIUsagePalette.ground, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .environment(\.colorScheme, .dark)
         .sheet(isPresented: $managingAccounts) {
             AIUsageAccountSheet(accounts: accounts, startWithCredit: startWithCredit)
@@ -161,6 +172,39 @@ struct SideDeckAIMissionControlView: View {
             usage.startMonitoring()
             await accounts.refresh(automatic: true)
         }
+    }
+
+    private func graphitePage(now: Date) -> some View {
+        let shown = accounts.accounts(local: usage.snapshot, at: now).filter(matches)
+        let selected = shown.first { $0.id == selectedID } ?? shown.first
+        let upcoming = Array(AIQuotaReset.upcoming(shown, now: now).prefix(3))
+        return SideDeckPageSkeleton(wide: graphiteWide, hero: {
+            SideDeckGraphiteHero(tab: .aiMissionControl,
+                value: selected?.headline?.fraction != nil
+                    ? Text(AIQuotaText.left(selected?.headline?.fraction)) : Text("Quota unavailable"),
+                detail: selected.map { Text(verbatim: $0.provider + " · " + $0.label) })
+        }, strip: {
+            SideDeckPageStrip {
+                if upcoming.isEmpty {
+                    SideDeckStripCell(label: Text("Upcoming Resets"), value: Text("No known upcoming resets"), showsRule: false)
+                }
+                ForEach(Array(upcoming.enumerated()), id: \.offset) { index, reset in
+                    SideDeckStripCell(label: Text(verbatim: reset.account.provider),
+                                      value: Text(reset.date, format: .dateTime.weekday().hour().minute()), showsRule: index > 0)
+                }
+            }
+        }, main: {
+            GeometryReader { geometry in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        if let detail = shown.first(where: { $0.id == selectedID }) { details(detail) }
+                        quotaCards(shown, width: geometry.size.width - 24)
+                        resets(shown, now: now)
+                    }.padding(12)
+                }
+            }.sideDeckGraphiteWorkspace()
+        }, cards: [AnyView(header.padding(.vertical, 14)),
+                   AnyView(creditBalances(now: now).padding(14)), AnyView(localActivity.padding(14))])
     }
 
     private var header: some View {

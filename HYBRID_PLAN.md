@@ -7345,3 +7345,11 @@ debug-switch and input-hygiene checkers exit 0; driven live at 400 pt and 1,240 
 and a right column of cards; the deck's pages still hold four to six small cards at the top of a tall panel, so
 Expanded is mostly empty below them. Restyling every page's *composition* (hero sizing, the hourly hairline strip,
 per-page side columns) is the next slice.
+
+### GR-2 — Graphite page composition
+
+Wired all 15 destinations to `SideDeckPageSkeleton`: a hero, a thin band derived from each page’s real data or controls, a working area, and a stat column that stacks at narrow widths. Classic and Vivid retain their layout paths. Graphite’s edge controls now live in the Dashboard grid instead of a separate column.
+
+**Verified:** Debug build succeeded; `SideDeckConfigTests` passed 43/43; localization, debug-switch, and input-hygiene checks passed. Live validation was deferred at the owner's stop point.
+
+**Handoff prompt:** Continue GR-2 on `codex/modular-notch` without a PR or merge. Build and sign the current app, then capture and review each of the 15 pages at 400 and 1,240 pt against the original weather reference. Start with the shared scaffold; fix any clipping, oversized empty cards, weak alignment, or nested-scroll problems shown by the captures. Do not fabricate readings or change Classic/Vivid. Verify each capture is of the intended page, including Markets (available from the page-dock menu). If the Bible overlay blocks the display, identify which display it covers before choosing `--pinned-display`; the LG UUID is `402CE39A-032C-4ABE-A1DE-98681D3D3786`. The local draft capture driver is `build/live-check/graphite_capture.py`; its output is not acceptance evidence until reviewed. The blue plus near the header is unidentified. Verify the former orphan control column is gone and the Dashboard row still works. Run `SideDeckConfigTests`, the localization/debug-switch/input-hygiene gates, and the live contract; report the captures and remaining differences. Keep follow-up commits focused and push the existing branch.

@@ -22,10 +22,18 @@ struct SideDeckDownloadsPane: View {
     @State private var resolveMute = false
     @State private var resolveName = ""
 
+    @Environment(\.sideDeckStyle) private var stylePreset
+
     var body: some View {
+        Group {
+            if stylePreset == .graphite {
+                SideDeckPageSkeleton(wide: columnCount > 1, hero: { throughputHero }, strip: { transferStrip },
+                    main: { ScrollView { cardABrowserDownloads }.sideDeckGraphiteWorkspace() },
+                    cards: [AnyView(cardBTorrentIngestion), AnyView(resolverBar)])
+            } else {
         let layout = columnCount > 1 ? AnyLayout(HStackLayout(alignment: .top, spacing: 12))
             : AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-        return ScrollView {
+        ScrollView {
             VStack(spacing: 12) {
                 layout {
                     cardABrowserDownloads
@@ -35,11 +43,84 @@ struct SideDeckDownloadsPane: View {
             }
             .padding(2)
         }
+            }
+        }
         .onAppear {
             downloadService.retain()
         }
         .onDisappear {
             downloadService.release()
+        }
+    }
+
+    // MARK: - GR-2: hero + strip
+
+    private var activeItems: [DownloadItem] {
+        downloadService.items.filter { !$0.state.isTerminal }
+    }
+
+    /// The page's primary reading: what the machine is pulling right now, and how many transfers that is.
+    private var throughputHero: some View {
+        let active = activeItems
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: "DOWNLOADING")
+                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: DownloadItem.formatBytes(downloadService.aggregateDownloadBps) + "/s")
+                        .font(.system(size: columnCount > 1 ? 42 : 30, weight: .light, design: .rounded))
+                        .monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(verbatim: "ACTIVE")
+                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: "\(active.count)")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                }
+            }
+            Spacer(minLength: 4)
+            if let first = active.first {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(verbatim: first.name).font(.system(size: 11)).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Text(verbatim: first.formattedSizeProgress)
+                            .font(.system(size: 10, design: .monospaced)).foregroundStyle(.secondary)
+                    }
+                    ProgressView(value: first.totalBytes > 0
+                                 ? Double(first.bytesDownloaded) / Double(first.totalBytes) : 0)
+                        .progressViewStyle(.linear)
+                }
+            } else {
+                Text(verbatim: "No Active Transfers")
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .sideDeckCard()
+    }
+
+    /// The strip: the transfers themselves, one hairline-separated cell each, capped to what a strip can hold.
+    @ViewBuilder private var transferStrip: some View {
+        let active = Array(downloadService.items.sorted { $0.addedAt > $1.addedAt }.prefix(columnCount > 1 ? 5 : 3))
+        SideDeckPageStrip {
+            if active.isEmpty {
+                SideDeckStripCell(label: Text("History"), value: Text("Nothing downloading."), showsRule: false)
+            }
+                ForEach(Array(active.enumerated()), id: \.element.id) { index, item in
+                    SideDeckStripCell(
+                        label: Text(verbatim: item.name),
+                        value: Text(verbatim: item.formattedSizeProgress),
+                        showsRule: index > 0
+                    )
+                }
         }
     }
 
@@ -164,7 +245,7 @@ struct SideDeckDownloadsPane: View {
                 }
 
                 Spacer()
-
+                if stylePreset != .graphite {
                 // Aggregate download speed badge
                 HStack(spacing: 4) {
                     Image(systemName: "arrow.down")
@@ -176,6 +257,7 @@ struct SideDeckDownloadsPane: View {
                 .padding(.horizontal, 6)
                 .padding(.vertical, 3)
                 .background(Capsule().fill(Color.green.opacity(0.15)))
+                }
             }
 
             // Transfer list
