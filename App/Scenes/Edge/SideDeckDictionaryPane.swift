@@ -11,14 +11,39 @@ struct SideDeckDictionaryPane: View {
     @State private var history = DictionaryHistory.load()
     @FocusState private var searchFocused: Bool
 
+    @Environment(\.sideDeckStyle) private var deckStyle
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            definitionCard
-            VStack(spacing: 12) {
-                wordOfTheDayCard
-                historyCard
+        Group {
+            if deckStyle == .graphite {
+                let words = Array(history.matches(query).prefix(4))
+                SideDeckPageSkeleton(wide: graphiteWide, hero: {
+                    SideDeckGraphiteHero(tab: .dictionary,
+                        value: Text(verbatim: model.entry?.headword ?? WordOfTheDay.word()),
+                        detail: model.entry?.phonetic.map { Text(verbatim: $0) })
+                }, strip: {
+                    SideDeckPageStrip {
+                        if words.isEmpty {
+                            SideDeckStripCell(label: Text("History"), value: Text(verbatim: WordOfTheDay.word()), showsRule: false)
+                        }
+                        ForEach(Array(words.enumerated()), id: \.element) { index, word in
+                            Button { open(word) } label: {
+                                SideDeckStripCell(label: Text("History"), value: Text(verbatim: word), showsRule: index > 0)
+                            }.buttonStyle(.plain)
+                        }
+                    }
+                }, main: { definitionCard }, cards: [AnyView(wordOfTheDayCard), AnyView(historyCard)])
+            } else {
+                HStack(alignment: .top, spacing: 12) {
+                    definitionCard
+                    VStack(spacing: 12) {
+                        wordOfTheDayCard
+                        historyCard
+                    }
+                    .frame(width: 250)
+                }
             }
-            .frame(width: 250)
         }
         .onAppear {
             if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lookUp(query) }

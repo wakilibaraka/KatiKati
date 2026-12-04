@@ -656,10 +656,11 @@ private struct WindowDrawerView: View {
                 rail
                 if identityStripEnabled { identityStrip }
                 content
+                    .environment(\.sideDeckGraphiteWide, panelColumns > 1)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 // SV-7: the edge control column, on the side of the deck away from the rail. It is only built
                 // while it has room, so the default-width deck never pays for it and no window is created.
-                if showsEdgeStrip {
+                if showsEdgeStrip && stylePreset != .graphite {
                     SideDeckEdgeHUD()
                         .frame(maxHeight: .infinity)
                 }
@@ -1090,17 +1091,17 @@ private struct WindowDrawerView: View {
 
     @ViewBuilder private var content: some View {
         switch controller.tab {
-        case .windows: windows
-        case .notifications: SideDeckNotificationsView(controller: controller)
+        case .windows: if stylePreset == .graphite { graphiteWindows } else { windows }
+        case .notifications: SideDeckNotificationsView(columnCount: panelColumns, controller: controller)
         case .downloads: SideDeckDownloadsPane(feed: LiveActivityFeed.shared, columnCount: panelColumns)
         case .dictionary: SideDeckDictionaryPane(query: $controller.query)
         case .dashboard:
             // SV-10: one controls surface. Where the strip is drawn, the dashboard row is not.
-            SideDeckDashboardView(columnCount: panelColumns, showsEdgeControls: !showsEdgeStrip) {
+            SideDeckDashboardView(columnCount: panelColumns, showsEdgeControls: stylePreset == .graphite ? edgeControlsEnabled : !showsEdgeStrip) {
                 controller.select($0)
             }
         case .storage: SideDeckStorageView(columnCount: panelColumns)
-        case .weather: SideDeckWeatherView()
+        case .weather: SideDeckWeatherView(columnCount: panelColumns)
         case .aiMissionControl:
             SideDeckAIMissionControlView(query: controller.query, textScale: textScale,
                                        onAccountSheetChange: controller.setAIAccountSheetVisible)
@@ -1111,11 +1112,13 @@ private struct WindowDrawerView: View {
                 onCloseDeck: { [weak controller] in controller?.close() }
             )
         case .layouts:
+            if stylePreset == .graphite { graphiteLayouts } else {
             VStack(spacing: 8) {
                 WindowsFlyoutView()
                 Text("Drag a window onto a layout slot").font(.system(size: 11)).foregroundStyle(.secondary)
                 dragRow
                 Spacer(minLength: 0)
+            }
             }
         case .clipboard: ClipboardFlyoutView(query: controller.query)
         case .emoji: EmojiDrawerPane(query: $controller.query)
@@ -1245,6 +1248,7 @@ private struct WindowDrawerView: View {
         SideDeckRailButton(symbol: symbol, title: title, showsTitle: labeledRail,
                            selected: controller.tab == tab, badge: badge,
                            selectionNamespace: railSelection, accent: theme.accent(for: tab)) { controller.select(tab) }
+            .accessibilityIdentifier("SideDeckTab-" + tab.rawValue)
     }
 
     private func railItem(_ symbol: String, _ title: Text, selected: Bool,
@@ -1259,6 +1263,43 @@ private struct WindowDrawerView: View {
             .fill(Color.primary.opacity(0.10))
             .frame(width: 22, height: 1)
             .accessibilityHidden(true)
+    }
+
+    private var graphiteWindows: some View {
+        SideDeckPageSkeleton(wide: panelColumns > 1, hero: {
+            if let selected = controller.selectedWindow {
+                card(selected, selected: true, fillsHero: true)
+            } else {
+                SideDeckGraphiteHero(tab: .windows, value: Text(verbatim: "0"), detail: Text("No matching windows"))
+            }
+        }, strip: { windowStrip }, main: { windows.sideDeckGraphiteWorkspace() }, cards: windowStats)
+    }
+
+    private var graphiteLayouts: some View {
+        SideDeckPageSkeleton(wide: panelColumns > 1, hero: {
+            WindowsFlyoutView().sideDeckGraphiteWorkspace()
+        }, strip: { windowStrip }, main: {
+            VStack(spacing: 12) {
+                Text("Drag a window onto a layout slot").font(.callout).foregroundStyle(.secondary)
+                dragRow
+            }.sideDeckGraphiteWorkspace()
+        }, cards: windowStats)
+    }
+
+    private var windowStrip: some View {
+        SideDeckPageStrip {
+            ForEach(Array(controller.filtered.prefix(3).enumerated()), id: \.element.id) { index, item in
+                SideDeckStripCell(label: Text(verbatim: item.appName), value: Text(verbatim: item.title), showsRule: index > 0)
+            }
+            if controller.filtered.isEmpty {
+                SideDeckStripCell(label: Text("Windows"), value: Text("No matching windows"), showsRule: false)
+            }
+        }
+    }
+
+    private var windowStats: [AnyView] {
+        [AnyView(SideDeckGraphiteMetric(label: Text("Windows"), value: Text(verbatim: controller.filtered.count.formatted()))),
+         AnyView(SideDeckGraphiteMetric(label: Text("Apps"), value: Text(verbatim: Set(controller.filtered.map(\.appName)).count.formatted())))]
     }
 
     private var windows: some View {
@@ -1298,7 +1339,7 @@ private struct WindowDrawerView: View {
         .frame(height: 40)
     }
 
-    private func card(_ item: WindowDrawerController.Item, selected: Bool = false) -> some View {
+    private func card(_ item: WindowDrawerController.Item, selected: Bool = false, fillsHero: Bool = false) -> some View {
         let size: SideDeckWidgetSize = panelColumns == 1 ? .medium : .large
         let icon = item.bundleID.map { Image(nsImage: AppIconResolver.icon(for: $0)) }
             ?? Image(systemName: "macwindow")
@@ -1306,7 +1347,7 @@ private struct WindowDrawerView: View {
             Button { controller.activate(item.id) } label: {
                 RoundedRectangle(cornerRadius: size.radius / 2)
                     .fill(Color.primary.opacity(0.08))
-                    .aspectRatio(16.0 / 10.0, contentMode: .fit)
+                    .aspectRatio(fillsHero ? nil : 16.0 / 10.0, contentMode: .fit)
                     .overlay {
                         GeometryReader { proxy in
                             if let image = controller.thumbnails[item.id] {
@@ -1372,7 +1413,32 @@ private struct EmojiDrawerPane: View {
     @Binding var query: String
     @State private var copied: String?
 
+    @Environment(\.sideDeckStyle) private var deckStyle
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+
     var body: some View {
+        if deckStyle == .graphite {
+            let matches = EmojiCatalog.matching(query)
+            SideDeckPageSkeleton(wide: graphiteWide, hero: {
+                SideDeckGraphiteHero(tab: .emoji, value: Text(verbatim: copied ?? matches.first?.char ?? "—"))
+            }, strip: {
+                SideDeckPageStrip {
+                    ForEach(Array(matches.prefix(5).enumerated()), id: \.element.char) { index, entry in
+                        SideDeckStripCell(label: Text(verbatim: entry.name), value: Text(verbatim: entry.char), showsRule: index > 0)
+                    }
+                    if matches.isEmpty {
+                        SideDeckStripCell(label: Text("Emoji"), value: Text(verbatim: "0"), showsRule: false)
+                    }
+                }
+            }, main: {
+                legacyBody.sideDeckGraphiteWorkspace()
+            }, cards: [AnyView(SideDeckGraphiteMetric(label: Text("Emoji"), value: Text(verbatim: matches.count.formatted())))])
+        } else {
+            legacyBody
+        }
+    }
+
+    private var legacyBody: some View {
         VStack(spacing: 10) {
             ScrollView {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {

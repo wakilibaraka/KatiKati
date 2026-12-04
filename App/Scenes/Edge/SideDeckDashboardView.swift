@@ -22,14 +22,24 @@ struct SideDeckDashboardView: View {
     /// SV-7: the controls row is a vivid affordance; classic keeps today's four-card dashboard.
     @Environment(\.sideDeckStyle) private var stylePreset
 
-    private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 12), count: columnCount)
-    }
-
     var body: some View {
+        Group {
+            if stylePreset == .graphite {
+                SideDeckPageSkeleton(wide: columnCount > 1, hero: {
+                    weatherHeroCard
+                }, strip: {
+                    hoursStrip
+                }, main: {
+                    VStack(spacing: 12) {
+                        if showsEdgeControls { SideDeckEdgeControlsRow() }
+                        todayCard
+                        upcomingCard
+                    }.sideDeckGraphiteWorkspace()
+                }, cards: [AnyView(downloadsCard), AnyView(clearDiskCard), AnyView(digestCard)])
+            } else {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 12) {
-                weatherHeroCard
+                legacyWeatherHeroCard
                 if stylePreset != .classic, showsEdgeControls {
                     // SV-7/SV-10: at the deck's default width the vertical strip has no room, so the same
                     // controls live here instead of being unavailable until the deck is expanded.
@@ -46,6 +56,8 @@ struct SideDeckDashboardView: View {
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .frame(maxHeight: .infinity, alignment: .top)
+            }
+        }
         .onAppear {
             downloads.retain()
             calendar.retain()
@@ -59,9 +71,109 @@ struct SideDeckDashboardView: View {
         }
     }
 
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 12), count: columnCount)
+    }
+
+    private var hoursStrip: some View {
+        let state = weather.currentState
+        let hours = Array((state.detail?.hourly ?? []).prefix(columnCount > 1 ? 8 : 5))
+        let c = WeatherModernSpec.accent(condition: state.conditionFamily, isNight: state.isNight)
+        let accent = Color(red: c.r, green: c.g, blue: c.b)
+        return Group {
+            SideDeckPageStrip {
+                if hours.isEmpty {
+                    SideDeckStripCell(label: Text("Hourly"), value: Text("Weather data unavailable"), showsRule: false)
+                }
+                    ForEach(Array(hours.enumerated()), id: \.element.id) { index, hour in
+                        SideDeckStripCell(
+                            label: Text(verbatim: index == 0 ? String(localized: "Now") : hour.hourLabel),
+                            value: Text(verbatim: WeatherUnits.degrees(hour.temperature, tempUnit)),
+                            accent: index == 0 ? accent : nil,
+                            showsRule: index > 0
+                        )
+                    }
+            }
+        }
+    }
+
     // MARK: - Flagship Weather Card
 
     private var weatherHeroCard: some View {
+        let state = weather.currentState
+        let c = WeatherModernSpec.accent(condition: state.conditionFamily, isNight: state.isNight)
+        let accent = Color(red: c.r, green: c.g, blue: c.b)
+        let today = state.detail?.daily.first
+        let hours = Array((state.detail?.hourly ?? []).prefix(6))
+
+        return Button { onOpenTab(.weather) } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) {
+                            Circle().fill(accent).frame(width: 7, height: 7)
+                            Text(verbatim: state.hasData ? state.cityName : String(localized: "Weather"))
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
+                        }
+                        Text(verbatim: state.hasData ? state.conditionText : String(localized: "Tap to configure location"))
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    if state.hasData {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            VStack(alignment: .trailing, spacing: 2) {
+                                // GR-2: the hero is the page's primary number, so it is allowed to be one.
+                                Text(verbatim: WeatherUnits.degrees(state.temperatureCelsius, tempUnit))
+                                    .font(.system(size: columnCount > 1 ? 52 : 40, weight: .light, design: .rounded))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.primary)
+                                if let today {
+                                    Text(verbatim: "H:\(WeatherUnits.degrees(today.high, tempUnit)) L:\(WeatherUnits.degrees(today.low, tempUnit))")
+                                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            Image(systemName: state.glyphName)
+                                .font(.system(size: 24, weight: .medium))
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundStyle(accent)
+                        }
+                    } else {
+                        Image(systemName: "cloud.sun.fill")
+                            .font(.system(size: 22))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                // GR-2: the hours moved out of the hero and into the page's strip band, where the
+                // screenshot puts them. The hero keeps the curve, because the curve is the shape of the
+                // page's primary reading and not a second series.
+                Spacer(minLength: 6)
+                if hours.count >= 2 {
+                    SideDeckWeatherCurve(temperatures: hours.map(\.temperature), accent: accent)
+                        .frame(height: columnCount > 1 ? 34 : 20)
+                }
+            }
+            .padding(14)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                // SV-6: the hero honours the Weather hero style — the scene wash when the owner chose Scene,
+                // the flat accent otherwise — so the card and the page never disagree about the sky.
+                SideDeckWeatherWash(accent: accent, style: heroStyle, condition: state.conditionFamily,
+                                    isNight: state.isNight, hasData: state.hasData)
+            }
+            .sideDeckCard()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Weather"))
+    }
+
+    private var legacyWeatherHeroCard: some View {
         let state = weather.currentState
         let c = WeatherModernSpec.accent(condition: state.conditionFamily, isNight: state.isNight)
         let accent = Color(red: c.r, green: c.g, blue: c.b)
@@ -350,14 +462,14 @@ struct SideDeckDashboardView: View {
             content()
         }
         .padding(12)
-        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: stylePreset == .graphite ? 76 : 150, alignment: .topLeading)
         .sideDeckCard()
     }
 }
 
 /// SV-6: the dashboard's 6-hour curve, extracted into its own view so the card's body stays small enough for
 /// the type checker — a `GeometryReader` with inline `let`s inside a `Button` label was enough to hang it.
-private struct SideDeckWeatherCurve: View {
+struct SideDeckWeatherCurve: View {
     let temperatures: [Double]
     let accent: Color
 
