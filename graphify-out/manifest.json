@@ -8453,9 +8453,9 @@
     "semantic_hash": "edfb084fe16e9a258f9c8b3ae120c82a"
   },
   "App/Scenes/Edge/SideDeckDashboardView.swift": {
-    "mtime": 1796386973.7044005,
-    "seen": 1796386994.139052,
-    "ast_hash": "7986ce0490181d67587aa16e11a3433b",
+    "mtime": 1796387038.9419994,
+    "seen": 1796387746.231159,
+    "ast_hash": "f4741a18ca040fd399881044cb0d5baf",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/SideDeckDictionaryPane.swift": {
@@ -8567,9 +8567,9 @@
     "semantic_hash": "591ef9ca72fad67b2f6ed57d43ab0503"
   },
   "Tests/Unit/SideDeckConfigTests.swift": {
-    "mtime": 1796385707.7108529,
-    "seen": 1796386994.1577852,
-    "ast_hash": "172e72b350ad6bef7b672cdb681ad035",
+    "mtime": 1796386994.5550625,
+    "seen": 1796387746.234092,
+    "ast_hash": "d0b9835c95b2b4fd51d272ec12d90de8",
     "semantic_hash": ""
   },
   "Docs/Plans/SIDEDECK_REPLATFORM_PLAN.md": {
