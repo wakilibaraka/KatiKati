@@ -1053,6 +1053,8 @@ extension View {
 }
 
 struct SideDeckStorageView: View {
+    @Environment(\.sideDeckStyle) private var stylePreset
+    private var graphite: Bool { stylePreset == .graphite }
     let columnCount: Int
     @ObservedObject private var scanner = StorageScanService.shared
     @State private var scanOwner = UUID()
@@ -1065,9 +1067,25 @@ struct SideDeckStorageView: View {
     @State private var devCaches: [DevCacheReading] = []
 
     var body: some View {
+        Group {
+            if graphite {
+        // GR-2: the reference skeleton — the disk's own reading as the hero, the mounted volumes as the
+        // page's strip, and the rankings that can be acted on as the stat column.
+        SideDeckPageSkeleton(
+            wide: columnCount > 1,
+            hero: { capacity },
+            strip: { volumeStrip },
+            main: { ScrollView { mountedVolumes; devCacheSection }.sideDeckGraphiteWorkspace() },
+            cards: [
+                AnyView(itemColumn(title: "Large Files", items: scanner.files)),
+                AnyView(itemColumn(title: String(localized: "Developer & Cache"), items: scanner.dev)),
+                AnyView(actionsCard)
+            ]
+        )
+            } else {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                capacity
+                legacyCapacity
                 mountedVolumes
                 devCacheSection
                 let columns = columnCount > 1 ? AnyLayout(HStackLayout(alignment: .top, spacing: 8))
@@ -1079,6 +1097,8 @@ struct SideDeckStorageView: View {
                 actions
             }
             .padding(12)
+        }
+            }
         }
         .safeAreaInset(edge: .bottom) {
             HStack {
@@ -1100,7 +1120,95 @@ struct SideDeckStorageView: View {
         }
     }
 
+    /// GR-2: the page's strip. Storage has no hourly series, so the strip carries its nearest equivalent —
+    /// one cell per mounted volume, named with the capacity it reports.
+    @ViewBuilder private var volumeStrip: some View {
+        SideDeckPageStrip {
+            if volumes.isEmpty {
+                SideDeckStripCell(label: Text("Drives"), value: Text(verbatim: volumes.count.formatted()), showsRule: false)
+            }
+                ForEach(Array(volumes.enumerated()), id: \.element.id) { index, volume in
+                    SideDeckStripCell(
+                        label: Text(verbatim: volume.name.uppercased()),
+                        value: Text(verbatim: volume.capacityText),
+                        showsRule: index > 0
+                    )
+                }
+        }
+    }
+
+    /// GR-2: the four cleanup actions, in the stat column rather than as a loose footer row at the bottom of
+    /// a scrolled page (where they were the last thing and the least reachable).
+    private var actionsCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
+                actions
+            }
+            .font(.system(size: 10, weight: .semibold))
+        }
+    }
+
     private var capacity: some View {
+        let disk = SystemMonitorSampler.disk()
+        let used = Double(disk.total > disk.free ? disk.total - disk.free : 0)
+        let fraction = disk.total == 0 ? 0 : used / Double(disk.total)
+        // The large-file and developer-folder lists are rankings and can cover the same bytes as this catalogue.
+        let reclaimable = DevCacheCatalog.reclaimableBytes(devCaches)
+        let reclaimableFraction = disk.total == 0 ? 0
+            : min(fraction, Double(reclaimable) / Double(disk.total))
+        return VStack(alignment: .leading, spacing: 6) {
+            // GR-2: the hero states the page's primary reading (used) at hero size, with what is free
+            // beside it, instead of a 13 pt label and a hairline number in the corner.
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Used")
+                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: SystemMonitorFormat.bytes(used))
+                        .font(.system(size: columnCount > 1 ? 42 : 32, weight: .light, design: .rounded))
+                        .monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("Available")
+                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: SystemMonitorFormat.bytes(Double(disk.free)))
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                }
+            }
+            Spacer(minLength: 6)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.primary.opacity(0.10))
+                    Capsule().fill(Color.accentColor)
+                        .frame(width: geo.size.width * fraction)
+                    // SD-3d: the slice of that bar this card can reclaim in one click, so the gauge answers
+                    // "how much can I get back" and not just "how full am I".
+                    if reclaimableFraction > 0 {
+                        Capsule().fill(Color.orange)
+                            .frame(width: geo.size.width * reclaimableFraction)
+                    }
+                }
+            }
+            .frame(height: columnCount > 1 ? 12 : 8)
+            HStack(spacing: 4) {
+                Image(systemName: "hammer").font(.system(size: 8)).foregroundStyle(.orange)
+                Text(verbatim: ByteCountFormatter.string(fromByteCount: reclaimable, countStyle: .file))
+                    .font(.system(size: 9)).foregroundStyle(.secondary).monospacedDigit()
+                Text("Reclaimable").font(.system(size: 9)).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            }
+            .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .padding(SideDeckWidgetSize.full.padding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .sideDeckCard(radius: SideDeckWidgetSize.full.radius)
+    }
+
+    private var legacyCapacity: some View {
         let disk = SystemMonitorSampler.disk()
         let used = Double(disk.total > disk.free ? disk.total - disk.free : 0)
         let fraction = disk.total == 0 ? 0 : used / Double(disk.total)
@@ -1452,6 +1560,11 @@ struct SideDeckStorageView: View {
 }
 
 struct SideDeckWeatherView: View {
+    @Environment(\.sideDeckStyle) private var stylePreset
+    private var graphite: Bool { stylePreset == .graphite }
+    /// GR-2: the panel's column count, so the page can lay out the reference skeleton and the grids keep
+    /// agreeing with the shell.
+    var columnCount: Int = 1
     @ObservedObject private var service = WeatherService.shared
     @AppStorage(WeatherUnits.temperatureKey) private var tempUnit: TemperatureUnit = .celsius
     @AppStorage(WeatherUnits.windKey) private var windUnit: WindSpeedUnit = .kmh
@@ -1474,6 +1587,34 @@ struct SideDeckWeatherView: View {
         let c = WeatherModernSpec.accent(condition: state.conditionFamily, isNight: state.isNight)
         let accent = Color(red: c.r, green: c.g, blue: c.b)
 
+        Group {
+            if graphite {
+        // GR-2: the reference skeleton — the sky as the hero, the page's own hourly series as the thin
+        // strip beneath it, and the forecast plus the source controls as the stat column.
+        SideDeckPageSkeleton(
+            wide: columnCount > 1,
+            hero: {
+                VStack(alignment: .leading, spacing: 12) {
+                    heroCard(state: state, accent: accent)
+                    if showingCitySearch { citySearchCard }
+                }
+            },
+            strip: {
+                if let detail = state.detail {
+                    hourlyStrip(detail.hourly, accent: accent)
+                } else {
+                    SideDeckPageStrip { SideDeckStripCell(label: Text("Hourly"), value: Text("Weather data unavailable"), showsRule: false) }
+                }
+            },
+            main: {
+                Group {
+                    if let detail = state.detail { dailyCard(detail.daily, accent: accent) }
+                    else { emptyCard(state: state) }
+                }.sideDeckGraphiteWorkspace()
+            },
+            cards: [AnyView(weatherConditions(state, accent: accent)), AnyView(controlsCard)]
+        )
+            } else {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 12) {
                 heroCard(state: state, accent: accent)
@@ -1488,6 +1629,8 @@ struct SideDeckWeatherView: View {
             }
             .padding(12)
         }
+            }
+        }
         .onAppear {
             isVisible = true
             Task { await service.refresh() }
@@ -1495,6 +1638,23 @@ struct SideDeckWeatherView: View {
         .onDisappear { isVisible = false }
         .onChange(of: refreshMinutes) { _ in service.syncRefreshInterval() }
         .accessibilityIdentifier("SideDeckWeatherPage")
+    }
+
+    private func weatherConditions(_ state: WeatherState, accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label("Weather", systemImage: SideDeckTab.weather.symbol).foregroundStyle(accent)
+            if let detail = state.detail {
+                SideDeckWeatherCurve(temperatures: Array(detail.hourly.prefix(8)).map(\.temperature), accent: accent)
+                    .frame(height: 56)
+                Divider()
+                Label(WeatherUnits.wind(detail.windSpeed, windUnit) + " " + WeatherUnits.compass(detail.windDirection),
+                      systemImage: "wind")
+            } else {
+                Text("Weather data unavailable").foregroundStyle(.secondary)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func heroCard(state: WeatherState, accent: Color) -> some View {
@@ -1545,7 +1705,7 @@ struct SideDeckWeatherView: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(verbatim: WeatherUnits.degrees(state.temperatureCelsius, tempUnit))
-                                .font(.system(size: 36, weight: .light, design: .rounded))
+                                .font(.system(size: graphite ? (columnCount > 1 ? 72 : 46) : 36, weight: .light, design: .rounded))
                                 .monospacedDigit()
                             Image(systemName: state.glyphName)
                                 .font(.system(size: 22))
@@ -1564,7 +1724,7 @@ struct SideDeckWeatherView: View {
                 }
             }
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14).frame(maxWidth: .infinity, maxHeight: graphite ? .infinity : nil, alignment: .leading)
         .background {
             // SV-6: Scene is the sky wash; the Glance layout adds the flat-vector landscape behind it, and only
             // while the page is on screen. Classic is the plain accent card.
@@ -1624,6 +1784,44 @@ struct SideDeckWeatherView: View {
             let results = await service.searchCities(q)
             cityResults = results
             isSearchingCities = false
+        }
+    }
+
+    /// GR-2: the page's strip is the hourly series itself — one hairline-separated cell per hour, with the
+    /// hour's glyph over its reading, instead of a second full card under the hero.
+    @ViewBuilder private func hourlyStrip(_ hours: [WeatherHourPoint], accent: Color) -> some View {
+        let slice = Array(hours.prefix(8))
+        if slice.count >= 2 {
+            SideDeckPageStrip {
+                ForEach(Array(slice.enumerated()), id: \.element.id) { index, hour in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 5) {
+                            if index > 0 {
+                                Rectangle().fill(Color.primary.opacity(0.08))
+                                    .frame(width: 1, height: 20).padding(.trailing, 3)
+                            }
+                            Text(index == 0 ? String(localized: "Now") : hour.hourLabel)
+                                .font(.system(size: 8.5, weight: .heavy, design: .monospaced))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                        HStack(spacing: 4) {
+                            Image(systemName: WeatherResponseParsing.mapWeatherCode(code: hour.code).symbol)
+                                .font(.system(size: 10))
+                                .foregroundStyle(index == 0 ? accent : .secondary)
+                            Text(verbatim: WeatherUnits.degrees(hour.temperature, tempUnit))
+                                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                                .monospacedDigit()
+                            if hour.precipProbability >= 10 {
+                                Text(verbatim: "\(Int(hour.precipProbability.rounded()))%")
+                                    .font(.system(size: 8.5, weight: .semibold, design: .monospaced))
+                                    .foregroundStyle(.cyan)
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
         }
     }
 
