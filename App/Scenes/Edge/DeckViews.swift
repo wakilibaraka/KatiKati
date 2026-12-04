@@ -977,7 +977,26 @@ struct ScratchpadPane: View {
     @ObservedObject private var store = ScratchpadStore.shared
     @State private var copied = false
 
+    @Environment(\.sideDeckStyle) private var deckStyle
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+
     var body: some View {
+        if deckStyle == .graphite {
+            SideDeckPageSkeleton(wide: graphiteWide, hero: {
+                SideDeckGraphiteHero(tab: .scratchpad, value: Text(verbatim: store.document.wordCount.formatted() + "w"), detail: Text(verbatim: String(store.document.text.prefix(120))))
+            }, strip: {
+                SideDeckPageStrip {
+                    SideDeckStripCell(label: Text("Scratchpad"), value: Text(verbatim: store.document.characterCount.formatted() + "c"), showsRule: false)
+                }
+            }, main: {
+                legacyBody.sideDeckGraphiteWorkspace()
+            }, cards: [AnyView(SideDeckGraphiteMetric(label: Text("Scratchpad"), value: Text(verbatim: store.document.characterCount.formatted() + "c")))])
+        } else {
+            legacyBody
+        }
+    }
+
+    private var legacyBody: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Text(verbatim: "\(store.document.wordCount)w · \(store.document.characterCount)c")
@@ -2011,7 +2030,26 @@ struct SideDeckQuickAccessView: View {
         Binding(get: { mode }, set: { modeRaw = $0.rawValue })
     }
 
+    @Environment(\.sideDeckStyle) private var deckStyle
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+
     var body: some View {
+        if deckStyle == .graphite {
+            SideDeckPageSkeleton(wide: graphiteWide, hero: {
+                SideDeckGraphiteHero(tab: .quickAccess, value: mode == .commandBar ? Text("Command Bar") : Text("Launcher"))
+            }, strip: {
+                SideDeckPageStrip {
+                    SideDeckStripCell(label: Text("Mode"), value: mode == .commandBar ? Text("Command Bar") : Text("Launcher"), showsRule: false)
+                }
+            }, main: {
+                legacyBody.sideDeckGraphiteWorkspace()
+            }, cards: [AnyView(quickButton(title: String(localized: "Command Bar"), symbol: "command", action: onCommandBar).frame(height: 72)), AnyView(quickButton(title: String(localized: "Launcher"), symbol: "square.grid.2x2", action: onLauncher).frame(height: 72))])
+        } else {
+            legacyBody
+        }
+    }
+
+    private var legacyBody: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
                 Picker("Mode", selection: modeBinding) {
@@ -2103,24 +2141,47 @@ struct SideDeckQuickAccessView: View {
 }
 
 struct SideDeckNotificationsView: View {
+    @Environment(\.sideDeckStyle) private var stylePreset
+    private var graphite: Bool { stylePreset == .graphite }
+    /// GR-2: the panel's column count, so the page renders the reference skeleton at wide widths.
+    var columnCount: Int = 1
     @ObservedObject var controller: WindowDrawerController
     @ObservedObject private var mirror = NotificationMirrorService.shared
     @AppStorage(NotificationHistoryStore.StorageKey.quietMode) private var quietMode = false
     @State private var collapsedApps: Set<String?> = []
 
-    init(controller: WindowDrawerController) {
+    init(columnCount: Int = 1, controller: WindowDrawerController) {
+        self.columnCount = columnCount
         self.controller = controller
     }
 
     private var entries: [NotificationHistoryEntry] { controller.visibleNotifications }
 
     var body: some View {
+        Group {
+            if graphite {
+        // GR-2: the reference skeleton — the inbox's own reading as the hero, the All/Unread strip, the
+        // grouped list as the main area, and the per-app tally plus the bulk actions as the stat column.
+        SideDeckPageSkeleton(
+            wide: columnCount > 1,
+            hero: { summaryHero },
+            strip: { notificationStrip },
+            main: { content.sideDeckGraphiteWorkspace() },
+            cards: [
+                AnyView(appTallyCard.padding(12)),
+                AnyView(filterStrip.padding(12)),
+                AnyView(bulkActionsCard.padding(12))
+            ]
+        )
+            } else {
         VStack(alignment: .leading, spacing: 8) {
             filterStrip
             if !quietMode, let live = mirror.live { liveCard(live) }
             content
         }
         .padding(12)
+            }
+        }
         .onAppear {
             mirror.startBanners()
             mirror.loadHistory()
@@ -2128,6 +2189,112 @@ struct SideDeckNotificationsView: View {
         .onDisappear { mirror.stopBanners() }
         .onChange(of: controller.selectedNotification?.id) {
             if let selected = controller.selectedNotification { collapsedApps.remove(selected.appBundleId) }
+        }
+    }
+
+    /// GR-2: the page's hero — the unread count at hero size, the newest entry as the reading beside it, so
+    /// the inbox states its own size before the list starts.
+    private var summaryHero: some View {
+        let unread = NotificationDigest.unreadCount(entries)
+        let latest = entries.first
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Unread")
+                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: "\(unread)")
+                        .font(.system(size: columnCount > 1 ? 44 : 32, weight: .light, design: .rounded))
+                        .monospacedDigit()
+                }
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("All")
+                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: "\(entries.count)")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                }
+            }
+            Spacer(minLength: 2)
+            if let live = mirror.live, !quietMode {
+                liveCard(live)
+            } else if let latest {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: latest.title)
+                        .font(.system(size: 12, weight: .semibold))
+                        .lineLimit(2)
+                    Text(verbatim: latest.timestamp.formatted(.relative(presentation: .named)))
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                Text("No Notifications Yet")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .sideDeckCard()
+    }
+
+    private var notificationStrip: some View {
+        let recent = Array(entries.prefix(columnCount > 1 ? 4 : 2))
+        return SideDeckPageStrip {
+            if recent.isEmpty {
+                SideDeckStripCell(label: Text("History"), value: Text("No Notifications Yet"), showsRule: false)
+            }
+            ForEach(Array(recent.enumerated()), id: \.element.id) { index, entry in
+                SideDeckStripCell(label: Text(entry.timestamp, format: .dateTime.hour().minute()),
+                                  value: Text(verbatim: entry.title), showsRule: index > 0)
+            }
+        }
+    }
+
+    /// GR-2: the stat column's first card — the same grouping the list uses, read as a tally.
+    private var appTallyCard: some View {
+        let groups = NotificationDigest.groups(entries)
+        return VStack(alignment: .leading, spacing: 8) {
+            if groups.isEmpty {
+                Text("No Notifications Yet")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(groups.prefix(6)) { group in
+                HStack(spacing: 6) {
+                    Image(nsImage: NotificationAppIcon.icon(for: group.bundleID))
+                        .resizable().frame(width: 14, height: 14)
+                    Text(verbatim: NotificationAppIcon.name(for: group.bundleID))
+                        .font(.system(size: 11))
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text(verbatim: "\(group.unreadCount)")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundStyle(group.unreadCount > 0 ? Color.accentColor : Color.secondary)
+                }
+            }
+        }
+    }
+
+    /// GR-2: the bulk actions, in the column instead of floating over the list.
+    private var bulkActionsCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
+                Button { mirror.markAllRead() } label: {
+                    Label("Mark All Read", systemImage: "checkmark.circle")
+                        .font(.system(size: 11))
+                }
+                .buttonStyle(.plain)
+                .disabled(mirror.historyStore.unreadCount == 0)
+                Button { mirror.clearHistoryStore() } label: {
+                    Label("Clear", systemImage: "trash")
+                        .font(.system(size: 11))
+                }
+                .buttonStyle(.plain)
+                .disabled(mirror.historyStore.entries.isEmpty)
+            }
         }
     }
 
@@ -2515,7 +2682,33 @@ struct TickerPane: View {
     @ObservedObject private var feed = TickerFeed.shared
     @AppStorage(TickerCachePolicy.enabledKey) private var enabled = false
 
+    @Environment(\.sideDeckStyle) private var deckStyle
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+
     var body: some View {
+        if deckStyle == .graphite {
+            let quote = enabled ? feed.snapshot?.quotes.first : nil
+            SideDeckPageSkeleton(wide: graphiteWide, hero: {
+                SideDeckGraphiteHero(tab: .markets, value: Text(verbatim: quote.map(TickerFormat.value) ?? "—"), detail: quote.map { Text(verbatim: $0.id) })
+            }, strip: {
+                SideDeckPageStrip {
+                    if enabled, let snapshot = feed.snapshot {
+                        ForEach(Array(snapshot.quotes.prefix(3).enumerated()), id: \.element.id) { index, reading in
+                            SideDeckStripCell(label: Text(verbatim: reading.id), value: Text(verbatim: TickerFormat.value(reading)), showsRule: index > 0)
+                        }
+                    } else {
+                        SideDeckStripCell(label: Text("Ticker"), value: Text("No prices yet"), showsRule: false)
+                    }
+                }
+            }, main: {
+                legacyBody.sideDeckGraphiteWorkspace()
+            }, cards: [AnyView(VStack(alignment: .leading, spacing: 8) { Text("Ticker"); badge }.padding(14).frame(maxWidth: .infinity, alignment: .leading))])
+        } else {
+            legacyBody
+        }
+    }
+
+    private var legacyBody: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Toggle(isOn: $enabled) {
