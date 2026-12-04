@@ -834,10 +834,10 @@
     "semantic_hash": "e68f6ed98b748437af71eeaa901b344a"
   },
   "App/Scenes/Edge/ClipboardFlyoutView.swift": {
-    "mtime": 1795779242.2429068,
-    "seen": 1796236617.6520371,
-    "ast_hash": "954a045c9d383988bb08bef9a9302d1e",
-    "semantic_hash": "954a045c9d383988bb08bef9a9302d1e"
+    "mtime": 1796393469.8498821,
+    "seen": 1796394200.1905222,
+    "ast_hash": "74936a2e27b80438920b1038b2f0eb81",
+    "semantic_hash": ""
   },
   "App/Scenes/Edge/DeckLabel.swift": {
     "mtime": 1791999130.7831295,
@@ -858,9 +858,9 @@
     "semantic_hash": "4b19f91bad3ca2ac9c0f4adeb8642006"
   },
   "App/Scenes/Edge/DeckViews.swift": {
-    "mtime": 1796388859.6310012,
-    "seen": 1796391054.265451,
-    "ast_hash": "08f8a51279491a032eb8be7078e4a8cb",
+    "mtime": 1796393384.6652768,
+    "seen": 1796394200.190531,
+    "ast_hash": "84dee5a2617203dd9fc72959a3e432b2",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/NoteSheetView.swift": {
@@ -7061,9 +7061,9 @@
     "semantic_hash": "54c8748118e5357c57fd85a1ef8a20b0"
   },
   "App/Composition/WindowDrawerController.swift": {
-    "mtime": 1796389218.5968304,
-    "seen": 1796391054.265346,
-    "ast_hash": "2a47328ed8691dc31c6942caafa0ef77",
+    "mtime": 1796393384.665922,
+    "seen": 1796394200.1903412,
+    "ast_hash": "5be699374643bf79fceee5e9f75bb57c",
     "semantic_hash": ""
   },
   "App/Composition/WindowStripController.swift": {
@@ -8453,21 +8453,21 @@
     "semantic_hash": "edfb084fe16e9a258f9c8b3ae120c82a"
   },
   "App/Scenes/Edge/SideDeckDashboardView.swift": {
-    "mtime": 1796389241.2484639,
-    "seen": 1796391054.26546,
-    "ast_hash": "edf8051dab6a94377240459fbd85c010",
+    "mtime": 1796393330.9848049,
+    "seen": 1796394200.190547,
+    "ast_hash": "fef80a9a0c82af92d2bd50629463601a",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/SideDeckDictionaryPane.swift": {
-    "mtime": 1795598775.9174845,
-    "seen": 1796236617.652075,
-    "ast_hash": "72fe125f6226d7f3ef6c5c1d6651a188",
-    "semantic_hash": "72fe125f6226d7f3ef6c5c1d6651a188"
+    "mtime": 1796393431.5307715,
+    "seen": 1796394200.190549,
+    "ast_hash": "2f4cbe4a318cf6c75e3934fcb21f60e6",
+    "semantic_hash": ""
   },
   "App/Scenes/Edge/SideDeckDownloadsPane.swift": {
-    "mtime": 1796325841.540612,
-    "seen": 1796326188.117589,
-    "ast_hash": "e206e82af6bc1c633825dd570327d724",
+    "mtime": 1796393331.0046544,
+    "seen": 1796394200.19055,
+    "ast_hash": "0a483692281f1503653c7842e8ded5ce",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/SideDeckHandleWindow.swift": {
@@ -10337,9 +10337,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Edge/SideDeckAIUsageView.swift": {
-    "mtime": 1796235150.8871317,
-    "seen": 1796236617.652071,
-    "ast_hash": "486e15474549f8d1366a6f80bd678051",
+    "mtime": 1796393431.5315285,
+    "seen": 1796394200.1905448,
+    "ast_hash": "afaded16eb7b042b89ad477c4c470688",
     "semantic_hash": ""
   },
   "Vendor/UsageLimitsKit/Package.swift": {
@@ -11792,6 +11792,12 @@
     "mtime": 1796341553.8267634,
     "seen": 1796341599.244848,
     "ast_hash": "763d6999408eced731c1163e7aa8b970",
+    "semantic_hash": ""
+  },
+  "App/Scenes/Edge/SideDeckPageSkeleton.swift": {
+    "mtime": 1796393514.4484227,
+    "seen": 1796394200.190557,
+    "ast_hash": "2aed11ce7ffa421924ff4af75f31c6b4",
     "semantic_hash": ""
   }
 }
