@@ -533,6 +533,9 @@ def main() -> int:
     parser.add_argument('--shots', help='directory for screenshots of each step (created if needed)')
     parser.add_argument('--keep-prefs', action='store_true',
                         help='leave edge activation and the identity strip switched on afterwards')
+    parser.add_argument('--pinned-display',
+                        help='display UUID to pin the deck to, for a main display another app covers with an '
+                             'always-on-top window; without it the deck targets the focused/cursor display')
     args = parser.parse_args()
 
     if not pathlib.Path(args.app).is_dir():
@@ -553,6 +556,8 @@ def main() -> int:
     if shots is not None:
         shots.mkdir(parents=True, exist_ok=True)
 
+    if args.pinned_display:
+        OVERRIDES[DECK_PREF + 'pinnedDisplayUUID'] = args.pinned_display
     saved = {name: pref(name) for name in PREFS}
     exported = subprocess.check_output([str(binary), 'preferences', DOMAIN, *OVERRIDES], text=True)
     saved_settings = plistlib.loads(base64.b64decode(exported))

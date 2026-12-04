@@ -74,7 +74,7 @@ struct SettingsSideDeckPane: View {
                 .disabled(!config.edgeActivation)
             SettingsDivider()
             SettingsToggleRow(Text("Edge Controls"), isOn: binding(\.edgeControls))
-                .disabled(config.stylePreset != .vivid)
+                .disabled(config.stylePreset == .classic)
             SettingsDivider()
             SettingsPickerRow(Text("Default Page"), selection: Binding(
                 get: { config.defaultTab },

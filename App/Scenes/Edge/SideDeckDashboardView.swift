@@ -30,7 +30,7 @@ struct SideDeckDashboardView: View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 12) {
                 weatherHeroCard
-                if stylePreset == .vivid, showsEdgeControls {
+                if stylePreset != .classic, showsEdgeControls {
                     // SV-7/SV-10: at the deck's default width the vertical strip has no room, so the same
                     // controls live here instead of being unavailable until the deck is expanded.
                     SideDeckEdgeControlsRow()

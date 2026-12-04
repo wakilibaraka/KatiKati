@@ -7311,3 +7311,37 @@ Verified: build succeeded; `SideDeckConfigTests` green; localization, debug-swit
 live at 1,227 pt the Expanded dashboard is content-hugging cards with header chevrons, the strip as its only
 control surface, and a dotted curve. **Still open:** Expanded still stops well above the page dock because the
 dashboard only has five widgets — filling that needs new widgets, not more layout.
+
+### GR-1 — Graphite: the dark studio deck, new default (2026-12-04)
+
+The owner rejected every earlier preset and supplied one reference: a charcoal studio panel, cards laid on it as
+lighter steps, hairline strokes, a lit tile for the current location, a header naming the page and its date, and
+one saturated accent per page. That is a *chrome* change, so it is implemented once in the shell rather than
+fifteen times:
+
+- **`SideDeckStylePreset.graphite`** is the new default; absence of the key means graphite, and `vivid` / `classic`
+  stay as opt-outs. `SideDeckGraphite` holds the whole ladder in Core as white levels (panel 0.085, card 0.135,
+  tile 0.19, stroke 0.09) plus the ink steps and the larger 22 pt card radius — absolute values, because the deck
+  is dark by design and does not follow the system appearance.
+- **The shell paints it.** `SideDeckPanelSurface` becomes the opaque charcoal field, `SideDeckRailSurface` stops
+  drawing a second plate (the rail *is* the panel), `SideDeckCardSurface` draws the layered card and its hairline —
+  which every one of the 34 `sideDeckCard()` sites inherits, so all pages change together — and the rail's
+  selected destination becomes a lit tile with white ink instead of a grey glyph.
+- **The header names the page**: title over the date on the left, the search pill and the circular controls on the
+  right, on a card-weight surface. The page dock's selected pill is the same lit tile.
+- **Accents**: one saturated hue per page (`SideDeckAccents.graphite`) used only for glyphs, the selected rail icon
+  and a page's one chart — never as a fill wash, which is what made Vivid read as one lavender pillow.
+- Edge controls now show in graphite too (`preset != .classic`), and the settings toggle is only disabled for
+  classic.
+
+Also: `Scripts/live_check_side_deck.py` gained `--pinned-display UUID`, because this machine's main display is
+covered by another app's always-on-top window and the deck had to be driven on the LG display to be measurable at
+all. The flag only overrides the pinned-display preference for the run.
+
+Verified: build succeeded; `SideDeckConfigTests` 43/43; localization (12 languages for the new "Graphite" key),
+debug-switch and input-hygiene checkers exit 0; driven live at 400 pt and 1,240 pt.
+
+**Still open — the composition, not the chrome:** the reference fills its panel with a big hero, an hourly strip
+and a right column of cards; the deck's pages still hold four to six small cards at the top of a tall panel, so
+Expanded is mostly empty below them. Restyling every page's *composition* (hero sizing, the hourly hairline strip,
+per-page side columns) is the next slice.

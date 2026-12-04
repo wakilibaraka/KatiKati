@@ -1027,10 +1027,24 @@ struct SideDeckCardSurface: ViewModifier {
     var radius: CGFloat = 18
     /// SV-5: the page's accent, published once by the shell. Nil in classic, which keeps the untinted glass.
     @Environment(\.sideDeckPageTint) private var pageTint
+    /// GR-1: graphite draws cards as its own layered charcoal, so every page gets the studio surface without a
+    /// single call site changing — all 34 `sideDeckCard()` sites land here.
+    @Environment(\.sideDeckStyle) private var preset
 
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        return content.background(EdgeGlassSurface(shape: shape, tint: pageTint?.color))
+    @ViewBuilder func body(content: Content) -> some View {
+        if preset == .graphite {
+            let shape = RoundedRectangle(cornerRadius: SideDeckGraphite.radius, style: .continuous)
+            content
+                .background(
+                    shape.fill(LinearGradient(colors: [SideDeckGraphite.color(0.155),
+                                                       SideDeckGraphite.color(0.115)],
+                                              startPoint: .top, endPoint: .bottom))
+                )
+                .overlay(shape.strokeBorder(Color.white.opacity(SideDeckGraphite.stroke), lineWidth: 1))
+        } else {
+            let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+            content.background(EdgeGlassSurface(shape: shape, tint: pageTint?.color))
+        }
     }
 }
 
@@ -2124,6 +2138,7 @@ struct SideDeckRailButton: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.sideDeckStyle) private var preset
     @State private var hovering = false
 
     var body: some View {
@@ -2151,6 +2166,15 @@ struct SideDeckRailButton: View {
 
     /// The glyph, or the destination's name beside it. Both share one ink ramp, so a hovering row highlights the
     /// word and the icon together instead of only half a button.
+    /// GR-1: on graphite the rail's ink is white on charcoal — the selected destination is a lit tile, the rest
+    /// are dim glyphs — so the deck reads as one dark panel with a current location, not a column of grey icons.
+    private var ink: Color {
+        if preset == .graphite {
+            return Color.white.opacity(selected ? SideDeckGraphite.ink : (hovering ? 0.82 : SideDeckGraphite.secondaryInk))
+        }
+        return Color.primary.opacity(selected ? 1 : (hovering ? 0.94 : 0.72))
+    }
+
     @ViewBuilder private var content: some View {
         if showsTitle {
             HStack(spacing: 8) {
@@ -2162,14 +2186,14 @@ struct SideDeckRailButton: View {
                     .allowsTightening(true)
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(Color.primary.opacity(selected ? 1 : (hovering ? 0.94 : 0.72)))
+            .foregroundStyle(ink)
             .padding(.horizontal, 9)
             .frame(maxWidth: .infinity)
             .frame(height: SideDeckRailLayout.itemHeight)
             .accessibilityHidden(true)
         } else {
             glyph
-                .foregroundStyle(Color.primary.opacity(selected ? 1 : (hovering ? 0.94 : 0.72)))
+                .foregroundStyle(ink)
                 .frame(width: SideDeckRailLayout.itemHeight, height: SideDeckRailLayout.itemHeight)
         }
     }
@@ -2183,8 +2207,16 @@ struct SideDeckRailButton: View {
     /// The selection plate lives in the rail's namespace; the hover plate is local, because a pointer crossing
     /// the column is not a state change the rest of the deck should animate.
     @ViewBuilder private var plate: some View {
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
-        if selected {
+        let shape = RoundedRectangle(cornerRadius: preset == .graphite ? 12 : 10, style: .continuous)
+        if preset == .graphite {
+            // GR-1: one lit tile travels between destinations, the studio panel's only raised surface.
+            if selected {
+                shape.fill(SideDeckGraphite.color(SideDeckGraphite.tile))
+                    .matchedGeometryEffect(id: plateID, in: selectionNamespace)
+            } else {
+                shape.fill(Color.white.opacity(hovering ? SideDeckGraphite.tileHover : 0))
+            }
+        } else if selected {
             shape.fill(selectedPlate)
                 .matchedGeometryEffect(id: plateID, in: selectionNamespace)
         } else {

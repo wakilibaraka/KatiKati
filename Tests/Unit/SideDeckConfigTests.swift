@@ -487,15 +487,16 @@ final class SideDeckConfigTests: XCTestCase {
 
     // MARK: - SV-1/SV-2: the Vivid preset
 
-    /// The new preset is the default: an install with no stored choice, and a fresh config, both come up vivid.
-    func testVividIsTheDefaultAndClassicIsAnOptOut() throws {
+    /// GR-1: graphite is the default — an install with no stored choice and a fresh config both come up
+    /// graphite. The older presets are opt-outs, never migrations.
+    func testGraphiteIsTheDefaultAndTheOlderPresetsAreOptOuts() throws {
         let suite = "SideDeckStyleDefaultTests.\(UUID())"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
 
-        XCTAssertEqual(SideDeckConfig.standard.stylePreset, .vivid)
-        XCTAssertEqual(SideDeckConfig.stored(in: defaults).stylePreset, .vivid,
-                       "absence of the key means vivid, with no migration stamp")
+        XCTAssertEqual(SideDeckConfig.standard.stylePreset, .graphite)
+        XCTAssertEqual(SideDeckConfig.stored(in: defaults).stylePreset, .graphite,
+                       "absence of the key means graphite, with no migration stamp")
         XCTAssertTrue(SideDeckConfig.standard.edgeControls, "the edge strip ships on")
 
         var classic = SideDeckConfig.standard
@@ -575,7 +576,7 @@ final class SideDeckConfigTests: XCTestCase {
 
     /// An install written by a build that had no style key at all — only the old fields — reads back vivid with
     /// the edge controls on, and stays vivid after a write, without a migration stamp doing the work.
-    func testAConfigWithNoStyleKeysDecodesAsVivid() throws {
+    func testAConfigWithNoStyleKeysDecodesAsGraphite() throws {
         let suite = "SideDeckLegacyConfigTests.\(UUID())"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -586,12 +587,12 @@ final class SideDeckConfigTests: XCTestCase {
         XCTAssertNil(defaults.object(forKey: SideDeckConfig.defaultsKey + ".edgeControls"))
 
         let legacy = SideDeckConfig.stored(in: defaults)
-        XCTAssertEqual(legacy.stylePreset, .vivid, "a missing key is the new default, not a migration")
+        XCTAssertEqual(legacy.stylePreset, .graphite, "a missing key is the new default, not a migration")
         XCTAssertTrue(legacy.edgeControls)
         XCTAssertEqual(legacy.width, 480, "the old fields are still honoured")
 
         legacy.write(to: defaults)
-        XCTAssertEqual(SideDeckConfig.stored(in: defaults).stylePreset, .vivid)
+        XCTAssertEqual(SideDeckConfig.stored(in: defaults).stylePreset, .graphite)
         XCTAssertEqual(SideDeckConfig.stored(in: defaults), legacy)
     }
 

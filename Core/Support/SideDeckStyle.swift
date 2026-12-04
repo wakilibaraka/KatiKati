@@ -5,22 +5,50 @@ import Foundation
 /// glass, the same geometry and the same Dock clearance. Both presets share every measurement in
 /// `SideDeckMetrics`, so this type can only ever change colour.
 enum SideDeckStylePreset: String, CaseIterable, Codable, Sendable {
+    /// GR-1: the dark studio panel — charcoal surfaces laid on one another, hairline strokes, a light-weight
+    /// display number and an icon rail whose selected tile is a lit plate. This is the deck's default look.
+    case graphite
     case vivid
     case classic
 
-    /// Absence of the key means `vivid`: the new look is the default for fresh and existing installs, and
-    /// `classic` is an opt-out rather than a migration.
+    /// Absence of the key means `graphite`: the new look is the default for fresh and existing installs, and the
+    /// older presets are opt-outs rather than migrations.
     static func stored(in defaults: UserDefaults = .standard) -> SideDeckStylePreset {
         defaults.string(forKey: SideDeckConfig.defaultsKey + ".stylePreset")
-            .flatMap(SideDeckStylePreset.init(rawValue:)) ?? .vivid
+            .flatMap(SideDeckStylePreset.init(rawValue:)) ?? .graphite
     }
 
     var title: String {
         switch self {
+        case .graphite: return String(localized: "Graphite")
         case .vivid: return String(localized: "Vivid")
         case .classic: return String(localized: "Classic")
         }
     }
+}
+
+/// GR-1: the graphite palette, as white levels in sRGB. The deck is dark by design — it does not follow the
+/// system appearance — so these are absolute values rather than light/dark pairs, and every surface is a step on
+/// one ladder (panel < rail tile < card) instead of a differing material weight.
+enum SideDeckGraphite {
+    /// The panel itself: near-black charcoal, the tone the whole deck sits on.
+    static let panel: Double = 0.085
+    /// A card: one clear step up from the panel, so a card is a surface, not a wash.
+    static let card: Double = 0.135
+    /// The selected rail tile.
+    static let tile: Double = 0.19
+    /// Hover on an unselected rail tile.
+    static let tileHover: Double = 0.10
+    /// Hairline strokes: bright enough to draw a card's edge on charcoal, never a border.
+    static let stroke: Double = 0.09
+    static let panelStroke: Double = 0.055
+    /// Ink steps: primary, secondary, caption.
+    static let ink: Double = 0.98
+    static let secondaryInk: Double = 0.62
+    static let tertiaryInk: Double = 0.42
+    /// A card corner: the studio panel's radius, larger than the glass preset's.
+    static let radius: CGFloat = 22
+
 }
 
 /// One accent, in straight sRGB components so Core stays AppKit- and SwiftUI-free and the table below is
@@ -60,11 +88,17 @@ struct SideDeckTheme: Equatable, Sendable {
     static let classicLight = SideDeckTheme(preset: .classic, isDark: false)
 
     var isVivid: Bool { preset == .vivid }
+    /// GR-1: the graphite deck paints its own dark surfaces, so "is dark" is not a system fact here.
+    var isGraphite: Bool { preset == .graphite }
 
-    /// The page's accent, or nil in the classic preset.
+    /// The page's accent, or nil in the classic preset. Graphite keeps one accent per page for glyphs, the
+    /// selected rail tile and the one chart on the page — the studio panel's blue/orange, not a wash.
     func accent(for tab: SideDeckTab) -> SideDeckRGB? {
-        guard isVivid else { return nil }
-        return SideDeckAccents.vivid(tab).resolved(dark: isDark)
+        switch preset {
+        case .classic: return nil
+        case .graphite: return SideDeckAccents.graphite(tab)
+        case .vivid: return SideDeckAccents.vivid(tab).resolved(dark: isDark)
+        }
     }
 
     /// The wash a card in this page wears. 0 in classic, so `EdgeGlassSurface` is called with no tint and
@@ -83,6 +117,9 @@ struct SideDeckTheme: Equatable, Sendable {
     var panelTint: Double {
         isVivid ? (isDark ? SideDeckAccents.panelTintDark : SideDeckAccents.panelTintLight) : 0
     }
+
+    /// GR-1: graphite never washes a page — the panel is one charcoal field and the cards do the separating —
+    /// so this is zero, even though the page keeps its accent for glyphs and its one chart.
 }
 
 extension SideDeckRGB {
@@ -90,6 +127,30 @@ extension SideDeckRGB {
     /// dark one, and the lift is the only per-appearance change the table needs.
     func resolved(dark: Bool) -> SideDeckRGB {
         dark ? mixed(with: SideDeckRGB(1, 1, 1), amount: 0.16) : self
+    }
+}
+
+extension SideDeckAccents {
+    /// GR-1: the studio panel's accents — one saturated hue per page, used for the selected tile's glyph, the
+    /// small caps icon in a card header and the page's one chart. Nothing is tinted at fill strength.
+    static func graphite(_ tab: SideDeckTab) -> SideDeckRGB {
+        switch tab {
+        case .dashboard: return SideDeckRGB(0.42, 0.66, 1.00)
+        case .windows: return SideDeckRGB(0.44, 0.62, 1.00)
+        case .notifications: return SideDeckRGB(1.00, 0.55, 0.42)
+        case .downloads: return SideDeckRGB(0.36, 0.86, 0.66)
+        case .storage: return SideDeckRGB(0.62, 0.58, 1.00)
+        case .weather: return SideDeckRGB(0.45, 0.70, 1.00)
+        case .dictionary: return SideDeckRGB(0.55, 0.78, 1.00)
+        case .aiMissionControl: return SideDeckRGB(0.72, 0.52, 1.00)
+        case .quickAccess: return SideDeckRGB(1.00, 0.62, 0.36)
+        case .layouts: return SideDeckRGB(0.45, 0.75, 0.98)
+        case .emoji: return SideDeckRGB(1.00, 0.80, 0.35)
+        case .clipboard: return SideDeckRGB(0.36, 0.84, 0.80)
+        case .tendedero: return SideDeckRGB(0.95, 0.55, 0.75)
+        case .scratchpad: return SideDeckRGB(0.70, 0.70, 0.78)
+        case .markets: return SideDeckRGB(0.42, 0.88, 0.55)
+        }
     }
 }
 
@@ -141,7 +202,7 @@ enum SideDeckEdgeControls {
     /// Whether the strip is drawn at all: opted in, vivid, and the panel has the room.
     static func shows(preset: SideDeckStylePreset, enabled: Bool, panelWidth: CGFloat,
                       identityStrip: Bool = false, labeledRail: Bool = false) -> Bool {
-        guard preset == .vivid, enabled else { return false }
+        guard preset != .classic, enabled else { return false }
         let content = panelWidth - SideDeckMetrics.chromeWidth(labeledRail: labeledRail)
             - (identityStrip ? SideDeckMetrics.identityStripChromeWidth : 0)
         return content >= minimumContentWidth

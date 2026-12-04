@@ -99,7 +99,7 @@ struct SideDeckConfig: Equatable, Sendable {
          identityStrip: Bool = false, mergedWeatherHandle: Bool = false,
          defaultTab: SideDeckTab = .dashboard, verticalDockCollision: VerticalDockCollision = .inward,
          pinnedDisplayUUID: String? = nil, sizePreset: SizePreset = .standard,
-         stylePreset: SideDeckStylePreset = .vivid, edgeControls: Bool = true) {
+         stylePreset: SideDeckStylePreset = .graphite, edgeControls: Bool = true) {
         self.side = side
         self.width = min(max(width, Self.widthRange.lowerBound), Self.widthRange.upperBound)
         self.sizePreset = sizePreset

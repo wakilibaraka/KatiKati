@@ -606,8 +606,8 @@ private struct WindowDrawerView: View {
     private var deckSide: SideDeckConfig.Side { SideDeckConfig.Side(rawValue: deckSideRaw) ?? .left }
     /// SV-1: the deck's appearance. Absence of the key means vivid, which is why the default here is vivid and
     /// not a migration: classic is an opt-out, never a rewrite of what the owner already had.
-    @AppStorage(SideDeckConfig.defaultsKey + ".stylePreset") private var stylePresetRaw = SideDeckStylePreset.vivid.rawValue
-    private var stylePreset: SideDeckStylePreset { SideDeckStylePreset(rawValue: stylePresetRaw) ?? .vivid }
+    @AppStorage(SideDeckConfig.defaultsKey + ".stylePreset") private var stylePresetRaw = SideDeckStylePreset.graphite.rawValue
+    private var stylePreset: SideDeckStylePreset { SideDeckStylePreset(rawValue: stylePresetRaw) ?? .graphite }
     private var theme: SideDeckTheme { SideDeckTheme(preset: stylePreset, isDark: colorScheme == .dark) }
     private var pageAccent: SideDeckRGB? { theme.accent(for: controller.tab) }
     /// SV-7: the strip's own preference, and the width rule that keeps it out of a narrow deck.
@@ -691,6 +691,9 @@ private struct WindowDrawerView: View {
         .environment(\.dockThemeStyle, activeDockTheme)
         .environment(\.sideDeckStyle, stylePreset)
         .environment(\.sideDeckPageTint, pageAccent)
+        // GR-1: graphite is a dark deck by design, so its pages inherit dark ink and dark controls whatever the
+        // system appearance is. The other presets keep following the system, as they always have.
+        .environment(\.colorScheme, stylePreset == .graphite ? .dark : colorScheme)
         .clipShape(morphShape)
         // RS-2/RS-5: entry and exit are one motion with two directions. The deck grows out of the edge it is
         // docked to — the nub is where the resting handle is — and the 0.98 scale and 8 pt travel are now the
@@ -837,15 +840,31 @@ private struct WindowDrawerView: View {
     /// bell with its unread dot.
     private var headerCapsule: some View {
         HStack(spacing: 10) {
-            Circle()
-                .fill(Color.accentColor.opacity(0.18))
-                .frame(width: 34, height: 34)
-                .overlay(Text(verbatim: initials).font(.system(size: 13, weight: .semibold)))
-            Text(verbatim: NSFullUserName())
-                .font(.system(size: 15, weight: .semibold))
-                // RS-4: large text reads too far apart at default tracking; small text needs the opposite.
-                .tracking(-0.01)
-                .lineLimit(1)
+            // GR-1: the studio panel's header names the page and its date instead of the owner — the deck already
+            // knows whose it is, and the page is the one fact a glance at the header needs.
+            if stylePreset == .graphite {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: controller.tab.title)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.white.opacity(0.95))
+                        .lineLimit(1)
+                    Text(verbatim: Date().formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                        .font(.system(size: 10))
+                        .foregroundStyle(Color.white.opacity(SideDeckGraphite.tertiaryInk))
+                        .lineLimit(1)
+                }
+                .fixedSize(horizontal: true, vertical: false)
+            } else {
+                Circle()
+                    .fill(Color.accentColor.opacity(0.18))
+                    .frame(width: 34, height: 34)
+                    .overlay(Text(verbatim: initials).font(.system(size: 13, weight: .semibold)))
+                Text(verbatim: NSFullUserName())
+                    .font(.system(size: 15, weight: .semibold))
+                    // RS-4: large text reads too far apart at default tracking; small text needs the opposite.
+                    .tracking(-0.01)
+                    .lineLimit(1)
+            }
             searchPill.layoutPriority(1)
             Button { sizePreset = sizePreset.next } label: {
                 Image(systemName: "arrow.left.and.right")
@@ -880,6 +899,8 @@ private struct WindowDrawerView: View {
     /// SV-4: the header capsule takes the page's accent instead of the neutral 6 % ink, so the top of the deck
     /// changes with the page it is showing. Classic keeps the original fill.
     private var headerPlate: Color {
+        // GR-1: the header is a card-weight surface in graphite, not a coloured capsule.
+        if stylePreset == .graphite { return SideDeckGraphite.color(SideDeckGraphite.card) }
         guard let accent = pageAccent else { return Color.primary.opacity(0.06) }
         return accent.color.opacity(theme.plateTint * 0.5)
     }
@@ -887,6 +908,7 @@ private struct WindowDrawerView: View {
     /// SV-4: the page-dock pill wears the destination it selects, so the dock is a colour legend for the deck.
     /// Classic keeps the ink pill, including its Increase Contrast step.
     private func dockPlate(for tab: SideDeckTab) -> Color {
+        if stylePreset == .graphite { return SideDeckGraphite.color(SideDeckGraphite.tile) }
         guard let accent = theme.accent(for: tab) else {
             return Color.primary.opacity(colorSchemeContrast == .increased ? 0.26 : 0.14)
         }
@@ -1151,7 +1173,7 @@ private struct WindowDrawerView: View {
         .background(SideDeckRailSurface(
             shape: RoundedRectangle(cornerRadius: 26, style: .continuous),
             tint: followDockTheme && activeDockTheme.tintsPlate ? themeTokens.styleTokens.baseTint.color : nil))
-        .shadow(color: .black.opacity(0.20), radius: 16, y: 6)
+        .shadow(color: .black.opacity(stylePreset == .graphite ? 0 : 0.20), radius: 16, y: 6)
         // The selection plate's slide: value-scoped, so it is never an unscoped animation and retargets cleanly.
         .animation(.spring(response: motion.selectionResponse, dampingFraction: motion.selectionDamping),
                    value: controller.tab)
