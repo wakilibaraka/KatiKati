@@ -2106,6 +2106,12 @@ struct SideDeckNotificationsView: View {
 struct SideDeckRailButton: View {
     let symbol: String
     let title: Text
+    /// SV-9: the wide rail names its destinations. The glyph column keeps the pointer's tooltip and the
+    /// accessibility label, which is what the live check reads either way.
+    var showsTitle = false
+    /// What the row prints when `showsTitle` is on. `title` stays the accessible name, which is why the foot's
+    /// "Pin Strip Open" button can be a one-word "Pin" row without losing the label the live check proves.
+    var label: Text? = nil
     let selected: Bool
     var badge = 0
     let selectionNamespace: Namespace.ID
@@ -2122,15 +2128,13 @@ struct SideDeckRailButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 16, weight: selected || hovering ? .medium : .regular))
-                .foregroundStyle(Color.primary.opacity(selected ? 1 : (hovering ? 0.94 : 0.72)))
-                .frame(width: SideDeckRailLayout.itemHeight, height: SideDeckRailLayout.itemHeight)
+            content
                 .background { plate }
-                .overlay(alignment: .topTrailing) {
+                .overlay(alignment: showsTitle ? .trailing : .topTrailing) {
                     if badge > 0 {
                         SideDeckBadgeCount(count: badge)
-                            .offset(x: 2, y: -2)
+                            .padding(.trailing, showsTitle ? 8 : 0)
+                            .offset(x: showsTitle ? 0 : 2, y: showsTitle ? 0 : -2)
                             .accessibilityHidden(true)
                     }
                 }
@@ -2143,6 +2147,37 @@ struct SideDeckRailButton: View {
         .accessibilityLabel(title)
         .accessibilityValue(Text(verbatim: badge > 0 ? badge.formatted() : ""))
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// The glyph, or the destination's name beside it. Both share one ink ramp, so a hovering row highlights the
+    /// word and the icon together instead of only half a button.
+    @ViewBuilder private var content: some View {
+        if showsTitle {
+            HStack(spacing: 8) {
+                glyph
+                (label ?? title)
+                    .font(.system(size: 11, weight: selected ? .semibold : .regular))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.82)
+                    .allowsTightening(true)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(Color.primary.opacity(selected ? 1 : (hovering ? 0.94 : 0.72)))
+            .padding(.horizontal, 9)
+            .frame(maxWidth: .infinity)
+            .frame(height: SideDeckRailLayout.itemHeight)
+            .accessibilityHidden(true)
+        } else {
+            glyph
+                .foregroundStyle(Color.primary.opacity(selected ? 1 : (hovering ? 0.94 : 0.72)))
+                .frame(width: SideDeckRailLayout.itemHeight, height: SideDeckRailLayout.itemHeight)
+        }
+    }
+
+    private var glyph: some View {
+        Image(systemName: symbol)
+            .font(.system(size: showsTitle ? 14 : 16, weight: selected || hovering ? .medium : .regular))
+            .frame(width: showsTitle ? 18 : nil)
     }
 
     /// The selection plate lives in the rail's namespace; the hover plate is local, because a pointer crossing

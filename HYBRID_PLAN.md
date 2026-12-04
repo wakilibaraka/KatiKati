@@ -7258,3 +7258,31 @@ Plan and verification record: `Docs/Plans/SIDEDECK_VIVID_REDESIGN_PLAN.md`. New 
 - **Verification:** clean build; **full `KatiKatiTests` suite 4,588 tests, 2 skipped, 0 failures**; localization, debug-switch and input-hygiene gates exit 0. The live `live_check_side_deck.py` run and the Classic/Vivid screenshot comparison were **not** performed — the deck was not driven on screen in this pass. Focus/DND stays deferred: there is no Focus source in the tree, so the SILENT badge binds to the real system mute only.
 - **SV-8 persistence proof:** `SideDeckConfig` round-trips `stylePreset` (vivid and classic) and `edgeControls` through a real defaults domain, and a domain holding only the pre-Vivid fields (`side`, `width`) reads back `.vivid` with the controls on. The Weather page's Style/Layout selection is now a stored contract, `SideDeckWeatherStyle`, over the same two keys the standalone weather surfaces use: it round-trips every hero/layout pair, falls back to `scene`/`fullScreen` on a missing or garbage value, and the deck's Weather page and Dashboard hero read their defaults from it. Three new tests (`testStylePresetAndEdgeControlsRoundTripThroughDefaults`, `testAConfigWithNoStyleKeysDecodesAsVivid`, `testWeatherStyleAndLayoutSelectionPersist`) pin all of that.
 
+### SV-9 — the wide deck is the named, three-column deck (2026-12-04)
+
+Driven live at every preset in both styles, the deck showed two things that colour could not fix: sixteen
+outline glyphs with no names (three of them near-identical) and an Expanded preset that was Standard stretched
+to 920 pt — one column of cards, two columns of boxes and a third of the panel empty below them. Both are
+geometry, so both are Core rules now, and both are proved by `SideDeckConfigTests` rather than eyeballed.
+
+- **`SideDeckRailLayout.showsLabels(panelWidth:)`** — names arrive at 1,000 pt and never below it. Standard and
+  Compact keep the 60 pt glyph rail they shipped with, so the narrow deck spends no width on words.
+- **`SideDeckMetrics.railWidthLabeled` (150 pt) + `chromeWidth(labeledRail:)`** — the chrome a grid subtracts
+  follows the rail that is actually drawn, so a named column can never be drawn over its own content.
+- **`SideDeckConfig.columns(forPanelWidth:identityStrip:labeledRail:)`** — unchanged breakpoints (620 / 900 of
+  content), fed the labelled chrome when the rail is named.
+- **Expanded pays for both:** its width is now `threeColumnMinimum + labelled chrome` (identically 1,094 pt),
+  capped at 1,240 and at the display, and it stops 24 pt short of Full Screen so the four presets stay ordered on
+  a display too narrow for both. On a 1,710 pt display that is 1,231 pt → a named rail and three columns of 900
+  pt of content; on a 1,150 pt display it degrades to the two-column glyph deck instead of saturating.
+- **`SideDeckRailButton`** grew a `showsTitle` row (glyph + name, one ink ramp, `label` for a short display name
+  while `title` stays the accessible one — the foot's "Pin Strip Open" reads as "Pin"). Accessibility labels,
+  identifiers and the live check's sixteen-by-name contract are untouched.
+
+Verified: build succeeded; `SideDeckConfigTests` green including the two new tests
+(`testExpandedIsWideEnoughForANamedRailAndThreeColumns`, `testLabeledRailChromeIsTheSameArithmetic`); the three
+gate scripts exit 0. The old `testPresetResizeClearsVisibleDocksAndAutoHideLane` caught the first cut of the
+Expanded floor colliding with Full Screen on a 1,150 pt display — the 24 pt ceiling above is the fix, and the
+preset ordering it proves is the reason the floor is capped rather than absolved.
+
+

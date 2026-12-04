@@ -140,9 +140,9 @@ enum SideDeckEdgeControls {
 
     /// Whether the strip is drawn at all: opted in, vivid, and the panel has the room.
     static func shows(preset: SideDeckStylePreset, enabled: Bool, panelWidth: CGFloat,
-                      identityStrip: Bool = false) -> Bool {
+                      identityStrip: Bool = false, labeledRail: Bool = false) -> Bool {
         guard preset == .vivid, enabled else { return false }
-        let content = panelWidth - SideDeckMetrics.chromeWidth
+        let content = panelWidth - SideDeckMetrics.chromeWidth(labeledRail: labeledRail)
             - (identityStrip ? SideDeckMetrics.identityStripChromeWidth : 0)
         return content >= minimumContentWidth
     }

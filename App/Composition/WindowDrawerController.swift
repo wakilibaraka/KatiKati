@@ -614,7 +614,8 @@ private struct WindowDrawerView: View {
     @AppStorage(SideDeckConfig.defaultsKey + ".edgeControls") private var edgeControlsEnabled = true
     private var showsEdgeStrip: Bool {
         SideDeckEdgeControls.shows(preset: stylePreset, enabled: edgeControlsEnabled,
-                                   panelWidth: controller.panelWidth, identityStrip: identityStripEnabled)
+                                   panelWidth: controller.panelWidth, identityStrip: identityStripEnabled,
+                                   labeledRail: labeledRail)
     }
     @AppStorage("com.katikati.theme.followDockTheme") private var followDockTheme = true
     @AppStorage("com.katikati.theme.material") private var dockThemeToken = DockThemeStyle.auto.token
@@ -1005,7 +1006,16 @@ private struct WindowDrawerView: View {
     /// RS-1: the shell's own measurements, subtracted in one place, so a rail-width change cannot desync the
     /// grids from the column they are drawn beside.
     private var panelColumns: Int {
-        SideDeckConfig.columns(forPanelWidth: controller.panelWidth, identityStrip: identityStripEnabled)
+        SideDeckConfig.columns(forPanelWidth: controller.panelWidth, identityStrip: identityStripEnabled,
+                               labeledRail: labeledRail)
+    }
+
+    /// SV-9: the wide deck names its rail. The rule is Core's (`SideDeckRailLayout.showsLabels`), so the column
+    /// that is drawn, the chrome the grids subtract and the width Expanded asks for can never disagree.
+    private var labeledRail: Bool { SideDeckRailLayout.showsLabels(panelWidth: controller.panelWidth) }
+
+    private var railWidth: CGFloat {
+        labeledRail ? SideDeckMetrics.railWidthLabeled : SideDeckMetrics.railWidth
     }
 
     /// SD-2: one field for every tab. Its placeholder is the pure tab helper, so it always names what
@@ -1127,11 +1137,11 @@ private struct WindowDrawerView: View {
         // the shell's chrome. A minimum-height deck therefore scrolls, and a tall one does not.
         GeometryReader { proxy in
             railColumn(fit: SideDeckRailLayout.fit(availableHeight: proxy.size.height))
-                .frame(width: SideDeckMetrics.railWidth, height: proxy.size.height)
+                .frame(width: railWidth, height: proxy.size.height)
         }
-        // SD-1 (renders 2–3): the rail is its own capsule — 60 pt wide, 26 pt radius and a soft shadow that
+        // SD-1 (renders 2–3): the rail is its own capsule — its own width, 26 pt radius and a soft shadow that
         // lifts it off the panel behind it.
-        .frame(width: SideDeckMetrics.railWidth)
+        .frame(width: railWidth)
         // RS-3: structural weight. The rail is the column the deck is built around, so it takes the heavier
         // material and a deeper shadow — a light sheet on a light sheet was the one stacking rule the rail broke.
         .background(SideDeckRailSurface(
@@ -1163,16 +1173,19 @@ private struct WindowDrawerView: View {
             // pointer-down and no hover. It is a rail button now, with its own selection plate so pinning never
             // drags the plate off the destination it belongs to.
             SideDeckRailButton(symbol: pinned ? "pin.fill" : "pin", title: Text("Pin Strip Open"),
+                               showsTitle: labeledRail, label: Text("Pin"),
                                selected: pinned, selectionNamespace: railSelection,
                                plateID: SideDeckSelectionPlate.pin) { pinned.toggle() }
             // SD-1 (render 2): the bottom chevron folds the deck away. It goes through the same `close()` the
             // panel's click-away monitor uses — one close path, not a second one — and points away from the
             // docked edge. Pinning holds the deck open, collapsing dismisses it, so the two do not compete.
             SideDeckRailButton(symbol: deckSide == .left ? "chevron.left" : "chevron.right",
-                               title: Text("Collapse"), selected: false,
-                               selectionNamespace: railSelection) { controller.close() }
+                               title: Text("Collapse"), showsTitle: labeledRail, label: Text("Collapse"),
+                               selected: false, selectionNamespace: railSelection) { controller.close() }
         }
         .padding(.vertical, SideDeckRailLayout.padding)
+        // SV-9: the named rail keeps its plates inside the capsule; the glyph rail is already narrow enough.
+        .padding(.horizontal, labeledRail ? 8 : 0)
     }
 
     /// RS-6: one run of the rail. The pages come from Core's grouping, so the rail cannot gain or lose a
@@ -1203,13 +1216,14 @@ private struct WindowDrawerView: View {
 
     /// RS-3: one rail item, with the shared selection namespace so the plate travels between items.
     private func railItem(_ symbol: String, _ title: Text, tab: SideDeckTab, badge: Int = 0) -> some View {
-        SideDeckRailButton(symbol: symbol, title: title, selected: controller.tab == tab, badge: badge,
+        SideDeckRailButton(symbol: symbol, title: title, showsTitle: labeledRail,
+                           selected: controller.tab == tab, badge: badge,
                            selectionNamespace: railSelection, accent: theme.accent(for: tab)) { controller.select(tab) }
     }
 
     private func railItem(_ symbol: String, _ title: Text, selected: Bool,
                           action: @escaping () -> Void) -> some View {
-        SideDeckRailButton(symbol: symbol, title: title, selected: selected,
+        SideDeckRailButton(symbol: symbol, title: title, showsTitle: labeledRail, selected: selected,
                            selectionNamespace: railSelection, action: action)
     }
 

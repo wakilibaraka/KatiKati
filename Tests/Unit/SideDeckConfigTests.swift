@@ -141,6 +141,39 @@ final class SideDeckConfigTests: XCTestCase {
                              "the order-out must outlive the exit spring it is waiting for")
     }
 
+    /// SV-9: the wide deck is the named, three-column deck. Expanded has to be wide enough for a 150 pt named
+    /// rail *and* 900 pt of content, or it is only a stretched Standard: one column at twice the width.
+    func testExpandedIsWideEnoughForANamedRailAndThreeColumns() {
+        XCTAssertFalse(SideDeckRailLayout.showsLabels(panelWidth: 400), "Standard stays a glyph rail")
+        XCTAssertFalse(SideDeckRailLayout.showsLabels(panelWidth: SideDeckRailLayout.labeledMinimumPanelWidth - 1))
+        XCTAssertTrue(SideDeckRailLayout.showsLabels(panelWidth: SideDeckRailLayout.labeledMinimumPanelWidth))
+
+        let wideMinimum = SideDeckConfig.threeColumnMinimum + SideDeckMetrics.chromeWidth(labeledRail: true)
+        let screen = CGRect(x: 0, y: 0, width: 1_710, height: 1_112)
+        let expanded = SideDeckConfig(sizePreset: .expanded).panelFrame(in: screen)
+        XCTAssertTrue(SideDeckRailLayout.showsLabels(panelWidth: expanded.width),
+                      "Expanded always names its rail: \(expanded.width) pt")
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: expanded.width, labeledRail: true), 3,
+                       "Expanded leaves three columns of content, not two stretched ones")
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: wideMinimum - 1, labeledRail: true), 2,
+                       "one point under the floor is a two-column bento again")
+
+        let narrow = CGRect(x: 0, y: 0, width: 1_200, height: 800)
+        let compact = SideDeckConfig(sizePreset: .compact).panelFrame(in: narrow)
+        XCTAssertFalse(SideDeckRailLayout.showsLabels(panelWidth: compact.width))
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: compact.width, labeledRail: false), 1)
+    }
+
+    /// The labelled rail's chrome is the same arithmetic as the glyph rail's, one rail width wider — the grids
+    /// subtract it instead of the 60 pt one, so nothing is drawn under the named column.
+    func testLabeledRailChromeIsTheSameArithmetic() {
+        XCTAssertEqual(SideDeckMetrics.chromeWidth(labeledRail: false), SideDeckMetrics.chromeWidth)
+        XCTAssertEqual(SideDeckMetrics.chromeWidth(labeledRail: true),
+                       SideDeckMetrics.railWidthLabeled + SideDeckMetrics.railGap + SideDeckMetrics.panelPadding * 2)
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: SideDeckConfig.threeColumnMinimum
+                                                + SideDeckMetrics.chromeWidth(labeledRail: true), labeledRail: true), 3)
+    }
+
     /// The view now derives its columns from the panel width; the breakpoints must be the ones SD-1 shipped.
     func testColumnsFromPanelWidthMatchTheContentBreakpoints() {
         XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: 1_100), 3)
