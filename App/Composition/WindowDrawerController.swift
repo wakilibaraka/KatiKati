@@ -1072,7 +1072,11 @@ private struct WindowDrawerView: View {
         case .notifications: SideDeckNotificationsView(controller: controller)
         case .downloads: SideDeckDownloadsPane(feed: LiveActivityFeed.shared, columnCount: panelColumns)
         case .dictionary: SideDeckDictionaryPane(query: $controller.query)
-        case .dashboard: SideDeckDashboardView(columnCount: panelColumns) { controller.select($0) }
+        case .dashboard:
+            // SV-10: one controls surface. Where the strip is drawn, the dashboard row is not.
+            SideDeckDashboardView(columnCount: panelColumns, showsEdgeControls: !showsEdgeStrip) {
+                controller.select($0)
+            }
         case .storage: SideDeckStorageView(columnCount: panelColumns)
         case .weather: SideDeckWeatherView()
         case .aiMissionControl:

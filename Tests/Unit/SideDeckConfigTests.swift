@@ -164,6 +164,21 @@ final class SideDeckConfigTests: XCTestCase {
         XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: compact.width, labeledRail: false), 1)
     }
 
+    /// SV-10: a flat forecast is a real forecast. The curve keeps its sampled x positions and sits on the
+    /// baseline instead of vanishing into the card's own hairline; a rising reading still reaches the top.
+    func testWeatherCurveHoldsItsGeometryForAFlatForecast() {
+        let size = CGSize(width: 120, height: 16)
+        let flat = SideDeckWeatherCurveGeometry.points(in: size, temperatures: [5, 5, 5, 5])
+        XCTAssertEqual(flat.count, 4)
+        XCTAssertEqual(flat.map(\.x), [15, 45, 75, 105], "samples stay centred in their slots")
+        XCTAssertTrue(flat.allSatisfy { $0.y == size.height }, "a flat reading sits on the baseline, one line")
+
+        let rising = SideDeckWeatherCurveGeometry.points(in: size, temperatures: [0, 10])
+        XCTAssertEqual(rising.first?.y, size.height)
+        XCTAssertEqual(rising.last?.y, 0)
+        XCTAssertTrue(SideDeckWeatherCurveGeometry.points(in: size, temperatures: []).isEmpty)
+    }
+
     /// The labelled rail's chrome is the same arithmetic as the glyph rail's, one rail width wider — the grids
     /// subtract it instead of the 60 pt one, so nothing is drawn under the named column.
     func testLabeledRailChromeIsTheSameArithmetic() {

@@ -174,6 +174,21 @@ enum SideDeckEdgeControls {
     }
 }
 
+/// SV-10: the six-hour curve's geometry, pure so the flat-forecast case is a value a test can assert instead of a
+/// look someone has to recognise. A forecast where every hour is the same degree draws a straight line along the
+/// baseline; the view adds the dots that keep that line reading as data rather than as a divider.
+enum SideDeckWeatherCurveGeometry {
+    static func points(in size: CGSize, temperatures: [Double]) -> [CGPoint] {
+        guard !temperatures.isEmpty else { return [] }
+        let low = temperatures.min() ?? 0
+        let span = max(1, (temperatures.max() ?? 1) - low)
+        return temperatures.enumerated().map { index, value in
+            CGPoint(x: size.width * (CGFloat(index) + 0.5) / CGFloat(temperatures.count),
+                    y: size.height * (1 - CGFloat((value - low) / span)))
+        }
+    }
+}
+
 /// SV-6: the deck's Weather Style/Layout selection, read and written through the keys the rest of the app
 /// already uses.
 ///

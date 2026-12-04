@@ -7286,3 +7286,28 @@ Expanded floor colliding with Full Screen on a 1,150 pt display — the 24 pt ce
 preset ordering it proves is the reason the floor is capped rather than absolved.
 
 
+
+### SV-10 — one controls surface, cards that hug their content, a curve you can read (2026-12-04)
+
+The live pass on SV-9 showed the remaining dead space had three causes, all in the dashboard itself:
+
+- **The duplicated footer was real.** Every card ended with a `Spacer` and a text button printing its own title
+  again ("Downloads", "Storage", "Weather") — a dead row that also forced the card to `maxHeight: .infinity`. The
+  way into the page is now the header's chevron (`opens:`), the footers and `Spacer`s are gone, and cards take
+  `minHeight` only, so a short card is short. The notifications card keeps its *action* (Clear) and loses the
+  duplicate *label* (Open).
+- **The deck said the controls twice.** The 44 pt edge strip and the dashboard's Edge Controls row are one
+  feature; the row now draws only where the strip does not (`showsEdgeControls`), so Expanded has the strip and
+  Standard has the row, never both.
+- **The curve was invisible for an honest reason:** a flat forecast (5°, 4°, 4°…) is a straight line, and at
+  1.6 pt / 85 % it was indistinguishable from the card's own hairline. It is now 2 pt of accent at full strength
+  with a dot on every hour, and the geometry moved to Core as `SideDeckWeatherCurveGeometry` so the flat case is
+  asserted (`testWeatherCurveHoldsItsGeometryForAFlatForecast`) instead of eyeballed.
+
+Also added: an **Upcoming** card fed by the calendar the Today card already retains, drawn only when something is
+scheduled (no new empty-state key, so the catalog keeps its 12-language contract).
+
+Verified: build succeeded; `SideDeckConfigTests` green; localization, debug-switch and input-hygiene gates exit 0;
+live at 1,227 pt the Expanded dashboard is content-hugging cards with header chevrons, the strip as its only
+control surface, and a dotted curve. **Still open:** Expanded still stops well above the page dock because the
+dashboard only has five widgets — filling that needs new widgets, not more layout.

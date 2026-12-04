@@ -4,6 +4,9 @@ import SwiftUI
 /// Feeds are acquired on appear and released on disappear, so an off-screen dashboard polls nothing.
 struct SideDeckDashboardView: View {
     let columnCount: Int
+    /// SV-10: the controls appear *once*. The edge strip is the wide deck's surface; below it, this row is the
+    /// surface. Both at once was the deck saying the same thing twice in two visual languages.
+    let showsEdgeControls: Bool
     let onOpenTab: (SideDeckTab) -> Void
 
     @ObservedObject private var downloads = DownloadManagerService.shared
@@ -27,9 +30,9 @@ struct SideDeckDashboardView: View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 12) {
                 weatherHeroCard
-                if stylePreset == .vivid {
-                    // SV-7: at the deck's default width the vertical strip has no room, so the same controls
-                    // live here rather than being unavailable until the deck is expanded.
+                if stylePreset == .vivid, showsEdgeControls {
+                    // SV-7/SV-10: at the deck's default width the vertical strip has no room, so the same
+                    // controls live here instead of being unavailable until the deck is expanded.
                     SideDeckEdgeControlsRow()
                 }
                 LazyVGrid(columns: columns, spacing: 12) {
@@ -37,6 +40,7 @@ struct SideDeckDashboardView: View {
                     clearDiskCard
                     digestCard
                     todayCard
+                    upcomingCard
                 }
             }
             .frame(maxWidth: .infinity, alignment: .top)
@@ -156,7 +160,7 @@ struct SideDeckDashboardView: View {
 
     private var downloadsCard: some View {
         let active = downloads.items.filter { $0.bytesDownloaded < $0.totalBytes }
-        return card(title: "Downloads", symbol: SideDeckTab.downloads.symbol) {
+        return card(title: "Downloads", symbol: SideDeckTab.downloads.symbol, opens: .downloads) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: DownloadItem.formatBytes(downloads.aggregateDownloadBps) + "/s")
                     .font(.system(size: 26, weight: .semibold, design: .rounded))
@@ -180,15 +184,13 @@ struct SideDeckDashboardView: View {
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
-            openButton("Downloads", tab: .downloads)
         }
     }
 
     // MARK: - ClearDisk
 
     private var clearDiskCard: some View {
-        card(title: "Storage", symbol: SideDeckTab.storage.symbol) {
+        card(title: "Storage", symbol: SideDeckTab.storage.symbol, opens: .storage) {
             // SD-7: the ClearDisk card and the Storage page must state the same number for the same bytes,
             // so both figures here use the page's formatter (`SystemMonitorFormat.bytes`, 1000-based).
             Text(verbatim: SystemMonitorFormat.bytes(Double(freeBytes)))
@@ -206,8 +208,6 @@ struct SideDeckDashboardView: View {
                 }
                 .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
-            openButton("Storage", tab: .storage)
         }
     }
 
@@ -216,7 +216,7 @@ struct SideDeckDashboardView: View {
     private var digestCard: some View {
         let entries = mirror.historyStore.entries
         let unread = NotificationDigest.unreadCount(entries)
-        return card(title: "Notifications", symbol: SideDeckTab.notifications.symbol) {
+        return card(title: "Notifications", symbol: SideDeckTab.notifications.symbol, opens: .notifications) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: "\(unread)")
                     .font(.system(size: 26, weight: .semibold, design: .rounded))
@@ -245,14 +245,14 @@ struct SideDeckDashboardView: View {
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
-            HStack(spacing: 10) {
-                Button { mirror.clearHistoryStore() } label: {
-                    Text("Clear").font(.system(size: 10, weight: .bold, design: .monospaced))
+            if !entries.isEmpty {
+                HStack(spacing: 10) {
+                    Spacer(minLength: 0)
+                    Button { mirror.clearHistoryStore() } label: {
+                        Text("Clear").font(.system(size: 10, weight: .bold, design: .monospaced))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-                .disabled(entries.isEmpty)
-                openButton("Open", tab: .notifications)
             }
         }
     }
@@ -260,7 +260,7 @@ struct SideDeckDashboardView: View {
     // MARK: - Today glance
 
     private var todayCard: some View {
-        card(title: "Today", symbol: "clock") {
+        card(title: "Today", symbol: "clock", opens: .weather) {
             // A one-minute timeline, only while this card is on screen: an off-screen dashboard schedules nothing.
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 Text(verbatim: context.date.formatted(date: .omitted, time: .shortened))
@@ -292,14 +292,37 @@ struct SideDeckDashboardView: View {
                 }
                 .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
-            openButton("Weather", tab: .weather)
+        }
+    }
+
+    /// The calendar the Today card already retains, at the size a three-column deck can afford: the next few
+    /// events instead of one. Drawn only when something is scheduled, so no new empty-state sentence is needed.
+    @ViewBuilder private var upcomingCard: some View {
+        let events = Array(calendar.upcoming.prefix(5))
+        if !events.isEmpty {
+            card(title: "Upcoming", symbol: "calendar", opens: .dashboard) {
+                ForEach(events) { event in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: event.title)
+                            .font(.system(size: 11))
+                            .lineLimit(1)
+                        Text(verbatim: event.start.formatted(date: .abbreviated, time: .shortened))
+                            .font(.system(size: 9, design: .monospaced))
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+            }
         }
     }
 
     // MARK: - Chrome
 
+    /// SV-10: the way into the page is the header's chevron, not a repeat of the card's own title at the bottom.
+    /// The footer wording was the duplicate the live pass kept reading as a dead row, and pushing it down with a
+    /// `Spacer` is what made every card half empty. Cards now hug their content (`minHeight` only), so a short
+    /// card is short and a three-column deck is dense instead of sparse.
     private func card<Content: View>(title: LocalizedStringKey, symbol: String,
+                                     opens: SideDeckTab? = nil,
                                      @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
@@ -311,21 +334,24 @@ struct SideDeckDashboardView: View {
                     .lineLimit(1).minimumScaleFactor(0.8)
                     .foregroundStyle(.primary.opacity(0.82))
                 Spacer(minLength: 0)
+                if let opens {
+                    Button { onOpenTab(opens) } label: {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(.tertiary)
+                            .frame(width: 18, height: 18)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(Text(verbatim: opens.title))
+                    .accessibilityLabel(Text(verbatim: opens.title))
+                }
             }
             content()
         }
         .padding(12)
-        .frame(maxWidth: .infinity, minHeight: 150, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
         .sideDeckCard()
-    }
-
-    private func openButton(_ title: LocalizedStringKey, tab: SideDeckTab) -> some View {
-        Button { onOpenTab(tab) } label: {
-            Text(title)
-                .font(.system(size: 10, weight: .bold, design: .monospaced))
-                .foregroundStyle(.secondary)
-        }
-        .buttonStyle(.plain)
     }
 }
 
@@ -337,18 +363,25 @@ private struct SideDeckWeatherCurve: View {
 
     var body: some View {
         GeometryReader { geo in
-            Path { path in
-                let low = temperatures.min() ?? 0
-                let span = max(1, (temperatures.max() ?? 1) - low)
-                for (index, value) in temperatures.enumerated() {
-                    let x = geo.size.width * (CGFloat(index) + 0.5) / CGFloat(temperatures.count)
-                    let y = geo.size.height * (1 - CGFloat((value - low) / span))
-                    if index == 0 { path.move(to: CGPoint(x: x, y: y)) }
-                    else { path.addLine(to: CGPoint(x: x, y: y)) }
+            // A flat forecast draws a flat line, and at 1.6 pt that line is indistinguishable from the card's
+            // own hairline divider — the reading looked missing. Two points of accent plus a dot on every hour
+            // keeps it a chart even when every hour is the same degree.
+            let points = SideDeckWeatherCurveGeometry.points(in: geo.size, temperatures: temperatures)
+            ZStack(alignment: .topLeading) {
+                Path { path in
+                    for (index, point) in points.enumerated() {
+                        if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
+                    }
+                }
+                .stroke(accent, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                ForEach(Array(points.enumerated()), id: \.offset) { _, point in
+                    Circle()
+                        .fill(accent)
+                        .frame(width: 3.5, height: 3.5)
+                        .position(point)
                 }
             }
-            .stroke(accent.opacity(0.85),
-                    style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .accessibilityHidden(true)
     }
