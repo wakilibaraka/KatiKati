@@ -135,6 +135,7 @@ extension SideDeckAccents {
     /// small caps icon in a card header and the page's one chart. Nothing is tinted at fill strength.
     static func graphite(_ tab: SideDeckTab) -> SideDeckRGB {
         switch tab {
+        case .home: return SideDeckRGB(1.00, 0.72, 0.38)
         case .dashboard: return SideDeckRGB(0.42, 0.66, 1.00)
         case .windows: return SideDeckRGB(0.44, 0.62, 1.00)
         case .notifications: return SideDeckRGB(1.00, 0.55, 0.42)
@@ -168,6 +169,7 @@ enum SideDeckAccents {
     /// The page's accent, before the appearance lift.
     static func vivid(_ tab: SideDeckTab) -> SideDeckRGB {
         switch tab {
+        case .home: return SideDeckRGB(0.98, 0.66, 0.30)          // amber
         case .dashboard: return SideDeckRGB(0.53, 0.42, 0.98)      // violet
         case .windows: return SideDeckRGB(0.36, 0.45, 0.98)        // cobalt
         case .notifications: return SideDeckRGB(0.98, 0.42, 0.48)  // coral

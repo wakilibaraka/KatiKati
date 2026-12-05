@@ -7,6 +7,9 @@ import Foundation
 /// the teleprompter and the camera mirror, which exist only while their own switch is on.
 enum NotchPage: Int, CaseIterable, Identifiable, Sendable {
     case home = 11
+    /// HC-3: the smart home page. Its own case, not `home`: `home` is the owner's widget dashboard and
+    /// taking it over would replace a page they built.
+    case smartHome = 15
     case shelf = 12
     // Retained for older opening preferences and direct links into Home.
     case audioDeck = 3
@@ -30,6 +33,7 @@ enum NotchPage: Int, CaseIterable, Identifiable, Sendable {
         case .aiTracker: return String(localized: "AI Usage")
         case .audioDeck: return String(localized: "Music")
         case .home: return String(localized: "Home")
+        case .smartHome: return String(localized: "Smart Home")
         case .shelf: return String(localized: "Shelf")
         case .calendar: return String(localized: "Calendar")
         case .peripherals: return String(localized: "Peripherals")
@@ -49,6 +53,7 @@ enum NotchPage: Int, CaseIterable, Identifiable, Sendable {
         case .aiTracker: return "sparkles"
         case .audioDeck: return "music.note"
         case .home: return "house.fill"
+        case .smartHome: return "lightbulb.fill"
         case .shelf: return "tray.fill"
         case .calendar: return "calendar"
         case .peripherals: return "airpodspro"

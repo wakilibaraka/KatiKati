@@ -44,6 +44,8 @@ struct NotchHomeView: View {
                     } else {
                         overview
                     }
+                case .smartHome:
+                    NotchSmartHomePage()
                 case .shelf:
                     DroppyFileTrayView(accentColor: .accentColor, expanded: true, isDropTargeted: model.isDropTargeted)
                         .padding(NotchDesignSpec.cardPadding)

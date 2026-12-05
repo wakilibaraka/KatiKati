@@ -849,6 +849,7 @@ private struct WindowDrawerView: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Color.white.opacity(0.95))
                         .lineLimit(1)
+                        .accessibilityIdentifier("SideDeckGraphitePage-" + controller.tab.rawValue)
                     Text(verbatim: Date().formatted(.dateTime.weekday(.wide).month(.wide).day()))
                         .font(.system(size: 10))
                         .foregroundStyle(Color.white.opacity(SideDeckGraphite.tertiaryInk))
@@ -1091,6 +1092,7 @@ private struct WindowDrawerView: View {
 
     @ViewBuilder private var content: some View {
         switch controller.tab {
+        case .home: SideDeckSmartHomeView(columnCount: panelColumns)
         case .windows: if stylePreset == .graphite { graphiteWindows } else { windows }
         case .notifications: SideDeckNotificationsView(columnCount: panelColumns, controller: controller)
         case .downloads: SideDeckDownloadsPane(feed: LiveActivityFeed.shared, columnCount: panelColumns)
@@ -1267,7 +1269,7 @@ private struct WindowDrawerView: View {
 
     private var graphiteWindows: some View {
         SideDeckPageSkeleton(wide: panelColumns > 1, hero: {
-            if let selected = controller.selectedWindow {
+            if let selected = controller.selectedWindow ?? controller.filtered.first {
                 card(selected, selected: true, fillsHero: true)
             } else {
                 SideDeckGraphiteHero(tab: .windows, value: Text(verbatim: "0"), detail: Text("No matching windows"))
@@ -1304,7 +1306,7 @@ private struct WindowDrawerView: View {
 
     private var windows: some View {
         VStack(spacing: 10) {
-            ScrollView {
+            SideDeckPageFlow {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: panelColumns),
                           spacing: 10) {
                     ForEach(Array(controller.filtered.enumerated()), id: \.element.id) { index, item in
@@ -1440,8 +1442,11 @@ private struct EmojiDrawerPane: View {
 
     private var legacyBody: some View {
         VStack(spacing: 10) {
-            ScrollView {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
+            SideDeckPageFlow {
+                let columns = deckStyle == .graphite
+                    ? [GridItem(.adaptive(minimum: 40), spacing: 4)]
+                    : Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+                LazyVGrid(columns: columns, spacing: 4) {
                     ForEach(Array(EmojiCatalog.matching(query).prefix(300)), id: \.char) { entry in
                         Text(verbatim: entry.char).font(.system(size: 24))
                             .frame(width: 40, height: 40)

@@ -260,15 +260,15 @@ final class SideDeckConfigTests: XCTestCase {
 
     /// The rail keeps the destinations it has always drawn, in the runs the redesign gives them — so “grouped”
     /// never quietly means “fewer”.
-    func testTheRailKeepsItsSixteenDestinationsInThreeGroups() {
+    func testTheRailKeepsItsSeventeenDestinationsInThreeGroups() {
         let reach = SideDeckRailLayout.tabs(in: .reach)
         let pages = SideDeckRailLayout.tabs(in: .pages)
         let tools = SideDeckRailLayout.tabs(in: .tools)
         XCTAssertEqual(reach, [.windows], "Windows is the one page in the reach run")
-        XCTAssertEqual(pages.count, 8)
+        XCTAssertEqual(pages.count, 9, "HC-3 added Home to the pages run")
         XCTAssertEqual(tools.count, 5)
         XCTAssertEqual(SideDeckRailLayout.itemCount(in: .reach), 3, "Search and Apps are commands, not pages")
-        XCTAssertEqual(SideDeckRailLayout.groupedItemCount, 16, "the deck live check counts sixteen by name")
+        XCTAssertEqual(SideDeckRailLayout.groupedItemCount, 17, "the deck live check counts seventeen by name")
 
         let all = reach + pages + tools
         XCTAssertEqual(Set(all).count, all.count, "no destination is drawn twice")
@@ -277,13 +277,13 @@ final class SideDeckConfigTests: XCTestCase {
                        "every page the deck owns stays reachable from the rail or the dashboard")
     }
 
-    /// The worst case the app permits: a minimum-height deck. Sixteen destinations cannot fit it, so the rail
+    /// The worst case the app permits: a minimum-height deck. Seventeen destinations cannot fit it, so the rail
     /// proves it scrolls instead of clipping — the run keeps at least one whole button and the foot keeps the
     /// rest of the column.
     func testTheRailScrollsInsteadOfClippingAtTheMinimumPanelHeight() {
         let railHeight = SideDeckRailLayout.railHeight(forPanelHeight: SideDeckMetrics.minimumPanelHeight)
         let fit = SideDeckRailLayout.fit(availableHeight: railHeight)
-        XCTAssertTrue(fit.needsScroll, "sixteen destinations do not fit a minimum-height deck")
+        XCTAssertTrue(fit.needsScroll, "seventeen destinations do not fit a minimum-height deck")
         XCTAssertFalse(fit.clips, "the run must never be smaller than one button")
         XCTAssertGreaterThanOrEqual(fit.viewport, SideDeckRailLayout.itemHeight)
         XCTAssertEqual(fit.viewport + SideDeckRailLayout.padding * 2 + SideDeckRailLayout.pinnedHeight,
@@ -319,7 +319,7 @@ final class SideDeckConfigTests: XCTestCase {
                        3 * SideDeckRailLayout.itemHeight + 2 * SideDeckRailLayout.itemSpacing)
         XCTAssertEqual(SideDeckRailLayout.runHeight(itemCount: 0), 0)
         XCTAssertEqual(SideDeckRailLayout.groupedHeight,
-                       SideDeckRailLayout.runHeight(itemCount: 3) + SideDeckRailLayout.runHeight(itemCount: 8)
+                       SideDeckRailLayout.runHeight(itemCount: 3) + SideDeckRailLayout.runHeight(itemCount: 9)
                        + SideDeckRailLayout.runHeight(itemCount: 5)
                        + 2 * (SideDeckRailLayout.hairlineHeight + 2 * SideDeckRailLayout.groupSpacing),
                        accuracy: 0.001)

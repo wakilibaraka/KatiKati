@@ -263,3 +263,17 @@ boring.notch — https://github.com/TheBoredTeam/boring.notch
 - Reused rather than duplicated: `NowPlayingService`, `CalendarService`,
   `ClipboardMonitor`, `ShelfStore`, `WeatherService`, `DockTelemetryFeed` /
   `PowerFacts`, `FocusTimerController`, `SystemMonitorController`.
+
+## 0xProbabillity/house-control (2026-12-05 — Smart Home plan schema, MIT)
+- Repository: https://github.com/0xProbabillity/house-control
+- Copyright (c) 2026 0xProbability
+- License: MIT License (compatible with this project's GPL-3.0-or-later)
+- Description: The smart home plan format (`rooms`, `openings`, `furniture`, `lights`, `acs`, `scenes`, `levels`,
+  `camera`) is ported as data, and its semantics are followed: metres with `x` east and `z` south, angles in
+  degrees, `"*"` as "every device of this kind" inside a scene, and a lamp's `capabilities` naming brightness,
+  colour and temperature. The device vocabulary (Philips Hue local bridge, Home Assistant REST services,
+  Homebridge Config UI X accessories, HomeKit, Smart Life/Tuya cloud) follows the reference's providers.
+- Not ported: its Three.js/WebGL renderer (`web/src/three/*`) and its 101 KB visual editor
+  (`web/src/editor/editor.js`), both of which run inside a `WKWebView`; KatiKati draws the plan natively in
+  SwiftUI (`App/Scenes/SmartHome/FloorPlanCanvas.swift`) so a collapsed notch can render nothing at all. Its
+  local AI/MCP bridge (`AgentGateway`, `AgentHTTP`) is not ported and KatiKati opens no listening port.

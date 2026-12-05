@@ -1,0 +1,536 @@
+import AppKit
+import SwiftUI
+import UniformTypeIdentifiers
+
+// HC-3 — the deck's Home page: the full home, not a glance at it.
+//
+// The plan, the scenes, every room with its lamps and AC, and the backends they come from. The page
+// holds the shared store while it is on screen and releases it when the rail moves away, so a closed
+// deck polls nothing.
+
+struct SideDeckSmartHomeView: View {
+    let columnCount: Int
+
+    @ObservedObject private var store = SmartHomeStore.shared
+    @Environment(\.sideDeckStyle) private var stylePreset
+
+    @State private var azimuth = SmartHomePlan.demo.camera.azimuth
+    @State private var elevation = SmartHomePlan.demo.camera.elevation
+    @State private var zoom: CGFloat = 1
+    @State private var pan: CGSize = .zero
+    @State private var selectedRoomID: String?
+    @State private var isEditing = false
+    @State private var providerToConfigure: SmartHomeProviderID?
+    @State private var statusMessage: String?
+
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 12), count: max(1, columnCount))
+    }
+
+    private var accent: Color {
+        let rgb = stylePreset == .graphite ? SideDeckAccents.graphite(.home) : SideDeckAccents.vivid(.home)
+        return Color(red: rgb.r, green: rgb.g, blue: rgb.b)
+    }
+
+    var body: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: 12) {
+                planCard
+                scenesCard
+                roomsGrid
+                providersCard
+                footer
+            }
+            .frame(maxWidth: .infinity, alignment: .top)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .onAppear {
+            store.hold()
+            azimuth = store.plan.camera.azimuth
+            elevation = store.plan.camera.elevation
+        }
+        .onDisappear { store.release() }
+        .sheet(isPresented: $isEditing) {
+            SmartHomePlanEditor(store: store) { isEditing = false }
+        }
+        .sheet(item: $providerToConfigure) { provider in
+            SmartHomeProviderSetupSheet(provider: provider, store: store) {
+                providerToConfigure = nil
+            }
+        }
+    }
+
+    // MARK: - Plan
+
+    private var planCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Label {
+                    Text(verbatim: store.plan.name)
+                } icon: {
+                    Image(systemName: "house.fill").foregroundStyle(accent)
+                }
+                .font(.headline)
+                Spacer(minLength: 0)
+                if store.isShowingDemoDevices {
+                    Text(String(localized: "Demo"))
+                        .font(.system(size: 10, weight: .semibold))
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Capsule().fill(accent.opacity(0.18)))
+                        .foregroundStyle(accent)
+                }
+                Button {
+                    Task { await store.refresh() }
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .help(Text(String(localized: "Refresh")))
+                .accessibilityIdentifier("SideDeckSmartHomeRefresh")
+                Button {
+                    isEditing = true
+                } label: {
+                    Image(systemName: "slider.horizontal.3")
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .help(Text(String(localized: "Edit Layout")))
+                .accessibilityIdentifier("SideDeckSmartHomeEdit")
+            }
+
+            FloorPlanCanvas(plan: store.plan, devices: store.devices,
+                            azimuth: $azimuth, elevation: $elevation, zoom: $zoom, pan: $pan,
+                            inkColor: stylePreset == .graphite ? .white.opacity(0.85) : .primary,
+                            selectedDeviceID: nil)
+                .frame(height: columnCount > 1 ? 320 : 220)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color.primary.opacity(0.04))
+                )
+                .accessibilityIdentifier("SideDeckSmartHomePlan")
+
+            HStack(spacing: 6) {
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { zoom = min(zoom + 0.2, 3.5) }
+                } label: { Image(systemName: "plus.magnifyingglass") }
+                    .buttonStyle(.plain)
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) { zoom = max(zoom - 0.2, 0.5) }
+                } label: { Image(systemName: "minus.magnifyingglass") }
+                    .buttonStyle(.plain)
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        azimuth = store.plan.camera.azimuth
+                        elevation = store.plan.camera.elevation
+                        zoom = 1; pan = .zero
+                    }
+                } label: { Image(systemName: "arrow.counterclockwise") }
+                    .buttonStyle(.plain)
+                Spacer(minLength: 0)
+                if let statusMessage {
+                    Text(verbatim: statusMessage)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(.secondary)
+        }
+        .padding(14)
+        .sideDeckCard()
+    }
+
+    // MARK: - Scenes
+
+    /// A row of names does not fit a Compact column: at 360 pt four capsules in one line truncated every
+    /// scene to an ellipsis. The grid keeps the names readable — four across in a wide deck, two rows of
+    /// two in a narrow one — and the card spans the column instead of shrinking to its content.
+    private var scenesCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle(String(localized: "Scenes"), symbol: "theatermasks.fill")
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 86), spacing: 8)],
+                      alignment: .leading, spacing: 8) {
+                ForEach(store.plan.scenes) { scene in
+                    sceneButton(scene)
+                }
+                Button {
+                    Task { await store.allOff() }
+                } label: {
+                    Text(String(localized: "All Off"))
+                        .font(.system(size: 11, weight: .semibold))
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(Capsule().fill(Color.primary.opacity(0.08)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("SideDeckSmartHomeAllOff")
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .sideDeckCard()
+    }
+
+    private func sceneButton(_ scene: SmartHomeSceneSpec) -> some View {
+        let selected = store.activeSceneID == scene.id
+        return Button {
+            Task { await store.activate(sceneID: scene.id) }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: scene.icon ?? "sparkles").font(.system(size: 11, weight: .semibold))
+                Text(verbatim: scene.name).font(.system(size: 11, weight: .semibold)).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(Capsule().fill(selected ? accent.opacity(0.9) : Color.primary.opacity(0.08)))
+            .foregroundStyle(selected ? Color.black.opacity(0.85) : .primary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("SideDeckSmartHomeScene-" + scene.id)
+    }
+
+    // MARK: - Rooms
+
+    private var roomsGrid: some View {
+        LazyVGrid(columns: columns, spacing: 12) {
+            ForEach(store.plan.rooms) { room in
+                roomCard(room)
+            }
+        }
+    }
+
+    private func roomCard(_ room: SmartHomeRoom) -> some View {
+        let devices = store.devices(in: room.id)
+        let active = devices.filter(\.state.isOn).count
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Text(verbatim: room.name).font(.system(size: 12, weight: .semibold))
+                Spacer(minLength: 0)
+                Text(verbatim: "\(active)/\(devices.count)")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+            if devices.isEmpty {
+                Text(String(localized: "No devices in this room."))
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(devices) { device in
+                    deviceRow(device)
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .sideDeckCard()
+        .accessibilityIdentifier("SideDeckSmartHomeRoom-" + room.id)
+    }
+
+    private func deviceRow(_ device: SmartHomeDevice) -> some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 8) {
+                Button {
+                    Task { await store.toggle(device) }
+                } label: {
+                    Image(systemName: device.state.isOn
+                          ? (device.kind == .light ? "lightbulb.fill" : "wind")
+                          : (device.kind == .light ? "lightbulb" : "wind.snow"))
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(device.state.isOn ? accent : .secondary)
+                        .frame(width: 18)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("SideDeckSmartHomeToggle-" + device.id)
+
+                Text(verbatim: device.name)
+                    .font(.system(size: 11, weight: .medium))
+                    .lineLimit(1)
+
+                Spacer(minLength: 0)
+
+                if device.kind == .airConditioner {
+                    Text(verbatim: "\(Int(device.state.targetTemperature.rounded()))°")
+                        .font(.system(size: 11, weight: .semibold))
+                        .monospacedDigit()
+                    Stepper {
+                        EmptyView()
+                    } onIncrement: {
+                        Task { await store.setTargetTemperature(device,
+                                                               celsius: device.state.targetTemperature + 1) }
+                    } onDecrement: {
+                        Task { await store.setTargetTemperature(device,
+                                                               celsius: device.state.targetTemperature - 1) }
+                    }
+                    .labelsHidden()
+                    .controlSize(.mini)
+                } else if device.supportsBrightness {
+                    Text(verbatim: "\(Int((device.state.brightness * 100).rounded()))%")
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .frame(width: 34, alignment: .trailing)
+                }
+            }
+            if device.kind == .light, device.supportsBrightness {
+                Slider(value: Binding(
+                    get: { device.state.brightness },
+                    set: { value in Task { await store.setBrightness(device, value: value) } }
+                ), in: 0.02...1)
+                .controlSize(.mini)
+                .tint(accent)
+                .accessibilityIdentifier("SideDeckSmartHomeDim-" + device.id)
+            }
+            if device.kind == .light, device.supportsColor {
+                HStack(spacing: 5) {
+                    ForEach(SmartHomePalette.swatches, id: \.self) { hex in
+                        Button {
+                            Task { await store.setColor(device, hex: hex) }
+                        } label: {
+                            Circle()
+                                .fill(Color(hexString: hex))
+                                .frame(width: 12, height: 12)
+                                .overlay(Circle().stroke(Color.primary.opacity(0.12), lineWidth: 0.5))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    // MARK: - Providers
+
+    private var providersCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            sectionTitle(String(localized: "Providers"), symbol: "point.3.connected.trianglepath.dotted")
+            ForEach(SmartHomeProviderID.allCases) { provider in
+                HStack(spacing: 8) {
+                    Image(systemName: provider.symbol)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 18)
+                    Text(verbatim: provider.title).font(.system(size: 11, weight: .medium))
+                    Spacer(minLength: 0)
+                    Text(verbatim: store.connections[provider]?.label ?? SmartHomeConnectionState.notConfigured.label)
+                        .font(.system(size: 10))
+                        .foregroundStyle(store.connections[provider]?.isAvailable == true ? accent : .secondary)
+                        .lineLimit(1)
+                    if provider != .simulated {
+                        Button {
+                            providerToConfigure = provider
+                        } label: {
+                            Image(systemName: "gearshape")
+                                .font(.system(size: 10, weight: .semibold))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("SideDeckSmartHomeProvider-" + provider.rawValue)
+                    }
+                }
+            }
+        }
+        .padding(14)
+        .sideDeckCard()
+    }
+
+    // MARK: - Footer
+
+    private var footer: some View {
+        HStack(spacing: 10) {
+            Button(String(localized: "Import Plan…")) { importPlan() }
+                .buttonStyle(.plain)
+            Button(String(localized: "Export Plan…")) { exportPlan() }
+                .buttonStyle(.plain)
+            Button(String(localized: "Reset Demo Home")) {
+                store.resetDemoHome()
+                statusMessage = nil
+            }
+            .buttonStyle(.plain)
+            Spacer(minLength: 0)
+        }
+        .font(.system(size: 10, weight: .medium))
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 4)
+    }
+
+    private func sectionTitle(_ title: String, symbol: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol).font(.system(size: 10, weight: .semibold)).foregroundStyle(accent)
+            Text(verbatim: title)
+                .font(.system(size: 10, weight: .semibold))
+                .textCase(.uppercase)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    // MARK: - Plan files
+
+    private func importPlan() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.allowsMultipleSelection = false
+        panel.message = String(localized: "Choose a smart home plan.")
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try store.importPlan(from: Data(contentsOf: url))
+            azimuth = store.plan.camera.azimuth
+            elevation = store.plan.camera.elevation
+            statusMessage = nil
+        } catch {
+            statusMessage = error.localizedDescription
+        }
+    }
+
+    private func exportPlan() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.json]
+        panel.nameFieldStringValue = "plan.json"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try store.exportPlan().write(to: url, options: [.atomic])
+            statusMessage = nil
+        } catch {
+            statusMessage = error.localizedDescription
+        }
+    }
+}
+
+/// The six colours a lamp can be set to without a colour picker, in the plan's own hex form.
+enum SmartHomePalette {
+    static let swatches = ["#ffd7a1", "#ff9d5c", "#ff6b6b", "#6a4cff", "#4cc9f0", "#7bffb2"]
+}
+
+// MARK: - Provider setup
+
+/// One sheet for every backend: an address, a secret, and (for Smart Life) the project's device ids.
+/// Nothing is written until Save; the secret goes to the keychain, never to preferences.
+struct SmartHomeProviderSetupSheet: View {
+    let provider: SmartHomeProviderID
+    @ObservedObject var store: SmartHomeStore
+    let onClose: () -> Void
+
+    @State private var address = ""
+    @State private var secret = ""
+    @State private var devices = ""
+    @State private var region = TuyaClient.Region.europe
+    @State private var isEnabled = false
+    @State private var errorMessage: String?
+
+    private let secrets = SmartHomeKeychain.shared
+    private let defaults = UserDefaults.standard
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: provider.symbol).foregroundStyle(.secondary)
+                Text(verbatim: provider.title).font(.headline)
+                Spacer(minLength: 0)
+            }
+
+            if provider == .appleHome {
+                Text(String(localized: "Apple Home needs the HomeKit entitlement. Turn it on and KatiKati reads the homes this Mac already has."))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                labelled(String(localized: "Bridge address")) {
+                    TextField(String(localized: "Bridge address"), text: $address)
+                        .textFieldStyle(.roundedBorder)
+                        .accessibilityIdentifier("SmartHomeAddress")
+                }
+                labelled(String(localized: "Access token")) {
+                    SecureField(String(localized: "Access token"), text: $secret)
+                        .textFieldStyle(.roundedBorder)
+                        .accessibilityIdentifier("SmartHomeSecret")
+                }
+                if provider == .smartLife {
+                    labelled(String(localized: "Client id")) {
+                        TextField("Client id", text: $address)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                    labelled(String(localized: "Devices")) {
+                        TextField("Device ids, comma separated", text: $devices)
+                            .textFieldStyle(.roundedBorder)
+                    }
+                    Picker("Region", selection: $region) {
+                        ForEach(TuyaClient.Region.allCases, id: \.self) { region in
+                            Text(verbatim: region.rawValue).tag(region)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                }
+            }
+
+            Toggle(String(localized: "Enabled"), isOn: $isEnabled)
+                .toggleStyle(.switch)
+
+            if let errorMessage {
+                Text(verbatim: errorMessage)
+                    .font(.system(size: 10))
+                    .foregroundStyle(.red)
+            }
+
+            HStack {
+                Spacer(minLength: 0)
+                Button(String(localized: "Connect")) { save() }
+                    .keyboardShortcut(.defaultAction)
+                Button(String(localized: "Disconnect")) { disconnect() }
+            }
+        }
+        .padding(18)
+        .frame(width: 380)
+        .onAppear(perform: load)
+    }
+
+    private func labelled<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: title).font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
+            content()
+        }
+    }
+
+    private func load() {
+        address = SmartHomeSettings.address(provider, in: defaults) ?? ""
+        devices = defaults.string(forKey: SmartHomeSettings.extraKey(provider, "devices")) ?? ""
+        isEnabled = SmartHomeSettings.isEnabled(provider, in: defaults)
+        region = TuyaClient.Region(rawValue: defaults.string(
+            forKey: SmartHomeSettings.extraKey(provider, "region")) ?? "") ?? .europe
+        secret = secrets.secret(for: provider,
+                                name: provider == .smartLife ? "clientSecret" : "token") ?? ""
+        if provider == .smartLife {
+            address = secrets.secret(for: provider, name: "clientID") ?? address
+        }
+    }
+
+    private func save() {
+        guard !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            errorMessage = String(localized: "That bridge address is not a URL.")
+            return
+        }
+        if provider == .smartLife {
+            defaults.set(address, forKey: SmartHomeSettings.addressKey(provider))
+            secrets.setSecret(address, for: provider, name: "clientID")
+            secrets.setSecret(secret, for: provider, name: "clientSecret")
+            defaults.set(devices, forKey: SmartHomeSettings.extraKey(provider, "devices"))
+            defaults.set(region.rawValue, forKey: SmartHomeSettings.extraKey(provider, "region"))
+        } else {
+            defaults.set(address, forKey: SmartHomeSettings.addressKey(provider))
+            secrets.setSecret(secret, for: provider, name: provider == .philipsHue ? "username" : "token")
+        }
+        SmartHomeSettings.setEnabled(isEnabled, for: provider, in: defaults)
+        errorMessage = nil
+        Task { await store.refresh() }
+        onClose()
+    }
+
+    private func disconnect() {
+        SmartHomeSettings.setEnabled(false, for: provider, in: defaults)
+        Task { await store.refresh() }
+        onClose()
+    }
+}

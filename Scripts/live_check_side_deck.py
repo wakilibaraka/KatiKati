@@ -19,7 +19,7 @@ launch and the measure would then be of the wrong process.
 What it checks:
   1. the resting handle window exists at the left edge before anything is hovered;
   2. hovering it opens the deck panel at the configured width with full-height geometry;
-  3. the open deck exposes all sixteen rail buttons, the five page-dock tabs and the Pin toggle;
+  3. the open deck exposes all seventeen rail buttons, the five page-dock tabs and the Pin toggle;
   4. clicking the Storage rail button swaps the pane to Storage content;
   5. clicking the Downloads rail button swaps it to the downloads pane;
   6. clicking the identity strip's gear opens Settings;
@@ -58,7 +58,7 @@ OVERRIDES = {DECK_PREF + 'sizePreset': 'standard', DECK_PREF + 'width': 400,
              DECK_PREF + 'defaultTab': 'dashboard', PLACEMENT: b'{"global":"bottom","perDisplay":{}}',
              DECK_PREF + 'pinnedDisplayUUID': None, APPEARANCE: 'light', RESOLVER_ENABLED: False}
 
-RAIL_LABELS = ['Search', 'Windows', 'Apps', 'AI Mission Control', 'Notifications', 'Downloads',
+RAIL_LABELS = ['Search', 'Windows', 'Apps', 'Home', 'AI Mission Control', 'Notifications', 'Downloads',
                'Dictionary', 'Dashboard', 'Storage', 'Weather', 'Quick Access', 'Layouts', 'Emoji',
                'Clipboard', 'Clothesline', 'Scratchpad']
 PAGE_TAB_LABELS = ['Windows', 'Notifications', 'Downloads', 'Storage', 'Weather']

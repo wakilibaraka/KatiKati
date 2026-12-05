@@ -50,6 +50,10 @@ struct FunNotchClosedView: View {
     @State private var peekTitle: String?
     @State private var peekTask: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// HC-2b: the closed notch's smart home pill, off unless the owner asks for it. Reading the store is
+    /// not holding it: no timer runs while the notch is closed.
+    @ObservedObject private var smartHome = SmartHomeStore.shared
+    @AppStorage(SmartHomePillPreferences.enabledKey) private var showsClosedSmartHomePill = false
 
     /// The width the panel actually gives us: the controller widens the closed
     /// capsule for this preset (`NotchGeometry.funNotchClosedSize`), so `model`'s
@@ -89,6 +93,14 @@ struct FunNotchClosedView: View {
                 sneakPeek(peekTitle)
             } else {
                 strip
+            }
+
+            if showsClosedSmartHomePill {
+                SmartHomeStatusPill(devices: smartHome.devices)
+                    .padding(.trailing, 12)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .allowsHitTesting(false)
+                    .accessibilityIdentifier("FunNotchSmartHomePill")
             }
         }
         .frame(width: closedWidth, height: min(FunNotchEarPolicy.maxClosedHeight, metrics.closedSize.height))
