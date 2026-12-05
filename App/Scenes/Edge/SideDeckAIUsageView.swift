@@ -194,15 +194,13 @@ struct SideDeckAIMissionControlView: View {
                 }
             }
         }, main: {
-            GeometryReader { geometry in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
-                        if let detail = shown.first(where: { $0.id == selectedID }) { details(detail) }
-                        quotaCards(shown, width: geometry.size.width - 24)
-                        resets(shown, now: now)
-                    }.padding(12)
-                }
-            }.sideDeckGraphiteWorkspace()
+            VStack(alignment: .leading, spacing: 12) {
+                if let detail = shown.first(where: { $0.id == selectedID }) { details(detail) }
+                quotaCards(shown, width: graphiteWide ? 350 : 0)
+                resets(shown, now: now)
+            }
+            .padding(12)
+            .sideDeckGraphiteWorkspace()
         }, cards: [AnyView(header.padding(.vertical, 14)),
                    AnyView(creditBalances(now: now).padding(14)), AnyView(localActivity.padding(14))])
     }

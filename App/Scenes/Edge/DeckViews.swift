@@ -982,7 +982,7 @@ struct ScratchpadPane: View {
 
     var body: some View {
         if deckStyle == .graphite {
-            SideDeckPageSkeleton(wide: graphiteWide, hero: {
+            SideDeckPageSkeleton(wide: graphiteWide, workspaceMinHeight: 270, hero: {
                 SideDeckGraphiteHero(tab: .scratchpad, value: Text(verbatim: store.document.wordCount.formatted() + "w"), detail: Text(verbatim: String(store.document.text.prefix(120))))
             }, strip: {
                 SideDeckPageStrip {
@@ -1094,7 +1094,12 @@ struct SideDeckStorageView: View {
             wide: columnCount > 1,
             hero: { capacity },
             strip: { volumeStrip },
-            main: { ScrollView { mountedVolumes; devCacheSection }.sideDeckGraphiteWorkspace() },
+            main: {
+                VStack(alignment: .leading, spacing: 12) {
+                    mountedVolumes
+                    devCacheSection
+                }
+            },
             cards: [
                 AnyView(itemColumn(title: "Large Files", items: scanner.files)),
                 AnyView(itemColumn(title: String(localized: "Developer & Cache"), items: scanner.dev)),
@@ -1612,6 +1617,7 @@ struct SideDeckWeatherView: View {
         // strip beneath it, and the forecast plus the source controls as the stat column.
         SideDeckPageSkeleton(
             wide: columnCount > 1,
+            featuredHero: true,
             hero: {
                 VStack(alignment: .leading, spacing: 12) {
                     heroCard(state: state, accent: accent)
@@ -1629,10 +1635,11 @@ struct SideDeckWeatherView: View {
                 Group {
                     if let detail = state.detail { dailyCard(detail.daily, accent: accent) }
                     else { emptyCard(state: state) }
-                }.sideDeckGraphiteWorkspace()
+                }
             },
             cards: [AnyView(weatherConditions(state, accent: accent)), AnyView(controlsCard)]
         )
+        .accessibilityElement(children: .contain)
             } else {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 12) {
@@ -1663,9 +1670,6 @@ struct SideDeckWeatherView: View {
         VStack(alignment: .leading, spacing: 14) {
             Label("Weather", systemImage: SideDeckTab.weather.symbol).foregroundStyle(accent)
             if let detail = state.detail {
-                SideDeckWeatherCurve(temperatures: Array(detail.hourly.prefix(8)).map(\.temperature), accent: accent)
-                    .frame(height: 56)
-                Divider()
                 Label(WeatherUnits.wind(detail.windSpeed, windUnit) + " " + WeatherUnits.compass(detail.windDirection),
                       systemImage: "wind")
             } else {
@@ -1741,6 +1745,11 @@ struct SideDeckWeatherView: View {
                         }.font(.system(size: 10, design: .monospaced)).foregroundStyle(.secondary)
                     }
                 }
+            }
+            if graphite, let detail = state.detail, detail.hourly.count >= 2 {
+                Spacer(minLength: 6)
+                SideDeckWeatherCurve(temperatures: detail.hourly.prefix(8).map(\.temperature), accent: accent)
+                    .frame(height: columnCount > 1 ? 56 : 24)
             }
         }
         .padding(14).frame(maxWidth: .infinity, maxHeight: graphite ? .infinity : nil, alignment: .leading)
@@ -2035,7 +2044,7 @@ struct SideDeckQuickAccessView: View {
 
     var body: some View {
         if deckStyle == .graphite {
-            SideDeckPageSkeleton(wide: graphiteWide, hero: {
+            SideDeckPageSkeleton(wide: graphiteWide, workspaceMinHeight: 320, hero: {
                 SideDeckGraphiteHero(tab: .quickAccess, value: mode == .commandBar ? Text("Command Bar") : Text("Launcher"))
             }, strip: {
                 SideDeckPageStrip {
@@ -2378,7 +2387,7 @@ struct SideDeckNotificationsView: View {
     /// SD-7: grouped by app, newest group first, each group carrying its own unread count. Selection follows
     /// the entry's id, because a grouped list no longer has one flat row number per entry.
     private var rows: some View {
-        ScrollView {
+        SideDeckPageFlow {
             LazyVStack(alignment: .leading, spacing: 10) {
                 ForEach(NotificationDigest.groups(entries)) { group in
                     DisclosureGroup(isExpanded: Binding(

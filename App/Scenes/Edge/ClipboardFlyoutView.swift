@@ -56,9 +56,8 @@ struct ClipboardFlyoutView: View {
     }
 
     private var legacyBody: some View {
-        let size = ProductivityFlyout.size(.clipboard)
         let env = TileEnv(palette: palette, isDark: colorScheme == .dark, glass: barStyle == .liquidGlass)
-        return BandTile(env: env, kind: .countdown, width: size.width - 16, height: size.height - 16, header: {
+        return clipboardTile(env: env, header: {
             HStack {
                 Text("Clipboard")
                 if monitor.captureMode == .paused {
@@ -101,7 +100,7 @@ struct ClipboardFlyoutView: View {
                 }
                 .padding(.bottom, 4)
 
-                ScrollView {
+                SideDeckPageFlow {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(visibleEntries) { entry in row(entry, env: env) }
                     }
@@ -123,7 +122,6 @@ struct ClipboardFlyoutView: View {
                 }
             }
         })
-        .padding(8)
         .focusable()
         .onKeyPress { press in handleKey(press) }
         .onAppear {
@@ -141,6 +139,25 @@ struct ClipboardFlyoutView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Pinned entries stay; everything else is forgotten. History is never saved to disk.")
+        }
+    }
+
+    @ViewBuilder private func clipboardTile<Header: View, Content: View>(
+        env: TileEnv, @ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content
+    ) -> some View {
+        if deckStyle == .graphite {
+            VStack(alignment: .leading, spacing: 8) {
+                header().font(.headline)
+                content().foregroundStyle(.secondary)
+            }
+            .padding(12)
+        } else {
+            let size = ProductivityFlyout.size(.clipboard)
+            let headerView = header()
+            let contentView = content()
+            BandTile(env: env, kind: .countdown, width: size.width - 16, height: size.height - 16,
+                     header: { headerView }, content: { contentView })
+                .padding(8)
         }
     }
 
@@ -364,7 +381,7 @@ struct LeftSidebarClotheslineView: View {
                     Spacer()
                 }.padding(16)
             } else {
-                ScrollView {
+                SideDeckPageFlow {
                     ZStack(alignment: .topLeading) {
                         Rectangle().fill(Color.primary.opacity(0.18)).frame(width: 2).padding(.leading, 14)
                         VStack(spacing: 12) {

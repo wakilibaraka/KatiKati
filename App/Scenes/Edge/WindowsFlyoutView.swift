@@ -8,6 +8,7 @@ struct WindowsFlyoutView: View {
     @AppStorage(TilePalette.storageKey) private var palette: TilePalette = .classic
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.edgeBarStyle) private var barStyle
+    @Environment(\.sideDeckGraphiteFlowWidth) private var flowWidth
 
     private struct Zone: Identifiable { let id: SnapPosition; let title: Text }
     private static let rows: [[SnapPosition]] = [
@@ -20,25 +21,32 @@ struct WindowsFlyoutView: View {
     var body: some View {
         let size = ProductivityFlyout.size(.windows)
         let env = TileEnv(palette: palette, isDark: colorScheme == .dark, glass: barStyle == .liquidGlass)
-        BandTile(env: env, kind: .alarms, width: size.width - 16, height: size.height - 16, header: {
-            Text("Windows")
-        }, content: {
-            VStack(spacing: 10) {
-                Picker("Mode", selection: $showLayouts) {
-                    Text("Zones").tag(false)
-                    Text("Layouts").tag(true)
-                }
-                .labelsHidden().pickerStyle(.segmented).controlSize(.small)
-                if showLayouts { layoutsGrid(env: env) } else { zonesGrid(env: env) }
-                if blocked {
-                    Text("Windows needs Accessibility access.").font(.system(size: 11)).foregroundColor(env.secondary)
-                    Button("Open Settings") { AgendaPane.openPrivacy("Privacy_Accessibility") }.font(.system(size: 11))
-                }
-                Spacer(minLength: 0)
+        if flowWidth != nil {
+            controls(env: env).padding(12)
+        } else {
+            BandTile(env: env, kind: .alarms, width: size.width - 16, height: size.height - 16, header: {
+                Text("Windows")
+            }, content: {
+                controls(env: env).padding(.top, 8)
+            })
+            .padding(8)
+        }
+    }
+
+    private func controls(env: TileEnv) -> some View {
+        VStack(spacing: 10) {
+            Picker("Mode", selection: $showLayouts) {
+                Text("Zones").tag(false)
+                Text("Layouts").tag(true)
             }
-            .padding(.top, 8)
-        })
-        .padding(8)
+            .labelsHidden().pickerStyle(.segmented).controlSize(.small)
+            if showLayouts { layoutsGrid(env: env) } else { zonesGrid(env: env) }
+            if blocked {
+                Text("Windows needs Accessibility access.").font(.system(size: 11)).foregroundColor(env.secondary)
+                Button("Open Settings") { AgendaPane.openPrivacy("Privacy_Accessibility") }.font(.system(size: 11))
+            }
+            if flowWidth == nil { Spacer(minLength: 0) }
+        }
     }
 
     private func zonesGrid(env: TileEnv) -> some View {

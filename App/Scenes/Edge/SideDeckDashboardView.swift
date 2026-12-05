@@ -25,7 +25,7 @@ struct SideDeckDashboardView: View {
     var body: some View {
         Group {
             if stylePreset == .graphite {
-                SideDeckPageSkeleton(wide: columnCount > 1, hero: {
+                SideDeckPageSkeleton(wide: columnCount > 1, featuredHero: true, hero: {
                     weatherHeroCard
                 }, strip: {
                     hoursStrip
@@ -34,7 +34,7 @@ struct SideDeckDashboardView: View {
                         if showsEdgeControls { SideDeckEdgeControlsRow() }
                         todayCard
                         upcomingCard
-                    }.sideDeckGraphiteWorkspace()
+                    }
                 }, cards: [AnyView(downloadsCard), AnyView(clearDiskCard), AnyView(digestCard)])
             } else {
         ScrollView(.vertical, showsIndicators: false) {

@@ -28,7 +28,7 @@ struct SideDeckDownloadsPane: View {
         Group {
             if stylePreset == .graphite {
                 SideDeckPageSkeleton(wide: columnCount > 1, hero: { throughputHero }, strip: { transferStrip },
-                    main: { ScrollView { cardABrowserDownloads }.sideDeckGraphiteWorkspace() },
+                    main: { cardABrowserDownloads },
                     cards: [AnyView(cardBTorrentIngestion), AnyView(resolverBar)])
             } else {
         let layout = columnCount > 1 ? AnyLayout(HStackLayout(alignment: .top, spacing: 12))

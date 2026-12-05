@@ -82,7 +82,7 @@ struct SideDeckDictionaryPane: View {
                 .padding(.vertical, 6)
                 .background(Capsule().fill(Color.white.opacity(0.08)))
 
-            ScrollView {
+            SideDeckPageFlow {
                 definitionBody
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -181,7 +181,7 @@ struct SideDeckDictionaryPane: View {
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.45))
             } else {
-                ScrollView {
+                SideDeckPageFlow {
                     VStack(alignment: .leading, spacing: 2) {
                         ForEach(words, id: \.self) { word in
                             Button { open(word) } label: {

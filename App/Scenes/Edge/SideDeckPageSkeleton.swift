@@ -1,17 +1,25 @@
 import SwiftUI
 
 private struct SideDeckGraphiteWideKey: EnvironmentKey { static let defaultValue = false }
+private struct SideDeckGraphiteFlowWidthKey: EnvironmentKey { static let defaultValue: CGFloat? = nil }
 
 extension EnvironmentValues {
     var sideDeckGraphiteWide: Bool {
         get { self[SideDeckGraphiteWideKey.self] }
         set { self[SideDeckGraphiteWideKey.self] = newValue }
     }
+
+    var sideDeckGraphiteFlowWidth: CGFloat? {
+        get { self[SideDeckGraphiteFlowWidthKey.self] }
+        set { self[SideDeckGraphiteFlowWidthKey.self] = newValue }
+    }
 }
 
 /// Graphite's shared composition. Only the slot content belongs to a page.
 struct SideDeckPageSkeleton<Hero: View, Strip: View, Main: View>: View {
     let wide: Bool
+    var featuredHero = false
+    var workspaceMinHeight: CGFloat = 0
     @ViewBuilder var hero: () -> Hero
     @ViewBuilder var strip: () -> Strip
     @ViewBuilder var main: () -> Main
@@ -19,43 +27,67 @@ struct SideDeckPageSkeleton<Hero: View, Strip: View, Main: View>: View {
 
     var body: some View {
         GeometryReader { geo in
-            if wide {
-                let height = geo.size.height
-                HStack(alignment: .top, spacing: 12) {
+            let statsWidth = max(0, (geo.size.width - 12) / 3)
+            let workWidth = wide ? max(0, geo.size.width - statsWidth - 12) : geo.size.width
+            ScrollView {
+                if wide {
+                    HStack(alignment: .top, spacing: 12) {
+                        VStack(spacing: 12) {
+                            top(availableHeight: geo.size.height)
+                            workspace
+                        }
+                        .frame(width: workWidth)
+                        .environment(\.sideDeckGraphiteFlowWidth, workWidth)
+                        cardStack.frame(width: statsWidth)
+                            .environment(\.sideDeckGraphiteFlowWidth, statsWidth)
+                    }
+                } else {
                     VStack(spacing: 12) {
-                        hero().frame(height: min(520, max(130, height * 0.46)))
-                            .accessibilityIdentifier("SideDeckGraphiteHero")
-                        strip().accessibilityIdentifier("SideDeckGraphiteStrip")
-                        main().frame(maxHeight: .infinity)
+                        top(availableHeight: geo.size.height)
+                        if featuredHero { workspace }
+                        cardStack
+                        if !featuredHero { workspace }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    ScrollView {
-                        cardStack(minimum: max(72, (height - CGFloat(max(0, cards.count - 1)) * 12) / CGFloat(max(1, cards.count))))
-                    }
-                    .frame(width: (geo.size.width - 12) / 3)
-                    .accessibilityIdentifier("SideDeckGraphiteStats")
-                }
-            } else {
-                ScrollView {
-                    VStack(spacing: 12) {
-                        hero().frame(height: 180).accessibilityIdentifier("SideDeckGraphiteHero")
-                        strip().accessibilityIdentifier("SideDeckGraphiteStrip")
-                        main().frame(height: max(210, geo.size.height * 0.30))
-                        cardStack(minimum: 92).accessibilityIdentifier("SideDeckGraphiteStats")
-                    }
-                    .padding(.bottom, 4)
+                    .environment(\.sideDeckGraphiteFlowWidth, workWidth)
                 }
             }
         }
     }
 
-    private func cardStack(minimum: CGFloat) -> some View {
+    @ViewBuilder private func top(availableHeight: CGFloat) -> some View {
+        hero()
+            .frame(minHeight: featuredHero ? (wide ? min(350, max(215, availableHeight * 0.36)) : 168) : 118)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("SideDeckGraphiteHero")
+        strip()
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("SideDeckGraphiteStrip")
+    }
+
+    private var workspace: some View {
+        main().frame(minHeight: workspaceMinHeight, alignment: .top)
+    }
+
+    private var cardStack: some View {
         VStack(spacing: 12) {
             ForEach(Array(cards.enumerated()), id: \.offset) { _, card in
-                card.frame(maxWidth: .infinity, minHeight: minimum, alignment: .center)
+                card.frame(maxWidth: .infinity, alignment: .topLeading)
                     .sideDeckCard()
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("SideDeckGraphiteStats")
+    }
+}
+
+/// Reusable list content can keep its own scroller in a flyout and use the page scroller in Graphite.
+struct SideDeckPageFlow<Content: View>: View {
+    @Environment(\.sideDeckGraphiteFlowWidth) private var flowWidth
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        if flowWidth != nil { content() }
+        else { ScrollView { content() } }
     }
 }
 
@@ -76,7 +108,7 @@ struct SideDeckGraphiteHero: View {
             detail?.font(.callout).foregroundStyle(.secondary).lineLimit(2)
         }
         .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
         .sideDeckCard()
     }
 }
@@ -98,7 +130,7 @@ struct SideDeckGraphiteMetric: View {
 
 extension View {
     func sideDeckGraphiteWorkspace() -> some View {
-        frame(maxWidth: .infinity, maxHeight: .infinity)
+        frame(maxWidth: .infinity, alignment: .topLeading)
             .sideDeckCard()
     }
 }
@@ -143,6 +175,7 @@ struct SideDeckStripCell: View {
                     .font(.system(size: 8.5, weight: .heavy, design: .monospaced))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 value
                     .font(.system(size: 11, weight: .semibold, design: .rounded))
                     .foregroundStyle(accent ?? .primary)
