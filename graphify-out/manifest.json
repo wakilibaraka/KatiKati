@@ -486,8 +486,8 @@
     "semantic_hash": "dcb9c43c0c92742dc048b08938bf49b9"
   },
   "App/Entry/AppDelegate.swift": {
-    "mtime": 1796325794.3723204,
-    "seen": 1796326188.1174111,
+    "mtime": 1796510312.937317,
+    "seen": 1796510423.7100768,
     "ast_hash": "8548722046173f6d452caeb03ba9c23d",
     "semantic_hash": ""
   },
@@ -834,9 +834,9 @@
     "semantic_hash": "e68f6ed98b748437af71eeaa901b344a"
   },
   "App/Scenes/Edge/ClipboardFlyoutView.swift": {
-    "mtime": 1796393469.8498821,
-    "seen": 1796394200.1905222,
-    "ast_hash": "74936a2e27b80438920b1038b2f0eb81",
+    "mtime": 1796397730.3300152,
+    "seen": 1796502476.81898,
+    "ast_hash": "afab38fcde2847a89c6e95e999b2dfe9",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/DeckLabel.swift": {
@@ -858,9 +858,9 @@
     "semantic_hash": "4b19f91bad3ca2ac9c0f4adeb8642006"
   },
   "App/Scenes/Edge/DeckViews.swift": {
-    "mtime": 1796393384.6652768,
-    "seen": 1796394200.190531,
-    "ast_hash": "84dee5a2617203dd9fc72959a3e432b2",
+    "mtime": 1796397688.2596052,
+    "seen": 1796502476.818985,
+    "ast_hash": "74b9bb43b5300f9bd9df8bb1ce73bd7f",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/NoteSheetView.swift": {
@@ -900,10 +900,10 @@
     "semantic_hash": "1a62df669e917ee17f8bd82b9f9b86a9"
   },
   "App/Scenes/Edge/WindowsFlyoutView.swift": {
-    "mtime": 1796059680.2620196,
-    "seen": 1796236617.65209,
-    "ast_hash": "a086f51aecf411e86765cbc2126cbffc",
-    "semantic_hash": "a086f51aecf411e86765cbc2126cbffc"
+    "mtime": 1796397885.9434667,
+    "seen": 1796502476.819007,
+    "ast_hash": "1d981be116d788f13cd4d31f023bdfaf",
+    "semantic_hash": ""
   },
   "App/Scenes/FolderGridPopupView.swift": {
     "mtime": 1795019701.3444548,
@@ -996,9 +996,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchHomeView.swift": {
-    "mtime": 1796327379.37294,
-    "seen": 1796341151.69258,
-    "ast_hash": "7e535c986fd29dba8641fda5b8ccf609",
+    "mtime": 1796500843.8390212,
+    "seen": 1796502476.819049,
+    "ast_hash": "a043547ad54832bccc82c70af0cfdc39",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchMirrorPageView.swift": {
@@ -1770,10 +1770,10 @@
     "semantic_hash": "7b59cff49ef6fa5abe627a1b0d84d287"
   },
   "Core/Support/EdgeBarPrefs.swift": {
-    "mtime": 1795598775.9274502,
-    "seen": 1796236617.652642,
-    "ast_hash": "d9a50335e9a6f7ee51bcb009cc41d82b",
-    "semantic_hash": "d9a50335e9a6f7ee51bcb009cc41d82b"
+    "mtime": 1796500839.5165591,
+    "seen": 1796502476.819283,
+    "ast_hash": "49cf5dcfc7edd489975aea6b35cf2212",
+    "semantic_hash": ""
   },
   "Core/Support/EdgeBarSlot.swift": {
     "mtime": 1796235150.889986,
@@ -2070,9 +2070,9 @@
     "semantic_hash": "0b3eaf6d2d7c45b31f89176e37f8425d"
   },
   "Core/Support/NotchSectionPaging.swift": {
-    "mtime": 1796302746.0053537,
-    "seen": 1796303203.6861749,
-    "ast_hash": "46093952cda5afe9bd75ab2a4d0d6664",
+    "mtime": 1796500843.297318,
+    "seen": 1796502476.819374,
+    "ast_hash": "7f3ca8a7da5dc93d2ac9d872534640f2",
     "semantic_hash": ""
   },
   "Core/Support/NoteCipher.swift": {
@@ -3247,9 +3247,9 @@
     "semantic_hash": "bb89b35ba934c1162ed5f18144ce959e"
   },
   "Tests/Unit/CameraMirrorTests.swift": {
-    "mtime": 1796255149.6779218,
-    "seen": 1796256918.713877,
-    "ast_hash": "df66910b0fe33ba5f0bb5ad0b8a6fd77",
+    "mtime": 1796502865.0843527,
+    "seen": 1796502956.674577,
+    "ast_hash": "d2c06e991795c06f19d1081cca46154c",
     "semantic_hash": ""
   },
   "Tests/Unit/CaptureRecognitionTests.swift": {
@@ -3817,15 +3817,15 @@
     "semantic_hash": ""
   },
   "Tests/Unit/NotchGestureTests.swift": {
-    "mtime": 1796255148.3023598,
-    "seen": 1796256918.7140858,
-    "ast_hash": "a2f56873e7156f96fec923a0be67dbc9",
+    "mtime": 1796502861.815996,
+    "seen": 1796502956.6747022,
+    "ast_hash": "34ddf4fd212eac5aa8492a5708bac448",
     "semantic_hash": ""
   },
   "Tests/Unit/NotchHoverMachineTests.swift": {
-    "mtime": 1796255149.2000513,
-    "seen": 1796256918.714088,
-    "ast_hash": "62ddffd736751b59c2a7652386a6ea3b",
+    "mtime": 1796502863.090484,
+    "seen": 1796502956.6747031,
+    "ast_hash": "80238bb73b3cdc0067de6e3c0a18ebfe",
     "semantic_hash": ""
   },
   "Tests/Unit/NotchLayoutSpecTests.swift": {
@@ -3871,9 +3871,9 @@
     "semantic_hash": "cffe9d036fa8f6e07cb1bdd960ce7aad"
   },
   "Tests/Unit/NotificationMirrorTests.swift": {
-    "mtime": 1796255150.1354954,
-    "seen": 1796256918.71411,
-    "ast_hash": "9adfb3b437b862a51b7210f696a49b21",
+    "mtime": 1796502863.797453,
+    "seen": 1796502956.674714,
+    "ast_hash": "7eab2ee44c33384727705a7608138bca",
     "semantic_hash": ""
   },
   "Tests/Unit/NotificationPlacementTests.swift": {
@@ -6773,10 +6773,10 @@
     "semantic_hash": "13c557883324eba76d95779a6b802ecf"
   },
   "Tests/Unit/DockWidgetLogicTests.swift": {
-    "mtime": 1795599165.6512916,
-    "seen": 1796236617.6535769,
-    "ast_hash": "afa0e2cd413e241d8b1334adb8d3d95b",
-    "semantic_hash": "afa0e2cd413e241d8b1334adb8d3d95b"
+    "mtime": 1796502263.0750215,
+    "seen": 1796502476.819766,
+    "ast_hash": "4a36ab59a7598d17af8035f818ca7727",
+    "semantic_hash": ""
   },
   "App/Composition/SpaceTransitionController.swift": {
     "mtime": 1795990902.7157614,
@@ -7061,9 +7061,9 @@
     "semantic_hash": "54c8748118e5357c57fd85a1ef8a20b0"
   },
   "App/Composition/WindowDrawerController.swift": {
-    "mtime": 1796393384.665922,
-    "seen": 1796394200.1903412,
-    "ast_hash": "5be699374643bf79fceee5e9f75bb57c",
+    "mtime": 1796500842.1925685,
+    "seen": 1796502476.81885,
+    "ast_hash": "f89c40da3cadcd0cab60931aec915898",
     "semantic_hash": ""
   },
   "App/Composition/WindowStripController.swift": {
@@ -8453,21 +8453,21 @@
     "semantic_hash": "edfb084fe16e9a258f9c8b3ae120c82a"
   },
   "App/Scenes/Edge/SideDeckDashboardView.swift": {
-    "mtime": 1796393330.9848049,
-    "seen": 1796394200.190547,
-    "ast_hash": "fef80a9a0c82af92d2bd50629463601a",
+    "mtime": 1796397549.7094188,
+    "seen": 1796502476.818997,
+    "ast_hash": "e3fd64c4aa0861671802766ed6d234f8",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/SideDeckDictionaryPane.swift": {
-    "mtime": 1796393431.5307715,
-    "seen": 1796394200.190549,
-    "ast_hash": "2f4cbe4a318cf6c75e3934fcb21f60e6",
+    "mtime": 1796397590.7935534,
+    "seen": 1796502476.818998,
+    "ast_hash": "77f03b8f7c5796de9da8757320c9507d",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/SideDeckDownloadsPane.swift": {
-    "mtime": 1796393331.0046544,
-    "seen": 1796394200.19055,
-    "ast_hash": "0a483692281f1503653c7842e8ded5ce",
+    "mtime": 1796397590.7925591,
+    "seen": 1796502476.818999,
+    "ast_hash": "98881a9e47ee2e5fb32d14414aeedb6a",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/SideDeckHandleWindow.swift": {
@@ -8519,9 +8519,9 @@
     "semantic_hash": "5288028c1922d653b5d84006b62b3c3e"
   },
   "Core/Support/SideDeckConfig.swift": {
-    "mtime": 1796388816.0027726,
-    "seen": 1796391054.265785,
-    "ast_hash": "4abe899d08022fca782de49804342729",
+    "mtime": 1796500841.608427,
+    "seen": 1796502476.8194308,
+    "ast_hash": "a169e4111ecd7702db747dc7b068d7a3",
     "semantic_hash": ""
   },
   "Tests/Unit/DevCacheCatalogTests.swift": {
@@ -8567,9 +8567,9 @@
     "semantic_hash": "591ef9ca72fad67b2f6ed57d43ab0503"
   },
   "Tests/Unit/SideDeckConfigTests.swift": {
-    "mtime": 1796388894.4467177,
-    "seen": 1796391054.266168,
-    "ast_hash": "397dde23f4e5e9d8b1eacde0c14d8055",
+    "mtime": 1796502342.216122,
+    "seen": 1796502476.8199449,
+    "ast_hash": "7779bfc884871bad13179a81e41e6dff",
     "semantic_hash": ""
   },
   "Docs/Plans/SIDEDECK_REPLATFORM_PLAN.md": {
@@ -8801,9 +8801,9 @@
     "semantic_hash": "18db8190ecc5d47837581bfb1fd41cfa"
   },
   "Scripts/live_check_side_deck.py": {
-    "mtime": 1796388421.7362716,
-    "seen": 1796391054.2659578,
-    "ast_hash": "b826c07f84e9129680a8ee02b94e134b",
+    "mtime": 1796500983.4297876,
+    "seen": 1796502476.81967,
+    "ast_hash": "502642b6c20e502f1666cfeef0481d04",
     "semantic_hash": ""
   },
   "Docs/Archive/Planning/evidence/2026-11-25-cc-edge-pass/README.md": {
@@ -9893,9 +9893,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchEarStrip.swift": {
-    "mtime": 1796299607.4447238,
-    "seen": 1796299775.694128,
-    "ast_hash": "a653316cf32c0dd3b57f8f98e6413273",
+    "mtime": 1796500844.3979263,
+    "seen": 1796502476.819029,
+    "ast_hash": "8068b58bb89404f99858d8d4777b3cd0",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchPixelWeather.swift": {
@@ -10337,9 +10337,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Edge/SideDeckAIUsageView.swift": {
-    "mtime": 1796393431.5315285,
-    "seen": 1796394200.1905448,
-    "ast_hash": "afaded16eb7b042b89ad477c4c470688",
+    "mtime": 1796397590.7956722,
+    "seen": 1796502476.818996,
+    "ast_hash": "d53c966ec5155c7c3f018d59dfb1019c",
     "semantic_hash": ""
   },
   "Vendor/UsageLimitsKit/Package.swift": {
@@ -11783,9 +11783,9 @@
     "semantic_hash": ""
   },
   "Core/Support/SideDeckStyle.swift": {
-    "mtime": 1796388815.5090642,
-    "seen": 1796391054.265785,
-    "ast_hash": "119c7834f2d9c77312c7d90c441aba0a",
+    "mtime": 1796500840.9357393,
+    "seen": 1796502476.819433,
+    "ast_hash": "0d26f62f6aa254130a70231887aa2fdb",
     "semantic_hash": ""
   },
   "Docs/Plans/SIDEDECK_VIVID_REDESIGN_PLAN.md": {
@@ -11795,9 +11795,141 @@
     "semantic_hash": ""
   },
   "App/Scenes/Edge/SideDeckPageSkeleton.swift": {
-    "mtime": 1796394751.9291053,
-    "seen": 1796394816.007824,
-    "ast_hash": "cf8b7e9144129d6085972733674517e8",
+    "mtime": 1796397549.7054234,
+    "seen": 1796502476.8190022,
+    "ast_hash": "45a3c3c0437e38757a7b5219cc3eaae4",
+    "semantic_hash": ""
+  },
+  "App/Scenes/SmartHome/FloorPlanCanvas.swift": {
+    "mtime": 1796500775.9130905,
+    "seen": 1796502476.81911,
+    "ast_hash": "8748e999b41dd5d42ae9032c2f0c8f34",
+    "semantic_hash": ""
+  },
+  "App/Scenes/SmartHome/NotchSmartHomePage.swift": {
+    "mtime": 1796510312.9363995,
+    "seen": 1796510423.7102752,
+    "ast_hash": "92f5660d2af1319043cf8ff6f116ed68",
+    "semantic_hash": ""
+  },
+  "App/Scenes/SmartHome/SideDeckSmartHomeView.swift": {
+    "mtime": 1796509869.9725673,
+    "seen": 1796510423.7102761,
+    "ast_hash": "9ceb83481993f8c0b8a4ebeba7e8e037",
+    "semantic_hash": ""
+  },
+  "App/Scenes/SmartHome/SmartHomePlanEditor.swift": {
+    "mtime": 1796500776.9751635,
+    "seen": 1796502476.819113,
+    "ast_hash": "a86553d7a509658c5a809d0100b163c7",
+    "semantic_hash": ""
+  },
+  "App/Scenes/SmartHome/SmartHomeStatusPill.swift": {
+    "mtime": 1796501633.6536748,
+    "seen": 1796502476.819114,
+    "ast_hash": "1d2184a86903ca956111c5a88db5fc47",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/FloorPlanGeometry.swift": {
+    "mtime": 1796501827.0528684,
+    "seen": 1796502476.819436,
+    "ast_hash": "d9408d4c960229f793b82af8da2bd7c2",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/Providers/AppleHomeProvider.swift": {
+    "mtime": 1796500527.1621957,
+    "seen": 1796502476.819438,
+    "ast_hash": "cb73667124615ead192dbb47869a6d1d",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/Providers/HomeAssistantProvider.swift": {
+    "mtime": 1796500423.674378,
+    "seen": 1796502476.8194392,
+    "ast_hash": "6a7a456c25d10805551aff93e4adeaf0",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/Providers/HomebridgeProvider.swift": {
+    "mtime": 1796500424.63143,
+    "seen": 1796502476.8194401,
+    "ast_hash": "4cd8ba56eb09dad18b501aae6d2f21dd",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/Providers/HueProvider.swift": {
+    "mtime": 1796501175.7150345,
+    "seen": 1796502476.8194408,
+    "ast_hash": "237d84ef56df49b30fb24fa31ba3d401",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/Providers/SmartHomeProviderFactory.swift": {
+    "mtime": 1796500531.9973154,
+    "seen": 1796502476.819442,
+    "ast_hash": "1c0c31764ed5ff63f5acd7e7797a9201",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/Providers/SmartHomeProviderSupport.swift": {
+    "mtime": 1796501828.884084,
+    "seen": 1796502476.819443,
+    "ast_hash": "3b5e8321b8c0531cb51b1b41d282f2f7",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/Providers/SmartLifeProvider.swift": {
+    "mtime": 1796500531.2612512,
+    "seen": 1796502476.819444,
+    "ast_hash": "fb1a5b3f3b06e805c4bcb0d2c0e558d0",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/Providers/TuyaClient.swift": {
+    "mtime": 1796500530.1510086,
+    "seen": 1796502476.819445,
+    "ast_hash": "b18dc6bc941cdb4eee99e35e48e1d9ea",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/SimulatedProvider.swift": {
+    "mtime": 1796500294.2368753,
+    "seen": 1796502476.819446,
+    "ast_hash": "0a255761191cb7843fbcdaebd577f74e",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/SmartHomeDevice.swift": {
+    "mtime": 1796500197.3515298,
+    "seen": 1796502476.819447,
+    "ast_hash": "22372ad92c0ebe0f6d9fe181d9e80531",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/SmartHomePlan.swift": {
+    "mtime": 1796500195.921774,
+    "seen": 1796502476.819448,
+    "ast_hash": "09a77f1ea63e8c35f34b2440715ce1b1",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/SmartHomePlanStore.swift": {
+    "mtime": 1796500296.048364,
+    "seen": 1796502476.8194492,
+    "ast_hash": "7813dc82a00c584a3e5f389adf213913",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/SmartHomeProvider.swift": {
+    "mtime": 1796500775.3674574,
+    "seen": 1796502476.8194492,
+    "ast_hash": "87d90616d26c72fcd220f61cd7c05f94",
+    "semantic_hash": ""
+  },
+  "Core/Support/SmartHome/SmartHomeStore.swift": {
+    "mtime": 1796501634.6183414,
+    "seen": 1796502476.8194501,
+    "ast_hash": "d246186dfb6417dcb6ea6cf48ae6680f",
+    "semantic_hash": ""
+  },
+  "Scripts/live_check_smart_home.py": {
+    "mtime": 1796500985.4502094,
+    "seen": 1796502476.8196712,
+    "ast_hash": "7fa5e5561288aebcc599351822ae0acb",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/SmartHomeCoreTests.swift": {
+    "mtime": 1796509640.8534937,
+    "seen": 1796510423.710936,
+    "ast_hash": "dd4e2cdc193228373df704c57bd24a07",
     "semantic_hash": ""
   }
 }
