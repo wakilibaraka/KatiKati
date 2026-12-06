@@ -96,6 +96,13 @@ enum NotchDesign: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// S3: whether the per-display picker may offer this design. Every case it offers survives
+    /// `effective(...)` unchanged, so a display is never shown a choice it would silently collapse — and a
+    /// stored override is still read through `effective`, so an older install keeps its intent.
+    static func isAvailable(_ design: NotchDesign, hasHardwareNotch: Bool, skin: LiveIslandSkin) -> Bool {
+        design.effective(for: skin, hasHardwareNotch: hasHardwareNotch) == design
+    }
+
     func showsAdaptivePanel(expanded: Bool, hasActivity: Bool, hasHUD: Bool) -> Bool {
         switch self {
         case .hudOnly: return hasHUD

@@ -230,7 +230,7 @@ final class SmartHomeCoreTests: XCTestCase {
     func testHomeIsTheFirstSideDeckRailPage() {
         XCTAssertEqual(SideDeckRailLayout.pages.first, .home)
         XCTAssertEqual(SideDeckRailLayout.groupedItemCount, 17)
-        XCTAssertEqual(SideDeckTab.home.title, String(localized: "Home"))
+        XCTAssertEqual(SideDeckTab.home.title, String(localized: "Smart Home"))
         XCTAssertNotEqual(SideDeckTab.home.symbol, SideDeckTab.windows.symbol)
     }
 

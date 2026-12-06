@@ -16,6 +16,13 @@ final class SideDeckConfigTests: XCTestCase {
         }
     }
 
+    func testSmartHomePageIsNamedForTheSurfaceItShows() {
+        XCTAssertEqual(SideDeckTab.home.title, "Smart Home")
+        XCTAssertEqual(SideDeckTab.home.symbol, "lightbulb.fill", "the notch's smart home page wears the same glyph")
+        XCTAssertEqual(SideDeckTab(rawValue: "home"), .home, "the stored raw value must not move")
+        XCTAssertEqual(SideDeckTab.home.searchPlaceholder, "Search devices")
+    }
+
     func testPresetResizeClearsVisibleDocksAndAutoHideLane() {
         let display = CGRect(x: 0, y: 0, width: 1150, height: 900)
         let docks: [SideDeckConfig.DockObstacle] = [

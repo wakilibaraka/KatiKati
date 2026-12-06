@@ -7355,3 +7355,55 @@ Wired all 15 destinations to `SideDeckPageSkeleton`: a hero, a thin band derived
 **Handoff prompt:** Continue GR-2 on `codex/modular-notch` without a PR or merge. Build and sign the current app, then capture and review each of the 15 pages at 400 and 1,240 pt against the original weather reference. Start with the shared scaffold; fix any clipping, oversized empty cards, weak alignment, or nested-scroll problems shown by the captures. Do not fabricate readings or change Classic/Vivid. Verify each capture is of the intended page, including Markets (available from the page-dock menu). If the Bible overlay blocks the display, identify which display it covers before choosing `--pinned-display`; the LG UUID is `402CE39A-032C-4ABE-A1DE-98681D3D3786`. The local draft capture driver is `build/live-check/graphite_capture.py`; its output is not acceptance evidence until reviewed. The blue plus near the header is unidentified. Verify the former orphan control column is gone and the Dashboard row still works. Run `SideDeckConfigTests`, the localization/debug-switch/input-hygiene gates, and the live contract; report the captures and remaining differences. Keep follow-up commits focused and push the existing branch.
 
 **Baseline review.** Verified all 15 page titles at 400 pt on Built-in and at 1,240 pt on LG. The Bible window intersected the LG only and sat below SideDeck. At 1,240 pt, the scaffold stretched brief states and metrics to fill tall cards. At 400 pt, several workspaces scrolled inside the page. The shared layout now gives the page one vertical scroller, keeps larger heroes for Dashboard and Weather, and aligns content-sized stat cards along the hero column. Clipboard and Layouts use the Graphite canvas bounds. The Weather hero's curve uses its live hourly series.
+
+### HC-1..HC-3 — Smart Home surfaces, deck naming, design picker, search and preview receipts (2026-12-05)
+
+The Smart Home work landed as `HC-1` (pure Core: `SmartHomePlan`/`SmartHomePlanStore` on the
+`0xProbabillity/house-control` schema, `SmartHomeDevice`, `SmartHomeStore` with its lazy provider
+factories and the simulated provider, `FloorPlanGeometry`), `HC-2` (`NotchSmartHomePage` on the new
+`NotchPage.smartHome = 15`, `SideDeckSmartHomeView` behind `SideDeckTab.home`, `SmartHomePlanEditor`,
+`FloorPlanCanvas`, the opt-in `SmartHomeStatusPill` in the closed ear strip and
+`SmartHomeSnapshotHarness` for captures) and `HC-3` (this slice: `SettingsTab.smartHome` +
+`SettingsSmartHomePane`, so `com.katikati.smartHome.closedPill` finally has a control).
+
+- **S1 — one name for one surface:** `SideDeckTab.home` is now titled `Smart Home` with the notch
+page's `lightbulb.fill`, and its raw value stays `home` (the stored default page and the deep links
+keep working). `SideDeckConfigTests.testSmartHomePageIsNamedForTheSurfaceItShows` and
+`SmartHomeCoreTests` pin it.
+- **S2 — search reaches the whole Side Deck pane:** every control on the pane is a row in
+`SettingsSearchIndex.rowContentByTab[.sideDeck]` (Style, Size Preset, Size, Identity Strip, Edge
+Controls, Default Page, Vertical Dock Collision, Display), with `graphite`/`vivid`/`size preset`/
+`default page`/`smart home`/`lights`/`floor plan` synonyms; `SettingsSearchIndexTests` covers it.
+- **S3 — the design picker only offers what a display can honour:** `NotchDesign.isAvailable`
+mirrors `effective(...)`, so Attached/Auto-Hide/HUD Only are never offered where they would silently
+collapse to `.notch`; `NotchGestureTests.testDesignPickerOnlyOffersDesignsTheDisplayCanHonour` pins
+every offered case. The per-display override is still read through `effective`, so an older install keeps
+its intent.
+- **S4 — the stage strip cannot preview a stale deck:** `StageSettingsSurface` reads the deck's shell
+through `@AppStorage` instead of one `SideDeckConfig.stored()` in `init`, and draws the Style and the
+Size Preset it is showing.
+- **S5 — Storage and Downloads have one home in the roster:** the notch roster no longer draws
+`storage` (13) or `downloads` (14) and `NotchHomeView` loses both branches, so the surfaces that show
+them are `SideDeckTab.storage`/`.downloads` (the resting notch and the Dock retired theirs in `SD-3a`);
+`NotchGestureTests`/`NotchHoverMachineTests` now count 8 pages (7 without the mirror). **Deliberately
+half-done:** `NotchStoragePage`/`NotchDownloadsPage` stay in the tree but are unreachable, because they
+are the only source references for 14 catalog keys (`Torrents`, `Largest Files`, `Mounted Volumes`, …) and
+for the `DOCK_STORAGE_SCAN` capture lever — deleting them turns `check_localization.py` red with 14 dead
+entries and `check_debug_switches.py` red with no call site. The integrator deletes both files **and**
+those 14 keys in one `Localizable.xcstrings` pass (and moves the lever onto `SideDeckStorageView`'s own
+Scan button); until then the two pages are compiled but nothing can reach them.
+- **S6 — Settings › Smart Home:** the new page sits in the Notch group beside the surface it
+configures, and its only switch writes the closed-notch pill key the notch and the ear strip read.
+`SettingsTabTests.testSmartHomeSitsBesideTheNotchItConfigures` pins the page, the group and both
+search words; one new catalog key (`Closed-Notch Pill` × 12 locales) is `manual`, so it needs no source
+reference.
+- **S7 — receipts:** `FEATURE_ROADMAP_2026-10.md` §1.1 counted 19 Settings tabs (it is 44 now) and
+`LANES.md` claimed no live worktree (five are live); both are corrected here, and the Smart Home slice
+is committed with its `NOTICE` provenance, its `project.pbxproj` hand-appends (the two notch pages
+removed, the new pane added to both targets) and `graphify update .`.
+
+**Verified:** see the commit gate in §8 (scoped `xcodebuild test` over the touched suites plus
+`check_localization.py`, `check_debug_switches.py`, `check_availability_warnings.py`). **Not verified:**
+no live pass was run — the HUD-only picker on a notch Mac, the multi-display Dock clearance, the
+Wijeti 2-phase handoff and the Settings/Side Deck previews are OWED to the owner, exactly like the
+`screenshots/<slice>.png` rows above.

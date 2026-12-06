@@ -436,7 +436,14 @@ struct StageSettingsSurface: View {
     @AppStorage(MenuBarHubPrefs.compactReadoutKey) private var compactReadout = false
     @AppStorage(HubActionSlotID.defaultsKey) private var hubSlots = HubActionSlotID.serialize(HubActionSlotID.defaultSlots)
     @AppStorage(MenuBarStatModel.masterEnabledKey) private var statusEnabled = false
-    @State private var sideDeckConfig = SideDeckConfig.stored()
+    // S4: the deck's shell is read on every pass, not once in `init`, so this strip cannot preview a
+    // stale deck after the Side Deck pane changes a control.
+    @AppStorage(SideDeckConfig.defaultsKey + ".side") private var sideDeckSide = SideDeckConfig.Side.left.rawValue
+    @AppStorage(SideDeckConfig.defaultsKey + ".width") private var sideDeckWidth = 400.0
+    @AppStorage(SideDeckConfig.sizePresetKey) private var sideDeckSizePreset = SideDeckConfig.SizePreset.standard.rawValue
+    @AppStorage(SideDeckConfig.defaultsKey + ".identityStrip") private var sideDeckIdentityStrip = false
+    @AppStorage(SideDeckConfig.defaultsKey + ".mergedWeatherHandle") private var sideDeckWeatherHandle = false
+    @AppStorage(SideDeckConfig.defaultsKey + ".stylePreset") private var sideDeckStylePreset = SideDeckStylePreset.graphite.rawValue
     @AppStorage(DesktopCanvasConfig.enabledKey) private var desktopBoxesEnabled = true
     @AppStorage("com.katikati.commandbar.hints") private var commandHints = true
     @AppStorage(MusicSurfaceConfig.lockScreenCardKey) private var musicCard = false
@@ -478,13 +485,28 @@ struct StageSettingsSurface: View {
                     }
                 }
             case .sideDeck:
-                let config = sideDeckConfig
+                let config = SideDeckConfig(
+                    side: SideDeckConfig.Side(rawValue: sideDeckSide) ?? .left,
+                    width: CGFloat(sideDeckWidth),
+                    identityStrip: sideDeckIdentityStrip,
+                    mergedWeatherHandle: sideDeckWeatherHandle,
+                    sizePreset: SideDeckConfig.SizePreset(rawValue: sideDeckSizePreset) ?? .standard,
+                    stylePreset: SideDeckStylePreset(rawValue: sideDeckStylePreset) ?? .graphite
+                )
                 VStack(alignment: .leading, spacing: 5) {
                     Button { expanded.toggle() } label: { Image(systemName: "sidebar.leading") }
                         .buttonStyle(.plain).accessibilityLabel(Text("Side Deck"))
                     if expanded {
                         if config.identityStrip { Image(systemName: "person.crop.circle") }
                         sampleGrid(symbols: config.mergedWeatherHandle ? ["macwindow", "folder", "cloud.sun"] : ["macwindow", "folder"])
+                        HStack(spacing: 3) {
+                            Text(verbatim: SideDeckStylePreset(rawValue: sideDeckStylePreset)?.title ?? "")
+                            Text(verbatim: "·")
+                            config.sizePreset.title
+                        }
+                        .font(.system(size: 7, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
                     }
                 }
                 .padding(6)
@@ -546,11 +568,6 @@ struct StageSettingsSurface: View {
                     .padding(6).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in
-            guard tab == .sideDeck else { return }
-            let updated = SideDeckConfig.stored()
-            if updated != sideDeckConfig { sideDeckConfig = updated }
         }
     }
 

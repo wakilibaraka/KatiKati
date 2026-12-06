@@ -246,7 +246,11 @@ struct LiveIslandSettingsBlock: View {
                             Text("Floating Pill").tag(NotchDesign.notch)
                         }
                         Text("Wide Bar").tag(NotchDesign.wideBar)
-                        if !activeHasNotch, activeSkin.usesAdaptiveDashboard {
+                        // S3: the picker offers only what this display can honour, so a chosen design is
+                        // never silently collapsed to `.notch` by `effective(...)`.
+                        if NotchDesign.isAvailable(.attached, hasHardwareNotch: activeHasNotch, skin: activeSkin),
+                           NotchDesign.isAvailable(.autoHide, hasHardwareNotch: activeHasNotch, skin: activeSkin),
+                           NotchDesign.isAvailable(.hudOnly, hasHardwareNotch: activeHasNotch, skin: activeSkin) {
                             Text("Attached to Menu Bar").tag(NotchDesign.attached)
                             Text("Auto-Hide").tag(NotchDesign.autoHide)
                             Text("HUD Only").tag(NotchDesign.hudOnly)

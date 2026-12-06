@@ -66,10 +66,6 @@ struct NotchHomeView: View {
                 case .studioHub:
                     NotchToolsView(isDropTargeted: model.isDropTargeted,
                                    openWidth: layout == .compact ? model.openSize.width : NotchGeometry.openSize.width)
-                case .storage:
-                    NotchStoragePage()
-                case .downloads:
-                    NotchDownloadsPage()
                 case .keepAwake:
                     NotchKeepAwakePageView()
                 }
