@@ -44,7 +44,7 @@
 `Core/Support` (pure, no AppKit/AX, dual-compiled into the test target) → `Platform/*` (OS adapters) →
 `App/Composition` (services, stores) → `App/Scenes` (SwiftUI) → `App/Entry` (panel controllers, `AppDelegate`).
 `Tests/Unit` holds 263 Swift files (counted 2026-11-16); it was 255 at the 2026-10-28 measurement (240 at the port wave, 227 at rev 3). One dependency (Sparkle).
-The 2026-11-15 baseline repair measures 1,310 referenced/catalog keys × 12 locales and `check_localization.py` is green; 937 values across 141 keys remain identical to English and require the Q-l10n human review (the checker reports completeness, not translation quality). `SettingsTab` has **19** cases (`App/Scenes/SettingsTab.swift`; sidebar shell in `App/Scenes/Settings/`).
+The 2026-11-15 baseline repair measures 1,310 referenced/catalog keys × 12 locales and `check_localization.py` is green; 937 values across 141 keys remain identical to English and require the Q-l10n human review (the checker reports completeness, not translation quality). `SettingsTab` has **44** cases (`App/Scenes/SettingsTab.swift`; sidebar shell in `App/Scenes/Settings/`) — the 19 written here in October were overtaken by the splits (Keyboard, Mouse, Quit & Close), the 2026-11 pages (Permissions, Backup & Sync, Status/Audio/Drives, Icon Studio, Lock Screen, Live Music Wallpaper, Labs, Maximize, Dock Windows, Displays & Spaces) and the 2026-12 Smart Home page (`HC-3`).
 Four independent `CGEventTap`s: `HyperkeyService`, `KeyGuardService`, `ScrollReverserMonitor`, `FullscreenIntentMonitor`.
 
 ### 1.2 Wishlist item → reality

@@ -10,7 +10,6 @@ import SwiftUI
 
 struct NotchSmartHomePage: View {
     @ObservedObject private var store = SmartHomeStore.shared
-    @AppStorage(SmartHomePillPreferences.enabledKey) private var showsClosedPill = false
 
     private var primaryLight: SmartHomeDevice? {
         store.devices.first { $0.kind == .light && $0.state.isOn && $0.supportsBrightness }

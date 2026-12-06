@@ -21,6 +21,15 @@ final class SettingsTabTests: XCTestCase {
         XCTAssertEqual(SettingsGroup.sidebar.tabs, [.sideDeck, .edgeBars])
     }
 
+    func testSmartHomeSitsBesideTheNotchItConfigures() {
+        XCTAssertTrue(SettingsGroup.notch.tabs.contains(.smartHome))
+        XCTAssertEqual(SettingsTab(rawValue: "smartHome"), .smartHome)
+        XCTAssertEqual(SettingsTab.smartHome.title, "Smart Home")
+        XCTAssertEqual(SettingsTab.smartHome.symbolName, "lightbulb.fill")
+        XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: "smart home").contains(.smartHome))
+        XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: "Closed-Notch Pill").contains(.smartHome))
+    }
+
     func testExistingRoutesKeepWorking() {
         XCTAssertEqual(SettingsTab(rawValue: "clipboard"), .clipboard)
         XCTAssertEqual(SettingsTab(rawValue: "tiling"), .tiling,

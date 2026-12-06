@@ -117,7 +117,7 @@ final class TuyaClient: @unchecked Sendable {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         let (data, response) = try await session.data(for: request)
-        try SmartHomeHTTP.check(response, data)
+        try SmartHomeHTTP.check(response)
         guard let object = SmartHomeHTTP.json(data) as? [String: Any] else {
             throw SmartHomeProviderError(String(localized: "The bridge did not answer."))
         }

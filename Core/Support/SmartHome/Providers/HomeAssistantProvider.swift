@@ -35,19 +35,9 @@ final class HomeAssistantProvider: SmartHomeProvider, @unchecked Sendable {
         guard let baseURL, let token else {
             throw SmartHomeProviderError(String(localized: "Home Assistant is not configured."))
         }
-        guard let url = SmartHomeHTTP.url(base: baseURL, path: path) else {
-            throw SmartHomeProviderError(String(localized: "That bridge address is not a URL."))
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = method
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        if let body {
-            request.httpBody = try JSONSerialization.data(withJSONObject: body)
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        }
-        let (data, response) = try await session.data(for: request)
-        try SmartHomeHTTP.check(response, data)
-        return data
+        let client = SmartHomeBridgeClient(base: baseURL, session: session,
+                                           authorization: "Bearer \(token)")
+        return try await client.request(path, method: method, body: body)
     }
 
     func devices(in plan: SmartHomePlan) async throws -> [SmartHomeDevice] {

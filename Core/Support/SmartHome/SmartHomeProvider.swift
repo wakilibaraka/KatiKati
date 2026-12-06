@@ -12,7 +12,6 @@ enum SmartHomeProviderID: String, Codable, CaseIterable, Sendable {
     case philipsHue
     case homeAssistant
     case homebridge
-    case appleHome
     case smartLife
 
     /// Brand names stay verbatim; only the demo backend is a word that needs translating.
@@ -22,7 +21,6 @@ enum SmartHomeProviderID: String, Codable, CaseIterable, Sendable {
         case .philipsHue: return "Philips Hue"
         case .homeAssistant: return "Home Assistant"
         case .homebridge: return "Homebridge"
-        case .appleHome: return "Apple Home"
         case .smartLife: return "Smart Life"
         }
     }
@@ -33,14 +31,8 @@ enum SmartHomeProviderID: String, Codable, CaseIterable, Sendable {
         case .philipsHue: return "lightbulb.led"
         case .homeAssistant: return "house.and.flag"
         case .homebridge: return "point.3.connected.trianglepath.dotted"
-        case .appleHome: return "homekit"
         case .smartLife: return "antenna.radiowaves.left.and.right"
         }
-    }
-
-    /// The five ways to pair a real home. `simulated` is always on and needs nothing.
-    static var connectable: [SmartHomeProviderID] {
-        allCases.filter { $0 != .simulated }
     }
 }
 

@@ -96,8 +96,9 @@ enum SmartHomeColor {
         return (x / sum, y / sum)
     }
 
-    /// sRGB → HSV in Tuya's hundredths scale (`hue` 0…360, `sat`/`val` 0…1000).
-    static func tuyaHSV(hex: String) -> String? {
+    /// sRGB → HSV: hue 0…360, saturation and value 0…1. Each backend scales at its own edge, so the
+    /// conversion — the part that is easy to get subtly wrong — exists once rather than per vendor.
+    static func hsv(hex: String) -> (hue: Double, saturation: Double, value: Double)? {
         guard let (r, g, b) = components(hex: hex) else { return nil }
         let maximum = max(r, g, b), minimum = min(r, g, b)
         let delta = maximum - minimum
@@ -108,8 +109,14 @@ enum SmartHomeColor {
             else { hue = 60 * ((r - g) / delta + 4) }
         }
         if hue < 0 { hue += 360 }
-        let saturation = maximum == 0 ? 0 : delta / maximum
-        return String(format: "%04x%04x%04x", Int(hue), Int(saturation * 1000), Int(maximum * 1000))
+        return (hue, maximum == 0 ? 0 : delta / maximum, maximum)
+    }
+
+    /// The same colour in Tuya's packed form: hue, saturation and value as four hex digits each.
+    static func tuyaHSV(hex: String) -> String? {
+        guard let hsv = hsv(hex: hex) else { return nil }
+        return String(format: "%04x%04x%04x",
+                      Int(hsv.hue), Int(hsv.saturation * 1000), Int(hsv.value * 1000))
     }
 }
 
@@ -222,8 +229,7 @@ final class SmartHomeBridgeTrust: NSObject, URLSessionDelegate, @unchecked Senda
     func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
                     completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
         guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
-              let host = challenge.protectionSpace.host.lowercased() as String?,
-              allowedHosts.contains(host),
+              allowedHosts.contains(challenge.protectionSpace.host.lowercased()),
               let trust = challenge.protectionSpace.serverTrust else {
             completionHandler(.performDefaultHandling, nil)
             return
@@ -256,13 +262,43 @@ enum SmartHomeHTTP {
         try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
     }
 
-    static func check(_ response: URLResponse, _ data: Data) throws {
+    static func check(_ response: URLResponse) throws {
         guard let http = response as? HTTPURLResponse else {
             throw SmartHomeProviderError(String(localized: "The bridge did not answer."))
         }
         guard (200..<300).contains(http.statusCode) else {
             throw SmartHomeProviderError("HTTP \(http.statusCode)")
         }
-        _ = data
+    }
+}
+
+/// The one request path the HTTP backends share.
+///
+/// Hue, Home Assistant and Homebridge differ in their paths and in how they authenticate, not in how
+/// they talk: an address, a JSON body and the same status check. One client keeps a token from leaking
+/// into a log line three different ways, and leaves each provider with only its own vocabulary.
+struct SmartHomeBridgeClient: Sendable {
+    let base: String
+    let session: URLSession
+    /// Nil for a bridge whose key travels in the URL, as Hue's does.
+    var authorization: String?
+
+    func request(_ path: String, method: String = "GET",
+                 body: [String: Any]? = nil) async throws -> Data {
+        guard let url = SmartHomeHTTP.url(base: base, path: path) else {
+            throw SmartHomeProviderError(String(localized: "That bridge address is not a URL."))
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        if let authorization {
+            request.setValue(authorization, forHTTPHeaderField: "Authorization")
+        }
+        if let body {
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        let (data, response) = try await session.data(for: request)
+        try SmartHomeHTTP.check(response)
+        return data
     }
 }

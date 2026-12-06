@@ -1,6 +1,4 @@
-import AppKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 // HC-5 — the plan editor.
 //
@@ -18,7 +16,6 @@ struct SmartHomePlanEditor: View {
     @State private var draft: SmartHomePlan
     @State private var selectedDeviceID: String?
     @State private var lastTranslation: CGSize = .zero
-    @State private var errorMessage: String?
 
     @State private var azimuth: Double
     @State private var elevation: Double
@@ -53,12 +50,7 @@ struct SmartHomePlanEditor: View {
         HStack(spacing: 10) {
             Image(systemName: "square.and.pencil").foregroundStyle(.secondary)
             Text(String(localized: "Edit Layout")).font(.headline)
-            if let errorMessage {
-                Text(verbatim: errorMessage).font(.system(size: 10)).foregroundStyle(.red)
-            }
             Spacer()
-            Button(String(localized: "Import Plan…")) { importPlan() }
-            Button(String(localized: "Export Plan…")) { exportPlan() }
             Button(String(localized: "Cancel")) { onClose() }
             Button(String(localized: "Done")) { save() }
                 .keyboardShortcut(.defaultAction)
@@ -223,41 +215,13 @@ struct SmartHomePlanEditor: View {
             wall: "west", pos: room?.center ?? SmartHomePoint(1, 1), y: 2.2))
     }
 
-    // MARK: - Files
+    // MARK: - Saving
 
+    /// One write, on Done: the draft is discarded if the sheet is cancelled.
     private func save() {
         var plan = draft
         plan.camera = SmartHomeCamera(azimuth: azimuth, elevation: elevation)
         store.replacePlan(plan)
         onClose()
-    }
-
-    private func importPlan() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.json]
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            draft = try SmartHomePlanStore().decode(Data(contentsOf: url))
-            azimuth = draft.camera.azimuth
-            elevation = draft.camera.elevation
-            errorMessage = nil
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-    }
-
-    private func exportPlan() {
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.json]
-        panel.nameFieldStringValue = "plan.json"
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        do {
-            let data = try SmartHomePlanStore().encode(draft)
-            try data.write(to: url, options: [.atomic])
-            errorMessage = nil
-        } catch {
-            errorMessage = error.localizedDescription
-        }
     }
 }

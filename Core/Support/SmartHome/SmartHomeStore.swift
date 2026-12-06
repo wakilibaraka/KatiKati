@@ -102,8 +102,6 @@ final class SmartHomeStore: ObservableObject {
         devices.filter { $0.roomID == roomID }
     }
 
-    func device(id: String) -> SmartHomeDevice? { devices.first { $0.id == id } }
-
     /// Lamps and ACs that are on, for a collapsed status pill. Empty means "nothing to say".
     var activeDevices: [SmartHomeDevice] { devices.filter(\.state.isOn) }
 
@@ -184,13 +182,6 @@ final class SmartHomeStore: ObservableObject {
         }
     }
 
-    func allOn() async {
-        activeSceneID = nil
-        for device in devices where !device.state.isOn {
-            await setPower(device, on: true)
-        }
-    }
-
     /// Runs a scene: the pure planner compares the scene with what the home is doing and only the
     /// differences are sent, so one tap does not rewrite every lamp.
     func activate(sceneID: String) async {
@@ -218,12 +209,6 @@ final class SmartHomeStore: ObservableObject {
         devices = plan.demoDevices
         if persist { try? planStore.save(plan) }
         Task { await refresh() }
-    }
-
-    /// Loads the plan on disk, so an edit made outside the app is picked up without a relaunch.
-    func reloadPlan() {
-        guard let loaded = try? planStore.load() else { return }
-        replacePlan(loaded, persist: false)
     }
 
     func importPlan(from data: Data) throws {

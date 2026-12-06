@@ -147,6 +147,10 @@
 		F5C0DE00000000000000AA02 /* SettingsSideDeckPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C0DE00000000000000AA01 /* SettingsSideDeckPane.swift */; };
 		FC11A0000000000000005602 /* SettingsLayoutPane+ControlCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC11A0000000000000005600 /* SettingsLayoutPane+ControlCenter.swift */; };
 		F5C0DE00000000000000AA03 /* SettingsSideDeckPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C0DE00000000000000AA01 /* SettingsSideDeckPane.swift */; };
+		F5C0DE00000000000000AB02 /* SettingsSmartHomePane.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C0DE00000000000000AB01 /* SettingsSmartHomePane.swift */; };
+		F5C0DE00000000000000AB03 /* SettingsSmartHomePane.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C0DE00000000000000AB01 /* SettingsSmartHomePane.swift */; };
+		5D000000000000000000B031 /* NotchStoragePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B030 /* NotchStoragePage.swift */; };
+		5D000000000000000000B071 /* NotchDownloadsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B070 /* NotchDownloadsPage.swift */; };
 		FC11A0000000000000005701 /* SettingsLayoutPane+EdgeBars.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC11A0000000000000005700 /* SettingsLayoutPane+EdgeBars.swift */; };
 		FC11A0000000000000005702 /* SettingsLayoutPane+EdgeBars.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC11A0000000000000005700 /* SettingsLayoutPane+EdgeBars.swift */; };
 		FC11A0000000000000005801 /* SettingsLayoutPane+Shortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC11A0000000000000005800 /* SettingsLayoutPane+Shortcuts.swift */; };
@@ -673,12 +677,10 @@
 		5D000000000000000000B012 /* StorageScanRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B010 /* StorageScanRun.swift */; };
 		5D000000000000000000B021 /* StoragePageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B020 /* StoragePageModel.swift */; };
 		5D000000000000000000B022 /* StoragePageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B020 /* StoragePageModel.swift */; };
-		5D000000000000000000B031 /* NotchStoragePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B030 /* NotchStoragePage.swift */; };
 		5D000000000000000000B041 /* StorageScanRunTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B040 /* StorageScanRunTests.swift */; };
 		5D000000000000000000B051 /* StoragePageModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B050 /* StoragePageModelTests.swift */; };
 		5D000000000000000000B061 /* DownloadsPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B060 /* DownloadsPageModel.swift */; };
 		5D000000000000000000B062 /* DownloadsPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B060 /* DownloadsPageModel.swift */; };
-		5D000000000000000000B071 /* NotchDownloadsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B070 /* NotchDownloadsPage.swift */; };
 		5D000000000000000000B081 /* DownloadsPageModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B080 /* DownloadsPageModelTests.swift */; };
 		5D000000000000000000B091 /* LyricsPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B090 /* LyricsPresentation.swift */; };
 		5D000000000000000000B092 /* LyricsPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B090 /* LyricsPresentation.swift */; };
@@ -1722,8 +1724,6 @@
 		CE0525B6F8DB4313A581CEAF /* HomeAssistantProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DFB784F28A94035A71A083F /* HomeAssistantProvider.swift */; };
 		3E5F3A9FB80B4D1AB47BBF17 /* HomebridgeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01830F9FB24047658F236C2D /* HomebridgeProvider.swift */; };
 		B553863D0B0542DABE081657 /* HomebridgeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01830F9FB24047658F236C2D /* HomebridgeProvider.swift */; };
-		1C3466806E28446F8F93517F /* AppleHomeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47918EA36E564F56831B4D9B /* AppleHomeProvider.swift */; };
-		774668B7CB9E4DBD8F378DC3 /* AppleHomeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47918EA36E564F56831B4D9B /* AppleHomeProvider.swift */; };
 		7047E094AB8147F2A888C1DB /* TuyaClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54B634B972604ECE8DE133F4 /* TuyaClient.swift */; };
 		2BFAC6655E294EE7A1C88D36 /* TuyaClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54B634B972604ECE8DE133F4 /* TuyaClient.swift */; };
 		46FAF8E31AE344CAB4AAC094 /* SmartLifeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5EC630697164BA0A9C49D6A /* SmartLifeProvider.swift */; };
@@ -1846,6 +1846,9 @@
 		FC11A0000000000000005500 /* SettingsLayoutPane+Launcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsLayoutPane+Launcher.swift"; sourceTree = "<group>"; };
 		FC11A0000000000000005600 /* SettingsLayoutPane+ControlCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsLayoutPane+ControlCenter.swift"; sourceTree = "<group>"; };
 		F5C0DE00000000000000AA01 /* SettingsSideDeckPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsSideDeckPane.swift"; sourceTree = "<group>"; };
+		F5C0DE00000000000000AB01 /* SettingsSmartHomePane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsSmartHomePane.swift"; sourceTree = "<group>"; };
+		5D000000000000000000B030 /* NotchStoragePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchStoragePage.swift; path = App/Scenes/Notch/NotchStoragePage.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B070 /* NotchDownloadsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchDownloadsPage.swift; path = App/Scenes/Notch/NotchDownloadsPage.swift; sourceTree = SOURCE_ROOT; };
 		FC11A0000000000000005700 /* SettingsLayoutPane+EdgeBars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsLayoutPane+EdgeBars.swift"; sourceTree = "<group>"; };
 		FC11A0000000000000005800 /* SettingsLayoutPane+Shortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsLayoutPane+Shortcuts.swift"; sourceTree = "<group>"; };
 		A0000000000000000001F090 /* SettingsTilingPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTilingPane.swift; sourceTree = "<group>"; };
@@ -2228,11 +2231,9 @@
 		5D000000000000000000A020 /* StorageScanService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StorageScanService.swift; path = App/Composition/StorageScanService.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B010 /* StorageScanRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StorageScanRun.swift; path = Core/Support/StorageScanRun.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B020 /* StoragePageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StoragePageModel.swift; path = Core/Support/StoragePageModel.swift; sourceTree = SOURCE_ROOT; };
-		5D000000000000000000B030 /* NotchStoragePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchStoragePage.swift; path = App/Scenes/Notch/NotchStoragePage.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B040 /* StorageScanRunTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StorageScanRunTests.swift; path = Tests/Unit/StorageScanRunTests.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B050 /* StoragePageModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StoragePageModelTests.swift; path = Tests/Unit/StoragePageModelTests.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B060 /* DownloadsPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DownloadsPageModel.swift; path = Core/Support/DownloadsPageModel.swift; sourceTree = SOURCE_ROOT; };
-		5D000000000000000000B070 /* NotchDownloadsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchDownloadsPage.swift; path = App/Scenes/Notch/NotchDownloadsPage.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B080 /* DownloadsPageModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DownloadsPageModelTests.swift; path = Tests/Unit/DownloadsPageModelTests.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B090 /* LyricsPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LyricsPresentation.swift; path = Core/Support/LyricsPresentation.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B0A0 /* LyricsPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LyricsPresentationTests.swift; path = Tests/Unit/LyricsPresentationTests.swift; sourceTree = SOURCE_ROOT; };
@@ -2943,7 +2944,6 @@
 		EA5DBED216D34B5BAD45D97D /* HueProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HueProvider.swift; path = Core/Support/SmartHome/Providers/HueProvider.swift; sourceTree = SOURCE_ROOT; };
 		8DFB784F28A94035A71A083F /* HomeAssistantProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomeAssistantProvider.swift; path = Core/Support/SmartHome/Providers/HomeAssistantProvider.swift; sourceTree = SOURCE_ROOT; };
 		01830F9FB24047658F236C2D /* HomebridgeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomebridgeProvider.swift; path = Core/Support/SmartHome/Providers/HomebridgeProvider.swift; sourceTree = SOURCE_ROOT; };
-		47918EA36E564F56831B4D9B /* AppleHomeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppleHomeProvider.swift; path = Core/Support/SmartHome/Providers/AppleHomeProvider.swift; sourceTree = SOURCE_ROOT; };
 		54B634B972604ECE8DE133F4 /* TuyaClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TuyaClient.swift; path = Core/Support/SmartHome/Providers/TuyaClient.swift; sourceTree = SOURCE_ROOT; };
 		E5EC630697164BA0A9C49D6A /* SmartLifeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartLifeProvider.swift; path = Core/Support/SmartHome/Providers/SmartLifeProvider.swift; sourceTree = SOURCE_ROOT; };
 		E6C2576BBCAE4B2D88CD00A3 /* SmartHomeProviderFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomeProviderFactory.swift; path = Core/Support/SmartHome/Providers/SmartHomeProviderFactory.swift; sourceTree = SOURCE_ROOT; };
@@ -3208,6 +3208,7 @@
 				FC11A0000000000000005500 /* SettingsLayoutPane+Launcher.swift */,
 				FC11A0000000000000005600 /* SettingsLayoutPane+ControlCenter.swift */,
 				F5C0DE00000000000000AA01 /* SettingsSideDeckPane.swift */,
+				F5C0DE00000000000000AB01 /* SettingsSmartHomePane.swift */,
 				FC11A0000000000000005700 /* SettingsLayoutPane+EdgeBars.swift */,
 				FC11A0000000000000005800 /* SettingsLayoutPane+Shortcuts.swift */,
 				A0000000000000000001F090 /* SettingsTilingPane.swift */,
@@ -3925,7 +3926,6 @@
 				991A55BCF9A441A8857F916B /* HueProvider.swift in Sources */,
 				71AC9B1449BC453E86BB0DA5 /* HomeAssistantProvider.swift in Sources */,
 				3E5F3A9FB80B4D1AB47BBF17 /* HomebridgeProvider.swift in Sources */,
-				1C3466806E28446F8F93517F /* AppleHomeProvider.swift in Sources */,
 				7047E094AB8147F2A888C1DB /* TuyaClient.swift in Sources */,
 				46FAF8E31AE344CAB4AAC094 /* SmartLifeProvider.swift in Sources */,
 				4950D0EBDA6C43C2A0B6D0BB /* SmartHomeProviderFactory.swift in Sources */,
@@ -4025,6 +4025,7 @@
 				FC11A0000000000000005501 /* SettingsLayoutPane+Launcher.swift in Sources */,
 				FC11A0000000000000005601 /* SettingsLayoutPane+ControlCenter.swift in Sources */,
 				F5C0DE00000000000000AA02 /* SettingsSideDeckPane.swift in Sources */,
+				F5C0DE00000000000000AB02 /* SettingsSmartHomePane.swift in Sources */,
 				FC11A0000000000000005701 /* SettingsLayoutPane+EdgeBars.swift in Sources */,
 				FC11A0000000000000005801 /* SettingsLayoutPane+Shortcuts.swift in Sources */,
 				A0000000000000000001F091 /* SettingsTilingPane.swift in Sources */,
@@ -4586,7 +4587,6 @@
 				5D000000000000000000A021 /* StorageScanService.swift in Sources */,
 				5D000000000000000000B011 /* StorageScanRun.swift in Sources */,
 				5D000000000000000000B021 /* StoragePageModel.swift in Sources */,
-				5D000000000000000000B031 /* NotchStoragePage.swift in Sources */,
 				5D000000000000000000B061 /* DownloadsPageModel.swift in Sources */,
 				5D000000000000000000B091 /* LyricsPresentation.swift in Sources */,
 				5D000000000000000000B0B1 /* LyricsLookup.swift in Sources */,
@@ -4601,7 +4601,6 @@
 				5D000000000000000000B0T1 /* ShelfTextRecognizer.swift in Sources */,
 				5D000000000000000000B0U1 /* ShelfOCRStore.swift in Sources */,
 				5D000000000000000000B0M1 /* ShelfWatchService.swift in Sources */,
-				5D000000000000000000B071 /* NotchDownloadsPage.swift in Sources */,
 				5D000000000000000000A051 /* NotchDockChips.swift in Sources */,
 				5D000000000000000000A061 /* NotchEventCard.swift in Sources */,
 				5D000000000000000000A071 /* NotchEdgeStyle.swift in Sources */,
@@ -4720,6 +4719,8 @@
 				7B5000000000000000003412 /* NotchHoverMachine.swift in Sources */,
 				A00000000000000000B1E00001 /* NotchBehavior.swift in Sources */,
 				7B5000000000000000003242 /* NotchHomeView.swift in Sources */,
+				5D000000000000000000B031 /* NotchStoragePage.swift in Sources */,
+				5D000000000000000000B071 /* NotchDownloadsPage.swift in Sources */,
 				7B5000000000000000003232 /* NotchCalendarPanel.swift in Sources */,
 				7B5000000000000000003222 /* NotchMusicPanel.swift in Sources */,
 				7B5000000000000000009902 /* MarqueeText.swift in Sources */,
@@ -4816,7 +4817,6 @@
 				DE1D8A63433F4C7B89BE2C30 /* HueProvider.swift in Sources */,
 				CE0525B6F8DB4313A581CEAF /* HomeAssistantProvider.swift in Sources */,
 				B553863D0B0542DABE081657 /* HomebridgeProvider.swift in Sources */,
-				774668B7CB9E4DBD8F378DC3 /* AppleHomeProvider.swift in Sources */,
 				2BFAC6655E294EE7A1C88D36 /* TuyaClient.swift in Sources */,
 				3C91CFBDC1CD4688A0A89889 /* SmartLifeProvider.swift in Sources */,
 				84DCA6A4BCCD434896D015BD /* SmartHomeProviderFactory.swift in Sources */,
@@ -5328,6 +5328,7 @@
 				FC11A0000000000000005502 /* SettingsLayoutPane+Launcher.swift in Sources */,
 				FC11A0000000000000005602 /* SettingsLayoutPane+ControlCenter.swift in Sources */,
 				F5C0DE00000000000000AA03 /* SettingsSideDeckPane.swift in Sources */,
+				F5C0DE00000000000000AB03 /* SettingsSmartHomePane.swift in Sources */,
 				FC11A0000000000000005702 /* SettingsLayoutPane+EdgeBars.swift in Sources */,
 				FC11A0000000000000005802 /* SettingsLayoutPane+Shortcuts.swift in Sources */,
 				A0000000000000000001F092 /* SettingsTilingPane.swift in Sources */,

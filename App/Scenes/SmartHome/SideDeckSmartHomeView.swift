@@ -415,6 +415,9 @@ struct SmartHomeProviderSetupSheet: View {
     let onClose: () -> Void
 
     @State private var address = ""
+    /// Smart Life's project credentials are not a bridge address, so they get their own field: sharing
+    /// `address` meant the second text field silently overwrote the first on save.
+    @State private var clientID = ""
     @State private var secret = ""
     @State private var devices = ""
     @State private var region = TuyaClient.Region.europe
@@ -432,11 +435,26 @@ struct SmartHomeProviderSetupSheet: View {
                 Spacer(minLength: 0)
             }
 
-            if provider == .appleHome {
-                Text(String(localized: "Apple Home needs the HomeKit entitlement. Turn it on and KatiKati reads the homes this Mac already has."))
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            if provider == .smartLife {
+                labelled(String(localized: "Client id")) {
+                    TextField("Client id", text: $clientID)
+                        .textFieldStyle(.roundedBorder)
+                }
+                labelled(String(localized: "Client secret")) {
+                    SecureField("Client secret", text: $secret)
+                        .textFieldStyle(.roundedBorder)
+                        .accessibilityIdentifier("SmartHomeSecret")
+                }
+                labelled(String(localized: "Devices")) {
+                    TextField("Device ids, comma separated", text: $devices)
+                        .textFieldStyle(.roundedBorder)
+                }
+                Picker("Region", selection: $region) {
+                    ForEach(TuyaClient.Region.allCases, id: \.self) { region in
+                        Text(verbatim: region.rawValue).tag(region)
+                    }
+                }
+                .pickerStyle(.menu)
             } else {
                 labelled(String(localized: "Bridge address")) {
                     TextField(String(localized: "Bridge address"), text: $address)
@@ -447,22 +465,6 @@ struct SmartHomeProviderSetupSheet: View {
                     SecureField(String(localized: "Access token"), text: $secret)
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("SmartHomeSecret")
-                }
-                if provider == .smartLife {
-                    labelled(String(localized: "Client id")) {
-                        TextField("Client id", text: $address)
-                            .textFieldStyle(.roundedBorder)
-                    }
-                    labelled(String(localized: "Devices")) {
-                        TextField("Device ids, comma separated", text: $devices)
-                            .textFieldStyle(.roundedBorder)
-                    }
-                    Picker("Region", selection: $region) {
-                        ForEach(TuyaClient.Region.allCases, id: \.self) { region in
-                            Text(verbatim: region.rawValue).tag(region)
-                        }
-                    }
-                    .pickerStyle(.menu)
                 }
             }
 
@@ -495,30 +497,36 @@ struct SmartHomeProviderSetupSheet: View {
     }
 
     private func load() {
-        address = SmartHomeSettings.address(provider, in: defaults) ?? ""
-        devices = defaults.string(forKey: SmartHomeSettings.extraKey(provider, "devices")) ?? ""
         isEnabled = SmartHomeSettings.isEnabled(provider, in: defaults)
-        region = TuyaClient.Region(rawValue: defaults.string(
-            forKey: SmartHomeSettings.extraKey(provider, "region")) ?? "") ?? .europe
-        secret = secrets.secret(for: provider,
-                                name: provider == .smartLife ? "clientSecret" : "token") ?? ""
         if provider == .smartLife {
-            address = secrets.secret(for: provider, name: "clientID") ?? address
+            clientID = secrets.secret(for: provider, name: "clientID") ?? ""
+            secret = secrets.secret(for: provider, name: "clientSecret") ?? ""
+            devices = defaults.string(forKey: SmartHomeSettings.extraKey(provider, "devices")) ?? ""
+            region = TuyaClient.Region(rawValue: defaults.string(
+                forKey: SmartHomeSettings.extraKey(provider, "region")) ?? "") ?? .europe
+        } else {
+            address = SmartHomeSettings.address(provider, in: defaults) ?? ""
+            secret = secrets.secret(for: provider,
+                                    name: provider == .philipsHue ? "username" : "token") ?? ""
         }
     }
 
     private func save() {
-        guard !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            errorMessage = String(localized: "That bridge address is not a URL.")
-            return
-        }
         if provider == .smartLife {
-            defaults.set(address, forKey: SmartHomeSettings.addressKey(provider))
-            secrets.setSecret(address, for: provider, name: "clientID")
+            guard !clientID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  !secret.isEmpty else {
+                errorMessage = String(localized: "Smart Life is not configured.")
+                return
+            }
+            secrets.setSecret(clientID, for: provider, name: "clientID")
             secrets.setSecret(secret, for: provider, name: "clientSecret")
             defaults.set(devices, forKey: SmartHomeSettings.extraKey(provider, "devices"))
             defaults.set(region.rawValue, forKey: SmartHomeSettings.extraKey(provider, "region"))
         } else {
+            guard !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                errorMessage = String(localized: "That bridge address is not a URL.")
+                return
+            }
             defaults.set(address, forKey: SmartHomeSettings.addressKey(provider))
             secrets.setSecret(secret, for: provider, name: provider == .philipsHue ? "username" : "token")
         }

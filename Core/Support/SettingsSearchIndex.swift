@@ -54,7 +54,14 @@ enum SettingsSearchIndex {
         "easydict": ["dictionary", "tools", "side deck"],
         "cleardisk": ["drives", "storage", "menu bar", "side deck"],
         "colors": ["colour", "theme", "tint", "appearance"],
-        "colorspace": ["theme", "tint", "appearance"]
+        "colorspace": ["theme", "tint", "appearance"],
+        "graphite": ["side deck", "deck style", "theme"],
+        "vivid": ["side deck", "deck style", "theme"],
+        "size preset": ["side deck", "deck width"],
+        "default page": ["side deck", "deck"],
+        "smart home": ["side deck", "lights", "floor plan", "home"],
+        "lights": ["smart home", "side deck"],
+        "floor plan": ["smart home", "rooms", "side deck"]
     ]
 
     /// Actual control row labels and in-card terms indexed per Settings tab so typing a row label jumps straight there.
@@ -76,7 +83,9 @@ enum SettingsSearchIndex {
         .music: ["Desktop Music Widget", "Show on Desktop", "Theme", "Scrubber", "Card Layout", "Synced Lyrics", "Discord Rich Presence"],
         .notch: ["Live Island", "Notch Skin", "Notch Helpers", "Peripherals HUD", "Hardware Takeover"] + NotchPresetRegistry.available.compactMap(\.title),
         .notifications: ["Battery Alerts", "Charging", "Bluetooth Peripherals", "Banner Placement"],
-        .sideDeck: ["Edge Activation", "Weather Handle Pill", "Deck Width", "Swap Left / Right Sides", "Open Side Deck at Screen Edge"],
+        .sideDeck: ["Edge Activation", "Weather Handle Pill", "Deck Width", "Swap Left / Right Sides",
+                    "Open Side Deck at Screen Edge", "Style", "Size Preset", "Size", "Identity Strip",
+                    "Edge Controls", "Default Page", "Vertical Dock Collision", "Display"],
         .edgeBars: ["Edge Bars", "Preset", "Sydedock", "ExtraDock", "Keep Edge Bars Open", "Collapse to Single Button"],
         .tiling: ["Snap windows by dragging to an edge", "Shake to Snap", "Preview", "Edge Margin", "Picker Placement", "Grid Size", "Outer Gap", "Inner Gap", "Edit Snap Shortcuts", "Enable Auto-Tiling", "Layout", "Main Window Size", "App Rules", "Re-tile Moved Windows"] + TilingLayoutPreset.allCases.map(\.describedName),
         .maximize: ["Maximize windows", "Reserve space for Stage Manager", "Keep full screen in these apps"],
@@ -127,6 +136,7 @@ enum SettingsSearchIndex {
             "menu": ["Right-Click Menu"]
         ],
         .wallpaper: ["accent": ["Dock Accent"], "music": ["Album Art Wallpaper & Lock Screen"]],
+        .smartHome: ["plan": ["Closed-Notch Pill", "Rooms", "Providers"]],
         .notifications: ["history": ["Notification History", "Retention", "Clear History", "System Notifications",
                                       "History Capacity", "Quiet Mode", "Redact Sensitive Apps", "Extra Redacted Bundles", "Inbox Actions"]],
         .desktop: [

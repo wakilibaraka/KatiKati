@@ -36,19 +36,9 @@ final class HomebridgeProvider: SmartHomeProvider, @unchecked Sendable {
         guard let baseURL, let token else {
             throw SmartHomeProviderError(String(localized: "Homebridge is not configured."))
         }
-        guard let url = SmartHomeHTTP.url(base: baseURL, path: path) else {
-            throw SmartHomeProviderError(String(localized: "That bridge address is not a URL."))
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = method
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-        if let body {
-            request.httpBody = try JSONSerialization.data(withJSONObject: body)
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        }
-        let (data, response) = try await session.data(for: request)
-        try SmartHomeHTTP.check(response, data)
-        return data
+        let client = SmartHomeBridgeClient(base: baseURL, session: session,
+                                           authorization: "Bearer \(token)")
+        return try await client.request(path, method: method, body: body)
     }
 
     func devices(in plan: SmartHomePlan) async throws -> [SmartHomeDevice] {
@@ -112,18 +102,9 @@ final class HomebridgeProvider: SmartHomeProvider, @unchecked Sendable {
         case .setBrightness(let deviceID, let value):
             try await write(deviceID, "Brightness", Int((min(max(value, 0.01), 1) * 100).rounded()))
         case .setColor(let deviceID, let hex):
-            guard let (r, g, b) = SmartHomeColor.components(hex: hex) else { return }
-            let maximum = max(r, g, b), minimum = min(r, g, b)
-            let delta = maximum - minimum
-            var hue: Double = 0
-            if delta > 0 {
-                if maximum == r { hue = 60 * ((g - b) / delta).truncatingRemainder(dividingBy: 6) }
-                else if maximum == g { hue = 60 * ((b - r) / delta + 2) }
-                else { hue = 60 * ((r - g) / delta + 4) }
-            }
-            if hue < 0 { hue += 360 }
-            try await write(deviceID, "Hue", Int(hue.rounded()))
-            try await write(deviceID, "Saturation", Int((maximum == 0 ? 0 : delta / maximum * 100).rounded()))
+            guard let hsv = SmartHomeColor.hsv(hex: hex) else { return }
+            try await write(deviceID, "Hue", Int(hsv.hue.rounded()))
+            try await write(deviceID, "Saturation", Int((hsv.saturation * 100).rounded()))
         case .setTargetTemperature(let deviceID, let celsius):
             try await write(deviceID, "TargetTemperature", celsius)
         }

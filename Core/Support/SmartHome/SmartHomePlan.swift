@@ -188,16 +188,10 @@ struct SmartHomePlan: Codable, Equatable, Sendable {
 
     func room(_ id: String) -> SmartHomeRoom? { rooms.first { $0.id == id } }
     func light(_ id: String) -> SmartHomeLightSpec? { lights.first { $0.id == id } }
-    func airConditioner(_ id: String) -> SmartHomeACSpec? { acs.first { $0.id == id } }
     func scene(_ id: String) -> SmartHomeSceneSpec? { scenes.first { $0.id == id } }
 
     func lights(in roomID: String) -> [SmartHomeLightSpec] { lights.filter { $0.room == roomID } }
     func airConditioners(in roomID: String) -> [SmartHomeACSpec] { acs.filter { $0.room == roomID } }
-
-    /// Every device on the plan, in a stable order: rooms in plan order, their lamps then their ACs.
-    func deviceIDs(in roomID: String) -> [String] {
-        lights(in: roomID).map(\.id) + airConditioners(in: roomID).map(\.id)
-    }
 
     /// The smallest floor rectangle that holds every room, so a camera can frame the home.
     var floorBounds: CGRect {

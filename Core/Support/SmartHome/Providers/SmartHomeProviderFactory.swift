@@ -15,7 +15,6 @@ enum SmartHomeProviderFactory {
             HueProvider(defaults: defaults, secrets: secrets),
             HomeAssistantProvider(defaults: defaults, secrets: secrets),
             HomebridgeProvider(defaults: defaults, secrets: secrets),
-            AppleHomeProvider(defaults: defaults),
             SmartLifeProvider(defaults: defaults, secrets: secrets)
         ]
     }

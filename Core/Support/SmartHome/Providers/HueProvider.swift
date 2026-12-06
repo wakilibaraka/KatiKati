@@ -35,18 +35,9 @@ final class HueProvider: SmartHomeProvider, @unchecked Sendable {
         guard let host, let username else {
             throw SmartHomeProviderError(String(localized: "Philips Hue is not configured."))
         }
-        guard let url = SmartHomeHTTP.url(base: host, path: "/api/\(username)\(path)") else {
-            throw SmartHomeProviderError(String(localized: "That bridge address is not a URL."))
-        }
-        var request = URLRequest(url: url)
-        request.httpMethod = method
-        if let body {
-            request.httpBody = try JSONSerialization.data(withJSONObject: body)
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        }
-        let (data, response) = try await session.data(for: request)
-        try SmartHomeHTTP.check(response, data)
-        return data
+        // Hue carries its key in the path, so this client needs no authorization header.
+        let client = SmartHomeBridgeClient(base: host, session: session)
+        return try await client.request("/api/\(username)\(path)", method: method, body: body)
     }
 
     func devices(in plan: SmartHomePlan) async throws -> [SmartHomeDevice] {

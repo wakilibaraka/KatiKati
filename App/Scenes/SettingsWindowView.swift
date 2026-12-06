@@ -152,6 +152,8 @@ struct SettingsWindowContent: View {
             case .weather: weatherPane
             case .music: SettingsMusicPane(store: store, tabState: tabState)
             case .notch: notchPane
+            case .smartHome:
+                SettingsSmartHomePane(onOpenDeck: { AppDelegate.shared?.showSideDeck(.home) })
             case .notifications:
                 SettingsSubsections(tabState: tabState, sections: [SettingsPageSection.alerts, .history],
                                     title: { Text($0.title) }) { section in
