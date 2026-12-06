@@ -44,7 +44,7 @@
 `Core/Support` (pure, no AppKit/AX, dual-compiled into the test target) → `Platform/*` (OS adapters) →
 `App/Composition` (services, stores) → `App/Scenes` (SwiftUI) → `App/Entry` (panel controllers, `AppDelegate`).
 `Tests/Unit` holds 263 Swift files (counted 2026-11-16); it was 255 at the 2026-10-28 measurement (240 at the port wave, 227 at rev 3). One dependency (Sparkle).
-The 2026-11-15 baseline repair measures 1,310 referenced/catalog keys × 12 locales and `check_localization.py` is green; 937 values across 141 keys remain identical to English and require the Q-l10n human review (the checker reports completeness, not translation quality). `SettingsTab` has **44** cases (`App/Scenes/SettingsTab.swift`; sidebar shell in `App/Scenes/Settings/`) — the 19 written here in October were overtaken by the splits (Keyboard, Mouse, Quit & Close), the 2026-11 pages (Permissions, Backup & Sync, Status/Audio/Drives, Icon Studio, Lock Screen, Live Music Wallpaper, Labs, Maximize, Dock Windows, Displays & Spaces) and the 2026-12 Smart Home page (`HC-3`).
+The 2026-11-15 baseline repair measures 1,310 referenced/catalog keys × 12 locales and `check_localization.py` is green; 937 values across 141 keys remain identical to English and require the Q-l10n human review (the checker reports completeness, not translation quality). `SettingsTab` has **43** cases on `main` and **44** on `codex/modular-notch` (`App/Scenes/SettingsTab.swift`; sidebar shell in `App/Scenes/Settings/`): the extra one is the 2026-12 Smart Home page (`HC-3`, `case smartHome`), which has not landed on `main`. The 19 written here in October were overtaken by the splits (Keyboard, Mouse, Quit & Close) and the 2026-11 pages (Permissions, Backup & Sync, Status/Audio/Drives, Icon Studio, Lock Screen, Live Music Wallpaper, Labs, Maximize, Dock Windows, Displays & Spaces); `SettingsGroup.tabs` places every case in one of the eight groups.
 Four independent `CGEventTap`s: `HyperkeyService`, `KeyGuardService`, `ScrollReverserMonitor`, `FullscreenIntentMonitor`.
 
 ### 1.2 Wishlist item → reality
@@ -53,7 +53,7 @@ written. Where a phase delivered the row, the phase is named; where the row said
 
 | Wishlist item | Status | Evidence / what is left |
 |---|---|---|
-| Per-tool Settings pages, sidebar | BUILT | 19 tabs (`SettingsTab.swift`: general, appearance, dockItems, widgets, weather, notch, notifications, edgeBars, tiling, windowManagement, launcher, commandBar, controlCenter, shortcuts, radialDial, downloads, tools, info, advanced — this row said 18 before the 2026-10-22 split of Notifications out of Advanced). Pane switch in `SettingsWindowView.swift`, sidebar shell in `App/Scenes/Settings/`. No `NavigationSplitView` rewrite needed |
+| Per-tool Settings pages, sidebar | BUILT | 43 tabs on `main`, 44 here (`SettingsTab.swift`; grouped by `SettingsGroup.tabs`: System, Dock, Menu Bar, Notch, Sidebar, Quick Access, Windows & Workspaces, Experimental — this row said 18 before the 2026-10-22 split of Notifications out of Advanced, and 19 until the 2026-11 and 2026-12 pages landed). Pane switch in `SettingsWindowView.swift`, sidebar shell in `App/Scenes/Settings/`. No `NavigationSplitView` rewrite needed |
 | Settings page-height gate (1074 pt clamp) | ABANDONED 2026-10-20 | script + probe already deleted in `d0aa73a`; the owner retired the rule, no replacement (4.4-2). Pages scroll; window min 640×440. Nothing reads a height gate today — Q2 `896f8f6` retired the last of its text |
 | Menu-bar system readout (CPU / RAM / disk / network / GPU / battery) | BUILT | `MenuBarSystemItem.swift`, pure `MenuBarStatModel.swift`, `Platform/SystemMonitor/SystemMonitorSampler.swift`; off by default; its 1 s sampler runs only while at least one metric is on. 59d added the battery's own styles (percent / time / watts, tracked battery glyph); `MenuBarStatModelTests` pins the wording. Idle-CPU cost per metric UNVERIFIED (Q1) |
 | General page: startup, Hide Dock icon, language | BUILT | pure `StartupUIPolicy.swift` (`launchHidden`, `hideDockIcon`; the Welcome guide shows on first run or when not launching hidden) with `StartupUIPolicyTests`, `AppLanguageOption.swift`; the panes are in `SettingsWindowView.swift` |
@@ -97,7 +97,7 @@ written. Where a phase delivered the row, the phase is named; where the row said
 | Cobalt media download, LocalSend | MISSING (parked 2026-10-23) | Cobalt is AGPL-3.0, which the licence gate forbids copying into a GPLv3 work; LocalSend is a whole network protocol. The shelf already sends through `NSSharingService` (AirDrop / Mail) |
 
 ## 2. Corrections to the pasted plans
-1. "Split Settings into per-tool pages" — already done (19 tabs). Do not re-plan it.
+1. "Split Settings into per-tool pages" — already done (43 tabs on `main`, 44 on this branch). Do not re-plan it.
 2. "Add SlowQuit / KeyCastr / Hyperkey" — all three exist. Plan refinements only.
 3. "A single `KatiKatiActionRegistry`" — duplicates `ShortcutAction` + `BarActionService`. Extend those.
 4. "Use `screencapture -i -c`" — already the implementation.
@@ -248,7 +248,7 @@ checkers are recorded there too. The live recipes are still owed.
    **Done in `896f8f6` (rev 3):** `Docs/SETTINGS.md` rule 10 now says the window is fluid and §5.3 is gone; the dated
    superseded line is in `HYBRID_PLAN.md`; `live_check_settings_tabs.py` reads its tab names from `SettingsTab.swift`, opens
    each with `DOCK_OPEN_SETTINGS=<tab>` and checks a window of at least 600×400 (it does not read which page is showing).
-   Its live run over the 19 tabs is **OWED** (needs the Accessibility grant for the terminal). `Docs/DEBUG_SWITCHES.md`
+   Its live run over the 43 tabs (`main`) / 44 tabs (this branch) is **OWED** (needs the Accessibility grant for the terminal). `Docs/DEBUG_SWITCHES.md`
    no longer lists `DOCK_SETTINGS_PAGE_HEIGHT`; the remaining hits are `Docs/Archive/**` evidence, kept as history.
 3. **Event taps.** All four re-enable on `tapDisabledByTimeout`/`…ByUserInput`. Refinement: surface "tap alive" in
    Advanced and log a one-line note when a tap had to be re-enabled.
@@ -305,7 +305,7 @@ checkers are recorded there too. The live recipes are still owed.
 | D | Shelf, PDF reduce, translate, dictionary | 20 MB PDF; offline translate | cancel + progress, size-saved readout |
 | E | Weather, Calendar panel, calculator, recorder | location denied; offline; EventKit denied; **mic denied** | explicit denied/empty states (Phase 43: never invent data) |
 | B | Dock strip, edge bars, Control Center | multi-display, hover, drag-reorder, CC volume + Bluetooth | the owed owner eyeballs |
-| F | Settings shell (19 tabs), General page, menu-bar readout, onboarding | smoke test that every tab opens; readout metrics on/off against idle CPU; Welcome guide with permissions revoked; eyeball a new card at 640×440 | none (no height gate, by owner decision) |
+| F | Settings shell (43 tabs on `main`, 44 here), General page, menu-bar readout, onboarding | smoke test that every tab opens; readout metrics on/off against idle CPU; Welcome guide with permissions revoked; eyeball a new card at 640×440 | none (no height gate, by owner decision) |
 | all | l10n, a11y, Reduce Motion, idle CPU | scripts + one Instruments run | identical-to-English check |
 
 ### 4.6 Q slices
