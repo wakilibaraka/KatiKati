@@ -6341,9 +6341,9 @@
     "semantic_hash": "9c5442a10e671a3988b7e27905a4ebae"
   },
   "FEATURE_ROADMAP_2026-10.md": {
-    "mtime": 1796510770.110603,
-    "seen": 1796514876.067567,
-    "ast_hash": "33f0bb898703e3c49a972a281588a26b",
+    "mtime": 1796516861.542879,
+    "seen": 1796516898.095943,
+    "ast_hash": "a972e4c9769652f9f0bc681eab564a18",
     "semantic_hash": ""
   },
   "Core/Support/MenuBarStatModel.swift": {
@@ -6371,9 +6371,9 @@
     "semantic_hash": "ac2da0c3819c713c02dbafb83761eb93"
   },
   "LANES.md": {
-    "mtime": 1796510771.2582612,
-    "seen": 1796514876.0675688,
-    "ast_hash": "df8f2721679d3cce6ec8871aa28c73eb",
+    "mtime": 1796516862.014992,
+    "seen": 1796516898.095946,
+    "ast_hash": "eb526bb10060fd5dd102222cb7fa81e7",
     "semantic_hash": ""
   },
   "App/Scenes/AudioRecorderTile.swift": {
@@ -11813,9 +11813,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/SideDeckSmartHomeView.swift": {
-    "mtime": 1796513168.387047,
-    "seen": 1796514876.066497,
-    "ast_hash": "75118cd5f1c2e9ed8ef0aa87bdcebb3c",
+    "mtime": 1796516812.5047026,
+    "seen": 1796516898.094542,
+    "ast_hash": "04c01c6aaf135a4f5c69d8d2397b0c82",
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/SmartHomePlanEditor.swift": {
