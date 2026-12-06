@@ -486,8 +486,8 @@
     "semantic_hash": "dcb9c43c0c92742dc048b08938bf49b9"
   },
   "App/Entry/AppDelegate.swift": {
-    "mtime": 1796510312.937317,
-    "seen": 1796510423.7100768,
+    "mtime": 1796515198.3474042,
+    "seen": 1796515385.979268,
     "ast_hash": "8548722046173f6d452caeb03ba9c23d",
     "semantic_hash": ""
   },
@@ -11807,8 +11807,8 @@
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/NotchSmartHomePage.swift": {
-    "mtime": 1796513202.8516026,
-    "seen": 1796514876.066496,
+    "mtime": 1796515198.3468168,
+    "seen": 1796515385.979485,
     "ast_hash": "5df024aea6c2f4cba4d1df0552c164bf",
     "semantic_hash": ""
   },
