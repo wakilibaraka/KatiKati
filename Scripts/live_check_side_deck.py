@@ -58,7 +58,7 @@ OVERRIDES = {DECK_PREF + 'sizePreset': 'standard', DECK_PREF + 'width': 400,
              DECK_PREF + 'defaultTab': 'dashboard', PLACEMENT: b'{"global":"bottom","perDisplay":{}}',
              DECK_PREF + 'pinnedDisplayUUID': None, APPEARANCE: 'light', RESOLVER_ENABLED: False}
 
-RAIL_LABELS = ['Search', 'Windows', 'Apps', 'Home', 'AI Mission Control', 'Notifications', 'Downloads',
+RAIL_LABELS = ['Search', 'Windows', 'Apps', 'Smart Home', 'AI Mission Control', 'Notifications', 'Downloads',
                'Dictionary', 'Dashboard', 'Storage', 'Weather', 'Quick Access', 'Layouts', 'Emoji',
                'Clipboard', 'Clothesline', 'Scratchpad']
 PAGE_TAB_LABELS = ['Windows', 'Notifications', 'Downloads', 'Storage', 'Weather']
@@ -183,6 +183,37 @@ case "glide":
             .post(tap: .cghidEventTap)
         usleep(15_000)
     }
+case "pressid":
+    // AXPress on the element whose identifier, title or description matches (popups, menu items).
+    guard args.count > 3, let pid = Int32(args[3]) else { print("no-pid"); exit(1) }
+    let root = AXUIElementCreateApplication(pid)
+    let wanted = args[2]
+    var done = false
+    walk(root, 0) { element, _ in
+        guard !done else { return }
+        let identifier = text(element, kAXIdentifierAttribute)
+        let title = text(element, kAXTitleAttribute)
+        let label = text(element, kAXDescriptionAttribute)
+        guard identifier == wanted || title == wanted || label == wanted else { return }
+        done = AXUIElementPerformAction(element, kAXPressAction as CFString) == .success
+    }
+    print(done ? "pressed" : "not-found")
+case "scroll":
+    // Real wheel events at a point, so a page scrolls the way a hand would scroll it.
+    guard args.count > 4, let x = Double(args[2]), let y = Double(args[3]),
+          let amount = Int32(args[4]) else { exit(1) }
+    let point = CGPoint(x: x, y: y)
+    CGEvent(mouseEventSource: CGEventSource(stateID: .hidSystemState), mouseType: .mouseMoved,
+            mouseCursorPosition: point, mouseButton: .left)?.post(tap: .cghidEventTap)
+    usleep(80_000)
+    for _ in 0..<6 {
+        let event = CGEvent(scrollWheelEvent2Source: CGEventSource(stateID: .hidSystemState),
+                            units: .pixel, wheelCount: 1, wheel1: amount, wheel2: 0, wheel3: 0)
+        event?.location = point
+        event?.post(tap: .cghidEventTap)
+        usleep(60_000)
+    }
+    print("scrolled")
 case "press":
     // Activate the app, wait until it owns the keyboard, then press the key through the HID tap —
     // one process, no window for another app to take focus back between the two steps.
