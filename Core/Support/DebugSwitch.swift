@@ -245,6 +245,17 @@ enum DebugSwitch: String, CaseIterable, Sendable {
     /// Unset in normal use. Needs `DOCK_DEV_SKIP_PERMISSIONS=1` on this unsigned build.
     case openSettings = "DOCK_OPEN_SETTINGS"
 
+    /// Live-check aid, same shape as `DOCK_OPEN_SETTINGS`: `DOCK_OPEN_DECK=<tab>` (a `SideDeckTab`
+    /// raw value, e.g. `home`) presents the Side Deck on that page at launch, so a probe can read the
+    /// page behind the rail without a pointer, which a build with no Accessibility grant cannot move.
+    /// Unset in normal use.
+    case openDeck = "DOCK_OPEN_DECK"
+
+    /// Live-check aid: `DOCK_OPEN_NOTCH_PAGE=<raw value>` (e.g. `15` for Smart Home) opens the spacious
+    /// notch on that page at launch. The collapsed notch cannot be expanded by hovering without an
+    /// Accessibility grant, so this is how a probe reads a page's real rows. Unset in normal use.
+    case openNotchPage = "DOCK_OPEN_NOTCH_PAGE"
+
     /// A file path: the shortcut cheat sheet's live check (`DOCK_CHEAT_SHEET_CHECK`) runs the three
     /// entry points (`.showCheatSheet`, the Commands settings button, the notch Tools button), writes
     /// what the one overlay did there, and quits. Unset in normal use.
@@ -298,6 +309,7 @@ enum DebugSwitch: String, CaseIterable, Sendable {
              .liquidGlassBackgroundOpacity, .liquidGlassWindowBlur, .liquidGlassContentInset,
              .liquidGlassSystemVariant, .stackPopupSnapshot, .stackPopupMode, .stackPopupTheme,
              .chipFramesOut, .funNotchSnapshot, .notchStayOpen, .funNotchContext, .funNotchPage, .funNotchDialDemo, .dockTheme, .wallpaperPhase, .wallpaperAnimate, .wallpaperOverlay, .dockIconFrame, .openSettings,
+             .openDeck, .openNotchPage,
              .powerNotificationDemo, .settingsPageHeight, .cheatSheetCheck, .permissionProbe,
              .welcomeStep:
             return .value

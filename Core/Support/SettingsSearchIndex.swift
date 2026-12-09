@@ -184,11 +184,23 @@ enum SettingsSearchIndex {
         return rows
     }()
 
+    /// A query that names a page's own subject outranks a row label another page happens to share
+    /// with it: "graphite" is the Side Deck's deck style, not the Shortcuts page's "Side Deck" row.
+    private static let synonymTabs: [String: SettingsTab] = [
+        "graphite": .sideDeck, "vivid": .sideDeck, "size preset": .sideDeck,
+        "default page": .sideDeck, "floor plan": .smartHome, "smart home": .smartHome
+    ]
+
     static func matchingTabs(for rawQuery: String, in tabs: [SettingsTab] = SettingsTab.allCases) -> [SettingsTab] {
         let query = normalized(rawQuery)
         guard !query.isEmpty else { return tabs }
         var seen = Set<SettingsTab>()
-        return results(for: rawQuery, in: tabs).compactMap { seen.insert($0.tab).inserted ? $0.tab : nil }
+        var ordered = results(for: rawQuery, in: tabs).compactMap { seen.insert($0.tab).inserted ? $0.tab : nil }
+        if let preferred = synonymTabs[query], let index = ordered.firstIndex(of: preferred) {
+            ordered.remove(at: index)
+            ordered.insert(preferred, at: 0)
+        }
+        return ordered
     }
 
     /// Best search term to scroll/highlight inside `tab` once opened from the sidebar.

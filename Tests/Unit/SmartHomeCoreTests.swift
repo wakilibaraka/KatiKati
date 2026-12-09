@@ -234,6 +234,41 @@ final class SmartHomeCoreTests: XCTestCase {
         XCTAssertNotEqual(SideDeckTab.home.symbol, SideDeckTab.windows.symbol)
     }
 
+    // MARK: - Setup sheet credentials
+
+    /// The sheet only enables Connect once every field its backend's `isConfigured` reads is filled,
+    /// so what it writes has to read back as configured — and a missing field must not.
+    func testEveryBackendReadsBackTheCredentialsTheSetupSheetWrites() throws {
+        let suite = "SmartHomeSetupTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let secrets = SmartHomeEphemeralSecrets()
+        let providers = SmartHomeProviderFactory.providers(defaults: defaults, secrets: secrets)
+        func backend(_ id: SmartHomeProviderID) throws -> SmartHomeProvider {
+            try XCTUnwrap(providers.first { $0.id == id })
+        }
+
+        for id in [SmartHomeProviderID.philipsHue, .homeAssistant, .homebridge] {
+            let bridge = try backend(id)
+            SmartHomeSettings.setEnabled(true, for: id, in: defaults)
+            defaults.set("http://bridge.local", forKey: SmartHomeSettings.addressKey(id))
+            XCTAssertFalse(bridge.isConfigured, "\(id) is not configured without its token")
+            secrets.setSecret("secret", for: id, name: id == .philipsHue ? "username" : "token")
+            XCTAssertTrue(bridge.isConfigured, "\(id) reads back the address and token the sheet saved")
+        }
+
+        let smartLife = try backend(.smartLife)
+        SmartHomeSettings.setEnabled(true, for: .smartLife, in: defaults)
+        secrets.setSecret("client", for: .smartLife, name: "clientID")
+        secrets.setSecret("secret", for: .smartLife, name: "clientSecret")
+        XCTAssertFalse(smartLife.isConfigured, "Smart Life is not configured without a device")
+        defaults.set("bf123, bf456", forKey: SmartHomeSettings.extraKey(.smartLife, "devices"))
+        XCTAssertTrue(smartLife.isConfigured, "Smart Life reads back its client id, secret and devices")
+
+        SmartHomeSettings.setEnabled(false, for: .smartLife, in: defaults)
+        XCTAssertFalse(smartLife.isConfigured, "switching a backend off unconfigures it")
+    }
+
     func testTheClosedPillIsOffByDefault() {
         let suite = "SmartHomePillTests.\(UUID().uuidString)"
         let defaults = try? XCTUnwrap(UserDefaults(suiteName: suite))

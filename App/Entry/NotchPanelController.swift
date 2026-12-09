@@ -364,7 +364,7 @@ final class NotchPanelController: LiveEventSink {
 
     var allowsDashboard: Bool { design != .hudOnly }
 
-    fileprivate func openPage(_ page: NotchPage) {
+    func openPage(_ page: NotchPage) {
         guard allowsDashboard else { return }
         if skin.usesIslandSurfaceEngine {
             model.goToPage(page)
@@ -1248,7 +1248,17 @@ final class NotchPanelCoordinator: LiveEventSink {
     }
 
     var canOpenSpacious: Bool { spaciousController != nil }
-    func openSpacious() { spaciousController?.openPage(.home) }
+    func openSpacious() { openSpacious(.home) }
+
+    /// Opens the spacious notch on `page`: the menu item asks for `.home`, and `DOCK_OPEN_NOTCH_PAGE`
+    /// asks for the page a live check wants to read.
+    func openSpacious(_ page: NotchPage) { spaciousController?.openPage(page) }
+
+    /// `DOCK_OPEN_NOTCH_PAGE`: open the notch under the pointer on `page`. A build without an
+    /// Accessibility grant cannot hover the collapsed notch open, so a live check asks for the page here.
+    func openPage(_ page: NotchPage) {
+        (underPointer ?? controllers.values.first)?.openPage(page)
+    }
 
     func toggleTools() { underPointer?.toggleTools() }
     func stepPage(forward: Bool) { underPointer?.stepPage(forward: forward) }

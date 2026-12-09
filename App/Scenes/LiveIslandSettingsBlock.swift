@@ -260,6 +260,14 @@ struct LiveIslandSettingsBlock: View {
                     .labelsHidden()
                     .pickerStyle(.menu)
                     .fixedSize()
+                    if !NotchDesign.isAvailable(.attached, hasHardwareNotch: activeHasNotch, skin: activeSkin)
+                        || !NotchDesign.isAvailable(.autoHide, hasHardwareNotch: activeHasNotch, skin: activeSkin)
+                        || !NotchDesign.isAvailable(.hudOnly, hasHardwareNotch: activeHasNotch, skin: activeSkin) {
+                        // The footnote names the missing rows instead of leaving a shorter menu unexplained.
+                        Text("Unavailable")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .padding(.vertical, 2)
             }

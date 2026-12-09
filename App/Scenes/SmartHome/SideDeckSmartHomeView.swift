@@ -214,6 +214,9 @@ struct SideDeckSmartHomeView: View {
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
+            // On the header, not the card: an identifier on the card is inherited by every row inside
+            // it, so each lamp's own `SideDeckSmartHomeToggle-…` never reached the accessibility tree.
+            .accessibilityIdentifier("SideDeckSmartHomeRoom-" + room.id)
             if devices.isEmpty {
                 Text(String(localized: "No devices in this room."))
                     .font(.system(size: 10))
@@ -227,7 +230,6 @@ struct SideDeckSmartHomeView: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .sideDeckCard()
-        .accessibilityIdentifier("SideDeckSmartHomeRoom-" + room.id)
     }
 
     private func deviceRow(_ device: SmartHomeDevice) -> some View {
@@ -481,12 +483,30 @@ struct SmartHomeProviderSetupSheet: View {
                 Spacer(minLength: 0)
                 Button(String(localized: "Connect")) { save() }
                     .keyboardShortcut(.defaultAction)
+                    .disabled(!canConnect)
                 Button(String(localized: "Disconnect")) { disconnect() }
             }
         }
         .padding(18)
         .frame(width: 380)
         .onAppear(perform: load)
+    }
+
+    /// Comma-separated Tuya device ids, the same split `SmartLifeProvider.deviceIDs` uses.
+    private var deviceIDs: [String] {
+        devices.split(whereSeparator: { $0 == "," || $0 == " " }).map(String.init).filter { !$0.isEmpty }
+    }
+
+    /// Mirrors what each backend's `isConfigured` insists on, so Connect cannot store a credential
+    /// set the store would immediately report as unconfigured. Switching a backend off needs nothing.
+    private var canConnect: Bool {
+        guard isEnabled else { return true }
+        let hasSecret = !secret.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if provider == .smartLife {
+            return !clientID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && hasSecret && !deviceIDs.isEmpty
+        }
+        return !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && hasSecret
     }
 
     private func labelled<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
@@ -513,8 +533,7 @@ struct SmartHomeProviderSetupSheet: View {
 
     private func save() {
         if provider == .smartLife {
-            guard !clientID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                  !secret.isEmpty else {
+            guard canConnect else {
                 errorMessage = String(localized: "Smart Life is not configured.")
                 return
             }
@@ -525,6 +544,10 @@ struct SmartHomeProviderSetupSheet: View {
         } else {
             guard !address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 errorMessage = String(localized: "That bridge address is not a URL.")
+                return
+            }
+            guard canConnect else {
+                errorMessage = String(localized: "Fill in the fields above to connect.")
                 return
             }
             defaults.set(address, forKey: SmartHomeSettings.addressKey(provider))

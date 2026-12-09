@@ -264,7 +264,7 @@ enum SettingsTab: String, CaseIterable {
         case .notch: return "island skin style open panel"
         case .smartHome: return "smart home lights scenes rooms providers floor plan pill"
         case .notifications: return "battery charging low power peripheral bluetooth history banners"
-        case .sideDeck: return "side deck edge width hover activation dwell identity strip weather handle swap"
+        case .sideDeck: return "side deck edge width hover activation dwell identity strip weather handle swap graphite vivid size preset default page lights floor plan smart home deck style"
         case .edgeBars: return "dock side bar auto hide edge"
         case .tiling: return "tiling snap gaps preset layout bsp monocle"
         case .windowManagement: return "window management switcher alt-tab cmd-tab option-tab alttab cmdtab swicher"
