@@ -364,6 +364,13 @@ final class NotchPanelController: LiveEventSink {
 
     var allowsDashboard: Bool { design != .hudOnly }
 
+    /// Live-check aid pin (`DOCK_OPEN_NOTCH_PAGE`): the probe has no pointer, so the hover poll
+    /// would close the notch again within a second of the aid opening it, and the next hover open
+    /// resets the page to the default. Same weight as `DOCK_NOTCH_STAY_OPEN`; set only from the
+    /// coordinator's aid path, never from a menu or live-event open.
+    private var aidPinnedOpen = false
+    func pinForLiveCheck() { aidPinnedOpen = true }
+
     func openPage(_ page: NotchPage) {
         guard allowsDashboard else { return }
         if skin.usesIslandSurfaceEngine {
@@ -435,7 +442,7 @@ final class NotchPanelController: LiveEventSink {
         let wasOpen = hover.isOpen
         // `DOCK_NOTCH_STAY_OPEN=1` pins the panel so an expanded state can be captured live.
         let pinned = dragging || model.event != nil || model.isDropTargeted
-            || DebugSwitch.notchStayOpen.isEnabled()
+            || aidPinnedOpen || DebugSwitch.notchStayOpen.isEnabled()
         hover.update(inTrigger: inTrigger && opensOnHover, inKeepOpen: inKeepOpen, pinned: pinned, now: now)
         if hover.isOpen != wasOpen { applyOpenState() }
         // Poll only while it matters: pointer near the notch, open, or a dwell/grace timer pending.
@@ -1256,8 +1263,12 @@ final class NotchPanelCoordinator: LiveEventSink {
 
     /// `DOCK_OPEN_NOTCH_PAGE`: open the notch under the pointer on `page`. A build without an
     /// Accessibility grant cannot hover the collapsed notch open, so a live check asks for the page here.
+    /// The open is pinned: without it the hover poll closes the notch within a second and the next
+    /// hover open resets the page to the default, so a probe would never read the asked-for rows.
     func openPage(_ page: NotchPage) {
-        (underPointer ?? controllers.values.first)?.openPage(page)
+        let controller = underPointer ?? controllers.values.first
+        controller?.pinForLiveCheck()
+        controller?.openPage(page)
     }
 
     func toggleTools() { underPointer?.toggleTools() }
