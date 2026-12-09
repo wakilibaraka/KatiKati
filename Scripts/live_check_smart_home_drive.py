@@ -154,6 +154,10 @@ def main() -> int:
         points = deck.find_points(binary, pid, 'Light Bulb')
         check('accessory can be clicked', bool(points), f'{len(points)} point(s) for {lamp}')
         if points:
+            # The deck panel is not key, so the first HID click only activates the app and the
+            # button never fires. Activate first, as a person clicking the deck would.
+            run(str(binary), 'focus', str(pid))
+            time.sleep(0.4)
             run(str(binary), 'click', *map(str, points[0]))
             time.sleep(1.2)
             lit = tree(pid, 'SideDeckSmartHomePlan').splitlines()
@@ -178,7 +182,9 @@ def main() -> int:
         # The notch pages are a menu in the header, so open it and pick the Smart Home page.
         run(str(binary), 'pressid', 'Notch Pages', str(pid))
         time.sleep(0.8)
-        run(str(binary), 'pressid', 'Smart Home', str(pid))
+        # The menu item's identifier is its icon; its title 'Smart Home' is shared with the deck's
+        # Home tab, and pressid takes the first tree match — the deck's — so press the icon id.
+        run(str(binary), 'pressid', 'lightbulb.fill', str(pid))
         time.sleep(1.0)
         notch = tree(pid, 'NotchSmartHome', timeout=6)
         if 'NotchSmartHome' not in notch:
