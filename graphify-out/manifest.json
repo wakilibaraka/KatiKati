@@ -540,9 +540,9 @@
     "semantic_hash": "2df84f954829fa620b6c623e814b102a"
   },
   "App/Entry/NotchPanelController.swift": {
-    "mtime": 1796520171.6369996,
-    "seen": 1796521380.860647,
-    "ast_hash": "b1ce35dca5da9c257910cf3c4300403f",
+    "mtime": 1796855233.697933,
+    "seen": 1796855495.980694,
+    "ast_hash": "6464ef1fe2ab7cb516cf652e89cd6caa",
     "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+ChipPanel.swift": {
