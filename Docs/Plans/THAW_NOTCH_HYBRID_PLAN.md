@@ -343,6 +343,38 @@ Deliberate limits, stated in the code:
 page is covered without editing the script; it was not run in this pass (it needs a free app
 instance and Accessibility for the terminal).
 
+### Live check (2026-12-10, follow-ups)
+
+Run after the follow-up slices below. `Scripts/build_and_run.sh` exited 0 and the signing check read
+`✅ "KatiKati Local Code Signing"`; the app was opened on the page with `DOCK_OPEN_SETTINGS=menuBar`.
+
+Seen on screen (screenshot `/tmp/live_menu.jpg`, not committed):
+
+- Page title **Menu Bar & Thaw**, with the `Notch clearance` card below the existing menu-bar icon
+  cards: **Keep items clear of the notch** on, **Clearance** at **24 pt** (the slider's new floor),
+  **Left lane 725 pt**, **Right lane 725 pt**.
+- **Thaw app** card showed **Install Thaw** with its note, because Thaw is not installed on this
+  machine — the fail-closed bridge state, drawn instead of two dead buttons.
+
+Not verified in this pass, and why:
+
+- The **no-room** note and the `Readings in Settings` row need a display whose lanes are narrower
+  than 28 pt. This machine has one display, a 2560 × 1664 built-in panel, and its right lane is
+  725 pt at every clearance the slider allows (24…48); no setting can produce that state here.
+- **Hot-plug** and the display-change re-check need a second display; none was attached.
+- The **Thaw-installed** card (Groups & Profiles + Show hidden items) needs Thaw, which is absent.
+
+### Follow-up slices (2026-12-10, after the push)
+
+| Item | State | Where |
+| --- | --- | --- |
+| Lane gate re-checked on a display change and island open | done | `Core/Support/MenuBarMetricGate.swift`, `MenuBarSystemItem.start()`, `Tests/Unit/MenuBarMetricGateTests.swift` (7 tests) |
+| Clearance floor at Thaw's 24 pt gap | done | `NotchExclusionGeometry.minimumClearance`/`maximumClearance`, `MenuBarThawSettings.clearanceRange`/`setNotchClearance`, test in `MenuBarThawPlanTests` |
+| Thaw capacity parity fixtures | done | `Tests/Unit/MenuBarCapacityParityTests.swift` (4 tests) |
+| Dead allow-list claim removed | done | `ThawBridge.swift` |
+| Page states: per-side lane labels, no-room note, readings link, install row | done | `MenuBarThawSettingsBlock.swift`, 6 new keys × 12 locales, regenerated search index |
+| TH-3c decision record | done | `Docs/Plans/THAW_ITEM_ENGINE_DECISION.md` |
+
 ### Honesty pass (2026-12-10, after review)
 
 The page shipped with reveal, rehide and Zen controls that nothing read: `MenuBarThawPlan` stores
