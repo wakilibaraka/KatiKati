@@ -40,7 +40,8 @@ enum ThawBridge {
     static var actions: [ThawAction] { ThawAction.allCases }
 
     static func availability(workspace: NSWorkspace = .shared) -> ThawAvailability {
-        guard let url = workspace.urlForApplication(withBundleIdentifier: bundleIdentifier) else {
+        guard let url = workspace.urlForApplication(withBundleIdentifier: bundleIdentifier),
+              FileManager.default.fileExists(atPath: url.path) else {
             return .notInstalled
         }
         return .installed(url)
@@ -56,6 +57,9 @@ enum ThawBridge {
     ) -> Bool {
         guard availability(workspace: workspace).isInstalled else { return false }
         if let opener { return opener(action.url) }
+        // Missing handlers can trigger a system alert. A different handler must not receive Thaw actions.
+        guard let handler = workspace.urlForApplication(toOpen: action.url),
+              Bundle(url: handler)?.bundleIdentifier == bundleIdentifier else { return false }
         return workspace.open(action.url)
     }
 

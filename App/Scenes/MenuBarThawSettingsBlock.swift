@@ -14,9 +14,8 @@ import SwiftUI
 /// with the status items. When Thaw is missing the page offers the install, and no row pretends to
 /// have done something (`ThawBridge.perform` fails closed and returns `false`).
 ///
-/// It follows `Docs/SETTINGS.md`: cards only, one row type, no page-made insets. Nothing here polls:
-/// availability and the lane readout are read when the page appears, when a control changes and when a
-/// display changes.
+/// It follows `Docs/SETTINGS.md`: cards only, one row type, no page-made insets. Only Thaw
+/// availability is checked on an interval, because installation can change without an app launch.
 struct MenuBarThawSettingsBlock: View {
     @State private var plan = MenuBarThawStore().load()
     @State private var availability: ThawAvailability = .notInstalled
@@ -32,38 +31,29 @@ struct MenuBarThawSettingsBlock: View {
     private var store: MenuBarThawStore { MenuBarThawStore() }
 
     var body: some View {
-        // A `Group` so the page's own `onAppear` and display observer can attach to one result; the
-        // cards still render straight into the page's stack (rule 2).
-        Group {
-            notchCard
-            if availability.isInstalled {
-                installedCards
-            } else {
-                installCard
+        // Attach observers to one stable card, not to a Group that repeats them for each child.
+        notchCard
+            .onAppear {
+                refreshWijeti()
+                refreshLane()
             }
-        }
-        .onAppear(perform: refresh)
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
-            refreshLane()
-        }
-        // The island's own silhouette is part of the lane, so an open panel must move the numbers.
-        .onReceive(LiveActivityFeed.shared.$isNotchExpanded.removeDuplicates()) { _ in
-            refreshLane()
-        }
-        // Installing or quitting Thaw while this page is open changes the card without a reopen.
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in
-            refresh()
-        }
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { _ in
-            refresh()
-        }
-        // A hand-off to Wijeti is a different app taking the desktop; the card says who still owns
-        // the menu bar, and it has to say it the moment the hand-off changes.
-        .onReceive(NotificationCenter.default.publisher(for: .surfaceDelegationChanged)) { _ in
-            refreshWijeti()
-        }
-        .onReceive(DistributedNotificationCenter.default().publisher(for: BridgeContract.wijetiChanged)) { _ in
-            refreshWijeti()
+            .task { await watchThawAvailability() }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
+                refreshLane()
+            }
+            .onReceive(LiveActivityFeed.shared.$isNotchExpanded.removeDuplicates()) { _ in
+                refreshLane()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .surfaceDelegationChanged)) { _ in
+                refreshWijeti()
+            }
+            .onReceive(DistributedNotificationCenter.default().publisher(for: BridgeContract.wijetiChanged)) { _ in
+                refreshWijeti()
+            }
+        if availability.isInstalled {
+            installedCards
+        } else {
+            installCard
         }
     }
 
@@ -171,11 +161,22 @@ struct MenuBarThawSettingsBlock: View {
         refreshLane()
     }
 
-    private func refresh() {
-        availability = ThawBridge.availability()
-        lastActionFailed = false
-        refreshWijeti()
-        refreshLane()
+    /// Install and removal do not require a process to start or quit. Check just this bundle
+    /// while the page is mounted; SwiftUI cancels the task when the card leaves the view.
+    @MainActor
+    private func watchThawAvailability() async {
+        while !Task.isCancelled {
+            let current = ThawBridge.availability()
+            if current != availability {
+                availability = current
+                lastActionFailed = false
+            }
+            do {
+                try await Task.sleep(for: .seconds(2))
+            } catch {
+                return
+            }
+        }
     }
 
     /// Any surface handed to Wijeti means the desktop is not ours; the menu bar still is.
