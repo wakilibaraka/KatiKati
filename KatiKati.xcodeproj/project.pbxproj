@@ -559,6 +559,8 @@
 		AA7A0000000000000000001A /* MenuBarMetricGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000018 /* MenuBarMetricGate.swift */; };
 		AA7A0000000000000000001B /* MenuBarMetricGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A0000000000000000001C /* MenuBarMetricGateTests.swift */; };
 		AA7A0000000000000000001D /* MenuBarCapacityParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A0000000000000000001E /* MenuBarCapacityParityTests.swift */; };
+		AA7A00000000000000000023 /* MissionControlSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000022 /* MissionControlSurface.swift */; };
+		AA7A00000000000000000024 /* MissionControlSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000022 /* MissionControlSurface.swift */; };
 		AA7A00000000000000000002 /* NotchExclusionGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000001 /* NotchExclusionGeometry.swift */; };
 		AA7A00000000000000000003 /* NotchExclusionGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000001 /* NotchExclusionGeometry.swift */; };
 		AA7A00000000000000000007 /* MenuBarThawPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000006 /* MenuBarThawPlan.swift */; };
@@ -2150,6 +2152,7 @@
 		AA7A00000000000000000018 /* MenuBarMetricGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarMetricGate.swift; path = Core/Support/MenuBarMetricGate.swift; sourceTree = SOURCE_ROOT; };
 		AA7A0000000000000000001C /* MenuBarMetricGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarMetricGateTests.swift; path = Tests/Unit/MenuBarMetricGateTests.swift; sourceTree = SOURCE_ROOT; };
 		AA7A0000000000000000001E /* MenuBarCapacityParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarCapacityParityTests.swift; path = Tests/Unit/MenuBarCapacityParityTests.swift; sourceTree = SOURCE_ROOT; };
+		AA7A00000000000000000022 /* MissionControlSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MissionControlSurface.swift; path = App/Scenes/Settings/MissionControlSurface.swift; sourceTree = SOURCE_ROOT; };
 		AA7A00000000000000000001 /* NotchExclusionGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchExclusionGeometry.swift; path = Core/Support/NotchExclusionGeometry.swift; sourceTree = SOURCE_ROOT; };
 		AA7A00000000000000000006 /* MenuBarThawPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarThawPlan.swift; path = Core/Support/MenuBarThawPlan.swift; sourceTree = SOURCE_ROOT; };
 		AA7A00000000000000000011 /* ThawBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThawBridge.swift; path = Platform/Thaw/ThawBridge.swift; sourceTree = SOURCE_ROOT; };
@@ -4057,6 +4060,7 @@
 				FC11A0000000000000000301 /* SettingsShell.swift in Sources */,
 				FC11A0000000000000005901 /* SettingsStage.swift in Sources */,
 				FC11A0000000000000006001 /* SettingsStagePanels.swift in Sources */,
+				AA7A00000000000000000023 /* MissionControlSurface.swift in Sources */,
 				D20000000000000000000003 /* SettingsCoordinator.swift in Sources */,
 				D20000000000000000000004 /* AutoHideToggleMenuModel.swift in Sources */,
 				D20000000000000000000006 /* AccessoryWindowPresentation.swift in Sources */,
@@ -4890,6 +4894,7 @@
 				7B5000000000000000000193 /* DownloadActivity.swift in Sources */,
 				7B5000000000000000000113 /* NotchGeometry.swift in Sources */,
 				AA7A00000000000000000003 /* NotchExclusionGeometry.swift in Sources */,
+				AA7A00000000000000000024 /* MissionControlSurface.swift in Sources */,
 				AA7A0000000000000000001A /* MenuBarMetricGate.swift in Sources */,
 				AA7A0000000000000000001B /* MenuBarMetricGateTests.swift in Sources */,
 				AA7A0000000000000000001D /* MenuBarCapacityParityTests.swift in Sources */,
