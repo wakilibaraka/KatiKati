@@ -289,7 +289,7 @@ struct NotchIslandView: View {
                 } else if model.event == nil {
                     if environment.preset == .compact || model.skin.usesAdaptiveDashboard {
                         NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true,
-                                      layout: .compact)
+                                      layout: environment.preset == .compact || model.openSize.width < NotchCompactHome.calendarColumnMinimumWidth ? .compact : .full)
                             .transition(reveal)
                     } else {
                         let full = NotchGeometry.openSize

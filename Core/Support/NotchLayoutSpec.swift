@@ -213,6 +213,51 @@ enum NotchCompactHome {
     }
 }
 
+/// NP-R2: pure fit rule for the adaptive Notch dashboard (Spacious two-row composition by default,
+/// compact one-card-per-row when narrow, never scrolling).
+enum NotchDashboardFit {
+    static let musicMinWidth: CGFloat = 238
+    static let calendarMinWidth: CGFloat = 170
+    static let topRowSpacing: CGFloat = 10
+    static let bottomRowSpacing: CGFloat = 8
+    static let bottomTileMinWidth: CGFloat = 112
+    static let twoRowMinHeight: CGFloat = 236
+
+    struct Layout: Equatable, Sendable {
+        let showsCalendar: Bool
+        let showsBottomRow: Bool
+        let bottomTiles: [FunNotchTileKind]
+        var isCompactSingleColumn: Bool { !showsCalendar }
+    }
+
+    static func usableWidth(openWidth: CGFloat, hasHardwareNotch: Bool, usesAdaptivePadding: Bool) -> CGFloat {
+        let inset = usesAdaptivePadding && !hasHardwareNotch
+            ? NotchLayoutSpec.openPadding
+            : NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading
+        return max(0, openWidth - 2 * inset)
+    }
+
+    static func resolve(
+        openWidth: CGFloat,
+        openHeight: CGFloat = NotchGeometry.openSize(for: .spacious).height,
+        hasHardwareNotch: Bool = true,
+        usesAdaptivePadding: Bool = false
+    ) -> Layout {
+        let usable = usableWidth(openWidth: openWidth, hasHardwareNotch: hasHardwareNotch, usesAdaptivePadding: usesAdaptivePadding)
+        let showsCalendar = usable >= musicMinWidth + topRowSpacing + calendarMinWidth
+        let showsBottomRow = openHeight >= twoRowMinHeight
+        let bottomTiles: [FunNotchTileKind]
+        if !showsBottomRow {
+            bottomTiles = []
+        } else if showsCalendar && usable >= 3 * bottomTileMinWidth + 2 * bottomRowSpacing {
+            bottomTiles = [.weather, .battery, .systemStats]
+        } else {
+            bottomTiles = [.weather]
+        }
+        return Layout(showsCalendar: showsCalendar, showsBottomRow: showsBottomRow, bottomTiles: bottomTiles)
+    }
+}
+
 enum NotchLayoutSpec {
     // MARK: sizes
     static let openSize = CGSize(width: 640, height: 190)
@@ -345,10 +390,108 @@ enum NotchPageChrome {
     static let pillMaxTitleWidth: CGFloat = 118
     /// Volume (65) + battery chip (≈50) + gear (22) + two 6 pt gaps, rounded up.
     static let rightClusterWidth: CGFloat = 150
+    static let tabSpacing: CGFloat = 2
+    static let mirrorTabWidth: CGFloat = 24
+    static let gearWidth: CGFloat = 22
+    static let rightClusterSpacing: CGFloat = 6
+    static let preferredTabWidths: [CGFloat] = [26, 24, 22]
 
     /// The room left of the camera cutout in the open panel, minus the panel's own 4 pt inset.
     static func leftEarWidth(openWidth: CGFloat, closedWidth: CGFloat) -> CGFloat {
         max(0, (openWidth - closedWidth) / 2 - 4)
+    }
+
+    static func pageIconsWidth(leftCount: Int, tabWidth: CGFloat = 26) -> CGFloat {
+        guard leftCount > 0 else { return 0 }
+        return CGFloat(leftCount) * tabWidth + CGFloat(leftCount - 1) * tabSpacing
+    }
+
+    static func availableLeftClusterWidth(
+        openWidth: CGFloat,
+        hasHardwareNotch: Bool,
+        cameraKeepoutWidth: CGFloat,
+        closedWidth: CGFloat,
+        horizontalInset: CGFloat
+    ) -> CGFloat {
+        let usable = max(0, openWidth - 2 * horizontalInset)
+        guard hasHardwareNotch else {
+            let reservedRight = gearWidth + rightClusterSpacing + mirrorTabWidth + 8
+            return max(0, usable - reservedRight)
+        }
+        let keepout = cameraKeepoutWidth > 0 ? cameraKeepoutWidth : closedWidth
+        return max(0, (usable - keepout) / 2)
+    }
+
+    static func resolvedTabWidth(
+        openWidth: CGFloat,
+        hasHardwareNotch: Bool,
+        cameraKeepoutWidth: CGFloat,
+        closedWidth: CGFloat,
+        leftPageCount: Int,
+        hasMirrorTab: Bool = true,
+        horizontalInset: CGFloat = NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading
+    ) -> CGFloat? {
+        let leftBudget = availableLeftClusterWidth(
+            openWidth: openWidth,
+            hasHardwareNotch: hasHardwareNotch,
+            cameraKeepoutWidth: cameraKeepoutWidth,
+            closedWidth: closedWidth,
+            horizontalInset: horizontalInset
+        )
+        let minRight = gearWidth + (hasMirrorTab ? mirrorTabWidth + rightClusterSpacing : 0)
+        if hasHardwareNotch, leftBudget < minRight { return nil }
+        return preferredTabWidths.first {
+            pageIconsWidth(leftCount: leftPageCount, tabWidth: $0) <= leftBudget
+        }
+    }
+
+    static func fitsPageIcons(
+        openWidth: CGFloat,
+        hasHardwareNotch: Bool,
+        cameraKeepoutWidth: CGFloat,
+        closedWidth: CGFloat,
+        leftPageCount: Int,
+        hasMirrorTab: Bool = true,
+        horizontalInset: CGFloat = NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading
+    ) -> Bool {
+        resolvedTabWidth(
+            openWidth: openWidth,
+            hasHardwareNotch: hasHardwareNotch,
+            cameraKeepoutWidth: cameraKeepoutWidth,
+            closedWidth: closedWidth,
+            leftPageCount: leftPageCount,
+            hasMirrorTab: hasMirrorTab,
+            horizontalInset: horizontalInset
+        ) != nil
+    }
+
+    static func showsFullRightCluster(
+        openWidth: CGFloat,
+        hasHardwareNotch: Bool,
+        cameraKeepoutWidth: CGFloat,
+        closedWidth: CGFloat,
+        leftPageCount: Int,
+        hasMirrorTab: Bool = true,
+        horizontalInset: CGFloat = NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading
+    ) -> Bool {
+        let mirrorAllowance = hasMirrorTab ? mirrorTabWidth + rightClusterSpacing : 0
+        let neededRight = rightClusterWidth + mirrorAllowance
+        let usable = max(0, openWidth - 2 * horizontalInset)
+        if hasHardwareNotch {
+            let keepout = cameraKeepoutWidth > 0 ? cameraKeepoutWidth : closedWidth
+            let ear = max(0, (usable - keepout) / 2)
+            return neededRight <= ear
+        }
+        let tab = resolvedTabWidth(
+            openWidth: openWidth,
+            hasHardwareNotch: false,
+            cameraKeepoutWidth: cameraKeepoutWidth,
+            closedWidth: closedWidth,
+            leftPageCount: leftPageCount,
+            hasMirrorTab: hasMirrorTab,
+            horizontalInset: horizontalInset
+        ) ?? 26
+        return pageIconsWidth(leftCount: leftPageCount, tabWidth: tab) + 8 + neededRight <= usable
     }
 
     /// The pill at its widest title.

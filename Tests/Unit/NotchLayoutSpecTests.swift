@@ -295,6 +295,45 @@ final class NotchLayoutSpecTests: XCTestCase {
         XCTAssertEqual(NotchCompactHome.cardWidth(openWidth: 100, cards: 4), NotchCompactHome.minimumCardWidth)
         XCTAssertEqual(NotchCompactHome.cardWidth(openWidth: 2000, cards: 1), 320)
     }
+
+    // MARK: - NP-R2: dashboard fit and header page icons
+
+    func testDashboardFitAtPresetWidths() {
+        let at480 = NotchDashboardFit.resolve(openWidth: 480)
+        XCTAssertFalse(at480.showsCalendar)
+        XCTAssertTrue(at480.isCompactSingleColumn)
+        XCTAssertEqual(at480.bottomTiles, [.weather])
+
+        for width in [CGFloat(640), 660, 820] {
+            let layout = NotchDashboardFit.resolve(openWidth: width)
+            XCTAssertTrue(layout.showsCalendar, "width \(width)")
+            XCTAssertTrue(layout.showsBottomRow, "width \(width)")
+            XCTAssertEqual(layout.bottomTiles, [.weather, .battery, .systemStats], "width \(width)")
+        }
+
+        let singleRowHeight = NotchDashboardFit.resolve(openWidth: 640, openHeight: 190)
+        XCTAssertTrue(singleRowHeight.showsCalendar)
+        XCTAssertFalse(singleRowHeight.showsBottomRow)
+        XCTAssertTrue(singleRowHeight.bottomTiles.isEmpty)
+    }
+
+    func testHeaderPageIconsFitByMeasuredWidth() {
+        for width in [CGFloat(640), 660, 720, 820] {
+            XCTAssertTrue(
+                NotchPageChrome.fitsPageIcons(openWidth: width, hasHardwareNotch: true, cameraKeepoutWidth: 160, closedWidth: 185, leftPageCount: 7),
+                "notched \(width)"
+            )
+            XCTAssertTrue(
+                NotchPageChrome.fitsPageIcons(openWidth: width, hasHardwareNotch: true, cameraKeepoutWidth: 160, closedWidth: 185, leftPageCount: 8),
+                "notched \(width) with teleprompter"
+            )
+        }
+        // Compact notched 480 pt cannot hold 7 icons beside camera keepout, so it falls back to Menu;
+        // once reduced to <= 5 icons or on a notchless display, icons fit.
+        XCTAssertFalse(NotchPageChrome.fitsPageIcons(openWidth: 480, hasHardwareNotch: true, cameraKeepoutWidth: 160, closedWidth: 185, leftPageCount: 7))
+        XCTAssertTrue(NotchPageChrome.fitsPageIcons(openWidth: 480, hasHardwareNotch: true, cameraKeepoutWidth: 160, closedWidth: 185, leftPageCount: 5))
+        XCTAssertTrue(NotchPageChrome.fitsPageIcons(openWidth: 480, hasHardwareNotch: false, cameraKeepoutWidth: 0, closedWidth: 185, leftPageCount: 7))
+    }
 }
 
 extension NotchLayoutSpecTests {

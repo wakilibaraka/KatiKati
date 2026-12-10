@@ -24,13 +24,19 @@ struct NotchHomeView: View {
         insertion: .move(edge: .leading).combined(with: .opacity),
         removal: .move(edge: .trailing).combined(with: .opacity))
 
+    private var horizontalInset: CGFloat {
+        model.skin.usesAdaptiveDashboard && !metrics.hasHardwareNotch
+            ? NotchLayoutSpec.openPadding
+            : NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             // 59d: the battery card hangs out of the header, so the header must draw above the page.
             if showsHeader {
-                let showsWorkspaceRail = model.skin == .workspace && model.openSize.width >= 640
                 NotchHeaderView(model: model, metrics: metrics,
-                                compactHeader: layout == .compact && !showsWorkspaceRail)
+                                openWidth: model.openSize.width,
+                                horizontalInset: horizontalInset)
                     .zIndex(1)
             }
 
@@ -76,63 +82,70 @@ struct NotchHomeView: View {
             .id(model.activePage.navigationPage)
         }
         // Inset by flaring top ear radius and horizontal grid padding
-        .padding(.horizontal, model.skin.usesAdaptiveDashboard && !metrics.hasHardwareNotch
-                 ? NotchLayoutSpec.openPadding
-                 : NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading)
+        .padding(.horizontal, horizontalInset)
         .padding(.bottom, NotchDesignSpec.gridPadding.bottom)
     }
 
+    @ViewBuilder
     private var adaptiveOverview: some View {
-        ViewThatFits(in: .horizontal) {
-            switch model.skin {
-            case .workspace:
-                HStack(spacing: 10) {
-                    dashboardMusic.frame(minWidth: 250)
-                    VStack(spacing: 8) {
-                        dashboardTile(.nextEvent)
-                        dashboardTile(.timer)
-                    }
-                    .frame(minWidth: 156, idealWidth: 170, maxWidth: 200)
-                }
-                .background {
-                    workspaceScene
-                        .clipShape(RoundedRectangle(cornerRadius: NotchLayoutSpec.cardRadius))
-                        .accessibilityHidden(true)
-                }
-            case .spacious:
-                VStack(spacing: 8) {
+        let fit = NotchDashboardFit.resolve(
+            openWidth: model.openSize.width,
+            openHeight: model.openSize.height,
+            hasHardwareNotch: metrics.hasHardwareNotch,
+            usesAdaptivePadding: model.skin.usesAdaptiveDashboard
+        )
+        switch model.skin {
+        case .workspace:
+            Group {
+                if fit.showsCalendar {
                     HStack(spacing: 10) {
-                        dashboardMusic.frame(minWidth: 238)
-                        dashboardTile(.calendar).frame(minWidth: 170, maxWidth: 285)
+                        dashboardMusic.frame(minWidth: 250)
+                        VStack(spacing: 8) {
+                            dashboardTile(.nextEvent)
+                            dashboardTile(.timer)
+                        }
+                        .frame(minWidth: 156, idealWidth: 170, maxWidth: 200)
                     }
-                    HStack(spacing: 8) {
-                        dashboardTile(.weather)
-                        dashboardTile(.battery)
-                        dashboardTile(.systemStats)
+                } else {
+                    VStack(spacing: 8) {
+                        dashboardMusic
+                        if fit.showsBottomRow {
+                            dashboardTile(.nextEvent).frame(height: 76)
+                        }
                     }
-                    .frame(height: 76)
                 }
-            case .lintel:
+            }
+            .background {
+                workspaceScene
+                    .clipShape(RoundedRectangle(cornerRadius: NotchLayoutSpec.cardRadius))
+                    .accessibilityHidden(true)
+            }
+        case .lintel:
+            if fit.showsCalendar {
                 HStack(spacing: 8) {
                     dashboardTile(.nowPlaying).frame(minWidth: 150)
                     dashboardTile(.nextEvent).frame(minWidth: 100)
                     dashboardTile(.timer).frame(minWidth: 168, maxWidth: 185)
                 }
-            default:
-                dashboardMusic
+            } else {
+                dashboardTile(.nowPlaying)
             }
-            ScrollView {
-                VStack(spacing: 8) {
-                    dashboardMusic.frame(height: 130)
-                    if model.skin == .spacious {
-                        dashboardTile(.calendar).frame(height: 112)
-                        dashboardTile(.weather).frame(height: 76)
-                        dashboardTile(.battery).frame(height: 64)
-                        dashboardTile(.systemStats).frame(height: 64)
-                    } else {
-                        dashboardTile(.nextEvent).frame(height: 76)
-                        dashboardTile(.timer).frame(height: 94)
+        case .spacious, _:
+            VStack(spacing: 8) {
+                HStack(spacing: NotchDashboardFit.topRowSpacing) {
+                    dashboardMusic.frame(minWidth: fit.showsCalendar ? NotchDashboardFit.musicMinWidth : nil)
+                    if fit.showsCalendar {
+                        dashboardTile(.calendar)
+                            .frame(minWidth: NotchDashboardFit.calendarMinWidth, maxWidth: 285)
                     }
+                }
+                if !fit.bottomTiles.isEmpty {
+                    HStack(spacing: NotchDashboardFit.bottomRowSpacing) {
+                        ForEach(fit.bottomTiles, id: \.self) { kind in
+                            dashboardTile(kind)
+                        }
+                    }
+                    .frame(height: 76)
                 }
             }
         }

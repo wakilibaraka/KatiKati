@@ -9,7 +9,8 @@ import SwiftUI
 struct NotchHeaderView: View {
     @ObservedObject var model: NotchModel
     let metrics: NotchMetrics
-    var compactHeader = false
+    var openWidth: CGFloat = NotchLayoutSpec.openSize.width
+    var horizontalInset: CGFloat = NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading
     @StateObject private var power = SystemStatusService()
     @AppStorage(TeleprompterModel.enabledKey) private var teleprompterPage = false
     @AppStorage(CameraMirrorService.enabledKey) private var cameraMirrorPage = true
@@ -25,24 +26,51 @@ struct NotchHeaderView: View {
         NotchPage.visible(teleprompter: teleprompterPage, mirror: cameraMirrorPage)
     }
 
+    private var leftPages: [NotchPage] {
+        pages.filter { $0 != .cameraMirror }
+    }
+
+    private var resolvedTabWidth: CGFloat? {
+        NotchPageChrome.resolvedTabWidth(
+            openWidth: openWidth,
+            hasHardwareNotch: metrics.hasHardwareNotch,
+            cameraKeepoutWidth: metrics.cameraKeepoutBox.width,
+            closedWidth: metrics.closedSize.width,
+            leftPageCount: leftPages.count,
+            hasMirrorTab: pages.contains(.cameraMirror),
+            horizontalInset: horizontalInset
+        )
+    }
+
+    private var compactHeader: Bool { resolvedTabWidth == nil }
+
+    private var showsFullRightCluster: Bool {
+        NotchPageChrome.showsFullRightCluster(
+            openWidth: openWidth,
+            hasHardwareNotch: metrics.hasHardwareNotch,
+            cameraKeepoutWidth: metrics.cameraKeepoutBox.width,
+            closedWidth: metrics.closedSize.width,
+            leftPageCount: leftPages.count,
+            hasMirrorTab: pages.contains(.cameraMirror),
+            horizontalInset: horizontalInset
+        )
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             if compactHeader {
                 compactPageMenu.frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                ViewThatFits(in: .horizontal) {
-                    pageIcons.fixedSize(horizontal: true, vertical: false)
-                    ScrollView(.horizontal) { pageIcons }
-                        .scrollIndicators(.hidden)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                pageIcons(tabWidth: resolvedTabWidth ?? 26)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             if metrics.hasHardwareNotch {
-                Color.clear.frame(width: compactHeader && !metrics.cameraKeepoutBox.isEmpty
-                                  ? metrics.cameraKeepoutBox.width : metrics.closedSize.width).accessibilityHidden(true)
+                Color.clear.frame(width: !metrics.cameraKeepoutBox.isEmpty
+                                  ? metrics.cameraKeepoutBox.width : metrics.closedSize.width)
+                    .accessibilityHidden(true)
             }
             HStack(spacing: 6) {
-                if pages.contains(.cameraMirror), !compactHeader { tab(.cameraMirror) }
+                if pages.contains(.cameraMirror) { tab(.cameraMirror, width: NotchPageChrome.mirrorTabWidth) }
                 if showOpenHUD, let hud = model.activeHUDItem, let level = hud.level {
                     Label {
                         ProgressView(value: level)
@@ -53,13 +81,13 @@ struct NotchHeaderView: View {
                     }
                     .font(.system(size: 11, weight: .semibold))
                     .accessibilityLabel(Text(verbatim: hud.title))
-                    if showHUDPercentage, !compactHeader || !metrics.hasHardwareNotch {
+                    if showHUDPercentage, showsFullRightCluster {
                         Text(level, format: .percent.precision(.fractionLength(0)))
                             .font(.system(size: 10, weight: .semibold).monospacedDigit())
                     }
-                } else {
-                    if !compactHeader || !metrics.hasHardwareNotch { volume }
-                    if !compactHeader || !metrics.hasHardwareNotch, let level = power.status.battery.level { battery(level) }
+                } else if showsFullRightCluster {
+                    volume
+                    if let level = power.status.battery.level { battery(level) }
                 }
                 gearButton
             }
@@ -92,12 +120,12 @@ struct NotchHeaderView: View {
         .help(Text(verbatim: model.activePage.title))
     }
 
-    private func tab(_ page: NotchPage) -> some View {
+    private func tab(_ page: NotchPage, width: CGFloat) -> some View {
         let selected = model.activePage.navigationPage == page
         return Button { select(page) } label: {
             Image(systemName: page.symbol)
                 .font(.system(size: 12, weight: .semibold))
-                .frame(width: page == .cameraMirror ? 24 : 26, height: 26)
+                .frame(width: width, height: 26)
                 .background(Capsule().fill(Color.white.opacity(selected ? 0.16 : 0)))
                 .foregroundStyle(selected ? .white : .secondary)
         }
@@ -107,9 +135,9 @@ struct NotchHeaderView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    private var pageIcons: some View {
-        HStack(spacing: 2) {
-            ForEach(pages.filter { $0 != .cameraMirror }) { page in tab(page) }
+    private func pageIcons(tabWidth: CGFloat) -> some View {
+        HStack(spacing: NotchPageChrome.tabSpacing) {
+            ForEach(leftPages) { page in tab(page, width: tabWidth) }
         }
     }
 
