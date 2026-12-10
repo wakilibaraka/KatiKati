@@ -1448,47 +1448,45 @@ private extension MissionControlColor {
 /// MC-3: the stage's Mission Control preview. It draws the same `MissionControlSurface` the live
 /// overlay uses, over four symbolic thumbnails, and reloads whenever the section writes a setting —
 /// so Naming, Framing, Colouring and the hover cluster are visible before Mission Control opens.
-struct StageMissionControl: View {
-    var store: AppSettingsStore
-    @State private var configuration = MissionControlSettings.load()
-    @State private var hoveredID: MissionControlWindowFrame.ID? = 2
+/// Shared sample scene for every Mission Control preview. The inline Settings card and the optional
+/// stage both render this, so the sample windows, hover target and scaling cannot drift apart.
+struct MissionControlPreview: View {
+    var configuration: MissionControlConfiguration
+    var hoveredID: MissionControlWindowFrame.ID? = 2
 
-    private var frames: [MissionControlWindowFrame] {
+    private var sampleFrames: [MissionControlWindowFrame] {
         [
-            frame(1, app: "Safari", title: "Release notes", x: 0.06, y: 0.16, w: 0.40, h: 0.34, focused: true,
-                  bundle: "com.apple.Safari"),
-            frame(2, app: "Xcode", title: "KatiKati", x: 0.54, y: 0.10, w: 0.38, h: 0.36,
+            frame(1, app: "Safari", title: "Release notes", x: 0.05, y: 0.14, w: 0.41, h: 0.35,
+                  focused: true, bundle: "com.apple.Safari"),
+            frame(2, app: "Xcode", title: "KatiKati", x: 0.53, y: 0.08, w: 0.40, h: 0.37,
                   bundle: "com.apple.dt.Xcode"),
-            frame(3, app: "Terminal", title: "swift test", x: 0.10, y: 0.58, w: 0.36, h: 0.30,
+            frame(3, app: "Terminal", title: "swift test", x: 0.08, y: 0.58, w: 0.37, h: 0.30,
                   bundle: "com.apple.Terminal"),
-            frame(4, app: "Slack", title: "Design", x: 0.52, y: 0.54, w: 0.34, h: 0.32, state: .minimized,
-                  bundle: "com.tinyspeck.slackmacgap")
+            frame(4, app: "Slack", title: "Design", x: 0.52, y: 0.55, w: 0.35, h: 0.31,
+                  state: .minimized, bundle: "com.tinyspeck.slackmacgap")
         ]
     }
 
     var body: some View {
         GeometryReader { proxy in
             MissionControlSurface(
-                frames: frames.map { offset($0, in: proxy.size) },
+                frames: sampleFrames.map { offset($0, in: proxy.size) },
                 configuration: configuration,
                 hoveredID: hoveredID,
                 focusedID: 1,
                 spaceTitle: configuration.naming.spaceTitle(forSpaceID: "2", index: 2),
                 spaceAccent: configuration.colouring.accent(forSpaceID: "2"),
-                showsButtons: true,
-                onAction: { _ in }
+                showsButtons: true
             )
-            .padding(.horizontal, 10)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in
-            configuration = MissionControlSettings.load()
+            .padding(10)
         }
     }
 
     private func frame(
         _ id: UInt32, app: String, title: String,
         x: Double, y: Double, w: Double, h: Double,
-        state: MissionControlWindowState = .standard, focused: Bool = false, bundle: String?
+        state: MissionControlWindowState = .standard,
+        focused: Bool = false, bundle: String?
     ) -> MissionControlWindowFrame {
         MissionControlWindowFrame(
             id: id, bundleID: bundle, appName: app, title: title,
@@ -1506,6 +1504,21 @@ struct StageMissionControl: View {
             ),
             state: frame.state, isFocused: frame.isFocused
         )
+    }
+}
+
+/// MC-3: the stage's Mission Control preview. It reloads the shared sample scene whenever the
+/// section writes a setting, so Naming, Framing, Colouring and the hover cluster are visible before
+/// Mission Control opens.
+struct StageMissionControl: View {
+    var store: AppSettingsStore
+    @State private var configuration = MissionControlSettings.load()
+
+    var body: some View {
+        MissionControlPreview(configuration: configuration)
+            .onReceive(NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)) { _ in
+                configuration = MissionControlSettings.load()
+            }
     }
 }
 
