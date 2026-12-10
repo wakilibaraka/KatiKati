@@ -151,6 +151,22 @@ enum NotchExclusionGeometry {
         )
     }
 
+    /// The silhouette the menu bar lane must keep clear, from the island's own numbers.
+    ///
+    /// The notch host draws a resting capsule and an open panel, and the two do not cover the same
+    /// width. The lane has to be computed from what is on screen right now: a lane measured against
+    /// the resting capsule while the panel is open is a lane under the panel.
+    static func islandSilhouette(
+        hasHardwareNotch: Bool,
+        closedSize: CGSize,
+        openSize: CGSize,
+        isExpanded: Bool
+    ) -> CGSize {
+        // A display without a notch keeps the island below the bar, so nothing is reserved there.
+        guard hasHardwareNotch else { return .zero }
+        return isExpanded ? openSize : closedSize
+    }
+
     /// Resolve the zone for one display.
     static func zone(_ input: NotchExclusionInput) -> NotchExclusionZone {
         let frame = input.screenFrame

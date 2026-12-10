@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 /// TH-4 — the Menu Bar & Thaw page.
@@ -22,6 +23,11 @@ struct MenuBarThawSettingsBlock: View {
     @State private var leftLane = "—"
     @State private var rightLane = "—"
     @State private var hasLaneRoom = true
+    /// A `thaw://` action that came back refused. Without this the row did nothing at all: the
+    /// bridge fails closed and returns `false`, and the page threw that answer away.
+    @State private var lastActionFailed = false
+    /// Whether Wijeti owns any surface, so the card can say who keeps the menu bar.
+    @State private var wijetiOwnsASurface = false
 
     private var store: MenuBarThawStore { MenuBarThawStore() }
 
@@ -39,6 +45,25 @@ struct MenuBarThawSettingsBlock: View {
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
             refreshLane()
+        }
+        // The island's own silhouette is part of the lane, so an open panel must move the numbers.
+        .onReceive(LiveActivityFeed.shared.$isNotchExpanded.removeDuplicates()) { _ in
+            refreshLane()
+        }
+        // Installing or quitting Thaw while this page is open changes the card without a reopen.
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in
+            refresh()
+        }
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { _ in
+            refresh()
+        }
+        // A hand-off to Wijeti is a different app taking the desktop; the card says who still owns
+        // the menu bar, and it has to say it the moment the hand-off changes.
+        .onReceive(NotificationCenter.default.publisher(for: .surfaceDelegationChanged)) { _ in
+            refreshWijeti()
+        }
+        .onReceive(DistributedNotificationCenter.default().publisher(for: BridgeContract.wijetiChanged)) { _ in
+            refreshWijeti()
         }
     }
 
@@ -85,13 +110,25 @@ struct MenuBarThawSettingsBlock: View {
             // Groups, profile bindings and bar styling are Thaw's own editors; this page links to
             // them instead of growing a second copy that could disagree (Docs/SETTINGS.md rule 6).
             SettingsButtonRow(Text("Open Thaw Settings")) {
-                ThawBridge.perform(.openSettings)
+                perform(.openSettings)
             }
         }
 
-        SettingsCard(Text("Thaw app")) {
-            SettingsButtonRow(Text("Show hidden items")) {
-                ThawBridge.perform(.toggleHidden)
+        SettingsCard(
+            Text("External apps"),
+            // Two apps meet on this page: Thaw owns hidden menu bar items, Wijeti takes the desktop.
+            // The menu bar is not a Wijeti surface, and the card says so where the hand-off happens.
+            note: wijetiOwnsASurface
+                ? Text("The menu bar stays with KatiKati while Wijeti owns the desktop.")
+                : nil
+        ) {
+            SettingsButtonRow(
+                Text("Show hidden items"),
+                note: lastActionFailed
+                    ? Text("Thaw did not answer. Open Thaw once, then try again.")
+                    : nil
+            ) {
+                perform(.toggleHidden)
             }
         }
     }
@@ -99,7 +136,12 @@ struct MenuBarThawSettingsBlock: View {
     private var installCard: some View {
         // One row for the missing app, not two that each pretend to work. Nothing here calls a
         // `thaw://` URL, because there is nothing to open it, and the row says what is missing.
-        SettingsCard(Text("Thaw app")) {
+        SettingsCard(
+            Text("External apps"),
+            note: wijetiOwnsASurface
+                ? Text("The menu bar stays with KatiKati while Wijeti owns the desktop.")
+                : nil
+        ) {
             SettingsButtonRow(
                 Text("Install Thaw"),
                 note: Text("Hiding and revealing items needs the Thaw app.")
@@ -107,6 +149,15 @@ struct MenuBarThawSettingsBlock: View {
                 ThawBridge.openDownloadPage()
             }
         }
+    }
+
+    /// Sends one documented `thaw://` action and keeps its answer.
+    ///
+    /// A refused URL (Thaw not installed any more, its URI switch off, or the app died as the URL
+    /// arrived) now leaves a note on the row instead of a button that appears to do nothing.
+    private func perform(_ action: ThawAction) {
+        lastActionFailed = !ThawBridge.perform(action)
+        if lastActionFailed { availability = ThawBridge.availability() }
     }
 
     private func laneText(_ width: String) -> some View {
@@ -122,7 +173,14 @@ struct MenuBarThawSettingsBlock: View {
 
     private func refresh() {
         availability = ThawBridge.availability()
+        lastActionFailed = false
+        refreshWijeti()
         refreshLane()
+    }
+
+    /// Any surface handed to Wijeti means the desktop is not ours; the menu bar still is.
+    private func refreshWijeti() {
+        wijetiOwnsASurface = !SurfaceDelegation.delegatedSurfaces().isEmpty
     }
 
     /// Reads the live lanes once. No timer: the readout is refreshed on appear, on a control change and
@@ -135,7 +193,12 @@ struct MenuBarThawSettingsBlock: View {
             return
         }
         let clearance = plan.keepItemsClearOfNotch ? plan.resolvedClearance : 0
-        let zone = MenuBarLaneProbe.zone(on: screen, clearance: clearance)
+        // The island's live state, not a resting guess: an open panel covers more of the bar, and
+        // the readout must print the lanes the gate actually uses.
+        let zone = MenuBarLaneProbe.zone(
+            on: screen,
+            clearance: clearance,
+            islandExpanded: LiveActivityFeed.shared.isNotchExpanded)
         leftLane = zone.leftLane.map { "\(Int($0.width.rounded())) pt" } ?? "—"
         rightLane = zone.rightLane.map { "\(Int($0.width.rounded())) pt" } ?? "—"
         hasLaneRoom = zone.lane(fitting: MenuBarLaneProbe.minimumOwnItemWidth) != nil

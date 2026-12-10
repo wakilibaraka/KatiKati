@@ -11,7 +11,11 @@ enum MenuBarLaneProbe {
     static let minimumOwnItemWidth: CGFloat = 28
 
     /// The lanes the notch and the island leave free on this display.
-    static func zone(on screen: NSScreen, clearance: CGFloat? = nil) -> NotchExclusionZone {
+    ///
+    /// `islandExpanded` is the island's live state: while it is open the panel covers a wider strip,
+    /// so the lanes must be measured against that panel rather than the resting capsule. The gate
+    /// gets the same numbers the readout prints.
+    static func zone(on screen: NSScreen, clearance: CGFloat? = nil, islandExpanded: Bool = false) -> NotchExclusionZone {
         let plan = MenuBarThawStore().load()
         let effectiveClearance = clearance ?? (plan.keepItemsClearOfNotch ? plan.resolvedClearance : 0)
         let menuBarHeight = max(0, screen.frame.maxY - screen.visibleFrame.maxY)
@@ -21,16 +25,17 @@ enum MenuBarLaneProbe {
             auxLeftWidth: screen.auxiliaryTopLeftArea?.width,
             auxRightWidth: screen.auxiliaryTopRightArea?.width,
             menuBarHeight: menuBarHeight)
-        // A display without a notch keeps the island below the bar, so nothing is reserved there.
-        let island = metrics.hasHardwareNotch
-            ? NotchGeometry.closedCapsuleSize(metrics, showsActivity: false)
-            : .zero
+        let island = NotchExclusionGeometry.islandSilhouette(
+            hasHardwareNotch: metrics.hasHardwareNotch,
+            closedSize: NotchGeometry.closedCapsuleSize(metrics, showsActivity: false),
+            openSize: NotchGeometry.openSize,
+            isExpanded: islandExpanded)
         return NotchExclusionGeometry.zone(
             forMetrics: metrics,
             in: screen.frame,
             menuBarHeight: menuBarHeight,
             islandSize: island,
-            islandExpanded: false,
+            islandExpanded: islandExpanded,
             clearance: CGFloat(effectiveClearance))
     }
 

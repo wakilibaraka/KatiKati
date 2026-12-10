@@ -144,6 +144,17 @@ final class MenuBarThawPlanTests: XCTestCase {
 
     // MARK: - Notch clearance
 
+    /// A fresh install ships with the Thaw notch behaviour on: the switch is on and the gap is
+    /// Thaw's own 24 pt. Pinned here because a default that quietly flips is invisible until an item
+    /// sits under the cutout.
+    func testTheNotchKeepoutIsOnForAFreshInstall() {
+        let fresh = MenuBarThawSettings()
+        XCTAssertTrue(fresh.keepItemsClearOfNotch)
+        XCTAssertEqual(fresh.resolvedClearance, 24)
+        XCTAssertTrue(fresh.keepItemsClearOfNotch, "the page switch and the lane probe read this one flag")
+    }
+
+
     /// Thaw decides which items fit with a fixed 24 pt gap. A slider that went below it would place
     /// KatiKati's items where Thaw expects none, so the stored value cannot go below it either.
     func testClearanceStopsAtThawsNotchGap() {

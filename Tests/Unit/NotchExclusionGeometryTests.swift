@@ -93,6 +93,33 @@ final class NotchExclusionGeometryTests: XCTestCase {
         XCTAssertLessThanOrEqual(zone.noGo.maxX, macbook.maxX)
     }
 
+    // MARK: - The silhouette the lane reserves
+
+    /// The lane is measured against what is drawn: the resting capsule, then the open panel. A lane
+    /// measured against the closed capsule while the panel is open is a lane under the panel.
+    func testTheReservedSilhouetteFollowsTheIslandState() {
+        let closed = CGSize(width: 185, height: 32)
+        let open = CGSize(width: 640, height: 236)
+        XCTAssertEqual(
+            NotchExclusionGeometry.islandSilhouette(hasHardwareNotch: true, closedSize: closed, openSize: open, isExpanded: false),
+            closed)
+        XCTAssertEqual(
+            NotchExclusionGeometry.islandSilhouette(hasHardwareNotch: true, closedSize: closed, openSize: open, isExpanded: true),
+            open)
+        XCTAssertEqual(
+            NotchExclusionGeometry.islandSilhouette(hasHardwareNotch: false, closedSize: closed, openSize: open, isExpanded: true),
+            .zero,
+            "no notch, so the island sits below the bar and reserves nothing")
+    }
+
+    func testAnOpenPanelNarrowsTheLanesOfTheSameDisplay() {
+        let resting = NotchExclusionGeometry.zone(macbookInput(island: CGSize(width: 185, height: 32)))
+        let open = NotchExclusionGeometry.zone(
+            macbookInput(island: CGSize(width: 640, height: 236), expanded: true))
+        XCTAssertGreaterThan(open.rightLane?.lowerX ?? 0, resting.rightLane?.lowerX ?? 0)
+        XCTAssertLessThan(open.rightLane?.width ?? .infinity, resting.rightLane?.width ?? 0)
+    }
+
     // MARK: - App menus wrapping past the notch
 
     func testMenusWrappingPastTheNotchLeaveNoLeftLane() {

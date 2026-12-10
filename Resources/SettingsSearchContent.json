@@ -62,7 +62,7 @@
     {"label": "Readings in Settings"},
     {"label": "Groups & Profiles"},
     {"label": "Open Thaw Settings"},
-    {"label": "Thaw app"},
+    {"label": "External apps"},
     {"label": "Show hidden items"},
     {"label": "Install Thaw", "captions": ["Hiding and revealing items needs the Thaw app."]}
   ],
