@@ -523,7 +523,11 @@ struct MissionControlNaming: Codable, Equatable, Sendable {
         showsWindowTitle = try container.decodeIfPresent(Bool.self, forKey: .showsWindowTitle) ?? true
         let storedKeyboard = try container.decodeIfPresent(Bool.self, forKey: .keyboardEnabled)
         keyboardEnabled = storedKeyboard ?? false
-        navigationEnabled = try container.decodeIfPresent(Bool.self, forKey: .navigationEnabled) ?? false
+        // A blob written before MC-12 has no navigation key. Keep the deliberate reset for filter
+        // (MC-11), but migrate navigation so a user who had keyboard control on keeps Tab/Return/
+        // Escape instead of silently losing it. An explicit `false` written afterwards is kept.
+        navigationEnabled = try container.decodeIfPresent(Bool.self, forKey: .navigationEnabled)
+            ?? (storedKeyboard ?? false)
         filterEnabled = storedKeyboard == nil
             ? false
             : (try container.decodeIfPresent(Bool.self, forKey: .filterEnabled) ?? false)

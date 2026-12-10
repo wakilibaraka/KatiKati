@@ -6684,6 +6684,7 @@ screen and badges must not collide. Bug fix only — no new settings, no default
 |---|---|---|
 | **PHN-1…5** — Pause / Hydrate / PingPlace, every wellness helper default-on | `3ed09b3b` | full `xcodebuild test` green (73 targeted + full suite), localization / debug-switch / availability gates, live screenshots of the wings and the zone grid |
 | **MC-12** — Mission Control keyboard control split into opt-ins (other session's slice, finished, repaired and committed here) | `428612b2` | full suite green, incl. 6 new `MissionControlModelTests` |
+| **MC-13** — Legacy navigation migration: pre-MC-12 blobs with keyboard control on migrate `navigationEnabled` on, filter stays off; explicit choices preserved | (this slice) | 22 `MissionControlModelTests` green |
 | **MC-A/MC-B** — overlay teardown on exit, fail-closed detection, tint budget, one packed badge per app | `e13af5b2` | 66 focused tests green (six `SpaceSwitchPlan`/`MissionControl*` classes), localization / debug-switch gates and `git diff --check` clean; live keyboard and pointer open/close ×3 leaving zero overlay panels, six overlapping windows in `build/shots/mc6-*.png` |
 | **Edge deck hydration wave** — Reduce Motion + Smart Pause hold it flat | `131c8cae` | Debug build + availability gate green; the Reduce-Motion branch is compiled but was not seen on screen |
 | **LANES.md** claim lines (PHN, MC-12) with their hot-file touches, plus the live-check note | `131c8cae` | — |
@@ -6702,9 +6703,9 @@ screen and badges must not collide. Bug fix only — no new settings, no default
    MC-12) — `git worktree remove build/mc12` once nothing is running there. `origin/claude/project-thread-cz5nok`
    is superseded by newer commits in main; `origin/claude/release-beta-4` is a stale 0.17.0 beta 4 note that would
    downgrade the project version if merged. Both are safe to delete deliberately, not to merge.
-6. **One open decision:** `MissionControlNaming.navigationEnabled` decodes as `false` for blobs written before
-   MC-12, so a user who had keyboard control on now sees the master switch on with both sub-switches off.
-   Migrate it from `keyboardEnabled`, or keep the deliberate reset?
+6. **Resolved 2026-11-22 (MC-13):** `MissionControlNaming.navigationEnabled` now migrates from a legacy
+   `keyboardEnabled: true` blob when the navigation key is absent, so existing users keep Tab/Return/Escape,
+   while filter keeps MC-11's deliberate reset. An explicit `false` written afterwards is respected.
 
 ## ST — Smart Tasks hub, read-only audit (2026-11-22)
 

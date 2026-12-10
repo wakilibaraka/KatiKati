@@ -140,6 +140,28 @@ final class MissionControlModelTests: XCTestCase {
         XCTAssertFalse(reloaded.filterEnabled)
     }
 
+    func testLegacyKeyboardControlMigratesNavigationOnButFilterStaysOff() throws {
+        // A blob saved with keyboard control on before MC-12 split navigation out: the navigation key
+        // is absent, so navigation migrates on, while filter keeps MC-11's deliberate reset.
+        let legacy = """
+        {"spaceLabels":{},"showsSpaceTitles":true,"showsWindowBadges":true,
+        "showsAppIcon":true,"showsWindowTitle":true,"keyboardEnabled":true}
+        """
+        let decoded = try JSONDecoder().decode(MissionControlNaming.self, from: Data(legacy.utf8))
+        XCTAssertTrue(decoded.keyboardEnabled)
+        XCTAssertTrue(decoded.navigationEnabled)
+        XCTAssertFalse(decoded.filterEnabled)
+
+        // A later explicit "navigation off" is respected, not overwritten by the migration.
+        let explicit = """
+        {"spaceLabels":{},"showsSpaceTitles":true,"showsWindowBadges":true,
+        "showsAppIcon":true,"showsWindowTitle":true,"keyboardEnabled":true,"navigationEnabled":false}
+        """
+        let off = try JSONDecoder().decode(MissionControlNaming.self, from: Data(explicit.utf8))
+        XCTAssertTrue(off.keyboardEnabled)
+        XCTAssertFalse(off.navigationEnabled)
+    }
+
     func testFilterAloneDoesNotCountAsFragileUntilTheMasterIsOn() {
         var naming = MissionControlNaming(keyboardEnabled: false, navigationEnabled: false)
         naming.filterEnabled = true
