@@ -585,12 +585,12 @@ struct SettingsMissionControlPane: View {
     }
 
     private var statusCard: some View {
-        SettingsCard(Text(verbatim: "Mission Control (Experimental)")) {
-            SettingsNote(Text(verbatim: "Experimental. The overlay reads undocumented WindowServer/overview behaviour and has only been verified on one display without Stage Manager. Keyboard navigation, type-to-filter, hover key shortcuts and the border overlay are off by default; naming, colours and mouse/window actions do not depend on them."))
+        SettingsCard(Text("Mission Control (Experimental)")) {
+            SettingsNote(Text("Experimental. The overlay reads undocumented WindowServer/overview behaviour and has only been verified on one display without Stage Manager. Keyboard navigation, type-to-filter, hover key shortcuts and the border overlay are off by default; naming, colours and mouse/window actions do not depend on them."))
             if let fragileSummary {
                 SettingsDivider()
-                SettingsNote(Text(verbatim: "Experimental paths are on: \(fragileSummary). These can misbehave while Mission Control owns the keyboard or when a macOS update changes the overview."))
-                SettingsButtonRow(Text(verbatim: "Turn off all experimental paths")) {
+                SettingsNote(Text("Experimental paths are on:") + Text(verbatim: " \(fragileSummary). ") + Text("These can misbehave while Mission Control owns the keyboard or when a macOS update changes the overview."))
+                SettingsButtonRow(Text("Turn off all experimental paths")) {
                     configuration.naming.keyboardEnabled = false
                     configuration.naming.navigationEnabled = false
                     configuration.naming.filterEnabled = false
@@ -643,8 +643,8 @@ struct SettingsMissionControlPane: View {
     /// folklore: several Mission Control tools died on SIP-off injection, while the survivors act only
     /// through Accessibility and Apple's own shortcuts.
     private var researchNote: some View {
-        SettingsCard(Text(verbatim: "Why experimental?")) {
-            SettingsNote(Text(verbatim: "A narrow action layer on top of Mission Control is proven — Mission Control Plus and the open-source CloseUp both do it through Accessibility and have survived macOS updates. Products that injected code into the Dock or required disabling SIP (TotalSpaces) did not survive Apple Silicon. Stable Space names need private WindowServer calls and cannot ship in the App Store. KatiKati therefore never injects, never asks for SIP changes, keeps the fragile keyboard/filter paths opt-in, and labels this section experimental."))
+        SettingsCard(Text("Why experimental?")) {
+            SettingsNote(Text("A narrow action layer on top of Mission Control is proven — Mission Control Plus and the open-source CloseUp both do it through Accessibility and have survived macOS updates. Products that injected code into the Dock or required disabling SIP (TotalSpaces) did not survive Apple Silicon. Stable Space names need private WindowServer calls and cannot ship in the App Store. KatiKati therefore never injects, never asks for SIP changes, keeps the fragile keyboard/filter paths opt-in, and labels this section experimental."))
         }
     }
 
@@ -706,19 +706,19 @@ struct SettingsMissionControlPane: View {
             SettingsToggleRow(Text("Space titles"), isOn: bind(\.naming.showsSpaceTitles),
                               note: Text("A pill at the top of the overview with this Space's name and its position."))
             SettingsDivider()
-            SettingsToggleRow(Text(verbatim: "Keyboard control (experimental)"), isOn: bind(\.naming.keyboardEnabled),
-                              note: Text(verbatim: "Master opt-in, off by default. Needs Input Monitoring, and Mission Control does not forward every key to a background app; the overlay still works with the mouse. Choose which keyboard paths below, and note that the hover shortcuts further down are inert unless this switch is on."))
+            SettingsToggleRow(Text("Keyboard control (experimental)"), isOn: bind(\.naming.keyboardEnabled),
+                              note: Text("Master opt-in, off by default. Needs Input Monitoring, and Mission Control does not forward every key to a background app; the overlay still works with the mouse. Choose which keyboard paths below, and note that the hover shortcuts further down are inert unless this switch is on."))
             if configuration.naming.keyboardEnabled {
                 SettingsDivider()
-                SettingsToggleRow(Text(verbatim: "Keyboard navigation"), isOn: bind(\.naming.navigationEnabled),
-                                  note: Text(verbatim: "Tab and the arrow keys move the keyboard target, Return raises it, Escape clears the filter or leaves the overview."))
+                SettingsToggleRow(Text("Keyboard navigation"), isOn: bind(\.naming.navigationEnabled),
+                                  note: Text("Tab and the arrow keys move the keyboard target, Return raises it, Escape clears the filter or leaves the overview."))
                 SettingsDivider()
                 SettingsToggleRow(Text("Filter while typing"), isOn: bind(\.naming.filterEnabled),
-                                  note: Text(verbatim: "Letters narrow the overview. Off by default even when keyboard control is on."))
+                                  note: Text("Letters narrow the overview. Off by default even when keyboard control is on."))
             }
             SettingsDivider()
             SettingsToggleRow(Text("Window badges"), isOn: bind(\.naming.showsWindowBadges),
-                              note: Text(verbatim: "The app icon, app name and window title drawn next to each thumbnail."))
+                              note: Text("The app icon, app name and window title drawn next to each thumbnail."))
             SettingsDivider()
             SettingsRowPair {
                 SettingsToggleRow(Text("App name in badge"), isOn: bind(\.naming.showsAppIcon))
@@ -1090,7 +1090,7 @@ struct SettingsMissionControlPane: View {
             SettingsToggleRow(Text("Show the cluster only while hovering"), isOn: bind(\.actions.buttons.showsOnHover))
             SettingsDivider()
             SettingsToggleRow(Text("Hover keyboard shortcuts"), isOn: bind(\.actions.hoverKeys.isEnabled),
-                              note: Text("The keys act on the window under the pointer without leaving the overview. A shortcut is taken only with exactly these modifiers, so the app's own ⌘⇧ shortcuts still work."))
+                              note: Text("The keys act on the window under the pointer without leaving the overview. Off by default, and inert unless Keyboard control is also on; a shortcut is taken only with exactly these modifiers, so the app's own ⌘⇧ shortcuts still work."))
             if configuration.actions.hoverKeys.isEnabled {
                 SettingsDivider()
                 Text("Modifiers")
