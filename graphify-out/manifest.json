@@ -11969,9 +11969,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/MenuBarThawPlanTests.swift": {
-    "mtime": 1796929274.731923,
-    "seen": 1796929290.3157701,
-    "ast_hash": "4a212730b2e5760307476474691c5394",
+    "mtime": 1796930248.7974207,
+    "seen": 1796930439.0644548,
+    "ast_hash": "b4932c8b19dbf9c622475fafef60c875",
     "semantic_hash": ""
   },
   "Tests/Unit/NotchExclusionGeometryTests.swift": {
@@ -11987,15 +11987,15 @@
     "semantic_hash": ""
   },
   "Core/Support/MenuBarMetricGate.swift": {
-    "mtime": 1796929449.4238777,
-    "seen": 1796929663.459638,
-    "ast_hash": "2172ca7c18f851631e3dc31e59714800",
+    "mtime": 1796930246.2406662,
+    "seen": 1796930439.0640068,
+    "ast_hash": "4219628f6f73bb5ba72d2e4ef5ad6e8e",
     "semantic_hash": ""
   },
   "Tests/Unit/MenuBarCapacityParityTests.swift": {
-    "mtime": 1796929274.1545637,
-    "seen": 1796929663.463694,
-    "ast_hash": "75b1284aa837d22dfc184838fcfa14a0",
+    "mtime": 1796930247.0916178,
+    "seen": 1796930439.064451,
+    "ast_hash": "aa36c5105b37b5371893d2fc1ff4e51c",
     "semantic_hash": ""
   },
   "Tests/Unit/MenuBarMetricGateTests.swift": {
