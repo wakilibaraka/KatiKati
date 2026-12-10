@@ -20,10 +20,6 @@ enum ThawAction: String, CaseIterable, Sendable {
     case authorize
 
     var url: URL { URL(string: "thaw://\(rawValue)")! }
-
-    /// Every action that only changes Thaw's own presentation. The settings mutators are absent by
-    /// design; a caller cannot ask this enum for them.
-    var isReadOnlyPresentationAction: Bool { true }
 }
 
 enum ThawAvailability: Equatable, Sendable {
