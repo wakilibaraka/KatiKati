@@ -1146,9 +1146,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/SettingsTilingPane.swift": {
-    "mtime": 1796931594.9930117,
-    "seen": 1796931911.044895,
-    "ast_hash": "bb68be6c7b0d4521a12fae4e2065b49b",
+    "mtime": 1796936526.668176,
+    "seen": 1796936865.257588,
+    "ast_hash": "f25bcab9b432c9f926cc741d7cc5d0b2",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsWindowView.swift": {
@@ -6785,9 +6785,9 @@
     "semantic_hash": "104698c8bb88a437a2a23865ed6dd16c"
   },
   "Core/Support/SpaceSwitchPlan.swift": {
-    "mtime": 1796929238.2506125,
-    "seen": 1796929290.315017,
-    "ast_hash": "d6879dbcb905143272809fcbbc5013c6",
+    "mtime": 1796936486.4331992,
+    "seen": 1796936865.2595148,
+    "ast_hash": "463092efbfd209345156fb3516f71c9a",
     "semantic_hash": ""
   },
   "Platform/CoreGraphics/DockSwipeEventPoster.swift": {
@@ -11945,9 +11945,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/MenuBarThawSettingsBlock.swift": {
-    "mtime": 1796931962.5462084,
-    "seen": 1796935359.848674,
-    "ast_hash": "70b03e410db2952e99111d80c3b986bf",
+    "mtime": 1796936704.317428,
+    "seen": 1796936865.257397,
+    "ast_hash": "467b2135212ecca627ab128b2c44ca1e",
     "semantic_hash": ""
   },
   "Core/Support/MenuBarThawPlan.swift": {
@@ -11963,9 +11963,9 @@
     "semantic_hash": ""
   },
   "Platform/Thaw/ThawBridge.swift": {
-    "mtime": 1796929453.1961374,
-    "seen": 1796929663.461001,
-    "ast_hash": "a7602465fd1aaec08f2073f1c0d71b1a",
+    "mtime": 1796936714.9197001,
+    "seen": 1796936865.259872,
+    "ast_hash": "501661c043cb660dd65cbd9827378a13",
     "semantic_hash": ""
   },
   "Tests/Unit/MenuBarThawPlanTests.swift": {
@@ -12011,9 +12011,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Settings/MissionControlSurface.swift": {
-    "mtime": 1796933309.515225,
-    "seen": 1796935359.8487418,
-    "ast_hash": "2b295e75fbd16c06649b43cc3baa94f0",
+    "mtime": 1796936545.7175164,
+    "seen": 1796936865.2575412,
+    "ast_hash": "1bc617d464fd4817c04291a672915321",
     "semantic_hash": ""
   }
 }
