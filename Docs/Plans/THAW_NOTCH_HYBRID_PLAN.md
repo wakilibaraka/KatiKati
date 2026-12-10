@@ -305,3 +305,50 @@ gains `("MenuBarThawSettingsBlock.swift",)` and the regenerated
 | TH-3c | item engine | unscheduled | own plan |
 | TH-4 | page + search route + `live_check_settings_tabs.py` | ~300 | `--test`, `--check-signing`, `check_debug_switches.py` |
 | TH-5 | 12-locale strings, `NOTICE`, all gates | ~300 | every gate above |
+
+---
+
+## 9. Delivery record (2026-12-10)
+
+| Slice | State | Where |
+| --- | --- | --- |
+| TH-1 | done | this file, audit from `/tmp/Thaw-ref` at `main` |
+| TH-2 | done | `Core/Support/NotchExclusionGeometry.swift`, `Tests/Unit/NotchExclusionGeometryTests.swift` (15 tests) |
+| TH-2 wiring | done | `MenuBarLaneProbe` + `MenuBarSystemItem.apply()` gate (no metric item is created without a usable lane); `NotchPanelController.exclusionZone`; live readout on the page |
+| TH-3a | done | `Core/Support/MenuBarThawPlan.swift`, `Tests/Unit/MenuBarThawPlanTests.swift` (10 tests) |
+| TH-3b | done | `Platform/Thaw/ThawBridge.swift`, `Tests/Unit/ThawBridgeTests.swift` (4 tests) |
+| TH-3c | deferred by this plan | item-moving engine; no code written |
+| TH-4 | done | `SettingsTab.menuBar` retitled "Menu Bar & Thaw" + search terms, `MenuBarThawSettingsBlock.swift`, `Scripts/generate_settings_search.py` route, regenerated `Resources/SettingsSearchContent.json`, `SettingsSearchIndex` terms |
+| TH-5 | done | 18 new keys × 12 locales (3124 keys total), old title key removed, Thaw section appended to `NOTICE` |
+
+Checks run: `xcodebuild test` for the four suites (37 tests, 0 failures), `check_localization.py`
+(3124 keys × 12 languages, green), `check_debug_switches.py` (green), `check_input_hygiene.py`
+(green), `check_availability_warnings.py` on the test log (green), `Scripts/build_and_run.sh --test`
+(full suite) and `--check-signing`.
+
+Deliberate limits, stated in the code:
+
+- The primary status item (`StatusMenuController`) is **not** hidden when no lane fits. It is the
+  only way into Settings besides a hotkey, and its square icon sits at the right edge, inside the
+  right lane by construction. Only the optional metric items are gated, because hiding them costs a
+  readout and hiding the primary item costs the app.
+- The lane model describes the **resting** island. An open island covers the bar, so the bar's own
+  layout is unchanged while it is open; the zone is recomputed on display change and on demand, not
+  per frame, to keep idle cost at zero.
+- `thaw://` writes are absent on purpose (see `ThawBridge.swift` and `NOTICE`).
+- Livecheck on the MacBook (items never under the cutout, lanes on the external display, hot-plug)
+  was **not** performed in this pass.
+
+`Scripts/live_check_settings_tabs.py` reads its tab list from `SettingsTab.swift`, so the retitled
+page is covered without editing the script; it was not run in this pass (it needs a free app
+instance and Accessibility for the terminal).
+
+### Honesty pass (2026-12-10, after review)
+
+The page shipped with reveal, rehide and Zen controls that nothing read: `MenuBarThawPlan` stores
+them, but no engine consumes them yet, so the switches changed nothing. They are gone from
+`MenuBarThawSettingsBlock` and their 11 catalog keys were removed. `MenuBarThawPlan` keeps the model
+and its tests for the slice that will read it; the page draws only the notch-clearance rows (which
+drive `MenuBarLaneProbe` and the metric-item gate), the Thaw settings link and the `thaw://` actions.
+`NotchPanelController.exclusionZone` is removed too: nothing consumed it, and the lane probe computes
+the same zone on demand.
