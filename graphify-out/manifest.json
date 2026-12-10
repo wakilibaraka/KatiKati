@@ -288,8 +288,8 @@
     "semantic_hash": "46b031a23b71f21274e605b24b2661b8"
   },
   "App/Composition/MenuBarSystemItem.swift": {
-    "mtime": 1796912884.4850938,
-    "seen": 1796914090.929311,
+    "mtime": 1796929261.8494523,
+    "seen": 1796929290.3144739,
     "ast_hash": "e432dfba444ba231f89553bb1cbfde3e",
     "semantic_hash": ""
   },
@@ -6785,10 +6785,10 @@
     "semantic_hash": "104698c8bb88a437a2a23865ed6dd16c"
   },
   "Core/Support/SpaceSwitchPlan.swift": {
-    "mtime": 1795342323.2036216,
-    "seen": 1796236617.652947,
-    "ast_hash": "b8d78b2f8870880a4ea0aff40526c162",
-    "semantic_hash": "b8d78b2f8870880a4ea0aff40526c162"
+    "mtime": 1796929238.2506125,
+    "seen": 1796929290.315017,
+    "ast_hash": "d6879dbcb905143272809fcbbc5013c6",
+    "semantic_hash": ""
   },
   "Platform/CoreGraphics/DockSwipeEventPoster.swift": {
     "mtime": 1792973363.1975882,
@@ -6797,10 +6797,10 @@
     "semantic_hash": "69687739fe16ce5d4186db532f96d77d"
   },
   "Tests/Unit/SpaceSwitchPlanTests.swift": {
-    "mtime": 1795342439.9572988,
-    "seen": 1796236617.654048,
-    "ast_hash": "e99e49159537d88843da68e1d972338c",
-    "semantic_hash": "e99e49159537d88843da68e1d972338c"
+    "mtime": 1796929238.253493,
+    "seen": 1796929290.315867,
+    "ast_hash": "0168e0aa76455b24fea920368b7686f3",
+    "semantic_hash": ""
   },
   "App/Composition/DriveMenuBarItem.swift": {
     "mtime": 1795444268.3141034,
@@ -11945,33 +11945,33 @@
     "semantic_hash": ""
   },
   "App/Scenes/MenuBarThawSettingsBlock.swift": {
-    "mtime": 1796914274.1111777,
-    "seen": 1796915416.2297652,
-    "ast_hash": "29f74df1fcb3b7cf39c4ad6951e5e46c",
+    "mtime": 1796929272.0125139,
+    "seen": 1796929290.314661,
+    "ast_hash": "aab7a03f319f527677b771dba83c3249",
     "semantic_hash": ""
   },
   "Core/Support/MenuBarThawPlan.swift": {
-    "mtime": 1796913256.5517464,
-    "seen": 1796914090.935296,
+    "mtime": 1796929261.8500805,
+    "seen": 1796929290.314933,
     "ast_hash": "9ab3a379c31a1942a5724d8b26ec7640",
     "semantic_hash": ""
   },
   "Core/Support/NotchExclusionGeometry.swift": {
-    "mtime": 1796912695.9635694,
-    "seen": 1796914090.935334,
+    "mtime": 1796929261.8505104,
+    "seen": 1796929290.314942,
     "ast_hash": "707237bdb7456663389ffe1d13ebe8f2",
     "semantic_hash": ""
   },
   "Platform/Thaw/ThawBridge.swift": {
-    "mtime": 1796913155.7513146,
-    "seen": 1796914090.936401,
+    "mtime": 1796929261.8508112,
+    "seen": 1796929290.315234,
     "ast_hash": "cb7bf62d92dbdb5c5d4d0e1682225d3a",
     "semantic_hash": ""
   },
   "Tests/Unit/MenuBarThawPlanTests.swift": {
-    "mtime": 1796913744.022781,
-    "seen": 1796914090.937081,
-    "ast_hash": "a5e547fea7f929b923d5d66dfc68d519",
+    "mtime": 1796929274.731923,
+    "seen": 1796929290.3157701,
+    "ast_hash": "4a212730b2e5760307476474691c5394",
     "semantic_hash": ""
   },
   "Tests/Unit/NotchExclusionGeometryTests.swift": {
