@@ -46,6 +46,15 @@ Read-only AppKit and Core Graphics observation on 2026-12-02 from the running pr
 
 Implemented the four-card Focus reflow and a paging fallback below the fit floor. Tools scroll mode leaves horizontal gestures with the scroll view. Arrow Paging exposes Previous and Next labels, and Compact Settings and shelf names resolve through all 12 catalog locales. The original findings above describe the audited baseline. The focused run passed 84 tests across layout, gestures, registry, environment and window transitions. Localization, debug-switch and FunNotch static checks passed. Live four-card, gesture, VoiceOver, Settings and LG acceptance are still open.
 
+### NP‑R2–R5 receipt (2026-12-10)
+
+- NP‑R2 `45df501b`: pure `NotchDashboardFit`/`NotchPageChrome`; Spacious home has no ScrollView; page icons chosen by measured width. 79 tests green.
+- NP‑R3 `eabdbc7e`: skip step 5/10/15 (default 10), Shuffle/Repeat via MediaRemote adapter with AppleScript fallback; hidden when no mode. 8 keys × 12 locales.
+- NP‑R4 `aabfbf89`: deterministic `MissingArtwork` (palette, monogram, 4 motifs) replaces the bare turntable fallback on every surface.
+- NP‑R5: card token unified in `NotchHomeView`. 12 gate suites 197 tests, 0 failures; `build_and_run.sh --test` 4668 tests, 2 skipped, 0 failures; `--check-signing` exit 0; four static checks exit 0.
+- Live (Spacious 820×292, real `~/Music` tracks in Music.app): two-row dashboard, no scroll, 7 icons, no-art sleeves "GG"/"GI"/"KF", 10 s and 5 s skip glyphs. Evidence: `Docs/Plans/NotchPresetEvidence/live/np-r/`.
+- Not verified: pointer-driven skip/shuffle/repeat clicks, `repeat.1` glyph, Spotify, hot-plug. Adapter `get` reports no shuffle/repeat for Music.app; controls rely on the 2 s AppleScript fallback.
+
 ### NP‑R1 · Probe audit receipt (2026-12-10)
 
 - Confirmed no audio probe file exists anywhere in the repository (`git ls-files` contains only Swift probe sources/tests; zero audio files or `project.pbxproj` media probe entries; zero `build/live-check/*probe*` outputs remained). `Scripts/` sources kept untouched.

@@ -117,7 +117,7 @@ struct NotchHomeView: View {
             }
             .background {
                 workspaceScene
-                    .clipShape(RoundedRectangle(cornerRadius: NotchLayoutSpec.cardRadius))
+                    .clipShape(RoundedRectangle(cornerRadius: NotchDesignSpec.cardCornerRadius, style: .continuous))
                     .accessibilityHidden(true)
             }
         case .lintel:
@@ -180,7 +180,7 @@ struct NotchHomeView: View {
         NotchMusicPanel(feed: feed, isIdle: (feed.nowPlayingState.title ?? "").isEmpty, compact: true) {
             openDetails(.audioDeck)
         }
-        .padding(NotchLayoutSpec.cardPadding)
+        .padding(NotchDesignSpec.cardPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .notchCard()
     }
@@ -200,14 +200,14 @@ struct NotchHomeView: View {
             NotchMusicPanel(feed: feed, isIdle: (feed.nowPlayingState.title ?? "").isEmpty, compact: true) {
                 openDetails(.audioDeck)
             }
-                .padding(NotchLayoutSpec.cardPadding)
+                .padding(NotchDesignSpec.cardPadding)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .notchCard()
             if showsCalendar {
                 NotchCalendarPanel(calendar: ProductivityServices.shared.calendar) {
                     openDetails(.calendar)
                 }
-                    .padding(NotchLayoutSpec.cardPadding)
+                    .padding(NotchDesignSpec.cardPadding)
                     .frame(width: NotchLayoutSpec.calendarColumnWidth, alignment: .leading)
                     .frame(maxHeight: .infinity, alignment: .topLeading)
                     .notchCard()
