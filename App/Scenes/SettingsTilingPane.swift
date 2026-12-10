@@ -549,6 +549,7 @@ struct SettingsMissionControlPane: View {
 
     var body: some View {
         SettingsPane {
+            previewCard
             switch section {
             case .names: namingCard
             case .framing: framingCard; presentationCard
@@ -566,6 +567,25 @@ struct SettingsMissionControlPane: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: MissionControlSettings.changedNotification)) { _ in
             configuration = MissionControlSettings.load()
+        }
+    }
+
+    // MARK: Preview
+
+    /// The same `MissionControlSurface` the live overlay uses, always visible in the pane even when the
+    /// optional stage is off. Appearance, badge, border, colour and placement edits redraw it immediately.
+    private var previewCard: some View {
+        SettingsCard(Text("Live preview")) {
+            MissionControlPreview(configuration: configuration)
+                .frame(height: 220)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(.white.opacity(0.18), lineWidth: 1)
+                )
+                .allowsHitTesting(false)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Live preview"))
         }
     }
 
@@ -1213,6 +1233,75 @@ private extension Color {
             green: Double(resolved.greenComponent),
             blue: Double(resolved.blueComponent),
             alpha: Double(resolved.alphaComponent)
+        )
+    }
+}
+
+/// Inline Mission Control preview for the Settings pane. It uses the same `MissionControlSurface` as
+/// the live overlay, so the card cannot show a look the overlay does not draw.
+private struct MissionControlPreview: View {
+    var configuration: MissionControlConfiguration
+    @State private var hoveredID: MissionControlWindowFrame.ID? = 2
+
+    private var sampleFrames: [MissionControlWindowFrame] {
+        [
+            frame(1, app: "Safari", title: "Release notes", x: 0.05, y: 0.14, w: 0.41, h: 0.35,
+                  focused: true, bundle: "com.apple.Safari"),
+            frame(2, app: "Xcode", title: "KatiKati", x: 0.53, y: 0.08, w: 0.40, h: 0.37,
+                  bundle: "com.apple.dt.Xcode"),
+            frame(3, app: "Terminal", title: "swift test", x: 0.08, y: 0.58, w: 0.37, h: 0.30,
+                  bundle: "com.apple.Terminal"),
+            frame(4, app: "Slack", title: "Design", x: 0.52, y: 0.55, w: 0.35, h: 0.31,
+                  state: .minimized, bundle: "com.tinyspeck.slackmacgap")
+        ]
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack {
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.10, green: 0.14, blue: 0.24),
+                        Color(red: 0.22, green: 0.16, blue: 0.30)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                MissionControlSurface(
+                    frames: sampleFrames.map { offset($0, in: proxy.size) },
+                    configuration: configuration,
+                    hoveredID: hoveredID,
+                    focusedID: 1,
+                    spaceTitle: configuration.naming.spaceTitle(forSpaceID: "preview", index: 2),
+                    spaceAccent: configuration.colouring.accent(forSpaceID: "preview"),
+                    showsButtons: true
+                )
+                .padding(12)
+            }
+        }
+    }
+
+    private func frame(
+        _ id: UInt32, app: String, title: String,
+        x: Double, y: Double, w: Double, h: Double,
+        state: MissionControlWindowState = .standard,
+        focused: Bool = false, bundle: String?
+    ) -> MissionControlWindowFrame {
+        MissionControlWindowFrame(
+            id: id, bundleID: bundle, appName: app, title: title,
+            frame: CGRect(x: x, y: y, width: w, height: h),
+            state: state, isFocused: focused
+        )
+    }
+
+    private func offset(_ frame: MissionControlWindowFrame, in size: CGSize) -> MissionControlWindowFrame {
+        MissionControlWindowFrame(
+            id: frame.id, bundleID: frame.bundleID, appName: frame.appName, title: frame.title,
+            frame: CGRect(
+                x: frame.frame.minX * size.width, y: frame.frame.minY * size.height,
+                width: frame.frame.width * size.width, height: frame.frame.height * size.height
+            ),
+            state: frame.state, isFocused: frame.isFocused
         )
     }
 }
