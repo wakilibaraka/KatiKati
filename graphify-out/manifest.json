@@ -9887,68 +9887,68 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchDialView.swift": {
-    "mtime": 1796211393.2305548,
-    "seen": 1796236617.652135,
+    "mtime": 1796912209.0609367,
+    "seen": 1796912379.33249,
     "ast_hash": "76bf2d582718ffd09bbee8d096ce45c9",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchEarStrip.swift": {
-    "mtime": 1796500844.3979263,
-    "seen": 1796502476.819029,
+    "mtime": 1796912209.0611506,
+    "seen": 1796912379.332493,
     "ast_hash": "8068b58bb89404f99858d8d4777b3cd0",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchPixelWeather.swift": {
-    "mtime": 1796207584.3076172,
-    "seen": 1796236617.652139,
+    "mtime": 1796912209.0612817,
+    "seen": 1796912379.3324952,
     "ast_hash": "fdf9b03991a549a52d6c543177a7d2d8",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchSettingsRows.swift": {
-    "mtime": 1796203930.3928392,
-    "seen": 1796236617.652141,
+    "mtime": 1796912209.0613856,
+    "seen": 1796912379.332497,
     "ast_hash": "168b54fbaa4eaa5314ccae4cd672c741",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchShellView.swift": {
-    "mtime": 1796299607.4445248,
-    "seen": 1796299775.69413,
+    "mtime": 1796912209.061645,
+    "seen": 1796912379.332499,
     "ast_hash": "8b182771f82d46ea0ee86c101acde609",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchTheme.swift": {
-    "mtime": 1796206772.2241232,
-    "seen": 1796236617.6521459,
+    "mtime": 1796912209.061743,
+    "seen": 1796912379.3325021,
     "ast_hash": "ed4f9304dc3028259f875e45aa568e49",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchTiles.swift": {
-    "mtime": 1796298772.3619585,
-    "seen": 1796298828.1253388,
+    "mtime": 1796912209.0618808,
+    "seen": 1796912379.332504,
     "ast_hash": "e571e3865bc541404188eba10df7cf49",
     "semantic_hash": ""
   },
   "Core/Support/FunNotch/FunNotchDial.swift": {
-    "mtime": 1796203029.0329916,
-    "seen": 1796236617.6526852,
+    "mtime": 1796912209.0620883,
+    "seen": 1796912379.333079,
     "ast_hash": "0b3c1e080b92f0ff7cc99745a3fde3eb",
     "semantic_hash": ""
   },
   "Core/Support/FunNotch/FunNotchEarWidgets.swift": {
-    "mtime": 1796203028.5548172,
-    "seen": 1796236617.652687,
+    "mtime": 1796912209.0621917,
+    "seen": 1796912379.333081,
     "ast_hash": "e76becf52e1feab054d97b2aac92d0c9",
     "semantic_hash": ""
   },
   "Core/Support/FunNotch/FunNotchFocus.swift": {
-    "mtime": 1796203060.4639027,
-    "seen": 1796236617.65269,
+    "mtime": 1796912209.0622926,
+    "seen": 1796912379.333083,
     "ast_hash": "40bcb2f8fe164357f9d36edf96f6acd9",
     "semantic_hash": ""
   },
   "Core/Support/FunNotch/FunNotchGridLayout.swift": {
-    "mtime": 1796211174.24932,
-    "seen": 1796236617.652692,
+    "mtime": 1796912209.0624185,
+    "seen": 1796912379.3330848,
     "ast_hash": "1b001ca32632b349e6f88873a2b4f323",
     "semantic_hash": ""
   },
@@ -11936,6 +11936,12 @@
     "mtime": 1796855753.8002107,
     "seen": 1796855863.277246,
     "ast_hash": "6e9eb9e4b4c971829647c0cf47ca655c",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/THAW_NOTCH_HYBRID_PLAN.md": {
+    "mtime": 1796912343.5090451,
+    "seen": 1796912379.33614,
+    "ast_hash": "8ffd9dfab78079c1957bbf9c9febe732",
     "semantic_hash": ""
   }
 }
