@@ -198,6 +198,26 @@ struct MenuBarThawSettings: Codable, Equatable, Sendable {
 
     var resolvedRehideInterval: Double { Self.clampedInterval(rehideInterval) }
 
+    /// The clearance slider's range, in points. It starts at Thaw's own notch gap and not below it:
+    /// both apps must agree on how much of the bar is off limits (§7 of the hybrid plan).
+    static let clearanceRange = Double(NotchExclusionGeometry.minimumClearance)...Double(NotchExclusionGeometry.maximumClearance)
+
+    static func clampedClearance(_ points: Double) -> Double {
+        guard points.isFinite else { return Double(NotchExclusionGeometry.defaultClearance) }
+        return min(max(points, clearanceRange.lowerBound), clearanceRange.upperBound)
+    }
+
+    var resolvedClearance: Double { Self.clampedClearance(notchClearance) }
+
+    /// Idempotent write: a value inside the range that matches the stored one writes nothing.
+    @discardableResult
+    mutating func setNotchClearance(_ points: Double) -> Bool {
+        let next = Self.clampedClearance(points)
+        guard next != notchClearance else { return false }
+        notchClearance = next
+        return true
+    }
+
     /// Idempotent write: the stored value only changes when something actually differs.
     @discardableResult
     mutating func setRehideInterval(_ seconds: Double) -> Bool {

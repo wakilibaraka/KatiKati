@@ -108,6 +108,14 @@ enum NotchExclusionGeometry {
     /// Thaw's `notchGap`: the clearance macOS keeps on each horizontal side of a notch.
     static let defaultClearance: CGFloat = 24
 
+    /// The smallest clearance a user may choose. Thaw assumes this same gap when it decides which
+    /// items fit, so a smaller number here would put items exactly where Thaw expects none — the two
+    /// apps would disagree about the same bar.
+    static let minimumClearance: CGFloat = defaultClearance
+
+    /// The largest clearance the Settings slider offers. Past this the side lanes close for good.
+    static let maximumClearance: CGFloat = 48
+
     /// Width used when the auxiliary areas cannot be read on a notched display.
     static let fallbackCutoutWidth: CGFloat = NotchDesignSpec.fallbackClosedWidth
 

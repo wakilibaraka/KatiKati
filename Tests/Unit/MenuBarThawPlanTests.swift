@@ -142,6 +142,22 @@ final class MenuBarThawPlanTests: XCTestCase {
 
     // MARK: - Rehide
 
+    // MARK: - Notch clearance
+
+    /// Thaw decides which items fit with a fixed 24 pt gap. A slider that went below it would place
+    /// KatiKati's items where Thaw expects none, so the stored value cannot go below it either.
+    func testClearanceStopsAtThawsNotchGap() {
+        var s = MenuBarThawSettings()
+        XCTAssertEqual(s.resolvedClearance, 24)
+        XCTAssertFalse(s.setNotchClearance(8), "clamps back to the same value, so no write")
+        XCTAssertEqual(s.notchClearance, 24, "8 pt is inside the gap Thaw keeps")
+        XCTAssertTrue(s.setNotchClearance(30))
+        XCTAssertTrue(s.setNotchClearance(999))
+        XCTAssertEqual(s.resolvedClearance, 48)
+        XCTAssertEqual(MenuBarThawSettings.clampedClearance(.nan), 24, "a non-finite value falls back")
+        XCTAssertEqual(MenuBarThawSettings.clearanceRange, 24...48)
+    }
+
     func testRehideIntervalClampsAndOnlyWritesOnChange() {
         var s = MenuBarThawSettings()
         XCTAssertEqual(s.resolvedRehideInterval, 10)
