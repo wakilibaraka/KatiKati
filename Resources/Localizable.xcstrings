@@ -211900,83 +211900,6 @@
         }
       }
     },
-    "The keys act on the window under the pointer without leaving the overview. A shortcut is taken only with exactly these modifiers, so the app's own ⌘⇧ shortcuts still work.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Tasten wirken auf das Fenster unter dem Zeiger, ohne die Übersicht zu verlassen. Ein Kürzel greift nur mit genau diesen Modifikatoren, die ⌘⇧-Kürzel der App bleiben also erhalten."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The keys act on the window under the pointer without leaving the overview. A shortcut is taken only with exactly these modifiers, so the app's own ⌘⇧ shortcuts still work."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las teclas actúan sobre la ventana bajo el puntero sin salir de la vista general. Un atajo solo se toma con exactamente estos modificadores, así que los ⌘⇧ de la app siguen funcionando."
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Las teclas actúan sobre la ventana bajo el puntero sin salir de la vista general. Un atajo solo se toma con exactamente estos modificadores, así que los ⌘⇧ de la app siguen funcionando."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les touches agissent sur la fenêtre survolée sans quitter la vue d’ensemble. Un raccourci n’est pris qu’avec exactement ces modificateurs : les ⌘⇧ de l’app continuent de fonctionner."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I tasti agiscono sulla finestra sotto il puntatore senza lasciare la panoramica. Una scorciatoia vale solo con esattamente questi modificatori, quindi le ⌘⇧ dell’app continuano a funzionare."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キーは概要を離れずにポインタ下のウインドウに作用します。ショートカットはこの修飾キーが完全に一致するときだけ使われるため、アプリ自身の ⌘⇧ はそのまま使えます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "키는 개요를 벗어나지 않고 포인터 아래 윈도우에 작용합니다. 단축키는 이 보조 키가 정확히 일치할 때만 사용되므로 앱 자체의 ⌘⇧ 단축키는 그대로 작동합니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As teclas agem na janela sob o ponteiro sem sair da visão geral. Um atalho só é usado com exatamente esses modificadores, então os ⌘⇧ do app continuam funcionando."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "As teclas atuam na janela sob o ponteiro sem sair da vista geral. Um atalho só é usado com exatamente estes modificadores, pelo que os ⌘⇧ da app continuam a funcionar."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按键作用于指针下的窗口，无需离开概览。只有修饰键完全一致时才会使用快捷键，因此应用自身的 ⌘⇧ 快捷键仍然有效。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按鍵作用於指標下的視窗，無需離開概覽。只有修飾鍵完全一致時才會使用快速鍵，因此應用程式自身的 ⌘⇧ 快速鍵仍然有效。"
-          }
-        }
-      }
-    },
     "The language change takes effect after KatiKati restarts.": {
       "comment": "设置窗口 · 语言说明与弹窗正文共用",
       "localizations": {
@@ -243803,6 +243726,1084 @@
           "stringUnit": {
             "state": "translated",
             "value": "在設定中檢視讀數"
+          }
+        }
+      }
+    },
+    "Mission Control (Experimental)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control (Experimental)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control (Experimentell)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control (experimental)"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control (experimental)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control (expérimental)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control (sperimentale)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control（実験的）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control(실험적)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control (experimental)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control (experimental)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调度中心（实验性）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指揮中心（實驗性）"
+          }
+        }
+      }
+    },
+    "Experimental. The overlay reads undocumented WindowServer/overview behaviour and has only been verified on one display without Stage Manager. Keyboard navigation, type-to-filter, hover key shortcuts and the border overlay are off by default; naming, colours and mouse/window actions do not depend on them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimental. The overlay reads undocumented WindowServer/overview behaviour and has only been verified on one display without Stage Manager. Keyboard navigation, type-to-filter, hover key shortcuts and the border overlay are off by default; naming, colours and mouse/window actions do not depend on them."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimentell. Die Überlagerung liest nicht dokumentiertes WindowServer-/Übersichtsverhalten und wurde nur auf einem Display ohne Stage Manager geprüft. Tastaturnavigation, Tippen zum Filtern, Tastenkürzel beim Überfahren und die Rahmenüberlagerung sind standardmäßig aus; Namen, Farben und Maus-/Fensteraktionen hängen nicht davon ab."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimental. La capa lee el comportamiento no documentado de WindowServer y de la vista general, y solo se ha probado en una pantalla sin Stage Manager. La navegación por teclado, el filtrado al escribir, los atajos al pasar el puntero y el borde superpuesto están desactivados por defecto; los nombres, los colores y las acciones de ratón/ventana no dependen de ellos."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimental. La capa lee el comportamiento no documentado de WindowServer y de la vista general, y solo se ha probado en una pantalla sin Stage Manager. La navegación por teclado, el filtrado al escribir, los atajos al pasar el puntero y el borde superpuesto están desactivados por defecto; los nombres, los colores y las acciones de ratón/ventana no dependen de ellos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expérimental. La superposition lit le comportement non documenté de WindowServer et de la vue d’ensemble, et n’a été vérifiée que sur un seul écran sans Stage Manager. La navigation au clavier, le filtrage en tapant, les raccourcis au survol et la bordure superposée sont désactivés par défaut ; les noms, les couleurs et les actions souris/fenêtre n’en dépendent pas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sperimentale. La sovrapposizione legge il comportamento non documentato di WindowServer e della panoramica ed è stata verificata solo su un display senza Stage Manager. La navigazione da tastiera, il filtro digitando, le scorciatoie al passaggio del puntatore e il bordo sovrapposto sono disattivati per impostazione predefinita; nomi, colori e azioni mouse/finestra non dipendono da questi elementi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実験的機能です。オーバーレイは文書化されていない WindowServer／概要表示の動作を読み取るため、Stage Manager なしの 1 台のディスプレイでのみ確認しています。キーボードナビゲーション、入力による絞り込み、ホバー時のキーショートカット、境界線オーバーレイは初期状態でオフです。名前、色、マウス／ウインドウ操作はこれらに依存しません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실험적 기능입니다. 오버레이는 문서화되지 않은 WindowServer/개요 동작을 읽으며 Stage Manager 없이 디스플레이 한 대에서만 검증했습니다. 키보드 탐색, 입력 필터, 호버 키 단축키, 테두리 오버레이는 기본적으로 꺼져 있습니다. 이름, 색상, 마우스/윈도우 동작은 이에 의존하지 않습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimental. A sobreposição lê o comportamento não documentado do WindowServer e da visão geral, e só foi verificada em um monitor sem o Stage Manager. A navegação por teclado, o filtro ao digitar, os atalhos ao passar o ponteiro e a borda sobreposta ficam desativados por padrão; nomes, cores e ações de mouse/janela não dependem deles."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimental. A sobreposição lê o comportamento não documentado do WindowServer e da vista geral, e só foi verificada num ecrã sem o Stage Manager. A navegação por teclado, o filtro ao escrever, os atalhos ao passar o ponteiro e a borda sobreposta estão desativados por predefinição; nomes, cores e ações de rato/janela não dependem deles."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实验性功能。叠加层会读取未公开的 WindowServer/调度中心行为，且仅在未使用台前调度的单台显示器上验证过。键盘导航、输入筛选、悬停按键快捷键和边框叠加默认关闭；名称、颜色和鼠标/窗口操作不依赖这些功能。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "實驗性功能。疊加層會讀取未公開的 WindowServer/指揮中心行為，且僅在未使用台前調度的單一顯示器上驗證過。鍵盤導覽、輸入篩選、懸停按鍵快速鍵和邊框疊加預設關閉；名稱、顏色和滑鼠/視窗操作不依賴這些功能。"
+          }
+        }
+      }
+    },
+    "Experimental paths are on:": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimental paths are on:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimentelle Pfade sind aktiv:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay rutas experimentales activas:"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hay rutas experimentales activas:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des chemins expérimentaux sont actifs :"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I percorsi sperimentali sono attivi:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実験的な経路が有効です:"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실험적 경로가 켜져 있습니다:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caminhos experimentais ativos:"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caminhos experimentais ativos:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实验性路径已开启："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "實驗性路徑已開啟："
+          }
+        }
+      }
+    },
+    "These can misbehave while Mission Control owns the keyboard or when a macOS update changes the overview.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These can misbehave while Mission Control owns the keyboard or when a macOS update changes the overview."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese können sich falsch verhalten, während Mission Control die Tastatur besitzt oder wenn ein macOS-Update die Übersicht ändert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas pueden fallar mientras Mission Control controla el teclado o cuando una actualización de macOS cambia la vista general."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas pueden fallar mientras Mission Control controla el teclado o cuando una actualización de macOS cambia la vista general."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces chemins peuvent mal se comporter pendant que Mission Control contrôle le clavier ou lorsqu’une mise à jour de macOS modifie la vue d’ensemble."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questi possono comportarsi male mentre Mission Control controlla la tastiera o quando un aggiornamento di macOS cambia la panoramica."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control がキーボードを占有している間、または macOS の更新で概要表示が変わると、誤動作する可能性があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control이 키보드를 제어하거나 macOS 업데이트로 개요가 바뀌면 오작동할 수 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estes podem falhar enquanto o Mission Control controla o teclado ou quando uma atualização do macOS altera a visão geral."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estes podem falhar enquanto o Mission Control controla o teclado ou quando uma atualização do macOS altera a vista geral."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当调度中心占用键盘，或 macOS 更新改变概览时，这些路径可能出错。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當指揮中心佔用鍵盤，或 macOS 更新改變概覽時，這些路徑可能出錯。"
+          }
+        }
+      }
+    },
+    "Turn off all experimental paths": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off all experimental paths"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle experimentellen Pfade ausschalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar todas las rutas experimentales"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivar todas las rutas experimentales"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactiver tous les chemins expérimentaux"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disattiva tutti i percorsi sperimentali"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実験的な経路をすべてオフにする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 실험적 경로 끄기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar todos os caminhos experimentais"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desativar todos os caminhos experimentais"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭所有实验性路径"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉所有實驗性路徑"
+          }
+        }
+      }
+    },
+    "Why experimental?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why experimental?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warum experimentell?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Por qué es experimental?"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Por qué es experimental?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pourquoi expérimental ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perché è sperimentale?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "なぜ実験的ですか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왜 실험적인가요?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porque é experimental?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Porque é experimental?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为什么是实验性功能？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為什麼是實驗性功能？"
+          }
+        }
+      }
+    },
+    "A narrow action layer on top of Mission Control is proven — Mission Control Plus and the open-source CloseUp both do it through Accessibility and have survived macOS updates. Products that injected code into the Dock or required disabling SIP (TotalSpaces) did not survive Apple Silicon. Stable Space names need private WindowServer calls and cannot ship in the App Store. KatiKati therefore never injects, never asks for SIP changes, keeps the fragile keyboard/filter paths opt-in, and labels this section experimental.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A narrow action layer on top of Mission Control is proven — Mission Control Plus and the open-source CloseUp both do it through Accessibility and have survived macOS updates. Products that injected code into the Dock or required disabling SIP (TotalSpaces) did not survive Apple Silicon. Stable Space names need private WindowServer calls and cannot ship in the App Store. KatiKati therefore never injects, never asks for SIP changes, keeps the fragile keyboard/filter paths opt-in, and labels this section experimental."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine schmale Aktionsschicht über Mission Control ist bewiesen — Mission Control Plus und das Open-Source-Projekt CloseUp tun dies über Bedienungshilfen und haben macOS-Updates überstanden. Produkte, die Code in das Dock einschleusten oder SIP deaktivierten (TotalSpaces), überstanden Apple Silicon nicht. Stabile Space-Namen benötigen private WindowServer-Aufrufe und können nicht im App Store erscheinen. KatiKati schleust daher nie Code ein, verlangt keine SIP-Änderungen, lässt die fragilen Tastatur-/Filterpfade optional und kennzeichnet diesen Bereich als experimentell."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una capa de acciones estrecha sobre Mission Control está demostrada: Mission Control Plus y el proyecto de código abierto CloseUp lo hacen mediante Accesibilidad y han sobrevivido a las actualizaciones de macOS. Los productos que inyectaban código en el Dock o exigían desactivar SIP (TotalSpaces) no sobrevivieron a Apple Silicon. Los nombres estables de Spaces necesitan llamadas privadas a WindowServer y no pueden publicarse en la App Store. Por eso KatiKati nunca inyecta código, nunca pide cambios de SIP, mantiene las rutas frágiles de teclado/filtro como opcionales y etiqueta esta sección como experimental."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una capa de acciones estrecha sobre Mission Control está demostrada: Mission Control Plus y el proyecto de código abierto CloseUp lo hacen mediante Accesibilidad y han sobrevivido a las actualizaciones de macOS. Los productos que inyectaban código en el Dock o exigían desactivar SIP (TotalSpaces) no sobrevivieron a Apple Silicon. Los nombres estables de Spaces necesitan llamadas privadas a WindowServer y no pueden publicarse en la App Store. Por eso KatiKati nunca inyecta código, nunca pide cambios de SIP, mantiene las rutas frágiles de teclado/filtro como opcionales y etiqueta esta sección como experimental."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une couche d’actions étroite au-dessus de Mission Control est prouvée : Mission Control Plus et le projet open source CloseUp le font via l’Accessibilité et ont survécu aux mises à jour de macOS. Les produits qui injectaient du code dans le Dock ou exigeaient de désactiver SIP (TotalSpaces) n’ont pas survécu à Apple Silicon. Des noms de Spaces stables nécessitent des appels privés à WindowServer et ne peuvent pas être publiés sur l’App Store. KatiKati n’injecte donc jamais de code, ne demande jamais de modifier SIP, garde les chemins fragiles clavier/filtre en option et étiquette cette section comme expérimentale."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un sottile strato di azioni sopra Mission Control è provato: Mission Control Plus e il progetto open source CloseUp lo fanno tramite Accessibilità e hanno resistito agli aggiornamenti di macOS. I prodotti che iniettavano codice nel Dock o richiedevano di disattivare SIP (TotalSpaces) non sono sopravvissuti ad Apple Silicon. Nomi stabili degli Space richiedono chiamate private a WindowServer e non possono essere pubblicati sull’App Store. KatiKati quindi non inietta mai codice, non chiede mai modifiche a SIP, mantiene opzionali i percorsi fragili di tastiera/filtro e etichetta questa sezione come sperimentale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control の上に狭い操作レイヤーを重ねる方法は実証済みです。Mission Control Plus とオープンソースの CloseUp はアクセシビリティ経由でこれを実現し、macOS の更新を乗り越えてきました。Dock にコードを注入したり SIP の無効化を要求したりする製品（TotalSpaces）は Apple Silicon で存続できませんでした。安定した Space 名には非公開の WindowServer 呼び出しが必要で、App Store では配布できません。そのため KatiKati はコードを注入せず、SIP の変更も求めず、壊れやすいキーボード／フィルタ経路をオプトインのままにし、このセクションを実験的と表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mission Control 위에 좁은 동작 계층을 얹는 방식은 입증되었습니다. Mission Control Plus와 오픈 소스 CloseUp은 손쉬운 사용을 통해 이를 구현했고 macOS 업데이트를 견뎌냈습니다. Dock에 코드를 주입하거나 SIP 비활성화를 요구하는 제품(TotalSpaces)은 Apple Silicon에서 살아남지 못했습니다. 안정적인 Space 이름에는 비공개 WindowServer 호출이 필요하며 App Store에서 배포할 수 없습니다. 따라서 KatiKati는 코드를 주입하지 않고 SIP 변경도 요구하지 않으며, 취약한 키보드/필터 경로를 선택 사항으로 유지하고 이 섹션을 실험적으로 표시합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma camada estreita de ações sobre o Mission Control é comprovada: o Mission Control Plus e o projeto de código aberto CloseUp fazem isso por meio da Acessibilidade e sobreviveram às atualizações do macOS. Produtos que injetavam código no Dock ou exigiam desativar o SIP (TotalSpaces) não sobreviveram ao Apple Silicon. Nomes estáveis de Spaces precisam de chamadas privadas ao WindowServer e não podem ser publicados na App Store. Por isso, o KatiKati nunca injeta código, nunca pede alterações no SIP, mantém os caminhos frágeis de teclado/filtro como opcionais e rotula esta seção como experimental."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma camada estreita de ações sobre o Mission Control está comprovada: o Mission Control Plus e o projeto de código aberto CloseUp fazem-no através da Acessibilidade e sobreviveram às atualizações do macOS. Produtos que injetavam código no Dock ou exigiam desativar o SIP (TotalSpaces) não sobreviveram ao Apple Silicon. Nomes estáveis de Spaces precisam de chamadas privadas ao WindowServer e não podem ser publicados na App Store. Por isso, o KatiKati nunca injeta código, nunca pede alterações ao SIP, mantém os caminhos frágeis de teclado/filtro como opcionais e rotula esta secção como experimental."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在调度中心之上叠加一层窄范围操作已被证明可行：Mission Control Plus 和开源项目 CloseUp 都通过辅助功能实现，并经受住了 macOS 更新。向 Dock 注入代码或要求关闭 SIP 的产品（TotalSpaces）未能在 Apple Silicon 上存活。稳定的空间名称需要私有的 WindowServer 调用，无法在 App Store 上架。因此 KatiKati 从不注入代码，从不要求更改 SIP，让脆弱的键盘/筛选路径保持可选，并将此区域标记为实验性。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在指揮中心之上疊加一層窄範圍操作已被證明可行：Mission Control Plus 和開源專案 CloseUp 都透過輔助使用實現，並經受住了 macOS 更新。向 Dock 注入程式碼或要求關閉 SIP 的產品（TotalSpaces）未能在 Apple Silicon 上存活。穩定的空間名稱需要私有的 WindowServer 呼叫，無法在 App Store 上架。因此 KatiKati 從不注入程式碼，從不要求變更 SIP，讓脆弱的鍵盤/篩選路徑保持可選，並將此區域標記為實驗性。"
+          }
+        }
+      }
+    },
+    "Keyboard control (experimental)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyboard control (experimental)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tastatursteuerung (experimentell)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control por teclado (experimental)"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control por teclado (experimental)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commande au clavier (expérimental)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controllo da tastiera (sperimentale)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボード操作（実験的）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키보드 제어(실험적)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controle por teclado (experimental)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlo por teclado (experimental)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "键盘控制（实验性）"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鍵盤控制（實驗性）"
+          }
+        }
+      }
+    },
+    "Master opt-in, off by default. Needs Input Monitoring, and Mission Control does not forward every key to a background app; the overlay still works with the mouse. Choose which keyboard paths below, and note that the hover shortcuts further down are inert unless this switch is on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Master opt-in, off by default. Needs Input Monitoring, and Mission Control does not forward every key to a background app; the overlay still works with the mouse. Choose which keyboard paths below, and note that the hover shortcuts further down are inert unless this switch is on."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauptschalter, standardmäßig aus. Benötigt Eingabeüberwachung, und Mission Control leitet nicht jede Taste an eine Hintergrund-App weiter; die Überlagerung funktioniert weiterhin mit der Maus. Wähle unten die Tastaturpfade; die Hover-Tastenkürzel weiter unten sind unwirksam, solange dieser Schalter aus ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interruptor principal, desactivado por defecto. Requiere Monitorización de entrada, y Mission Control no reenvía todas las teclas a una app en segundo plano; la capa sigue funcionando con el ratón. Elige abajo las rutas de teclado; los atajos al pasar el puntero de más abajo no funcionan si este interruptor está desactivado."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interruptor principal, desactivado por defecto. Requiere Monitorización de entrada, y Mission Control no reenvía todas las teclas a una app en segundo plano; la capa sigue funcionando con el ratón. Elige abajo las rutas de teclado; los atajos al pasar el puntero de más abajo no funcionan si este interruptor está desactivado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrupteur principal, désactivé par défaut. Nécessite la surveillance de l’entrée, et Mission Control ne transmet pas toutes les touches à une app en arrière-plan ; la superposition fonctionne toujours à la souris. Choisissez les chemins clavier ci-dessous ; les raccourcis au survol plus bas sont inactifs tant que cet interrupteur est désactivé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interruttore principale, disattivato per impostazione predefinita. Richiede Monitoraggio input e Mission Control non inoltra ogni tasto a un’app in background; la sovrapposizione funziona ancora con il mouse. Scegli i percorsi da tastiera qui sotto; le scorciatoie al passaggio del puntatore più in basso sono inattive finché questo interruttore è spento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マスタースイッチは初期状態でオフです。入力監視が必要で、Mission Control はすべてのキーをバックグラウンドアプリに転送するわけではありません。オーバーレイはマウスで引き続き操作できます。下でキーボード経路を選択してください。このスイッチがオンの間だけ、下のホバーキーショートカットが有効になります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마스터 스위치는 기본적으로 꺼져 있습니다. 입력 모니터링이 필요하며 Mission Control은 모든 키를 백그라운드 앱으로 전달하지 않습니다. 오버레이는 마우스로 계속 사용할 수 있습니다. 아래에서 키보드 경로를 선택하세요. 이 스위치가 켜져 있어야 아래의 호버 키 단축키가 작동합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interruptor principal, desativado por padrão. Requer Monitorização de Entrada, e o Mission Control não encaminha todas as teclas para um app em segundo plano; a sobreposição continua a funcionar com o mouse. Escolha os caminhos de teclado abaixo; os atalhos ao passar o ponteiro mais abaixo ficam inativos enquanto este interruptor estiver desligado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interruptor principal, desativado por predefinição. Requer Monitorização de Entrada, e o Mission Control não encaminha todas as teclas para uma app em segundo plano; a sobreposição continua a funcionar com o rato. Escolha os caminhos de teclado abaixo; os atalhos ao passar o ponteiro mais abaixo ficam inativos enquanto este interruptor estiver desligado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主开关，默认关闭。需要输入监控，而且调度中心不会把每个按键都转发给后台应用；叠加层仍可用鼠标操作。在下方选择键盘路径；只有打开此开关，下方的悬停快捷键才会生效。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主開關，預設關閉。需要輸入監控，而且指揮中心不會把每個按鍵都轉發給背景應用程式；疊加層仍可用滑鼠操作。在下方選擇鍵盤路徑；只有開啟此開關，下方的懸停快速鍵才會生效。"
+          }
+        }
+      }
+    },
+    "Keyboard navigation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyboard navigation"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tastaturnavigation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegación por teclado"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegación por teclado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigation au clavier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigazione da tastiera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボードナビゲーション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키보드 탐색"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegação por teclado"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegação por teclado"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "键盘导航"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鍵盤導覽"
+          }
+        }
+      }
+    },
+    "Tab and the arrow keys move the keyboard target, Return raises it, Escape clears the filter or leaves the overview.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab and the arrow keys move the keyboard target, Return raises it, Escape clears the filter or leaves the overview."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab und die Pfeiltasten bewegen das Tastaturziel, Return hebt das Fenster an, Escape löscht den Filter oder verlässt die Übersicht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab y las teclas de flecha mueven el objetivo del teclado, Return eleva la ventana y Escape borra el filtro o sale de la vista general."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab y las teclas de flecha mueven el objetivo del teclado, Return eleva la ventana y Escape borra el filtro o sale de la vista general."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab et les flèches déplacent la cible du clavier, Return élève la fenêtre, Échap efface le filtre ou quitte la vue d’ensemble."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab e i tasti freccia spostano il bersaglio della tastiera, Return solleva la finestra, Esc cancella il filtro o esce dalla panoramica."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab と矢印キーでキーボードの対象を移動し、Return でウインドウを前面に出し、Escape でフィルタを消去するか概要表示を終了します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab과 화살표 키로 키보드 대상을 이동하고, Return으로 윈도우를 올리며, Escape로 필터를 지우거나 개요를 나갑니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab e as setas movem o alvo do teclado, Return eleva a janela e Escape limpa o filtro ou sai da visão geral."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab e as setas movem o alvo do teclado, Return eleva a janela e Escape limpa o filtro ou sai da vista geral."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab 和方向键移动键盘目标，Return 将窗口置前，Escape 清除筛选或退出概览。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab 和方向鍵移動鍵盤目標，Return 將視窗置前，Escape 清除篩選或退出概覽。"
+          }
+        }
+      }
+    },
+    "Letters narrow the overview. Off by default even when keyboard control is on.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letters narrow the overview. Off by default even when keyboard control is on."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buchstaben grenzen die Übersicht ein. Standardmäßig aus, auch wenn die Tastatursteuerung an ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las letras reducen la vista general. Desactivado por defecto incluso con el control por teclado activado."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las letras reducen la vista general. Desactivado por defecto incluso con el control por teclado activado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les lettres filtrent la vue d’ensemble. Désactivé par défaut même lorsque la commande au clavier est active."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le lettere restringono la panoramica. Disattivato per impostazione predefinita anche con il controllo da tastiera attivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文字を入力すると概要表示が絞り込まれます。キーボード操作がオンの場合でも初期状態はオフです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "글자를 입력하면 개요가 좁혀집니다. 키보드 제어가 켜져 있어도 기본적으로 꺼져 있습니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As letras reduzem a visão geral. Desativado por padrão mesmo com o controle por teclado ativo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As letras reduzem a vista geral. Desativado por predefinição mesmo com o controlo por teclado ativo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入字母可缩小概览范围。即使开启键盘控制，此项默认也关闭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入字母可縮小概覽範圍。即使開啟鍵盤控制，此項預設也關閉。"
+          }
+        }
+      }
+    },
+    "The app icon, app name and window title drawn next to each thumbnail.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app icon, app name and window title drawn next to each thumbnail."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Symbol, App-Name und Fenstertitel werden neben jedem Vorschaubild gezeichnet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El icono de la app, el nombre de la app y el título de la ventana se dibujan junto a cada miniatura."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El icono de la app, el nombre de la app y el título de la ventana se dibujan junto a cada miniatura."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’icône de l’app, le nom de l’app et le titre de la fenêtre sont dessinés à côté de chaque vignette."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’icona dell’app, il nome dell’app e il titolo della finestra vengono disegnati accanto a ogni miniatura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "各サムネイルの横にアプリアイコン、アプリ名、ウインドウタイトルを描画します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "각 썸네일 옆에 앱 아이콘, 앱 이름, 윈도우 제목을 표시합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ícone do app, o nome do app e o título da janela são desenhados ao lado de cada miniatura."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ícone da app, o nome da app e o título da janela são desenhados ao lado de cada miniatura."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在每个缩略图旁绘制应用图标、应用名称和窗口标题。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在每個縮圖旁繪製應用程式圖示、應用程式名稱和視窗標題。"
+          }
+        }
+      }
+    },
+    "The keys act on the window under the pointer without leaving the overview. Off by default, and inert unless Keyboard control is also on; a shortcut is taken only with exactly these modifiers, so the app's own ⌘⇧ shortcuts still work.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The keys act on the window under the pointer without leaving the overview. Off by default, and inert unless Keyboard control is also on; a shortcut is taken only with exactly these modifiers, so the app's own ⌘⇧ shortcuts still work."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Tasten wirken auf das Fenster unter dem Zeiger, ohne die Übersicht zu verlassen. Standardmäßig aus und unwirksam, solange die Tastatursteuerung nicht ebenfalls an ist; ein Kürzel wird nur mit genau diesen Modifikatoren ausgelöst, damit die ⌘⇧-Kürzel der App weiter funktionieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las teclas actúan sobre la ventana bajo el puntero sin salir de la vista general. Desactivado por defecto e inactivo salvo que el control por teclado también esté activado; un atajo solo se ejecuta con exactamente estos modificadores, así que los atajos ⌘⇧ de la app siguen funcionando."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las teclas actúan sobre la ventana bajo el puntero sin salir de la vista general. Desactivado por defecto e inactivo salvo que el control por teclado también esté activado; un atajo solo se ejecuta con exactamente estos modificadores, así que los atajos ⌘⇧ de la app siguen funcionando."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les touches agissent sur la fenêtre sous le pointeur sans quitter la vue d’ensemble. Désactivé par défaut et inactif sauf si la commande au clavier est aussi active ; un raccourci n’est pris qu’avec exactement ces modificateurs, donc les raccourcis ⌘⇧ de l’app fonctionnent toujours."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tasti agiscono sulla finestra sotto il puntatore senza uscire dalla panoramica. Disattivato per impostazione predefinita e inattivo se anche il controllo da tastiera non è attivo; una scorciatoia viene presa solo con esattamente questi modificatori, quindi le scorciatoie ⌘⇧ dell’app continuano a funzionare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーは概要表示を離れずにポインター下のウインドウに作用します。初期状態はオフで、キーボード操作もオンの場合にのみ有効です。修飾キーが完全に一致する場合だけショートカットが実行されるため、アプリ自身の ⌘⇧ ショートカットは引き続き機能します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키는 개요를 나가지 않고 포인터 아래 윈도우에 작동합니다. 기본적으로 꺼져 있으며 키보드 제어도 켜져 있어야 작동합니다. 수정 키가 정확히 일치할 때만 단축키가 실행되므로 앱 자체의 ⌘⇧ 단축키는 계속 작동합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As teclas atuam na janela sob o ponteiro sem sair da visão geral. Desativado por padrão e inativo a menos que o controle por teclado também esteja ativo; um atalho só é acionado com exatamente esses modificadores, então os atalhos ⌘⇧ do app continuam funcionando."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As teclas atuam na janela sob o ponteiro sem sair da vista geral. Desativado por predefinição e inativo a menos que o controlo por teclado também esteja ativo; um atalho só é acionado com exatamente estes modificadores, por isso os atalhos ⌘⇧ da app continuam a funcionar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按键作用于指针下的窗口，不会离开概览。默认关闭，且只有同时开启键盘控制时才生效；只有在修饰键完全一致时才触发快捷键，因此应用自身的 ⌘⇧ 快捷键仍可使用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按鍵作用於指標下的視窗，不會離開概覽。預設關閉，且只有同時開啟鍵盤控制時才生效；只有在修飾鍵完全一致時才觸發快速鍵，因此應用程式自身的 ⌘⇧ 快速鍵仍可使用。"
           }
         }
       }
