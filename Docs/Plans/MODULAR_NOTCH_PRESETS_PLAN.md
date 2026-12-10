@@ -46,6 +46,11 @@ Read-only AppKit and Core Graphics observation on 2026-12-02 from the running pr
 
 Implemented the four-card Focus reflow and a paging fallback below the fit floor. Tools scroll mode leaves horizontal gestures with the scroll view. Arrow Paging exposes Previous and Next labels, and Compact Settings and shelf names resolve through all 12 catalog locales. The original findings above describe the audited baseline. The focused run passed 84 tests across layout, gestures, registry, environment and window transitions. Localization, debug-switch and FunNotch static checks passed. Live four-card, gesture, VoiceOver, Settings and LG acceptance are still open.
 
+### NP‑R1 · Probe audit receipt (2026-12-10)
+
+- Confirmed no audio probe file exists anywhere in the repository (`git ls-files` contains only Swift probe sources/tests; zero audio files or `project.pbxproj` media probe entries; zero `build/live-check/*probe*` outputs remained). `Scripts/` sources kept untouched.
+- Static gates and Debug build (`CODE_SIGNING_ALLOWED=NO`): `xcodebuild build` exit `0`, `check_localization.py` exit `0` (3145 keys × 12 locales), `check_debug_switches.py` exit `0` (109 switches), `check_input_hygiene.py` exit `0`, `check_availability_warnings.py` exit `0`.
+
 ### Resume order
 
 1. Complete Phase 6 hardware acceptance on the LG and verify the live Voice Pace microphone lifecycle and calling-app capture behavior.
