@@ -2,6 +2,50 @@ import AppKit
 import Combine
 import SwiftUI
 
+/// TH-2 — the live lane probe. Reads one display's numbers and asks `NotchExclusionGeometry`
+/// where an item may sit. It is the only place that turns `NSScreen` into the pure model; it runs when
+/// a caller asks, never on a timer.
+@MainActor
+enum MenuBarLaneProbe {
+    /// Points our own status items need before placing them is worth it.
+    static let minimumOwnItemWidth: CGFloat = 28
+
+    /// The lanes the notch and the island leave free on this display.
+    ///
+    /// `islandExpanded` is the island's live state: while it is open the panel covers a wider strip,
+    /// so the lanes must be measured against that panel rather than the resting capsule. The gate
+    /// gets the same numbers the readout prints.
+    static func zone(on screen: NSScreen, clearance: CGFloat? = nil, islandExpanded: Bool = false) -> NotchExclusionZone {
+        let plan = MenuBarThawStore().load()
+        let effectiveClearance = clearance ?? (plan.keepItemsClearOfNotch ? plan.resolvedClearance : 0)
+        let menuBarHeight = max(0, screen.frame.maxY - screen.visibleFrame.maxY)
+        let metrics = NotchGeometry.metrics(
+            screenWidth: screen.frame.width,
+            safeAreaTop: screen.safeAreaInsets.top,
+            auxLeftWidth: screen.auxiliaryTopLeftArea?.width,
+            auxRightWidth: screen.auxiliaryTopRightArea?.width,
+            menuBarHeight: menuBarHeight)
+        let island = NotchExclusionGeometry.islandSilhouette(
+            hasHardwareNotch: metrics.hasHardwareNotch,
+            closedSize: NotchGeometry.closedCapsuleSize(metrics, showsActivity: false),
+            openSize: NotchGeometry.openSize,
+            isExpanded: islandExpanded)
+        return NotchExclusionGeometry.zone(
+            forMetrics: metrics,
+            in: screen.frame,
+            menuBarHeight: menuBarHeight,
+            islandSize: island,
+            islandExpanded: islandExpanded,
+            clearance: CGFloat(effectiveClearance))
+    }
+
+    /// Whether the right lane can hold one of our items at all.
+    static func hasRoomForOwnItem(on screen: NSScreen?) -> Bool {
+        guard let screen else { return false }
+        return zone(on: screen).lane(fitting: minimumOwnItemWidth) != nil
+    }
+}
+
 /// Pass 2 — the menu-bar readout is multi-metric (Stats-style): one status item per enabled
 /// metric, each with its own display style, and a click menu with every reading plus the usual
 /// shortcuts. Off by default: the items and the 1 s sampler exist only while at least one metric
@@ -25,6 +69,10 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
     private var imageCache: [MenuBarMetric: (key: RenderKey, image: NSImage?)] = [:]
     private var sink: AnyCancellable?
     private var observer: NSObjectProtocol?
+    /// TH-2 follow-up — the two moments the lane can change without a settings write: a display is
+    /// plugged in or removed, and the island opens or closes.
+    private var screenObserver: NSObjectProtocol?
+    private var islandSubscription: AnyCancellable?
     private var lastValues = MenuBarStatValues()
     private var sampledGPU: Double?
     private var sampledBattery: MenuBarBattery?
@@ -36,6 +84,20 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.apply() }
         }
+        // TH-2 follow-up: the lane is a property of the display set, not of a settings value. Without
+        // this observer an item placed on the built-in display stayed there after the user unplugged
+        // the external one (or the menu bar moved to a screen with no lane), because `apply()` only
+        // ran on a defaults write.
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.apply() }
+        }
+        // An item created while the island is open would land behind the open panel and stay there.
+        // The gate defers it; this re-runs the gate when the island closes.
+        islandSubscription = LiveActivityFeed.shared.$isNotchExpanded
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.apply() }
         apply()
     }
 
@@ -47,13 +109,26 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
 
     private func apply() {
         let masterOn = UserDefaults.standard.bool(forKey: Self.enabledKey)
-        let wanted = masterOn ? MenuBarMetric.allCases.filter(isOn) : []
-        for (metric, item) in items where !wanted.contains(metric) {
+        // TH-2: a metric item is only created while the notch-safe right lane has room for it. On a
+        // display whose bar has no usable lane (the cutout plus the island leave less than one icon)
+        // nothing is added, so no item is ever placed under the notch or under the island. The
+        // decision itself is `MenuBarMetricGate`: pure, tested, and it also says when an open island
+        // makes a new item wait.
+        let hasLaneRoom = MenuBarLaneProbe.hasRoomForOwnItem(on: NSScreen.main ?? NSScreen.screens.first)
+        let gatePlan = MenuBarMetricGate.plan(
+            isMasterOn: masterOn,
+            laneFits: hasLaneRoom,
+            islandIsOpen: LiveActivityFeed.shared.isNotchExpanded,
+            enabled: MenuBarMetric.allCases.filter(isOn).map(\.rawValue),
+            existing: items.keys.map(\.rawValue))
+        let removals = Set(gatePlan.remove)
+        for (metric, item) in Array(items) where removals.contains(metric.rawValue) {
             NSStatusBar.system.removeStatusItem(item)
             items[metric] = nil
             imageCache[metric] = nil
         }
-        for metric in wanted where items[metric] == nil {
+        let additions = Set(gatePlan.add)
+        for metric in MenuBarMetric.allCases where additions.contains(metric.rawValue) && items[metric] == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
             HoverTrace.statusItem(site: "menuBarMetric:\(metric.rawValue)", length: item.length, square: false,
                                   title: item.button?.title ?? "", image: nil)

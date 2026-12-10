@@ -28,10 +28,36 @@ struct ClipboardFlyoutView: View {
         self.query = query
     }
 
+    @Environment(\.sideDeckStyle) private var deckStyle
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+
     var body: some View {
-        let size = ProductivityFlyout.size(.clipboard)
+        if deckStyle == .graphite {
+            let entries = visibleEntries
+            SideDeckPageSkeleton(wide: graphiteWide, hero: {
+                SideDeckGraphiteHero(tab: .clipboard, value: Text(verbatim: entries.count.formatted()))
+            }, strip: {
+                SideDeckPageStrip {
+                    let recent = Array(entries.sorted { $0.date > $1.date }.prefix(3))
+                    if recent.isEmpty {
+                        SideDeckStripCell(label: Text("History"), value: Text("Nothing copied yet"), showsRule: false)
+                    }
+                    ForEach(Array(recent.enumerated()), id: \.element.id) { index, entry in
+                        SideDeckStripCell(label: Text(entry.date, format: .dateTime.hour().minute()),
+                                          value: Text(verbatim: entry.text), showsRule: index > 0)
+                    }
+                }
+            }, main: {
+                legacyBody.sideDeckGraphiteWorkspace()
+            }, cards: [AnyView(SideDeckGraphiteMetric(label: Text("Pinned"), value: Text(verbatim: entries.filter(\.pinned).count.formatted()))), AnyView(SideDeckGraphiteMetric(label: Text("History"), value: Text(verbatim: monitor.history.entries.count.formatted())))])
+        } else {
+            legacyBody
+        }
+    }
+
+    private var legacyBody: some View {
         let env = TileEnv(palette: palette, isDark: colorScheme == .dark, glass: barStyle == .liquidGlass)
-        BandTile(env: env, kind: .countdown, width: size.width - 16, height: size.height - 16, header: {
+        return clipboardTile(env: env, header: {
             HStack {
                 Text("Clipboard")
                 if monitor.captureMode == .paused {
@@ -74,7 +100,7 @@ struct ClipboardFlyoutView: View {
                 }
                 .padding(.bottom, 4)
 
-                ScrollView {
+                SideDeckPageFlow {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(visibleEntries) { entry in row(entry, env: env) }
                     }
@@ -96,7 +122,6 @@ struct ClipboardFlyoutView: View {
                 }
             }
         })
-        .padding(8)
         .focusable()
         .onKeyPress { press in handleKey(press) }
         .onAppear {
@@ -114,6 +139,25 @@ struct ClipboardFlyoutView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Pinned entries stay; everything else is forgotten. History is never saved to disk.")
+        }
+    }
+
+    @ViewBuilder private func clipboardTile<Header: View, Content: View>(
+        env: TileEnv, @ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content
+    ) -> some View {
+        if deckStyle == .graphite {
+            VStack(alignment: .leading, spacing: 8) {
+                header().font(.headline)
+                content().foregroundStyle(.secondary)
+            }
+            .padding(12)
+        } else {
+            let size = ProductivityFlyout.size(.clipboard)
+            let headerView = header()
+            let contentView = content()
+            BandTile(env: env, kind: .countdown, width: size.width - 16, height: size.height - 16,
+                     header: { headerView }, content: { contentView })
+                .padding(8)
         }
     }
 
@@ -277,7 +321,33 @@ struct LeftSidebarClotheslineView: View {
         return controller.store.items.filter { $0.title.localizedStandardContains(trimmed) }
     }
 
+    @Environment(\.sideDeckStyle) private var deckStyle
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+
     var body: some View {
+        if deckStyle == .graphite {
+            let recent = Array(stagedItems.sorted { $0.createdAt > $1.createdAt }.prefix(3))
+            SideDeckPageSkeleton(wide: graphiteWide, hero: {
+                SideDeckGraphiteHero(tab: .tendedero, value: Text(verbatim: stagedItems.count.formatted()))
+            }, strip: {
+                SideDeckPageStrip {
+                    if recent.isEmpty {
+                        SideDeckStripCell(label: Text("History"), value: Text("No hung items yet"), showsRule: false)
+                    }
+                    ForEach(Array(recent.enumerated()), id: \.element.id) { index, item in
+                        SideDeckStripCell(label: Text(item.createdAt, format: .dateTime.hour().minute()),
+                                          value: Text(verbatim: item.title), showsRule: index > 0)
+                    }
+                }
+            }, main: {
+                legacyBody.sideDeckGraphiteWorkspace()
+            }, cards: [AnyView(SideDeckGraphiteMetric(label: Text("Pinned"), value: Text(verbatim: stagedItems.filter(\.isPinned).count.formatted()))), AnyView(SideDeckGraphiteMetric(label: Text("All"), value: Text(verbatim: controller.store.items.count.formatted())))])
+        } else {
+            legacyBody
+        }
+    }
+
+    private var legacyBody: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
                 Label("Clothesline", systemImage: "paperclip")
@@ -311,7 +381,7 @@ struct LeftSidebarClotheslineView: View {
                     Spacer()
                 }.padding(16)
             } else {
-                ScrollView {
+                SideDeckPageFlow {
                     ZStack(alignment: .topLeading) {
                         Rectangle().fill(Color.primary.opacity(0.18)).frame(width: 2).padding(.leading, 14)
                         VStack(spacing: 12) {

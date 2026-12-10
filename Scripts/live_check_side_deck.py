@@ -19,7 +19,7 @@ launch and the measure would then be of the wrong process.
 What it checks:
   1. the resting handle window exists at the left edge before anything is hovered;
   2. hovering it opens the deck panel at the configured width with full-height geometry;
-  3. the open deck exposes all sixteen rail buttons, the five page-dock tabs and the Pin toggle;
+  3. the open deck exposes all seventeen rail buttons, the five page-dock tabs and the Pin toggle;
   4. clicking the Storage rail button swaps the pane to Storage content;
   5. clicking the Downloads rail button swaps it to the downloads pane;
   6. clicking the identity strip's gear opens Settings;
@@ -58,7 +58,7 @@ OVERRIDES = {DECK_PREF + 'sizePreset': 'standard', DECK_PREF + 'width': 400,
              DECK_PREF + 'defaultTab': 'dashboard', PLACEMENT: b'{"global":"bottom","perDisplay":{}}',
              DECK_PREF + 'pinnedDisplayUUID': None, APPEARANCE: 'light', RESOLVER_ENABLED: False}
 
-RAIL_LABELS = ['Search', 'Windows', 'Apps', 'AI Mission Control', 'Notifications', 'Downloads',
+RAIL_LABELS = ['Search', 'Windows', 'Apps', 'Smart Home', 'AI Mission Control', 'Notifications', 'Downloads',
                'Dictionary', 'Dashboard', 'Storage', 'Weather', 'Quick Access', 'Layouts', 'Emoji',
                'Clipboard', 'Clothesline', 'Scratchpad']
 PAGE_TAB_LABELS = ['Windows', 'Notifications', 'Downloads', 'Storage', 'Weather']
@@ -183,6 +183,37 @@ case "glide":
             .post(tap: .cghidEventTap)
         usleep(15_000)
     }
+case "pressid":
+    // AXPress on the element whose identifier, title or description matches (popups, menu items).
+    guard args.count > 3, let pid = Int32(args[3]) else { print("no-pid"); exit(1) }
+    let root = AXUIElementCreateApplication(pid)
+    let wanted = args[2]
+    var done = false
+    walk(root, 0) { element, _ in
+        guard !done else { return }
+        let identifier = text(element, kAXIdentifierAttribute)
+        let title = text(element, kAXTitleAttribute)
+        let label = text(element, kAXDescriptionAttribute)
+        guard identifier == wanted || title == wanted || label == wanted else { return }
+        done = AXUIElementPerformAction(element, kAXPressAction as CFString) == .success
+    }
+    print(done ? "pressed" : "not-found")
+case "scroll":
+    // Real wheel events at a point, so a page scrolls the way a hand would scroll it.
+    guard args.count > 4, let x = Double(args[2]), let y = Double(args[3]),
+          let amount = Int32(args[4]) else { exit(1) }
+    let point = CGPoint(x: x, y: y)
+    CGEvent(mouseEventSource: CGEventSource(stateID: .hidSystemState), mouseType: .mouseMoved,
+            mouseCursorPosition: point, mouseButton: .left)?.post(tap: .cghidEventTap)
+    usleep(80_000)
+    for _ in 0..<6 {
+        let event = CGEvent(scrollWheelEvent2Source: CGEventSource(stateID: .hidSystemState),
+                            units: .pixel, wheelCount: 1, wheel1: amount, wheel2: 0, wheel3: 0)
+        event?.location = point
+        event?.post(tap: .cghidEventTap)
+        usleep(60_000)
+    }
+    print("scrolled")
 case "press":
     // Activate the app, wait until it owns the keyboard, then press the key through the HID tap —
     // one process, no window for another app to take focus back between the two steps.
@@ -533,6 +564,9 @@ def main() -> int:
     parser.add_argument('--shots', help='directory for screenshots of each step (created if needed)')
     parser.add_argument('--keep-prefs', action='store_true',
                         help='leave edge activation and the identity strip switched on afterwards')
+    parser.add_argument('--pinned-display',
+                        help='display UUID to pin the deck to, for a main display another app covers with an '
+                             'always-on-top window; without it the deck targets the focused/cursor display')
     args = parser.parse_args()
 
     if not pathlib.Path(args.app).is_dir():
@@ -553,6 +587,8 @@ def main() -> int:
     if shots is not None:
         shots.mkdir(parents=True, exist_ok=True)
 
+    if args.pinned_display:
+        OVERRIDES[DECK_PREF + 'pinnedDisplayUUID'] = args.pinned_display
     saved = {name: pref(name) for name in PREFS}
     exported = subprocess.check_output([str(binary), 'preferences', DOMAIN, *OVERRIDES], text=True)
     saved_settings = plistlib.loads(base64.b64decode(exported))

@@ -977,7 +977,26 @@ struct ScratchpadPane: View {
     @ObservedObject private var store = ScratchpadStore.shared
     @State private var copied = false
 
+    @Environment(\.sideDeckStyle) private var deckStyle
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+
     var body: some View {
+        if deckStyle == .graphite {
+            SideDeckPageSkeleton(wide: graphiteWide, workspaceMinHeight: 270, hero: {
+                SideDeckGraphiteHero(tab: .scratchpad, value: Text(verbatim: store.document.wordCount.formatted() + "w"), detail: Text(verbatim: String(store.document.text.prefix(120))))
+            }, strip: {
+                SideDeckPageStrip {
+                    SideDeckStripCell(label: Text("Scratchpad"), value: Text(verbatim: store.document.characterCount.formatted() + "c"), showsRule: false)
+                }
+            }, main: {
+                legacyBody.sideDeckGraphiteWorkspace()
+            }, cards: [AnyView(SideDeckGraphiteMetric(label: Text("Scratchpad"), value: Text(verbatim: store.document.characterCount.formatted() + "c")))])
+        } else {
+            legacyBody
+        }
+    }
+
+    private var legacyBody: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Text(verbatim: "\(store.document.wordCount)w · \(store.document.characterCount)c")
@@ -1025,10 +1044,26 @@ struct ScratchpadPane: View {
 /// notch's palette and leaves deck text sitting on a surface that belongs to another panel.
 struct SideDeckCardSurface: ViewModifier {
     var radius: CGFloat = 18
+    /// SV-5: the page's accent, published once by the shell. Nil in classic, which keeps the untinted glass.
+    @Environment(\.sideDeckPageTint) private var pageTint
+    /// GR-1: graphite draws cards as its own layered charcoal, so every page gets the studio surface without a
+    /// single call site changing — all 34 `sideDeckCard()` sites land here.
+    @Environment(\.sideDeckStyle) private var preset
 
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        return content.background(EdgeGlassSurface(shape: shape))
+    @ViewBuilder func body(content: Content) -> some View {
+        if preset == .graphite {
+            let shape = RoundedRectangle(cornerRadius: SideDeckGraphite.radius, style: .continuous)
+            content
+                .background(
+                    shape.fill(LinearGradient(colors: [SideDeckGraphite.color(0.155),
+                                                       SideDeckGraphite.color(0.115)],
+                                              startPoint: .top, endPoint: .bottom))
+                )
+                .overlay(shape.strokeBorder(Color.white.opacity(SideDeckGraphite.stroke), lineWidth: 1))
+        } else {
+            let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+            content.background(EdgeGlassSurface(shape: shape, tint: pageTint?.color))
+        }
     }
 }
 
@@ -1037,6 +1072,8 @@ extension View {
 }
 
 struct SideDeckStorageView: View {
+    @Environment(\.sideDeckStyle) private var stylePreset
+    private var graphite: Bool { stylePreset == .graphite }
     let columnCount: Int
     @ObservedObject private var scanner = StorageScanService.shared
     @State private var scanOwner = UUID()
@@ -1049,9 +1086,30 @@ struct SideDeckStorageView: View {
     @State private var devCaches: [DevCacheReading] = []
 
     var body: some View {
+        Group {
+            if graphite {
+        // GR-2: the reference skeleton — the disk's own reading as the hero, the mounted volumes as the
+        // page's strip, and the rankings that can be acted on as the stat column.
+        SideDeckPageSkeleton(
+            wide: columnCount > 1,
+            hero: { capacity },
+            strip: { volumeStrip },
+            main: {
+                VStack(alignment: .leading, spacing: 12) {
+                    mountedVolumes
+                    devCacheSection
+                }
+            },
+            cards: [
+                AnyView(itemColumn(title: "Large Files", items: scanner.files)),
+                AnyView(itemColumn(title: String(localized: "Developer & Cache"), items: scanner.dev)),
+                AnyView(actionsCard)
+            ]
+        )
+            } else {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                capacity
+                legacyCapacity
                 mountedVolumes
                 devCacheSection
                 let columns = columnCount > 1 ? AnyLayout(HStackLayout(alignment: .top, spacing: 8))
@@ -1063,6 +1121,8 @@ struct SideDeckStorageView: View {
                 actions
             }
             .padding(12)
+        }
+            }
         }
         .safeAreaInset(edge: .bottom) {
             HStack {
@@ -1084,7 +1144,95 @@ struct SideDeckStorageView: View {
         }
     }
 
+    /// GR-2: the page's strip. Storage has no hourly series, so the strip carries its nearest equivalent —
+    /// one cell per mounted volume, named with the capacity it reports.
+    @ViewBuilder private var volumeStrip: some View {
+        SideDeckPageStrip {
+            if volumes.isEmpty {
+                SideDeckStripCell(label: Text("Drives"), value: Text(verbatim: volumes.count.formatted()), showsRule: false)
+            }
+                ForEach(Array(volumes.enumerated()), id: \.element.id) { index, volume in
+                    SideDeckStripCell(
+                        label: Text(verbatim: volume.name.uppercased()),
+                        value: Text(verbatim: volume.capacityText),
+                        showsRule: index > 0
+                    )
+                }
+        }
+    }
+
+    /// GR-2: the four cleanup actions, in the stat column rather than as a loose footer row at the bottom of
+    /// a scrolled page (where they were the last thing and the least reachable).
+    private var actionsCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
+                actions
+            }
+            .font(.system(size: 10, weight: .semibold))
+        }
+    }
+
     private var capacity: some View {
+        let disk = SystemMonitorSampler.disk()
+        let used = Double(disk.total > disk.free ? disk.total - disk.free : 0)
+        let fraction = disk.total == 0 ? 0 : used / Double(disk.total)
+        // The large-file and developer-folder lists are rankings and can cover the same bytes as this catalogue.
+        let reclaimable = DevCacheCatalog.reclaimableBytes(devCaches)
+        let reclaimableFraction = disk.total == 0 ? 0
+            : min(fraction, Double(reclaimable) / Double(disk.total))
+        return VStack(alignment: .leading, spacing: 6) {
+            // GR-2: the hero states the page's primary reading (used) at hero size, with what is free
+            // beside it, instead of a 13 pt label and a hairline number in the corner.
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Used")
+                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: SystemMonitorFormat.bytes(used))
+                        .font(.system(size: columnCount > 1 ? 42 : 32, weight: .light, design: .rounded))
+                        .monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("Available")
+                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: SystemMonitorFormat.bytes(Double(disk.free)))
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                }
+            }
+            Spacer(minLength: 6)
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.primary.opacity(0.10))
+                    Capsule().fill(Color.accentColor)
+                        .frame(width: geo.size.width * fraction)
+                    // SD-3d: the slice of that bar this card can reclaim in one click, so the gauge answers
+                    // "how much can I get back" and not just "how full am I".
+                    if reclaimableFraction > 0 {
+                        Capsule().fill(Color.orange)
+                            .frame(width: geo.size.width * reclaimableFraction)
+                    }
+                }
+            }
+            .frame(height: columnCount > 1 ? 12 : 8)
+            HStack(spacing: 4) {
+                Image(systemName: "hammer").font(.system(size: 8)).foregroundStyle(.orange)
+                Text(verbatim: ByteCountFormatter.string(fromByteCount: reclaimable, countStyle: .file))
+                    .font(.system(size: 9)).foregroundStyle(.secondary).monospacedDigit()
+                Text("Reclaimable").font(.system(size: 9)).foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+            }
+            .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .padding(SideDeckWidgetSize.full.padding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .sideDeckCard(radius: SideDeckWidgetSize.full.radius)
+    }
+
+    private var legacyCapacity: some View {
         let disk = SystemMonitorSampler.disk()
         let used = Double(disk.total > disk.free ? disk.total - disk.free : 0)
         let fraction = disk.total == 0 ? 0 : used / Double(disk.total)
@@ -1436,11 +1584,22 @@ struct SideDeckStorageView: View {
 }
 
 struct SideDeckWeatherView: View {
+    @Environment(\.sideDeckStyle) private var stylePreset
+    private var graphite: Bool { stylePreset == .graphite }
+    /// GR-2: the panel's column count, so the page can lay out the reference skeleton and the grids keep
+    /// agreeing with the shell.
+    var columnCount: Int = 1
     @ObservedObject private var service = WeatherService.shared
     @AppStorage(WeatherUnits.temperatureKey) private var tempUnit: TemperatureUnit = .celsius
     @AppStorage(WeatherUnits.windKey) private var windUnit: WindSpeedUnit = .kmh
     @AppStorage(WeatherService.refreshIntervalKey) private var refreshMinutes: Int = 30
-    @AppStorage(WeatherHeroStyle.storageKey) private var heroStyle: WeatherHeroStyle = .scene
+    @AppStorage(WeatherHeroStyle.storageKey) private var heroStyle: WeatherHeroStyle = SideDeckWeatherStyle.defaultHero
+    /// SV-6: the layout preset the standalone weather surface uses, honoured here too. `fullScreen` is the
+    /// scenery hero, `glance` the sky hero without the landscape, `classic` the flat accent card.
+    @AppStorage(WeatherLayoutPreset.storageKey) private var heroLayout: WeatherLayoutPreset = SideDeckWeatherStyle.defaultLayout
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// SV-6: the deck is only ever on screen while it is presented, so scenery animates exactly while visible.
+    @State private var isVisible = false
     @State private var showingCitySearch = false
     @State private var cityQuery = ""
     @State private var cityResults: [SavedCity] = []
@@ -1452,6 +1611,36 @@ struct SideDeckWeatherView: View {
         let c = WeatherModernSpec.accent(condition: state.conditionFamily, isNight: state.isNight)
         let accent = Color(red: c.r, green: c.g, blue: c.b)
 
+        Group {
+            if graphite {
+        // GR-2: the reference skeleton — the sky as the hero, the page's own hourly series as the thin
+        // strip beneath it, and the forecast plus the source controls as the stat column.
+        SideDeckPageSkeleton(
+            wide: columnCount > 1,
+            featuredHero: true,
+            hero: {
+                VStack(alignment: .leading, spacing: 12) {
+                    heroCard(state: state, accent: accent)
+                    if showingCitySearch { citySearchCard }
+                }
+            },
+            strip: {
+                if let detail = state.detail {
+                    hourlyStrip(detail.hourly, accent: accent)
+                } else {
+                    SideDeckPageStrip { SideDeckStripCell(label: Text("Hourly"), value: Text("Weather data unavailable"), showsRule: false) }
+                }
+            },
+            main: {
+                Group {
+                    if let detail = state.detail { dailyCard(detail.daily, accent: accent) }
+                    else { emptyCard(state: state) }
+                }
+            },
+            cards: [AnyView(weatherConditions(state, accent: accent)), AnyView(controlsCard)]
+        )
+        .accessibilityElement(children: .contain)
+            } else {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 12) {
                 heroCard(state: state, accent: accent)
@@ -1466,9 +1655,29 @@ struct SideDeckWeatherView: View {
             }
             .padding(12)
         }
-        .onAppear { Task { await service.refresh() } }
+            }
+        }
+        .onAppear {
+            isVisible = true
+            Task { await service.refresh() }
+        }
+        .onDisappear { isVisible = false }
         .onChange(of: refreshMinutes) { _ in service.syncRefreshInterval() }
         .accessibilityIdentifier("SideDeckWeatherPage")
+    }
+
+    private func weatherConditions(_ state: WeatherState, accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label("Weather", systemImage: SideDeckTab.weather.symbol).foregroundStyle(accent)
+            if let detail = state.detail {
+                Label(WeatherUnits.wind(detail.windSpeed, windUnit) + " " + WeatherUnits.compass(detail.windDirection),
+                      systemImage: "wind")
+            } else {
+                Text("Weather data unavailable").foregroundStyle(.secondary)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func heroCard(state: WeatherState, accent: Color) -> some View {
@@ -1519,7 +1728,7 @@ struct SideDeckWeatherView: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(verbatim: WeatherUnits.degrees(state.temperatureCelsius, tempUnit))
-                                .font(.system(size: 36, weight: .light, design: .rounded))
+                                .font(.system(size: graphite ? (columnCount > 1 ? 72 : 46) : 36, weight: .light, design: .rounded))
                                 .monospacedDigit()
                             Image(systemName: state.glyphName)
                                 .font(.system(size: 22))
@@ -1537,11 +1746,28 @@ struct SideDeckWeatherView: View {
                     }
                 }
             }
+            if graphite, let detail = state.detail, detail.hourly.count >= 2 {
+                Spacer(minLength: 6)
+                SideDeckWeatherCurve(temperatures: detail.hourly.prefix(8).map(\.temperature), accent: accent)
+                    .frame(height: columnCount > 1 ? 56 : 24)
+            }
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14).frame(maxWidth: .infinity, maxHeight: graphite ? .infinity : nil, alignment: .leading)
         .background {
-            if heroStyle == .scene && state.hasData {
-                WeatherArt.gradient(condition: state.conditionFamily, isNight: state.isNight).opacity(0.32)
+            // SV-6: Scene is the sky wash; the Glance layout adds the flat-vector landscape behind it, and only
+            // while the page is on screen. Classic is the plain accent card.
+            if heroStyle == .scene, state.hasData {
+                if heroLayout == .fullScreen {
+                    ZStack {
+                        WeatherArt.gradient(condition: state.conditionFamily, isNight: state.isNight)
+                            .opacity(0.34)
+                        WeatherScenery(condition: state.conditionFamily, isNight: state.isNight,
+                                       animate: isVisible && !reduceMotion)
+                            .opacity(0.55)
+                    }
+                } else {
+                    WeatherArt.gradient(condition: state.conditionFamily, isNight: state.isNight).opacity(0.32)
+                }
             } else {
                 LinearGradient(colors: [accent.opacity(0.14), accent.opacity(0.02)], startPoint: .topLeading, endPoint: .bottomTrailing)
             }
@@ -1589,11 +1815,49 @@ struct SideDeckWeatherView: View {
         }
     }
 
+    /// GR-2: the page's strip is the hourly series itself — one hairline-separated cell per hour, with the
+    /// hour's glyph over its reading, instead of a second full card under the hero.
+    @ViewBuilder private func hourlyStrip(_ hours: [WeatherHourPoint], accent: Color) -> some View {
+        let slice = Array(hours.prefix(8))
+        if slice.count >= 2 {
+            SideDeckPageStrip {
+                ForEach(Array(slice.enumerated()), id: \.element.id) { index, hour in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 5) {
+                            if index > 0 {
+                                Rectangle().fill(Color.primary.opacity(0.08))
+                                    .frame(width: 1, height: 20).padding(.trailing, 3)
+                            }
+                            Text(index == 0 ? String(localized: "Now") : hour.hourLabel)
+                                .font(.system(size: 8.5, weight: .heavy, design: .monospaced))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                        HStack(spacing: 4) {
+                            Image(systemName: WeatherResponseParsing.mapWeatherCode(code: hour.code).symbol)
+                                .font(.system(size: 10))
+                                .foregroundStyle(index == 0 ? accent : .secondary)
+                            Text(verbatim: WeatherUnits.degrees(hour.temperature, tempUnit))
+                                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                                .monospacedDigit()
+                            if hour.precipProbability >= 10 {
+                                Text(verbatim: "\(Int(hour.precipProbability.rounded()))%")
+                                    .font(.system(size: 8.5, weight: .semibold, design: .monospaced))
+                                    .foregroundStyle(.cyan)
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+    }
+
     private func hourlyCard(_ hours: [WeatherHourPoint], accent: Color) -> some View {
         let slice = Array(hours.prefix(8))
         return VStack(alignment: .leading, spacing: 8) {
             Text("Hourly").font(.system(size: 10, weight: .heavy, design: .monospaced)).foregroundStyle(.secondary)
-            if slice.count >= 2 {
+            if slice.count >= 2 && heroLayout != .classic {
                 let temps = slice.map(\.temperature)
                 let lo = temps.min() ?? 0, hi = max((temps.max() ?? 1), lo + 1)
                 GeometryReader { geo in
@@ -1673,6 +1937,20 @@ struct SideDeckWeatherView: View {
 
     private var controlsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
+            // SV-6: every weather style is reachable from the deck, not only from Settings › Widgets.
+            HStack(spacing: 8) {
+                Picker("Style", selection: $heroStyle) {
+                    Text("Scene").tag(WeatherHeroStyle.scene)
+                    Text("Classic").tag(WeatherHeroStyle.classic)
+                }
+                .pickerStyle(.segmented).labelsHidden().frame(width: 118)
+                Picker("Layout", selection: $heroLayout) {
+                    Text("Glance").tag(WeatherLayoutPreset.fullScreen)
+                    Text("Overview").tag(WeatherLayoutPreset.glance)
+                    Text("Classic").tag(WeatherLayoutPreset.classic)
+                }
+                .pickerStyle(.menu).labelsHidden().fixedSize()
+            }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
                     weatherUnits
@@ -1761,7 +2039,26 @@ struct SideDeckQuickAccessView: View {
         Binding(get: { mode }, set: { modeRaw = $0.rawValue })
     }
 
+    @Environment(\.sideDeckStyle) private var deckStyle
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+
     var body: some View {
+        if deckStyle == .graphite {
+            SideDeckPageSkeleton(wide: graphiteWide, workspaceMinHeight: 320, hero: {
+                SideDeckGraphiteHero(tab: .quickAccess, value: mode == .commandBar ? Text("Command Bar") : Text("Launcher"))
+            }, strip: {
+                SideDeckPageStrip {
+                    SideDeckStripCell(label: Text("Mode"), value: mode == .commandBar ? Text("Command Bar") : Text("Launcher"), showsRule: false)
+                }
+            }, main: {
+                legacyBody.sideDeckGraphiteWorkspace()
+            }, cards: [AnyView(quickButton(title: String(localized: "Command Bar"), symbol: "command", action: onCommandBar).frame(height: 72)), AnyView(quickButton(title: String(localized: "Launcher"), symbol: "square.grid.2x2", action: onLauncher).frame(height: 72))])
+        } else {
+            legacyBody
+        }
+    }
+
+    private var legacyBody: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
                 Picker("Mode", selection: modeBinding) {
@@ -1853,24 +2150,47 @@ struct SideDeckQuickAccessView: View {
 }
 
 struct SideDeckNotificationsView: View {
+    @Environment(\.sideDeckStyle) private var stylePreset
+    private var graphite: Bool { stylePreset == .graphite }
+    /// GR-2: the panel's column count, so the page renders the reference skeleton at wide widths.
+    var columnCount: Int = 1
     @ObservedObject var controller: WindowDrawerController
     @ObservedObject private var mirror = NotificationMirrorService.shared
     @AppStorage(NotificationHistoryStore.StorageKey.quietMode) private var quietMode = false
     @State private var collapsedApps: Set<String?> = []
 
-    init(controller: WindowDrawerController) {
+    init(columnCount: Int = 1, controller: WindowDrawerController) {
+        self.columnCount = columnCount
         self.controller = controller
     }
 
     private var entries: [NotificationHistoryEntry] { controller.visibleNotifications }
 
     var body: some View {
+        Group {
+            if graphite {
+        // GR-2: the reference skeleton — the inbox's own reading as the hero, the All/Unread strip, the
+        // grouped list as the main area, and the per-app tally plus the bulk actions as the stat column.
+        SideDeckPageSkeleton(
+            wide: columnCount > 1,
+            hero: { summaryHero },
+            strip: { notificationStrip },
+            main: { content.sideDeckGraphiteWorkspace() },
+            cards: [
+                AnyView(appTallyCard.padding(12)),
+                AnyView(filterStrip.padding(12)),
+                AnyView(bulkActionsCard.padding(12))
+            ]
+        )
+            } else {
         VStack(alignment: .leading, spacing: 8) {
             filterStrip
             if !quietMode, let live = mirror.live { liveCard(live) }
             content
         }
         .padding(12)
+            }
+        }
         .onAppear {
             mirror.startBanners()
             mirror.loadHistory()
@@ -1878,6 +2198,112 @@ struct SideDeckNotificationsView: View {
         .onDisappear { mirror.stopBanners() }
         .onChange(of: controller.selectedNotification?.id) {
             if let selected = controller.selectedNotification { collapsedApps.remove(selected.appBundleId) }
+        }
+    }
+
+    /// GR-2: the page's hero — the unread count at hero size, the newest entry as the reading beside it, so
+    /// the inbox states its own size before the list starts.
+    private var summaryHero: some View {
+        let unread = NotificationDigest.unreadCount(entries)
+        let latest = entries.first
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Unread")
+                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: "\(unread)")
+                        .font(.system(size: columnCount > 1 ? 44 : 32, weight: .light, design: .rounded))
+                        .monospacedDigit()
+                }
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("All")
+                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: "\(entries.count)")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                }
+            }
+            Spacer(minLength: 2)
+            if let live = mirror.live, !quietMode {
+                liveCard(live)
+            } else if let latest {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: latest.title)
+                        .font(.system(size: 12, weight: .semibold))
+                        .lineLimit(2)
+                    Text(verbatim: latest.timestamp.formatted(.relative(presentation: .named)))
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                Text("No Notifications Yet")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .sideDeckCard()
+    }
+
+    private var notificationStrip: some View {
+        let recent = Array(entries.prefix(columnCount > 1 ? 4 : 2))
+        return SideDeckPageStrip {
+            if recent.isEmpty {
+                SideDeckStripCell(label: Text("History"), value: Text("No Notifications Yet"), showsRule: false)
+            }
+            ForEach(Array(recent.enumerated()), id: \.element.id) { index, entry in
+                SideDeckStripCell(label: Text(entry.timestamp, format: .dateTime.hour().minute()),
+                                  value: Text(verbatim: entry.title), showsRule: index > 0)
+            }
+        }
+    }
+
+    /// GR-2: the stat column's first card — the same grouping the list uses, read as a tally.
+    private var appTallyCard: some View {
+        let groups = NotificationDigest.groups(entries)
+        return VStack(alignment: .leading, spacing: 8) {
+            if groups.isEmpty {
+                Text("No Notifications Yet")
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(groups.prefix(6)) { group in
+                HStack(spacing: 6) {
+                    Image(nsImage: NotificationAppIcon.icon(for: group.bundleID))
+                        .resizable().frame(width: 14, height: 14)
+                    Text(verbatim: NotificationAppIcon.name(for: group.bundleID))
+                        .font(.system(size: 11))
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text(verbatim: "\(group.unreadCount)")
+                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                        .foregroundStyle(group.unreadCount > 0 ? Color.accentColor : Color.secondary)
+                }
+            }
+        }
+    }
+
+    /// GR-2: the bulk actions, in the column instead of floating over the list.
+    private var bulkActionsCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 8) {
+                Button { mirror.markAllRead() } label: {
+                    Label("Mark All Read", systemImage: "checkmark.circle")
+                        .font(.system(size: 11))
+                }
+                .buttonStyle(.plain)
+                .disabled(mirror.historyStore.unreadCount == 0)
+                Button { mirror.clearHistoryStore() } label: {
+                    Label("Clear", systemImage: "trash")
+                        .font(.system(size: 11))
+                }
+                .buttonStyle(.plain)
+                .disabled(mirror.historyStore.entries.isEmpty)
+            }
         }
     }
 
@@ -1961,7 +2387,7 @@ struct SideDeckNotificationsView: View {
     /// SD-7: grouped by app, newest group first, each group carrying its own unread count. Selection follows
     /// the entry's id, because a grouped list no longer has one flat row number per entry.
     private var rows: some View {
-        ScrollView {
+        SideDeckPageFlow {
             LazyVStack(alignment: .leading, spacing: 10) {
                 ForEach(NotificationDigest.groups(entries)) { group in
                     DisclosureGroup(isExpanded: Binding(
@@ -2068,28 +2494,36 @@ struct SideDeckNotificationsView: View {
 struct SideDeckRailButton: View {
     let symbol: String
     let title: Text
+    /// SV-9: the wide rail names its destinations. The glyph column keeps the pointer's tooltip and the
+    /// accessibility label, which is what the live check reads either way.
+    var showsTitle = false
+    /// What the row prints when `showsTitle` is on. `title` stays the accessible name, which is why the foot's
+    /// "Pin Strip Open" button can be a one-word "Pin" row without losing the label the live check proves.
+    var label: Text? = nil
     let selected: Bool
     var badge = 0
     let selectionNamespace: Namespace.ID
     /// RS-6: which selection plate this button answers to. Every rail destination shares the rail's plate — one
     /// plate travels between them — while Pin owns its own, so pinning never drags the plate off a destination.
     var plateID: String = SideDeckSelectionPlate.rail
+    /// SV-4: the destination's own accent, so the column reads as a colour map of the deck. Nil in classic.
+    var accent: SideDeckRGB? = nil
     let action: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.sideDeckStyle) private var preset
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 16, weight: selected || hovering ? .medium : .regular))
-                .foregroundStyle(Color.primary.opacity(selected ? 1 : (hovering ? 0.94 : 0.72)))
-                .frame(width: SideDeckRailLayout.itemHeight, height: SideDeckRailLayout.itemHeight)
+            content
                 .background { plate }
-                .overlay(alignment: .topTrailing) {
+                .overlay(alignment: showsTitle ? .trailing : .topTrailing) {
                     if badge > 0 {
                         SideDeckBadgeCount(count: badge)
-                            .offset(x: 2, y: -2)
+                            .padding(.trailing, showsTitle ? 8 : 0)
+                            .offset(x: showsTitle ? 0 : 2, y: showsTitle ? 0 : -2)
                             .accessibilityHidden(true)
                     }
                 }
@@ -2104,16 +2538,71 @@ struct SideDeckRailButton: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
+    /// The glyph, or the destination's name beside it. Both share one ink ramp, so a hovering row highlights the
+    /// word and the icon together instead of only half a button.
+    /// GR-1: on graphite the rail's ink is white on charcoal — the selected destination is a lit tile, the rest
+    /// are dim glyphs — so the deck reads as one dark panel with a current location, not a column of grey icons.
+    private var ink: Color {
+        if preset == .graphite {
+            return Color.white.opacity(selected ? SideDeckGraphite.ink : (hovering ? 0.82 : SideDeckGraphite.secondaryInk))
+        }
+        return Color.primary.opacity(selected ? 1 : (hovering ? 0.94 : 0.72))
+    }
+
+    @ViewBuilder private var content: some View {
+        if showsTitle {
+            HStack(spacing: 8) {
+                glyph
+                (label ?? title)
+                    .font(.system(size: 11, weight: selected ? .semibold : .regular))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.82)
+                    .allowsTightening(true)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(ink)
+            .padding(.horizontal, 9)
+            .frame(maxWidth: .infinity)
+            .frame(height: SideDeckRailLayout.itemHeight)
+            .accessibilityHidden(true)
+        } else {
+            glyph
+                .foregroundStyle(ink)
+                .frame(width: SideDeckRailLayout.itemHeight, height: SideDeckRailLayout.itemHeight)
+        }
+    }
+
+    private var glyph: some View {
+        Image(systemName: symbol)
+            .font(.system(size: showsTitle ? 14 : 16, weight: selected || hovering ? .medium : .regular))
+            .frame(width: showsTitle ? 18 : nil)
+    }
+
     /// The selection plate lives in the rail's namespace; the hover plate is local, because a pointer crossing
     /// the column is not a state change the rest of the deck should animate.
     @ViewBuilder private var plate: some View {
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
-        if selected {
-            shape.fill(Color.accentColor.opacity(0.26))
+        let shape = RoundedRectangle(cornerRadius: preset == .graphite ? 12 : 10, style: .continuous)
+        if preset == .graphite {
+            // GR-1: one lit tile travels between destinations, the studio panel's only raised surface.
+            if selected {
+                shape.fill(SideDeckGraphite.color(SideDeckGraphite.tile))
+                    .matchedGeometryEffect(id: plateID, in: selectionNamespace)
+            } else {
+                shape.fill(Color.white.opacity(hovering ? SideDeckGraphite.tileHover : 0))
+            }
+        } else if selected {
+            shape.fill(selectedPlate)
                 .matchedGeometryEffect(id: plateID, in: selectionNamespace)
         } else {
             shape.fill(Color.primary.opacity(hovering ? 0.10 : 0))
         }
+    }
+
+    /// SV-4: the coloured plate in vivid, the system accent in classic.
+    private var selectedPlate: Color {
+        guard let accent else { return Color.accentColor.opacity(0.26) }
+        let tint = SideDeckTheme(preset: .vivid, isDark: colorScheme == .dark).plateTint
+        return accent.color.opacity(tint)
     }
 }
 
@@ -2202,7 +2691,33 @@ struct TickerPane: View {
     @ObservedObject private var feed = TickerFeed.shared
     @AppStorage(TickerCachePolicy.enabledKey) private var enabled = false
 
+    @Environment(\.sideDeckStyle) private var deckStyle
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+
     var body: some View {
+        if deckStyle == .graphite {
+            let quote = enabled ? feed.snapshot?.quotes.first : nil
+            SideDeckPageSkeleton(wide: graphiteWide, hero: {
+                SideDeckGraphiteHero(tab: .markets, value: Text(verbatim: quote.map(TickerFormat.value) ?? "—"), detail: quote.map { Text(verbatim: $0.id) })
+            }, strip: {
+                SideDeckPageStrip {
+                    if enabled, let snapshot = feed.snapshot {
+                        ForEach(Array(snapshot.quotes.prefix(3).enumerated()), id: \.element.id) { index, reading in
+                            SideDeckStripCell(label: Text(verbatim: reading.id), value: Text(verbatim: TickerFormat.value(reading)), showsRule: index > 0)
+                        }
+                    } else {
+                        SideDeckStripCell(label: Text("Ticker"), value: Text("No prices yet"), showsRule: false)
+                    }
+                }
+            }, main: {
+                legacyBody.sideDeckGraphiteWorkspace()
+            }, cards: [AnyView(VStack(alignment: .leading, spacing: 8) { Text("Ticker"); badge }.padding(14).frame(maxWidth: .infinity, alignment: .leading))])
+        } else {
+            legacyBody
+        }
+    }
+
+    private var legacyBody: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Toggle(isOn: $enabled) {

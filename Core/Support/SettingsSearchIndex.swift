@@ -54,7 +54,14 @@ enum SettingsSearchIndex {
         "easydict": ["dictionary", "tools", "side deck"],
         "cleardisk": ["drives", "storage", "menu bar", "side deck"],
         "colors": ["colour", "theme", "tint", "appearance"],
-        "colorspace": ["theme", "tint", "appearance"]
+        "colorspace": ["theme", "tint", "appearance"],
+        "graphite": ["side deck", "deck style", "theme"],
+        "vivid": ["side deck", "deck style", "theme"],
+        "size preset": ["side deck", "deck width"],
+        "default page": ["side deck", "deck"],
+        "smart home": ["side deck", "lights", "floor plan", "home"],
+        "lights": ["smart home", "side deck"],
+        "floor plan": ["smart home", "rooms", "side deck"]
     ]
 
     /// Actual control row labels and in-card terms indexed per Settings tab so typing a row label jumps straight there.
@@ -62,7 +69,8 @@ enum SettingsSearchIndex {
         .general: ["Startup", "Launch at login", "Launch hidden at login", "Hide Dock icon", "App language", "Automatic Updates", "Appearance", "Window Glow", "Open Setup Guide", "About"],
         .permissions: ["Accessibility", "Screen Recording", "Input Monitoring"],
         .backupSync: ["Backup & Sync", "WebDAV", "Wijeti"],
-        .menuBar: ["Menu bar icon", "Status Trio Ring", "Left-Click Creative Hub", "Right-Click Menu"],
+        .menuBar: ["Menu bar icon", "Status Trio Ring", "Left-Click Creative Hub", "Right-Click Menu",
+                   "Thaw", "notch clearance", "groups", "profiles"],
         .statusAudioDrives: ["Drives", "CPU", "Memory", "GPU", "Network", "Battery", "Audio"],
         .appearance: ["Theme", "Vibrancy", "Contrast", "Translucency", "Follow Dock Theme"] + DockThemeStyle.presets.map(\.menuTitle),
         .wallpaper: ["Dynamic Wallpaper", "Time of Day", "Weather Sky", "Dock Accent"],
@@ -76,7 +84,9 @@ enum SettingsSearchIndex {
         .music: ["Desktop Music Widget", "Show on Desktop", "Theme", "Scrubber", "Card Layout", "Synced Lyrics", "Discord Rich Presence"],
         .notch: ["Live Island", "Notch Skin", "Notch Helpers", "Peripherals HUD", "Hardware Takeover"] + NotchPresetRegistry.available.compactMap(\.title),
         .notifications: ["Battery Alerts", "Charging", "Bluetooth Peripherals", "Banner Placement"],
-        .sideDeck: ["Edge Activation", "Weather Handle Pill", "Deck Width", "Swap Left / Right Sides", "Open Side Deck at Screen Edge"],
+        .sideDeck: ["Edge Activation", "Weather Handle Pill", "Deck Width", "Swap Left / Right Sides",
+                    "Open Side Deck at Screen Edge", "Style", "Size Preset", "Size", "Identity Strip",
+                    "Edge Controls", "Default Page", "Vertical Dock Collision", "Display"],
         .edgeBars: ["Edge Bars", "Preset", "Sydedock", "ExtraDock", "Keep Edge Bars Open", "Collapse to Single Button"],
         .tiling: ["Snap windows by dragging to an edge", "Shake to Snap", "Preview", "Edge Margin", "Picker Placement", "Grid Size", "Outer Gap", "Inner Gap", "Edit Snap Shortcuts", "Enable Auto-Tiling", "Layout", "Main Window Size", "App Rules", "Re-tile Moved Windows"] + TilingLayoutPreset.allCases.map(\.describedName),
         .maximize: ["Maximize windows", "Reserve space for Stage Manager", "Keep full screen in these apps"],
@@ -127,6 +137,7 @@ enum SettingsSearchIndex {
             "menu": ["Right-Click Menu"]
         ],
         .wallpaper: ["accent": ["Dock Accent"], "music": ["Album Art Wallpaper & Lock Screen"]],
+        .smartHome: ["plan": ["Closed-Notch Pill", "Rooms", "Providers"]],
         .notifications: ["history": ["Notification History", "Retention", "Clear History", "System Notifications",
                                       "History Capacity", "Quiet Mode", "Redact Sensitive Apps", "Extra Redacted Bundles", "Inbox Actions"]],
         .desktop: [
@@ -174,11 +185,23 @@ enum SettingsSearchIndex {
         return rows
     }()
 
+    /// A query that names a page's own subject outranks a row label another page happens to share
+    /// with it: "graphite" is the Side Deck's deck style, not the Shortcuts page's "Side Deck" row.
+    private static let synonymTabs: [String: SettingsTab] = [
+        "graphite": .sideDeck, "vivid": .sideDeck, "size preset": .sideDeck,
+        "default page": .sideDeck, "floor plan": .smartHome, "smart home": .smartHome
+    ]
+
     static func matchingTabs(for rawQuery: String, in tabs: [SettingsTab] = SettingsTab.allCases) -> [SettingsTab] {
         let query = normalized(rawQuery)
         guard !query.isEmpty else { return tabs }
         var seen = Set<SettingsTab>()
-        return results(for: rawQuery, in: tabs).compactMap { seen.insert($0.tab).inserted ? $0.tab : nil }
+        var ordered = results(for: rawQuery, in: tabs).compactMap { seen.insert($0.tab).inserted ? $0.tab : nil }
+        if let preferred = synonymTabs[query], let index = ordered.firstIndex(of: preferred) {
+            ordered.remove(at: index)
+            ordered.insert(preferred, at: 0)
+        }
+        return ordered
     }
 
     /// Best search term to scroll/highlight inside `tab` once opened from the sidebar.

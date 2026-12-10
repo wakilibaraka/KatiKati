@@ -187,12 +187,14 @@ final class NotchGestureTests: XCTestCase {
 
     func testPageNextPreviousNavigation() {
         let home = NotchPage.home
-        let shelf = home.next()
+        // HC-3: the smart home page sits between the widget dashboard and the shelf.
+        XCTAssertEqual(home.next(), .smartHome)
+        let shelf = home.next().next()
         XCTAssertEqual(shelf, .shelf)
         XCTAssertEqual(shelf.next(), .aiTracker)
 
         // Downloads is the last roster page (IDs 13/14 follow Keep Awake in declaration order).
-        let last = NotchPage.downloads
+        let last = NotchPage.keepAwake
         XCTAssertEqual(last.next(wrap: true), .home)
         XCTAssertEqual(last.next(wrap: false), last)
         XCTAssertEqual(home.previous(wrap: true), last)
@@ -242,13 +244,13 @@ final class NotchGestureTests: XCTestCase {
         let visible = NotchPage.visible(teleprompter: false, mirror: false, layout: NotchPageLayout())
         XCTAssertEqual(NotchPageDirection.between(from: .home, to: .shelf, visible: visible), 1)
         XCTAssertEqual(NotchPageDirection.between(from: .shelf, to: .home, visible: visible), -1)
-        XCTAssertEqual(NotchPageDirection.between(from: .downloads, to: .home, visible: visible), 1)
-        XCTAssertEqual(NotchPageDirection.between(from: .home, to: .downloads, visible: visible), -1)
+        XCTAssertEqual(NotchPageDirection.between(from: .keepAwake, to: .home, visible: visible), 1)
+        XCTAssertEqual(NotchPageDirection.between(from: .home, to: .keepAwake, visible: visible), -1)
     }
 
     func testTeleprompterPageIsOptional() {
-        XCTAssertEqual(NotchPage.visible(teleprompter: false, mirror: true).count, 9)
-        XCTAssertEqual(NotchPage.visible(teleprompter: false, mirror: false).count, 8)
+        XCTAssertEqual(NotchPage.visible(teleprompter: false, mirror: true).count, 8)
+        XCTAssertEqual(NotchPage.visible(teleprompter: false, mirror: false).count, 7)
         XCTAssertTrue(NotchPage.visible(teleprompter: true, mirror: false).contains(.teleprompter))
         XCTAssertEqual(NotchPage.visible(teleprompter: true, mirror: false).firstIndex(of: .teleprompter),
                        NotchPage.visible(teleprompter: true, mirror: false).firstIndex(of: .studioHub).map { $0 + 1 })
@@ -258,16 +260,28 @@ final class NotchGestureTests: XCTestCase {
 
     func testNotchPageLayoutReordersAndHidesPages() {
         let all = NotchPage.visible(teleprompter: false, mirror: false, layout: NotchPageLayout())
-        XCTAssertEqual(all, [.home, .shelf, .aiTracker, .peripherals, .studioHub, .keepAwake, .storage, .downloads])
+        XCTAssertEqual(all, [.home, .smartHome, .shelf, .aiTracker, .peripherals, .studioHub, .keepAwake])
         XCTAssertEqual(NotchPage.audioDeck.navigationPage, .home)
         XCTAssertEqual(NotchPage.calendar.navigationPage, .home)
         let saved = NotchPageLayout(raw: "9,3,8|2")
         XCTAssertEqual(NotchPage.visible(teleprompter: false, mirror: false, layout: saved),
-                       [.studioHub, .home, .shelf, .peripherals, .keepAwake, .storage, .downloads])
+                       [.studioHub, .home, .smartHome, .shelf, .peripherals, .keepAwake])
         XCTAssertEqual(NotchPageLayout(raw: saved.raw), saved)
         XCTAssertEqual(NotchPageLayout(raw: "junk|99,x"), NotchPageLayout())
         let hidden = NotchPageLayout(hidden: Set(NotchPage.allCases))
         XCTAssertEqual(NotchPage.visible(teleprompter: false, mirror: false, layout: hidden), all)
+    }
+
+    func testDesignPickerOnlyOffersDesignsTheDisplayCanHonour() {
+        for design in NotchDesign.allCases {
+            XCTAssertEqual(NotchDesign.isAvailable(design, hasHardwareNotch: true, skin: .spacious),
+                           design == .notch || design == .wideBar || design == .off,
+                           "a notch display offers only the designs it can draw")
+            XCTAssertTrue(NotchDesign.isAvailable(design, hasHardwareNotch: false, skin: .spacious),
+                          "a display without a cutout may offer every design")
+        }
+        XCTAssertFalse(NotchDesign.isAvailable(.hudOnly, hasHardwareNotch: true, skin: .spacious))
+        XCTAssertFalse(NotchDesign.isAvailable(.attached, hasHardwareNotch: true, skin: .spacious))
     }
 
     func testDisplayDesignDefaultsAndOverrides() {

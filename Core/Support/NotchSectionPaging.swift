@@ -7,6 +7,9 @@ import Foundation
 /// the teleprompter and the camera mirror, which exist only while their own switch is on.
 enum NotchPage: Int, CaseIterable, Identifiable, Sendable {
     case home = 11
+    /// HC-3: the smart home page. Its own case, not `home`: `home` is the owner's widget dashboard and
+    /// taking it over would replace a page they built.
+    case smartHome = 15
     case shelf = 12
     // Retained for older opening preferences and direct links into Home.
     case audioDeck = 3
@@ -17,10 +20,10 @@ enum NotchPage: Int, CaseIterable, Identifiable, Sendable {
     case teleprompter = 4   // Opt-in Teleprompter page
     case cameraMirror = 5   // Camera & Mic Check-in
     case keepAwake = 7
-    case storage = 13
-    case downloads = 14
-    // Raw values 0 and 1 belonged to Downloads and Storage. Both pages moved to SideDeck and those
-    // retired values remain absent so stored notch layouts cannot reintroduce their old surfaces.
+    // Raw values 0 and 1 belonged to an older Downloads/Storage pair, and 13/14 to the notch pages this
+    // roster no longer draws: Storage and Downloads left the notch for the Side Deck, whose own
+    // `SideDeckTab.storage`/`.downloads` are the only pages that show them now. The retired values stay
+    // absent so a stored notch layout cannot reintroduce a surface this build does not draw.
 
     var id: Int { rawValue }
     var navigationPage: NotchPage { self == .audioDeck || self == .calendar ? .home : self }
@@ -30,6 +33,7 @@ enum NotchPage: Int, CaseIterable, Identifiable, Sendable {
         case .aiTracker: return String(localized: "AI Usage")
         case .audioDeck: return String(localized: "Music")
         case .home: return String(localized: "Home")
+        case .smartHome: return String(localized: "Smart Home")
         case .shelf: return String(localized: "Shelf")
         case .calendar: return String(localized: "Calendar")
         case .peripherals: return String(localized: "Peripherals")
@@ -38,8 +42,6 @@ enum NotchPage: Int, CaseIterable, Identifiable, Sendable {
         // Localised at the source: the title is rendered as data (`Text(page.title)`), so a bare literal
         // would ship English in every language — and the catalog gate reads it as an unreferenced key.
         case .cameraMirror: return String(localized: "Camera Mirror")
-        case .storage: return String(localized: "Storage")
-        case .downloads: return String(localized: "Downloads")
         case .keepAwake: return String(localized: "Keep Awake")
         }
     }
@@ -49,14 +51,13 @@ enum NotchPage: Int, CaseIterable, Identifiable, Sendable {
         case .aiTracker: return "sparkles"
         case .audioDeck: return "music.note"
         case .home: return "house.fill"
+        case .smartHome: return "lightbulb.fill"
         case .shelf: return "tray.fill"
         case .calendar: return "calendar"
         case .peripherals: return "airpodspro"
         case .studioHub: return "slider.horizontal.2.square"
         case .teleprompter: return "text.alignleft"
         case .cameraMirror: return "camera.viewfinder"
-        case .storage: return "internaldrive"
-        case .downloads: return "arrow.down.circle"
         case .keepAwake: return "cup.and.saucer.fill"
         }
     }

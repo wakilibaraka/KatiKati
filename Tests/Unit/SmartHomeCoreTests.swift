@@ -1,0 +1,278 @@
+import XCTest
+@testable import KatiKati
+
+// HC-8 — the smart home's arithmetic, tested by numbers.
+//
+// The plan format, the projection and the scene planner are pure, so they are pinned here: a decoded
+// document, a drag that lands where the pointer did, and a scene that only sends what changed.
+
+final class SmartHomeCoreTests: XCTestCase {
+    // MARK: - Plan format
+
+    func testDemoPlanCarriesEveryPromisedPiece() {
+        let plan = SmartHomePlan.demo
+        XCTAssertEqual(plan.rooms.count, 3)
+        XCTAssertEqual(plan.lights.count, 4)
+        XCTAssertEqual(plan.acs.count, 1)
+        XCTAssertEqual(plan.scenes.map(\.id), ["cozy", "movie", "night"])
+        XCTAssertEqual(plan.demoDevices.count, 5)
+        XCTAssertFalse(plan.floorBounds.isEmpty)
+    }
+
+    func testPlanDecodesADocumentThatOmitsOptionalSections() throws {
+        let json = """
+        {"name":"Flat","rooms":[{"id":"a","name":"One","rect":[0,0,3,2]}],
+         "lights":[{"id":"a.l","name":"Lamp","room":"a","pos":[1,1],"capabilities":["brightness","color"]}]}
+        """
+        let plan = try JSONDecoder().decode(SmartHomePlan.self, from: Data(json.utf8))
+        XCTAssertEqual(plan.name, "Flat")
+        XCTAssertEqual(plan.furniture.count, 0)
+        XCTAssertEqual(plan.levels.count, 0)
+        XCTAssertEqual(plan.camera.azimuth, SmartHomeCamera().azimuth)
+        XCTAssertEqual(plan.lights.first?.capabilitiesSet, ["brightness", "color"])
+    }
+
+    func testPlanRoundTripsThroughTheEncoder() throws {
+        let store = SmartHomePlanStore()
+        let decoded = try store.decode(try store.encode(.demo))
+        XCTAssertEqual(decoded.rooms.map(\.id), SmartHomePlan.demo.rooms.map(\.id))
+        XCTAssertEqual(decoded.scenes.count, SmartHomePlan.demo.scenes.count)
+        XCTAssertEqual(decoded.lights.first?.pos, SmartHomePlan.demo.lights.first?.pos)
+    }
+
+    func testAnEmptyPlanIsRefusedRatherThanSilentlyReplacingTheHome() {
+        let store = SmartHomePlanStore()
+        XCTAssertThrowsError(try store.decode(Data("{}".utf8)))
+        XCTAssertThrowsError(try store.decode(Data("not json".utf8)))
+    }
+
+    // MARK: - Projection
+
+    func testProjectionRoundTripsADragInMetres() throws {
+        let plan = SmartHomePlan.demo
+        let projection = SmartHomeFloorPlanLayout.projection(for: plan, size: CGSize(width: 640, height: 420))
+        let origin = projection.point(0, 0)
+        let moved = projection.point(0.5, 0.25)
+        let offset = try XCTUnwrap(projection.planOffset(
+            forScreenDelta: CGSize(width: moved.x - origin.x, height: moved.y - origin.y)))
+        XCTAssertEqual(offset.x, 0.5, accuracy: 0.0001)
+        XCTAssertEqual(offset.z, 0.25, accuracy: 0.0001)
+    }
+
+    func testElevationIsClampedSoThePlanNeverCollapses() {
+        let plan = SmartHomePlan.demo
+        let flat = SmartHomeFloorPlanLayout.projection(for: plan, size: CGSize(width: 400, height: 300),
+                                                       azimuth: 0, elevation: 0)
+        XCTAssertEqual(flat.elevation, 15)
+        let overhead = SmartHomeFloorPlanLayout.projection(for: plan, size: CGSize(width: 400, height: 300),
+                                                           azimuth: 0, elevation: 180)
+        XCTAssertEqual(overhead.elevation, 85)
+    }
+
+    func testRoomsAnswerByPosition() throws {
+        let plan = SmartHomePlan.demo
+        XCTAssertEqual(SmartHomeFloorPlanLayout.room(at: SmartHomePoint(1, 1), in: plan)?.id, "living")
+        XCTAssertEqual(SmartHomeFloorPlanLayout.room(at: SmartHomePoint(7, 1), in: plan)?.id, "kitchen")
+        XCTAssertNil(SmartHomeFloorPlanLayout.room(at: SmartHomePoint(40, 40), in: plan))
+    }
+
+    // MARK: - Scenes
+
+    func testSceneAppliesTheWildcardThenTheSpecificDevice() throws {
+        let plan = SmartHomePlan.demo
+        let movie = try XCTUnwrap(plan.scene("movie"))
+        let planned = SmartHomeScenePlanner.plans(for: movie, devices: plan.demoDevices)
+        let ceiling = try XCTUnwrap(planned.first { $0.planID == "living.main" })
+        let strip = try XCTUnwrap(planned.first { $0.planID == "living.tv" })
+        let ac = try XCTUnwrap(planned.first { $0.planID == "living.ac" })
+        XCTAssertFalse(ceiling.state.isOn)
+        XCTAssertTrue(strip.state.isOn)
+        XCTAssertEqual(strip.state.brightness, 0.9, accuracy: 0.0001)
+        XCTAssertEqual(strip.state.colorHex, "#6a4cff")
+        XCTAssertEqual(ac.state.targetTemperature, 23, accuracy: 0.0001)
+    }
+
+    func testSceneSendsOnlyWhatChanged() throws {
+        let plan = SmartHomePlan.demo
+        let movie = try XCTUnwrap(plan.scene("movie"))
+        let first = SmartHomeScenePlanner.commands(for: movie, devices: plan.demoDevices)
+        XCTAssertTrue(first.contains(.setPower(deviceID: "demo:living.tv", on: true)))
+
+        let settled = SmartHomeScenePlanner.plans(for: movie, devices: plan.demoDevices)
+        let second = SmartHomeScenePlanner.commands(for: movie, devices: settled)
+        XCTAssertTrue(second.isEmpty)
+    }
+
+    func testAllOffSceneTurnsEveryLampOff() throws {
+        let plan = SmartHomePlan.demo
+        let on = plan.demoDevices.map { device -> SmartHomeDevice in
+            device.with(state: SmartHomeDeviceState(isOn: true, brightness: 0.6, colorHex: "#ffffff",
+                                                    targetTemperature: 22, currentTemperature: nil))
+        }
+        let night = try XCTUnwrap(plan.scene("night"))
+        let planned = SmartHomeScenePlanner.plans(for: night, devices: on)
+        XCTAssertEqual(planned.filter { $0.kind == .light && $0.state.isOn }.map(\.planID), ["bedroom.lamp"])
+    }
+
+    // MARK: - Simulated backend
+
+    func testSimulatedProviderAppliesPowerAndBrightness() async throws {
+        let plan = SmartHomePlan.demo
+        let provider = SimulatedProvider(plan: plan)
+        let initial = try await provider.devices(in: plan)
+        let lamp = try XCTUnwrap(initial.first { $0.planID == "living.main" })
+        XCTAssertFalse(lamp.state.isOn)
+
+        try await provider.send(.setPower(deviceID: lamp.id, on: true), in: plan)
+        try await provider.send(.setBrightness(deviceID: lamp.id, value: 0.4), in: plan)
+
+        let after = try await provider.devices(in: plan)
+        let updated = try XCTUnwrap(after.first { $0.planID == "living.main" })
+        XCTAssertTrue(updated.state.isOn)
+        XCTAssertEqual(updated.state.brightness, 0.4, accuracy: 0.0001)
+    }
+
+    func testSimulatedProviderClampsTemperatureAndRefusesUnknownDevices() async throws {
+        let plan = SmartHomePlan.demo
+        let provider = SimulatedProvider(plan: plan)
+        try await provider.send(.setTargetTemperature(deviceID: "demo:living.ac", celsius: 40), in: plan)
+        let devices = try await provider.devices(in: plan)
+        XCTAssertEqual(devices.first { $0.kind == .airConditioner }?.state.targetTemperature, 30)
+
+        do {
+            try await provider.send(.setPower(deviceID: "nope", on: true), in: plan)
+            XCTFail("an unknown device must not be silently accepted")
+        } catch {
+            XCTAssertTrue(error is SmartHomeProviderError)
+        }
+    }
+
+    @MainActor
+    func testStoreTracksItsHoldersAndReleasesThem() {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SmartHomeStoreTests-\(UUID().uuidString)")
+        let store = SmartHomeStore(planStore: SmartHomePlanStore(directory: directory),
+                                   providers: [SimulatedProvider()])
+        XCTAssertFalse(store.isHeld)
+        store.hold()
+        XCTAssertTrue(store.isHeld)
+        store.hold()
+        store.release()
+        XCTAssertTrue(store.isHeld)
+        store.release()
+        XCTAssertFalse(store.isHeld)
+        XCTAssertEqual(store.plan.rooms.count, 3)
+    }
+
+    // MARK: - Providers
+
+    func testPlanMatcherMapsABridgeNameOntoThePlan() throws {
+        let match = SmartHomePlanMatcher.match(kind: .light, name: "  ceiling light ",
+                                               id: "hue:4", plan: .demo)
+        XCTAssertEqual(match.planID, "living.main")
+        XCTAssertEqual(match.roomID, "living")
+        XCTAssertEqual(match.position, SmartHomePoint(2.9, 2.3))
+    }
+
+    func testPlanMatcherKeepsAStrangerDeviceVisible() {
+        let match = SmartHomePlanMatcher.match(kind: .light, name: "Guest Lamp",
+                                               id: "hue:99", plan: .demo)
+        XCTAssertEqual(match.planID, "hue:99")
+        XCTAssertEqual(match.roomID, "living")
+        XCTAssertNotNil(match.position)
+    }
+
+    func testDeviceIDPrefixesAreStrippedAtTheEdge() {
+        XCTAssertEqual(HueProvider.bridgeID("hue:12"), "12")
+        XCTAssertEqual(HomeAssistantProvider.entity("ha:light.hall"), "light.hall")
+        XCTAssertEqual(HomebridgeProvider.uniqueID("hb:abc"), "abc")
+        XCTAssertEqual(SmartLifeProvider.tuyaID("tuya:bf01"), "bf01")
+    }
+
+    func testTuyaSignatureIsCanonicalAndKeyed() {
+        XCTAssertEqual(TuyaSignature.sha256Hex(""),
+                       "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+        XCTAssertEqual(TuyaSignature.stringToSign(method: "GET", path: "/v1.0/token",
+                                                  query: "grant_type=1", body: ""),
+                       "GET\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n\n"
+                       + "/v1.0/token?grant_type=1")
+        let first = TuyaSignature.sign(clientID: "id", clientSecret: "secret", accessToken: "token",
+                                       timestamp: "1", nonce: "n", stringToSign: "line")
+        let again = TuyaSignature.sign(clientID: "id", clientSecret: "secret", accessToken: "token",
+                                       timestamp: "1", nonce: "n", stringToSign: "line")
+        let other = TuyaSignature.sign(clientID: "id", clientSecret: "other", accessToken: "token",
+                                       timestamp: "1", nonce: "n", stringToSign: "line")
+        XCTAssertEqual(first, again)
+        XCTAssertNotEqual(first, other)
+        XCTAssertEqual(first, first.uppercased())
+    }
+
+    func testColourConversionsAgreeWithWhiteAndRed() throws {
+        let white = try XCTUnwrap(SmartHomeColor.cieXY(hex: "#ffffff"))
+        XCTAssertEqual(white.x, 0.3127, accuracy: 0.01)
+        XCTAssertEqual(white.y, 0.3290, accuracy: 0.01)
+        XCTAssertEqual(SmartHomeColor.hex(r: 1, g: 0, b: 0), "#ff0000")
+        XCTAssertEqual(SmartHomeColor.components(hex: "#6a4cff")?.r ?? 0, 106.0 / 255, accuracy: 0.0001)
+        XCTAssertNotNil(SmartHomeColor.tuyaHSV(hex: "#00ff00"))
+    }
+
+    // MARK: - Registration
+
+    func testSmartHomePageIsInTheDefaultNotchRoster() {
+        let visible = NotchPage.visible(teleprompter: false, mirror: true, layout: NotchPageLayout())
+        XCTAssertTrue(visible.contains(.smartHome))
+        XCTAssertEqual(NotchPage(rawValue: 15), .smartHome)
+        // The owner's widget dashboard keeps its own case; the new page must not take it over.
+        XCTAssertNotEqual(NotchPage.smartHome, NotchPage.home)
+        XCTAssertEqual(NotchPage.smartHome.navigationPage, .smartHome)
+    }
+
+    func testHomeIsTheFirstSideDeckRailPage() {
+        XCTAssertEqual(SideDeckRailLayout.pages.first, .home)
+        XCTAssertEqual(SideDeckRailLayout.groupedItemCount, 17)
+        XCTAssertEqual(SideDeckTab.home.title, String(localized: "Smart Home"))
+        XCTAssertNotEqual(SideDeckTab.home.symbol, SideDeckTab.windows.symbol)
+    }
+
+    // MARK: - Setup sheet credentials
+
+    /// The sheet only enables Connect once every field its backend's `isConfigured` reads is filled,
+    /// so what it writes has to read back as configured — and a missing field must not.
+    func testEveryBackendReadsBackTheCredentialsTheSetupSheetWrites() throws {
+        let suite = "SmartHomeSetupTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let secrets = SmartHomeEphemeralSecrets()
+        let providers = SmartHomeProviderFactory.providers(defaults: defaults, secrets: secrets)
+        func backend(_ id: SmartHomeProviderID) throws -> SmartHomeProvider {
+            try XCTUnwrap(providers.first { $0.id == id })
+        }
+
+        for id in [SmartHomeProviderID.philipsHue, .homeAssistant, .homebridge] {
+            let bridge = try backend(id)
+            SmartHomeSettings.setEnabled(true, for: id, in: defaults)
+            defaults.set("http://bridge.local", forKey: SmartHomeSettings.addressKey(id))
+            XCTAssertFalse(bridge.isConfigured, "\(id) is not configured without its token")
+            secrets.setSecret("secret", for: id, name: id == .philipsHue ? "username" : "token")
+            XCTAssertTrue(bridge.isConfigured, "\(id) reads back the address and token the sheet saved")
+        }
+
+        let smartLife = try backend(.smartLife)
+        SmartHomeSettings.setEnabled(true, for: .smartLife, in: defaults)
+        secrets.setSecret("client", for: .smartLife, name: "clientID")
+        secrets.setSecret("secret", for: .smartLife, name: "clientSecret")
+        XCTAssertFalse(smartLife.isConfigured, "Smart Life is not configured without a device")
+        defaults.set("bf123, bf456", forKey: SmartHomeSettings.extraKey(.smartLife, "devices"))
+        XCTAssertTrue(smartLife.isConfigured, "Smart Life reads back its client id, secret and devices")
+
+        SmartHomeSettings.setEnabled(false, for: .smartLife, in: defaults)
+        XCTAssertFalse(smartLife.isConfigured, "switching a backend off unconfigures it")
+    }
+
+    func testTheClosedPillIsOffByDefault() {
+        let suite = "SmartHomePillTests.\(UUID().uuidString)"
+        let defaults = try? XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults?.removePersistentDomain(forName: suite) }
+        XCTAssertEqual(defaults?.object(forKey: SmartHomePillPreferences.enabledKey) as? Bool, nil)
+    }
+}

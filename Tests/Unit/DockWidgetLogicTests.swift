@@ -368,8 +368,9 @@ final class GlanceStackTests: XCTestCase {
 /// Slice SD-1/SD-2 — the Side Deck's rail tabs, badges and keyboard selection, all pure.
 final class SideDeckLogicTests: XCTestCase {
     func testNotificationsTabSitsRightAfterWindows() {
+        // HC-3 put `.home` at the head of the rail; `windows` keeps its place immediately before it.
         XCTAssertEqual(SideDeckTab.allCases.map(\.rawValue),
-                       ["windows", "notifications", "downloads", "dictionary", "storage", "weather", "quickAccess", "aiMissionControl", "layouts", "emoji", "clipboard", "tendedero", "scratchpad", "markets", "dashboard"])
+                       ["home", "windows", "notifications", "downloads", "dictionary", "storage", "weather", "quickAccess", "aiMissionControl", "layouts", "emoji", "clipboard", "tendedero", "scratchpad", "markets", "dashboard"])
         XCTAssertEqual(SideDeckTab.notifications.symbol, "bell.fill")
         XCTAssertEqual(SideDeckTab.notifications.title, "Notifications")
     }

@@ -152,6 +152,8 @@ struct SettingsWindowContent: View {
             case .weather: weatherPane
             case .music: SettingsMusicPane(store: store, tabState: tabState)
             case .notch: notchPane
+            case .smartHome:
+                SettingsSmartHomePane(onOpenDeck: { AppDelegate.shared?.showSideDeck(.home) })
             case .notifications:
                 SettingsSubsections(tabState: tabState, sections: [SettingsPageSection.alerts, .history],
                                     title: { Text($0.title) }) { section in
@@ -333,6 +335,9 @@ struct SettingsWindowContent: View {
                 }
             }
         }
+        // TH-4: the Creative Hub block above stays where it was; the Thaw customisations and the
+        // notch-safe lanes are folded into this one page rather than given a twin of their own.
+        MenuBarThawSettingsBlock()
     }
 
     private var menuBarIconToggle: some View {

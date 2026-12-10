@@ -263,3 +263,46 @@ boring.notch — https://github.com/TheBoredTeam/boring.notch
 - Reused rather than duplicated: `NowPlayingService`, `CalendarService`,
   `ClipboardMonitor`, `ShelfStore`, `WeatherService`, `DockTelemetryFeed` /
   `PowerFacts`, `FocusTimerController`, `SystemMonitorController`.
+
+## 0xProbabillity/house-control (2026-12-05 — Smart Home plan schema, MIT)
+- Repository: https://github.com/0xProbabillity/house-control
+- Copyright (c) 2026 0xProbability
+- License: MIT License (compatible with this project's GPL-3.0-or-later)
+- Description: The smart home plan format (`rooms`, `openings`, `furniture`, `lights`, `acs`, `scenes`, `levels`,
+  `camera`) is ported as data, and its semantics are followed: metres with `x` east and `z` south, angles in
+  degrees, `"*"` as "every device of this kind" inside a scene, and a lamp's `capabilities` naming brightness,
+  colour and temperature. The device vocabulary (Philips Hue local bridge, Home Assistant REST services,
+  Homebridge Config UI X accessories, HomeKit, Smart Life/Tuya cloud) follows the reference's providers.
+- Not ported: its Three.js/WebGL renderer (`web/src/three/*`) and its 101 KB visual editor
+  (`web/src/editor/editor.js`), both of which run inside a `WKWebView`; KatiKati draws the plan natively in
+  SwiftUI (`App/Scenes/SmartHome/FloorPlanCanvas.swift`) so a collapsed notch can render nothing at all. Its
+  local AI/MCP bridge (`AgentGateway`, `AgentHTTP`) is not ported and KatiKati opens no listening port.
+
+## thaw-app/Thaw (2026-12-10 — menu bar sections, notch-safe lanes, thaw:// bridge, GPL-3.0)
+- Repository: https://github.com/thaw-app/Thaw
+- Copyright (C) 2024 Jordan Baird (Ice)
+- Copyright (C) 2026 Toni Förster (Thaw)
+- License: GNU General Public License v3.0 — the same licence as KatiKati
+  (GPL-3.0-or-later), so the work carries no additional obligation.
+- Upstream note: Thaw is a maintained fork of Ice (https://github.com/jordanbaird/Ice).
+  Thaw's `LICENSE-EXCEPTION` grants an additional permission under GPLv3 §7 **only**
+  for linking with PlatformRuntimeKit. KatiKati does not link or use PlatformRuntimeKit,
+  so that exception is not relied on here.
+- Description: The menu bar model and the notch-safe lane maths follow Thaw's published
+  behaviour, re-implemented for KatiKati:
+  - `Core/Support/NotchExclusionGeometry.swift` follows Thaw's menu bar capacity model
+    (`Utilities/NSScreen+MenuBar.swift`: `hasNotch`, `frameOfNotch`; `MenuBar/MenuBarCapacitySnapshot.swift`:
+    `notchGap` = 24 pt, the right-lane `availableWidth` starting at `notch.maxX + notchGap`, the
+    `reservedWidth` interval merge, and `applicationMenuWrapsPastNotch`).
+  - `Core/Support/MenuBarThawPlan.swift` follows Thaw's section model (Visible / Hidden / Always
+    Hidden), item identity by bundle identifier plus autosave name, groups, display/Space/Focus
+    profile binding, and `MenuBar/AutomaticZenRequests.swift` (automatic sources for presenting and
+    recording, with a manual toggle taking ownership).
+  - `Platform/Thaw/ThawBridge.swift` uses the seven documented `thaw://` actions from Thaw's
+    `docs/URI_SCHEMES.md`. Thaw's settings URI (`set` / `toggle` / `get`) is deliberately **not**
+    used: it needs Thaw's own allow-list and a sender-signature check that KatiKati cannot satisfy.
+- Not ported: Thaw's item-moving engine (Accessibility status-item movement, the macOS 27
+  Menu Bar Layout Access file, the `MenuBarItemService` / `MenuBarCaptureService` XPC helpers,
+  SkyLight capture, the Thaw Bar panels, hotkeys/triggers, and its SwiftPM packages). KatiKati
+  keeps Thaw external for actual hiding and owns only the notch-safe lanes and the shared page.
+- Plan and slice record: `Docs/Plans/THAW_NOTCH_HYBRID_PLAN.md`.

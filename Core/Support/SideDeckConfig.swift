@@ -82,6 +82,12 @@ struct SideDeckConfig: Equatable, Sendable {
     var identityStrip: Bool
     /// Off by default: Weather stays a page, not a handle.
     var mergedWeatherHandle: Bool
+    /// SV-1: the deck's appearance. `vivid` is the default — the colourful preset — and `classic` keeps the
+    /// pre-Vivid look whole, so switching back restores the original deck rather than a faded copy of it.
+    var stylePreset: SideDeckStylePreset
+    /// SV-7: the in-deck edge control strip (Volume / Mute / Brightness). Vivid only, and only when the
+    /// panel has the room for it.
+    var edgeControls: Bool
     /// User-configurable default page when SideDeck opens without an explicit target tab.
     var defaultTab: SideDeckTab
     /// How SideDeck resolves a vertical Dock on its configured edge.
@@ -92,7 +98,8 @@ struct SideDeckConfig: Equatable, Sendable {
     init(side: Side = .left, width: CGFloat = 400, edgeActivation: Bool = false, dwell: Double = 0.18,
          identityStrip: Bool = false, mergedWeatherHandle: Bool = false,
          defaultTab: SideDeckTab = .dashboard, verticalDockCollision: VerticalDockCollision = .inward,
-         pinnedDisplayUUID: String? = nil, sizePreset: SizePreset = .standard) {
+         pinnedDisplayUUID: String? = nil, sizePreset: SizePreset = .standard,
+         stylePreset: SideDeckStylePreset = .graphite, edgeControls: Bool = true) {
         self.side = side
         self.width = min(max(width, Self.widthRange.lowerBound), Self.widthRange.upperBound)
         self.sizePreset = sizePreset
@@ -100,6 +107,8 @@ struct SideDeckConfig: Equatable, Sendable {
         self.dwell = min(max(dwell, Self.dwellRange.lowerBound), Self.dwellRange.upperBound)
         self.identityStrip = identityStrip
         self.mergedWeatherHandle = mergedWeatherHandle
+        self.stylePreset = stylePreset
+        self.edgeControls = edgeControls
         self.defaultTab = defaultTab
         self.verticalDockCollision = verticalDockCollision
         self.pinnedDisplayUUID = pinnedDisplayUUID?.isEmpty == true ? nil : pinnedDisplayUUID
@@ -178,9 +187,17 @@ struct SideDeckConfig: Equatable, Sendable {
         case .compact: targetWidth = Self.widthRange.lowerBound
         case .standard: targetWidth = min(max(width, Self.widthRange.lowerBound), Self.widthRange.upperBound)
         case .expanded:
-            let twoColumnPanelWidth = Self.twoColumnMinimum + SideDeckMetrics.chromeWidth
+            // SV-9: Expanded is the *labelled, three-column* deck, so it has to pay for a named rail and then
+            // still leave `threeColumnMinimum` of content. Below that it was a stretched copy of Standard: the
+            // same one-column cards, twice as wide, with a third of the panel empty underneath.
+            let widePanelWidth = Self.threeColumnMinimum
+                + SideDeckMetrics.chromeWidth(labeledRail: true)
                 + (identityStrip ? SideDeckMetrics.identityStripChromeWidth : 0)
-            targetWidth = min(920, max(safe.width * 0.68, twoColumnPanelWidth))
+            // The presets stay ordered: on a display too narrow for both, Expanded gives up the last 24 pt so
+            // Full Screen is still the wider of the two. There the deck is a two-column, glyph-railed deck and
+            // `SideDeckRailLayout.showsLabels` says so from the width it actually got.
+            let ceiling = min(1_240, maxW - 24)
+            targetWidth = min(ceiling, max(safe.width * 0.72, widePanelWidth))
         case .fullScreen: targetWidth = max(0, safe.width - 2 * edgeGap)
         }
         let width = min(targetWidth, maxW, safe.width)
@@ -247,9 +264,9 @@ struct SideDeckConfig: Equatable, Sendable {
     /// RS-1: the same breakpoints, fed the panel width the shell actually stores, through `SideDeckMetrics`.
     /// The view used to subtract `60 + 12 + 32` by hand; one rail-width change would have desynced the grids
     /// from the column they are drawn beside.
-    static func columns(forPanelWidth width: CGFloat, identityStrip: Bool = false) -> Int {
+    static func columns(forPanelWidth width: CGFloat, identityStrip: Bool = false, labeledRail: Bool = false) -> Int {
         let strip = identityStrip ? SideDeckMetrics.identityStripChromeWidth : 0
-        return columns(forContentWidth: width - SideDeckMetrics.chromeWidth - strip)
+        return columns(forContentWidth: width - SideDeckMetrics.chromeWidth(labeledRail: labeledRail) - strip)
     }
 
     // MARK: - Motion
@@ -284,7 +301,9 @@ struct SideDeckConfig: Equatable, Sendable {
             defaultTab: rawTab ?? standard.defaultTab,
             verticalDockCollision: rawCollision ?? standard.verticalDockCollision,
             pinnedDisplayUUID: defaults.string(forKey: defaultsKey + ".pinnedDisplayUUID"),
-            sizePreset: defaults.string(forKey: sizePresetKey).flatMap(SizePreset.init(rawValue:)) ?? .standard
+            sizePreset: defaults.string(forKey: sizePresetKey).flatMap(SizePreset.init(rawValue:)) ?? .standard,
+            stylePreset: SideDeckStylePreset.stored(in: defaults),
+            edgeControls: defaults.object(forKey: defaultsKey + ".edgeControls") as? Bool ?? standard.edgeControls
         )
     }
 
@@ -296,6 +315,8 @@ struct SideDeckConfig: Equatable, Sendable {
         defaults.set(dwell, forKey: Self.defaultsKey + ".dwell")
         defaults.set(identityStrip, forKey: Self.defaultsKey + ".identityStrip")
         defaults.set(mergedWeatherHandle, forKey: Self.defaultsKey + ".mergedWeatherHandle")
+        defaults.set(stylePreset.rawValue, forKey: Self.defaultsKey + ".stylePreset")
+        defaults.set(edgeControls, forKey: Self.defaultsKey + ".edgeControls")
         defaults.set(defaultTab.rawValue, forKey: Self.defaultsKey + ".defaultTab")
         defaults.set(verticalDockCollision.rawValue, forKey: Self.defaultsKey + ".verticalDockCollision")
         defaults.set(pinnedDisplayUUID, forKey: Self.defaultsKey + ".pinnedDisplayUUID")
@@ -367,10 +388,19 @@ enum SideDeckMetrics {
     /// rail's scroll rule is proved at (`SideDeckRailLayout`).
     static let minimumPanelHeight: CGFloat = 360
     static let railWidth: CGFloat = 60
+    /// SV-9: the wide deck's rail. The same column, wide enough for each destination's name beside its glyph —
+    /// sixteen unnamed outline icons is a memory test, not a navigation column. Only a panel that can pay for it
+    /// draws it (`SideDeckRailLayout.showsLabels`), so Standard and Compact keep the 60 pt glyph rail they shipped
+    /// with and nothing in the narrow deck is spent on names.
+    static let railWidthLabeled: CGFloat = 150
     static let railGap: CGFloat = 12
     static let panelPadding: CGFloat = 16
     /// Rail + gap + the shell's horizontal padding on both sides — the chrome a grid never gets to use.
     static let chromeWidth = railWidth + railGap + panelPadding * 2
+    /// The same arithmetic for whichever rail the panel draws, so a labelled column can never desync a grid.
+    static func chromeWidth(labeledRail: Bool) -> CGFloat {
+        (labeledRail ? railWidthLabeled : railWidth) + railGap + panelPadding * 2
+    }
     static let identityStripWidth: CGFloat = 26
     static let identityStripChromeWidth = identityStripWidth + railGap
 }
@@ -463,6 +493,13 @@ enum SideDeckRailLayout {
     /// The pinned foot: Pin and Collapse. The way out never scrolls away.
     static let footItemCount = 2
 
+    /// SV-9: the panel width at which the rail stops being a glyph column and starts naming its destinations.
+    /// 1,000 pt is the narrowest Expanded panel (`threeColumnMinimum` plus the labelled chrome), so the names
+    /// arrive exactly when Expanded does — never in the 400 pt deck, where the labels would eat the content.
+    static let labeledMinimumPanelWidth: CGFloat = 1_000
+
+    static func showsLabels(panelWidth: CGFloat) -> Bool { panelWidth >= labeledMinimumPanelWidth }
+
     /// The rail's three runs, in the order it draws them.
     enum Group: CaseIterable, Sendable {
         /// The surfaces that are not the deck's pages: Search, Apps, and Windows (the page that opens a window).
@@ -478,8 +515,9 @@ enum SideDeckRailLayout {
     static let reachPages: [SideDeckTab] = [.windows]
 
     /// The pages the rail carries, in the order it has always carried them. `.markets` is deliberately absent:
-    /// it opens from the dashboard, and the deck's live check counts the rail's sixteen buttons by name.
-    static let pages: [SideDeckTab] = [.aiMissionControl, .notifications, .downloads, .dictionary,
+    /// it opens from the dashboard, and the deck's live check counts the rail's seventeen buttons by name.
+    /// HC-3 puts Home first: the home is the destination the deck opens on.
+    static let pages: [SideDeckTab] = [.home, .aiMissionControl, .notifications, .downloads, .dictionary,
                                        .dashboard, .storage, .weather, .quickAccess]
     /// The pocket tools.
     static let tools: [SideDeckTab] = [.layouts, .emoji, .clipboard, .tendedero, .scratchpad]

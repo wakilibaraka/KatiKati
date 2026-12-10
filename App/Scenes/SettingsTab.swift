@@ -15,6 +15,9 @@ enum SettingsTab: String, CaseIterable {
     case weather
     case music
     case notch
+    /// HC-3: the page that configures the notch's smart home surface (the closed ear's pill, the open
+    /// page and the Side Deck's plan all read the same stored state).
+    case smartHome
     case notifications
     case sideDeck
     case edgeBars
@@ -64,7 +67,7 @@ enum SettingsTab: String, CaseIterable {
     var title: String {
         switch self {
         case .general: return String(localized: "General & Language")
-        case .menuBar: return String(localized: "Menu Bar & Creative Hub")
+        case .menuBar: return String(localized: "Menu Bar & Thaw")
         case .appearance: return String(localized: "Appearance & Themes")
         case .wallpaper: return String(localized: "Wallpaper")
         case .dockItems: return String(localized: "Dock Layout")
@@ -75,6 +78,7 @@ enum SettingsTab: String, CaseIterable {
         case .weather: return String(localized: "Weather")
         case .music: return String(localized: "Music")
         case .notch: return String(localized: "Notch & Live Island")
+        case .smartHome: return String(localized: "Smart Home")
         case .notifications: return String(localized: "Notifications")
         case .sideDeck: return String(localized: "SideDeck")
         case .edgeBars: return String(localized: "Edge Bar")
@@ -115,7 +119,7 @@ enum SettingsTab: String, CaseIterable {
         switch self {
         case .general, .menuBar, .windowManagement, .experimental, .permissions, .backupSync,
              .iconStudio, .maximize, .dockWindows, .displaysSpaces, .lockScreenWidgets,
-             .liveMusicWallpaper, .labs: return ""
+             .liveMusicWallpaper, .labs, .smartHome: return ""
         case .statusAudioDrives: return String(localized: "System metrics, drive capacity, and status items.")
         case .appearance: return String(localized: "Themes, icons, and bar layout.")
         case .wallpaper: return String(localized: "Dynamic scenes, daylight and weather, and the dock accent.")
@@ -163,6 +167,7 @@ enum SettingsTab: String, CaseIterable {
         case .weather: return "cloud.sun"
         case .music: return "music.note"
         case .notch: return "capsule.tophalf.filled"
+        case .smartHome: return "lightbulb.fill"
         case .notifications: return "bell"
         case .sideDeck: return "sidebar.left"
         case .edgeBars: return "sidebar.right"
@@ -212,6 +217,7 @@ enum SettingsTab: String, CaseIterable {
         case .weather: return (0.30, 0.72, 0.78)
         case .music: return (0.86, 0.30, 0.56)
         case .notch: return (0.30, 0.30, 0.34)
+        case .smartHome: return (0.98, 0.72, 0.35)
         case .notifications: return (0.96, 0.46, 0.24)
         case .sideDeck: return (0.24, 0.48, 0.92)
         case .edgeBars: return (0.10, 0.70, 0.66)
@@ -245,7 +251,7 @@ enum SettingsTab: String, CaseIterable {
     var searchTerms: String {
         switch self {
         case .general: return "general launch login language updates about reset"
-        case .menuBar: return "menu bar cpu memory gpu storage battery network disk drives"
+        case .menuBar: return "menu bar thaw notch clearance lanes sections groups profiles cpu memory gpu storage battery network disk drives"
         case .appearance: return "theme layout mode position bar height spacing icons dark light colour accent"
         case .wallpaper: return "wallpaper dynamic time solar daylight weather terrain city countryside mountains coast gradient mesh accent scene"
         case .dockItems: return "dock layout position slots detached capsule utilities background activity wings battery peripherals telemetry ram network disk floating stack"
@@ -256,8 +262,9 @@ enum SettingsTab: String, CaseIterable {
         case .weather: return "units temperature wind forecast warnings hero animations"
         case .music: return "music now playing album art widget poster stage card strip desktop"
         case .notch: return "island skin style open panel"
+        case .smartHome: return "smart home lights scenes rooms providers floor plan pill"
         case .notifications: return "battery charging low power peripheral bluetooth history banners"
-        case .sideDeck: return "side deck edge width hover activation dwell identity strip weather handle swap"
+        case .sideDeck: return "side deck edge width hover activation dwell identity strip weather handle swap graphite vivid size preset default page lights floor plan smart home deck style"
         case .edgeBars: return "dock side bar auto hide edge"
         case .tiling: return "tiling snap gaps preset layout bsp monocle"
         case .windowManagement: return "window management switcher alt-tab cmd-tab option-tab alttab cmdtab swicher"
@@ -325,7 +332,7 @@ enum SettingsGroup: String, CaseIterable, Identifiable {
         case .system: [.general, .permissions, .shortcuts, .keyboard, .keyVisualizer, .mouse, .backupSync, .notifications, .advanced, .aiTracking]
         case .dock: [.dockItems, .appIcons, .appearance, .iconStudio, .barWidgets, .weather, .music, .shelf]
         case .menuBar: [.menuBar, .statusAudioDrives]
-        case .notch: [.notch]
+        case .notch: [.notch, .smartHome]
         case .sidebar: [.sideDeck, .edgeBars]
         case .quickAccess: [.controlCenter, .commandBar, .launcher, .radialDial, .clipboard, .downloads, .tools]
         case .windows: [.tiling, .maximize, .windowManagement, .dockWindows, .displaysSpaces, .quitApps, .desktop, .wallpaper]

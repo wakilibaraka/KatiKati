@@ -53,7 +53,18 @@
     {"label": "Agents", "captions": ["Shows today's spend, the loadout profile and the approval pause in the Creative Hub."]},
     {"label": "Audio Mixer", "captions": ["Sets a level per app through a private audio tap. macOS asks for System Audio Recording the first time a slider moves."]},
     {"label": "Uninstaller", "captions": ["Plans the app and its support files, then moves them to the Trash."]},
-    {"label": "Right-Click Menu"}
+    {"label": "Right-Click Menu"},
+    {"label": "Notch clearance"},
+    {"label": "Keep items clear of the notch"},
+    {"label": "Clearance"},
+    {"label": "Left lane"},
+    {"label": "Right lane"},
+    {"label": "Readings in Settings"},
+    {"label": "Groups & Profiles"},
+    {"label": "Open Thaw Settings"},
+    {"label": "External apps"},
+    {"label": "Show hidden items"},
+    {"label": "Install Thaw", "captions": ["Hiding and revealing items needs the Thaw app."]}
   ],
   "statusAudioDrives": [
     {"label": "Drives", "captions": ["Free space of every mounted drive in the menu bar, one bar each."]}
@@ -356,11 +367,17 @@
     {"label": "Side Deck", "captions": ["Placement, width, and how the deck opens."]},
     {"label": "Edge"},
     {"label": "Swap Left / Right Sides"},
+    {"label": "Style"},
+    {"label": "Size Preset"},
     {"label": "Size"},
     {"label": "Edge Activation"},
     {"label": "Identity Strip"},
     {"label": "Open Dwell"},
-    {"label": "Weather Handle"}
+    {"label": "Weather Handle"},
+    {"label": "Edge Controls"},
+    {"label": "Default Page"},
+    {"label": "Vertical Dock Collision"},
+    {"label": "Display"}
   ],
   "edgeBars": [
     {"label": "Edge Bars", "captions": ["Slim bar on the right screen edge for ExtraDock apps, notes, productivity tools and system status. Left edge stays free for the Side Deck."]},

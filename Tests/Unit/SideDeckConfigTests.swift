@@ -16,6 +16,13 @@ final class SideDeckConfigTests: XCTestCase {
         }
     }
 
+    func testSmartHomePageIsNamedForTheSurfaceItShows() {
+        XCTAssertEqual(SideDeckTab.home.title, "Smart Home")
+        XCTAssertEqual(SideDeckTab.home.symbol, "lightbulb.fill", "the notch's smart home page wears the same glyph")
+        XCTAssertEqual(SideDeckTab(rawValue: "home"), .home, "the stored raw value must not move")
+        XCTAssertEqual(SideDeckTab.home.searchPlaceholder, "Search devices")
+    }
+
     func testPresetResizeClearsVisibleDocksAndAutoHideLane() {
         let display = CGRect(x: 0, y: 0, width: 1150, height: 900)
         let docks: [SideDeckConfig.DockObstacle] = [
@@ -141,6 +148,54 @@ final class SideDeckConfigTests: XCTestCase {
                              "the order-out must outlive the exit spring it is waiting for")
     }
 
+    /// SV-9: the wide deck is the named, three-column deck. Expanded has to be wide enough for a 150 pt named
+    /// rail *and* 900 pt of content, or it is only a stretched Standard: one column at twice the width.
+    func testExpandedIsWideEnoughForANamedRailAndThreeColumns() {
+        XCTAssertFalse(SideDeckRailLayout.showsLabels(panelWidth: 400), "Standard stays a glyph rail")
+        XCTAssertFalse(SideDeckRailLayout.showsLabels(panelWidth: SideDeckRailLayout.labeledMinimumPanelWidth - 1))
+        XCTAssertTrue(SideDeckRailLayout.showsLabels(panelWidth: SideDeckRailLayout.labeledMinimumPanelWidth))
+
+        let wideMinimum = SideDeckConfig.threeColumnMinimum + SideDeckMetrics.chromeWidth(labeledRail: true)
+        let screen = CGRect(x: 0, y: 0, width: 1_710, height: 1_112)
+        let expanded = SideDeckConfig(sizePreset: .expanded).panelFrame(in: screen)
+        XCTAssertTrue(SideDeckRailLayout.showsLabels(panelWidth: expanded.width),
+                      "Expanded always names its rail: \(expanded.width) pt")
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: expanded.width, labeledRail: true), 3,
+                       "Expanded leaves three columns of content, not two stretched ones")
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: wideMinimum - 1, labeledRail: true), 2,
+                       "one point under the floor is a two-column bento again")
+
+        let narrow = CGRect(x: 0, y: 0, width: 1_200, height: 800)
+        let compact = SideDeckConfig(sizePreset: .compact).panelFrame(in: narrow)
+        XCTAssertFalse(SideDeckRailLayout.showsLabels(panelWidth: compact.width))
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: compact.width, labeledRail: false), 1)
+    }
+
+    /// SV-10: a flat forecast is a real forecast. The curve keeps its sampled x positions and sits on the
+    /// baseline instead of vanishing into the card's own hairline; a rising reading still reaches the top.
+    func testWeatherCurveHoldsItsGeometryForAFlatForecast() {
+        let size = CGSize(width: 120, height: 16)
+        let flat = SideDeckWeatherCurveGeometry.points(in: size, temperatures: [5, 5, 5, 5])
+        XCTAssertEqual(flat.count, 4)
+        XCTAssertEqual(flat.map(\.x), [15, 45, 75, 105], "samples stay centred in their slots")
+        XCTAssertTrue(flat.allSatisfy { $0.y == size.height }, "a flat reading sits on the baseline, one line")
+
+        let rising = SideDeckWeatherCurveGeometry.points(in: size, temperatures: [0, 10])
+        XCTAssertEqual(rising.first?.y, size.height)
+        XCTAssertEqual(rising.last?.y, 0)
+        XCTAssertTrue(SideDeckWeatherCurveGeometry.points(in: size, temperatures: []).isEmpty)
+    }
+
+    /// The labelled rail's chrome is the same arithmetic as the glyph rail's, one rail width wider — the grids
+    /// subtract it instead of the 60 pt one, so nothing is drawn under the named column.
+    func testLabeledRailChromeIsTheSameArithmetic() {
+        XCTAssertEqual(SideDeckMetrics.chromeWidth(labeledRail: false), SideDeckMetrics.chromeWidth)
+        XCTAssertEqual(SideDeckMetrics.chromeWidth(labeledRail: true),
+                       SideDeckMetrics.railWidthLabeled + SideDeckMetrics.railGap + SideDeckMetrics.panelPadding * 2)
+        XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: SideDeckConfig.threeColumnMinimum
+                                                + SideDeckMetrics.chromeWidth(labeledRail: true), labeledRail: true), 3)
+    }
+
     /// The view now derives its columns from the panel width; the breakpoints must be the ones SD-1 shipped.
     func testColumnsFromPanelWidthMatchTheContentBreakpoints() {
         XCTAssertEqual(SideDeckConfig.columns(forPanelWidth: 1_100), 3)
@@ -212,15 +267,15 @@ final class SideDeckConfigTests: XCTestCase {
 
     /// The rail keeps the destinations it has always drawn, in the runs the redesign gives them — so “grouped”
     /// never quietly means “fewer”.
-    func testTheRailKeepsItsSixteenDestinationsInThreeGroups() {
+    func testTheRailKeepsItsSeventeenDestinationsInThreeGroups() {
         let reach = SideDeckRailLayout.tabs(in: .reach)
         let pages = SideDeckRailLayout.tabs(in: .pages)
         let tools = SideDeckRailLayout.tabs(in: .tools)
         XCTAssertEqual(reach, [.windows], "Windows is the one page in the reach run")
-        XCTAssertEqual(pages.count, 8)
+        XCTAssertEqual(pages.count, 9, "HC-3 added Home to the pages run")
         XCTAssertEqual(tools.count, 5)
         XCTAssertEqual(SideDeckRailLayout.itemCount(in: .reach), 3, "Search and Apps are commands, not pages")
-        XCTAssertEqual(SideDeckRailLayout.groupedItemCount, 16, "the deck live check counts sixteen by name")
+        XCTAssertEqual(SideDeckRailLayout.groupedItemCount, 17, "the deck live check counts seventeen by name")
 
         let all = reach + pages + tools
         XCTAssertEqual(Set(all).count, all.count, "no destination is drawn twice")
@@ -229,13 +284,13 @@ final class SideDeckConfigTests: XCTestCase {
                        "every page the deck owns stays reachable from the rail or the dashboard")
     }
 
-    /// The worst case the app permits: a minimum-height deck. Sixteen destinations cannot fit it, so the rail
+    /// The worst case the app permits: a minimum-height deck. Seventeen destinations cannot fit it, so the rail
     /// proves it scrolls instead of clipping — the run keeps at least one whole button and the foot keeps the
     /// rest of the column.
     func testTheRailScrollsInsteadOfClippingAtTheMinimumPanelHeight() {
         let railHeight = SideDeckRailLayout.railHeight(forPanelHeight: SideDeckMetrics.minimumPanelHeight)
         let fit = SideDeckRailLayout.fit(availableHeight: railHeight)
-        XCTAssertTrue(fit.needsScroll, "sixteen destinations do not fit a minimum-height deck")
+        XCTAssertTrue(fit.needsScroll, "seventeen destinations do not fit a minimum-height deck")
         XCTAssertFalse(fit.clips, "the run must never be smaller than one button")
         XCTAssertGreaterThanOrEqual(fit.viewport, SideDeckRailLayout.itemHeight)
         XCTAssertEqual(fit.viewport + SideDeckRailLayout.padding * 2 + SideDeckRailLayout.pinnedHeight,
@@ -271,7 +326,7 @@ final class SideDeckConfigTests: XCTestCase {
                        3 * SideDeckRailLayout.itemHeight + 2 * SideDeckRailLayout.itemSpacing)
         XCTAssertEqual(SideDeckRailLayout.runHeight(itemCount: 0), 0)
         XCTAssertEqual(SideDeckRailLayout.groupedHeight,
-                       SideDeckRailLayout.runHeight(itemCount: 3) + SideDeckRailLayout.runHeight(itemCount: 8)
+                       SideDeckRailLayout.runHeight(itemCount: 3) + SideDeckRailLayout.runHeight(itemCount: 9)
                        + SideDeckRailLayout.runHeight(itemCount: 5)
                        + 2 * (SideDeckRailLayout.hairlineHeight + 2 * SideDeckRailLayout.groupSpacing),
                        accuracy: 0.001)
@@ -435,5 +490,176 @@ final class SideDeckConfigTests: XCTestCase {
         let bothRight = SideDeckEdgeSwap.Sides(deck: .right, edgeBar: .right)
         XCTAssertEqual(SideDeckEdgeSwap.exchange(bothRight), bothRight,
                        "two surfaces already on one edge cannot exchange anything")
+    }
+
+    // MARK: - SV-1/SV-2: the Vivid preset
+
+    /// GR-1: graphite is the default — an install with no stored choice and a fresh config both come up
+    /// graphite. The older presets are opt-outs, never migrations.
+    func testGraphiteIsTheDefaultAndTheOlderPresetsAreOptOuts() throws {
+        let suite = "SideDeckStyleDefaultTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        XCTAssertEqual(SideDeckConfig.standard.stylePreset, .graphite)
+        XCTAssertEqual(SideDeckConfig.stored(in: defaults).stylePreset, .graphite,
+                       "absence of the key means graphite, with no migration stamp")
+        XCTAssertTrue(SideDeckConfig.standard.edgeControls, "the edge strip ships on")
+
+        var classic = SideDeckConfig.standard
+        classic.stylePreset = .classic
+        classic.edgeControls = false
+        classic.write(to: defaults)
+        XCTAssertEqual(SideDeckConfig.stored(in: defaults).stylePreset, .classic)
+        XCTAssertFalse(SideDeckConfig.stored(in: defaults).edgeControls)
+        XCTAssertEqual(SideDeckConfig.stored(in: defaults), classic, "every field round-trips")
+    }
+
+    /// Classic restores today's deck exactly: no accent, no card wash, no panel wash. Every consumer treats a
+    /// zero tint as "draw what the deck drew before", so this is the guard that keeps the old look intact.
+    func testClassicCarriesNoColourAtAll() {
+        for dark in [false, true] {
+            let theme = SideDeckTheme(preset: .classic, isDark: dark)
+            XCTAssertNil(theme.accent(for: .weather))
+            XCTAssertEqual(theme.panelTint, 0)
+            for tab in SideDeckTab.allCases {
+                XCTAssertEqual(theme.cardTint(for: tab), 0)
+            }
+            XCTAssertEqual(theme.plateTint, 0)
+        }
+    }
+
+    /// Vivid: every page has its own accent, every component is a real colour, and the tints stay low enough
+    /// that contrast is carried by the glass rather than by the accent.
+    func testEveryPageHasItsOwnAccentInRange() {
+        let theme = SideDeckTheme(preset: .vivid, isDark: false)
+        var seen: Set<String> = []
+        for tab in SideDeckTab.allCases {
+            let accent = theme.accent(for: tab)
+            let colour = SideDeckAccents.vivid(tab)
+            XCTAssertTrue(colour.isInRange, "\(tab.rawValue) has a component outside 0...1")
+            XCTAssertNotNil(accent)
+            seen.insert("\(colour.r),\(colour.g),\(colour.b)")
+            XCTAssertGreaterThan(theme.cardTint(for: tab), 0)
+            XCTAssertLessThanOrEqual(theme.cardTint(for: tab), 0.3)
+        }
+        XCTAssertLessThanOrEqual(theme.plateTint, 0.4)
+        XCTAssertEqual(seen.count, SideDeckTab.allCases.count, "no two pages share an accent")
+        XCTAssertGreaterThan(theme.panelTint, 0)
+    }
+
+    /// Dark mode lifts the accent without leaving the gamut, in both presets' terms.
+    func testDarkAccentsLiftButStayInRange() {
+        for tab in SideDeckTab.allCases {
+            let light = SideDeckAccents.vivid(tab)
+            let dark = light.resolved(dark: true)
+            XCTAssertTrue(dark.isInRange)
+            XCTAssertGreaterThanOrEqual(dark.r + dark.g + dark.b, light.r + light.g + light.b)
+        }
+    }
+
+    /// SV-1: persistence, proved rather than assumed — a config written and read back keeps both style presets
+    /// and the edge-control flag, through the real defaults domain.
+    func testStylePresetAndEdgeControlsRoundTripThroughDefaults() throws {
+        let suite = "SideDeckStyleRoundTripTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        for preset in SideDeckStylePreset.allCases {
+            for controls in [true, false] {
+                var config = SideDeckConfig.standard
+                config.stylePreset = preset
+                config.edgeControls = controls
+                config.write(to: defaults)
+
+                let read = SideDeckConfig.stored(in: defaults)
+                XCTAssertEqual(read.stylePreset, preset, "\(preset.rawValue) survives the write/read cycle")
+                XCTAssertEqual(read.edgeControls, controls)
+                XCTAssertEqual(read, config, "the whole config round-trips")
+                XCTAssertEqual(defaults.string(forKey: SideDeckConfig.defaultsKey + ".stylePreset"), preset.rawValue)
+            }
+        }
+    }
+
+    /// An install written by a build that had no style key at all — only the old fields — reads back vivid with
+    /// the edge controls on, and stays vivid after a write, without a migration stamp doing the work.
+    func testAConfigWithNoStyleKeysDecodesAsGraphite() throws {
+        let suite = "SideDeckLegacyConfigTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        defaults.set("left", forKey: SideDeckConfig.defaultsKey + ".side")
+        defaults.set(480.0, forKey: SideDeckConfig.defaultsKey + ".width")
+        XCTAssertNil(defaults.string(forKey: SideDeckConfig.defaultsKey + ".stylePreset"))
+        XCTAssertNil(defaults.object(forKey: SideDeckConfig.defaultsKey + ".edgeControls"))
+
+        let legacy = SideDeckConfig.stored(in: defaults)
+        XCTAssertEqual(legacy.stylePreset, .graphite, "a missing key is the new default, not a migration")
+        XCTAssertTrue(legacy.edgeControls)
+        XCTAssertEqual(legacy.width, 480, "the old fields are still honoured")
+
+        legacy.write(to: defaults)
+        XCTAssertEqual(SideDeckConfig.stored(in: defaults).stylePreset, .graphite)
+        XCTAssertEqual(SideDeckConfig.stored(in: defaults), legacy)
+    }
+
+    /// SV-6: the Weather page's Style/Layout selection is stored on the keys the rest of the app uses, survives a
+    /// round trip for every case, and falls back to the app's defaults when nothing has been chosen.
+    func testWeatherStyleAndLayoutSelectionPersist() throws {
+        let suite = "SideDeckWeatherStyleTests.\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        XCTAssertEqual(SideDeckWeatherStyle.hero(in: defaults), .scene)
+        XCTAssertEqual(SideDeckWeatherStyle.layout(in: defaults), .fullScreen)
+        XCTAssertEqual(SideDeckWeatherStyle.defaultHero, .scene)
+        XCTAssertEqual(SideDeckWeatherStyle.defaultLayout, .fullScreen)
+        // The deck writes and the standalone weather surfaces read the same two keys — no second pair.
+        XCTAssertEqual(SideDeckWeatherStyle.heroKey, WeatherHeroStyle.storageKey)
+        XCTAssertEqual(SideDeckWeatherStyle.layoutKey, WeatherLayoutPreset.storageKey)
+
+        for hero in WeatherHeroStyle.allCases {
+            for layout in WeatherLayoutPreset.allCases {
+                SideDeckWeatherStyle.write(hero: hero, layout: layout, to: defaults)
+                XCTAssertEqual(SideDeckWeatherStyle.hero(in: defaults), hero)
+                XCTAssertEqual(SideDeckWeatherStyle.layout(in: defaults), layout)
+                XCTAssertEqual(defaults.string(forKey: WeatherHeroStyle.storageKey), hero.rawValue)
+                XCTAssertEqual(defaults.string(forKey: WeatherLayoutPreset.storageKey), layout.rawValue)
+            }
+        }
+
+        // A garbage value falls back instead of blanking the picker.
+        defaults.set("not-a-style", forKey: WeatherHeroStyle.storageKey)
+        defaults.set("not-a-layout", forKey: WeatherLayoutPreset.storageKey)
+        XCTAssertEqual(SideDeckWeatherStyle.hero(in: defaults), .scene)
+        XCTAssertEqual(SideDeckWeatherStyle.layout(in: defaults), .fullScreen)
+    }
+
+    /// SV-7: the strip is a wide-panel affordance only — vivid, opted in, and the panel wide enough for the
+    /// two-column floor beside it.
+    func testEdgeControlsOnlyShowWhenThePanelHasRoom() {
+        let twoColumnPanel = SideDeckConfig.twoColumnMinimum + SideDeckMetrics.chromeWidth
+        XCTAssertTrue(SideDeckEdgeControls.shows(preset: .vivid, enabled: true, panelWidth: twoColumnPanel))
+        XCTAssertFalse(SideDeckEdgeControls.shows(preset: .vivid, enabled: true, panelWidth: twoColumnPanel - 1))
+        XCTAssertFalse(SideDeckEdgeControls.shows(preset: .vivid, enabled: false, panelWidth: 900))
+        XCTAssertFalse(SideDeckEdgeControls.shows(preset: .classic, enabled: true, panelWidth: 900))
+        XCTAssertFalse(SideDeckEdgeControls.shows(preset: .vivid, enabled: true,
+                                                  panelWidth: twoColumnPanel, identityStrip: true),
+                       "the identity strip takes the room the strip needed")
+    }
+
+    /// The strip's arithmetic: clamped fills, integer percentages, and a badge that only ever reports the real
+    /// system mute (this build has no Focus source).
+    func testEdgeStripLevelsClampAndBadgeOnlyOnRealMute() {
+        XCTAssertEqual(SideDeckEdgeControls.fill(-1), 0)
+        XCTAssertEqual(SideDeckEdgeControls.fill(2), 1)
+        XCTAssertEqual(SideDeckEdgeControls.percent(0.456), 46)
+        XCTAssertEqual(SideDeckEdgeControls.percent(5), 100)
+        XCTAssertEqual(SideDeckEdgeControls.stepped(0.50, direction: 1), 0.55, accuracy: 0.0001)
+        XCTAssertEqual(SideDeckEdgeControls.stepped(0.50, direction: -1, fine: true), 0.49, accuracy: 0.0001)
+        XCTAssertEqual(SideDeckEdgeControls.stepped(1, direction: 1), 1)
+        XCTAssertEqual(SideDeckEdgeControls.badge(systemMuted: true, displayVolume: 0.5), .silent)
+        XCTAssertEqual(SideDeckEdgeControls.badge(systemMuted: false, displayVolume: 0), .mutedDisplay)
+        XCTAssertEqual(SideDeckEdgeControls.badge(systemMuted: false, displayVolume: nil), .none)
     }
 }

@@ -920,6 +920,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
+        // Live-check aids beside `DOCK_OPEN_SETTINGS`: present the Side Deck and the spacious notch
+        // on chosen pages once the strip is up, so an AX probe reads the real rows. A build launched
+        // with `DOCK_DEV_SKIP_PERMISSIONS=1` has no pointer route to either surface.
+        if let raw = DebugSwitch.openDeck.value(), let tab = SideDeckTab(rawValue: raw) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak self] in
+                self?.showSideDeck(tab)
+            }
+        }
+        if let raw = DebugSwitch.openNotchPage.value(), let page = Int(raw).flatMap(NotchPage.init(rawValue:)) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { [weak self] in
+                self?.notchPanel.openPage(page)
+            }
+        }
+
         // 位置分类必须排在接管其他实例和注册热键**之前**。
         // 挂载磁盘映像双击运行时，那份临时副本一旦执行 terminateOtherInstances()，
         // 就会把用户正在用的 /Applications 实例杀掉，自己却只显示一个搬家引导；
@@ -1289,6 +1303,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        // Before every branch below, including the safe-launch early return: the MediaRemote helper is a
+        // child process, and leaving it running is how a debug session ends with a `perl` orphan per launch.
+        NowPlayingService.shared.stopHelper()
         let defaults = UserDefaults.standard
         if safeLaunch {
             if ownsSafeLaunchMarker { defaults.removeObject(forKey: Self.safeMarker) }

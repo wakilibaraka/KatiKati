@@ -4,6 +4,9 @@ import SwiftUI
 /// Feeds are acquired on appear and released on disappear, so an off-screen dashboard polls nothing.
 struct SideDeckDashboardView: View {
     let columnCount: Int
+    /// SV-10: the controls appear *once*. The edge strip is the wide deck's surface; below it, this row is the
+    /// surface. Both at once was the deck saying the same thing twice in two visual languages.
+    let showsEdgeControls: Bool
     let onOpenTab: (SideDeckTab) -> Void
 
     @ObservedObject private var downloads = DownloadManagerService.shared
@@ -14,25 +17,47 @@ struct SideDeckDashboardView: View {
     @State private var freeBytes: Int64 = 0
     /// SD-3d/SD-7: what the Storage page last measured, read from preferences — the dashboard never scans.
     @State private var reclaimableBytes: Int64?
-
-    private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 12), count: columnCount)
-    }
+    /// SV-6: the hero wash follows the owner's Weather hero style, exactly as the Weather page does.
+    @AppStorage(WeatherHeroStyle.storageKey) private var heroStyle: WeatherHeroStyle = SideDeckWeatherStyle.defaultHero
+    /// SV-7: the controls row is a vivid affordance; classic keeps today's four-card dashboard.
+    @Environment(\.sideDeckStyle) private var stylePreset
 
     var body: some View {
+        Group {
+            if stylePreset == .graphite {
+                SideDeckPageSkeleton(wide: columnCount > 1, featuredHero: true, hero: {
+                    weatherHeroCard
+                }, strip: {
+                    hoursStrip
+                }, main: {
+                    VStack(spacing: 12) {
+                        if showsEdgeControls { SideDeckEdgeControlsRow() }
+                        todayCard
+                        upcomingCard
+                    }
+                }, cards: [AnyView(downloadsCard), AnyView(clearDiskCard), AnyView(digestCard)])
+            } else {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 12) {
-                weatherHeroCard
+                legacyWeatherHeroCard
+                if stylePreset != .classic, showsEdgeControls {
+                    // SV-7/SV-10: at the deck's default width the vertical strip has no room, so the same
+                    // controls live here instead of being unavailable until the deck is expanded.
+                    SideDeckEdgeControlsRow()
+                }
                 LazyVGrid(columns: columns, spacing: 12) {
                     downloadsCard
                     clearDiskCard
                     digestCard
                     todayCard
+                    upcomingCard
                 }
             }
             .frame(maxWidth: .infinity, alignment: .top)
         }
         .frame(maxHeight: .infinity, alignment: .top)
+            }
+        }
         .onAppear {
             downloads.retain()
             calendar.retain()
@@ -46,9 +71,109 @@ struct SideDeckDashboardView: View {
         }
     }
 
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 12), count: columnCount)
+    }
+
+    private var hoursStrip: some View {
+        let state = weather.currentState
+        let hours = Array((state.detail?.hourly ?? []).prefix(columnCount > 1 ? 8 : 5))
+        let c = WeatherModernSpec.accent(condition: state.conditionFamily, isNight: state.isNight)
+        let accent = Color(red: c.r, green: c.g, blue: c.b)
+        return Group {
+            SideDeckPageStrip {
+                if hours.isEmpty {
+                    SideDeckStripCell(label: Text("Hourly"), value: Text("Weather data unavailable"), showsRule: false)
+                }
+                    ForEach(Array(hours.enumerated()), id: \.element.id) { index, hour in
+                        SideDeckStripCell(
+                            label: Text(verbatim: index == 0 ? String(localized: "Now") : hour.hourLabel),
+                            value: Text(verbatim: WeatherUnits.degrees(hour.temperature, tempUnit)),
+                            accent: index == 0 ? accent : nil,
+                            showsRule: index > 0
+                        )
+                    }
+            }
+        }
+    }
+
     // MARK: - Flagship Weather Card
 
     private var weatherHeroCard: some View {
+        let state = weather.currentState
+        let c = WeatherModernSpec.accent(condition: state.conditionFamily, isNight: state.isNight)
+        let accent = Color(red: c.r, green: c.g, blue: c.b)
+        let today = state.detail?.daily.first
+        let hours = Array((state.detail?.hourly ?? []).prefix(6))
+
+        return Button { onOpenTab(.weather) } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) {
+                            Circle().fill(accent).frame(width: 7, height: 7)
+                            Text(verbatim: state.hasData ? state.cityName : String(localized: "Weather"))
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
+                        }
+                        Text(verbatim: state.hasData ? state.conditionText : String(localized: "Tap to configure location"))
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    if state.hasData {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            VStack(alignment: .trailing, spacing: 2) {
+                                // GR-2: the hero is the page's primary number, so it is allowed to be one.
+                                Text(verbatim: WeatherUnits.degrees(state.temperatureCelsius, tempUnit))
+                                    .font(.system(size: columnCount > 1 ? 52 : 40, weight: .light, design: .rounded))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.primary)
+                                if let today {
+                                    Text(verbatim: "H:\(WeatherUnits.degrees(today.high, tempUnit)) L:\(WeatherUnits.degrees(today.low, tempUnit))")
+                                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            Image(systemName: state.glyphName)
+                                .font(.system(size: 24, weight: .medium))
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundStyle(accent)
+                        }
+                    } else {
+                        Image(systemName: "cloud.sun.fill")
+                            .font(.system(size: 22))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                // GR-2: the hours moved out of the hero and into the page's strip band, where the
+                // screenshot puts them. The hero keeps the curve, because the curve is the shape of the
+                // page's primary reading and not a second series.
+                Spacer(minLength: 6)
+                if hours.count >= 2 {
+                    SideDeckWeatherCurve(temperatures: hours.map(\.temperature), accent: accent)
+                        .frame(height: columnCount > 1 ? 34 : 20)
+                }
+            }
+            .padding(14)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                // SV-6: the hero honours the Weather hero style — the scene wash when the owner chose Scene,
+                // the flat accent otherwise — so the card and the page never disagree about the sky.
+                SideDeckWeatherWash(accent: accent, style: heroStyle, condition: state.conditionFamily,
+                                    isNight: state.isNight, hasData: state.hasData)
+            }
+            .sideDeckCard()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Weather"))
+    }
+
+    private var legacyWeatherHeroCard: some View {
         let state = weather.currentState
         let c = WeatherModernSpec.accent(condition: state.conditionFamily, isNight: state.isNight)
         let accent = Color(red: c.r, green: c.g, blue: c.b)
@@ -97,6 +222,12 @@ struct SideDeckDashboardView: View {
                     }
                 }
 
+                if hours.count >= 2 {
+                    // SV-6: the 6-hour temperature curve, the same reading the Weather page's hourly card draws.
+                    SideDeckWeatherCurve(temperatures: hours.map(\.temperature), accent: accent)
+                        .frame(height: 16)
+                }
+
                 if !hours.isEmpty {
                     Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1)
                     HStack(spacing: 6) {
@@ -125,13 +256,12 @@ struct SideDeckDashboardView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                LinearGradient(
-                    colors: [accent.opacity(0.14), accent.opacity(0.02)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
+            .background {
+                // SV-6: the hero honours the Weather hero style — the scene wash when the owner chose Scene,
+                // the flat accent otherwise — so the card and the page never disagree about the sky.
+                SideDeckWeatherWash(accent: accent, style: heroStyle, condition: state.conditionFamily,
+                                    isNight: state.isNight, hasData: state.hasData)
+            }
             .sideDeckCard()
         }
         .buttonStyle(.plain)
@@ -142,7 +272,7 @@ struct SideDeckDashboardView: View {
 
     private var downloadsCard: some View {
         let active = downloads.items.filter { $0.bytesDownloaded < $0.totalBytes }
-        return card(title: "Downloads", symbol: SideDeckTab.downloads.symbol) {
+        return card(title: "Downloads", symbol: SideDeckTab.downloads.symbol, opens: .downloads) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: DownloadItem.formatBytes(downloads.aggregateDownloadBps) + "/s")
                     .font(.system(size: 26, weight: .semibold, design: .rounded))
@@ -166,15 +296,13 @@ struct SideDeckDashboardView: View {
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
-            openButton("Downloads", tab: .downloads)
         }
     }
 
     // MARK: - ClearDisk
 
     private var clearDiskCard: some View {
-        card(title: "Storage", symbol: SideDeckTab.storage.symbol) {
+        card(title: "Storage", symbol: SideDeckTab.storage.symbol, opens: .storage) {
             // SD-7: the ClearDisk card and the Storage page must state the same number for the same bytes,
             // so both figures here use the page's formatter (`SystemMonitorFormat.bytes`, 1000-based).
             Text(verbatim: SystemMonitorFormat.bytes(Double(freeBytes)))
@@ -192,8 +320,6 @@ struct SideDeckDashboardView: View {
                 }
                 .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
-            openButton("Storage", tab: .storage)
         }
     }
 
@@ -202,7 +328,7 @@ struct SideDeckDashboardView: View {
     private var digestCard: some View {
         let entries = mirror.historyStore.entries
         let unread = NotificationDigest.unreadCount(entries)
-        return card(title: "Notifications", symbol: SideDeckTab.notifications.symbol) {
+        return card(title: "Notifications", symbol: SideDeckTab.notifications.symbol, opens: .notifications) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: "\(unread)")
                     .font(.system(size: 26, weight: .semibold, design: .rounded))
@@ -231,14 +357,14 @@ struct SideDeckDashboardView: View {
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
-            HStack(spacing: 10) {
-                Button { mirror.clearHistoryStore() } label: {
-                    Text("Clear").font(.system(size: 10, weight: .bold, design: .monospaced))
+            if !entries.isEmpty {
+                HStack(spacing: 10) {
+                    Spacer(minLength: 0)
+                    Button { mirror.clearHistoryStore() } label: {
+                        Text("Clear").font(.system(size: 10, weight: .bold, design: .monospaced))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-                .disabled(entries.isEmpty)
-                openButton("Open", tab: .notifications)
             }
         }
     }
@@ -246,7 +372,7 @@ struct SideDeckDashboardView: View {
     // MARK: - Today glance
 
     private var todayCard: some View {
-        card(title: "Today", symbol: "clock") {
+        card(title: "Today", symbol: "clock", opens: .weather) {
             // A one-minute timeline, only while this card is on screen: an off-screen dashboard schedules nothing.
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 Text(verbatim: context.date.formatted(date: .omitted, time: .shortened))
@@ -278,14 +404,37 @@ struct SideDeckDashboardView: View {
                 }
                 .foregroundStyle(.secondary)
             }
-            Spacer(minLength: 0)
-            openButton("Weather", tab: .weather)
+        }
+    }
+
+    /// The calendar the Today card already retains, at the size a three-column deck can afford: the next few
+    /// events instead of one. Drawn only when something is scheduled, so no new empty-state sentence is needed.
+    @ViewBuilder private var upcomingCard: some View {
+        let events = Array(calendar.upcoming.prefix(5))
+        if !events.isEmpty {
+            card(title: "Upcoming", symbol: "calendar", opens: .dashboard) {
+                ForEach(events) { event in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: event.title)
+                            .font(.system(size: 11))
+                            .lineLimit(1)
+                        Text(verbatim: event.start.formatted(date: .abbreviated, time: .shortened))
+                            .font(.system(size: 9, design: .monospaced))
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+            }
         }
     }
 
     // MARK: - Chrome
 
+    /// SV-10: the way into the page is the header's chevron, not a repeat of the card's own title at the bottom.
+    /// The footer wording was the duplicate the live pass kept reading as a dead row, and pushing it down with a
+    /// `Spacer` is what made every card half empty. Cards now hug their content (`minHeight` only), so a short
+    /// card is short and a three-column deck is dense instead of sparse.
     private func card<Content: View>(title: LocalizedStringKey, symbol: String,
+                                     opens: SideDeckTab? = nil,
                                      @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
@@ -297,20 +446,73 @@ struct SideDeckDashboardView: View {
                     .lineLimit(1).minimumScaleFactor(0.8)
                     .foregroundStyle(.primary.opacity(0.82))
                 Spacer(minLength: 0)
+                if let opens {
+                    Button { onOpenTab(opens) } label: {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 9, weight: .bold))
+                            .foregroundStyle(.tertiary)
+                            .frame(width: 18, height: 18)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(Text(verbatim: opens.title))
+                    .accessibilityLabel(Text(verbatim: opens.title))
+                }
             }
             content()
         }
         .padding(12)
-        .frame(maxWidth: .infinity, minHeight: 150, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: stylePreset == .graphite ? 76 : 150, alignment: .topLeading)
         .sideDeckCard()
     }
+}
 
-    private func openButton(_ title: LocalizedStringKey, tab: SideDeckTab) -> some View {
-        Button { onOpenTab(tab) } label: {
-            Text(title)
-                .font(.system(size: 10, weight: .bold, design: .monospaced))
-                .foregroundStyle(.secondary)
+/// SV-6: the dashboard's 6-hour curve, extracted into its own view so the card's body stays small enough for
+/// the type checker — a `GeometryReader` with inline `let`s inside a `Button` label was enough to hang it.
+struct SideDeckWeatherCurve: View {
+    let temperatures: [Double]
+    let accent: Color
+
+    var body: some View {
+        GeometryReader { geo in
+            // A flat forecast draws a flat line, and at 1.6 pt that line is indistinguishable from the card's
+            // own hairline divider — the reading looked missing. Two points of accent plus a dot on every hour
+            // keeps it a chart even when every hour is the same degree.
+            let points = SideDeckWeatherCurveGeometry.points(in: geo.size, temperatures: temperatures)
+            ZStack(alignment: .topLeading) {
+                Path { path in
+                    for (index, point) in points.enumerated() {
+                        if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
+                    }
+                }
+                .stroke(accent, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                ForEach(Array(points.enumerated()), id: \.offset) { _, point in
+                    Circle()
+                        .fill(accent)
+                        .frame(width: 3.5, height: 3.5)
+                        .position(point)
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
-        .buttonStyle(.plain)
+        .accessibilityHidden(true)
+    }
+}
+
+/// SV-6: the hero wash, in one place so the dashboard and the Weather page read the same rule.
+private struct SideDeckWeatherWash: View {
+    let accent: Color
+    let style: WeatherHeroStyle
+    let condition: WeatherCondition
+    let isNight: Bool
+    let hasData: Bool
+
+    var body: some View {
+        if style == .scene, hasData {
+            WeatherArt.gradient(condition: condition, isNight: isNight).opacity(0.30)
+        } else {
+            LinearGradient(colors: [accent.opacity(0.14), accent.opacity(0.02)],
+                           startPoint: .topLeading, endPoint: .bottomTrailing)
+        }
     }
 }

@@ -604,6 +604,19 @@ private struct WindowDrawerView: View {
     /// SD-1: which edge the deck is docked to, so the foot chevron can point away from it.
     @AppStorage(SideDeckConfig.defaultsKey + ".side") private var deckSideRaw = SideDeckConfig.Side.left.rawValue
     private var deckSide: SideDeckConfig.Side { SideDeckConfig.Side(rawValue: deckSideRaw) ?? .left }
+    /// SV-1: the deck's appearance. Absence of the key means vivid, which is why the default here is vivid and
+    /// not a migration: classic is an opt-out, never a rewrite of what the owner already had.
+    @AppStorage(SideDeckConfig.defaultsKey + ".stylePreset") private var stylePresetRaw = SideDeckStylePreset.graphite.rawValue
+    private var stylePreset: SideDeckStylePreset { SideDeckStylePreset(rawValue: stylePresetRaw) ?? .graphite }
+    private var theme: SideDeckTheme { SideDeckTheme(preset: stylePreset, isDark: colorScheme == .dark) }
+    private var pageAccent: SideDeckRGB? { theme.accent(for: controller.tab) }
+    /// SV-7: the strip's own preference, and the width rule that keeps it out of a narrow deck.
+    @AppStorage(SideDeckConfig.defaultsKey + ".edgeControls") private var edgeControlsEnabled = true
+    private var showsEdgeStrip: Bool {
+        SideDeckEdgeControls.shows(preset: stylePreset, enabled: edgeControlsEnabled,
+                                   panelWidth: controller.panelWidth, identityStrip: identityStripEnabled,
+                                   labeledRail: labeledRail)
+    }
     @AppStorage("com.katikati.theme.followDockTheme") private var followDockTheme = true
     @AppStorage("com.katikati.theme.material") private var dockThemeToken = DockThemeStyle.auto.token
     @Environment(\.colorScheme) private var colorScheme
@@ -643,7 +656,14 @@ private struct WindowDrawerView: View {
                 rail
                 if identityStripEnabled { identityStrip }
                 content
+                    .environment(\.sideDeckGraphiteWide, panelColumns > 1)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                // SV-7: the edge control column, on the side of the deck away from the rail. It is only built
+                // while it has room, so the default-width deck never pays for it and no window is created.
+                if showsEdgeStrip && stylePreset != .graphite {
+                    SideDeckEdgeHUD()
+                        .frame(maxHeight: .infinity)
+                }
             }
             .padding(SideDeckMetrics.panelPadding)
             pageDock
@@ -662,7 +682,19 @@ private struct WindowDrawerView: View {
                 rimTint: followDockTheme && activeDockTheme.tintsPlate ? themeTokens.styleTokens.rim.color.opacity(0.28) : nil
             )
         }
+        // SV-4: the page's own wash sits over the glass, so the deck reads as its domain before a card is drawn.
+        // Nothing is added in the classic preset, where `pageAccent` is nil.
+        .background {
+            if let accent = pageAccent {
+                morphShape.fill(accent.color.opacity(theme.panelTint))
+            }
+        }
         .environment(\.dockThemeStyle, activeDockTheme)
+        .environment(\.sideDeckStyle, stylePreset)
+        .environment(\.sideDeckPageTint, pageAccent)
+        // GR-1: graphite is a dark deck by design, so its pages inherit dark ink and dark controls whatever the
+        // system appearance is. The other presets keep following the system, as they always have.
+        .environment(\.colorScheme, stylePreset == .graphite ? .dark : colorScheme)
         .clipShape(morphShape)
         // RS-2/RS-5: entry and exit are one motion with two directions. The deck grows out of the edge it is
         // docked to — the nub is where the resting handle is — and the 0.98 scale and 8 pt travel are now the
@@ -809,15 +841,32 @@ private struct WindowDrawerView: View {
     /// bell with its unread dot.
     private var headerCapsule: some View {
         HStack(spacing: 10) {
-            Circle()
-                .fill(Color.accentColor.opacity(0.18))
-                .frame(width: 34, height: 34)
-                .overlay(Text(verbatim: initials).font(.system(size: 13, weight: .semibold)))
-            Text(verbatim: NSFullUserName())
-                .font(.system(size: 15, weight: .semibold))
-                // RS-4: large text reads too far apart at default tracking; small text needs the opposite.
-                .tracking(-0.01)
-                .lineLimit(1)
+            // GR-1: the studio panel's header names the page and its date instead of the owner — the deck already
+            // knows whose it is, and the page is the one fact a glance at the header needs.
+            if stylePreset == .graphite {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: controller.tab.title)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.white.opacity(0.95))
+                        .lineLimit(1)
+                        .accessibilityIdentifier("SideDeckGraphitePage-" + controller.tab.rawValue)
+                    Text(verbatim: Date().formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                        .font(.system(size: 10))
+                        .foregroundStyle(Color.white.opacity(SideDeckGraphite.tertiaryInk))
+                        .lineLimit(1)
+                }
+                .fixedSize(horizontal: true, vertical: false)
+            } else {
+                Circle()
+                    .fill(Color.accentColor.opacity(0.18))
+                    .frame(width: 34, height: 34)
+                    .overlay(Text(verbatim: initials).font(.system(size: 13, weight: .semibold)))
+                Text(verbatim: NSFullUserName())
+                    .font(.system(size: 15, weight: .semibold))
+                    // RS-4: large text reads too far apart at default tracking; small text needs the opposite.
+                    .tracking(-0.01)
+                    .lineLimit(1)
+            }
             searchPill.layoutPriority(1)
             Button { sizePreset = sizePreset.next } label: {
                 Image(systemName: "arrow.left.and.right")
@@ -846,7 +895,26 @@ private struct WindowDrawerView: View {
         }
         .padding(.horizontal, 12)
         .frame(height: 54)
-        .background(Capsule(style: .continuous).fill(Color.primary.opacity(0.06)))
+        .background(Capsule(style: .continuous).fill(headerPlate))
+    }
+
+    /// SV-4: the header capsule takes the page's accent instead of the neutral 6 % ink, so the top of the deck
+    /// changes with the page it is showing. Classic keeps the original fill.
+    private var headerPlate: Color {
+        // GR-1: the header is a card-weight surface in graphite, not a coloured capsule.
+        if stylePreset == .graphite { return SideDeckGraphite.color(SideDeckGraphite.card) }
+        guard let accent = pageAccent else { return Color.primary.opacity(0.06) }
+        return accent.color.opacity(theme.plateTint * 0.5)
+    }
+
+    /// SV-4: the page-dock pill wears the destination it selects, so the dock is a colour legend for the deck.
+    /// Classic keeps the ink pill, including its Increase Contrast step.
+    private func dockPlate(for tab: SideDeckTab) -> Color {
+        if stylePreset == .graphite { return SideDeckGraphite.color(SideDeckGraphite.tile) }
+        guard let accent = theme.accent(for: tab) else {
+            return Color.primary.opacity(colorSchemeContrast == .increased ? 0.26 : 0.14)
+        }
+        return accent.color.opacity(theme.plateTint * 0.7)
     }
 
     /// The avatar's letters: the owner's initials, which need no localized string.
@@ -915,7 +983,7 @@ private struct WindowDrawerView: View {
                         .background {
                             if selected {
                                 Capsule()
-                                    .fill(Color.primary.opacity(colorSchemeContrast == .increased ? 0.26 : 0.14))
+                                    .fill(dockPlate(for: tab))
                                     .matchedGeometryEffect(id: SideDeckSelectionPlate.pageDock, in: dockSelection)
                             }
                         }
@@ -962,7 +1030,16 @@ private struct WindowDrawerView: View {
     /// RS-1: the shell's own measurements, subtracted in one place, so a rail-width change cannot desync the
     /// grids from the column they are drawn beside.
     private var panelColumns: Int {
-        SideDeckConfig.columns(forPanelWidth: controller.panelWidth, identityStrip: identityStripEnabled)
+        SideDeckConfig.columns(forPanelWidth: controller.panelWidth, identityStrip: identityStripEnabled,
+                               labeledRail: labeledRail)
+    }
+
+    /// SV-9: the wide deck names its rail. The rule is Core's (`SideDeckRailLayout.showsLabels`), so the column
+    /// that is drawn, the chrome the grids subtract and the width Expanded asks for can never disagree.
+    private var labeledRail: Bool { SideDeckRailLayout.showsLabels(panelWidth: controller.panelWidth) }
+
+    private var railWidth: CGFloat {
+        labeledRail ? SideDeckMetrics.railWidthLabeled : SideDeckMetrics.railWidth
     }
 
     /// SD-2: one field for every tab. Its placeholder is the pure tab helper, so it always names what
@@ -1015,13 +1092,18 @@ private struct WindowDrawerView: View {
 
     @ViewBuilder private var content: some View {
         switch controller.tab {
-        case .windows: windows
-        case .notifications: SideDeckNotificationsView(controller: controller)
+        case .home: SideDeckSmartHomeView(columnCount: panelColumns)
+        case .windows: if stylePreset == .graphite { graphiteWindows } else { windows }
+        case .notifications: SideDeckNotificationsView(columnCount: panelColumns, controller: controller)
         case .downloads: SideDeckDownloadsPane(feed: LiveActivityFeed.shared, columnCount: panelColumns)
         case .dictionary: SideDeckDictionaryPane(query: $controller.query)
-        case .dashboard: SideDeckDashboardView(columnCount: panelColumns) { controller.select($0) }
+        case .dashboard:
+            // SV-10: one controls surface. Where the strip is drawn, the dashboard row is not.
+            SideDeckDashboardView(columnCount: panelColumns, showsEdgeControls: stylePreset == .graphite ? edgeControlsEnabled : !showsEdgeStrip) {
+                controller.select($0)
+            }
         case .storage: SideDeckStorageView(columnCount: panelColumns)
-        case .weather: SideDeckWeatherView()
+        case .weather: SideDeckWeatherView(columnCount: panelColumns)
         case .aiMissionControl:
             SideDeckAIMissionControlView(query: controller.query, textScale: textScale,
                                        onAccountSheetChange: controller.setAIAccountSheetVisible)
@@ -1032,11 +1114,13 @@ private struct WindowDrawerView: View {
                 onCloseDeck: { [weak controller] in controller?.close() }
             )
         case .layouts:
+            if stylePreset == .graphite { graphiteLayouts } else {
             VStack(spacing: 8) {
                 WindowsFlyoutView()
                 Text("Drag a window onto a layout slot").font(.system(size: 11)).foregroundStyle(.secondary)
                 dragRow
                 Spacer(minLength: 0)
+            }
             }
         case .clipboard: ClipboardFlyoutView(query: controller.query)
         case .emoji: EmojiDrawerPane(query: $controller.query)
@@ -1084,17 +1168,17 @@ private struct WindowDrawerView: View {
         // the shell's chrome. A minimum-height deck therefore scrolls, and a tall one does not.
         GeometryReader { proxy in
             railColumn(fit: SideDeckRailLayout.fit(availableHeight: proxy.size.height))
-                .frame(width: SideDeckMetrics.railWidth, height: proxy.size.height)
+                .frame(width: railWidth, height: proxy.size.height)
         }
-        // SD-1 (renders 2–3): the rail is its own capsule — 60 pt wide, 26 pt radius and a soft shadow that
+        // SD-1 (renders 2–3): the rail is its own capsule — its own width, 26 pt radius and a soft shadow that
         // lifts it off the panel behind it.
-        .frame(width: SideDeckMetrics.railWidth)
+        .frame(width: railWidth)
         // RS-3: structural weight. The rail is the column the deck is built around, so it takes the heavier
         // material and a deeper shadow — a light sheet on a light sheet was the one stacking rule the rail broke.
         .background(SideDeckRailSurface(
             shape: RoundedRectangle(cornerRadius: 26, style: .continuous),
             tint: followDockTheme && activeDockTheme.tintsPlate ? themeTokens.styleTokens.baseTint.color : nil))
-        .shadow(color: .black.opacity(0.20), radius: 16, y: 6)
+        .shadow(color: .black.opacity(stylePreset == .graphite ? 0 : 0.20), radius: 16, y: 6)
         // The selection plate's slide: value-scoped, so it is never an unscoped animation and retargets cleanly.
         .animation(.spring(response: motion.selectionResponse, dampingFraction: motion.selectionDamping),
                    value: controller.tab)
@@ -1120,16 +1204,19 @@ private struct WindowDrawerView: View {
             // pointer-down and no hover. It is a rail button now, with its own selection plate so pinning never
             // drags the plate off the destination it belongs to.
             SideDeckRailButton(symbol: pinned ? "pin.fill" : "pin", title: Text("Pin Strip Open"),
+                               showsTitle: labeledRail, label: Text("Pin"),
                                selected: pinned, selectionNamespace: railSelection,
                                plateID: SideDeckSelectionPlate.pin) { pinned.toggle() }
             // SD-1 (render 2): the bottom chevron folds the deck away. It goes through the same `close()` the
             // panel's click-away monitor uses — one close path, not a second one — and points away from the
             // docked edge. Pinning holds the deck open, collapsing dismisses it, so the two do not compete.
             SideDeckRailButton(symbol: deckSide == .left ? "chevron.left" : "chevron.right",
-                               title: Text("Collapse"), selected: false,
-                               selectionNamespace: railSelection) { controller.close() }
+                               title: Text("Collapse"), showsTitle: labeledRail, label: Text("Collapse"),
+                               selected: false, selectionNamespace: railSelection) { controller.close() }
         }
         .padding(.vertical, SideDeckRailLayout.padding)
+        // SV-9: the named rail keeps its plates inside the capsule; the glyph rail is already narrow enough.
+        .padding(.horizontal, labeledRail ? 8 : 0)
     }
 
     /// RS-6: one run of the rail. The pages come from Core's grouping, so the rail cannot gain or lose a
@@ -1160,13 +1247,15 @@ private struct WindowDrawerView: View {
 
     /// RS-3: one rail item, with the shared selection namespace so the plate travels between items.
     private func railItem(_ symbol: String, _ title: Text, tab: SideDeckTab, badge: Int = 0) -> some View {
-        SideDeckRailButton(symbol: symbol, title: title, selected: controller.tab == tab, badge: badge,
-                           selectionNamespace: railSelection) { controller.select(tab) }
+        SideDeckRailButton(symbol: symbol, title: title, showsTitle: labeledRail,
+                           selected: controller.tab == tab, badge: badge,
+                           selectionNamespace: railSelection, accent: theme.accent(for: tab)) { controller.select(tab) }
+            .accessibilityIdentifier("SideDeckTab-" + tab.rawValue)
     }
 
     private func railItem(_ symbol: String, _ title: Text, selected: Bool,
                           action: @escaping () -> Void) -> some View {
-        SideDeckRailButton(symbol: symbol, title: title, selected: selected,
+        SideDeckRailButton(symbol: symbol, title: title, showsTitle: labeledRail, selected: selected,
                            selectionNamespace: railSelection, action: action)
     }
 
@@ -1178,9 +1267,46 @@ private struct WindowDrawerView: View {
             .accessibilityHidden(true)
     }
 
+    private var graphiteWindows: some View {
+        SideDeckPageSkeleton(wide: panelColumns > 1, hero: {
+            if let selected = controller.selectedWindow ?? controller.filtered.first {
+                card(selected, selected: true, fillsHero: true)
+            } else {
+                SideDeckGraphiteHero(tab: .windows, value: Text(verbatim: "0"), detail: Text("No matching windows"))
+            }
+        }, strip: { windowStrip }, main: { windows.sideDeckGraphiteWorkspace() }, cards: windowStats)
+    }
+
+    private var graphiteLayouts: some View {
+        SideDeckPageSkeleton(wide: panelColumns > 1, hero: {
+            WindowsFlyoutView().sideDeckGraphiteWorkspace()
+        }, strip: { windowStrip }, main: {
+            VStack(spacing: 12) {
+                Text("Drag a window onto a layout slot").font(.callout).foregroundStyle(.secondary)
+                dragRow
+            }.sideDeckGraphiteWorkspace()
+        }, cards: windowStats)
+    }
+
+    private var windowStrip: some View {
+        SideDeckPageStrip {
+            ForEach(Array(controller.filtered.prefix(3).enumerated()), id: \.element.id) { index, item in
+                SideDeckStripCell(label: Text(verbatim: item.appName), value: Text(verbatim: item.title), showsRule: index > 0)
+            }
+            if controller.filtered.isEmpty {
+                SideDeckStripCell(label: Text("Windows"), value: Text("No matching windows"), showsRule: false)
+            }
+        }
+    }
+
+    private var windowStats: [AnyView] {
+        [AnyView(SideDeckGraphiteMetric(label: Text("Windows"), value: Text(verbatim: controller.filtered.count.formatted()))),
+         AnyView(SideDeckGraphiteMetric(label: Text("Apps"), value: Text(verbatim: Set(controller.filtered.map(\.appName)).count.formatted())))]
+    }
+
     private var windows: some View {
         VStack(spacing: 10) {
-            ScrollView {
+            SideDeckPageFlow {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: panelColumns),
                           spacing: 10) {
                     ForEach(Array(controller.filtered.enumerated()), id: \.element.id) { index, item in
@@ -1215,7 +1341,7 @@ private struct WindowDrawerView: View {
         .frame(height: 40)
     }
 
-    private func card(_ item: WindowDrawerController.Item, selected: Bool = false) -> some View {
+    private func card(_ item: WindowDrawerController.Item, selected: Bool = false, fillsHero: Bool = false) -> some View {
         let size: SideDeckWidgetSize = panelColumns == 1 ? .medium : .large
         let icon = item.bundleID.map { Image(nsImage: AppIconResolver.icon(for: $0)) }
             ?? Image(systemName: "macwindow")
@@ -1223,7 +1349,7 @@ private struct WindowDrawerView: View {
             Button { controller.activate(item.id) } label: {
                 RoundedRectangle(cornerRadius: size.radius / 2)
                     .fill(Color.primary.opacity(0.08))
-                    .aspectRatio(16.0 / 10.0, contentMode: .fit)
+                    .aspectRatio(fillsHero ? nil : 16.0 / 10.0, contentMode: .fit)
                     .overlay {
                         GeometryReader { proxy in
                             if let image = controller.thumbnails[item.id] {
@@ -1289,10 +1415,38 @@ private struct EmojiDrawerPane: View {
     @Binding var query: String
     @State private var copied: String?
 
+    @Environment(\.sideDeckStyle) private var deckStyle
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+
     var body: some View {
+        if deckStyle == .graphite {
+            let matches = EmojiCatalog.matching(query)
+            SideDeckPageSkeleton(wide: graphiteWide, hero: {
+                SideDeckGraphiteHero(tab: .emoji, value: Text(verbatim: copied ?? matches.first?.char ?? "—"))
+            }, strip: {
+                SideDeckPageStrip {
+                    ForEach(Array(matches.prefix(5).enumerated()), id: \.element.char) { index, entry in
+                        SideDeckStripCell(label: Text(verbatim: entry.name), value: Text(verbatim: entry.char), showsRule: index > 0)
+                    }
+                    if matches.isEmpty {
+                        SideDeckStripCell(label: Text("Emoji"), value: Text(verbatim: "0"), showsRule: false)
+                    }
+                }
+            }, main: {
+                legacyBody.sideDeckGraphiteWorkspace()
+            }, cards: [AnyView(SideDeckGraphiteMetric(label: Text("Emoji"), value: Text(verbatim: matches.count.formatted())))])
+        } else {
+            legacyBody
+        }
+    }
+
+    private var legacyBody: some View {
         VStack(spacing: 10) {
-            ScrollView {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
+            SideDeckPageFlow {
+                let columns = deckStyle == .graphite
+                    ? [GridItem(.adaptive(minimum: 40), spacing: 4)]
+                    : Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+                LazyVGrid(columns: columns, spacing: 4) {
                     ForEach(Array(EmojiCatalog.matching(query).prefix(300)), id: \.char) { entry in
                         Text(verbatim: entry.char).font(.system(size: 24))
                             .frame(width: 40, height: 40)

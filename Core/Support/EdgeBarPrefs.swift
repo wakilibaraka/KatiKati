@@ -376,6 +376,10 @@ struct TendederoStore: Equatable, Codable, Sendable {
 /// reveals. Case order is rail order: Windows first, then the notification inbox, then the rest. Raw
 /// values are only compared, never stored, but keep them stable anyway.
 enum SideDeckTab: String, CaseIterable, Identifiable, Sendable {
+    /// HC-3: the smart home page — the plan, its scenes and every lamp and AC on it. Its title and
+    /// glyph follow `NotchPage.smartHome`; the raw value stays `home` because the stored default page
+    /// and the deep links already use it.
+    case home
     case windows
     case notifications
     case downloads
@@ -400,6 +404,7 @@ enum SideDeckTab: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
+        case .home: return String(localized: "Smart Home")
         case .windows: return String(localized: "Windows")
         case .notifications: return String(localized: "Notifications")
         case .downloads: return String(localized: "Downloads")
@@ -420,6 +425,7 @@ enum SideDeckTab: String, CaseIterable, Identifiable, Sendable {
 
     var symbol: String {
         switch self {
+        case .home: return "lightbulb.fill"
         case .windows: return "macwindow.on.rectangle"
         case .notifications: return "bell.fill"
         case .downloads: return "arrow.down.circle.fill"
@@ -446,6 +452,7 @@ enum SideDeckTab: String, CaseIterable, Identifiable, Sendable {
 enum SideDeckSearch {
     static func placeholder(for tab: SideDeckTab) -> String {
         switch tab {
+        case .home: return String(localized: "Search devices")
         case .windows: return String(localized: "Search windows")
         case .notifications: return String(localized: "Search notifications")
         case .downloads: return String(localized: "Search downloads")

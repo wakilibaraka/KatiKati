@@ -147,6 +147,10 @@
 		F5C0DE00000000000000AA02 /* SettingsSideDeckPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C0DE00000000000000AA01 /* SettingsSideDeckPane.swift */; };
 		FC11A0000000000000005602 /* SettingsLayoutPane+ControlCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC11A0000000000000005600 /* SettingsLayoutPane+ControlCenter.swift */; };
 		F5C0DE00000000000000AA03 /* SettingsSideDeckPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C0DE00000000000000AA01 /* SettingsSideDeckPane.swift */; };
+		F5C0DE00000000000000AB02 /* SettingsSmartHomePane.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C0DE00000000000000AB01 /* SettingsSmartHomePane.swift */; };
+		F5C0DE00000000000000AB03 /* SettingsSmartHomePane.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C0DE00000000000000AB01 /* SettingsSmartHomePane.swift */; };
+		5D000000000000000000B031 /* NotchStoragePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B030 /* NotchStoragePage.swift */; };
+		5D000000000000000000B071 /* NotchDownloadsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B070 /* NotchDownloadsPage.swift */; };
 		FC11A0000000000000005701 /* SettingsLayoutPane+EdgeBars.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC11A0000000000000005700 /* SettingsLayoutPane+EdgeBars.swift */; };
 		FC11A0000000000000005702 /* SettingsLayoutPane+EdgeBars.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC11A0000000000000005700 /* SettingsLayoutPane+EdgeBars.swift */; };
 		FC11A0000000000000005801 /* SettingsLayoutPane+Shortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC11A0000000000000005800 /* SettingsLayoutPane+Shortcuts.swift */; };
@@ -551,6 +555,22 @@
 		FB52C00000000000000000122 /* SettingsMetricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB52C00000000000000000121 /* SettingsMetricsTests.swift */; };
 		FB52C00000000000000000132 /* SettingsTabTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB52C00000000000000000131 /* SettingsTabTests.swift */; };
 		7B5000000000000000000113 /* NotchGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000111 /* NotchGeometry.swift */; };
+		AA7A00000000000000000019 /* MenuBarMetricGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000018 /* MenuBarMetricGate.swift */; };
+		AA7A0000000000000000001A /* MenuBarMetricGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000018 /* MenuBarMetricGate.swift */; };
+		AA7A0000000000000000001B /* MenuBarMetricGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A0000000000000000001C /* MenuBarMetricGateTests.swift */; };
+		AA7A0000000000000000001D /* MenuBarCapacityParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A0000000000000000001E /* MenuBarCapacityParityTests.swift */; };
+		AA7A00000000000000000023 /* MissionControlSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000022 /* MissionControlSurface.swift */; };
+		AA7A00000000000000000024 /* MissionControlSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000022 /* MissionControlSurface.swift */; };
+		AA7A00000000000000000002 /* NotchExclusionGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000001 /* NotchExclusionGeometry.swift */; };
+		AA7A00000000000000000003 /* NotchExclusionGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000001 /* NotchExclusionGeometry.swift */; };
+		AA7A00000000000000000007 /* MenuBarThawPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000006 /* MenuBarThawPlan.swift */; };
+		AA7A00000000000000000008 /* MenuBarThawPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000006 /* MenuBarThawPlan.swift */; };
+		AA7A00000000000000000012 /* ThawBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000011 /* ThawBridge.swift */; };
+		AA7A00000000000000000013 /* ThawBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000011 /* ThawBridge.swift */; };
+		AA7A00000000000000000017 /* MenuBarThawSettingsBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000016 /* MenuBarThawSettingsBlock.swift */; };
+		AA7A00000000000000000005 /* NotchExclusionGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000004 /* NotchExclusionGeometryTests.swift */; };
+		AA7A00000000000000000010 /* MenuBarThawPlanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000009 /* MenuBarThawPlanTests.swift */; };
+		AA7A00000000000000000015 /* ThawBridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000014 /* ThawBridgeTests.swift */; };
 		FA33A0000000000000000002 /* NotchDesignSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33A0000000000000000001 /* NotchDesignSpec.swift */; };
 		FA33A0000000000000000003 /* NotchDesignSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33A0000000000000000001 /* NotchDesignSpec.swift */; };
 		C0DE151A0000000000000002 /* IslandSpring.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE151A0000000000000001 /* IslandSpring.swift */; };
@@ -661,7 +681,10 @@
 		DE000000000000000000E022 /* DownloadEngineState.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE000000000000000000E020 /* DownloadEngineState.swift */; };
 		F1000000000000000000F011 /* SideDeckConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000F010 /* SideDeckConfig.swift */; };
 		F1000000000000000000F021 /* SideDeckHandleWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000F020 /* SideDeckHandleWindow.swift */; };
+		F5B000000000000000000011 /* SideDeckEdgeHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5B000000000000000000010 /* SideDeckEdgeHUDView.swift */; };
 		F1000000000000000000F012 /* SideDeckConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000F010 /* SideDeckConfig.swift */; };
+		F5A000000000000000000011 /* SideDeckStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A000000000000000000010 /* SideDeckStyle.swift */; };
+		F5A000000000000000000012 /* SideDeckStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5A000000000000000000010 /* SideDeckStyle.swift */; };
 		DE000000000000000000E012 /* DownloadEnginePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE000000000000000000E010 /* DownloadEnginePolicy.swift */; };
 		DC000000000000000000C012 /* DevCacheCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC000000000000000000C010 /* DevCacheCatalog.swift */; };
 		5D000000000000000000A012 /* StorageScanMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000A010 /* StorageScanMath.swift */; };
@@ -670,12 +693,10 @@
 		5D000000000000000000B012 /* StorageScanRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B010 /* StorageScanRun.swift */; };
 		5D000000000000000000B021 /* StoragePageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B020 /* StoragePageModel.swift */; };
 		5D000000000000000000B022 /* StoragePageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B020 /* StoragePageModel.swift */; };
-		5D000000000000000000B031 /* NotchStoragePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B030 /* NotchStoragePage.swift */; };
 		5D000000000000000000B041 /* StorageScanRunTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B040 /* StorageScanRunTests.swift */; };
 		5D000000000000000000B051 /* StoragePageModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B050 /* StoragePageModelTests.swift */; };
 		5D000000000000000000B061 /* DownloadsPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B060 /* DownloadsPageModel.swift */; };
 		5D000000000000000000B062 /* DownloadsPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B060 /* DownloadsPageModel.swift */; };
-		5D000000000000000000B071 /* NotchDownloadsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B070 /* NotchDownloadsPage.swift */; };
 		5D000000000000000000B081 /* DownloadsPageModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B080 /* DownloadsPageModelTests.swift */; };
 		5D000000000000000000B091 /* LyricsPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B090 /* LyricsPresentation.swift */; };
 		5D000000000000000000B092 /* LyricsPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000B090 /* LyricsPresentation.swift */; };
@@ -723,6 +744,7 @@
 		F3000000000000000000B041 /* DictionaryDeckTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000000000000000000B040 /* DictionaryDeckTests.swift */; };
 		F4000000000000000000C041 /* NotificationDigestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4000000000000000000C040 /* NotificationDigestTests.swift */; };
 		F4000000000000000000C021 /* SideDeckDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4000000000000000000C020 /* SideDeckDashboardView.swift */; };
+		F5000000000000000000D021 /* SideDeckPageSkeleton.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5000000000000000000D020 /* SideDeckPageSkeleton.swift */; };
 		F3000000000000000000B021 /* SideDeckDictionaryPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3000000000000000000B020 /* SideDeckDictionaryPane.swift */; };
 		F4000000000000000000C011 /* NotificationDigest.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4000000000000000000C010 /* NotificationDigest.swift */; };
 		F4000000000000000000C012 /* NotificationDigest.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4000000000000000000C010 /* NotificationDigest.swift */; };
@@ -1696,6 +1718,40 @@
 		DB6700000000000000000173 /* WebDAVSettingsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6700000000000000000171 /* WebDAVSettingsCard.swift */; };
 		DB6700000000000000000192 /* DesktopThumbnailCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6700000000000000000191 /* DesktopThumbnailCache.swift */; };
 		DB6700000000000000000193 /* DesktopThumbnailCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6700000000000000000191 /* DesktopThumbnailCache.swift */; };
+		AF740ADD6D1B4A088AEC31A0 /* SmartHomePlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3503FA1856614FA4BF558D4F /* SmartHomePlan.swift */; };
+		131B95A5F3D440509DA7DC6F /* SmartHomePlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3503FA1856614FA4BF558D4F /* SmartHomePlan.swift */; };
+		707109FEF9804B1092C7E5ED /* SmartHomeDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7921E962C8E74EA499C5D406 /* SmartHomeDevice.swift */; };
+		AD4E2EB5A22C4D8881D6ACA6 /* SmartHomeDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7921E962C8E74EA499C5D406 /* SmartHomeDevice.swift */; };
+		905780B029A2460CBE1FA51D /* SmartHomeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48BD6B7CC6FF4839AE9E511C /* SmartHomeProvider.swift */; };
+		A4D3BDDEFBB14D828D485504 /* SmartHomeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48BD6B7CC6FF4839AE9E511C /* SmartHomeProvider.swift */; };
+		A0D39DE0629A456194D15888 /* SimulatedProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76B566A3A8FC4D01B26362CD /* SimulatedProvider.swift */; };
+		BCCC6F67F92840A1B311C1F1 /* SimulatedProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76B566A3A8FC4D01B26362CD /* SimulatedProvider.swift */; };
+		B78557EF61E6453DAF038A3B /* SmartHomePlanStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52E1A5E4C0E2455E85F51C70 /* SmartHomePlanStore.swift */; };
+		72836AADD3D245A7BB623FDA /* SmartHomePlanStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52E1A5E4C0E2455E85F51C70 /* SmartHomePlanStore.swift */; };
+		99237D6B001A4AD086E17E43 /* FloorPlanGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 374A6D3D15C04A5281BC6239 /* FloorPlanGeometry.swift */; };
+		E252144CD3C14B1D8EB0665B /* FloorPlanGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 374A6D3D15C04A5281BC6239 /* FloorPlanGeometry.swift */; };
+		BD94300233624A108C23CB28 /* SmartHomeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DB9FF22D4164EF3B70C33EE /* SmartHomeStore.swift */; };
+		421FB31AEE5D4A1C8F6DC35A /* SmartHomeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DB9FF22D4164EF3B70C33EE /* SmartHomeStore.swift */; };
+		3CBD340FE303441CBF689C15 /* SmartHomeProviderSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576ACB47C8164A22AECE1A77 /* SmartHomeProviderSupport.swift */; };
+		0F74A5A4187C4597B02676B8 /* SmartHomeProviderSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 576ACB47C8164A22AECE1A77 /* SmartHomeProviderSupport.swift */; };
+		991A55BCF9A441A8857F916B /* HueProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA5DBED216D34B5BAD45D97D /* HueProvider.swift */; };
+		DE1D8A63433F4C7B89BE2C30 /* HueProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA5DBED216D34B5BAD45D97D /* HueProvider.swift */; };
+		71AC9B1449BC453E86BB0DA5 /* HomeAssistantProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DFB784F28A94035A71A083F /* HomeAssistantProvider.swift */; };
+		CE0525B6F8DB4313A581CEAF /* HomeAssistantProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DFB784F28A94035A71A083F /* HomeAssistantProvider.swift */; };
+		3E5F3A9FB80B4D1AB47BBF17 /* HomebridgeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01830F9FB24047658F236C2D /* HomebridgeProvider.swift */; };
+		B553863D0B0542DABE081657 /* HomebridgeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01830F9FB24047658F236C2D /* HomebridgeProvider.swift */; };
+		7047E094AB8147F2A888C1DB /* TuyaClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54B634B972604ECE8DE133F4 /* TuyaClient.swift */; };
+		2BFAC6655E294EE7A1C88D36 /* TuyaClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54B634B972604ECE8DE133F4 /* TuyaClient.swift */; };
+		46FAF8E31AE344CAB4AAC094 /* SmartLifeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5EC630697164BA0A9C49D6A /* SmartLifeProvider.swift */; };
+		3C91CFBDC1CD4688A0A89889 /* SmartLifeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5EC630697164BA0A9C49D6A /* SmartLifeProvider.swift */; };
+		4950D0EBDA6C43C2A0B6D0BB /* SmartHomeProviderFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C2576BBCAE4B2D88CD00A3 /* SmartHomeProviderFactory.swift */; };
+		84DCA6A4BCCD434896D015BD /* SmartHomeProviderFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C2576BBCAE4B2D88CD00A3 /* SmartHomeProviderFactory.swift */; };
+		4CD05056B3A844A4A5A65218 /* FloorPlanCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB91DDBB7E7B4A72BF74F676 /* FloorPlanCanvas.swift */; };
+		EDBF3A1DF3404E16B0667F67 /* SideDeckSmartHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4785446FC94F4EADA48C19B6 /* SideDeckSmartHomeView.swift */; };
+		89EC26BD66E6430B941B687B /* SmartHomePlanEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50C4CE3A7CD1496D9B64EF51 /* SmartHomePlanEditor.swift */; };
+		E5EC1ED2E09544FC93E047D0 /* NotchSmartHomePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D776548FEE432BBAC65B90 /* NotchSmartHomePage.swift */; };
+		316FBA66B5924483917D66D1 /* SmartHomeStatusPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4D29A21C73140759FB1C639 /* SmartHomeStatusPill.swift */; };
+		B88527F24BEF442A8060C00D /* SmartHomeCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98810A6A0C72413CAAC0FD5B /* SmartHomeCoreTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1806,6 +1862,9 @@
 		FC11A0000000000000005500 /* SettingsLayoutPane+Launcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsLayoutPane+Launcher.swift"; sourceTree = "<group>"; };
 		FC11A0000000000000005600 /* SettingsLayoutPane+ControlCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsLayoutPane+ControlCenter.swift"; sourceTree = "<group>"; };
 		F5C0DE00000000000000AA01 /* SettingsSideDeckPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsSideDeckPane.swift"; sourceTree = "<group>"; };
+		F5C0DE00000000000000AB01 /* SettingsSmartHomePane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsSmartHomePane.swift"; sourceTree = "<group>"; };
+		5D000000000000000000B030 /* NotchStoragePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchStoragePage.swift; path = App/Scenes/Notch/NotchStoragePage.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000B070 /* NotchDownloadsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchDownloadsPage.swift; path = App/Scenes/Notch/NotchDownloadsPage.swift; sourceTree = SOURCE_ROOT; };
 		FC11A0000000000000005700 /* SettingsLayoutPane+EdgeBars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsLayoutPane+EdgeBars.swift"; sourceTree = "<group>"; };
 		FC11A0000000000000005800 /* SettingsLayoutPane+Shortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsLayoutPane+Shortcuts.swift"; sourceTree = "<group>"; };
 		A0000000000000000001F090 /* SettingsTilingPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTilingPane.swift; sourceTree = "<group>"; };
@@ -2090,6 +2149,17 @@
 		7B5000000000000000000131 /* NotchIslandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchIslandView.swift; path = App/Scenes/NotchIslandView.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000121 /* NotchGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchGeometryTests.swift; path = Tests/Unit/NotchGeometryTests.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000111 /* NotchGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchGeometry.swift; path = Core/Support/NotchGeometry.swift; sourceTree = SOURCE_ROOT; };
+		AA7A00000000000000000018 /* MenuBarMetricGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarMetricGate.swift; path = Core/Support/MenuBarMetricGate.swift; sourceTree = SOURCE_ROOT; };
+		AA7A0000000000000000001C /* MenuBarMetricGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarMetricGateTests.swift; path = Tests/Unit/MenuBarMetricGateTests.swift; sourceTree = SOURCE_ROOT; };
+		AA7A0000000000000000001E /* MenuBarCapacityParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarCapacityParityTests.swift; path = Tests/Unit/MenuBarCapacityParityTests.swift; sourceTree = SOURCE_ROOT; };
+		AA7A00000000000000000022 /* MissionControlSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MissionControlSurface.swift; path = App/Scenes/Settings/MissionControlSurface.swift; sourceTree = SOURCE_ROOT; };
+		AA7A00000000000000000001 /* NotchExclusionGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchExclusionGeometry.swift; path = Core/Support/NotchExclusionGeometry.swift; sourceTree = SOURCE_ROOT; };
+		AA7A00000000000000000006 /* MenuBarThawPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarThawPlan.swift; path = Core/Support/MenuBarThawPlan.swift; sourceTree = SOURCE_ROOT; };
+		AA7A00000000000000000011 /* ThawBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThawBridge.swift; path = Platform/Thaw/ThawBridge.swift; sourceTree = SOURCE_ROOT; };
+		AA7A00000000000000000016 /* MenuBarThawSettingsBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarThawSettingsBlock.swift; path = App/Scenes/MenuBarThawSettingsBlock.swift; sourceTree = SOURCE_ROOT; };
+		AA7A00000000000000000004 /* NotchExclusionGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchExclusionGeometryTests.swift; path = Tests/Unit/NotchExclusionGeometryTests.swift; sourceTree = SOURCE_ROOT; };
+		AA7A00000000000000000009 /* MenuBarThawPlanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarThawPlanTests.swift; path = Tests/Unit/MenuBarThawPlanTests.swift; sourceTree = SOURCE_ROOT; };
+		AA7A00000000000000000014 /* ThawBridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThawBridgeTests.swift; path = Tests/Unit/ThawBridgeTests.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000001 /* NotchDesignSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchDesignSpec.swift; path = Core/Support/NotchDesignSpec.swift; sourceTree = SOURCE_ROOT; };
 		C0DE151A0000000000000001 /* IslandSpring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = IslandSpring.swift; path = Core/Support/Island/IslandSpring.swift; sourceTree = SOURCE_ROOT; };
 		C0DE151A0000000000000011 /* IslandMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = IslandMetrics.swift; path = Core/Support/Island/IslandMetrics.swift; sourceTree = SOURCE_ROOT; };
@@ -2171,10 +2241,13 @@
 		F4000000000000000000C010 /* NotificationDigest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotificationDigest.swift; path = Core/Support/NotificationDigest.swift; sourceTree = SOURCE_ROOT; };
 		F4000000000000000000C040 /* NotificationDigestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotificationDigestTests.swift; path = Tests/Unit/NotificationDigestTests.swift; sourceTree = SOURCE_ROOT; };
 		F4000000000000000000C020 /* SideDeckDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckDashboardView.swift; path = App/Scenes/Edge/SideDeckDashboardView.swift; sourceTree = SOURCE_ROOT; };
+		F5000000000000000000D020 /* SideDeckPageSkeleton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckPageSkeleton.swift; path = App/Scenes/Edge/SideDeckPageSkeleton.swift; sourceTree = SOURCE_ROOT; };
 		F3000000000000000000B020 /* SideDeckDictionaryPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckDictionaryPane.swift; path = App/Scenes/Edge/SideDeckDictionaryPane.swift; sourceTree = SOURCE_ROOT; };
 		DE000000000000000000E050 /* DownloadEngineStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DownloadEngineStateTests.swift; path = Tests/Unit/DownloadEngineStateTests.swift; sourceTree = SOURCE_ROOT; };
 		F1000000000000000000F010 /* SideDeckConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckConfig.swift; path = Core/Support/SideDeckConfig.swift; sourceTree = SOURCE_ROOT; };
+		F5A000000000000000000010 /* SideDeckStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckStyle.swift; path = Core/Support/SideDeckStyle.swift; sourceTree = SOURCE_ROOT; };
 		F1000000000000000000F020 /* SideDeckHandleWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckHandleWindow.swift; path = App/Scenes/Edge/SideDeckHandleWindow.swift; sourceTree = SOURCE_ROOT; };
+		F5B000000000000000000010 /* SideDeckEdgeHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckEdgeHUDView.swift; path = App/Scenes/Edge/SideDeckEdgeHUDView.swift; sourceTree = SOURCE_ROOT; };
 		F1000000000000000000F040 /* SideDeckConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckConfigTests.swift; path = Tests/Unit/SideDeckConfigTests.swift; sourceTree = SOURCE_ROOT; };
 		DE000000000000000000E040 /* DownloadEnginePolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DownloadEnginePolicyTests.swift; path = Tests/Unit/DownloadEnginePolicyTests.swift; sourceTree = SOURCE_ROOT; };
 		DC000000000000000000C040 /* DevCacheCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DevCacheCatalogTests.swift; path = Tests/Unit/DevCacheCatalogTests.swift; sourceTree = SOURCE_ROOT; };
@@ -2185,11 +2258,9 @@
 		5D000000000000000000A020 /* StorageScanService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StorageScanService.swift; path = App/Composition/StorageScanService.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B010 /* StorageScanRun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StorageScanRun.swift; path = Core/Support/StorageScanRun.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B020 /* StoragePageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StoragePageModel.swift; path = Core/Support/StoragePageModel.swift; sourceTree = SOURCE_ROOT; };
-		5D000000000000000000B030 /* NotchStoragePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchStoragePage.swift; path = App/Scenes/Notch/NotchStoragePage.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B040 /* StorageScanRunTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StorageScanRunTests.swift; path = Tests/Unit/StorageScanRunTests.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B050 /* StoragePageModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StoragePageModelTests.swift; path = Tests/Unit/StoragePageModelTests.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B060 /* DownloadsPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DownloadsPageModel.swift; path = Core/Support/DownloadsPageModel.swift; sourceTree = SOURCE_ROOT; };
-		5D000000000000000000B070 /* NotchDownloadsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchDownloadsPage.swift; path = App/Scenes/Notch/NotchDownloadsPage.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B080 /* DownloadsPageModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DownloadsPageModelTests.swift; path = Tests/Unit/DownloadsPageModelTests.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B090 /* LyricsPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LyricsPresentation.swift; path = Core/Support/LyricsPresentation.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000B0A0 /* LyricsPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LyricsPresentationTests.swift; path = Tests/Unit/LyricsPresentationTests.swift; sourceTree = SOURCE_ROOT; };
@@ -2889,6 +2960,26 @@
 		DB6700000000000000000181 /* WebDAVPerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WebDAVPerformanceTests.swift; path = Tests/Unit/WebDAVPerformanceTests.swift; sourceTree = SOURCE_ROOT; };
 		DB6800000000000000000101 /* WebDAVClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WebDAVClientTests.swift; path = Tests/Unit/WebDAVClientTests.swift; sourceTree = SOURCE_ROOT; };
 		DB6700000000000000000191 /* DesktopThumbnailCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopThumbnailCache.swift; path = Platform/Desktop/DesktopThumbnailCache.swift; sourceTree = SOURCE_ROOT; };
+		3503FA1856614FA4BF558D4F /* SmartHomePlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomePlan.swift; path = Core/Support/SmartHome/SmartHomePlan.swift; sourceTree = SOURCE_ROOT; };
+		7921E962C8E74EA499C5D406 /* SmartHomeDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomeDevice.swift; path = Core/Support/SmartHome/SmartHomeDevice.swift; sourceTree = SOURCE_ROOT; };
+		48BD6B7CC6FF4839AE9E511C /* SmartHomeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomeProvider.swift; path = Core/Support/SmartHome/SmartHomeProvider.swift; sourceTree = SOURCE_ROOT; };
+		76B566A3A8FC4D01B26362CD /* SimulatedProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SimulatedProvider.swift; path = Core/Support/SmartHome/SimulatedProvider.swift; sourceTree = SOURCE_ROOT; };
+		52E1A5E4C0E2455E85F51C70 /* SmartHomePlanStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomePlanStore.swift; path = Core/Support/SmartHome/SmartHomePlanStore.swift; sourceTree = SOURCE_ROOT; };
+		374A6D3D15C04A5281BC6239 /* FloorPlanGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FloorPlanGeometry.swift; path = Core/Support/SmartHome/FloorPlanGeometry.swift; sourceTree = SOURCE_ROOT; };
+		3DB9FF22D4164EF3B70C33EE /* SmartHomeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomeStore.swift; path = Core/Support/SmartHome/SmartHomeStore.swift; sourceTree = SOURCE_ROOT; };
+		576ACB47C8164A22AECE1A77 /* SmartHomeProviderSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomeProviderSupport.swift; path = Core/Support/SmartHome/Providers/SmartHomeProviderSupport.swift; sourceTree = SOURCE_ROOT; };
+		EA5DBED216D34B5BAD45D97D /* HueProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HueProvider.swift; path = Core/Support/SmartHome/Providers/HueProvider.swift; sourceTree = SOURCE_ROOT; };
+		8DFB784F28A94035A71A083F /* HomeAssistantProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomeAssistantProvider.swift; path = Core/Support/SmartHome/Providers/HomeAssistantProvider.swift; sourceTree = SOURCE_ROOT; };
+		01830F9FB24047658F236C2D /* HomebridgeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomebridgeProvider.swift; path = Core/Support/SmartHome/Providers/HomebridgeProvider.swift; sourceTree = SOURCE_ROOT; };
+		54B634B972604ECE8DE133F4 /* TuyaClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TuyaClient.swift; path = Core/Support/SmartHome/Providers/TuyaClient.swift; sourceTree = SOURCE_ROOT; };
+		E5EC630697164BA0A9C49D6A /* SmartLifeProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartLifeProvider.swift; path = Core/Support/SmartHome/Providers/SmartLifeProvider.swift; sourceTree = SOURCE_ROOT; };
+		E6C2576BBCAE4B2D88CD00A3 /* SmartHomeProviderFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomeProviderFactory.swift; path = Core/Support/SmartHome/Providers/SmartHomeProviderFactory.swift; sourceTree = SOURCE_ROOT; };
+		CB91DDBB7E7B4A72BF74F676 /* FloorPlanCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FloorPlanCanvas.swift; path = App/Scenes/SmartHome/FloorPlanCanvas.swift; sourceTree = SOURCE_ROOT; };
+		4785446FC94F4EADA48C19B6 /* SideDeckSmartHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SideDeckSmartHomeView.swift; path = App/Scenes/SmartHome/SideDeckSmartHomeView.swift; sourceTree = SOURCE_ROOT; };
+		50C4CE3A7CD1496D9B64EF51 /* SmartHomePlanEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomePlanEditor.swift; path = App/Scenes/SmartHome/SmartHomePlanEditor.swift; sourceTree = SOURCE_ROOT; };
+		C3D776548FEE432BBAC65B90 /* NotchSmartHomePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchSmartHomePage.swift; path = App/Scenes/SmartHome/NotchSmartHomePage.swift; sourceTree = SOURCE_ROOT; };
+		E4D29A21C73140759FB1C639 /* SmartHomeStatusPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomeStatusPill.swift; path = App/Scenes/SmartHome/SmartHomeStatusPill.swift; sourceTree = SOURCE_ROOT; };
+		98810A6A0C72413CAAC0FD5B /* SmartHomeCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomeCoreTests.swift; path = Tests/Unit/SmartHomeCoreTests.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -3144,6 +3235,7 @@
 				FC11A0000000000000005500 /* SettingsLayoutPane+Launcher.swift */,
 				FC11A0000000000000005600 /* SettingsLayoutPane+ControlCenter.swift */,
 				F5C0DE00000000000000AA01 /* SettingsSideDeckPane.swift */,
+				F5C0DE00000000000000AB01 /* SettingsSmartHomePane.swift */,
 				FC11A0000000000000005700 /* SettingsLayoutPane+EdgeBars.swift */,
 				FC11A0000000000000005800 /* SettingsLayoutPane+Shortcuts.swift */,
 				A0000000000000000001F090 /* SettingsTilingPane.swift */,
@@ -3850,6 +3942,25 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AF740ADD6D1B4A088AEC31A0 /* SmartHomePlan.swift in Sources */,
+				707109FEF9804B1092C7E5ED /* SmartHomeDevice.swift in Sources */,
+				905780B029A2460CBE1FA51D /* SmartHomeProvider.swift in Sources */,
+				A0D39DE0629A456194D15888 /* SimulatedProvider.swift in Sources */,
+				B78557EF61E6453DAF038A3B /* SmartHomePlanStore.swift in Sources */,
+				99237D6B001A4AD086E17E43 /* FloorPlanGeometry.swift in Sources */,
+				BD94300233624A108C23CB28 /* SmartHomeStore.swift in Sources */,
+				3CBD340FE303441CBF689C15 /* SmartHomeProviderSupport.swift in Sources */,
+				991A55BCF9A441A8857F916B /* HueProvider.swift in Sources */,
+				71AC9B1449BC453E86BB0DA5 /* HomeAssistantProvider.swift in Sources */,
+				3E5F3A9FB80B4D1AB47BBF17 /* HomebridgeProvider.swift in Sources */,
+				7047E094AB8147F2A888C1DB /* TuyaClient.swift in Sources */,
+				46FAF8E31AE344CAB4AAC094 /* SmartLifeProvider.swift in Sources */,
+				4950D0EBDA6C43C2A0B6D0BB /* SmartHomeProviderFactory.swift in Sources */,
+				4CD05056B3A844A4A5A65218 /* FloorPlanCanvas.swift in Sources */,
+				EDBF3A1DF3404E16B0667F67 /* SideDeckSmartHomeView.swift in Sources */,
+				89EC26BD66E6430B941B687B /* SmartHomePlanEditor.swift in Sources */,
+				E5EC1ED2E09544FC93E047D0 /* NotchSmartHomePage.swift in Sources */,
+				316FBA66B5924483917D66D1 /* SmartHomeStatusPill.swift in Sources */,
 				FA33E0000000000000000001 /* FunNotchDial.swift in Sources */,
 				FA33E0000000000000000002 /* FunNotchEarWidgets.swift in Sources */,
 				FA33E0000000000000000003 /* FunNotchFocus.swift in Sources */,
@@ -3941,6 +4052,7 @@
 				FC11A0000000000000005501 /* SettingsLayoutPane+Launcher.swift in Sources */,
 				FC11A0000000000000005601 /* SettingsLayoutPane+ControlCenter.swift in Sources */,
 				F5C0DE00000000000000AA02 /* SettingsSideDeckPane.swift in Sources */,
+				F5C0DE00000000000000AB02 /* SettingsSmartHomePane.swift in Sources */,
 				FC11A0000000000000005701 /* SettingsLayoutPane+EdgeBars.swift in Sources */,
 				FC11A0000000000000005801 /* SettingsLayoutPane+Shortcuts.swift in Sources */,
 				A0000000000000000001F091 /* SettingsTilingPane.swift in Sources */,
@@ -3948,6 +4060,7 @@
 				FC11A0000000000000000301 /* SettingsShell.swift in Sources */,
 				FC11A0000000000000005901 /* SettingsStage.swift in Sources */,
 				FC11A0000000000000006001 /* SettingsStagePanels.swift in Sources */,
+				AA7A00000000000000000023 /* MissionControlSurface.swift in Sources */,
 				D20000000000000000000003 /* SettingsCoordinator.swift in Sources */,
 				D20000000000000000000004 /* AutoHideToggleMenuModel.swift in Sources */,
 				D20000000000000000000006 /* AccessoryWindowPresentation.swift in Sources */,
@@ -4428,6 +4541,11 @@
 				7B5000000000000000000142 /* LiveIslandStyle.swift in Sources */,
 				7B5000000000000000000132 /* NotchIslandView.swift in Sources */,
 				7B5000000000000000000112 /* NotchGeometry.swift in Sources */,
+				AA7A00000000000000000002 /* NotchExclusionGeometry.swift in Sources */,
+				AA7A00000000000000000019 /* MenuBarMetricGate.swift in Sources */,
+				AA7A00000000000000000007 /* MenuBarThawPlan.swift in Sources */,
+				AA7A00000000000000000012 /* ThawBridge.swift in Sources */,
+				AA7A00000000000000000017 /* MenuBarThawSettingsBlock.swift in Sources */,
 				FB52C00000000000000000102 /* SettingsMetrics.swift in Sources */,
 				FC11A0000000000000000101 /* SettingsLayoutClass.swift in Sources */,
 				FC11A0000000000000000111 /* TimeOfDayPalette.swift in Sources */,
@@ -4494,12 +4612,14 @@
 				F3000000000000000000B021 /* SideDeckDictionaryPane.swift in Sources */,
 				F4000000000000000000C011 /* NotificationDigest.swift in Sources */,
 				F4000000000000000000C021 /* SideDeckDashboardView.swift in Sources */,
+				F5000000000000000000D021 /* SideDeckPageSkeleton.swift in Sources */,
 				F1000000000000000000F011 /* SideDeckConfig.swift in Sources */,
+				F5A000000000000000000011 /* SideDeckStyle.swift in Sources */,
 				F1000000000000000000F021 /* SideDeckHandleWindow.swift in Sources */,
+				F5B000000000000000000011 /* SideDeckEdgeHUDView.swift in Sources */,
 				5D000000000000000000A021 /* StorageScanService.swift in Sources */,
 				5D000000000000000000B011 /* StorageScanRun.swift in Sources */,
 				5D000000000000000000B021 /* StoragePageModel.swift in Sources */,
-				5D000000000000000000B031 /* NotchStoragePage.swift in Sources */,
 				5D000000000000000000B061 /* DownloadsPageModel.swift in Sources */,
 				5D000000000000000000B091 /* LyricsPresentation.swift in Sources */,
 				5D000000000000000000B0B1 /* LyricsLookup.swift in Sources */,
@@ -4514,7 +4634,6 @@
 				5D000000000000000000B0T1 /* ShelfTextRecognizer.swift in Sources */,
 				5D000000000000000000B0U1 /* ShelfOCRStore.swift in Sources */,
 				5D000000000000000000B0M1 /* ShelfWatchService.swift in Sources */,
-				5D000000000000000000B071 /* NotchDownloadsPage.swift in Sources */,
 				5D000000000000000000A051 /* NotchDockChips.swift in Sources */,
 				5D000000000000000000A061 /* NotchEventCard.swift in Sources */,
 				5D000000000000000000A071 /* NotchEdgeStyle.swift in Sources */,
@@ -4633,6 +4752,8 @@
 				7B5000000000000000003412 /* NotchHoverMachine.swift in Sources */,
 				A00000000000000000B1E00001 /* NotchBehavior.swift in Sources */,
 				7B5000000000000000003242 /* NotchHomeView.swift in Sources */,
+				5D000000000000000000B031 /* NotchStoragePage.swift in Sources */,
+				5D000000000000000000B071 /* NotchDownloadsPage.swift in Sources */,
 				7B5000000000000000003232 /* NotchCalendarPanel.swift in Sources */,
 				7B5000000000000000003222 /* NotchMusicPanel.swift in Sources */,
 				7B5000000000000000009902 /* MarqueeText.swift in Sources */,
@@ -4718,6 +4839,21 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				131B95A5F3D440509DA7DC6F /* SmartHomePlan.swift in Sources */,
+				AD4E2EB5A22C4D8881D6ACA6 /* SmartHomeDevice.swift in Sources */,
+				A4D3BDDEFBB14D828D485504 /* SmartHomeProvider.swift in Sources */,
+				BCCC6F67F92840A1B311C1F1 /* SimulatedProvider.swift in Sources */,
+				72836AADD3D245A7BB623FDA /* SmartHomePlanStore.swift in Sources */,
+				E252144CD3C14B1D8EB0665B /* FloorPlanGeometry.swift in Sources */,
+				421FB31AEE5D4A1C8F6DC35A /* SmartHomeStore.swift in Sources */,
+				0F74A5A4187C4597B02676B8 /* SmartHomeProviderSupport.swift in Sources */,
+				DE1D8A63433F4C7B89BE2C30 /* HueProvider.swift in Sources */,
+				CE0525B6F8DB4313A581CEAF /* HomeAssistantProvider.swift in Sources */,
+				B553863D0B0542DABE081657 /* HomebridgeProvider.swift in Sources */,
+				2BFAC6655E294EE7A1C88D36 /* TuyaClient.swift in Sources */,
+				3C91CFBDC1CD4688A0A89889 /* SmartLifeProvider.swift in Sources */,
+				84DCA6A4BCCD434896D015BD /* SmartHomeProviderFactory.swift in Sources */,
+				B88527F24BEF442A8060C00D /* SmartHomeCoreTests.swift in Sources */,
 				A0000000000000000000C861 /* LidSleepSudoersTests.swift in Sources */,
 				A0000000000000000000C852 /* LidSleepSudoers.swift in Sources */,
 				A0000000000000000000C831 /* AgentProcessScanTests.swift in Sources */,
@@ -4757,6 +4893,16 @@
 				7B50000000000000000001D3 /* URLCleaner.swift in Sources */,
 				7B5000000000000000000193 /* DownloadActivity.swift in Sources */,
 				7B5000000000000000000113 /* NotchGeometry.swift in Sources */,
+				AA7A00000000000000000003 /* NotchExclusionGeometry.swift in Sources */,
+				AA7A00000000000000000024 /* MissionControlSurface.swift in Sources */,
+				AA7A0000000000000000001A /* MenuBarMetricGate.swift in Sources */,
+				AA7A0000000000000000001B /* MenuBarMetricGateTests.swift in Sources */,
+				AA7A0000000000000000001D /* MenuBarCapacityParityTests.swift in Sources */,
+				AA7A00000000000000000008 /* MenuBarThawPlan.swift in Sources */,
+				AA7A00000000000000000013 /* ThawBridge.swift in Sources */,
+				AA7A00000000000000000005 /* NotchExclusionGeometryTests.swift in Sources */,
+				AA7A00000000000000000010 /* MenuBarThawPlanTests.swift in Sources */,
+				AA7A00000000000000000015 /* ThawBridgeTests.swift in Sources */,
 				FA33A0000000000000000003 /* NotchDesignSpec.swift in Sources */,
 				C0DE151A0000000000000003 /* IslandSpring.swift in Sources */,
 				C0DE151A0000000000000013 /* IslandMetrics.swift in Sources */,
@@ -5001,6 +5147,7 @@
 				F4000000000000000000C012 /* NotificationDigest.swift in Sources */,
 				F4000000000000000000C041 /* NotificationDigestTests.swift in Sources */,
 				F1000000000000000000F012 /* SideDeckConfig.swift in Sources */,
+				F5A000000000000000000012 /* SideDeckStyle.swift in Sources */,
 				F1000000000000000000F041 /* SideDeckConfigTests.swift in Sources */,
 				5D000000000000000000A072 /* NotchEdgeStyle.swift in Sources */,
 				5D000000000000000000A081 /* NotchEdgeStyleTests.swift in Sources */,
@@ -5224,6 +5371,7 @@
 				FC11A0000000000000005502 /* SettingsLayoutPane+Launcher.swift in Sources */,
 				FC11A0000000000000005602 /* SettingsLayoutPane+ControlCenter.swift in Sources */,
 				F5C0DE00000000000000AA03 /* SettingsSideDeckPane.swift in Sources */,
+				F5C0DE00000000000000AB03 /* SettingsSmartHomePane.swift in Sources */,
 				FC11A0000000000000005702 /* SettingsLayoutPane+EdgeBars.swift in Sources */,
 				FC11A0000000000000005802 /* SettingsLayoutPane+Shortcuts.swift in Sources */,
 				A0000000000000000001F092 /* SettingsTilingPane.swift in Sources */,

@@ -33,9 +33,11 @@ final class CameraMirrorTests: XCTestCase {
 
     /// The mirror page exists only while its switch is on, and it takes its place after the teleprompter.
     func testTheMirrorPageJoinsTheGalleryOnlyWhenItIsSwitchedOn() {
-        XCTAssertEqual(NotchPage.visible(teleprompter: false, mirror: false).count, 8)
+        // Seven always-on pages: home, smart home, shelf, AI usage, peripherals, studio hub, keep awake.
+        // Storage and Downloads are Side Deck pages now, so they are not counted here.
+        XCTAssertEqual(NotchPage.visible(teleprompter: false, mirror: false).count, 7)
         XCTAssertEqual(NotchPage.visible(teleprompter: false, mirror: true).contains(.cameraMirror), true)
-        XCTAssertEqual(NotchPage.visible(teleprompter: true, mirror: true).count, 10)
+        XCTAssertEqual(NotchPage.visible(teleprompter: true, mirror: true).count, 9)
         XCTAssertFalse(NotchPage.visible(teleprompter: true, mirror: false).contains(.cameraMirror))
 
         // Paging follows the same gallery: from the last always-on page, forward lands on the mirror.

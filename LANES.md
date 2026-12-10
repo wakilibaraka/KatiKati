@@ -39,7 +39,7 @@ hot-file touches. The integrator registers all pending tabs in **one slice per r
 ## Claims
 One line per active slice: `lane | slice | agent | branch | files | hot-file touches | since`
 
-_(OpenTaskbar A and B landed 2026-11-17 and the `2026-11-22` `PHN` / `NP-*` / `MC-12` lanes have all landed and their `build/mc12` worktree is retired; no lane holds an active lock. Re-claim before starting concurrent work: `Localizable.xcstrings`, `DockWidgetLogicTests.swift`, `SettingsLayoutPane+Widgets.swift` and `DockStripView*` are the hot files.)_
+_(OpenTaskbar A and B landed 2026-11-17 and the `2026-11-22` `PHN` / `NP-*` / `MC-12` lanes have all landed and their `build/mc12` worktree is retired. **Corrected 2026-12-06:** `git worktree list` shows five worktrees — this one at `/Users/baraka/Desktop/KatiKati` (`codex/modular-notch`, branch tip after `b9a0cc29`), `KatiKati-ai-usage` (`codex/ai-usage-redesign`, `8a3dc457`), `KatiKati-phase0` (`main`, `25fae317`), `KatiKati-sidedeck-redesign` (`design/sidedeck-apple`, `8a3dc457`, locked) and `KatiKati-wallpapers` (`design/5k-nature-wallpapers`, `8a3dc457`, locked). There is no detached `kk-verify` worktree. The Smart Home slice (`HC-3`) landed on `codex/modular-notch` in `c8b34c23`/`c83ef5a5`; `.gitignore`d lane docs mean it holds no line here, and the integrator still owns tab registration. Re-claim before starting concurrent work: `Localizable.xcstrings`, `DockWidgetLogicTests.swift`, `SettingsLayoutPane+Widgets.swift` and `DockStripView*` are the hot files.)_
 
 ## Unknown
 Which lanes Freebuff or another agent is using is not known until they add a line here.

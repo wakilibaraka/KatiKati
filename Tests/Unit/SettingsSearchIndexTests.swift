@@ -12,6 +12,23 @@ final class SettingsSearchIndexTests: XCTestCase {
         XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: "glass").contains(.appearance))
     }
 
+    func testSideDeckPaneIsReachableByEveryControlAndSynonym() {
+        let rows = SettingsSearchIndex.rowContentByTab[.sideDeck] ?? []
+        for control in ["Style", "Size Preset", "Size", "Identity Strip", "Edge Controls",
+                        "Default Page", "Vertical Dock Collision", "Display"] {
+            XCTAssertTrue(rows.contains(control), "the Side Deck pane's \(control) row is indexed")
+            XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: control).contains(.sideDeck),
+                          "\(control) reaches the Side Deck pane")
+        }
+        for synonym in ["graphite", "vivid", "size preset", "default page", "smart home",
+                         "lights", "floor plan"] {
+            XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: synonym).contains(.sideDeck),
+                          "\(synonym) reaches the Side Deck pane")
+        }
+        XCTAssertEqual(SettingsSearchIndex.matchingTabs(for: "graphite").first, .sideDeck,
+                       "graphite names the Side Deck's own style, not another page")
+    }
+
     func testRowContentSearchIndexesMovedAndNestedSettings() {
         XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: "Detached Capsule").contains(.dockItems))
         XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: "Left Wing").contains(.dockItems))

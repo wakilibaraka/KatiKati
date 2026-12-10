@@ -24,6 +24,16 @@ struct SettingsSideDeckPane: View {
             SettingsDivider()
             SettingsButtonRow(Text("Swap Left / Right Sides")) { swapSides() }
             SettingsDivider()
+            // SV-1: the new look is the default; Classic restores the deck as it shipped.
+            SettingsPickerRow(Text("Style"), selection: Binding(
+                get: { config.stylePreset },
+                set: { config.stylePreset = $0; config.write() }
+            )) {
+                ForEach(SideDeckStylePreset.allCases, id: \.self) { preset in
+                    Text(verbatim: preset.title).tag(preset)
+                }
+            }
+            SettingsDivider()
             SettingsPickerRow(Text("Size Preset"), selection: $sizePreset) {
                 ForEach(SideDeckConfig.SizePreset.allCases, id: \.self) { preset in
                     preset.title.tag(preset)
@@ -62,6 +72,9 @@ struct SettingsSideDeckPane: View {
             SettingsDivider()
             SettingsToggleRow(Text("Weather Handle"), isOn: binding(\.mergedWeatherHandle))
                 .disabled(!config.edgeActivation)
+            SettingsDivider()
+            SettingsToggleRow(Text("Edge Controls"), isOn: binding(\.edgeControls))
+                .disabled(config.stylePreset == .classic)
             SettingsDivider()
             SettingsPickerRow(Text("Default Page"), selection: Binding(
                 get: { config.defaultTab },

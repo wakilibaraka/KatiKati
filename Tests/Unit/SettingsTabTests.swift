@@ -21,6 +21,15 @@ final class SettingsTabTests: XCTestCase {
         XCTAssertEqual(SettingsGroup.sidebar.tabs, [.sideDeck, .edgeBars])
     }
 
+    func testSmartHomeSitsBesideTheNotchItConfigures() {
+        XCTAssertTrue(SettingsGroup.notch.tabs.contains(.smartHome))
+        XCTAssertEqual(SettingsTab(rawValue: "smartHome"), .smartHome)
+        XCTAssertEqual(SettingsTab.smartHome.title, "Smart Home")
+        XCTAssertEqual(SettingsTab.smartHome.symbolName, "lightbulb.fill")
+        XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: "smart home").contains(.smartHome))
+        XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: "Closed-Notch Pill").contains(.smartHome))
+    }
+
     func testExistingRoutesKeepWorking() {
         XCTAssertEqual(SettingsTab(rawValue: "clipboard"), .clipboard)
         XCTAssertEqual(SettingsTab(rawValue: "tiling"), .tiling,
@@ -99,6 +108,19 @@ final class SettingsTabTests: XCTestCase {
         XCTAssertEqual(SettingsTab.keyVisualizer.title, "Key Visualizer")
         for tab in [SettingsTab.shortcuts, .keyboard, .keyVisualizer, .mouse, .mouseGestures, .quitApps] {
             XCTAssertFalse(tab.subtitle.isEmpty, "\(tab.rawValue) needs a subtitle like every other page")
+        }
+    }
+
+    /// TH-4 honesty pass: the trimmed page keeps its search route, and the controls that were removed
+    /// (reveal, rehide, Zen) must not be reachable from search any more.
+    func testMenuBarThawSearchRoutesAndHasNoDeadRows() {
+        for term in ["Thaw", "notch clearance", "groups", "profiles"] {
+            XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: term).contains(.menuBar),
+                          "\(term) must still reach the Menu Bar & Thaw page")
+        }
+        for dead in ["Reveal on", "Hide again", "Zen Mode", "Hide the menu bar while presenting"] {
+            XCTAssertFalse(SettingsSearchIndex.matchingTabs(for: dead).contains(.menuBar),
+                           "\(dead) was removed from the page and must not be a search hit")
         }
     }
 

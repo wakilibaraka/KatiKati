@@ -7245,3 +7245,166 @@ the left edge and the closed notch unchanged after 1 s and after 3 s — no Side
 - **SD-R2.3:** Downloads shares transfer cards and reflows its sections. Storage reads mounted-volume metadata and starts disk scans on explicit actions. Reclaimable totals use one cache catalogue, separate from the ranked file and folder lists. The page menu follows rail grouping, and Dock Weather opens the Weather page.
 - **SD-R2.3 live layout fix:** The Weather page's ideal width could resize its AppKit host to 471 pt on a vertical Dock. The Dock-safe preset now owns the window frame, and the forecast and controls reflow in Compact.
 - **Release 2 verification:** XCTest reported 4,575 tests, two opt-in torrent cases skipped, and zero failures. Localization (3,051 keys in 12 locales), input hygiene, debug switches, availability and signing passed. The signed desktop build cycled 400 → 920 → 1,688 → 360 → 400 pt, opened Weather from both Dock orientations, and resized German Dark Compact to Standard with 26 pt clearance from the left rail. The live log recorded no Storage scan before the button press and one start afterward.
+
+## SideDeck Vivid (`SV-1` → `SV-7`)
+
+Plan and verification record: `Docs/Plans/SIDEDECK_VIVID_REDESIGN_PLAN.md`. New appearance preset with **Vivid as the active default** and Classic preserved as an opt-out; colour is tokens only (geometry, glass ladder and `panelFrame` untouched, so Dock clearance cannot move).
+
+- **SV-2:** `SideDeckStylePreset` (vivid/classic, absence of the key = vivid, no migration stamp), `SideDeckRGB`, `SideDeckTheme`, `SideDeckAccents` (one accent per page, lifted in dark mode, zero in classic) and `SideDeckEdgeControls` live in `Core/Support/SideDeckStyle.swift`; `SideDeckConfig` gained `stylePreset` and `edgeControls`. Five new `SideDeckConfigTests` cover the default, the classic zero-tint contract, per-page uniqueness/range and the strip's width rule and level arithmetic.
+- **SV-3:** Settings › Side Deck gained a **Style** picker (Vivid/Classic) and an **Edge Controls** toggle that is disabled outside Vivid. One new label in all 12 catalogue languages.
+- **SV-4:** Vivid chrome — page wash under the glass, header capsule, per-destination rail plates and the page-dock pill. Classic keeps the system-accent and ink plates.
+- **SV-5:** `SideDeckCardSurface` reads the page accent from the environment, so every deck card tints with its page in vivid and stays untinted in classic, with no call-site changes at the 34 existing sites.
+- **SV-6:** Weather styles are back inside the deck: Style (Scene/Classic) and Layout (Glance/Overview/Classic) pickers on the page, scenery drawn only in Glance and only while the page is visible, the 6-hour curve on the page and on the Dashboard hero, and one shared hero wash.
+- **SV-7:** Edge control column (44 pt, inside the deck window, only when the panel has a two-column content width) plus the same controls as a Dashboard row for default widths. Wired to the existing `SystemStatusService` (volume/mute), `DisplayBrightness` (brightness and DDC display volume) and `ControlCenterScroll` for wheel nudges. No new window, monitor or timer.
+- **Verification:** clean build; **full `KatiKatiTests` suite 4,588 tests, 2 skipped, 0 failures**; localization, debug-switch and input-hygiene gates exit 0. The live `live_check_side_deck.py` run and the Classic/Vivid screenshot comparison were **not** performed — the deck was not driven on screen in this pass. Focus/DND stays deferred: there is no Focus source in the tree, so the SILENT badge binds to the real system mute only.
+- **SV-8 persistence proof:** `SideDeckConfig` round-trips `stylePreset` (vivid and classic) and `edgeControls` through a real defaults domain, and a domain holding only the pre-Vivid fields (`side`, `width`) reads back `.vivid` with the controls on. The Weather page's Style/Layout selection is now a stored contract, `SideDeckWeatherStyle`, over the same two keys the standalone weather surfaces use: it round-trips every hero/layout pair, falls back to `scene`/`fullScreen` on a missing or garbage value, and the deck's Weather page and Dashboard hero read their defaults from it. Three new tests (`testStylePresetAndEdgeControlsRoundTripThroughDefaults`, `testAConfigWithNoStyleKeysDecodesAsVivid`, `testWeatherStyleAndLayoutSelectionPersist`) pin all of that.
+
+### SV-9 — the wide deck is the named, three-column deck (2026-12-04)
+
+Driven live at every preset in both styles, the deck showed two things that colour could not fix: sixteen
+outline glyphs with no names (three of them near-identical) and an Expanded preset that was Standard stretched
+to 920 pt — one column of cards, two columns of boxes and a third of the panel empty below them. Both are
+geometry, so both are Core rules now, and both are proved by `SideDeckConfigTests` rather than eyeballed.
+
+- **`SideDeckRailLayout.showsLabels(panelWidth:)`** — names arrive at 1,000 pt and never below it. Standard and
+  Compact keep the 60 pt glyph rail they shipped with, so the narrow deck spends no width on words.
+- **`SideDeckMetrics.railWidthLabeled` (150 pt) + `chromeWidth(labeledRail:)`** — the chrome a grid subtracts
+  follows the rail that is actually drawn, so a named column can never be drawn over its own content.
+- **`SideDeckConfig.columns(forPanelWidth:identityStrip:labeledRail:)`** — unchanged breakpoints (620 / 900 of
+  content), fed the labelled chrome when the rail is named.
+- **Expanded pays for both:** its width is now `threeColumnMinimum + labelled chrome` (identically 1,094 pt),
+  capped at 1,240 and at the display, and it stops 24 pt short of Full Screen so the four presets stay ordered on
+  a display too narrow for both. On a 1,710 pt display that is 1,231 pt → a named rail and three columns of 900
+  pt of content; on a 1,150 pt display it degrades to the two-column glyph deck instead of saturating.
+- **`SideDeckRailButton`** grew a `showsTitle` row (glyph + name, one ink ramp, `label` for a short display name
+  while `title` stays the accessible one — the foot's "Pin Strip Open" reads as "Pin"). Accessibility labels,
+  identifiers and the live check's sixteen-by-name contract are untouched.
+
+Verified: build succeeded; `SideDeckConfigTests` green including the two new tests
+(`testExpandedIsWideEnoughForANamedRailAndThreeColumns`, `testLabeledRailChromeIsTheSameArithmetic`); the three
+gate scripts exit 0. The old `testPresetResizeClearsVisibleDocksAndAutoHideLane` caught the first cut of the
+Expanded floor colliding with Full Screen on a 1,150 pt display — the 24 pt ceiling above is the fix, and the
+preset ordering it proves is the reason the floor is capped rather than absolved.
+
+
+
+### SV-10 — one controls surface, cards that hug their content, a curve you can read (2026-12-04)
+
+The live pass on SV-9 showed the remaining dead space had three causes, all in the dashboard itself:
+
+- **The duplicated footer was real.** Every card ended with a `Spacer` and a text button printing its own title
+  again ("Downloads", "Storage", "Weather") — a dead row that also forced the card to `maxHeight: .infinity`. The
+  way into the page is now the header's chevron (`opens:`), the footers and `Spacer`s are gone, and cards take
+  `minHeight` only, so a short card is short. The notifications card keeps its *action* (Clear) and loses the
+  duplicate *label* (Open).
+- **The deck said the controls twice.** The 44 pt edge strip and the dashboard's Edge Controls row are one
+  feature; the row now draws only where the strip does not (`showsEdgeControls`), so Expanded has the strip and
+  Standard has the row, never both.
+- **The curve was invisible for an honest reason:** a flat forecast (5°, 4°, 4°…) is a straight line, and at
+  1.6 pt / 85 % it was indistinguishable from the card's own hairline. It is now 2 pt of accent at full strength
+  with a dot on every hour, and the geometry moved to Core as `SideDeckWeatherCurveGeometry` so the flat case is
+  asserted (`testWeatherCurveHoldsItsGeometryForAFlatForecast`) instead of eyeballed.
+
+Also added: an **Upcoming** card fed by the calendar the Today card already retains, drawn only when something is
+scheduled (no new empty-state key, so the catalog keeps its 12-language contract).
+
+Verified: build succeeded; `SideDeckConfigTests` green; localization, debug-switch and input-hygiene gates exit 0;
+live at 1,227 pt the Expanded dashboard is content-hugging cards with header chevrons, the strip as its only
+control surface, and a dotted curve. **Still open:** Expanded still stops well above the page dock because the
+dashboard only has five widgets — filling that needs new widgets, not more layout.
+
+### GR-1 — Graphite: the dark studio deck, new default (2026-12-04)
+
+The owner rejected every earlier preset and supplied one reference: a charcoal studio panel, cards laid on it as
+lighter steps, hairline strokes, a lit tile for the current location, a header naming the page and its date, and
+one saturated accent per page. That is a *chrome* change, so it is implemented once in the shell rather than
+fifteen times:
+
+- **`SideDeckStylePreset.graphite`** is the new default; absence of the key means graphite, and `vivid` / `classic`
+  stay as opt-outs. `SideDeckGraphite` holds the whole ladder in Core as white levels (panel 0.085, card 0.135,
+  tile 0.19, stroke 0.09) plus the ink steps and the larger 22 pt card radius — absolute values, because the deck
+  is dark by design and does not follow the system appearance.
+- **The shell paints it.** `SideDeckPanelSurface` becomes the opaque charcoal field, `SideDeckRailSurface` stops
+  drawing a second plate (the rail *is* the panel), `SideDeckCardSurface` draws the layered card and its hairline —
+  which every one of the 34 `sideDeckCard()` sites inherits, so all pages change together — and the rail's
+  selected destination becomes a lit tile with white ink instead of a grey glyph.
+- **The header names the page**: title over the date on the left, the search pill and the circular controls on the
+  right, on a card-weight surface. The page dock's selected pill is the same lit tile.
+- **Accents**: one saturated hue per page (`SideDeckAccents.graphite`) used only for glyphs, the selected rail icon
+  and a page's one chart — never as a fill wash, which is what made Vivid read as one lavender pillow.
+- Edge controls now show in graphite too (`preset != .classic`), and the settings toggle is only disabled for
+  classic.
+
+Also: `Scripts/live_check_side_deck.py` gained `--pinned-display UUID`, because this machine's main display is
+covered by another app's always-on-top window and the deck had to be driven on the LG display to be measurable at
+all. The flag only overrides the pinned-display preference for the run.
+
+Verified: build succeeded; `SideDeckConfigTests` 43/43; localization (12 languages for the new "Graphite" key),
+debug-switch and input-hygiene checkers exit 0; driven live at 400 pt and 1,240 pt.
+
+**Still open — the composition, not the chrome:** the reference fills its panel with a big hero, an hourly strip
+and a right column of cards; the deck's pages still hold four to six small cards at the top of a tall panel, so
+Expanded is mostly empty below them. Restyling every page's *composition* (hero sizing, the hourly hairline strip,
+per-page side columns) is the next slice.
+
+### GR-2 — Graphite page composition
+
+Wired all 15 destinations to `SideDeckPageSkeleton`: a hero, a thin band derived from each page’s real data or controls, a working area, and a stat column that stacks at narrow widths. Classic and Vivid retain their layout paths. Graphite’s edge controls now live in the Dashboard grid instead of a separate column.
+
+**Verified:** Debug build succeeded; `SideDeckConfigTests` passed 43/43; localization, debug-switch, and input-hygiene checks passed. Live validation was deferred at the owner's stop point.
+
+**Handoff prompt:** Continue GR-2 on `codex/modular-notch` without a PR or merge. Build and sign the current app, then capture and review each of the 15 pages at 400 and 1,240 pt against the original weather reference. Start with the shared scaffold; fix any clipping, oversized empty cards, weak alignment, or nested-scroll problems shown by the captures. Do not fabricate readings or change Classic/Vivid. Verify each capture is of the intended page, including Markets (available from the page-dock menu). If the Bible overlay blocks the display, identify which display it covers before choosing `--pinned-display`; the LG UUID is `402CE39A-032C-4ABE-A1DE-98681D3D3786`. The local draft capture driver is `build/live-check/graphite_capture.py`; its output is not acceptance evidence until reviewed. The blue plus near the header is unidentified. Verify the former orphan control column is gone and the Dashboard row still works. Run `SideDeckConfigTests`, the localization/debug-switch/input-hygiene gates, and the live contract; report the captures and remaining differences. Keep follow-up commits focused and push the existing branch.
+
+**Baseline review.** Verified all 15 page titles at 400 pt on Built-in and at 1,240 pt on LG. The Bible window intersected the LG only and sat below SideDeck. At 1,240 pt, the scaffold stretched brief states and metrics to fill tall cards. At 400 pt, several workspaces scrolled inside the page. The shared layout now gives the page one vertical scroller, keeps larger heroes for Dashboard and Weather, and aligns content-sized stat cards along the hero column. Clipboard and Layouts use the Graphite canvas bounds. The Weather hero's curve uses its live hourly series.
+
+### HC-1..HC-3 — Smart Home surfaces, deck naming, design picker, search and preview receipts (2026-12-05)
+
+The Smart Home work landed as `HC-1` (pure Core: `SmartHomePlan`/`SmartHomePlanStore` on the
+`0xProbabillity/house-control` schema, `SmartHomeDevice`, `SmartHomeStore` with its lazy provider
+factories and the simulated provider, `FloorPlanGeometry`), `HC-2` (`NotchSmartHomePage` on the new
+`NotchPage.smartHome = 15`, `SideDeckSmartHomeView` behind `SideDeckTab.home`, `SmartHomePlanEditor`,
+`FloorPlanCanvas`, the opt-in `SmartHomeStatusPill` in the closed ear strip and
+`SmartHomeSnapshotHarness` for captures) and `HC-3` (this slice: `SettingsTab.smartHome` +
+`SettingsSmartHomePane`, so `com.katikati.smartHome.closedPill` finally has a control).
+
+- **S1 — one name for one surface:** `SideDeckTab.home` is now titled `Smart Home` with the notch
+page's `lightbulb.fill`, and its raw value stays `home` (the stored default page and the deep links
+keep working). `SideDeckConfigTests.testSmartHomePageIsNamedForTheSurfaceItShows` and
+`SmartHomeCoreTests` pin it.
+- **S2 — search reaches the whole Side Deck pane:** every control on the pane is a row in
+`SettingsSearchIndex.rowContentByTab[.sideDeck]` (Style, Size Preset, Size, Identity Strip, Edge
+Controls, Default Page, Vertical Dock Collision, Display), with `graphite`/`vivid`/`size preset`/
+`default page`/`smart home`/`lights`/`floor plan` synonyms; `SettingsSearchIndexTests` covers it.
+- **S3 — the design picker only offers what a display can honour:** `NotchDesign.isAvailable`
+mirrors `effective(...)`, so Attached/Auto-Hide/HUD Only are never offered where they would silently
+collapse to `.notch`; `NotchGestureTests.testDesignPickerOnlyOffersDesignsTheDisplayCanHonour` pins
+every offered case. The per-display override is still read through `effective`, so an older install keeps
+its intent.
+- **S4 — the stage strip cannot preview a stale deck:** `StageSettingsSurface` reads the deck's shell
+through `@AppStorage` instead of one `SideDeckConfig.stored()` in `init`, and draws the Style and the
+Size Preset it is showing.
+- **S5 — Storage and Downloads have one home in the roster:** the notch roster no longer draws
+`storage` (13) or `downloads` (14) and `NotchHomeView` loses both branches, so the surfaces that show
+them are `SideDeckTab.storage`/`.downloads` (the resting notch and the Dock retired theirs in `SD-3a`);
+`NotchGestureTests`/`NotchHoverMachineTests` now count 8 pages (7 without the mirror). **Deliberately
+half-done:** `NotchStoragePage`/`NotchDownloadsPage` stay in the tree but are unreachable, because they
+are the only source references for 14 catalog keys (`Torrents`, `Largest Files`, `Mounted Volumes`, …) and
+for the `DOCK_STORAGE_SCAN` capture lever — deleting them turns `check_localization.py` red with 14 dead
+entries and `check_debug_switches.py` red with no call site. The integrator deletes both files **and**
+those 14 keys in one `Localizable.xcstrings` pass (and moves the lever onto `SideDeckStorageView`'s own
+Scan button); until then the two pages are compiled but nothing can reach them.
+- **S6 — Settings › Smart Home:** the new page sits in the Notch group beside the surface it
+configures, and its only switch writes the closed-notch pill key the notch and the ear strip read.
+`SettingsTabTests.testSmartHomeSitsBesideTheNotchItConfigures` pins the page, the group and both
+search words; one new catalog key (`Closed-Notch Pill` × 12 locales) is `manual`, so it needs no source
+reference.
+- **S7 — receipts:** `FEATURE_ROADMAP_2026-10.md` §1.1 counted 19 Settings tabs (it is 44 now) and
+`LANES.md` claimed no live worktree (five are live); both are corrected here, and the Smart Home slice
+is committed with its `NOTICE` provenance, its `project.pbxproj` hand-appends (the two notch pages
+removed, the new pane added to both targets) and `graphify update .`.
+
+**Verified:** see the commit gate in §8 (scoped `xcodebuild test` over the touched suites plus
+`check_localization.py`, `check_debug_switches.py`, `check_availability_warnings.py`). **Not verified:**
+no live pass was run — the HUD-only picker on a notch Mac, the multi-display Dock clearance, the
+Wijeti 2-phase handoff and the Settings/Side Deck previews are OWED to the owner, exactly like the
+`screenshots/<slice>.png` rows above.

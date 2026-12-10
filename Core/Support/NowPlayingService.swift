@@ -250,6 +250,12 @@ public final class NowPlayingService: ObservableObject {
     private var lastSessionsRead = Date.distantPast
     private var artworkCache: [String: Data] = [:]
     private let helper = NowPlayingHelper()
+
+    /// Ends the `perl` helper before the app goes away. It is a child process of this one, so nothing
+    /// reaps it on quit: without this call every launch leaves a `mediaremote-adapter.pl` streaming for
+    /// the rest of the login session. `applicationWillTerminate` is the one place that runs on every
+    /// normal quit, including the limited-mode and permission-recovery exits.
+    public func stopHelper() { helper.stop() }
     /// True while the helper's system-wide reading is what the state shows: it then outranks the
     /// scriptable fallback, and transport goes through the helper so nothing is sent twice.
     private var helperHasTrack = false

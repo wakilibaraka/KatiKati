@@ -54,11 +54,38 @@ struct EdgeStyleTokens {
 
 private struct EdgeTokensKey: EnvironmentKey { static let defaultValue = EdgeBarStyle.paper }
 
+/// SV-2: the Side Deck's appearance travels down the tree, so a card three views deep can colour itself without
+/// every call site carrying the preset as a parameter.
+private struct SideDeckStyleKey: EnvironmentKey { static let defaultValue = SideDeckStylePreset.vivid }
+/// SV-5: the accent of the page being drawn. `nil` in the classic preset — and `nil` is what makes every card
+/// draw exactly what it drew before this slice.
+private struct SideDeckPageTintKey: EnvironmentKey { static let defaultValue: SideDeckRGB? = nil }
+
 extension EnvironmentValues {
     var edgeBarStyle: EdgeBarStyle {
         get { self[EdgeTokensKey.self] }
         set { self[EdgeTokensKey.self] = newValue }
     }
+
+    var sideDeckStyle: SideDeckStylePreset {
+        get { self[SideDeckStyleKey.self] }
+        set { self[SideDeckStyleKey.self] = newValue }
+    }
+
+    var sideDeckPageTint: SideDeckRGB? {
+        get { self[SideDeckPageTintKey.self] }
+        set { self[SideDeckPageTintKey.self] = newValue }
+    }
+}
+
+/// SV-2: the one place a pure accent becomes a SwiftUI colour, so no view re-derives the conversion.
+extension SideDeckRGB {
+    var color: Color { Color(.sRGB, red: r, green: g, blue: b, opacity: 1) }
+}
+
+/// GR-1: the graphite white ladder, converted once. Core stays SwiftUI-free, as `SideDeckStyle` promises.
+extension SideDeckGraphite {
+    static func color(_ level: Double) -> Color { Color(white: level) }
 }
 
 /// RS-2: the deck's shell — one owner for the panel's weight.
@@ -71,6 +98,7 @@ struct SideDeckPanelSurface<S: Shape>: View {
     let shape: S
     var tint: Color? = nil
     var rimTint: Color? = nil
+    @Environment(\.sideDeckStyle) private var preset
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
@@ -78,7 +106,11 @@ struct SideDeckPanelSurface<S: Shape>: View {
     var body: some View {
         let tokens = EdgeStyleTokens(style: .liquidGlass, isDark: scheme == .dark, reduceTransparency: reduceTransparency)
         ZStack {
-            if reduceTransparency {
+            if preset == .graphite {
+                // GR-1: the studio panel is an opaque charcoal field with one hairline. A material would let the
+                // desktop through it and the layered cards above it would stop reading as layers.
+                shape.fill(SideDeckGraphite.color(SideDeckGraphite.panel))
+            } else if reduceTransparency {
                 shape.fill(tokens.solid)
                 if let tint { shape.fill(tint.opacity(0.18)) }
             } else {
@@ -86,7 +118,10 @@ struct SideDeckPanelSurface<S: Shape>: View {
                 if let tint { shape.fill(tint.opacity(scheme == .dark ? 0.34 : 0.24)) }
             }
         }
-        .overlay(shape.stroke(rimTint ?? tokens.rim, lineWidth: contrast == .increased ? 1 : 0.75))
+        .overlay(shape.stroke(preset == .graphite
+                              ? SideDeckGraphite.color(SideDeckGraphite.panelStroke).opacity(contrast == .increased ? 2 : 1)
+                              : (rimTint ?? tokens.rim),
+                              lineWidth: contrast == .increased ? 1 : 0.75))
         .compositingGroup()
     }
 }
@@ -99,6 +134,7 @@ struct SideDeckPanelSurface<S: Shape>: View {
 struct SideDeckRailSurface<S: Shape>: View {
     let shape: S
     var tint: Color? = nil
+    @Environment(\.sideDeckStyle) private var preset
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
@@ -106,15 +142,20 @@ struct SideDeckRailSurface<S: Shape>: View {
     var body: some View {
         let tokens = EdgeStyleTokens(style: .liquidGlass, isDark: scheme == .dark, reduceTransparency: reduceTransparency)
         ZStack {
-            if reduceTransparency {
-                shape.fill(tokens.solid)
+            // GR-1: in graphite the rail *is* the panel — its tiles are the surface, not a second plate on it.
+            if preset == .graphite {
+                Color.clear
             } else {
-                shape.fill(.thickMaterial)
+                if reduceTransparency {
+                    shape.fill(tokens.solid)
+                } else {
+                    shape.fill(.thickMaterial)
+                }
+                if let tint { shape.fill(tint.opacity(scheme == .dark ? 0.34 : 0.22)) }
+                shape.fill(Color.black.opacity(scheme == .dark ? 0.16 : 0.05))
+                shape.stroke(tokens.rim, lineWidth: contrast == .increased ? 1 : 0.75)
             }
-            if let tint { shape.fill(tint.opacity(scheme == .dark ? 0.34 : 0.22)) }
-            shape.fill(Color.black.opacity(scheme == .dark ? 0.16 : 0.05))
         }
-        .overlay(shape.stroke(tokens.rim, lineWidth: contrast == .increased ? 1 : 0.75))
         .compositingGroup()
     }
 }

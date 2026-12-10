@@ -44,6 +44,8 @@ struct NotchHomeView: View {
                     } else {
                         overview
                     }
+                case .smartHome:
+                    NotchSmartHomePage()
                 case .shelf:
                     DroppyFileTrayView(accentColor: .accentColor, expanded: true, isDropTargeted: model.isDropTargeted)
                         .padding(NotchDesignSpec.cardPadding)
@@ -64,10 +66,6 @@ struct NotchHomeView: View {
                 case .studioHub:
                     NotchToolsView(isDropTargeted: model.isDropTargeted,
                                    openWidth: layout == .compact ? model.openSize.width : NotchGeometry.openSize.width)
-                case .storage:
-                    NotchStoragePage()
-                case .downloads:
-                    NotchDownloadsPage()
                 case .keepAwake:
                     NotchKeepAwakePageView()
                 }
