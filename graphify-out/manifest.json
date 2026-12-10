@@ -1146,9 +1146,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/SettingsTilingPane.swift": {
-    "mtime": 1796930967.1707487,
-    "seen": 1796931397.168334,
-    "ast_hash": "270e6345a5697f738e13f570bcdf730b",
+    "mtime": 1796931594.9930117,
+    "seen": 1796931911.044895,
+    "ast_hash": "bb68be6c7b0d4521a12fae4e2065b49b",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsWindowView.swift": {
@@ -4607,9 +4607,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Settings/SettingsStagePanels.swift": {
-    "mtime": 1796511260.0926278,
-    "seen": 1796514876.066477,
-    "ast_hash": "4b05283f1c7b63f8373164670a11e0b6",
+    "mtime": 1796931594.870646,
+    "seen": 1796931911.0448792,
+    "ast_hash": "799beb42cd820a0980d7349d1cf856eb",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsLayoutPane+Appearance.swift": {
@@ -11957,9 +11957,9 @@
     "semantic_hash": ""
   },
   "Core/Support/NotchExclusionGeometry.swift": {
-    "mtime": 1796929451.970689,
-    "seen": 1796929663.459737,
-    "ast_hash": "45c284aaa865c9cd3a7500b758e597ac",
+    "mtime": 1796931905.7285743,
+    "seen": 1796931911.045206,
+    "ast_hash": "e54e6f6ba0c7cbb4eb7a2016e2f17842",
     "semantic_hash": ""
   },
   "Platform/Thaw/ThawBridge.swift": {
