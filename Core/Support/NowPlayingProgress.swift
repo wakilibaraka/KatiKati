@@ -615,19 +615,59 @@ enum MusicControlSlot: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 }
 
+/// Repeat modes reported by MediaRemote (`1` disabled, `2` track, `3` playlist) and scriptable players.
+public enum MusicRepeatMode: String, CaseIterable, Codable, Sendable {
+    case off
+    case all
+    case one
+
+    public var next: Self {
+        switch self {
+        case .off: return .all
+        case .all: return .one
+        case .one: return .off
+        }
+    }
+
+    var adapterCode: Int {
+        switch self {
+        case .off: return 1
+        case .one: return 2
+        case .all: return 3
+        }
+    }
+
+    var symbolName: String {
+        self == .one ? "repeat.1" : "repeat"
+    }
+
+    var title: String {
+        switch self {
+        case .off: return String(localized: "Repeat Off")
+        case .all: return String(localized: "Repeat All")
+        case .one: return String(localized: "Repeat One")
+        }
+    }
+}
+
 /// What the current player can actually be asked to do. Slots the player cannot serve are hidden, never
 /// rendered as dead buttons.
 struct MusicControlCapabilities: Equatable, Sendable {
     var canLyrics = true
     var canFavorite = true
-    /// `NowPlayingService` has no player-agnostic shuffle/repeat command: offer them only when a caller
-    /// proves support.
     var canShuffle = false
     var canRepeat = false
     var canOutput = true
     var canCopy = true
 
     static let standard = MusicControlCapabilities()
+
+    static func from(_ state: NowPlayingState) -> Self {
+        MusicControlCapabilities(
+            canShuffle: state.shuffleMode != nil,
+            canRepeat: state.repeatMode != nil
+        )
+    }
 
     func offers(_ slot: MusicControlSlot) -> Bool {
         switch slot {

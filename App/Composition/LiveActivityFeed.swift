@@ -178,6 +178,16 @@ final class LiveActivityFeed: ObservableObject {
         refresh()
     }
 
+    func toggleShuffle() {
+        nowPlaying.toggleShuffle()
+        refresh()
+    }
+
+    func cycleRepeat() {
+        nowPlaying.cycleRepeat()
+        refresh()
+    }
+
     // MARK: - Change notification (for the event feed)
 
     /// Fires whenever any source controller publishes a change. The app-level `LiveEventCenter`

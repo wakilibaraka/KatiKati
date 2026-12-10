@@ -21,6 +21,7 @@ struct NotchMusicPanel: View {
     @State private var showQueuePopover = false
     @State private var upcomingQueue: [NowPlayingQueueItem] = []
     @AppStorage(NotchTransportControl.defaultsKey) private var transportRaw = NotchTransportControl.initialRaw
+    @AppStorage(NotchSkipStep.defaultsKey) private var skipStepRaw = NotchSkipStep.defaultValue.rawValue
     @AppStorage(PlayerPresentation.defaultsKey) private var playerVariantRaw = PlayerVariant.standard.rawValue
     @ObservedObject private var queueFetcher = MusicQueueFetcher.shared
     var isIdle = false
@@ -29,7 +30,7 @@ struct NotchMusicPanel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var artworkSize: CGFloat { compact ? 82 : NotchLayoutSpec.albumArtSize }
-
+    private var skipStep: NotchSkipStep { .resolved(skipStepRaw) }
     private var playerVariant: PlayerVariant { .stored(playerVariantRaw) }
 
     /// The artwork's reduced colour, white when the art is grey or missing.
@@ -282,9 +283,31 @@ struct NotchMusicPanel: View {
     }
 
     private func transport(_ state: NowPlayingState) -> some View {
-        HStack(spacing: compact ? 12 : 16) {
+        HStack(spacing: compact ? 10 : 14) {
+            if !isIdle, let isShuffled = state.shuffleMode {
+                Button { feed.toggleShuffle() } label: {
+                    Image(systemName: "shuffle")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(isShuffled ? accent(state) : .white.opacity(0.6))
+                        .frame(width: 18, height: 24)
+                }
+                .help(Text("Shuffle"))
+                .accessibilityLabel(Text("Shuffle"))
+                .accessibilityAddTraits(isShuffled ? .isSelected : [])
+            }
             ForEach(NotchTransportControl.decode(transportRaw)) { control in
                 transportButton(control, state: state)
+            }
+            if !isIdle, let repeatMode = state.repeatMode {
+                Button { feed.cycleRepeat() } label: {
+                    Image(systemName: repeatMode.symbolName)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(repeatMode != .off ? accent(state) : .white.opacity(0.6))
+                        .frame(width: 18, height: 24)
+                }
+                .help(Text(verbatim: repeatMode.title))
+                .accessibilityLabel(Text(verbatim: repeatMode.title))
+                .accessibilityAddTraits(repeatMode != .off ? .isSelected : [])
             }
             if !compact {
                 Button {
@@ -316,6 +339,7 @@ struct NotchMusicPanel: View {
     private func transportButton(_ control: NotchTransportControl, state: NowPlayingState) -> some View {
         let isPrimary = control == .playPause
         let isPlaying = state.isPlaying && !isIdle
+        let step = skipStep
         return Button {
             switch control {
             case .previous: feed.previousTrack()
@@ -323,11 +347,11 @@ struct NotchMusicPanel: View {
             case .next: feed.nextTrack()
             case .backward, .forward:
                 guard let duration = state.duration, let progress = state.progress(at: Date()) else { return }
-                let offset: Double = control == .backward ? -15 : 15
+                let offset = control == .backward ? -step.seconds : step.seconds
                 feed.seek(to: min(duration, max(0, progress * duration + offset)))
             }
         } label: {
-            Image(systemName: isPrimary && isPlaying ? "pause.fill" : control.symbol)
+            Image(systemName: isPrimary && isPlaying ? "pause.fill" : control.symbol(step: step))
                 .font(.system(size: isPrimary ? 14 : 13, weight: isPrimary ? .bold : .medium))
                 .frame(width: isPrimary ? 30 : 16, height: 30)
                 .background {
@@ -338,7 +362,8 @@ struct NotchMusicPanel: View {
                 }
         }
         .disabled((control == .backward || control == .forward) && state.progress(at: Date()) == nil)
-        .accessibilityLabel(Text(verbatim: isPrimary ? (isPlaying ? String(localized: "Pause") : String(localized: "Play")) : control.title))
+        .help(Text(verbatim: isPrimary ? (isPlaying ? String(localized: "Pause") : String(localized: "Play")) : control.title(step: step)))
+        .accessibilityLabel(Text(verbatim: isPrimary ? (isPlaying ? String(localized: "Pause") : String(localized: "Play")) : control.title(step: step)))
     }
 
 }
@@ -421,8 +446,10 @@ private struct VinylArtwork: View {
 /// current choice, plain labels otherwise.
 private struct PlayerVariantMenu: View {
     let variant: PlayerVariant
+    @AppStorage(NotchSkipStep.defaultsKey) private var skipStepRaw = NotchSkipStep.defaultValue.rawValue
 
     var body: some View {
+        let currentStep = NotchSkipStep.resolved(skipStepRaw)
         Menu {
             ForEach(PlayerVariant.allCases) { candidate in
                 Button {
@@ -432,6 +459,20 @@ private struct PlayerVariantMenu: View {
                         Label { Text(verbatim: Self.title(candidate)) } icon: { Image(systemName: "checkmark") }
                     } else {
                         Text(verbatim: Self.title(candidate))
+                    }
+                }
+            }
+            Divider()
+            Menu("Skip Step") {
+                ForEach(NotchSkipStep.allCases) { step in
+                    Button {
+                        skipStepRaw = step.rawValue
+                    } label: {
+                        if step == currentStep {
+                            Label { Text(verbatim: "\(step.rawValue)s") } icon: { Image(systemName: "checkmark") }
+                        } else {
+                            Text(verbatim: "\(step.rawValue)s")
+                        }
                     }
                 }
             }

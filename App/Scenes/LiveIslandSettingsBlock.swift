@@ -411,9 +411,11 @@ private struct NotchControlsCardContentOnly: View {
 
 private struct NotchControlsCard: View {
     @AppStorage(NotchTransportControl.defaultsKey) private var transportRaw = NotchTransportControl.initialRaw
+    @AppStorage(NotchSkipStep.defaultsKey) private var skipStepRaw = NotchSkipStep.defaultValue.rawValue
 
     var body: some View {
         let controls = NotchTransportControl.decode(transportRaw)
+        let skipStep = NotchSkipStep.resolved(skipStepRaw)
         SettingsCard(Text("Notch Controls"), appearance: .quiet) {
             SettingsRow(Text("Music Transport")) {
                 Button("Reset") { transportRaw = NotchTransportControl.initialRaw }
@@ -422,7 +424,7 @@ private struct NotchControlsCard: View {
             List {
                 ForEach(controls) { control in
                     HStack {
-                        Label(control.title, systemImage: control.symbol)
+                        Label(control.title(step: skipStep), systemImage: control.symbol(step: skipStep))
                         Spacer()
                         Button {
                             transportRaw = NotchTransportControl.encode(controls.filter { $0 != control })
@@ -445,10 +447,21 @@ private struct NotchControlsCard: View {
             .frame(height: CGFloat(controls.count) * 27 + 8)
             Menu("Add Control") {
                 ForEach(NotchTransportControl.allCases.filter { !controls.contains($0) }) { control in
-                    Button(control.title) { transportRaw = NotchTransportControl.encode(controls + [control]) }
+                    Button(control.title(step: skipStep)) { transportRaw = NotchTransportControl.encode(controls + [control]) }
                 }
             }
             .disabled(controls.count == NotchTransportControl.allCases.count)
+            SettingsDivider()
+            SettingsRow(Text("Skip Step")) {
+                Picker("Skip Step", selection: $skipStepRaw) {
+                    ForEach(NotchSkipStep.allCases) { step in
+                        Text(verbatim: "\(step.rawValue)s").tag(step.rawValue)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .fixedSize()
+            }
             SettingsDivider()
             NotchHUDControlToggles()
         }

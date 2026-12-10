@@ -347,6 +347,76 @@ final class NowPlayingProgressTests: XCTestCase {
             MediaRemoteAdapterStream.seekArguments(scriptPath: "/R/mra.pl", frameworkPath: "/F/MRA.framework", seconds: .nan),
             ["/R/mra.pl", "/F/MRA.framework", "seek", "0"]
         )
+        XCTAssertEqual(
+            MediaRemoteAdapterStream.shuffleArguments(scriptPath: "/R/mra.pl", frameworkPath: "/F/MRA.framework", enabled: true),
+            ["/R/mra.pl", "/F/MRA.framework", "shuffle", "3"]
+        )
+        XCTAssertEqual(
+            MediaRemoteAdapterStream.shuffleArguments(scriptPath: "/R/mra.pl", frameworkPath: "/F/MRA.framework", enabled: false),
+            ["/R/mra.pl", "/F/MRA.framework", "shuffle", "1"]
+        )
+        XCTAssertEqual(
+            MediaRemoteAdapterStream.repeatArguments(scriptPath: "/R/mra.pl", frameworkPath: "/F/MRA.framework", mode: .off),
+            ["/R/mra.pl", "/F/MRA.framework", "repeat", "1"]
+        )
+        XCTAssertEqual(
+            MediaRemoteAdapterStream.repeatArguments(scriptPath: "/R/mra.pl", frameworkPath: "/F/MRA.framework", mode: .one),
+            ["/R/mra.pl", "/F/MRA.framework", "repeat", "2"]
+        )
+        XCTAssertEqual(
+            MediaRemoteAdapterStream.repeatArguments(scriptPath: "/R/mra.pl", frameworkPath: "/F/MRA.framework", mode: .all),
+            ["/R/mra.pl", "/F/MRA.framework", "repeat", "3"]
+        )
+    }
+
+    func testMediaRemoteAdapterStreamParsesShuffleAndRepeatModesAndCapabilities() throws {
+        var stream = MediaRemoteAdapterStream()
+        let fullData = try JSONSerialization.data(withJSONObject: [
+            "type": "data",
+            "diff": false,
+            "payload": [
+                "title": "Love Theory",
+                "shuffleMode": 3,
+                "repeatMode": 2
+            ]
+        ])
+        let first = try XCTUnwrap(stream.consume(jsonLine: fullData, now: t0))
+        XCTAssertEqual(first.shuffleMode, true)
+        XCTAssertEqual(first.repeatMode, .one)
+
+        // NSNull clears modes in diffs; strings and booleans also parse cleanly.
+        let diffClear = try JSONSerialization.data(withJSONObject: [
+            "type": "data",
+            "diff": true,
+            "payload": [
+                "shuffleMode": NSNull(),
+                "repeatMode": "all"
+            ]
+        ])
+        let second = try XCTUnwrap(stream.consume(jsonLine: diffClear, now: t0))
+        XCTAssertNil(second.shuffleMode)
+        XCTAssertEqual(second.repeatMode, .all)
+
+        XCTAssertEqual(MediaRemoteAdapterStream.parseShuffleMode(NSNumber(value: true)), true)
+        XCTAssertEqual(MediaRemoteAdapterStream.parseShuffleMode(NSNumber(value: false)), false)
+        XCTAssertNil(MediaRemoteAdapterStream.parseShuffleMode(NSNumber(value: 0)))
+        XCTAssertEqual(MediaRemoteAdapterStream.parseShuffleMode("off"), false)
+        XCTAssertEqual(MediaRemoteAdapterStream.parseShuffleMode("tracks"), true)
+        XCTAssertNil(MediaRemoteAdapterStream.parseRepeatMode(NSNumber(value: true)))
+        XCTAssertEqual(MediaRemoteAdapterStream.parseRepeatMode(1), .off)
+        XCTAssertEqual(MediaRemoteAdapterStream.parseRepeatMode(2), .one)
+        XCTAssertEqual(MediaRemoteAdapterStream.parseRepeatMode(3), .all)
+        XCTAssertEqual(MusicRepeatMode.off.next, .all)
+        XCTAssertEqual(MusicRepeatMode.all.next, .one)
+        XCTAssertEqual(MusicRepeatMode.one.next, .off)
+
+        let derived = MusicControlCapabilities.from(NowPlayingState(isPlaying: true, shuffleMode: true, repeatMode: nil))
+        XCTAssertTrue(derived.canShuffle)
+        XCTAssertFalse(derived.canRepeat)
+
+        let parsed = AppleScriptNowPlaying.parse("Music\tplaying\tSong\tArtist\tAlbum\t180\t45\t\ttrue\tone")
+        XCTAssertEqual(parsed?.shuffleMode, true)
+        XCTAssertEqual(parsed?.repeatMode, .one)
     }
 }
 

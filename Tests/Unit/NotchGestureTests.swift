@@ -237,7 +237,12 @@ final class NotchGestureTests: XCTestCase {
     func testNotchTransportPreservesOrderAndFiltersInvalidControls() {
         let controls: [NotchTransportControl] = [.next, .backward, .playPause]
         XCTAssertEqual(NotchTransportControl.decode(NotchTransportControl.encode(controls) + ",bogus,next"), controls)
-        XCTAssertEqual(NotchTransportControl.decode("bogus"), [.previous, .playPause, .next])
+        XCTAssertEqual(NotchTransportControl.decode("bogus"), NotchTransportControl.initial)
+        XCTAssertEqual(NotchTransportControl.initial, [.backward, .previous, .playPause, .next, .forward])
+        XCTAssertEqual(NotchSkipStep.resolved(5), .five)
+        XCTAssertEqual(NotchSkipStep.resolved(99), .ten)
+        XCTAssertEqual(NotchTransportControl.backward.symbol(step: .five), "gobackward.5")
+        XCTAssertEqual(NotchTransportControl.forward.symbol(step: .ten), "goforward.10")
     }
 
     func testPageDirectionFollowsTarget() {
