@@ -377,11 +377,11 @@ Not verified in this pass, and why:
 
 ### Standalone Thaw and the companions (2026-12-10, second pass)
 
-- **A refused action says so.** `ThawBridge.perform` returns `false` when Thaw is gone, its URI switch
-  is off, or the app died as the URL arrived; the page used to throw that answer away. The row now
-  carries "Thaw did not answer. Open Thaw once, then try again." for as long as it is true, and the
-  card re-reads availability when an app launches or quits, so installing Thaw updates the page
-  without a reopen.
+- **A refused action says so.** The bridge checks that macOS resolves the URL to Thaw before
+  opening it. If macOS cannot route or open the URL, the row shows "Thaw did not answer. Open Thaw
+  once, then try again." A successful open means macOS accepted the hand-off, not that Thaw
+  confirmed the action. While the page is open, it checks Thaw's availability every two seconds,
+  so installing or removing the bundle updates the card even if no app starts or quits.
 - **The card is "External apps".** Thaw owns hidden menu bar items; Wijeti can own the desktop. When
   any KatiKati surface is delegated, the card states that the menu bar stays with KatiKati, and it
   refreshes on `.surfaceDelegationChanged` and `com.wijeti.bridge.changed`. The Thaw rows never write
