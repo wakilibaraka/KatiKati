@@ -1146,10 +1146,10 @@
     "semantic_hash": ""
   },
   "App/Scenes/SettingsTilingPane.swift": {
-    "mtime": 1796060703.2994573,
-    "seen": 1796236617.6522748,
-    "ast_hash": "db54d3b3f4e93c380837ada8d9e1adcc",
-    "semantic_hash": "db54d3b3f4e93c380837ada8d9e1adcc"
+    "mtime": 1796930602.2423956,
+    "seen": 1796930669.2354612,
+    "ast_hash": "eee804a4c67e63c6ef15269fd91bee95",
+    "semantic_hash": ""
   },
   "App/Scenes/SettingsWindowView.swift": {
     "mtime": 1796913195.9899821,
@@ -11939,9 +11939,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/THAW_NOTCH_HYBRID_PLAN.md": {
-    "mtime": 1796914294.846805,
-    "seen": 1796915416.230916,
-    "ast_hash": "3977518c6606dcb31698b48f764afd94",
+    "mtime": 1796930640.070248,
+    "seen": 1796930669.2367449,
+    "ast_hash": "1ce825b5f5fe93d0bc2c9cdfeb3940d6",
     "semantic_hash": ""
   },
   "App/Scenes/MenuBarThawSettingsBlock.swift": {
