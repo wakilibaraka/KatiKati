@@ -1146,9 +1146,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/SettingsTilingPane.swift": {
-    "mtime": 1796930602.2423956,
-    "seen": 1796930669.2354612,
-    "ast_hash": "eee804a4c67e63c6ef15269fd91bee95",
+    "mtime": 1796930967.1707487,
+    "seen": 1796931397.168334,
+    "ast_hash": "270e6345a5697f738e13f570bcdf730b",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsWindowView.swift": {
@@ -11969,9 +11969,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/MenuBarThawPlanTests.swift": {
-    "mtime": 1796930248.7974207,
-    "seen": 1796930439.0644548,
-    "ast_hash": "b4932c8b19dbf9c622475fafef60c875",
+    "mtime": 1796931008.655246,
+    "seen": 1796931397.1694028,
+    "ast_hash": "c11a1d15701840267c7edea5ca8e0e51",
     "semantic_hash": ""
   },
   "Tests/Unit/NotchExclusionGeometryTests.swift": {
