@@ -1,0 +1,307 @@
+# Thaw × KatiKati: hybrid menu bar + notch plan
+
+TH-1 result. Read-only audit, written 2026-12-10 on `codex/modular-notch`. **No Swift changed in this
+slice.** Reference clone: `/tmp/Thaw-ref` (`thaw-app/Thaw`, `--depth 1`, outside the repo, never
+committed).
+
+Scope: bring Thaw's menu bar customisations (`Visible` / `Hidden` / `Always Hidden`, groups, profiles,
+reveal triggers, Zen mode, bar styling, `thaw://` actions) together with a **notch exclusion zone** so
+status items never sit under the hardware cutout or under KatiKati's Live Island, behind one
+`Menu Bar & Thaw` Settings page.
+
+---
+
+## 1. Thaw audit (`/tmp/Thaw-ref`)
+
+### 1.1 License and attribution
+
+| Fact | Value |
+| --- | --- |
+| License file | `LICENSE` = GNU GPL **version 3**, 29 June 2007 (not "or later") |
+| Copyright lines in `LICENSE` | `Copyright (C) 2024 Jordan Baird (Ice)` and `Copyright (C) 2026 Toni Förster (Thaw)` |
+| Upstream | maintained fork of `jordanbaird/Ice` (`docs/ARCHITECTURE.md` §1) |
+| Per-file header | `Copyright (Thaw) © 2026 Toni Förster` / `Licensed under the GNU GPLv3` |
+| Extra file | `LICENSE-EXCEPTION` — a GPLv3 §7 additional permission, but **only** "linking or combining it with **PlatformRuntimeKit**" |
+
+Two consequences for us:
+
+1. **Compatible.** KatiKati's `LICENSE` is GPLv3 and `NOTICE` says `GPL-3.0-or-later`, so combining
+   GPL-3.0 Thaw code is allowed; KatiKati's own `LICENSE` already carries the whole-work obligation.
+2. **The `LICENSE-EXCEPTION` does not transfer.** It grants nothing unless we link PlatformRuntimeKit,
+   which KatiKati does not use. If any Thaw source is ported, the file keeps Thaw's header, gets a
+   "modified for KatiKati, 2026-12-…" line (GPLv3 §5a), and `NOTICE` gets a Thaw entry with both
+   copyright lines and the Ice-fork note.
+
+### 1.2 Shape of the codebase
+
+Swift / AppKit / SwiftUI. Deployment target macOS 26, macOS 27 supported (`Thaw 3`); `Thaw 2` covers
+macOS 26 and 15; `Thaw 1` macOS 14.
+
+- `Thaw/MenuBar/` — sections, capacity math, rehide, reveal attribution, application-menu cover,
+  appearance: `MenuBarManager.swift`, `MenuBarSection.swift`, `MenuBarSectionLayout+Overflow.swift`,
+  `MenuBarCapacitySnapshot.swift`, `RehideController.swift`, `AutomaticZenRequests.swift`,
+  `ApplicationMenuHider.swift`, `NativeOverflowPresence.swift`, plus `Appearance/` and `Backends/`.
+- `Thaw/Items/` — item model and lifecycle: `Model/MenuBarItem.swift`, `Manager/`, `Layout/`,
+  `Capture/`, `Spacing/`, `Persistence/` (`PositionStoreHygiene.swift`, `MenuBarItemFailureLedger.swift`),
+  `MenuBarItemGroupManager.swift` (groups).
+- `Thaw/Panels/` — `ThawBar/` (the bar drawn below the menu bar), `Appearance/MenuBarOverlayPanel.swift`
+  and `MenuBarOverlayShapePaths.swift` (tint, gradient, border, shadow, shape, notch inset),
+  `LayoutBar/`.
+- `Thaw/Settings/SettingsPanes/` — `Visibility/`, `Layout/`, `Profiles/`, `Displays/`, `Privacy/`,
+  `Advanced/`, `Tools/`, with `Settings/Search/` for find.
+- Two XPC helpers: `MenuBarItemService` (source PIDs; protocol `start` / `configureLogging` /
+  `sourcePIDs`) and `MenuBarCaptureService` (offscreen SkyLight capture, `captureBatch` / `recycle`,
+  recycled after a capture budget because `SLWindowListCreateImageFromArray` leaks a dictionary per
+  call). `ThawCtl` is a CLI; `ThawTests` is Swift Testing; `Fuzzing/` covers the URI parser.
+- SwiftPM packages under `packages/` (e.g. `ThawBar`), shared code in `Shared/`.
+
+### 1.3 How item hiding actually works (the important part)
+
+- Items are found and moved through **Accessibility** (`AXUIElement`), one app at a time, with a short
+  answer budget per app (`docs/APP_DEVELOPERS.md`). Accessibility is mandatory; without it nothing hides.
+- **macOS 26 and earlier:** each status item has its own window, so Thaw moves windows.
+- **macOS 27:** the menu bar is one window. Order lives in **one protected file** the user picks
+  ("Menu Bar Layout Access", bookmark key `MenuBarLayoutTableBookmark`), with Full Disk Access only as a
+  fallback. Thaw also has a **Native** hiding method (`MenuBarManager+NativeHiding.swift`) that edits
+  Control Center's app allow-list, and it asks apps to relaunch to change
+  `NSStatusItemSpacing` / `NSStatusItemSelectionPadding` (current-host defaults).
+- Item identity = sender bundle ID + item name from `autosaveName` / accessibility title, identifier,
+  description, value. Renaming items lose their section (hence the app-developer guide).
+- Optional Screen Recording: live previews, wallpaper tint, capture of Hidden items
+  (`MenuBarCaptureService`). Hiding and revealing work without it.
+
+### 1.4 Notch handling today — the prior art for TH-2
+
+Thaw already models the notch. This is the part worth copying, not the item-moving engine:
+
+- `Thaw/Utilities/NSScreen+MenuBar.swift:85` `hasNotch` = `auxiliaryTopLeftArea != nil`;
+  `:93` `frameOfNotch` = `CGRect(x: left.maxX, y: frame.maxY - safeAreaInsets.top,
+  width: right.minX - left.maxX, height: safeAreaInsets.top)`.
+- `Thaw/MenuBar/MenuBarCapacitySnapshot.swift:21` `static let notchGap: CGFloat = 24` — "the clearance
+  macOS keeps on each horizontal side of a notch".
+- Same file, `availableWidth(applicationMenus:)`: with a notch, the usable lane starts at
+  `max(notchFrame.maxX + notchGap, menuBoundary)` and ends at `trailingBoundary` (Control Center's
+  `minX`, else `displayBounds.maxX`); occupied intervals are merged and subtracted
+  (`reservedWidth`). **Widths only — Y is deliberately ignored** because AppKit, AX and Core Graphics
+  agree on global X.
+- `applicationMenuWrapsPastNotch`: `applicationMenuFrame.maxX > notchFrame.maxX` — when the front
+  app's menu titles run under the notch, the status lane collapses and evicted items keep stale AX
+  frames.
+- `MenuBarSection.presentationMode(...)`: `.inline` → `.inlineHidingApplicationMenus` → `.thawBar`,
+  chosen by whether the items fit. `forcesThawBarForNotchOverflow(overflowEnabled:useThawBarOnOverflow:hasEjectedItems:)`
+  in `MenuBarSectionLayout+Overflow.swift` pins the rule as a pure function.
+- The **Thaw Bar** is drawn *below* the menu bar (`Panels/ThawBar/`), per display, gated by
+  `useIceBarOnlyOnNotchedDisplay`.
+
+So Thaw's answer to the notch is "eject overflow to a bar underneath". It does **not** reserve the
+notch as a no-go zone for the system's own strip, which is exactly KatiKati's opening.
+
+### 1.5 Other behaviour to mirror
+
+- **Zen mode** — manual toggle, plus automatic `AutomaticZenRequests` with reasons `.screenSharing`
+  (`PresentationMonitor`) and `.recording` (`RecordingWatchManager`); automatic engagement withdraws
+  itself, manual engagement outlives both, and a manual toggle declines the asking sources until they
+  clear. Pure struct, no timers of its own.
+- **Rehide** — `RehideController` with strategies `smart` / `timed` / `focusedApp` and an interval.
+- **Profiles** — one JSON file per profile plus `profiles.json` in
+  `~/Library/Application Support/Thaw/Profiles/`, binds to a display, a Space, or a Focus; import/export;
+  imported profiles start with their scripts off.
+- **`thaw://`** — actions `toggle-hidden`, `toggle-always-hidden`, `search`, `toggle-thawbar`,
+  `toggle-application-menus`, `open-settings`, `authorize`, plus `set` / `toggle` / `get` behind an
+  opt-in Settings-URI switch, an app allow-list and a **sender signature check**, failing closed.
+  `get` answers through a callback URL (full data) or a distributed notification (ack only).
+
+### 1.6 What this means for KatiKati
+
+KatiKati has **no** status-item engine today: nothing in the tree enumerates or moves another app's
+menu bar item (`App/Composition/MenuBarSystemItem.swift` only owns KatiKati's own `NSStatusItem`).
+Porting the engine means AX moving, the macOS 27 layout file, two XPC helpers and the capture leak
+workaround. That is the whole of Thaw, and it is why **TH-3c stays unscheduled** below.
+
+---
+
+## 2. KatiKati seams
+
+| Seam | Anchor | Role in this plan |
+| --- | --- | --- |
+| Notch geometry | `Core/Support/NotchGeometry.swift` (`NotchMetrics`, `panelFrame`, `stageSize`, `stageFrame`) | Input to the exclusion zone; already pure and unit-tested |
+| Notch spec | `Core/Support/NotchDesignSpec.swift` `resolve(...)`: `closedWidth = screenWidth - l - r + 4`, `cameraKeepoutWidth 160 × 32` | The cutout numbers KatiKati already trusts |
+| Island bounds | `NotchGeometry.openSize(for:)`, `stageSize(for:isExpanded:…)`, `Core/Support/Island/IslandDisplayTopology.swift` | The expanded overlay whose bounds form the no-go zone |
+| Notch host | `App/Entry/NotchPanelController.swift` (1276 lines, one per display, `screensChanged()`) | Only place that knows the live panel frame; TH-2 exposes, does not move, items |
+| Menu bar | `App/Composition/MenuBarSystemItem.swift` (`MenuBarStatusCoordinator:514`, `MenuBarHubPanelController:599`) | Owns KatiKati's own item; owner of the new exclusion/section wiring |
+| Settings | `App/Scenes/SettingsTab.swift` (enum, `SettingsGroup`, `searchTerms`), `App/Scenes/SettingsWindowView.swift` (page switch), `Docs/SETTINGS.md` rules 1–5 | TH-4 page |
+| Search index | `Scripts/generate_settings_search.py` (`ROUTES`), `Resources/SettingsSearchContent.json` | New block must register a route |
+| Strings | `Resources/Localizable.xcstrings` (12 locales) | TH-5 |
+| Gates | `Scripts/build_and_run.sh --test/--check-signing`, `check_localization.py`, `check_debug_switches.py`, `check_input_hygiene.py`, `check_availability_warnings.py`, `live_check_settings_tabs.py` | Every slice |
+| Frozen (do not touch) | `WindowLiftAvoidanceController.swift`, `AppTracker.swift`, `DragController.swift`, `AccessibilitySource.swift`, `FullscreenIntentMonitor.swift` | All slices |
+
+Rules that constrain the design:
+
+- **Idle cost** — `0.0%` idle CPU. No polling: drive from `NSApplication.didChangeScreenParametersNotification`,
+  `NSWorkspace.didActivateApplicationNotification`, Focus notifications, and KatiKati's existing
+  `LiveActivityFeed` tick only while the island is open.
+- **Input hygiene** — resident global mouse monitors are banned (see the comment in
+  `NotchPanelController.swift`; `check_input_hygiene.py` enforces it). Thaw's `HIDEventManager` is a
+  IOHID event tap — do not port it.
+- **One grid / one container / one row type** — `Docs/SETTINGS.md` rules 1–3.
+
+---
+
+## 3. TH-2 — notch exclusion geometry
+
+New pure Core file `Core/Support/NotchExclusionGeometry.swift`, dual-compiled (app + tests), no
+AppKit. It answers one question: **where may a menu bar item sit on this display, right now?**
+
+```swift
+struct NotchExclusionInput {          // all global X, top band only
+    var displayBounds: CGRect
+    var safeAreaTop: CGFloat
+    var auxiliaryLeftWidth: CGFloat?  // screen.auxiliaryTopLeftArea?.width
+    var auxiliaryRightWidth: CGFloat?
+    var menuBarHeight: CGFloat
+    var applicationMenuMaxX: CGFloat? // front app's menu titles
+    var statusClusterMinX: CGFloat?   // Control Center / own item
+    var islandSize: CGSize            // closed or open from NotchGeometry
+    var islandExpanded: Bool
+    var clearance: CGFloat = 24       // Thaw's notchGap, so both agree
+}
+
+struct NotchExclusionZone {
+    var cutout: CGRect?               // nil on a notch-less display
+    var islandBounds: CGRect          // no-go silhouette
+    var noGo: CGRect                  // union, clipped to the menu bar band
+    var leftStrip: Range<CGFloat>?    // app menus → no-go - clearance
+    var rightStrip: Range<CGFloat>?   // no-go + clearance → status cluster
+    var applicationMenuWrapsPastNotch: Bool
+    func fits(width: CGFloat, in strip: Strip) -> Bool
+}
+```
+
+Rules, each a test:
+
+1. **Notch-less display** — `cutout == nil`, one strip from `applicationMenuMaxX` to
+   `statusClusterMinX`; no clearance applied (nothing to clear).
+2. **Notched display** — `cutout` from the two auxiliary areas, matching Thaw's formula
+   (`left.maxX`, `right.minX − left.maxX`, height `safeAreaTop`). Left strip = menus → `cutout.minX −
+   clearance`; right strip = `cutout.maxX + clearance` → cluster.
+3. **Island wider than the cutout** (KatiKati's `funNotchClosedSize`, `sneakSide`, every open preset) —
+   `noGo` is the union, so a wider island eats the strips instead of letting items slide behind it.
+4. **Expanded island** — `noGo.height` grows to `openSize.height`; the strips keep their X bounds but
+   report `isInMenuBand == false` for anything below the bar, so TH-3 never treats a HUD as a lane.
+5. **App menus wrap past the notch** — left strip is `nil`, and `applicationMenuWrapsPastNotch == true`
+   (Thaw's collapse rule), so callers do not offer a lane that drags nothing.
+6. **Hot-plug / clamshell** — the same display ID with new metrics returns a zone whose strips are
+   clamped into `displayBounds` and whose `noGo` never exceeds the screen; no cached frame survives.
+
+Wiring (still no item moving): `NotchPanelController` gains a read-only
+`exclusionZone(for display:)` that feeds the live metrics it already computes in `screensChanged()`,
+and `MenuBarStatusCoordinator` reads it to place KatiKati's own hub item inside the right strip. Tests:
+`NotchExclusionGeometryTests` (pure, no window server), plus one assertion in `NotchGeometryTests`
+that the zone's `cutout` agrees with `NotchDesignSpec.resolve` on a notched and a notch-less input.
+
+Budget: ~1 Core file + 1 test file + ~30 lines in the host. ≤300 diff lines.
+
+---
+
+## 4. TH-3 — Thaw customisations, in three parts
+
+### TH-3a — sections, groups, profiles, Zen (pure state, no engine)
+
+- `Core/Support/MenuBarThawPlan.swift`: `MenuBarSectionPlan` with `Section { visible, hidden, alwaysHidden }`,
+  `ItemGroup` (name, members, folder flag), `ProfileBinding { display, space, focus }`,
+  `ZenState` (manual / automatic reason, mirroring `AutomaticZenRequests.set(_:reason:isZenModeActive:)`
+  and `takeManualOwnership()`), `RehidePolicy { smart, timed(interval), focusedApp }`.
+- Storage: `com.katikati.menubarThaw.*` keys in `UserDefaults`, decoded with a version field, unknown
+  keys preserved (forward compatible), writes idempotent (setting the same value writes nothing).
+- No timers, no notifications registered in this slice; pure inputs in, `Equatable` results out.
+- Unit tests: section round-trip, group membership across sections, profile binding precedence
+  (display beats Space beats default), Zen automatic-vs-manual withdrawal, rehide policy clamp.
+- Attribution: ported structs carry Thaw's copyright header plus the modification line.
+
+### TH-3b — `thaw://` bridge (external app, fail closed)
+
+- `Platform/Thaw/ThawBridge.swift`: `ThawAvailability` via
+  `NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.stonerl.Thaw")`; `perform(_ action:)`
+  limited to a **read-only allow-list** — `toggle-hidden`, `toggle-always-hidden`, `search`,
+  `toggle-thawbar`, `toggle-application-menus`, `open-settings`, `authorize`. No `set` / `toggle` /
+  `get`: settings mutation needs Thaw's own allow-list and sender-signature check, which KatiKati
+  cannot satisfy, so it fails closed by omission.
+- Not-installed state: the Settings row shows "Thaw is not installed" and one button to
+  `https://www.getthaw.app`. No repeated probes (one check at first use, then `NSWorkspace`
+  launch notifications only).
+- Tests: allow-list completeness, unknown action rejected, not-installed path returns `.notInstalled`
+  without opening anything.
+
+### TH-3c — embedded item engine (**not scheduled**)
+
+AX item moving, the macOS 27 layout-access file, the two XPC helpers and the capture-leak workaround.
+Thaw needed all of it; it is not a ≤300-line slice and it collides with the input-hygiene and idle-CPU
+rules. It needs its own decision doc first. **Recommended order: ship TH-2 + TH-3a + TH-3b + TH-4, and
+keep Thaw external for actual hiding.**
+
+---
+
+## 5. TH-4 — the `Menu Bar & Thaw` page
+
+Decision: **no twin page.** Keep `SettingsTab.menuBar`, retitle it `Menu Bar & Thaw`, and fold the
+existing Creative Hub block plus the new blocks into it. `SettingsGroup.menuBar.tabs` stays
+`[.menuBar, .statusAudioDrives]`, so navigation, the stored tab key and the deep links do not move.
+
+New file `App/Scenes/MenuBarThawSettingsBlock.swift`, cards in `Docs/SETTINGS.md` order:
+
+1. **Notch clearance** — toggle "Keep items clear of the notch", clearance slider 8…48 (default 24),
+   read-only readout of the current zone (left strip / right strip widths).
+2. **Sections & reveal** — section pickers, reveal trigger (hover / click / hotkey / scroll), rehide
+   policy. Disabled with a note when `ThawAvailability == .notInstalled`.
+3. **Groups & profiles** — group list, profile binding (display / Space / Focus).
+4. **Zen mode** — manual toggle, "engage while presenting", "engage while recording".
+5. **Bar appearance** — tint, gradient, border, shadow, shape. Saved even when Thaw is external; only
+   the preview is local.
+6. **Thaw app** — install state, "Open Thaw Settings", link to `getthaw.app`, `thaw://` action buttons.
+
+Registration work: `searchTerms` for the page, `Scripts/generate_settings_search.py` `ROUTES["menuBar"]`
+gains `("MenuBarThawSettingsBlock.swift",)` and the regenerated
+`Resources/SettingsSearchContent.json`, and `Scripts/live_check_settings_tabs.py` gets the page.
+
+---
+
+## 6. TH-5 — strings, attribution, gates
+
+- `Resources/Localizable.xcstrings`: every new key in all 12 locales, including the renamed page title
+  and `Menu Bar & Creative Hub`'s replacement.
+- `NOTICE`: append Thaw — repository, `Copyright (C) 2024 Jordan Baird (Ice)`,
+  `Copyright (C) 2026 Toni Förster (Thaw)`, `License: GNU GPLv3`, "maintained fork of Ice", and the
+  note that `LICENSE-EXCEPTION` (PlatformRuntimeKit, GPLv3 §7) is **not** relied on here.
+- Gates, in order: `Scripts/build_and_run.sh --test`, `--check-signing`, `check_localization.py`,
+  `check_debug_switches.py`, `check_input_hygiene.py`, `check_availability_warnings.py`, then
+  `graphify update .`.
+- Livecheck on the MacBook: notch clearance readout on the built-in display, strips on the external
+  display, no item under the cutout, island open/closed, hot-plug. Manual, recorded in this file.
+
+---
+
+## 7. Risks
+
+| Risk | Effect | Mitigation |
+| --- | --- | --- |
+| GPL-3.0 (not "or later") upstream into a `GPL-3.0-or-later` project | Whole work stays GPLv3; fine, but per-file headers are mandatory | Keep Thaw's header + modification line on every ported file; `NOTICE` entry in TH-5 |
+| `LICENSE-EXCEPTION` misread as covering KatiKati | False assurance | It names PlatformRuntimeKit only; we link none of it |
+| Porting the item engine is really "port all of Thaw" | Schedule blowout, private APIs, helper processes | TH-3c unscheduled; TH-3b bridges externally |
+| Notch math disagrees with Thaw's `notchGap` | Items nudged 1–2 pt into the cutout | Same 24 pt constant, cross-checked in `NotchGeometryTests` |
+| macOS 27 layout access | Hiding changes shape per OS version | TH-3b reads nothing; TH-3c deferred |
+| Input hygiene / idle CPU | Gate failures, battery drain | No HID taps, no polling; notification-driven only |
+| Settings drift | Rule 1–3 violations, search index stale | `generate_settings_search.py` in TH-4, `live_check_settings_tabs.py`, `Docs/SETTINGS.md` |
+
+---
+
+## 8. Slice table
+
+| Slice | Deliverable | Diff budget | Gates |
+| --- | --- | --- | --- |
+| TH-1 | this file, `/tmp/Thaw-ref` audit | 0 Swift | none (docs) |
+| TH-2 | `NotchExclusionGeometry.swift` + tests + host read-out | ~300 | `--test`, `graphify update .` |
+| TH-3a | `MenuBarThawPlan.swift` + storage + tests | ~300 | `--test` |
+| TH-3b | `ThawBridge.swift` + allow-list tests | ~200 | `--test`, `check_input_hygiene.py` |
+| TH-3c | item engine | unscheduled | own plan |
+| TH-4 | page + search route + `live_check_settings_tabs.py` | ~300 | `--test`, `--check-signing`, `check_debug_switches.py` |
+| TH-5 | 12-locale strings, `NOTICE`, all gates | ~300 | every gate above |
