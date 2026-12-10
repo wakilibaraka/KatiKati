@@ -557,6 +557,7 @@
 		7B5000000000000000000113 /* NotchGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000111 /* NotchGeometry.swift */; };
 		AA7A00000000000000000002 /* NotchExclusionGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000001 /* NotchExclusionGeometry.swift */; };
 		AA7A00000000000000000003 /* NotchExclusionGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000001 /* NotchExclusionGeometry.swift */; };
+		AA7A00000000000000000005 /* NotchExclusionGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000004 /* NotchExclusionGeometryTests.swift */; };
 		FA33A0000000000000000002 /* NotchDesignSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33A0000000000000000001 /* NotchDesignSpec.swift */; };
 		FA33A0000000000000000003 /* NotchDesignSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33A0000000000000000001 /* NotchDesignSpec.swift */; };
 		C0DE151A0000000000000002 /* IslandSpring.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE151A0000000000000001 /* IslandSpring.swift */; };
@@ -2136,6 +2137,7 @@
 		7B5000000000000000000121 /* NotchGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchGeometryTests.swift; path = Tests/Unit/NotchGeometryTests.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000111 /* NotchGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchGeometry.swift; path = Core/Support/NotchGeometry.swift; sourceTree = SOURCE_ROOT; };
 		AA7A00000000000000000001 /* NotchExclusionGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchExclusionGeometry.swift; path = Core/Support/NotchExclusionGeometry.swift; sourceTree = SOURCE_ROOT; };
+		AA7A00000000000000000004 /* NotchExclusionGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchExclusionGeometryTests.swift; path = Tests/Unit/NotchExclusionGeometryTests.swift; sourceTree = SOURCE_ROOT; };
 		FA33A0000000000000000001 /* NotchDesignSpec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchDesignSpec.swift; path = Core/Support/NotchDesignSpec.swift; sourceTree = SOURCE_ROOT; };
 		C0DE151A0000000000000001 /* IslandSpring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = IslandSpring.swift; path = Core/Support/Island/IslandSpring.swift; sourceTree = SOURCE_ROOT; };
 		C0DE151A0000000000000011 /* IslandMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = IslandMetrics.swift; path = Core/Support/Island/IslandMetrics.swift; sourceTree = SOURCE_ROOT; };
@@ -4865,6 +4867,7 @@
 				7B5000000000000000000193 /* DownloadActivity.swift in Sources */,
 				7B5000000000000000000113 /* NotchGeometry.swift in Sources */,
 				AA7A00000000000000000003 /* NotchExclusionGeometry.swift in Sources */,
+				AA7A00000000000000000005 /* NotchExclusionGeometryTests.swift in Sources */,
 				FA33A0000000000000000003 /* NotchDesignSpec.swift in Sources */,
 				C0DE151A0000000000000003 /* IslandSpring.swift in Sources */,
 				C0DE151A0000000000000013 /* IslandMetrics.swift in Sources */,
