@@ -67,7 +67,7 @@ enum SettingsTab: String, CaseIterable {
     var title: String {
         switch self {
         case .general: return String(localized: "General & Language")
-        case .menuBar: return String(localized: "Menu Bar & Creative Hub")
+        case .menuBar: return String(localized: "Menu Bar & Thaw")
         case .appearance: return String(localized: "Appearance & Themes")
         case .wallpaper: return String(localized: "Wallpaper")
         case .dockItems: return String(localized: "Dock Layout")
@@ -251,7 +251,7 @@ enum SettingsTab: String, CaseIterable {
     var searchTerms: String {
         switch self {
         case .general: return "general launch login language updates about reset"
-        case .menuBar: return "menu bar cpu memory gpu storage battery network disk drives"
+        case .menuBar: return "menu bar thaw notch clearance lanes sections groups profiles cpu memory gpu storage battery network disk drives"
         case .appearance: return "theme layout mode position bar height spacing icons dark light colour accent"
         case .wallpaper: return "wallpaper dynamic time solar daylight weather terrain city countryside mountains coast gradient mesh accent scene"
         case .dockItems: return "dock layout position slots detached capsule utilities background activity wings battery peripherals telemetry ram network disk floating stack"

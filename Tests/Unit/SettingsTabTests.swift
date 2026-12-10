@@ -111,6 +111,19 @@ final class SettingsTabTests: XCTestCase {
         }
     }
 
+    /// TH-4 honesty pass: the trimmed page keeps its search route, and the controls that were removed
+    /// (reveal, rehide, Zen) must not be reachable from search any more.
+    func testMenuBarThawSearchRoutesAndHasNoDeadRows() {
+        for term in ["Thaw", "notch clearance", "groups", "profiles"] {
+            XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: term).contains(.menuBar),
+                          "\(term) must still reach the Menu Bar & Thaw page")
+        }
+        for dead in ["Reveal on", "Hide again", "Zen Mode", "Hide the menu bar while presenting"] {
+            XCTAssertFalse(SettingsSearchIndex.matchingTabs(for: dead).contains(.menuBar),
+                           "\(dead) was removed from the page and must not be a search hit")
+        }
+    }
+
     func testEveryTabCanBeDrawn() {
         for tab in SettingsTab.allCases {
             XCTAssertFalse(tab.title.isEmpty, "\(tab.rawValue) has no title, so its toolbar item is blank")
