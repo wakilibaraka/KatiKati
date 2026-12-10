@@ -2,6 +2,45 @@ import AppKit
 import Combine
 import SwiftUI
 
+/// TH-2 — the live lane probe. Reads one display's numbers and asks `NotchExclusionGeometry`
+/// where an item may sit. It is the only place that turns `NSScreen` into the pure model; it runs when
+/// a caller asks, never on a timer.
+@MainActor
+enum MenuBarLaneProbe {
+    /// Points our own status items need before placing them is worth it.
+    static let minimumOwnItemWidth: CGFloat = 28
+
+    /// The lanes the notch and the island leave free on this display.
+    static func zone(on screen: NSScreen, clearance: CGFloat? = nil) -> NotchExclusionZone {
+        let plan = MenuBarThawStore().load()
+        let effectiveClearance = clearance ?? (plan.keepItemsClearOfNotch ? plan.notchClearance : 0)
+        let menuBarHeight = max(0, screen.frame.maxY - screen.visibleFrame.maxY)
+        let metrics = NotchGeometry.metrics(
+            screenWidth: screen.frame.width,
+            safeAreaTop: screen.safeAreaInsets.top,
+            auxLeftWidth: screen.auxiliaryTopLeftArea?.width,
+            auxRightWidth: screen.auxiliaryTopRightArea?.width,
+            menuBarHeight: menuBarHeight)
+        // A display without a notch keeps the island below the bar, so nothing is reserved there.
+        let island = metrics.hasHardwareNotch
+            ? NotchGeometry.closedCapsuleSize(metrics, showsActivity: false)
+            : .zero
+        return NotchExclusionGeometry.zone(
+            forMetrics: metrics,
+            in: screen.frame,
+            menuBarHeight: menuBarHeight,
+            islandSize: island,
+            islandExpanded: false,
+            clearance: CGFloat(effectiveClearance))
+    }
+
+    /// Whether the right lane can hold one of our items at all.
+    static func hasRoomForOwnItem(on screen: NSScreen?) -> Bool {
+        guard let screen else { return false }
+        return zone(on: screen).lane(fitting: minimumOwnItemWidth) != nil
+    }
+}
+
 /// Pass 2 — the menu-bar readout is multi-metric (Stats-style): one status item per enabled
 /// metric, each with its own display style, and a click menu with every reading plus the usual
 /// shortcuts. Off by default: the items and the 1 s sampler exist only while at least one metric
@@ -47,7 +86,11 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
 
     private func apply() {
         let masterOn = UserDefaults.standard.bool(forKey: Self.enabledKey)
-        let wanted = masterOn ? MenuBarMetric.allCases.filter(isOn) : []
+        // TH-2: a metric item is only created while the notch-safe right lane has room for it. On a
+        // display whose bar has no usable lane (the cutout plus the island leave less than one icon)
+        // nothing is added, so no item is ever placed under the notch or under the island.
+        let hasLaneRoom = MenuBarLaneProbe.hasRoomForOwnItem(on: NSScreen.main ?? NSScreen.screens.first)
+        let wanted = masterOn && hasLaneRoom ? MenuBarMetric.allCases.filter(isOn) : []
         for (metric, item) in items where !wanted.contains(metric) {
             NSStatusBar.system.removeStatusItem(item)
             items[metric] = nil

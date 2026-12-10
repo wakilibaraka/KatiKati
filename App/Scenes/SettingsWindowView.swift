@@ -335,6 +335,9 @@ struct SettingsWindowContent: View {
                 }
             }
         }
+        // TH-4: the Creative Hub block above stays where it was; the Thaw customisations and the
+        // notch-safe lanes are folded into this one page rather than given a twin of their own.
+        MenuBarThawSettingsBlock()
     }
 
     private var menuBarIconToggle: some View {

@@ -561,6 +561,7 @@
 		AA7A00000000000000000008 /* MenuBarThawPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000006 /* MenuBarThawPlan.swift */; };
 		AA7A00000000000000000012 /* ThawBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000011 /* ThawBridge.swift */; };
 		AA7A00000000000000000013 /* ThawBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000011 /* ThawBridge.swift */; };
+		AA7A00000000000000000017 /* MenuBarThawSettingsBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000016 /* MenuBarThawSettingsBlock.swift */; };
 		AA7A00000000000000000005 /* NotchExclusionGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000004 /* NotchExclusionGeometryTests.swift */; };
 		AA7A00000000000000000010 /* MenuBarThawPlanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000009 /* MenuBarThawPlanTests.swift */; };
 		AA7A00000000000000000015 /* ThawBridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000014 /* ThawBridgeTests.swift */; };
@@ -2145,6 +2146,7 @@
 		AA7A00000000000000000001 /* NotchExclusionGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchExclusionGeometry.swift; path = Core/Support/NotchExclusionGeometry.swift; sourceTree = SOURCE_ROOT; };
 		AA7A00000000000000000006 /* MenuBarThawPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarThawPlan.swift; path = Core/Support/MenuBarThawPlan.swift; sourceTree = SOURCE_ROOT; };
 		AA7A00000000000000000011 /* ThawBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThawBridge.swift; path = Platform/Thaw/ThawBridge.swift; sourceTree = SOURCE_ROOT; };
+		AA7A00000000000000000016 /* MenuBarThawSettingsBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarThawSettingsBlock.swift; path = App/Scenes/MenuBarThawSettingsBlock.swift; sourceTree = SOURCE_ROOT; };
 		AA7A00000000000000000004 /* NotchExclusionGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchExclusionGeometryTests.swift; path = Tests/Unit/NotchExclusionGeometryTests.swift; sourceTree = SOURCE_ROOT; };
 		AA7A00000000000000000009 /* MenuBarThawPlanTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarThawPlanTests.swift; path = Tests/Unit/MenuBarThawPlanTests.swift; sourceTree = SOURCE_ROOT; };
 		AA7A00000000000000000014 /* ThawBridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThawBridgeTests.swift; path = Tests/Unit/ThawBridgeTests.swift; sourceTree = SOURCE_ROOT; };
@@ -4531,6 +4533,7 @@
 				AA7A00000000000000000002 /* NotchExclusionGeometry.swift in Sources */,
 				AA7A00000000000000000007 /* MenuBarThawPlan.swift in Sources */,
 				AA7A00000000000000000012 /* ThawBridge.swift in Sources */,
+				AA7A00000000000000000017 /* MenuBarThawSettingsBlock.swift in Sources */,
 				FB52C00000000000000000102 /* SettingsMetrics.swift in Sources */,
 				FC11A0000000000000000101 /* SettingsLayoutClass.swift in Sources */,
 				FC11A0000000000000000111 /* TimeOfDayPalette.swift in Sources */,
