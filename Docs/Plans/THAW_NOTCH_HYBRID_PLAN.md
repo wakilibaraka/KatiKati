@@ -375,6 +375,29 @@ Not verified in this pass, and why:
 | Page states: per-side lane labels, no-room note, readings link, install row | done | `MenuBarThawSettingsBlock.swift`, 6 new keys × 12 locales, regenerated search index |
 | TH-3c decision record | done | `Docs/Plans/THAW_ITEM_ENGINE_DECISION.md` |
 
+### Standalone Thaw and the companions (2026-12-10, second pass)
+
+- **A refused action says so.** `ThawBridge.perform` returns `false` when Thaw is gone, its URI switch
+  is off, or the app died as the URL arrived; the page used to throw that answer away. The row now
+  carries "Thaw did not answer. Open Thaw once, then try again." for as long as it is true, and the
+  card re-reads availability when an app launches or quits, so installing Thaw updates the page
+  without a reopen.
+- **The card is "External apps".** Thaw owns hidden menu bar items; Wijeti can own the desktop. When
+  any KatiKati surface is delegated, the card states that the menu bar stays with KatiKati, and it
+  refreshes on `.surfaceDelegationChanged` and `com.wijeti.bridge.changed`. The Thaw rows never write
+  a Wijeti surface.
+- **The lanes follow the island.** `NotchExclusionGeometry.islandSilhouette(hasHardwareNotch:
+  closedSize:openSize:isExpanded:)` picks the resting capsule or the open panel, and
+  `MenuBarLaneProbe.zone(on:clearance:islandExpanded:)` takes the live flag. An open panel now prints
+  the narrower lanes the gate actually uses instead of the resting numbers.
+- **The fresh-install default is pinned.** `MenuBarThawPlanTests` asserts the switch is on and the gap
+  is Thaw's 24 pt, so a default flip is a red test rather than an item under the cutout.
+
+Checks: `xcodebuild test` 4663 tests, 2 skipped, 0 failures; `Scripts/build_and_run.sh --test`;
+`--check-signing`; `check_localization.py` (3134 keys × 12 locales); `check_debug_switches.py`;
+`check_input_hygiene.py`; `check_availability_warnings.py`; `generate_settings_search.py --check`.
+None of the five frozen files was touched.
+
 ### Honesty pass (2026-12-10, after review)
 
 The page shipped with reveal, rehide and Zen controls that nothing read: `MenuBarThawPlan` stores
