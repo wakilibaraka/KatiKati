@@ -737,6 +737,195 @@ struct MusicControlAssignment: Equatable, Sendable {
     }
 }
 
+/// Pure, deterministic cover design for audio with no embedded artwork (local files, podcasts, streams,
+/// YouTube audio, or idle cards). Dual-compiled and AppKit-free.
+struct MissingArtwork: Equatable, Sendable {
+    enum Motif: Int, CaseIterable, Sendable {
+        case grooves = 0
+        case splitHorizon = 1
+        case harmonicBars = 2
+        case broadcastOrbit = 3
+    }
+
+    enum SourceKind: String, CaseIterable, Sendable {
+        case idle
+        case localFile
+        case stream
+        case app
+
+        var badgeSymbol: String {
+            switch self {
+            case .idle: return "waveform.low"
+            case .localFile: return "waveform"
+            case .stream: return "dot.radiowaves.left.and.right"
+            case .app: return "music.quarternote.3"
+            }
+        }
+    }
+
+    let seed: UInt64
+    let primary: MusicRGB
+    let secondary: MusicRGB
+    let ink: MusicRGB
+    let monogram: String
+    let motif: Motif
+    let sourceKind: SourceKind
+
+    private static let palettes: [(primary: MusicRGB, secondary: MusicRGB)] = [
+        (MusicRGB(0.16, 0.21, 0.36), MusicRGB(0.09, 0.11, 0.20)), // midnight slate
+        (MusicRGB(0.42, 0.18, 0.14), MusicRGB(0.22, 0.10, 0.09)), // terracotta rust
+        (MusicRGB(0.13, 0.28, 0.24), MusicRGB(0.07, 0.16, 0.15)), // deep pine
+        (MusicRGB(0.32, 0.16, 0.28), MusicRGB(0.17, 0.09, 0.17)), // plum studio
+        (MusicRGB(0.14, 0.24, 0.34), MusicRGB(0.08, 0.14, 0.23)), // cobalt ink
+        (MusicRGB(0.36, 0.25, 0.12), MusicRGB(0.19, 0.13, 0.07)), // warm bronze
+        (MusicRGB(0.12, 0.26, 0.30), MusicRGB(0.07, 0.15, 0.19)), // abyssal teal
+        (MusicRGB(0.35, 0.13, 0.20), MusicRGB(0.19, 0.07, 0.12))  // oxblood
+    ]
+
+    private static let idlePalette = (primary: MusicRGB(0.18, 0.19, 0.22), secondary: MusicRGB(0.10, 0.11, 0.13))
+    private static let lightInk = MusicRGB(0.96, 0.96, 0.98)
+    private static let darkInk = MusicRGB(0.08, 0.09, 0.11)
+    private static let audioExtensions = [".m4a", ".mp3", ".wav", ".flac", ".aac", ".aiff", ".ogg"]
+    private static let streamBundles: Set<String> = [
+        "com.apple.Safari", "com.google.Chrome", "company.thebrowser.Browser",
+        "org.mozilla.firefox", "com.brave.Browser", "com.microsoft.edgemac",
+        "com.operasoftware.Opera", "com.vivaldi.Vivaldi", "app.zen-browser.zen"
+    ]
+
+    init(state: NowPlayingState) {
+        self.init(
+            title: state.title,
+            artist: state.artist,
+            duration: state.duration,
+            bundleIdentifier: state.bundleIdentifier
+        )
+    }
+
+    init(title: String?, artist: String?, duration: TimeInterval? = nil, bundleIdentifier: String? = nil) {
+        let rawTitle = (title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let rawArtist = (artist ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+
+        if rawTitle.isEmpty {
+            let clamped = Self.clampBackdrop(Self.idlePalette.primary, Self.idlePalette.secondary)
+            self.seed = 0
+            self.primary = clamped.primary
+            self.secondary = clamped.secondary
+            self.ink = clamped.ink
+            self.monogram = "♪"
+            self.motif = .grooves
+            self.sourceKind = .idle
+            return
+        }
+
+        let cleaned = Self.cleanTitle(rawTitle)
+        let hash = Self.fnv1a64("\(cleaned.lowercased())|\(rawArtist.lowercased())")
+        let pair = Self.palettes[Int(hash % UInt64(Self.palettes.count))]
+        let clamped = Self.clampBackdrop(pair.primary, pair.secondary)
+
+        self.seed = hash
+        self.primary = clamped.primary
+        self.secondary = clamped.secondary
+        self.ink = clamped.ink
+        self.monogram = Self.extractMonogram(from: cleaned)
+        self.motif = Motif(rawValue: Int((hash >> 8) % UInt64(Motif.allCases.count))) ?? .grooves
+        self.sourceKind = Self.classifySource(
+            rawTitle: rawTitle,
+            artist: rawArtist,
+            duration: duration,
+            bundleIdentifier: bundleIdentifier
+        )
+    }
+
+    static func cleanTitle(_ raw: String) -> String {
+        var value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let lower = value.lowercased()
+        for ext in audioExtensions where lower.hasSuffix(ext) {
+            value = String(value.dropLast(ext.count)).trimmingCharacters(in: .whitespacesAndNewlines)
+            break
+        }
+        // Strip trailing YouTube/media bracket tag like " [gjogek6Nf7Y]" when preceded by text.
+        if value.hasSuffix("]"), let open = value.lastIndex(of: "["), open > value.startIndex {
+            let tag = value[value.index(after: open)..<value.index(before: value.endIndex)]
+            if !tag.isEmpty, tag.count <= 16, !tag.contains(" ") {
+                value = String(value[..<open]).trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+        }
+        return value
+    }
+
+    static func extractMonogram(from cleanedTitle: String) -> String {
+        let separators = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "-—–｜|/:•_"))
+        let tokens = cleanedTitle.components(separatedBy: separators).compactMap { part -> String? in
+            let filtered = part.filter { char in
+                (char.isLetter || char.isNumber) && char.unicodeScalars.allSatisfy { !$0.properties.isEmojiPresentation }
+            }
+            return filtered.isEmpty ? nil : filtered
+        }
+        guard let first = tokens.first else { return "♪" }
+        let letterTokens = tokens.filter { $0.contains(where: \.isLetter) }
+        let chosen = letterTokens.isEmpty ? tokens : letterTokens
+        if chosen.count >= 2, let a = chosen[0].first, let b = chosen[1].first {
+            if !a.isASCII { return String(a).uppercased() }
+            return String([a, b]).uppercased()
+        }
+        let word = chosen[0]
+        guard let firstChar = word.first else { return "♪" }
+        if !firstChar.isASCII { return String(firstChar).uppercased() }
+        return String(word.prefix(2)).uppercased()
+    }
+
+    static func contrastRatio(_ a: MusicRGB, _ b: MusicRGB) -> Double {
+        let la = relativeLuminance(a)
+        let lb = relativeLuminance(b)
+        return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+    }
+
+    private static func relativeLuminance(_ c: MusicRGB) -> Double {
+        func linear(_ x: Double) -> Double { x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4) }
+        return 0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b)
+    }
+
+    private static func clampBackdrop(_ primary: MusicRGB, _ secondary: MusicRGB) -> (primary: MusicRGB, secondary: MusicRGB, ink: MusicRGB) {
+        var p = primary
+        var s = secondary
+        let ink = (contrastRatio(lightInk, p) >= contrastRatio(darkInk, p)) ? lightInk : darkInk
+        let step = ink == lightInk ? -0.12 : 0.12
+        for _ in 0..<8 where min(contrastRatio(ink, p), contrastRatio(ink, s)) < 4.5 {
+            p = p.shifted(by: step)
+            s = s.shifted(by: step)
+        }
+        return (p, s, ink)
+    }
+
+    private static func classifySource(
+        rawTitle: String,
+        artist: String,
+        duration: TimeInterval?,
+        bundleIdentifier: String?
+    ) -> SourceKind {
+        let lower = rawTitle.lowercased()
+        let hasAudioExt = audioExtensions.contains { lower.hasSuffix($0) }
+        if hasAudioExt { return .localFile }
+        if let bundleIdentifier, streamBundles.contains(bundleIdentifier) { return .stream }
+        if duration == nil || (duration ?? 0) <= 0 { return .stream }
+        if rawTitle.hasSuffix("]"), let open = rawTitle.lastIndex(of: "["), open > rawTitle.startIndex {
+            let tag = rawTitle[rawTitle.index(after: open)..<rawTitle.index(before: rawTitle.endIndex)]
+            if tag.count >= 8, tag.count <= 16, !tag.contains(" ") { return .stream }
+        }
+        if bundleIdentifier == nil || artist.isEmpty { return .localFile }
+        return .app
+    }
+
+    private static func fnv1a64(_ text: String) -> UInt64 {
+        var hash: UInt64 = 0xcbf29ce484222325
+        for byte in text.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 0x100000001b3
+        }
+        return hash
+    }
+}
+
 /// Slim bar vs full controls.
 enum MusicWidgetMode: String, CaseIterable, Codable, Sendable {
     case slim

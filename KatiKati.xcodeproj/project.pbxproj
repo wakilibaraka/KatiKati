@@ -896,6 +896,7 @@
 		A0000000000000000000E204 /* AudioRecorderTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000E203 /* AudioRecorderTile.swift */; };
 		A0000000000000000000E206 /* NowPlayingPopup.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000E205 /* NowPlayingPopup.swift */; };
 		A0000000000000000000E208 /* TurntableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000E207 /* TurntableView.swift */; };
+		A0000000000000000000E216 /* MissingArtworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000E215 /* MissingArtworkView.swift */; };
 		A0000000000000000000E210 /* ExpandedMediaCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000E209 /* ExpandedMediaCardView.swift */; };
 		7B3000000000000000000002 /* ClockChipContentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B3000000000000000000001 /* ClockChipContentTests.swift */; };
 		FB0000000000000000000118 /* SettingsBackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB000000000000000000011A /* SettingsBackupTests.swift */; };
@@ -2343,6 +2344,7 @@
 		A0000000000000000000E203 /* AudioRecorderTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AudioRecorderTile.swift; path = App/Scenes/AudioRecorderTile.swift; sourceTree = SOURCE_ROOT; };
 		A0000000000000000000E205 /* NowPlayingPopup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NowPlayingPopup.swift; path = App/Scenes/NowPlayingPopup.swift; sourceTree = SOURCE_ROOT; };
 		A0000000000000000000E207 /* TurntableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TurntableView.swift; path = App/Scenes/TurntableView.swift; sourceTree = SOURCE_ROOT; };
+		A0000000000000000000E215 /* MissingArtworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MissingArtworkView.swift; path = App/Scenes/MissingArtworkView.swift; sourceTree = SOURCE_ROOT; };
 		A0000000000000000000E209 /* ExpandedMediaCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ExpandedMediaCardView.swift; path = App/Scenes/ExpandedMediaCardView.swift; sourceTree = SOURCE_ROOT; };
 		ED0000000000000000000012 /* StatusTrioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = StatusTrioView.swift; path = App/Scenes/Edge/StatusTrioView.swift; sourceTree = SOURCE_ROOT; };
 		ED0000000000000000000901 /* MenuBarCreativeHubView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarCreativeHubView.swift; path = App/Scenes/Edge/MenuBarCreativeHubView.swift; sourceTree = SOURCE_ROOT; };
@@ -4484,6 +4486,7 @@
 				A0000000000000000000E204 /* AudioRecorderTile.swift in Sources */,
 				A0000000000000000000E206 /* NowPlayingPopup.swift in Sources */,
 				A0000000000000000000E208 /* TurntableView.swift in Sources */,
+				A0000000000000000000E216 /* MissingArtworkView.swift in Sources */,
 				A0000000000000000000E210 /* ExpandedMediaCardView.swift in Sources */,
 				7B2000000000000000000002 /* ClockChip.swift in Sources */,
 				7B5000000000000000000092 /* WeatherGlanceView.swift in Sources */,

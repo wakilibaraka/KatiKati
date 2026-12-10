@@ -33,9 +33,14 @@ struct NotchMusicPanel: View {
     private var skipStep: NotchSkipStep { .resolved(skipStepRaw) }
     private var playerVariant: PlayerVariant { .stored(playerVariantRaw) }
 
-    /// The artwork's reduced colour, white when the art is grey or missing.
+    /// The artwork's reduced colour, or the generated sleeve's primary when the art is missing.
     private func accent(_ state: NowPlayingState) -> Color {
-        ArtworkAccentCache.accent(for: state.artworkData).map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? .white
+        if let cached = ArtworkAccentCache.accent(for: state.artworkData) {
+            return Color(red: cached.red, green: cached.green, blue: cached.blue)
+        }
+        guard !(state.title ?? "").isEmpty else { return .white }
+        let fallback = MissingArtwork(state: state).primary
+        return Color(red: fallback.r, green: fallback.g, blue: fallback.b)
     }
 
     var body: some View {
@@ -168,24 +173,31 @@ struct NotchMusicPanel: View {
     /// track is playing (Phase 43 — it used to be a static note glyph either way).
     @ViewBuilder
     private func art(_ data: Data?, isPlaying: Bool) -> some View {
-        let glow = ArtworkAccentCache.accent(for: data).map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? Color.black
+        let artState = isIdle ? NowPlayingState(isPlaying: false) : feed.nowPlayingState
+        let glow: Color = {
+            if let cached = ArtworkAccentCache.accent(for: data) {
+                return Color(red: cached.red, green: cached.green, blue: cached.blue)
+            }
+            if isIdle { return .black }
+            let primary = MissingArtwork(state: artState).primary
+            return Color(red: primary.r, green: primary.g, blue: primary.b)
+        }()
         let size = artworkSize
         if playerVariant == .vinyl {
-            VinylArtwork(data: data, isPlaying: isPlaying, glow: glow, size: size)
+            VinylArtwork(state: artState, data: data, isPlaying: isPlaying, glow: glow, size: size)
                 .opensSourceApp(isIdle ? nil : feed.nowPlayingState.bundleIdentifier)
         } else {
-        Group {
-            if let data, let image = NSImage(data: data) {
-                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
-            } else {
-                LinearGradient(colors: [Color.white.opacity(0.14), Color.white.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    .overlay(TurntableView(isPlaying: isPlaying).padding(2))
+            Group {
+                if let data, let image = NSImage(data: data) {
+                    Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+                } else {
+                    MissingArtworkView(state: artState, isPlaying: isPlaying)
+                }
             }
-        }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: NotchLayoutSpec.albumArtCorner, style: .continuous))
-        .shadow(color: glow.opacity(0.55), radius: 12, y: 3)
-        .opensSourceApp(isIdle ? nil : feed.nowPlayingState.bundleIdentifier)
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: NotchLayoutSpec.albumArtCorner, style: .continuous))
+            .shadow(color: glow.opacity(0.55), radius: 12, y: 3)
+            .opensSourceApp(isIdle ? nil : feed.nowPlayingState.bundleIdentifier)
         }
     }
 
@@ -400,6 +412,7 @@ struct NotchMusicPageView: View {
 /// Phase 7.3 — the cover as a record. Real artwork when the player hands one over; the shipped
 /// `TurntableView` glyph otherwise. It turns only while the track plays, and never with Reduce Motion.
 private struct VinylArtwork: View {
+    let state: NowPlayingState
     let data: Data?
     let isPlaying: Bool
     let glow: Color
@@ -414,7 +427,11 @@ private struct VinylArtwork: View {
                     .frame(width: size, height: size)
                     .clipShape(Circle())
             } else {
-                TurntableView(isPlaying: false)
+                Circle()
+                    .fill(Color(white: 0.12))
+                MissingArtworkView(state: state, isPlaying: isPlaying, labelOnly: true)
+                    .frame(width: size * 0.42, height: size * 0.42)
+                    .clipShape(Circle())
             }
             ForEach(0..<4, id: \.self) { index in
                 Circle()
@@ -620,8 +637,7 @@ private struct ExpandedArtwork: View {
             if let data = state.artworkData, let image = NSImage(data: data) {
                 Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
             } else {
-                RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color.white.opacity(0.10))
-                    .overlay(Image(systemName: "music.note").font(.system(size: 13)).foregroundStyle(.white.opacity(0.5)))
+                MissingArtworkView(state: state)
             }
         }
         .frame(width: 34, height: 34)

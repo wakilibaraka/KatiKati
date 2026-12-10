@@ -418,6 +418,54 @@ final class NowPlayingProgressTests: XCTestCase {
         XCTAssertEqual(parsed?.shuffleMode, true)
         XCTAssertEqual(parsed?.repeatMode, .one)
     }
+
+    // MARK: - NP-R4: MissingArtwork determinism, contrast, monogram, and source kind
+
+    func testMissingArtworkIsDeterministicAndEnforcesWCAGContrast() {
+        let a = MissingArtwork(title: "Love Theory", artist: "Kirk Franklin", duration: 245, bundleIdentifier: "com.apple.Music")
+        let b = MissingArtwork(title: "Love Theory", artist: "Kirk Franklin", duration: 245, bundleIdentifier: "com.apple.Music")
+        let c = MissingArtwork(title: "Gossip, Gossip", artist: "Coral Ridge", duration: 180, bundleIdentifier: "com.apple.Music")
+        XCTAssertEqual(a, b)
+        XCTAssertNotEqual(a.seed, c.seed)
+        XCTAssertGreaterThanOrEqual(MissingArtwork.contrastRatio(a.ink, a.primary), 4.5)
+        XCTAssertGreaterThanOrEqual(MissingArtwork.contrastRatio(a.ink, a.secondary), 4.5)
+        XCTAssertEqual(a.sourceKind, .app)
+
+        let idle = MissingArtwork(title: nil, artist: nil)
+        XCTAssertEqual(idle.sourceKind, .idle)
+        XCTAssertEqual(idle.monogram, "♪")
+        XCTAssertGreaterThanOrEqual(MissingArtwork.contrastRatio(idle.ink, idle.primary), 4.5)
+    }
+
+    func testMissingArtworkMonogramsAndSourceKindsForEdgeTitles() {
+        let yt = MissingArtwork(
+            title: "Got inspired by this sounds ✨ Backing track by Mfly Music #guitar #stratocaster #fender #jazz [gjogek6Nf7Y].m4a",
+            artist: nil,
+            duration: 140,
+            bundleIdentifier: nil
+        )
+        XCTAssertEqual(yt.monogram, "GI")
+        XCTAssertEqual(yt.sourceKind, .localFile)
+
+        let stream = MissingArtwork(
+            title: "Live Radio Broadcast",
+            artist: "FM",
+            duration: nil,
+            bundleIdentifier: "com.apple.Safari"
+        )
+        XCTAssertEqual(stream.monogram, "LR")
+        XCTAssertEqual(stream.sourceKind, .stream)
+
+        let cjk = MissingArtwork(title: "夜に駆ける", artist: "YOASOBI", duration: 200, bundleIdentifier: "com.spotify.client")
+        XCTAssertEqual(cjk.monogram, "夜")
+
+        let emojiOnly = MissingArtwork(title: "✨🎵🔥", artist: nil, duration: 90, bundleIdentifier: nil)
+        XCTAssertEqual(emojiOnly.monogram, "♪")
+
+        let empty = MissingArtwork(title: "   ", artist: "")
+        XCTAssertEqual(empty.monogram, "♪")
+        XCTAssertEqual(empty.sourceKind, .idle)
+    }
 }
 
 // MARK: - OW-5a: several players, one switcher
