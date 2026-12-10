@@ -555,6 +555,10 @@
 		FB52C00000000000000000122 /* SettingsMetricsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB52C00000000000000000121 /* SettingsMetricsTests.swift */; };
 		FB52C00000000000000000132 /* SettingsTabTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB52C00000000000000000131 /* SettingsTabTests.swift */; };
 		7B5000000000000000000113 /* NotchGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000111 /* NotchGeometry.swift */; };
+		AA7A00000000000000000019 /* MenuBarMetricGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000018 /* MenuBarMetricGate.swift */; };
+		AA7A0000000000000000001A /* MenuBarMetricGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000018 /* MenuBarMetricGate.swift */; };
+		AA7A0000000000000000001B /* MenuBarMetricGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A0000000000000000001C /* MenuBarMetricGateTests.swift */; };
+		AA7A0000000000000000001D /* MenuBarCapacityParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A0000000000000000001E /* MenuBarCapacityParityTests.swift */; };
 		AA7A00000000000000000002 /* NotchExclusionGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000001 /* NotchExclusionGeometry.swift */; };
 		AA7A00000000000000000003 /* NotchExclusionGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000001 /* NotchExclusionGeometry.swift */; };
 		AA7A00000000000000000007 /* MenuBarThawPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA7A00000000000000000006 /* MenuBarThawPlan.swift */; };
@@ -2143,6 +2147,9 @@
 		7B5000000000000000000131 /* NotchIslandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchIslandView.swift; path = App/Scenes/NotchIslandView.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000121 /* NotchGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchGeometryTests.swift; path = Tests/Unit/NotchGeometryTests.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000111 /* NotchGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchGeometry.swift; path = Core/Support/NotchGeometry.swift; sourceTree = SOURCE_ROOT; };
+		AA7A00000000000000000018 /* MenuBarMetricGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarMetricGate.swift; path = Core/Support/MenuBarMetricGate.swift; sourceTree = SOURCE_ROOT; };
+		AA7A0000000000000000001C /* MenuBarMetricGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarMetricGateTests.swift; path = Tests/Unit/MenuBarMetricGateTests.swift; sourceTree = SOURCE_ROOT; };
+		AA7A0000000000000000001E /* MenuBarCapacityParityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarCapacityParityTests.swift; path = Tests/Unit/MenuBarCapacityParityTests.swift; sourceTree = SOURCE_ROOT; };
 		AA7A00000000000000000001 /* NotchExclusionGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchExclusionGeometry.swift; path = Core/Support/NotchExclusionGeometry.swift; sourceTree = SOURCE_ROOT; };
 		AA7A00000000000000000006 /* MenuBarThawPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MenuBarThawPlan.swift; path = Core/Support/MenuBarThawPlan.swift; sourceTree = SOURCE_ROOT; };
 		AA7A00000000000000000011 /* ThawBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThawBridge.swift; path = Platform/Thaw/ThawBridge.swift; sourceTree = SOURCE_ROOT; };
@@ -4531,6 +4538,7 @@
 				7B5000000000000000000132 /* NotchIslandView.swift in Sources */,
 				7B5000000000000000000112 /* NotchGeometry.swift in Sources */,
 				AA7A00000000000000000002 /* NotchExclusionGeometry.swift in Sources */,
+				AA7A00000000000000000019 /* MenuBarMetricGate.swift in Sources */,
 				AA7A00000000000000000007 /* MenuBarThawPlan.swift in Sources */,
 				AA7A00000000000000000012 /* ThawBridge.swift in Sources */,
 				AA7A00000000000000000017 /* MenuBarThawSettingsBlock.swift in Sources */,
@@ -4882,6 +4890,9 @@
 				7B5000000000000000000193 /* DownloadActivity.swift in Sources */,
 				7B5000000000000000000113 /* NotchGeometry.swift in Sources */,
 				AA7A00000000000000000003 /* NotchExclusionGeometry.swift in Sources */,
+				AA7A0000000000000000001A /* MenuBarMetricGate.swift in Sources */,
+				AA7A0000000000000000001B /* MenuBarMetricGateTests.swift in Sources */,
+				AA7A0000000000000000001D /* MenuBarCapacityParityTests.swift in Sources */,
 				AA7A00000000000000000008 /* MenuBarThawPlan.swift in Sources */,
 				AA7A00000000000000000013 /* ThawBridge.swift in Sources */,
 				AA7A00000000000000000005 /* NotchExclusionGeometryTests.swift in Sources */,
