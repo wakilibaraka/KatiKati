@@ -764,6 +764,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         case .snapUndo: WindowSnapService.undo()
                         case .snapRestoreInitial: WindowSnapService.restoreInitialFrame()
                         case .windowStash: WindowStashService.shared.toggleFocusedWindow()
+                        case .smartHomeSceneCozy:
+                            Task { @MainActor in await SmartHomeStore.shared.activate(sceneID: "cozy") }
+                            self.shortcutToast.show(String(localized: "Smart Home: Cozy"), symbol: "flame")
+                        case .smartHomeSceneMovie:
+                            Task { @MainActor in await SmartHomeStore.shared.activate(sceneID: "movie") }
+                            self.shortcutToast.show(String(localized: "Smart Home: Movie"), symbol: "film")
+                        case .smartHomeSceneNight:
+                            Task { @MainActor in await SmartHomeStore.shared.activate(sceneID: "night") }
+                            self.shortcutToast.show(String(localized: "Smart Home: Night"), symbol: "moon")
+                        case .smartHomeAllOff:
+                            Task { @MainActor in await SmartHomeStore.shared.allOff() }
+                            self.shortcutToast.show(String(localized: "Smart Home: All Off"), symbol: "power")
                         default: break
                         }
                     }

@@ -288,6 +288,10 @@ struct SettingsLayoutPane: View {
         case .dockFocus: return String(localized: "Focus the Dock with the Keyboard")
         case .desktopQuickReveal: return String(localized: "Quick Reveal Desktop Boxes")
         case .desktopToggleHidden: return String(localized: "Hide or Show Desktop Boxes")
+        case .smartHomeSceneCozy: return String(localized: "Smart Home: Cozy")
+        case .smartHomeSceneMovie: return String(localized: "Smart Home: Movie")
+        case .smartHomeSceneNight: return String(localized: "Smart Home: Night")
+        case .smartHomeAllOff: return String(localized: "Smart Home: All Off")
         }
     }
 
