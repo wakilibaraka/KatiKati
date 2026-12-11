@@ -67,10 +67,29 @@ struct SpaceSwitchPlan: Equatable, Sendable {
 /// What a window is doing, which decides its border when it is neither hovered nor focused.
 enum MissionControlWindowState: String, Codable, CaseIterable, Sendable {
     case standard, minimized, hidden, fullscreen
+
+    var label: String {
+        switch self {
+        case .standard: return String(localized: "Standard")
+        case .minimized: return String(localized: "Minimized")
+        case .hidden: return String(localized: "Hidden")
+        case .fullscreen: return String(localized: "Fullscreen")
+        }
+    }
 }
 
 enum MissionControlBorderStyle: String, Codable, CaseIterable, Sendable {
     case none, hairline, solid, dashed, glow
+
+    var label: String {
+        switch self {
+        case .none: return String(localized: "None")
+        case .hairline: return String(localized: "Hairline")
+        case .solid: return String(localized: "Solid")
+        case .dashed: return String(localized: "Dashed")
+        case .glow: return String(localized: "Glow")
+        }
+    }
 }
 
 /// The shipped looks. Traffic Light is the default: category colour everywhere, red/yellow/green
@@ -80,14 +99,12 @@ enum MissionControlBorderStyle: String, Codable, CaseIterable, Sendable {
 enum MissionControlAppearance: String, Codable, CaseIterable, Sendable {
     case trafficLight, colourful, liquidGlass, paper
 
-    /// Fixed English labels: the picker draws them verbatim like the border styles, so they do not
-    /// add localisation keys.
     var label: String {
         switch self {
-        case .trafficLight: return "Traffic Light"
-        case .colourful: return "Colourful Everything"
-        case .liquidGlass: return "Liquid Glass"
-        case .paper: return "Paper"
+        case .trafficLight: return String(localized: "Traffic Light")
+        case .colourful: return String(localized: "Colourful Everything")
+        case .liquidGlass: return String(localized: "Liquid Glass")
+        case .paper: return String(localized: "Paper")
         }
     }
 
@@ -168,6 +185,17 @@ struct MissionControlColor: Codable, Equatable, Sendable {
 /// only a starting colour: every category can be re-coloured, and a bundle-ID rule outranks it.
 enum MissionControlAppCategory: String, Codable, CaseIterable, Sendable {
     case browser, code, comms, notes, media, other
+
+    var label: String {
+        switch self {
+        case .browser: return String(localized: "Browser")
+        case .code: return String(localized: "Code")
+        case .comms: return String(localized: "Comms")
+        case .notes: return String(localized: "Notes")
+        case .media: return String(localized: "Media")
+        case .other: return String(localized: "Other")
+        }
+    }
 
     var defaultColor: MissionControlColor {
         switch self {
@@ -696,6 +724,15 @@ struct MissionControlButtons: Codable, Equatable, Sendable {
 
 enum MissionControlModifier: String, Codable, CaseIterable, Sendable {
     case command, option, control, shift
+
+    var label: String {
+        switch self {
+        case .command: return String(localized: "Command")
+        case .option: return String(localized: "Option")
+        case .control: return String(localized: "Control")
+        case .shift: return String(localized: "Shift")
+        }
+    }
 }
 
 struct MissionControlHoverKeys: Codable, Equatable, Sendable {
@@ -731,6 +768,16 @@ enum MissionControlMouseButton: String, Codable, CaseIterable, Sendable {
 struct MissionControlMouseBindings: Codable, Equatable, Sendable {
     enum Binding: String, Codable, CaseIterable, Sendable {
         case none, close, minimize, zoom, quit
+
+        var label: String {
+            switch self {
+            case .none: return String(localized: "None")
+            case .close: return String(localized: "Close")
+            case .minimize: return String(localized: "Minimize")
+            case .zoom: return String(localized: "Zoom")
+            case .quit: return String(localized: "Quit")
+            }
+        }
     }
 
     var rightClick: Binding
@@ -760,6 +807,15 @@ struct MissionControlMouseBindings: Codable, Equatable, Sendable {
 /// is the visual half the renderer reads; nothing here decides *what* is drawn, only how.
 enum MissionControlPlacement: String, Codable, CaseIterable, Sendable {
     case top, bottom, leading, trailing
+
+    var label: String {
+        switch self {
+        case .top: return String(localized: "Top")
+        case .bottom: return String(localized: "Bottom")
+        case .leading: return String(localized: "Left")
+        case .trailing: return String(localized: "Right")
+        }
+    }
 
     /// Corner/edge directly across the surface, used so the filter readout never sits under the
     /// Space pill.

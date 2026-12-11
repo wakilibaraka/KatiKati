@@ -334,13 +334,13 @@ struct MissionControlPreview: View {
 
     private var sampleFrames: [MissionControlWindowFrame] {
         [
-            frame(1, app: "Safari", title: "Release notes", x: 0.05, y: 0.14, w: 0.41, h: 0.35,
+            frame(1, app: "Safari", title: String(localized: "Release notes"), x: 0.05, y: 0.14, w: 0.41, h: 0.35,
                   focused: true, bundle: "com.apple.Safari"),
             frame(2, app: "Xcode", title: "KatiKati", x: 0.53, y: 0.08, w: 0.40, h: 0.37,
                   bundle: "com.apple.dt.Xcode"),
             frame(3, app: "Terminal", title: "swift test", x: 0.08, y: 0.58, w: 0.37, h: 0.30,
                   bundle: "com.apple.Terminal"),
-            frame(4, app: "Slack", title: "Design", x: 0.52, y: 0.55, w: 0.35, h: 0.31,
+            frame(4, app: "Slack", title: String(localized: "Design"), x: 0.52, y: 0.55, w: 0.35, h: 0.31,
                   state: .minimized, bundle: "com.tinyspeck.slackmacgap")
         ]
     }

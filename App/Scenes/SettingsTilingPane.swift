@@ -806,12 +806,12 @@ struct SettingsMissionControlPane: View {
 
     private var presentationCard: some View {
         SettingsCard(Text("Look & Layout")) {
-            SettingsPickerRow(Text(verbatim: "Appearance"), selection: bind(\.presentation.appearance)) {
+            SettingsPickerRow(Text("Appearance"), selection: bind(\.presentation.appearance)) {
                 ForEach(MissionControlAppearance.allCases, id: \.self) {
-                    Text(verbatim: $0.label).tag($0)
+                    Text($0.label).tag($0)
                 }
             }
-            SettingsNote(Text(verbatim: "Traffic Light is the default: colourful category accents, real app names and window titles, and red/yellow/green action dots, with the border overlay off. Colourful Everything turns the borders up; Liquid Glass and Paper are alternative materials."))
+            SettingsNote(Text("Traffic Light is the default: colourful category accents, real app names and window titles, and red/yellow/green action dots, with the border overlay off. Colourful Everything turns the borders up; Liquid Glass and Paper are alternative materials."))
             SettingsDivider()
             SettingsSliderRow(
                 Text("Border width"),
@@ -864,13 +864,13 @@ struct SettingsMissionControlPane: View {
             SettingsRowPair {
                 SettingsPickerRow(Text("Space title position"), selection: bind(\.presentation.spaceTitlePlacement)) {
                     ForEach(MissionControlPlacement.allCases, id: \.self) {
-                        Text(verbatim: $0.rawValue.capitalized).tag($0)
+                        Text($0.label).tag($0)
                     }
                 }
             } right: {
                 SettingsPickerRow(Text("Badge position"), selection: bind(\.presentation.badgePlacement)) {
                     ForEach(MissionControlPlacement.allCases, id: \.self) {
-                        Text(verbatim: $0.rawValue.capitalized).tag($0)
+                        Text($0.label).tag($0)
                     }
                 }
             }
@@ -907,13 +907,13 @@ struct SettingsMissionControlPane: View {
                 SettingsRowPair {
                     SettingsPickerRow(Text("Focus border"), selection: bind(\.framing.focusStyle)) {
                         ForEach(MissionControlBorderStyle.allCases, id: \.self) {
-                            Text(verbatim: $0.rawValue.capitalized).tag($0)
+                            Text($0.label).tag($0)
                         }
                     }
                 } right: {
                     SettingsPickerRow(Text("Hover border"), selection: bind(\.framing.hoverStyle)) {
                         ForEach(MissionControlBorderStyle.allCases, id: \.self) {
-                            Text(verbatim: $0.rawValue.capitalized).tag($0)
+                            Text($0.label).tag($0)
                         }
                     }
                 }
@@ -922,7 +922,7 @@ struct SettingsMissionControlPane: View {
                 if configuration.framing.showsGroupFrame {
                     SettingsPickerRow(Text("Group border"), selection: bind(\.framing.groupStyle)) {
                         ForEach(MissionControlBorderStyle.allCases, id: \.self) {
-                            Text(verbatim: $0.rawValue.capitalized).tag($0)
+                            Text($0.label).tag($0)
                         }
                     }
                 }
@@ -930,7 +930,7 @@ struct SettingsMissionControlPane: View {
                 Text("Window state borders")
                     .font(.subheadline)
                 ForEach(MissionControlWindowState.allCases, id: \.self) { state in
-                    SettingsRow(Text(verbatim: state.rawValue.capitalized)) {
+                    SettingsRow(Text(state.label)) {
                         HStack(spacing: 8) {
                             Picker(selection: Binding(
                                 get: { configuration.framing.stateStyles[state] ?? .none },
@@ -940,10 +940,10 @@ struct SettingsMissionControlPane: View {
                                 }
                             )) {
                                 ForEach(MissionControlBorderStyle.allCases, id: \.self) {
-                                    Text(verbatim: $0.rawValue.capitalized).tag($0)
+                                    Text($0.label).tag($0)
                                 }
                             } label: {
-                                Text(verbatim: state.rawValue.capitalized)
+                                Text(state.label)
                             }
                             .labelsHidden()
                             .pickerStyle(.menu)
@@ -954,7 +954,7 @@ struct SettingsMissionControlPane: View {
                                     save()
                                 }
                             ), supportsOpacity: false) {
-                                Text(verbatim: state.rawValue.capitalized)
+                                Text(state.label)
                             }
                             .labelsHidden()
                             .frame(width: 44)
@@ -979,7 +979,7 @@ struct SettingsMissionControlPane: View {
                 Text("Categories")
                     .font(.subheadline)
                 ForEach(MissionControlAppCategory.allCases, id: \.self) { category in
-                    SettingsRow(Text(verbatim: category.rawValue.capitalized)) {
+                    SettingsRow(Text(category.label)) {
                         ColorPicker(
                             selection: Binding(
                                 get: { Color(mission: colour(for: category)) },
@@ -989,7 +989,7 @@ struct SettingsMissionControlPane: View {
                             ),
                             supportsOpacity: false
                         ) {
-                            Text(verbatim: category.rawValue.capitalized)
+                            Text(category.label)
                         }
                         .labelsHidden()
                     }
@@ -1094,7 +1094,7 @@ struct SettingsMissionControlPane: View {
     private func ruleLabel(_ rule: MissionControlColorRule) -> String {
         switch rule.match {
         case .bundleID(let id): return id
-        case .category(let category): return category.rawValue.capitalized
+        case .category(let category): return category.label
         }
     }
 
@@ -1135,7 +1135,7 @@ struct SettingsMissionControlPane: View {
                                 save()
                             }
                         )) {
-                            Text(verbatim: modifier.rawValue.capitalized)
+                            Text(modifier.label)
                         }
                         .toggleStyle(.checkbox)
                     }
@@ -1163,13 +1163,13 @@ struct SettingsMissionControlPane: View {
             SettingsRowPair {
                 SettingsPickerRow(Text("Right-click action"), selection: bind(\.actions.mouse.rightClick)) {
                     ForEach(MissionControlMouseBindings.Binding.allCases, id: \.self) {
-                        Text(verbatim: $0.rawValue.capitalized).tag($0)
+                        Text($0.label).tag($0)
                     }
                 }
             } right: {
                 SettingsPickerRow(Text("Middle-click action"), selection: bind(\.actions.mouse.middleClick)) {
                     ForEach(MissionControlMouseBindings.Binding.allCases, id: \.self) {
-                        Text(verbatim: $0.rawValue.capitalized).tag($0)
+                        Text($0.label).tag($0)
                     }
                 }
             }
