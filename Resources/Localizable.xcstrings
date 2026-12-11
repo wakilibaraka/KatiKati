@@ -245577,6 +245577,74 @@
           }
         }
       }
+    },
+    "Smart Home: Cozy": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Smart Home: Gemütlich" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Smart Home: Cozy" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Acogedor" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Acogedor" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Maison connectée : Cosy" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Casa smart: Accogliente" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "スマートホーム: くつろぎ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "스마트 홈: 아늑함" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Aconchego" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Aconchego" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "智能家居：温馨" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "智慧家庭：溫馨" } }
+      }
+    },
+    "Smart Home: Movie": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Smart Home: Kino" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Smart Home: Movie" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Cine" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Cine" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Maison connectée : Cinéma" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Casa smart: Film" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "スマートホーム: 映画" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "스마트 홈: 영화" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Filme" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Filme" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "智能家居：影院" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "智慧家庭：劇院" } }
+      }
+    },
+    "Smart Home: Night": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Smart Home: Nacht" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Smart Home: Night" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Noche" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Noche" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Maison connectée : Nuit" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Casa smart: Notte" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "スマートホーム: ナイト" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "스마트 홈: 밤" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Noite" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Noite" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "智能家居：夜间" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "智慧家庭：夜間" } }
+      }
+    },
+    "Smart Home: All Off": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Smart Home: Alles aus" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Smart Home: All Off" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Todo apagado" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Todo apagado" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Maison connectée : Tout éteindre" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Casa smart: Tutto spento" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "スマートホーム: すべてオフ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "스마트 홈: 모두 끄기" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Desligar Tudo" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Desligar Tudo" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "智能家居：全部关闭" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "智慧家庭：全部關閉" } }
+      }
     }
   },
   "version": "1.0"
