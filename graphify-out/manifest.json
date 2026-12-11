@@ -690,10 +690,10 @@
     "semantic_hash": "565528f0a1a62edb99474dfa8ac5ba55"
   },
   "App/Scenes/ChipBadgeView.swift": {
-    "mtime": 1796063850.2997055,
-    "seen": 1796236617.6518981,
-    "ast_hash": "f20460af106611fc7de2b69941fbc5b3",
-    "semantic_hash": "f20460af106611fc7de2b69941fbc5b3"
+    "mtime": 1796985973.8461854,
+    "seen": 1796986006.747479,
+    "ast_hash": "6db9dbf6a4aba13efcd59fbcaedc76bc",
+    "semantic_hash": ""
   },
   "App/Scenes/ChipPanel/ChipPanelModel.swift": {
     "mtime": 1795583814.1954713,
