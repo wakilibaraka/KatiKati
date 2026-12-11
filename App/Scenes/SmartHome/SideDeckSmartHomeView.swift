@@ -252,6 +252,14 @@ struct SideDeckSmartHomeView: View {
                     .font(.system(size: 11, weight: .medium))
                     .lineLimit(1)
 
+                if device.kind == .airConditioner, let climate = device.state.climateReadout {
+                    Text(verbatim: climate)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
+
                 Spacer(minLength: 0)
 
                 if device.kind == .airConditioner {

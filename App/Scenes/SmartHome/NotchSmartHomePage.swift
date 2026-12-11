@@ -27,6 +27,7 @@ struct NotchSmartHomePage: View {
                 scenes
                 if let light = primaryLight { lightControl(light) }
                 if let ac = primaryAC { acControl(ac) }
+                if let banner = connectionBanner { banner }
                 Spacer(minLength: 0)
                 openDeck
             }
@@ -133,8 +134,41 @@ struct NotchSmartHomePage: View {
             .labelsHidden()
             .controlSize(.mini)
 
+            if let climate = ac.state.climateReadout {
+                Text(verbatim: climate)
+                    .font(.system(size: 10, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(.white.opacity(0.55))
+                    .lineLimit(1)
+                    .accessibilityIdentifier("NotchSmartHomeACClimate")
+            }
+
             Spacer(minLength: 0)
         }
+    }
+
+    private var connectionBanner: AnyView? {
+        let failed = store.failedConnections
+        guard !failed.isEmpty || store.lastError != nil else { return nil }
+        let names = failed.map(\.id.title).joined(separator: ", ")
+        let summary = failed.isEmpty ? (store.lastError ?? "") : names
+        return AnyView(
+            Button {
+                AppDelegate.shared?.showSideDeck(.home)
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.orange.opacity(0.9))
+                    Text(verbatim: summary)
+                        .font(.system(size: 9.5, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.65))
+                        .lineLimit(1)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("NotchSmartHomeConnectionAlert")
+        )
     }
 
     private var openDeck: some View {

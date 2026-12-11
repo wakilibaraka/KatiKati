@@ -68,6 +68,8 @@ final class HomeAssistantProvider: SmartHomeProvider, @unchecked Sendable {
             } else if entity.hasPrefix("climate.") {
                 let match = SmartHomePlanMatcher.match(kind: .airConditioner, name: name, id: entity, plan: plan)
                 let target = (attributes["temperature"] as? NSNumber)?.doubleValue ?? 22
+                let current = (attributes["current_temperature"] as? NSNumber)?.doubleValue
+                let humidity = (attributes["current_humidity"] as? NSNumber)?.doubleValue
                 found.append(SmartHomeDevice(
                     id: "ha:" + entity, planID: match.planID, name: match.planName ?? name,
                     roomID: match.roomID, kind: .airConditioner, capabilities: [.temperature],
@@ -75,7 +77,9 @@ final class HomeAssistantProvider: SmartHomeProvider, @unchecked Sendable {
                                                 || (state["state"] as? String) == "heat"
                                                 || (state["state"] as? String) == "heat_cool",
                                                 brightness: 1, colorHex: nil,
-                                                targetTemperature: target, currentTemperature: nil),
+                                                targetTemperature: target,
+                                                currentTemperature: current,
+                                                currentHumidity: humidity),
                     provider: .homeAssistant, position: match.position))
             }
         }

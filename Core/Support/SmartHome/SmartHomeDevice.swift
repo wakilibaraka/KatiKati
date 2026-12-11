@@ -29,9 +29,24 @@ struct SmartHomeDeviceState: Equatable, Sendable {
     /// Celsius. `targetTemperature` is what the owner asked for, `currentTemperature` what the room reads.
     var targetTemperature: Double = 22
     var currentTemperature: Double?
+    /// Relative humidity percentage (`0...100`) when the sensor reports it.
+    var currentHumidity: Double? = nil
 
     static let off = SmartHomeDeviceState(isOn: false, brightness: 1, colorHex: nil,
-                                          targetTemperature: 22, currentTemperature: nil)
+                                          targetTemperature: 22, currentTemperature: nil,
+                                          currentHumidity: nil)
+
+    /// Ambient climate readout (`"24°"` or `"24° · 52%"`) when the device reports room sensors.
+    var climateReadout: String? {
+        var parts: [String] = []
+        if let temp = currentTemperature {
+            parts.append("\(Int(temp.rounded()))°")
+        }
+        if let humidity = currentHumidity {
+            parts.append("\(Int(humidity.rounded()))%")
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
 
     /// A one-line summary for a collapsed pill, without a view.
     func summary(kind: SmartHomeDeviceKind) -> String? {

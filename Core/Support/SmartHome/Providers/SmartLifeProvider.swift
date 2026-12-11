@@ -73,11 +73,15 @@ final class SmartLifeProvider: SmartHomeProvider, @unchecked Sendable {
             if isAC {
                 let target = (codes["temp_set"] as? NSNumber)?.doubleValue ?? 22
                 let current = (codes["temp_current"] as? NSNumber)?.doubleValue
+                let humidity = (codes["humidity_value"] as? NSNumber)?.doubleValue
+                    ?? (codes["va_humidity"] as? NSNumber)?.doubleValue
                 found.append(SmartHomeDevice(
                     id: "tuya:" + identifier, planID: match.planID, name: match.planName ?? name,
                     roomID: match.roomID, kind: .airConditioner, capabilities: [.temperature],
                     state: SmartHomeDeviceState(isOn: power, brightness: 1, colorHex: nil,
-                                                targetTemperature: target / 10, currentTemperature: current.map { $0 / 10 }),
+                                                targetTemperature: target / 10,
+                                                currentTemperature: current.map { $0 / 10 },
+                                                currentHumidity: humidity),
                     provider: .smartLife, position: match.position))
             } else {
                 let raw = (codes["bright_value_v2"] as? NSNumber)?.doubleValue

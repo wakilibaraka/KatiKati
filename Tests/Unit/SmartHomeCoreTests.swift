@@ -275,4 +275,30 @@ final class SmartHomeCoreTests: XCTestCase {
         defer { defaults?.removePersistentDomain(forName: suite) }
         XCTAssertEqual(defaults?.object(forKey: SmartHomePillPreferences.enabledKey) as? Bool, nil)
     }
+
+    // MARK: - Climate readout & connection health (SH-1)
+
+    func testClimateReadoutFormatsTemperatureAndHumidity() {
+        var state = SmartHomeDeviceState.off
+        XCTAssertNil(state.climateReadout)
+        state.currentTemperature = 23.6
+        XCTAssertEqual(state.climateReadout, "24°")
+        state.currentHumidity = 51.4
+        XCTAssertEqual(state.climateReadout, "24° · 51%")
+        state.currentTemperature = nil
+        XCTAssertEqual(state.climateReadout, "51%")
+    }
+
+    func testFailedConnectionsSummarizesOnlyFailedProvidersInOrder() {
+        let map: [SmartHomeProviderID: SmartHomeConnectionState] = [
+            .simulated: .simulated,
+            .philipsHue: .connected,
+            .homeAssistant: .failed("Timeout"),
+            .homebridge: .notConfigured,
+            .smartLife: .failed("Auth")
+        ]
+        let failed = SmartHomeStore.failedConnections(in: map)
+        XCTAssertEqual(failed.map(\.id), [.homeAssistant, .smartLife])
+        XCTAssertEqual(failed.map(\.message), ["Timeout", "Auth"])
+    }
 }

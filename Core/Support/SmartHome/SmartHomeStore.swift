@@ -105,6 +105,20 @@ final class SmartHomeStore: ObservableObject {
     /// Lamps and ACs that are on, for a collapsed status pill. Empty means "nothing to say".
     var activeDevices: [SmartHomeDevice] { devices.filter(\.state.isOn) }
 
+    /// Providers currently in a `.failed` state, sorted deterministically for quiet notch/deck banners.
+    nonisolated static func failedConnections(
+        in connections: [SmartHomeProviderID: SmartHomeConnectionState]
+    ) -> [(id: SmartHomeProviderID, message: String)] {
+        SmartHomeProviderID.allCases.compactMap { id in
+            guard case .failed(let message) = connections[id] else { return nil }
+            return (id: id, message: message)
+        }
+    }
+
+    var failedConnections: [(id: SmartHomeProviderID, message: String)] {
+        Self.failedConnections(in: connections)
+    }
+
     // MARK: - Refreshing
 
     /// Asks every configured backend once, in parallel, and keeps the last good states for one that
