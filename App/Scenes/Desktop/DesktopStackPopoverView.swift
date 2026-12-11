@@ -142,13 +142,6 @@ struct DesktopStackPopoverView: View {
         let manualID = stack.manualStackID
         let callbacks = DesktopFileMenuCallbacks(
             onQuickLook: { onQuickLook($0) },
-            onRename: { target in
-                DesktopFileOperations.open([directoryURL])
-                _ = target
-            },
-            onNewFolder: {},
-            onCut: { _ in },
-            onPaste: {},
             onTrash: { urls in
                 switch DesktopFileOperations.moveToTrash(urls) {
                 case .trashed:

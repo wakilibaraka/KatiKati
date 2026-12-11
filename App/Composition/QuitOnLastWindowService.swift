@@ -88,7 +88,8 @@ final class QuitOnLastWindowService: ObservableObject {
     }
 
     private func updateIdleTimer() {
-        guard !workspaceObservers.isEmpty, idleThresholdSeconds > 0 else {
+        let hasPerAppTimeout = !IdleAppAutoQuitPolicy.parsePerAppRules(idlePerAppRaw).timeouts.isEmpty
+        guard !workspaceObservers.isEmpty, idleThresholdSeconds > 0 || hasPerAppTimeout else {
             idleTimer?.invalidate()
             idleTimer = nil
             return
@@ -188,16 +189,18 @@ final class QuitOnLastWindowService: ObservableObject {
     }
 
     func setIdleAction(_ action: IdleAppAction?, for bundleID: String) {
-        var map = IdleAppAutoQuitPolicy.parsePerAppActions(idlePerAppRaw)
+        var parsed = IdleAppAutoQuitPolicy.parsePerAppRules(idlePerAppRaw)
         if let action, action != .off {
-            map[bundleID] = action
+            parsed.actions[bundleID] = action
         } else {
-            map.removeValue(forKey: bundleID)
+            parsed.actions.removeValue(forKey: bundleID)
+            parsed.timeouts.removeValue(forKey: bundleID)
         }
-        let serialized = IdleAppAutoQuitPolicy.serializePerAppActions(map)
+        let serialized = IdleAppAutoQuitPolicy.serializePerAppRules(actions: parsed.actions, timeouts: parsed.timeouts)
         guard serialized != idlePerAppRaw else { return }
         idlePerAppRaw = serialized
         UserDefaults.standard.set(serialized, forKey: IdleAppAutoQuitPolicy.perAppActionsKey)
+        updateIdleTimer()
     }
 
     // MARK: idle & heavy app management (Leaf + Quitter)
@@ -205,14 +208,15 @@ final class QuitOnLastWindowService: ObservableObject {
     func evaluateIdleApps(now: Date = Date(), isPlayingMedia: Bool? = nil, isAgentWorking: Bool? = nil) {
         let threshold = idleThresholdSeconds
         let minBytes = UInt64(max(0, idleMinMemoryMB)) * 1024 * 1024
-        let perApp = IdleAppAutoQuitPolicy.parsePerAppActions(idlePerAppRaw)
+        let parsed = IdleAppAutoQuitPolicy.parsePerAppRules(idlePerAppRaw)
         idlePolicy = IdleAppAutoQuitPolicy(
             idleThresholdSeconds: threshold,
             defaultAction: idleAction,
             minMemoryBytes: minBytes,
-            perAppActions: perApp
+            perAppActions: parsed.actions,
+            perAppTimeouts: parsed.timeouts
         )
-        guard threshold > 0 else { return }
+        guard threshold > 0 || !parsed.timeouts.isEmpty else { return }
 
         let mediaOrCallActive = isPlayingMedia ?? (PrivacyUseProbe.microphoneInUse() || PrivacyUseProbe.cameraInUse())
         let agentWorking = isAgentWorking ?? (AgentUsageService.shared.snapshot.activeTurn?.isActive == true)

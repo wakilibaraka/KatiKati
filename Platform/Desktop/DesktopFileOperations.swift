@@ -26,10 +26,10 @@ enum DesktopTrashResult: Equatable, Sendable {
 
 struct DesktopFileMenuCallbacks {
     var onQuickLook: ([URL]) -> Void
-    var onRename: (URL) -> Void
-    var onNewFolder: () -> Void
-    var onCut: ([URL]) -> Void
-    var onPaste: () -> Void
+    var onRename: ((URL) -> Void)? = nil
+    var onNewFolder: (() -> Void)? = nil
+    var onCut: (([URL]) -> Void)? = nil
+    var onPaste: (() -> Void)? = nil
     var onTrash: ([URL]) -> Void
     var onCompress: ([URL]) -> Void
     var onExtract: (URL) -> Void
@@ -266,11 +266,15 @@ enum DesktopFileOperations {
         let canPaste = hasCutItems || !readPasteboardURLs().isEmpty
 
         if urls.isEmpty {
-            menu.addItem(DesktopMenuItem(title: String(localized: "New Folder"), systemSymbol: "folder.badge.plus", actionBlock: callbacks.onNewFolder))
-            if canPaste {
-                menu.addItem(DesktopMenuItem(title: String(localized: "Paste"), systemSymbol: "doc.on.clipboard", actionBlock: callbacks.onPaste))
+            if let onNewFolder = callbacks.onNewFolder {
+                menu.addItem(DesktopMenuItem(title: String(localized: "New Folder"), systemSymbol: "folder.badge.plus", actionBlock: onNewFolder))
             }
-            menu.addItem(.separator())
+            if canPaste, let onPaste = callbacks.onPaste {
+                menu.addItem(DesktopMenuItem(title: String(localized: "Paste"), systemSymbol: "doc.on.clipboard", actionBlock: onPaste))
+            }
+            if callbacks.onNewFolder != nil || (canPaste && callbacks.onPaste != nil) {
+                menu.addItem(.separator())
+            }
             menu.addItem(DesktopMenuItem(title: String(localized: "Show in Finder"), systemSymbol: "folder") {
                 NSWorkspace.shared.activateFileViewerSelecting([directory])
             })
@@ -285,20 +289,24 @@ enum DesktopFileOperations {
         })
         menu.addItem(.separator())
 
-        if urls.count == 1, let single = urls.first {
-            menu.addItem(DesktopMenuItem(title: String(localized: "Rename"), systemSymbol: "pencil") { callbacks.onRename(single) })
+        if urls.count == 1, let single = urls.first, let onRename = callbacks.onRename {
+            menu.addItem(DesktopMenuItem(title: String(localized: "Rename"), systemSymbol: "pencil") { onRename(single) })
         }
         menu.addItem(DesktopMenuItem(title: String(localized: "Copy"), systemSymbol: "doc.on.doc") { copyToPasteboard(urls) })
-        menu.addItem(DesktopMenuItem(title: String(localized: "Cut"), systemSymbol: "scissors") { callbacks.onCut(urls) })
-        if canPaste {
-            menu.addItem(DesktopMenuItem(title: String(localized: "Paste"), systemSymbol: "doc.on.clipboard", actionBlock: callbacks.onPaste))
+        if let onCut = callbacks.onCut {
+            menu.addItem(DesktopMenuItem(title: String(localized: "Cut"), systemSymbol: "scissors") { onCut(urls) })
+        }
+        if canPaste, let onPaste = callbacks.onPaste {
+            menu.addItem(DesktopMenuItem(title: String(localized: "Paste"), systemSymbol: "doc.on.clipboard", actionBlock: onPaste))
         }
         menu.addItem(DesktopMenuItem(title: String(localized: "Copy Path"), systemSymbol: "link") {
             let pb = NSPasteboard.general
             pb.clearContents()
             pb.setString(urls.map(\.path).joined(separator: "\n"), forType: .string)
         })
-        menu.addItem(DesktopMenuItem(title: String(localized: "New Folder"), systemSymbol: "folder.badge.plus", actionBlock: callbacks.onNewFolder))
+        if let onNewFolder = callbacks.onNewFolder {
+            menu.addItem(DesktopMenuItem(title: String(localized: "New Folder"), systemSymbol: "folder.badge.plus", actionBlock: onNewFolder))
+        }
         menu.addItem(.separator())
 
         if urls.count == 1, let single = urls.first, single.pathExtension.lowercased() == "zip" {

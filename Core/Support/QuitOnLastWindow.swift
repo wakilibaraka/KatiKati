@@ -245,17 +245,20 @@ struct IdleAppAutoQuitPolicy: Equatable, Sendable {
     var defaultAction: IdleAppAction
     var minMemoryBytes: UInt64
     var perAppActions: [String: IdleAppAction]
+    var perAppTimeouts: [String: TimeInterval]
 
     init(
         idleThresholdSeconds: TimeInterval = 0,
         defaultAction: IdleAppAction = .quit,
         minMemoryBytes: UInt64 = 0,
-        perAppActions: [String: IdleAppAction] = [:]
+        perAppActions: [String: IdleAppAction] = [:],
+        perAppTimeouts: [String: TimeInterval] = [:]
     ) {
         self.idleThresholdSeconds = idleThresholdSeconds
         self.defaultAction = defaultAction
         self.minMemoryBytes = minMemoryBytes
         self.perAppActions = perAppActions
+        self.perAppTimeouts = perAppTimeouts
     }
 
     static func isEligible(bundleID: String?) -> Bool {
@@ -273,13 +276,14 @@ struct IdleAppAutoQuitPolicy: Equatable, Sendable {
         isPlayingMedia: Bool = false,
         isAgentWorking: Bool = false
     ) -> IdleAppAction? {
-        guard idleThresholdSeconds > 0 else { return nil }
         guard Self.isEligible(bundleID: bundleID), let bundleID else { return nil }
         guard !isPlayingMedia && !isAgentWorking else { return nil }
 
+        let threshold = perAppTimeouts[bundleID] ?? idleThresholdSeconds
+        guard threshold > 0 else { return nil }
         let effective = perAppActions[bundleID] ?? defaultAction
         guard effective != .off, effective != .keep else { return nil }
-        guard idleDuration >= idleThresholdSeconds else { return nil }
+        guard idleDuration >= threshold else { return nil }
         if minMemoryBytes > 0, memoryBytes < minMemoryBytes { return nil }
         return effective
     }
@@ -299,21 +303,38 @@ struct IdleAppAutoQuitPolicy: Equatable, Sendable {
     }
 
     static func parsePerAppActions(_ raw: String) -> [String: IdleAppAction] {
-        var result: [String: IdleAppAction] = [:]
+        parsePerAppRules(raw).actions
+    }
+
+    static func parsePerAppRules(_ raw: String) -> (actions: [String: IdleAppAction], timeouts: [String: TimeInterval]) {
+        var actions: [String: IdleAppAction] = [:]
+        var timeouts: [String: TimeInterval] = [:]
         for entry in raw.split(separator: ",") {
             let parts = entry.trimmingCharacters(in: .whitespaces).split(separator: "=", maxSplits: 1)
             guard parts.count == 2 else { continue }
             let id = String(parts[0]).trimmingCharacters(in: .whitespaces)
-            if let action = IdleAppAction(rawValue: String(parts[1]).trimmingCharacters(in: .whitespaces)) {
-                result[id] = action
+            let rhs = String(parts[1]).trimmingCharacters(in: .whitespaces).split(separator: ":", maxSplits: 1)
+            guard let actionRaw = rhs.first,
+                  let action = IdleAppAction(rawValue: String(actionRaw).trimmingCharacters(in: .whitespaces)) else { continue }
+            actions[id] = action
+            if rhs.count == 2, let minutes = Double(rhs[1].trimmingCharacters(in: .whitespaces)), minutes > 0 {
+                timeouts[id] = minutes * 60
             }
         }
-        return result
+        return (actions, timeouts)
     }
 
     static func serializePerAppActions(_ map: [String: IdleAppAction]) -> String {
-        map.keys.sorted().compactMap { key in
-            guard let action = map[key], action != .off else { return nil }
+        serializePerAppRules(actions: map, timeouts: [:])
+    }
+
+    static func serializePerAppRules(actions: [String: IdleAppAction], timeouts: [String: TimeInterval]) -> String {
+        actions.keys.sorted().compactMap { key in
+            guard let action = actions[key], action != .off else { return nil }
+            if let seconds = timeouts[key], seconds > 0 {
+                let minutes = max(1, Int((seconds / 60).rounded()))
+                return "\(key)=\(action.rawValue):\(minutes)"
+            }
             return "\(key)=\(action.rawValue)"
         }.joined(separator: ", ")
     }

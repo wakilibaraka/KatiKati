@@ -652,7 +652,11 @@ final class KeyGuardService: ObservableObject {
         guard isSnippetExpansionEnabled, !IsSecureEventInputEnabled(), CGPreflightPostEventAccess() else { return }
         let pasteboard = NSPasteboard.general
         let priorClipboard = pasteboard.string(forType: .string) ?? ""
+        let priorItems: [[(NSPasteboard.PasteboardType, Data)]] = (pasteboard.pasteboardItems ?? []).map { item in
+            item.types.compactMap { type in item.data(forType: type).map { (type, $0) } }
+        }
         let expanded = SnippetVariableExpander.expand(expansion.replacement, clipboard: priorClipboard)
+        ClipboardMonitor.active?.ignoreNextCopy()
         pasteboard.clearContents()
         pasteboard.setString(expanded.text, forType: .string)
         let ours = pasteboard.changeCount
@@ -670,6 +674,20 @@ final class KeyGuardService: ObservableObject {
                                 MainActor.assumeIsolated {
                                     self?.postKey(123, times: expanded.cursorLeftArrows)
                                 }
+                            }
+                        }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
+                            MainActor.assumeIsolated {
+                                guard pasteboard.changeCount == ours else { return }
+                                pasteboard.clearContents()
+                                let restored = priorItems.compactMap { entries -> NSPasteboardItem? in
+                                    guard !entries.isEmpty else { return nil }
+                                    let item = NSPasteboardItem()
+                                    for (type, data) in entries { item.setData(data, forType: type) }
+                                    return item
+                                }
+                                if !restored.isEmpty { pasteboard.writeObjects(restored) }
+                                ClipboardMonitor.active?.syncPasteboardChangeCount()
                             }
                         }
                     }
