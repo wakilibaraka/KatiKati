@@ -1662,9 +1662,9 @@
     "semantic_hash": "6a5aa4ecc15fe542fd7f6c50a9e18a16"
   },
   "Core/Support/DebugSwitch.swift": {
-    "mtime": 1796519928.6064172,
-    "seen": 1796521380.861022,
-    "ast_hash": "7ac202e76cff433e1f4f8abef8ba0a12",
+    "mtime": 1796986386.331085,
+    "seen": 1796986445.378798,
+    "ast_hash": "4bde655945a427126f7e4589b29edb28",
     "semantic_hash": ""
   },
   "Core/Support/DeckGeometry.swift": {
@@ -7997,16 +7997,16 @@
     "semantic_hash": "aaf0e81dccf39e893f4cd8ef730d87a7"
   },
   "Scripts/live_check_tiling_presets.py": {
-    "mtime": 1795289627.5246167,
-    "seen": 1796236617.653385,
-    "ast_hash": "76cd564fc62ce0d44b77e43dc43c4ce3",
-    "semantic_hash": "76cd564fc62ce0d44b77e43dc43c4ce3"
+    "mtime": 1796986369.5959303,
+    "seen": 1796986445.379157,
+    "ast_hash": "cf3e4f1281235d684ff2aecf9865054a",
+    "semantic_hash": ""
   },
   "Scripts/live_check_wallpapers.py": {
-    "mtime": 1796000338.2495503,
-    "seen": 1796236617.653387,
-    "ast_hash": "ff8278fcb2373888375fb27a30d0be2c",
-    "semantic_hash": "ff8278fcb2373888375fb27a30d0be2c"
+    "mtime": 1796986369.3773446,
+    "seen": 1796986445.379158,
+    "ast_hash": "cfdf1b1ef2f11dce35bf8de225bbb342",
+    "semantic_hash": ""
   },
   "Docs/MissionControlResearch.md": {
     "mtime": 1795308454.5490286,
@@ -8075,10 +8075,10 @@
     "semantic_hash": "aba21168650bc70ac9a306b22d134036"
   },
   "Scripts/live_check_input_hygiene.py": {
-    "mtime": 1796042005.5548759,
-    "seen": 1796236617.653376,
-    "ast_hash": "9533a862103d9f2c4a88073f62839566",
-    "semantic_hash": "9533a862103d9f2c4a88073f62839566"
+    "mtime": 1796986369.557491,
+    "seen": 1796986445.3791518,
+    "ast_hash": "5e7defd2282082db6a5c516b9177d50f",
+    "semantic_hash": ""
   },
   "Docs/Archive/Planning/evidence/2026-11-25-control-center/01-settings-control-center.png": {
     "mtime": 1795569337.2902777,
@@ -8795,10 +8795,10 @@
     "semantic_hash": "211f2a1ebf437d5230f97251f821301f"
   },
   "Scripts/live_check_dock_layout.py": {
-    "mtime": 1795623218.972115,
-    "seen": 1796236617.6533709,
-    "ast_hash": "18db8190ecc5d47837581bfb1fd41cfa",
-    "semantic_hash": "18db8190ecc5d47837581bfb1fd41cfa"
+    "mtime": 1796986369.5115125,
+    "seen": 1796986445.3791502,
+    "ast_hash": "c388f8a397b477bb223b46d004e5222c",
+    "semantic_hash": ""
   },
   "Scripts/live_check_side_deck.py": {
     "mtime": 1796519248.1148775,
@@ -9575,10 +9575,10 @@
     "semantic_hash": ""
   },
   "Scripts/live_check_launcher.py": {
-    "mtime": 1795782255.7932236,
-    "seen": 1796236617.653378,
-    "ast_hash": "100d2c7cc4211753e32e21b4ef9ac496",
-    "semantic_hash": "100d2c7cc4211753e32e21b4ef9ac496"
+    "mtime": 1796986369.634162,
+    "seen": 1796986445.379153,
+    "ast_hash": "5fa0ee416334f3033fc2c6e3fd0a6449",
+    "semantic_hash": ""
   },
   "App/Scenes/DateCalculatorView.swift": {
     "mtime": 1795803954.5818887,
@@ -9761,9 +9761,9 @@
     "semantic_hash": ""
   },
   "Docs/SETTINGS_TAXONOMY.md": {
-    "mtime": 1796048296.212804,
-    "seen": 1796236617.655066,
-    "ast_hash": "170470b3cee066c1ee3e5ee9bce54f3b",
+    "mtime": 1796986386.4396255,
+    "seen": 1796986445.379812,
+    "ast_hash": "333b1728013eb417f94edb3f62236a6d",
     "semantic_hash": ""
   },
   "Core/Support/Desktop/DesktopDockClearance.swift": {
@@ -9977,9 +9977,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/FUNNOTCH_PRESET_PLAN.md": {
-    "mtime": 1796212754.054601,
-    "seen": 1796236617.655031,
-    "ast_hash": "bb271c4fcea501ed762c3152d5cc0fdf",
+    "mtime": 1796986386.5700605,
+    "seen": 1796986445.3797839,
+    "ast_hash": "e07e4dffb6fea4c54feda71f8eca226e",
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_NOTCH_PRESETS_PLAN.md": {
@@ -11789,9 +11789,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/SIDEDECK_VIVID_REDESIGN_PLAN.md": {
-    "mtime": 1796341553.8267634,
-    "seen": 1796341599.244848,
-    "ast_hash": "763d6999408eced731c1163e7aa8b970",
+    "mtime": 1796986386.65921,
+    "seen": 1796986445.379806,
+    "ast_hash": "c139d8fc2e7edb5d9c9c1f3b897f3a87",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/SideDeckPageSkeleton.swift": {
@@ -11915,9 +11915,9 @@
     "semantic_hash": ""
   },
   "Scripts/live_check_smart_home.py": {
-    "mtime": 1796521350.5196974,
-    "seen": 1796521380.861571,
-    "ast_hash": "f50c3b862669255a38fbe159726b1830",
+    "mtime": 1796986369.4392276,
+    "seen": 1796986445.379155,
+    "ast_hash": "34c10e443e4b4012a2907232f7658301",
     "semantic_hash": ""
   },
   "Tests/Unit/SmartHomeCoreTests.swift": {
@@ -11939,9 +11939,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/THAW_NOTCH_HYBRID_PLAN.md": {
-    "mtime": 1796937482.2702599,
-    "seen": 1796937556.263205,
-    "ast_hash": "56f78eab1b5f926c3b390713607327db",
+    "mtime": 1796986386.6186779,
+    "seen": 1796986445.379808,
+    "ast_hash": "d07daa3f6d36d16f706a23f8b5705c5b",
     "semantic_hash": ""
   },
   "App/Scenes/MenuBarThawSettingsBlock.swift": {
