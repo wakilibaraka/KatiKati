@@ -87419,7 +87419,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free space"
+            "value": "Espacio libre"
           }
         },
         "fr": {
@@ -93036,7 +93036,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Habit Streak"
+            "value": "Racha de hábitos"
           }
         },
         "fr": {
@@ -93113,7 +93113,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Habit Streak: today's habits with a one-click check-off and the streak count."
+            "value": "Racha de hábitos: los hábitos de hoy con un clic para marcarlos y el contador de racha."
           }
         },
         "fr": {
@@ -106377,7 +106377,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep Awake: one tap for 15 minutes, an hour or off, with the countdown on the tile."
+            "value": "Mantener despierto: un toque para 15 minutos, una hora o apagado, con la cuenta regresiva."
           }
         },
         "fr": {
@@ -131962,7 +131962,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "No habits yet"
+            "value": "Aún no hay hábitos"
           }
         },
         "fr": {
@@ -202755,7 +202755,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Storage: free space at rest, live download speed while a transfer runs."
+            "value": "Almacenamiento: espacio libre en reposo, velocidad de descarga en vivo durante una transferencia."
           }
         },
         "fr": {
@@ -210302,8 +210302,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "Das Dock wendet noch eine vorherige Änderung an. Versuche es danach erneut."
           }
         },
         "en": {
@@ -210314,38 +210314,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "El Dock está aplicando un cambio anterior. Inténtalo de nuevo cuando termine."
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "El Dock está aplicando un cambio anterior. Inténtalo de nuevo cuando termine."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "Le Dock applique une modification précédente. Réessayez une fois terminée."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "Il Dock sta applicando una modifica precedente. Riprova al termine."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "Dock が前の変更を適用中です。完了してからやり直してください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "Dock이 이전 변경 사항을 적용하고 있습니다. 완료된 후 다시 시도하세요."
           }
         },
         "nl": {
@@ -210356,14 +210356,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "O Dock está aplicando uma alteração anterior. Tente novamente quando terminar."
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "A Dock está a aplicar uma alteração anterior. Tente novamente depois de concluir."
           }
         },
         "ru": {
@@ -210374,14 +210374,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "程序坞正在应用上一项更改，请在完成后重试。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "Dock 正在套用先前的變更，請在完成後再試一次。"
           }
         }
       }
@@ -212353,8 +212353,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "Der Prozess hat sich geändert, während der Dialog geöffnet war."
           }
         },
         "en": {
@@ -212365,38 +212365,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "El proceso cambió mientras el cuadro de diálogo estaba abierto."
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "El proceso cambió mientras el cuadro de diálogo estaba abierto."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "Le processus a changé pendant que la boîte de dialogue était ouverte."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "Il processo è cambiato mentre la finestra di dialogo era aperta."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "ダイアログを開いている間にプロセスが変更されました。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "대화 상자가 열려 있는 동안 프로세스가 변경되었습니다."
           }
         },
         "nl": {
@@ -212407,14 +212407,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "O processo foi alterado enquanto a caixa de diálogo estava aberta."
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "O processo foi alterado enquanto a caixa de diálogo estava aberta."
           }
         },
         "ru": {
@@ -212425,14 +212425,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "对话框打开期间进程已发生更改。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "對話方塊開啟期間程序已變更。"
           }
         }
       }
@@ -214327,8 +214327,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Dieser Prozess ist geschützt oder hat sich bereits geändert."
           }
         },
         "en": {
@@ -214339,38 +214339,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Este proceso está protegido o ya ha cambiado."
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Este proceso está protegido o ya cambió."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Ce processus est protégé ou a déjà changé."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Questo processo è protetto o è già cambiato."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "このプロセスは保護されているか、すでに変更されています。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "이 프로세스는 보호되어 있거나 이미 변경되었습니다."
           }
         },
         "nl": {
@@ -214381,14 +214381,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Este processo está protegido ou já foi alterado."
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Este processo está protegido ou já foi alterado."
           }
         },
         "ru": {
@@ -214399,14 +214399,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "此进程受保护或已发生更改。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "此程序受保護或已變更。"
           }
         }
       }
@@ -232188,8 +232188,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "Fenstervorschauen verwenden Bildschirmaufnahme für Live-Miniaturen."
           }
         },
         "en": {
@@ -232200,38 +232200,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "Las vistas previas de ventanas usan Grabación de pantalla para miniaturas en directo."
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "Las vistas previas de ventanas usan Grabación de pantalla para miniaturas en vivo."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "Les aperçus de fenêtre utilisent l’enregistrement de l’écran pour les vignettes en direct."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "Le anteprime delle finestre usano Registrazione schermo per le miniature in tempo reale."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "ウィンドウプレビューのライブサムネイルには画面収録を使用します。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "창 미리보기는 실시간 축소판에 화면 기록을 사용합니다."
           }
         },
         "nl": {
@@ -232242,14 +232242,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "As pré-visualizações de janelas usam Gravação da Tela para miniaturas ao vivo."
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "As pré-visualizações de janelas usam Gravação do Ecrã para miniaturas em tempo real."
           }
         },
         "ru": {
@@ -232260,14 +232260,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "窗口预览使用屏幕录制权限来生成实时缩略图。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "視窗預覽使用螢幕錄製權限以顯示即時縮圖。"
           }
         }
       }
@@ -233902,7 +233902,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Year Progress"
+            "value": "Progreso del año"
           }
         },
         "fr": {
@@ -233979,7 +233979,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Year Progress: how much of the year and the month have gone, and the days left."
+            "value": "Progreso del año: cuánto del año y del mes han pasado y cuántos días quedan."
           }
         },
         "fr": {
