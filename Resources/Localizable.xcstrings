@@ -168237,101 +168237,6 @@
         }
       }
     },
-    "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        }
-      }
-    },
     "Resets in %dh %dm": {
       "extractionState": "manual",
       "localizations": {
@@ -235051,249 +234956,155 @@
         }
       }
     },
-    "\\(100 - reading.remaining)% used · \\(reading.remaining)% remaining": {
+    "%lld%% used · %lld%% remaining": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining) % genutzt · \\(reading.remaining) % übrig"
+            "value": "%lld %% genutzt · %lld %% übrig"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% used · \\(reading.remaining)% remaining"
+            "value": "%lld%% used · %lld%% remaining"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% usado · \\(reading.remaining)% restante"
+            "value": "%lld%% usado · %lld%% restante"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% usado · \\(reading.remaining)% restante"
+            "value": "%lld%% usado · %lld%% restante"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining) % utilisé · \\(reading.remaining) % restant"
+            "value": "%lld %% utilisé · %lld %% restant"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% usato · \\(reading.remaining)% rimanente"
+            "value": "%lld%% usato · %lld%% rimanente"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% 使用済み · \\(reading.remaining)% 残り"
+            "value": "%lld%% 使用済み · %lld%% 残り"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% 사용됨 · \\(reading.remaining)% 남음"
+            "value": "%lld%% 사용됨 · %lld%% 남음"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% usado · \\(reading.remaining)% restante"
+            "value": "%lld%% usado · %lld%% restante"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% utilizado · \\(reading.remaining)% restante"
+            "value": "%lld%% utilizado · %lld%% restante"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已用 \\(100 - reading.remaining)% · 剩余 \\(reading.remaining)%"
+            "value": "已用 %lld%% · 剩余 %lld%%"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已用 \\(100 - reading.remaining)% · 剩餘 \\(reading.remaining)%"
+            "value": "已用 %lld%% · 剩餘 %lld%%"
           }
         }
       }
     },
-    "\\(reading.pool) · \\(reading.window)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        }
-      }
-    },
-    "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining": {
+    "%@ · %@ used · %@ remaining": {
       "extractionState": "manual",
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
-          }
-        },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ genutzt · %@ übrig"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "value": "%@ · %@ used · %@ remaining"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ usado · %@ restante"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ usado · %@ restante"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ utilisé · %@ restant"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ usato · %@ rimanente"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ 使用済み · %@ 残り"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ 사용됨 · %@ 남음"
           }
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ usado · %@ restante"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ utilizado · %@ restante"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · 已用 %@ · 剩余 %@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · 已用 %@ · 剩餘 %@"
           }
         }
       }

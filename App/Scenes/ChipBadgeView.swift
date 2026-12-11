@@ -1142,8 +1142,9 @@ struct AIQuotaDetails: View {
         if kind == .antigravity {
             if let quota = probe.lastAntigravityQuota {
                 ForEach(Array(quota.readings.enumerated()), id: \.offset) { _, reading in
-                    Text("\(reading.pool) · \(reading.window)")
-                    Text("\(100 - reading.remaining)% used · \(reading.remaining)% remaining")
+                    Text(verbatim: "\(reading.pool) · \(reading.window)")
+                    Text(verbatim: String(format: String(localized: "%lld%% used · %lld%% remaining"),
+                                           100 - reading.remaining, reading.remaining))
                 }
                 Text(quota.date, format: .dateTime.month().day().hour().minute()).foregroundStyle(.secondary)
             }
@@ -1152,9 +1153,11 @@ struct AIQuotaDetails: View {
                 if window.usedPercent.isFinite {
                     let used = LiveIconMetrics.formattedPercentage(window.usedFraction)
                     let remaining = LiveIconMetrics.formattedPercentage(window.remainingFraction)
-                    Text("\(window.kind.rawValue.capitalized) · \(used) used · \(remaining) remaining")
+                    Text(verbatim: String(format: String(localized: "%@ · %@ used · %@ remaining"),
+                                           window.kind.rawValue.capitalized, used, remaining))
                     if let reset = window.resetsAt {
-                        Text("Resets \(reset.formatted(date: .abbreviated, time: .shortened))")
+                        Text(verbatim: String(format: String(localized: "Resets %@"),
+                                               reset.formatted(date: .abbreviated, time: .shortened)))
                             .foregroundStyle(.secondary)
                     }
                 }
