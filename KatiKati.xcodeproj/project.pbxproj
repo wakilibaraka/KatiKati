@@ -38,7 +38,7 @@
 		A0000000000000000000B101 /* PeekHold.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000000B100 /* PeekHold.swift */; };
 		A0000000000000000001F0A1 /* LayoutCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000001F0A0 /* LayoutCatalog.swift */; };
 		A0000000000000000001F0A2 /* LayoutCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000001F0A0 /* LayoutCatalog.swift */; };
-		A0000000000000000001F0B1 /* LayoutCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0000000000000000001F0B0 /* LayoutCatalogTests.swift */; };
+		B17E57000000000000000002 /* LayoutCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E57000000000000000001 /* LayoutCatalogTests.swift */; };
 		F1A1C0DE0000000000000002 /* FluidRailGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A1C0DE0000000000000001 /* FluidRailGeometry.swift */; };
 		F1A1C0DE0000000000000003 /* FluidRailGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A1C0DE0000000000000001 /* FluidRailGeometry.swift */; };
 		F1A1C0DE0000000000000005 /* FluidRailBody.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A1C0DE0000000000000004 /* FluidRailBody.swift */; };
@@ -505,7 +505,7 @@
 		7B5000000000000000000243 /* RecentlyClosedList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000241 /* RecentlyClosedList.swift */; };
 		7B5000000000000000000232 /* UtilitySettingsBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000231 /* UtilitySettingsBlock.swift */; };
 		7B5000000000000000000222 /* ColorPickerService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000221 /* ColorPickerService.swift */; };
-		7B5000000000000000000202 /* ColorFormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000201 /* ColorFormatTests.swift */; };
+		B17E57000000000000000004 /* ColorFormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E57000000000000000003 /* ColorFormatTests.swift */; };
 		7B50000000000000000001F2 /* URLCleanerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B50000000000000000001F1 /* URLCleanerTests.swift */; };
 		7B50000000000000000001E2 /* ColorFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B50000000000000000001E1 /* ColorFormat.swift */; };
 		7B50000000000000000001E3 /* ColorFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B50000000000000000001E1 /* ColorFormat.swift */; };
@@ -1753,6 +1753,10 @@
 		E5EC1ED2E09544FC93E047D0 /* NotchSmartHomePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D776548FEE432BBAC65B90 /* NotchSmartHomePage.swift */; };
 		316FBA66B5924483917D66D1 /* SmartHomeStatusPill.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4D29A21C73140759FB1C639 /* SmartHomeStatusPill.swift */; };
 		B88527F24BEF442A8060C00D /* SmartHomeCoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98810A6A0C72413CAAC0FD5B /* SmartHomeCoreTests.swift */; };
+		B17E57000000000000000006 /* FunNotchFocusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E57000000000000000005 /* FunNotchFocusTests.swift */; };
+		B17E57000000000000000008 /* FunNotchGridLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E57000000000000000007 /* FunNotchGridLayoutTests.swift */; };
+		B17E57000000000000000009 /* FunNotchFocusBlocker.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA3400000000000000000002 /* FunNotchFocusBlocker.swift */; };
+		B17E5700000000000000000A /* FunNotchScreenshotCatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA33C00000000000000031A /* FunNotchScreenshotCatcher.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1788,7 +1792,7 @@
 		A0000000000000000000B110 /* PeekController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PeekController.swift; path = App/Composition/PeekController.swift; sourceTree = SOURCE_ROOT; };
 		A0000000000000000000B100 /* PeekHold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PeekHold.swift; path = Core/Support/PeekHold.swift; sourceTree = SOURCE_ROOT; };
 		A0000000000000000001F0A0 /* LayoutCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LayoutCatalog.swift; path = Core/Support/LayoutCatalog.swift; sourceTree = SOURCE_ROOT; };
-		A0000000000000000001F0B0 /* LayoutCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutCatalogTests.swift; sourceTree = "<group>"; };
+		B17E57000000000000000001 /* LayoutCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutCatalogTests.swift; sourceTree = "<group>"; };
 		F1A1C0DE0000000000000001 /* FluidRailGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FluidRailGeometry.swift; path = Core/Support/FluidRailGeometry.swift; sourceTree = SOURCE_ROOT; };
 		F1A1C0DE0000000000000004 /* FluidRailBody.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FluidRailBody.swift; path = App/Scenes/FluidRailBody.swift; sourceTree = SOURCE_ROOT; };
 		F1A1C0DE0000000000000006 /* FluidRailGeometryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FluidRailGeometryTests.swift; path = Tests/Unit/FluidRailGeometryTests.swift; sourceTree = SOURCE_ROOT; };
@@ -2117,7 +2121,7 @@
 		7B5000000000000000000241 /* RecentlyClosedList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RecentlyClosedList.swift; path = Core/Support/RecentlyClosedList.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000231 /* UtilitySettingsBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = UtilitySettingsBlock.swift; path = App/Scenes/UtilitySettingsBlock.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000221 /* ColorPickerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ColorPickerService.swift; path = App/Composition/ColorPickerService.swift; sourceTree = SOURCE_ROOT; };
-		7B5000000000000000000201 /* ColorFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ColorFormatTests.swift; path = Tests/Unit/ColorFormatTests.swift; sourceTree = SOURCE_ROOT; };
+		B17E57000000000000000003 /* ColorFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ColorFormatTests.swift; path = Tests/Unit/ColorFormatTests.swift; sourceTree = SOURCE_ROOT; };
 		7B50000000000000000001F1 /* URLCleanerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = URLCleanerTests.swift; path = Tests/Unit/URLCleanerTests.swift; sourceTree = SOURCE_ROOT; };
 		7B50000000000000000001E1 /* ColorFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ColorFormat.swift; path = Core/Support/ColorFormat.swift; sourceTree = SOURCE_ROOT; };
 		7B50000000000000000001D1 /* URLCleaner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = URLCleaner.swift; path = Core/Support/URLCleaner.swift; sourceTree = SOURCE_ROOT; };
@@ -2982,6 +2986,8 @@
 		C3D776548FEE432BBAC65B90 /* NotchSmartHomePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchSmartHomePage.swift; path = App/Scenes/SmartHome/NotchSmartHomePage.swift; sourceTree = SOURCE_ROOT; };
 		E4D29A21C73140759FB1C639 /* SmartHomeStatusPill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomeStatusPill.swift; path = App/Scenes/SmartHome/SmartHomeStatusPill.swift; sourceTree = SOURCE_ROOT; };
 		98810A6A0C72413CAAC0FD5B /* SmartHomeCoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomeCoreTests.swift; path = Tests/Unit/SmartHomeCoreTests.swift; sourceTree = SOURCE_ROOT; };
+		B17E57000000000000000005 /* FunNotchFocusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchFocusTests.swift; path = Tests/Unit/FunNotchFocusTests.swift; sourceTree = SOURCE_ROOT; };
+		B17E57000000000000000007 /* FunNotchGridLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FunNotchGridLayoutTests.swift; path = Tests/Unit/FunNotchGridLayoutTests.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -3510,7 +3516,7 @@
 				C0FFEE000000000000000401 /* WorkspaceControlServerTests.swift */,
 				A0000000000000000001F070 /* TilingLayoutTests.swift */,
 				A0000000000000000002B120 /* StripScrollGestureTests.swift */,
-				A0000000000000000001F0B0 /* LayoutCatalogTests.swift */,
+				B17E57000000000000000001 /* LayoutCatalogTests.swift */,
 				A0000000000000000001F120 /* RadialDialGeometryTests.swift */,
 				A0000000000000000001F210 /* SystemGaugeTests.swift */,
 				A0000000000000000000D030 /* PDFReducePlanTests.swift */,
@@ -5205,7 +5211,7 @@
 				A0000000000000000001F0A2 /* LayoutCatalog.swift in Sources */,
 				A0000000000000000001F071 /* TilingLayoutTests.swift in Sources */,
 				A0000000000000000002B121 /* StripScrollGestureTests.swift in Sources */,
-				A0000000000000000001F0B1 /* LayoutCatalogTests.swift in Sources */,
+				B17E57000000000000000002 /* LayoutCatalogTests.swift in Sources */,
 				A0000000000000000001F102 /* RadialDialGeometry.swift in Sources */,
 				A0000000000000000001F112 /* RadialDialModel.swift in Sources */,
 				A0000000000000000001F121 /* RadialDialGeometryTests.swift in Sources */,
@@ -5260,7 +5266,7 @@
 				7B50000000000000000000F5 /* LiveEventDetectorTests.swift in Sources */,
 				7B5000000000000000000103 /* LiveSurfaceRoutingTests.swift in Sources */,
 				7B5000000000000000000252 /* RecentlyClosedListTests.swift in Sources */,
-				7B5000000000000000000202 /* ColorFormatTests.swift in Sources */,
+				B17E57000000000000000004 /* ColorFormatTests.swift in Sources */,
 				7B50000000000000000001F2 /* URLCleanerTests.swift in Sources */,
 				7B50000000000000000001A2 /* DownloadActivityTests.swift in Sources */,
 				7B5000000000000000000122 /* NotchGeometryTests.swift in Sources */,
@@ -5709,6 +5715,10 @@
 				C47000000000000000000011 /* NotificationMirrorService.swift in Sources */,
 				C47000000000000000000013 /* NotchNotificationsPageView.swift in Sources */,
 				C47000000000000000000016 /* NotificationMirrorTests.swift in Sources */,
+				B17E57000000000000000006 /* FunNotchFocusTests.swift in Sources */,
+				B17E57000000000000000008 /* FunNotchGridLayoutTests.swift in Sources */,
+				B17E57000000000000000009 /* FunNotchFocusBlocker.swift in Sources */,
+				B17E5700000000000000000A /* FunNotchScreenshotCatcher.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
