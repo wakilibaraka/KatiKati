@@ -11837,21 +11837,21 @@
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/Providers/HomeAssistantProvider.swift": {
-    "mtime": 1796981432.0301135,
-    "seen": 1796981562.4366488,
-    "ast_hash": "9a6de36c016a61212807ba0181d03c1e",
+    "mtime": 1796985200.0622668,
+    "seen": 1796985513.9542341,
+    "ast_hash": "d40f45c470022536f6728aaede315a30",
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/Providers/HomebridgeProvider.swift": {
-    "mtime": 1796513047.7959924,
-    "seen": 1796514876.066752,
-    "ast_hash": "80bb0515746e037024b9af33c0db58b8",
+    "mtime": 1796985200.023987,
+    "seen": 1796985513.9542358,
+    "ast_hash": "f528b2a216b32ac8783ac9678761e12a",
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/Providers/HueProvider.swift": {
-    "mtime": 1796513046.1337368,
-    "seen": 1796514876.066753,
-    "ast_hash": "7a59d0bf0d2ac1736bdf2f4e093727d4",
+    "mtime": 1796985199.9887567,
+    "seen": 1796985513.954237,
+    "ast_hash": "f6244a22cd6431704807e6f6fed88f51",
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/Providers/SmartHomeProviderFactory.swift": {
@@ -11861,15 +11861,15 @@
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/Providers/SmartHomeProviderSupport.swift": {
-    "mtime": 1796513000.9209309,
-    "seen": 1796514876.066755,
-    "ast_hash": "82cfd0a28a09d131820e72fef43eac33",
+    "mtime": 1796985222.2037795,
+    "seen": 1796985513.954239,
+    "ast_hash": "423343a144b955f59375717394b8bd72",
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/Providers/SmartLifeProvider.swift": {
-    "mtime": 1796981432.0604794,
-    "seen": 1796981562.436654,
-    "ast_hash": "5e6f11178638bf79d7e3811569c03a41",
+    "mtime": 1796985222.2626646,
+    "seen": 1796985513.95424,
+    "ast_hash": "5daeb1252310d4e161d55ee979c500db",
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/Providers/TuyaClient.swift": {
@@ -11909,9 +11909,9 @@
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/SmartHomeStore.swift": {
-    "mtime": 1796983356.9522672,
-    "seen": 1796985178.665809,
-    "ast_hash": "3bd8d9a4dbbba259a19f8abe78963be5",
+    "mtime": 1796985245.0330944,
+    "seen": 1796985513.9542458,
+    "ast_hash": "ac5230602e85cb8b6832f341488da372",
     "semantic_hash": ""
   },
   "Scripts/live_check_smart_home.py": {
@@ -11921,9 +11921,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/SmartHomeCoreTests.swift": {
-    "mtime": 1796983425.7301028,
-    "seen": 1796985178.666197,
-    "ast_hash": "081c7b3dd3179c530b37926e36789988",
+    "mtime": 1796985337.2802827,
+    "seen": 1796985513.955316,
+    "ast_hash": "9455563a2bd1c83cf40153637fcde93b",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsSmartHomePane.swift": {
