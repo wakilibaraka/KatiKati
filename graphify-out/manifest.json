@@ -486,9 +486,9 @@
     "semantic_hash": "dcb9c43c0c92742dc048b08938bf49b9"
   },
   "App/Entry/AppDelegate.swift": {
-    "mtime": 1796981646.3724189,
-    "seen": 1796981759.014942,
-    "ast_hash": "6956cbf95ed35ddca66a13a162e6f49e",
+    "mtime": 1796982048.8075945,
+    "seen": 1796982192.753999,
+    "ast_hash": "9e6918c9ebd78e0425ff9c84dd4553b0",
     "semantic_hash": ""
   },
   "App/Entry/ChipPanelController.swift": {
@@ -9893,9 +9893,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchEarStrip.swift": {
-    "mtime": 1796912209.0611506,
-    "seen": 1796912379.332493,
-    "ast_hash": "8068b58bb89404f99858d8d4777b3cd0",
+    "mtime": 1796982048.863907,
+    "seen": 1796982192.754139,
+    "ast_hash": "8c430eab64f063ab8e1b0c9bac1d88dc",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/FunNotch/FunNotchPixelWeather.swift": {
@@ -11825,9 +11825,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/SmartHomeStatusPill.swift": {
-    "mtime": 1796501633.6536748,
-    "seen": 1796502476.819114,
-    "ast_hash": "1d2184a86903ca956111c5a88db5fc47",
+    "mtime": 1796981999.947577,
+    "seen": 1796982192.754209,
+    "ast_hash": "879b666a9bfbf45e7a78e903dccd8501",
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/FloorPlanGeometry.swift": {
@@ -11909,9 +11909,9 @@
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/SmartHomeStore.swift": {
-    "mtime": 1796981489.1979275,
-    "seen": 1796981562.43666,
-    "ast_hash": "6076a97e9543596200aae3138f4e5555",
+    "mtime": 1796981999.8896675,
+    "seen": 1796982192.754488,
+    "ast_hash": "68865a993484baea18103a41579f6a96",
     "semantic_hash": ""
   },
   "Scripts/live_check_smart_home.py": {
@@ -11921,15 +11921,15 @@
     "semantic_hash": ""
   },
   "Tests/Unit/SmartHomeCoreTests.swift": {
-    "mtime": 1796981551.2495708,
-    "seen": 1796981562.437084,
-    "ast_hash": "c6d1d5d93d98cd8044a5c4a2feb7ecab",
+    "mtime": 1796982020.193206,
+    "seen": 1796982192.754905,
+    "ast_hash": "b9d2660805ab7695f8c1224cb94314bf",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsSmartHomePane.swift": {
-    "mtime": 1796512637.836302,
-    "seen": 1796514876.066488,
-    "ast_hash": "24b83ffd60187cada54a44d7388b39cb",
+    "mtime": 1796981999.978207,
+    "seen": 1796982192.754197,
+    "ast_hash": "46b4c214f4e235891183ec51dab8d59d",
     "semantic_hash": ""
   },
   "Scripts/live_check_smart_home_drive.py": {
