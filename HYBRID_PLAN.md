@@ -7387,13 +7387,7 @@ Size Preset it is showing.
 - **S5 — Storage and Downloads have one home in the roster:** the notch roster no longer draws
 `storage` (13) or `downloads` (14) and `NotchHomeView` loses both branches, so the surfaces that show
 them are `SideDeckTab.storage`/`.downloads` (the resting notch and the Dock retired theirs in `SD-3a`);
-`NotchGestureTests`/`NotchHoverMachineTests` now count 8 pages (7 without the mirror). **Deliberately
-half-done:** `NotchStoragePage`/`NotchDownloadsPage` stay in the tree but are unreachable, because they
-are the only source references for 14 catalog keys (`Torrents`, `Largest Files`, `Mounted Volumes`, …) and
-for the `DOCK_STORAGE_SCAN` capture lever — deleting them turns `check_localization.py` red with 14 dead
-entries and `check_debug_switches.py` red with no call site. The integrator deletes both files **and**
-those 14 keys in one `Localizable.xcstrings` pass (and moves the lever onto `SideDeckStorageView`'s own
-Scan button); until then the two pages are compiled but nothing can reach them.
+`NotchGestureTests`/`NotchHoverMachineTests` now count 8 pages (7 without the mirror). **Deferred to dedicated `project.pbxproj` cleanup:** `NotchStoragePage.swift` and `NotchDownloadsPage.swift` remain in the tree as unreachable compiled files because they hold 14 catalog keys and `DOCK_STORAGE_SCAN` until a `project.pbxproj`-approved cleanup slice removes both files, migrates `DOCK_STORAGE_SCAN` to `SideDeckStorageView`, and prunes those keys from `Localizable.xcstrings`.
 - **S6 — Settings › Smart Home:** the new page sits in the Notch group beside the surface it
 configures, and its only switch writes the closed-notch pill key the notch and the ear strip read.
 `SettingsTabTests.testSmartHomeSitsBesideTheNotchItConfigures` pins the page, the group and both
@@ -7401,11 +7395,17 @@ search words; one new catalog key (`Closed-Notch Pill` × 12 locales) is `manual
 reference.
 - **S7 — receipts:** `FEATURE_ROADMAP_2026-10.md` §1.1 counted 19 Settings tabs (it is 44 now) and
 `LANES.md` claimed no live worktree (five are live); both are corrected here, and the Smart Home slice
-is committed with its `NOTICE` provenance, its `project.pbxproj` hand-appends (the two notch pages
-removed, the new pane added to both targets) and `graphify update .`.
+is committed with its `NOTICE` provenance, its `project.pbxproj` hand-appends (`SettingsSmartHomePane.swift`
+added; removal of the two retired notch pages deferred as noted in S5) and `graphify update .`.
 
 **Verified:** see the commit gate in §8 (scoped `xcodebuild test` over the touched suites plus
 `check_localization.py`, `check_debug_switches.py`, `check_availability_warnings.py`). **Not verified:**
 no live pass was run — the HUD-only picker on a notch Mac, the multi-display Dock clearance, the
 Wijeti 2-phase handoff and the Settings/Side Deck previews are OWED to the owner, exactly like the
 `screenshots/<slice>.png` rows above.
+
+### `SH-1`–`SH-8` & Mission Control / Remediation Pass (2026-12-11)
+
+- **SmartHome (`SH-1`–`SH-8`, `SH-6` on hold):** Landed AC climate readout & notch connection health (`SH-1`), full lamp `ColorPicker` (`SH-2`), global scene/All-Off shortcuts (`SH-3`), interactive closed-notch pill (`SH-4`), coalesced time/solar scene scheduler (`SH-5`), multi-level plan slicing & editor (`SH-7`), and event-driven energy ledger (`SH-8`). `SH-6` remains intentionally on hold pending owner scope choice.
+- **Mission Control (`2c575877`, `1e19514c`):** Added localized `.label` properties across Mission Control enums and updated space-switch plan / tiling pane strings across 12 locales.
+- **Remediation Slices 1–7 (2026-12-11, `codex/modular-notch`):** Routed `smartHome` in `generate_settings_search.py` and refreshed `Resources/SettingsSearchContent.json`; fixed dynamic SmartHome provider registration, TLS session cache, sticky `lastError` / simulated rollback, `SunTimes` schedule injection, `SmartLifeProvider` AC temp/power code, `roomsGrid` level slicing, collision-free `SmartHomePlan.nextID`, non-mutating `energySnapshot`, and removed `SH-4`'s global `.leftMouseDown` monitor in `FunNotchEarStrip.swift`; wired Mission Control `badgePlacement`, fixed `showsOnHover` cluster visibility, localized tooltips, and renamed `"App name in badge"` → `"App icon in badge"`; fixed `ChipBadgeView` interpolated localization keys, added `NSAudioCaptureUsageDescription` + English `NSAppleEventsUsageDescription`, and drafted 12-locale updates; omitted dead `DesktopStackPopoverView` context-menu stubs, restored snippet clipboard in `KeyGuardService`, fixed Thaw `failedAction` feedback, enabled standalone per-app idle rules in `IdleAppAutoQuitPolicy`, and fixed `live_check_*.py` + docs without touching `project.pbxproj` or any of the 5 behavior-frozen files.

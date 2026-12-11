@@ -6,7 +6,7 @@ import Foundation
 /// - `.trace`：默认**关**，`=1` 开。诊断打印 / 追踪文件 / 尚在实验的行为。
 /// - `.value`：取原始字符串，由调用点自己解析（毫秒数、材质名、层级值……）。
 ///
-/// 传给 dev 版的方式见 `Docs/28`：`launchctl setenv K V` → `open` → `launchctl unsetenv K`。
+/// 传给 dev 版的方式见 `Docs/DEBUG_SWITCHES.md`：`launchctl setenv K V` → `open` → `launchctl unsetenv K`。
 enum DebugSwitch: String, CaseIterable, Sendable {
     enum Kind: Sendable { case killSwitch, trace, value }
 

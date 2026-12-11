@@ -6,12 +6,12 @@ Settings keeps a two-level sidebar. Longer pages use sections inside the detail 
 | --- | --- |
 | System | General & Language (Startup, App Language and Appearance, About), Permissions, Shortcuts & Input (Keyboard Shortcuts, Keyboard, Key Visualizer, Mouse), Backup & Sync, Notifications, Advanced & Diagnostics (AI Tracking and existing advanced controls) |
 | Dock | Dock Layout (Position, Layout, Widget Wings, Profiles), Apps, Folders & Groups, Appearance & Themes, Icon Studio, Dock Widgets (including Weather and Music), Shelf |
-| Menu Bar | Menu Bar & Creative Hub, Status, Audio & Drives |
-| Notch | Notch & Live Island |
+| Menu Bar | Menu Bar & Thaw, Status, Audio & Drives |
+| Notch | Notch & Live Island, Smart Home |
 | Sidebar | SideDeck, Edge Bar. The placement controls determine which side each occupies. |
 | Quick Access | Control Center, Command Bar, Launcher, Radial Dial, Clipboard, Downloads, Tools |
 | Windows & Workspaces | Snap Layouts & Tiling, Maximize & Green Button, Window Switcher, Dock Windows & Hover Previews, Displays & Spaces, Focus & Quit Behavior, Desktop & Wallpaper |
-| Experimental | Mission Control Overlay, Lock Screen Widgets, Live Music Wallpaper, Private-API & Beta Labs |
+| Experimental | Mission Control Overlay, Trackpad Gestures, Lock Screen Widgets, Live Music Wallpaper, Private-API & Beta Labs |
 
 ## Placement and ownership
 
@@ -29,7 +29,7 @@ The bundled [Settings search inventory](../Resources/SettingsSearchContent.json)
 | Destination | Additional search terms |
 | --- | --- |
 | Dock Layout | taskbar, bar, panel, strip, shelf, wingz |
-| Menu Bar & Creative Hub | top bar, tray, system tray, status bar |
+| Menu Bar & Thaw | top bar, tray, system tray, status bar, thaw, notch clearance |
 | Control Center | quick settings, action center, toggles, control centre |
 | Command Bar | Spotlight, command palette, Raycast, Alfred |
 | Launcher | Launchpad, start menu, app drawer |
