@@ -486,9 +486,9 @@
     "semantic_hash": "dcb9c43c0c92742dc048b08938bf49b9"
   },
   "App/Entry/AppDelegate.swift": {
-    "mtime": 1796520500.8826392,
-    "seen": 1796521380.860629,
-    "ast_hash": "218ee0c397bf42c8404d45245947a9d9",
+    "mtime": 1796981646.3724189,
+    "seen": 1796981759.014942,
+    "ast_hash": "6956cbf95ed35ddca66a13a162e6f49e",
     "semantic_hash": ""
   },
   "App/Entry/ChipPanelController.swift": {
@@ -1134,9 +1134,9 @@
     "semantic_hash": "4b08dad97f8275aa40ccdd949b61a325"
   },
   "App/Scenes/SettingsLayoutPane.swift": {
-    "mtime": 1796235150.888773,
-    "seen": 1796236617.652265,
-    "ast_hash": "dc8fe26cfe15f5f48694548f4288886c",
+    "mtime": 1796981646.342282,
+    "seen": 1796981759.015136,
+    "ast_hash": "3a17842a20cbaf67a0411ba2e41e8f44",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsTab.swift": {
@@ -2244,9 +2244,9 @@
     "semantic_hash": "5dbcbf6d7d5751f32dba56cf8aa4602d"
   },
   "Core/Support/Shortcuts.swift": {
-    "mtime": 1796192148.519735,
-    "seen": 1796236617.6529331,
-    "ast_hash": "ffe4cb12b09a6a8613a65e65d864a145",
+    "mtime": 1796981646.2912707,
+    "seen": 1796981759.015409,
+    "ast_hash": "3713d5691fa83a680f15ed0a810474f4",
     "semantic_hash": ""
   },
   "Core/Support/SkyPalette.swift": {
@@ -4051,10 +4051,10 @@
     "semantic_hash": "f1eff661f2afe9a33a028a91fac58b0b"
   },
   "Tests/Unit/ShortcutsTests.swift": {
-    "mtime": 1796059629.6778698,
-    "seen": 1796236617.6540349,
-    "ast_hash": "952ac041a6c3b3a5eefbe35e3f86eb72",
-    "semantic_hash": "952ac041a6c3b3a5eefbe35e3f86eb72"
+    "mtime": 1796981661.4721181,
+    "seen": 1796981759.015848,
+    "ast_hash": "00b09780637149bc3b5e73e09967b13a",
+    "semantic_hash": ""
   },
   "Tests/Unit/SkyPaletteTests.swift": {
     "mtime": 1796001450.1272645,
