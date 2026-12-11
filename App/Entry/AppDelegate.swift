@@ -145,6 +145,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var windowStrip = WindowStripController(runtime: runtime)
     private lazy var windowBorder = WindowBorderController()
     func showSideDeck(_ tab: SideDeckTab) { windowDrawer.show(tab) }
+    func openNotchPage(_ page: NotchPage) { notchPanel.openPage(page) }
 
     private lazy var windowDrawer = WindowDrawerController(
         runtime: runtime,

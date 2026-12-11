@@ -4,8 +4,26 @@ import Foundation
 /// The closed notch's pill is opt-in: an owner who does not want the resting notch to say anything
 /// about the home leaves this off, and the strip draws exactly what it drew before the page existed.
 /// It lives in the core because both the app and the tests need the same key.
+enum SmartHomeClosedPillAction: String, Codable, CaseIterable, Sendable, Identifiable {
+    case togglePrimaryLight
+    case runCozyScene
+    case allOff
+    case openHomePage
+
+    var id: String { rawValue }
+}
+
 enum SmartHomePillPreferences {
     static let enabledKey = "com.katikati.smartHome.closedPill"
+    static let actionKey = "com.katikati.smartHome.closedPillAction"
+
+    static func action(in defaults: UserDefaults = .standard) -> SmartHomeClosedPillAction {
+        guard let raw = defaults.string(forKey: actionKey),
+              let parsed = SmartHomeClosedPillAction(rawValue: raw) else {
+            return .togglePrimaryLight
+        }
+        return parsed
+    }
 }
 
 // HC-1a — one store for both surfaces.
@@ -208,6 +226,26 @@ final class SmartHomeStore: ObservableObject {
             await send(command, to: planned)
         }
         await refresh()
+    }
+
+    /// Runs the configured closed-notch pill tap action (SH-4).
+    func performClosedPillAction(
+        _ action: SmartHomeClosedPillAction = SmartHomePillPreferences.action(),
+        openHomePage: () -> Void = {}
+    ) async {
+        switch action {
+        case .togglePrimaryLight:
+            guard let target = devices.first(where: { $0.kind == .light && $0.state.isOn })
+                ?? devices.first(where: { $0.kind == .light }) else { return }
+            await toggle(target)
+        case .runCozyScene:
+            let sceneID = plan.scene("cozy")?.id ?? plan.scenes.first?.id
+            if let sceneID { await activate(sceneID: sceneID) }
+        case .allOff:
+            await allOff()
+        case .openHomePage:
+            openHomePage()
+        }
     }
 
     // MARK: - Plan editing

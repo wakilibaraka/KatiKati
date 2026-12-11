@@ -307,4 +307,38 @@ final class SmartHomeCoreTests: XCTestCase {
         let parsed = try XCTUnwrap(SmartHomeColor.components(hex: "#4cc9f0"))
         XCTAssertEqual(SmartHomeColor.hex(r: parsed.r, g: parsed.g, b: parsed.b), "#4cc9f0")
     }
+
+    // MARK: - Closed-Notch Pill Action (SH-4)
+
+    func testClosedPillActionDefaultsToTogglePrimaryLightAndPersists() throws {
+        let suite = "SmartHomePillActionTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        XCTAssertEqual(SmartHomePillPreferences.action(in: defaults), .togglePrimaryLight)
+        defaults.set(SmartHomeClosedPillAction.runCozyScene.rawValue, forKey: SmartHomePillPreferences.actionKey)
+        XCTAssertEqual(SmartHomePillPreferences.action(in: defaults), .runCozyScene)
+    }
+
+    @MainActor
+    func testPerformClosedPillActionTogglesPrimaryLightAndOpensHomePage() async {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SmartHomePillExec.\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = SmartHomeStore(
+            planStore: SmartHomePlanStore(directory: directory),
+            providers: [SimulatedProvider(plan: .demo)]
+        )
+
+        // Default action turns on first lamp when all are off, then turns it off again.
+        await store.performClosedPillAction(.togglePrimaryLight)
+        XCTAssertTrue(store.devices.first(where: { $0.kind == .light })?.state.isOn == true)
+
+        await store.performClosedPillAction(.togglePrimaryLight)
+        XCTAssertTrue(store.devices.filter { $0.kind == .light }.allSatisfy { !$0.state.isOn })
+
+        var opened = false
+        await store.performClosedPillAction(.openHomePage) { opened = true }
+        XCTAssertTrue(opened)
+    }
 }

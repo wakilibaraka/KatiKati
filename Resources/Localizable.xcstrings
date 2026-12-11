@@ -245645,6 +245645,74 @@
         "zh-Hans": { "stringUnit": { "state": "translated", "value": "智能家居：全部关闭" } },
         "zh-Hant": { "stringUnit": { "state": "translated", "value": "智慧家庭：全部關閉" } }
       }
+    },
+    "Pill Tap Action": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Tipp-Aktion der Kapsel" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Pill Tap Action" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Acción al pulsar la píldora" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Acción al presionar la píldora" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Action au clic sur la pilule" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Azione tocco pillola" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ピルのタップ操作" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "알약 탭 동작" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Ação ao tocar na pílula" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Ação ao tocar na cápsula" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "胶囊点击操作" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "膠囊點擊操作" } }
+      }
+    },
+    "Toggle Primary Light": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Hauptlicht umschalten" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Toggle Primary Light" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Alternar luz principal" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Alternar luz principal" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Basculer la lumière principale" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Attiva/disattiva luce principale" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "メインライトを切り替え" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "주 조명 전환" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Alternar luz principal" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Alternar luz principal" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "切换主灯" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "切換主燈" } }
+      }
+    },
+    "Run Cozy Scene": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Szene „Gemütlich“ starten" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Run Cozy Scene" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Activar escena Acogedor" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Activar escena Acogedor" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Lancer la scène Cosy" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Avvia scena Accogliente" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "くつろぎシーンを実行" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "아늑함 모드 실행" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Executar cena Aconchego" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Executar cena Aconchego" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "运行温馨场景" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "執行溫馨場景" } }
+      }
+    },
+    "Open Home Page": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Home-Seite öffnen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Open Home Page" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir página de inicio" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Abrir página de inicio" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ouvrir la page Maison" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Apri pagina Casa" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ホームページを開く" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "홈 페이지 열기" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Abrir página Casa" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Abrir página Casa" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "打开家居页面" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "打開家居頁面" } }
+      }
     }
   },
   "version": "1.0"
