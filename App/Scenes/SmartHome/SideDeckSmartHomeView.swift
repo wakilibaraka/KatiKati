@@ -20,6 +20,15 @@ struct SideDeckSmartHomeView: View {
     @State private var zoom: CGFloat = 1
     @State private var pan: CGSize = .zero
     @State private var selectedRoomID: String?
+    @State private var levelID: String?
+
+    /// The shown level; falls back to the first when the saved one no longer exists.
+    private var levelSelection: Binding<String?> {
+        Binding(get: {
+            let levels = store.plan.levels
+            return levels.contains { $0.id == levelID } ? levelID : levels.first?.id
+        }, set: { levelID = $0 })
+    }
     @State private var isEditing = false
     @State private var providerToConfigure: SmartHomeProviderID?
     @State private var statusMessage: String?
@@ -105,7 +114,15 @@ struct SideDeckSmartHomeView: View {
                 .accessibilityIdentifier("SideDeckSmartHomeEdit")
             }
 
-            FloorPlanCanvas(plan: store.plan, devices: store.devices,
+            if store.plan.levels.count > 1 {
+                Picker(String(localized: "Levels"), selection: levelSelection) {
+                    ForEach(store.plan.levels) { Text(verbatim: $0.name).tag($0.id as String?) }
+                }
+                .pickerStyle(.segmented).labelsHidden()
+                .accessibilityIdentifier("SideDeckSmartHomeLevels")
+            }
+
+            FloorPlanCanvas(plan: store.plan.slice(level: levelSelection.wrappedValue), devices: store.devices,
                             azimuth: $azimuth, elevation: $elevation, zoom: $zoom, pan: $pan,
                             inkColor: stylePreset == .graphite ? .white.opacity(0.85) : .primary,
                             selectedDeviceID: nil)

@@ -371,4 +371,53 @@ final class SmartHomeCoreTests: XCTestCase {
         coordinator.save([], now: due)
         XCTAssertFalse(coordinator.isTimerArmed, "timer disarms when rules are cleared")
     }
+
+    // MARK: - SH-7 levels
+
+    func testAddingAFirstLevelKeepsEveryRoomOnLevelOne() {
+        var plan = SmartHomePlan.demo
+        let second = plan.addLevel(named: "  Attic ")
+        XCTAssertEqual(plan.levels.map(\.id), ["level-1", second])
+        XCTAssertEqual(plan.levels.last?.name, "Attic")
+        XCTAssertEqual(plan.slice(level: "level-1").rooms.count, 3)
+        XCTAssertTrue(plan.slice(level: second).rooms.isEmpty)
+        XCTAssertTrue(plan.slice(level: second).lights.isEmpty)
+    }
+
+    func testSliceFollowsRoomsToTheirLamps() {
+        var plan = SmartHomePlan.demo
+        let upstairs = plan.addLevel()
+        plan.rooms[2].level = upstairs   // bedroom
+        let up = plan.slice(level: upstairs)
+        XCTAssertEqual(up.rooms.map(\.id), ["bedroom"])
+        XCTAssertEqual(up.lights.map(\.id), ["bedroom.lamp"])
+        XCTAssertFalse(plan.slice(level: "level-1").lights.contains { $0.room == "bedroom" })
+    }
+
+    func testRemovingALevelMovesItsRoomsInsteadOfDeletingThem() {
+        var plan = SmartHomePlan.demo
+        let upstairs = plan.addLevel()
+        plan.rooms[2].level = upstairs
+        plan.removeLevel(upstairs)
+        XCTAssertEqual(plan.rooms.count, 3)
+        XCTAssertEqual(plan.slice(level: "level-1").rooms.count, 3)
+        plan.removeLevel("level-1")
+        XCTAssertTrue(plan.levels.isEmpty)
+        XCTAssertTrue(plan.rooms.allSatisfy { $0.level == nil })
+    }
+
+    func testSingleStoreyPlanAndUnknownLevelAreShownWhole() {
+        let plan = SmartHomePlan.demo
+        XCTAssertEqual(plan.slice(level: nil), plan)
+        XCTAssertEqual(plan.slice(level: "nope"), plan)
+    }
+
+    func testRenameIgnoresBlankNames() {
+        var plan = SmartHomePlan.demo
+        let id = plan.addLevel()
+        plan.renameLevel(id, to: "   ")
+        XCTAssertNotEqual(plan.levels.last?.name, "")
+        plan.renameLevel(id, to: "Loft")
+        XCTAssertEqual(plan.levels.last?.name, "Loft")
+    }
 }

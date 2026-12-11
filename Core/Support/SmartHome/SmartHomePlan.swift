@@ -51,6 +51,9 @@ struct SmartHomeRoom: Codable, Equatable, Identifiable, Sendable {
     var rect: [Double]
     /// Floor material (`oak`, `tile`, …). Free-form: the renderer only uses it as a shade hint.
     var floor: String?
+    /// The `SmartHomeLevel` this room is on. Nil on a single-storey plan, and on a room an older plan
+    /// never assigned: such a room belongs to the first level.
+    var level: String?
 
     var x: Double { rect.count > 0 ? rect[0] : 0 }
     var z: Double { rect.count > 1 ? rect[1] : 0 }
@@ -272,5 +275,68 @@ extension SmartHomePlan {
                 acs: ["*": SmartHomeACChange(on: false, target: 24)])
         ]
         return plan
+    }
+}
+
+// MARK: - Levels (SH-7)
+
+/// Multi-level editing as pure plan transforms. Lamps and ACs belong to a room and so to its level;
+/// openings and furniture have no room, so they follow whichever level's rooms contain them.
+extension SmartHomePlan {
+    /// The level a room is drawn on: its own when that level exists, else the first one.
+    func levelID(of room: SmartHomeRoom) -> String? {
+        guard let first = levels.first else { return nil }
+        if let id = room.level, levels.contains(where: { $0.id == id }) { return id }
+        return first.id
+    }
+
+    /// The plan as seen on one level. A single-storey plan, or a nil/unknown level, is returned whole.
+    func slice(level id: String?) -> SmartHomePlan {
+        guard let id, levels.contains(where: { $0.id == id }) else { return self }
+        var out = self
+        out.rooms = rooms.filter { levelID(of: $0) == id }
+        let roomIDs = Set(out.rooms.map(\.id))
+        let frames = out.rooms.map { $0.frame.insetBy(dx: -0.15, dy: -0.15) }
+        func inLevel(_ point: SmartHomePoint) -> Bool { frames.contains { $0.contains(point.cgPoint) } }
+        out.lights = lights.filter { roomIDs.contains($0.room) }
+        out.acs = acs.filter { roomIDs.contains($0.room) }
+        out.openings = openings.filter { inLevel(SmartHomePoint(($0.from.x + $0.to.x) / 2, ($0.from.z + $0.to.z) / 2)) }
+        out.furniture = furniture.filter { inLevel($0.pos) }
+        return out
+    }
+
+    /// Adds a level and returns its id. The first call on a single-storey plan first wraps the existing
+    /// rooms into "Level 1", so nothing the owner drew moves or disappears.
+    @discardableResult
+    mutating func addLevel(named name: String? = nil) -> String {
+        if levels.isEmpty {
+            levels = [SmartHomeLevel(id: "level-1", name: String(format: String(localized: "Level %lld"), 1), wallHeight: nil)]
+            for index in rooms.indices { rooms[index].level = "level-1" }
+        }
+        var number = levels.count + 1
+        while levels.contains(where: { $0.id == "level-\(number)" }) { number += 1 }
+        let id = "level-\(number)"
+        let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        levels.append(SmartHomeLevel(
+            id: id, name: trimmed.isEmpty ? String(format: String(localized: "Level %lld"), levels.count + 1) : trimmed,
+            wallHeight: nil))
+        return id
+    }
+
+    mutating func renameLevel(_ id: String, to name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let index = levels.firstIndex(where: { $0.id == id }) else { return }
+        levels[index].name = trimmed
+    }
+
+    /// Removes a level. Its rooms (and so their lamps and ACs) move to the first remaining level rather
+    /// than being deleted; removing the last level returns the plan to single-storey.
+    mutating func removeLevel(_ id: String) {
+        guard levels.contains(where: { $0.id == id }) else { return }
+        levels.removeAll { $0.id == id }
+        let target = levels.first?.id
+        for index in rooms.indices where rooms[index].level == id || target == nil {
+            rooms[index].level = target
+        }
     }
 }

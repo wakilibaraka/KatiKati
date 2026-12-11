@@ -246560,6 +246560,91 @@
         "zh-Hans": { "stringUnit": { "state": "translated", "value": "打开家居页面" } },
         "zh-Hant": { "stringUnit": { "state": "translated", "value": "打開家居頁面" } }
       }
+    },
+    "Levels": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Etagen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Levels" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Niveles" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Niveles" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Niveaux" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Piani" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フロア" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "층" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Andares" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Pisos" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "楼层" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "樓層" } }
+      }
+    },
+    "Add Level": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Etage hinzufügen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Add Level" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Añadir nivel" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Agregar nivel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ajouter un niveau" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Aggiungi piano" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フロアを追加" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "층 추가" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Adicionar andar" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Adicionar piso" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "添加楼层" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "新增樓層" } }
+      }
+    },
+    "Remove Level": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Etage entfernen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Remove Level" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Quitar nivel" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Quitar nivel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Supprimer le niveau" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Rimuovi piano" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フロアを削除" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "층 삭제" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Remover andar" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Remover piso" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "移除楼层" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "移除樓層" } }
+      }
+    },
+    "Level %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Etage %lld" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Level %lld" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Nivel %lld" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Nivel %lld" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Niveau %lld" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Piano %lld" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フロア %lld" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "%lld층" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Andar %lld" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Piso %lld" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "第 %lld 层" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "第 %lld 層" } }
+      }
+    },
+    "Level Name": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Etagenname" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Level Name" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Nombre del nivel" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Nombre del nivel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Nom du niveau" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Nome del piano" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フロア名" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "층 이름" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Nome do andar" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Nome do piso" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "楼层名称" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "樓層名稱" } }
+      }
     }
   },
   "version": "1.0"

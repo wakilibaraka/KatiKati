@@ -15,6 +15,7 @@ struct SmartHomePlanEditor: View {
 
     @State private var draft: SmartHomePlan
     @State private var selectedDeviceID: String?
+    @State private var levelID: String?
     @State private var lastTranslation: CGSize = .zero
 
     @State private var azimuth: Double
@@ -26,17 +27,22 @@ struct SmartHomePlanEditor: View {
         self.store = store
         self.onClose = onClose
         _draft = State(initialValue: store.plan)
+        _levelID = State(initialValue: store.plan.levels.first?.id)
         _azimuth = State(initialValue: store.plan.camera.azimuth)
         _elevation = State(initialValue: store.plan.camera.elevation)
     }
 
     /// The draft's devices, so the canvas can glow a lamp that was just moved.
-    private var draftDevices: [SmartHomeDevice] { draft.demoDevices }
+    private var draftDevices: [SmartHomeDevice] { visiblePlan.demoDevices }
+
+    /// The level being edited; a single-storey draft is shown whole.
+    private var visiblePlan: SmartHomePlan { draft.slice(level: levelID) }
 
     var body: some View {
         VStack(spacing: 0) {
             header
             Divider()
+            levelBar
             HStack(spacing: 0) {
                 canvas
                 Divider()
@@ -62,10 +68,10 @@ struct SmartHomePlanEditor: View {
     private var canvas: some View {
         GeometryReader { proxy in
             let projection = SmartHomeFloorPlanLayout.projection(
-                for: draft, size: proxy.size, azimuth: azimuth, elevation: elevation,
+                for: visiblePlan, size: proxy.size, azimuth: azimuth, elevation: elevation,
                 zoom: zoom, pan: pan)
             ZStack {
-                FloorPlanCanvas(plan: draft, devices: draftDevices,
+                FloorPlanCanvas(plan: visiblePlan, devices: draftDevices,
                                 azimuth: $azimuth, elevation: $elevation, zoom: $zoom, pan: $pan,
                                 showsRoomLabels: true, interactive: false,
                                 selectedDeviceID: selectedDeviceID)
@@ -119,6 +125,7 @@ struct SmartHomePlanEditor: View {
                 Text(String(localized: "Rooms"))
                     .font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
                 ForEach($draft.rooms) { $room in
+                    if draft.levels.isEmpty || draft.levelID(of: room) == levelID {
                     HStack(spacing: 6) {
                         TextField("Room name", text: $room.name)
                             .textFieldStyle(.roundedBorder)
@@ -131,6 +138,7 @@ struct SmartHomePlanEditor: View {
                         .buttonStyle(.plain)
                         .foregroundStyle(.secondary)
                     }
+                    }
                 }
                 Button(String(localized: "Add Room")) { addRoom() }
                     .font(.system(size: 11))
@@ -139,11 +147,11 @@ struct SmartHomePlanEditor: View {
 
                 Text(String(localized: "Devices"))
                     .font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
-                ForEach(draft.lights) { light in
+                ForEach(visiblePlan.lights) { light in
                     deviceEditorRow(id: light.id, name: light.name, symbol: "lightbulb",
                                     isSelected: selectedDeviceID == "demo:" + light.id)
                 }
-                ForEach(draft.acs) { ac in
+                ForEach(visiblePlan.acs) { ac in
                     deviceEditorRow(id: ac.id, name: ac.name, symbol: "wind",
                                     isSelected: selectedDeviceID == "demo:" + ac.id)
                 }
@@ -188,7 +196,38 @@ struct SmartHomePlanEditor: View {
         let index = draft.rooms.count + 1
         draft.rooms.append(SmartHomeRoom(
             id: "room-\(index)", name: String(localized: "New Room"),
-            rect: [0, 0, 3, 3], floor: "oak"))
+            rect: [0, 0, 3, 3], floor: "oak", level: levelID))
+    }
+
+    private var levelBar: some View {
+        HStack(spacing: 8) {
+            Text(String(localized: "Levels"))
+                .font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
+            ForEach($draft.levels) { $level in
+                if level.id == levelID {
+                    TextField(String(localized: "Level Name"), text: $level.name)
+                        .textFieldStyle(.roundedBorder).font(.system(size: 11)).frame(width: 120)
+                } else {
+                    Button(level.name) { levelID = level.id; selectedDeviceID = nil }
+                        .buttonStyle(.plain).font(.system(size: 11)).foregroundStyle(.secondary)
+                }
+            }
+            Button(String(localized: "Add Level")) {
+                levelID = draft.addLevel()
+                selectedDeviceID = nil
+            }
+            .font(.system(size: 11))
+            if let levelID {
+                Button(String(localized: "Remove Level")) {
+                    draft.removeLevel(levelID)
+                    self.levelID = draft.levels.first?.id
+                    selectedDeviceID = nil
+                }
+                .font(.system(size: 11))
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 6)
     }
 
     private func removeRoom(_ id: String) {
@@ -198,7 +237,7 @@ struct SmartHomePlanEditor: View {
     }
 
     private func addLight() {
-        let room = draft.rooms.first
+        let room = visiblePlan.rooms.first
         let index = draft.lights.count + 1
         draft.lights.append(SmartHomeLightSpec(
             id: "light-\(index)", name: String(localized: "New Light"),
@@ -208,7 +247,7 @@ struct SmartHomePlanEditor: View {
     }
 
     private func addAC() {
-        let room = draft.rooms.first
+        let room = visiblePlan.rooms.first
         let index = draft.acs.count + 1
         draft.acs.append(SmartHomeACSpec(
             id: "ac-\(index)", name: String(localized: "New AC"), room: room?.id ?? "",
