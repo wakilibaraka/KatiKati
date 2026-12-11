@@ -39,7 +39,9 @@ final class SmartHomeStore: ObservableObject {
     static let shared = SmartHomeStore()
 
     @Published private(set) var plan: SmartHomePlan
-    @Published private(set) var devices: [SmartHomeDevice] = []
+    @Published private(set) var devices: [SmartHomeDevice] = [] {
+        didSet { recordEnergy() }
+    }
     @Published private(set) var connections: [SmartHomeProviderID: SmartHomeConnectionState] = [:]
     /// The scene most recently applied, so the deck can show which one the home is in.
     @Published private(set) var activeSceneID: String?
@@ -52,14 +54,23 @@ final class SmartHomeStore: ObservableObject {
     var pollInterval: TimeInterval = 30
 
     private let planStore: SmartHomePlanStore
+    private let energyDefaults: UserDefaults
+    static let energyDefaultsKey = "com.katikati.smartHome.energy"
+    private var energyLedger = SmartHomeEnergyLedger()
     private var providers: [SmartHomeProviderID: SmartHomeProvider]
     private var realDevices: [SmartHomeDevice] = []
     private var holders = 0
     private var pollTask: Task<Void, Never>?
 
     init(planStore: SmartHomePlanStore = SmartHomePlanStore(),
-         providers: [SmartHomeProvider]? = nil) {
+         providers: [SmartHomeProvider]? = nil,
+         energyDefaults: UserDefaults = .standard) {
         self.planStore = planStore
+        self.energyDefaults = energyDefaults
+        if let data = energyDefaults.data(forKey: Self.energyDefaultsKey),
+           let ledger = try? JSONDecoder().decode(SmartHomeEnergyLedger.self, from: data) {
+            energyLedger = ledger
+        }
         let simulated = SimulatedProvider(plan: .demo)
         self.providers = Dictionary(uniqueKeysWithValues:
             (providers ?? [simulated] + SmartHomeProviderFactory.configuredProviders()).map { ($0.id, $0) })
@@ -68,6 +79,27 @@ final class SmartHomeStore: ObservableObject {
         self.connections = [.simulated: .simulated]
         simulated.seed(plan: loaded)
         self.devices = loaded.demoDevices
+    }
+
+    // MARK: - Energy
+
+    private var lightTypes: [String: String] {
+        Dictionary(plan.lights.compactMap { light in light.type.map { (light.id, $0) } },
+                   uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Runs when the devices change (never on a timer). Skips the write when nothing was accrued.
+    private func recordEnergy(now: Date = Date()) {
+        let before = energyLedger
+        energyLedger.record(devices: devices, lightTypes: lightTypes, now: now)
+        guard energyLedger != before, let data = try? JSONEncoder().encode(energyLedger) else { return }
+        energyDefaults.set(data, forKey: Self.energyDefaultsKey)
+    }
+
+    /// Settles the ledger up to `now` and returns it, for a view that is about to draw.
+    func energySummary(now: Date = Date()) -> SmartHomeEnergyLedger {
+        recordEnergy(now: now)
+        return energyLedger
     }
 
     // MARK: - Subscribers

@@ -246645,6 +246645,91 @@
         "zh-Hans": { "stringUnit": { "state": "translated", "value": "楼层名称" } },
         "zh-Hant": { "stringUnit": { "state": "translated", "value": "樓層名稱" } }
       }
+    },
+    "Energy": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Energie" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Energy" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Energía" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Energía" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Énergie" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Energia" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "エネルギー" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "에너지" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Energia" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Energia" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "能耗" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "能耗" } }
+      }
+    },
+    "Today": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Heute" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Today" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Hoy" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Hoy" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aujourd’hui" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Oggi" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "今日" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "오늘" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Hoje" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Hoje" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "今天" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "今天" } }
+      }
+    },
+    "Last 7 Days": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Letzte 7 Tage" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Last 7 Days" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Últimos 7 días" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Últimos 7 días" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "7 derniers jours" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Ultimi 7 giorni" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "過去7日間" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "최근 7일" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Últimos 7 dias" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Últimos 7 dias" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "最近 7 天" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "最近 7 天" } }
+      }
+    },
+    "Estimated from rated wattage": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Geschätzt aus der Nennleistung" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Estimated from rated wattage" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Estimado a partir de la potencia nominal" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Estimado a partir de la potencia nominal" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Estimé d’après la puissance nominale" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Stimato dalla potenza nominale" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "定格消費電力からの推定" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "정격 전력 기준 추정치" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Estimado pela potência nominal" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Estimado pela potência nominal" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "按额定功率估算" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "按額定功率估算" } }
+      }
+    },
+    "No usage recorded yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Noch keine Nutzung erfasst" } },
+        "en": { "stringUnit": { "state": "translated", "value": "No usage recorded yet" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aún no hay uso registrado" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Aún no hay uso registrado" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucune utilisation enregistrée" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Nessun utilizzo registrato" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "使用履歴はまだありません" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "아직 기록된 사용량이 없습니다" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Nenhum uso registrado ainda" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Ainda sem utilização registada" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "尚无使用记录" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "尚無使用記錄" } }
+      }
     }
   },
   "version": "1.0"

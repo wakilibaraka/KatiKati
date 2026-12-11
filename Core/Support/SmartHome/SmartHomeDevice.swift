@@ -177,3 +177,89 @@ extension SmartHomePlan {
         return lights + airConditioners
     }
 }
+
+// MARK: - Energy estimate (SH-8)
+
+/// A rough energy ledger: watts are estimated from what a device is doing (rated wattage × brightness),
+/// not measured. It is event-driven — it only accrues when the store is told the devices changed or a
+/// view asks for a summary — so nothing polls while the home is hidden. Time between launches is never
+/// counted, because `lastSample` is transient.
+struct SmartHomeEnergyLedger: Codable, Equatable, Sendable {
+    /// `yyyy-MM-dd` → plan id → watt-hours.
+    private(set) var days: [String: [String: Double]] = [:]
+    private var lastSample: Date?
+    private var lastWatts: [String: Double] = [:]
+
+    private enum CodingKeys: String, CodingKey { case days }
+
+    static let airConditionerWatts = 900.0
+
+    /// Rated draw by lamp type; an unknown type counts as a 8 W bulb.
+    static func ratedWatts(lightType: String?) -> Double {
+        switch lightType {
+        case "ceiling": return 12
+        case "floor": return 9
+        case "strip": return 6
+        case "desk": return 5
+        default: return 8
+        }
+    }
+
+    static func watts(for device: SmartHomeDevice, lightType: String?) -> Double {
+        guard device.state.isOn else { return 0 }
+        switch device.kind {
+        case .light: return ratedWatts(lightType: lightType) * min(max(device.state.brightness, 0.1), 1)
+        case .airConditioner: return airConditionerWatts
+        }
+    }
+
+    static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    /// Accrues the interval since the last sample at the previous draw (split at midnights), then takes
+    /// the devices' current draw as the new baseline.
+    mutating func record(devices: [SmartHomeDevice], lightTypes: [String: String],
+                         now: Date, calendar: Calendar = .current) {
+        if let start = lastSample, now > start {
+            var cursor = start
+            while cursor < now {
+                let midnight = calendar.nextDate(after: cursor, matching: DateComponents(hour: 0),
+                                                 matchingPolicy: .nextTime) ?? now
+                let end = min(midnight, now)
+                let hours = end.timeIntervalSince(cursor) / 3600
+                let key = Self.dayKey(cursor, calendar: calendar)
+                for (id, watts) in lastWatts where watts > 0 { days[key, default: [:]][id, default: 0] += watts * hours }
+                cursor = end
+            }
+        }
+        lastSample = now
+        lastWatts = Dictionary(uniqueKeysWithValues: devices.map {
+            ($0.planID, Self.watts(for: $0, lightType: lightTypes[$0.planID]))
+        })
+        if days.count > 30 { for key in days.keys.sorted().dropLast(30) { days[key] = nil } }
+    }
+
+    func wattHours(on day: Date, calendar: Calendar = .current) -> Double {
+        (days[Self.dayKey(day, calendar: calendar)] ?? [:]).values.reduce(0, +)
+    }
+
+    /// Oldest first, ending today.
+    func lastDays(_ count: Int, endingAt now: Date, calendar: Calendar = .current) -> [Double] {
+        (0..<count).reversed().map { offset in
+            wattHours(on: calendar.date(byAdding: .day, value: -offset, to: now) ?? now, calendar: calendar)
+        }
+    }
+
+    /// The biggest consumers over the last `count` days, as (plan id, watt-hours).
+    func topDevices(_ limit: Int, days count: Int = 7, endingAt now: Date,
+                    calendar: Calendar = .current) -> [(id: String, wattHours: Double)] {
+        var totals: [String: Double] = [:]
+        for offset in 0..<count {
+            let day = calendar.date(byAdding: .day, value: -offset, to: now) ?? now
+            for (id, wh) in days[Self.dayKey(day, calendar: calendar)] ?? [:] { totals[id, default: 0] += wh }
+        }
+        return totals.sorted { $0.value > $1.value }.prefix(limit).map { (id: $0.key, wattHours: $0.value) }
+    }
+}

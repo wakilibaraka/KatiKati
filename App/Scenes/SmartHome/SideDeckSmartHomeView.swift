@@ -53,6 +53,7 @@ struct SideDeckSmartHomeView: View {
                 planCard
                 scenesCard
                 roomsGrid
+                energyCard
                 providersCard
                 footer
             }
@@ -163,6 +164,58 @@ struct SideDeckSmartHomeView: View {
         }
         .padding(14)
         .sideDeckCard()
+    }
+
+    // MARK: - Energy
+
+    /// Drawn from the ledger at render time; nothing here schedules work.
+    private var energyCard: some View {
+        let now = Date()
+        let ledger = store.energySummary(now: now)
+        let week = ledger.lastDays(7, endingAt: now)
+        let today = week.last ?? 0
+        let peak = max(week.max() ?? 0, 1)
+        let names = Dictionary(store.devices.map { ($0.planID, $0.name) }, uniquingKeysWith: { first, _ in first })
+        return VStack(alignment: .leading, spacing: 8) {
+            sectionTitle(String(localized: "Energy"), symbol: "bolt.fill")
+            if week.allSatisfy({ $0 == 0 }) {
+                Text(String(localized: "No usage recorded yet")).font(.system(size: 11)).foregroundStyle(.secondary)
+            } else {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(String(localized: "Today")).font(.system(size: 11)).foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    Text(Measurement(value: today / 1000, unit: UnitEnergy.kilowattHours)
+                        .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                                numberFormatStyle: .number.precision(.fractionLength(2)))))
+                        .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                }
+                HStack(alignment: .bottom, spacing: 4) {
+                    ForEach(Array(week.enumerated()), id: \.offset) { _, value in
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(accent.opacity(0.75))
+                            .frame(height: max(3, 28 * value / peak))
+                    }
+                }
+                .frame(height: 28, alignment: .bottom)
+                .accessibilityLabel(Text(String(localized: "Last 7 Days")))
+                ForEach(ledger.topDevices(3, endingAt: now), id: \.id) { entry in
+                    HStack {
+                        Text(verbatim: names[entry.id] ?? entry.id).font(.system(size: 11)).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Text(Measurement(value: entry.wattHours / 1000, unit: UnitEnergy.kilowattHours)
+                            .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                                    numberFormatStyle: .number.precision(.fractionLength(2)))))
+                            .font(.system(size: 11).monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Text(String(localized: "Estimated from rated wattage"))
+                .font(.system(size: 10)).foregroundStyle(.tertiary)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .sideDeckCard()
+        .accessibilityIdentifier("SideDeckSmartHomeEnergy")
     }
 
     // MARK: - Scenes

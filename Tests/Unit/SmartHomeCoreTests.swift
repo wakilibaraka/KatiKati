@@ -420,4 +420,70 @@ final class SmartHomeCoreTests: XCTestCase {
         plan.renameLevel(id, to: "Loft")
         XCTAssertEqual(plan.levels.last?.name, "Loft")
     }
+
+    // MARK: - SH-8 energy
+
+    private func ledgerDevices(on: Bool, brightness: Double = 1) -> [SmartHomeDevice] {
+        var devices = SmartHomePlan.demo.demoDevices
+        for index in devices.indices {
+            devices[index].state.isOn = on
+            devices[index].state.brightness = brightness
+        }
+        return devices
+    }
+
+    func testEnergyAccruesOnlyBetweenSamplesAtThePreviousDraw() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let t0 = Date(timeIntervalSince1970: TimeInterval(1_799_971_200 + 3600)) // 01:00 UTC
+        var ledger = SmartHomeEnergyLedger()
+        let types = ["living.main": "ceiling"]
+        ledger.record(devices: ledgerDevices(on: true), lightTypes: types, now: t0, calendar: calendar)
+        XCTAssertEqual(ledger.wattHours(on: t0, calendar: calendar), 0)   // first sample is a baseline only
+        ledger.record(devices: ledgerDevices(on: false), lightTypes: types,
+                      now: t0.addingTimeInterval(3600), calendar: calendar)
+        // One hour of: ceiling 12 + floor 9... demo has no `type` map for others → 8 W each, TV strip/desk 8.
+        let expected = 12.0 + 8 + 8 + 8 + SmartHomeEnergyLedger.airConditionerWatts
+        XCTAssertEqual(ledger.wattHours(on: t0, calendar: calendar), expected, accuracy: 0.001)
+        // Nothing accrues while everything was off.
+        ledger.record(devices: ledgerDevices(on: false), lightTypes: types,
+                      now: t0.addingTimeInterval(7200), calendar: calendar)
+        XCTAssertEqual(ledger.wattHours(on: t0, calendar: calendar), expected, accuracy: 0.001)
+    }
+
+    func testEnergySplitsAnIntervalAtMidnight() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let midnight = Date(timeIntervalSince1970: TimeInterval(1_799_971_200 + 86400))
+        var ledger = SmartHomeEnergyLedger()
+        ledger.record(devices: ledgerDevices(on: true), lightTypes: [:],
+                      now: midnight.addingTimeInterval(-1800), calendar: calendar)
+        ledger.record(devices: ledgerDevices(on: false), lightTypes: [:],
+                      now: midnight.addingTimeInterval(5400), calendar: calendar)
+        let before = ledger.wattHours(on: midnight.addingTimeInterval(-60), calendar: calendar)
+        let after = ledger.wattHours(on: midnight.addingTimeInterval(60), calendar: calendar)
+        XCTAssertEqual(after / before, 3, accuracy: 0.001)   // 1.5 h after vs 0.5 h before
+    }
+
+    func testEnergyRoundTripsWithoutTheTransientBaseline() throws {
+        var ledger = SmartHomeEnergyLedger()
+        let t = Date(timeIntervalSince1970: 1_800_000_000)
+        ledger.record(devices: ledgerDevices(on: true), lightTypes: [:], now: t)
+        ledger.record(devices: ledgerDevices(on: false), lightTypes: [:], now: t.addingTimeInterval(3600))
+        var decoded = try JSONDecoder().decode(SmartHomeEnergyLedger.self, from: JSONEncoder().encode(ledger))
+        XCTAssertEqual(decoded.days, ledger.days)
+        // Offline time is never counted: a fresh launch has no baseline.
+        decoded.record(devices: ledgerDevices(on: true), lightTypes: [:], now: t.addingTimeInterval(86400 * 3))
+        XCTAssertEqual(decoded.days, ledger.days)
+        XCTAssertEqual(ledger.topDevices(1, endingAt: t).first?.id, "living.ac")
+    }
+
+    func testBrightnessScalesLampDrawAndOffIsZero() {
+        var device = SmartHomePlan.demo.demoDevices[0]
+        device.state.isOn = true
+        device.state.brightness = 0.5
+        XCTAssertEqual(SmartHomeEnergyLedger.watts(for: device, lightType: "ceiling"), 6, accuracy: 0.001)
+        device.state.isOn = false
+        XCTAssertEqual(SmartHomeEnergyLedger.watts(for: device, lightType: "ceiling"), 0)
+    }
 }
