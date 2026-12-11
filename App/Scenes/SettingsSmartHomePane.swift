@@ -20,19 +20,11 @@ struct SettingsSmartHomePane: View {
             SettingsToggleRow(Text("Closed-Notch Pill"), isOn: $showsClosedPill)
             if showsClosedPill {
                 SettingsDivider()
-                HStack {
-                    Text(String(localized: "Pill Tap Action"))
-                    Spacer(minLength: 0)
-                    Picker(selection: $pillActionRaw) {
-                        Text(String(localized: "Toggle Primary Light")).tag(SmartHomeClosedPillAction.togglePrimaryLight.rawValue)
-                        Text(String(localized: "Run Cozy Scene")).tag(SmartHomeClosedPillAction.runCozyScene.rawValue)
-                        Text(String(localized: "All Off")).tag(SmartHomeClosedPillAction.allOff.rawValue)
-                        Text(String(localized: "Open Home Page")).tag(SmartHomeClosedPillAction.openHomePage.rawValue)
-                    } label: {
-                        EmptyView()
-                    }
-                    .labelsHidden()
-                    .pickerStyle(.menu)
+                SettingsPickerRow(Text("Pill Tap Action"), selection: $pillActionRaw) {
+                    Text(String(localized: "Toggle Primary Light")).tag(SmartHomeClosedPillAction.togglePrimaryLight.rawValue)
+                    Text(String(localized: "Run Cozy Scene")).tag(SmartHomeClosedPillAction.runCozyScene.rawValue)
+                    Text(String(localized: "All Off")).tag(SmartHomeClosedPillAction.allOff.rawValue)
+                    Text(String(localized: "Open Home Page")).tag(SmartHomeClosedPillAction.openHomePage.rawValue)
                 }
             }
             SettingsDivider()

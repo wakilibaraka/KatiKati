@@ -296,6 +296,7 @@
     {"label": "AI Quota Alerts"},
     {"label": "Notch Controls"},
     {"label": "Music Transport"},
+    {"label": "Skip Step"},
     {"label": "Notch Appearance", "captions": ["The plate is solid OLED black until you lower its opacity."]},
     {"label": "Display"},
     {"label": "Default"},
@@ -362,6 +363,12 @@
     {"label": "Camera Mirror Notch Page"},
     {"label": "Sharp Notch Edges"},
     {"label": "Synced Lyrics", "captions": ["Looks up synced lyrics from lrclib.net by sending the current song title and artist when the music notch card is open."]}
+  ],
+  "smartHome": [
+    {"label": "Smart Home"},
+    {"label": "Closed-Notch Pill"},
+    {"label": "Pill Tap Action"},
+    {"label": "Edit"}
   ],
   "sideDeck": [
     {"label": "Side Deck", "captions": ["Placement, width, and how the deck opens."]},
@@ -659,7 +666,11 @@
     {"label": "Hold or Toggle Dictation"},
     {"label": "Focus the Dock with the Keyboard"},
     {"label": "Quick Reveal Desktop Boxes"},
-    {"label": "Hide or Show Desktop Boxes"}
+    {"label": "Hide or Show Desktop Boxes"},
+    {"label": "Smart Home: Cozy"},
+    {"label": "Smart Home: Movie"},
+    {"label": "Smart Home: Night"},
+    {"label": "Smart Home: All Off"}
   ],
   "keyboard": [
     {"label": "Keys & Protection"},
