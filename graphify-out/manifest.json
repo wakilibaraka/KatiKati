@@ -11801,21 +11801,21 @@
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/FloorPlanCanvas.swift": {
-    "mtime": 1796500775.9130905,
-    "seen": 1796502476.81911,
-    "ast_hash": "8748e999b41dd5d42ae9032c2f0c8f34",
+    "mtime": 1796981551.152888,
+    "seen": 1796981562.436345,
+    "ast_hash": "2071035124bb239f282a76e3e8053ec3",
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/NotchSmartHomePage.swift": {
-    "mtime": 1796515198.3468168,
-    "seen": 1796515385.979485,
-    "ast_hash": "5df024aea6c2f4cba4d1df0552c164bf",
+    "mtime": 1796981442.324074,
+    "seen": 1796981562.4363468,
+    "ast_hash": "ffa34856d0d7501958a69ad7d8e03746",
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/SideDeckSmartHomeView.swift": {
-    "mtime": 1796520437.8228323,
-    "seen": 1796521380.860897,
-    "ast_hash": "2cd450df67bf15d9dcff59b47ef1cfdf",
+    "mtime": 1796981551.2231917,
+    "seen": 1796981562.436348,
+    "ast_hash": "b123f7884e33d4b372d18f2e027b078c",
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/SmartHomePlanEditor.swift": {
@@ -11837,9 +11837,9 @@
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/Providers/HomeAssistantProvider.swift": {
-    "mtime": 1796513046.757726,
-    "seen": 1796514876.066751,
-    "ast_hash": "995a45dbb0cd5bc0dfad9f035e999142",
+    "mtime": 1796981432.0301135,
+    "seen": 1796981562.4366488,
+    "ast_hash": "9a6de36c016a61212807ba0181d03c1e",
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/Providers/HomebridgeProvider.swift": {
@@ -11867,9 +11867,9 @@
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/Providers/SmartLifeProvider.swift": {
-    "mtime": 1796500531.2612512,
-    "seen": 1796502476.819444,
-    "ast_hash": "fb1a5b3f3b06e805c4bcb0d2c0e558d0",
+    "mtime": 1796981432.0604794,
+    "seen": 1796981562.436654,
+    "ast_hash": "5e6f11178638bf79d7e3811569c03a41",
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/Providers/TuyaClient.swift": {
@@ -11885,9 +11885,9 @@
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/SmartHomeDevice.swift": {
-    "mtime": 1796500197.3515298,
-    "seen": 1796502476.819447,
-    "ast_hash": "22372ad92c0ebe0f6d9fe181d9e80531",
+    "mtime": 1796981431.9558067,
+    "seen": 1796981562.436657,
+    "ast_hash": "181af00126e58bb6bb5c5be3fe0bca98",
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/SmartHomePlan.swift": {
@@ -11909,9 +11909,9 @@
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/SmartHomeStore.swift": {
-    "mtime": 1796513650.3094263,
-    "seen": 1796514876.066761,
-    "ast_hash": "f75faf6154eb58ebb1a23688fe0970dc",
+    "mtime": 1796981489.1979275,
+    "seen": 1796981562.43666,
+    "ast_hash": "6076a97e9543596200aae3138f4e5555",
     "semantic_hash": ""
   },
   "Scripts/live_check_smart_home.py": {
@@ -11921,9 +11921,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/SmartHomeCoreTests.swift": {
-    "mtime": 1796517195.3438659,
-    "seen": 1796517796.8953202,
-    "ast_hash": "f45d6cbff586880c6803763cb2001ea3",
+    "mtime": 1796981551.2495708,
+    "seen": 1796981562.437084,
+    "ast_hash": "c6d1d5d93d98cd8044a5c4a2feb7ecab",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsSmartHomePane.swift": {
