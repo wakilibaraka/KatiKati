@@ -67,7 +67,9 @@ struct MissionControlSurface: View {
                 window(frame)
             }
             if naming.showsWindowBadges, !frames.isEmpty {
-                ForEach(MissionControlBadgeLayout.placements(frames: frames, bounds: badgeBounds)) { placement in
+                ForEach(MissionControlBadgeLayout.placements(
+                    frames: frames, bounds: badgeBounds, placement: presentation.badgePlacement
+                )) { placement in
                     if let frame = frames.first(where: { $0.id == placement.frameID }),
                        let badge = naming.badge(app: frame.appName, title: frame.title) {
                         badgeContent(badge, bundleID: frame.bundleID)
@@ -115,14 +117,17 @@ struct MissionControlSurface: View {
             }
             appearanceBorder(shape: shape, categoryColour: colour)
             border(style, colour: colour, shape: shape)
-            if hovered, showsButtons, let onAction {
+            let clusterTargetID = configuration.actions.buttons.targetFrameID(
+                hoveredID: hoveredID, focusedID: focusedID, frames: frames
+            )
+            if showsButtons, clusterTargetID == frame.id, let onAction {
                 HStack(spacing: 5) {
                     ForEach(configuration.actions.buttons.shownActions, id: \.self) { action in
                         Button { onAction(action) } label: {
                             actionDot(action, size: 22)
                         }
                         .buttonStyle(.plain)
-                        .help(Text(verbatim: action.rawValue.capitalized))
+                        .help(Text(verbatim: action.label))
                     }
                 }
                 .padding(6)

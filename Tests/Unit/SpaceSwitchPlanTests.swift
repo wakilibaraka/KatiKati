@@ -1103,4 +1103,55 @@ final class MissionControlPresenceTests: XCTestCase {
         XCTAssertTrue(placements.contains(where: { $0.frameID == large.id }))
         XCTAssertFalse(placements.contains(where: { $0.frameID == small.id }))
     }
+
+    func testBadgeLayoutHonorsAllFourPlacements() {
+        let frame = MissionControlWindowFrame(
+            id: 1, bundleID: "com.example.app", appName: "Example", title: "Doc",
+            frame: CGRect(x: 100, y: 100, width: 600, height: 400), state: .standard, isFocused: true
+        )
+        let bounds = CGRect(x: 0, y: 0, width: 1200, height: 800)
+        let top = MissionControlBadgeLayout.placements(frames: [frame], bounds: bounds, placement: .top).first!.rect
+        let bottom = MissionControlBadgeLayout.placements(frames: [frame], bounds: bounds, placement: .bottom).first!.rect
+        let leading = MissionControlBadgeLayout.placements(frames: [frame], bounds: bounds, placement: .leading).first!.rect
+        let trailing = MissionControlBadgeLayout.placements(frames: [frame], bounds: bounds, placement: .trailing).first!.rect
+
+        XCTAssertLessThan(top.minY, bottom.minY)
+        XCTAssertEqual(leading.minX, frame.frame.minX + MissionControlBadgeLayout.padding, accuracy: 0.01)
+        XCTAssertGreaterThan(trailing.minX, leading.minX)
+        XCTAssertEqual(trailing.maxX, frame.frame.maxX - MissionControlBadgeLayout.padding, accuracy: 0.01)
+    }
+
+    func testActionButtonsTargetFrameIDHonorsShowsOnHoverSemantics() {
+        let f1 = MissionControlWindowFrame(
+            id: 10, bundleID: "a", appName: "A", title: nil,
+            frame: CGRect(x: 0, y: 0, width: 200, height: 200), state: .standard, isFocused: false
+        )
+        let f2 = MissionControlWindowFrame(
+            id: 20, bundleID: "b", appName: "B", title: nil,
+            frame: CGRect(x: 220, y: 0, width: 200, height: 200), state: .standard, isFocused: true
+        )
+
+        var buttons = MissionControlButtons(showsOnHover: true)
+        XCTAssertNil(buttons.targetFrameID(hoveredID: nil, focusedID: 20, frames: [f1, f2]))
+        XCTAssertEqual(buttons.targetFrameID(hoveredID: 10, focusedID: 20, frames: [f1, f2]), 10)
+
+        buttons.showsOnHover = false
+        XCTAssertEqual(buttons.targetFrameID(hoveredID: nil, focusedID: 10, frames: [f1, f2]), 10)
+        XCTAssertEqual(buttons.targetFrameID(hoveredID: nil, focusedID: nil, frames: [f1, f2]), 20)
+        XCTAssertEqual(buttons.targetFrameID(hoveredID: nil, focusedID: nil, frames: [f1]), 10)
+
+        for action in MissionControlWindowAction.allCases { buttons.visible[action] = false }
+        XCTAssertNil(buttons.targetFrameID(hoveredID: 10, focusedID: 20, frames: [f1, f2]))
+    }
+
+    func testAllMissionControlEnumsExposeNonEmptyLabels() {
+        XCTAssertTrue(MissionControlWindowState.allCases.allSatisfy { !$0.label.isEmpty })
+        XCTAssertTrue(MissionControlBorderStyle.allCases.allSatisfy { !$0.label.isEmpty })
+        XCTAssertTrue(MissionControlAppearance.allCases.allSatisfy { !$0.label.isEmpty })
+        XCTAssertTrue(MissionControlAppCategory.allCases.allSatisfy { !$0.label.isEmpty })
+        XCTAssertTrue(MissionControlModifier.allCases.allSatisfy { !$0.label.isEmpty })
+        XCTAssertTrue(MissionControlMouseBindings.Binding.allCases.allSatisfy { !$0.label.isEmpty })
+        XCTAssertTrue(MissionControlPlacement.allCases.allSatisfy { !$0.label.isEmpty })
+        XCTAssertTrue(MissionControlWindowAction.allCases.allSatisfy { !$0.label.isEmpty })
+    }
 }

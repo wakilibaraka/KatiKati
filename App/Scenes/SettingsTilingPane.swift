@@ -751,7 +751,7 @@ struct SettingsMissionControlPane: View {
                               note: Text("The app icon, app name and window title drawn next to each thumbnail."))
             SettingsDivider()
             SettingsRowPair {
-                SettingsToggleRow(Text("App name in badge"), isOn: bind(\.naming.showsAppIcon))
+                SettingsToggleRow(Text("App icon in badge"), isOn: bind(\.naming.showsAppIcon))
             } right: {
                 SettingsToggleRow(Text("Document title in badge"), isOn: bind(\.naming.showsWindowTitle))
             }
@@ -1182,13 +1182,7 @@ struct SettingsMissionControlPane: View {
     }
 
     private func actionLabel(_ action: MissionControlWindowAction) -> String {
-        switch action {
-        case .close: return String(localized: "Close")
-        case .minimize: return String(localized: "Minimize")
-        case .zoom: return String(localized: "Zoom")
-        case .hide: return String(localized: "Hide")
-        case .quit: return String(localized: "Quit")
-        }
+        action.label
     }
 
     // MARK: Plumbing

@@ -964,7 +964,7 @@
     {"label": "Keyboard navigation", "section": "names", "captions": ["Tab and the arrow keys move the keyboard target, Return raises it, Escape clears the filter or leaves the overview."]},
     {"label": "Filter while typing", "section": "names", "captions": ["Letters narrow the overview. Off by default even when keyboard control is on."]},
     {"label": "Window badges", "section": "names", "captions": ["The app icon, app name and window title drawn next to each thumbnail."]},
-    {"label": "App name in badge", "section": "names"},
+    {"label": "App icon in badge", "section": "names"},
     {"label": "Document title in badge", "section": "names"},
     {"label": "Name this Space", "section": "names"},
     {"label": "Look & Layout", "section": "framing"},
@@ -997,12 +997,7 @@
     {"label": "Key", "section": "actions"},
     {"label": "Right-click action", "section": "actions"},
     {"label": "Middle-click action", "section": "actions"},
-    {"label": "Reset Mission Control Settings", "section": "actions"},
-    {"label": "Close", "section": "actions"},
-    {"label": "Minimize", "section": "actions"},
-    {"label": "Zoom", "section": "actions"},
-    {"label": "Hide", "section": "actions"},
-    {"label": "Quit", "section": "actions"}
+    {"label": "Reset Mission Control Settings", "section": "actions"}
   ],
   "lockScreenWidgets": [
     {"label": "Lock Screen Clock"},

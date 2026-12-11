@@ -453,30 +453,45 @@ enum MissionControlBadgeLayout {
     static func placements(
         frames: [MissionControlWindowFrame],
         bounds: CGRect,
+        placement: MissionControlPlacement = .top,
         widthFor: (MissionControlWindowFrame) -> CGFloat = { $0.title == nil ? 120 : 200 }
     ) -> [MissionControlBadgePlacement] {
         var placed: [CGRect] = []
         var result: [MissionControlBadgePlacement] = []
         for frame in representativeFrames(frames) {
             let width = min(maximumWidth, max(96, widthFor(frame)))
-            var rect = CGRect(
-                x: frame.frame.minX + padding, y: frame.frame.minY + padding,
-                width: width, height: height
-            )
+            let origin: CGPoint = switch placement {
+            case .top:
+                CGPoint(x: frame.frame.minX + padding, y: frame.frame.minY + padding)
+            case .bottom:
+                CGPoint(x: frame.frame.minX + padding, y: frame.frame.maxY - padding - height)
+            case .leading:
+                CGPoint(x: frame.frame.minX + padding, y: frame.frame.midY - height / 2)
+            case .trailing:
+                CGPoint(x: frame.frame.maxX - padding - width, y: frame.frame.midY - height / 2)
+            }
+            var rect = CGRect(origin: origin, size: CGSize(width: width, height: height))
             var attempts = 0
+            let stepY = placement == .bottom ? -(height + gap) : (height + gap)
             while placed.contains(where: { $0.intersects(rect) }), attempts < 24 {
-                rect.origin.y += height + gap
-                if rect.maxY > bounds.maxY - padding {
-                    rect.origin.y = bounds.minY + padding
-                    rect.origin.x += width + gap
+                rect.origin.y += stepY
+                if rect.maxY > bounds.maxY - padding || rect.minY < bounds.minY + padding {
+                    rect.origin.y = placement == .bottom ? bounds.maxY - padding - height : bounds.minY + padding
+                    rect.origin.x += placement == .trailing ? -(width + gap) : (width + gap)
                 }
                 attempts += 1
             }
             if rect.maxX > bounds.maxX - padding {
                 rect.origin.x = max(bounds.minX + padding, bounds.maxX - padding - width)
             }
+            if rect.minX < bounds.minX + padding {
+                rect.origin.x = bounds.minX + padding
+            }
             if rect.maxY > bounds.maxY - padding {
                 rect.origin.y = max(bounds.minY + padding, bounds.maxY - padding - height)
+            }
+            if rect.minY < bounds.minY + padding {
+                rect.origin.y = bounds.minY + padding
             }
             placed.append(rect)
             result.append(MissionControlBadgePlacement(frameID: frame.id, rect: rect))
@@ -687,6 +702,16 @@ struct MissionControlFraming: Codable, Equatable, Sendable {
 enum MissionControlWindowAction: String, Codable, CaseIterable, Sendable {
     case close, minimize, zoom, hide, quit
 
+    var label: String {
+        switch self {
+        case .close: return String(localized: "Close")
+        case .minimize: return String(localized: "Minimize")
+        case .zoom: return String(localized: "Zoom")
+        case .hide: return String(localized: "Hide")
+        case .quit: return String(localized: "Quit")
+        }
+    }
+
     var defaultKey: String {
         switch self {
         case .close: return "w"
@@ -719,6 +744,21 @@ struct MissionControlButtons: Codable, Equatable, Sendable {
     /// In the order the cluster draws them; hidden buttons are removed, not blanked.
     var shownActions: [MissionControlWindowAction] {
         MissionControlWindowAction.allCases.filter(isVisible)
+    }
+
+    /// Target thumbnail for the action cluster: hover-only when `showsOnHover` is true, or
+    /// persistent on the active/focused window when false.
+    func targetFrameID(
+        hoveredID: MissionControlWindowFrame.ID?,
+        focusedID: MissionControlWindowFrame.ID?,
+        frames: [MissionControlWindowFrame]
+    ) -> MissionControlWindowFrame.ID? {
+        guard !shownActions.isEmpty else { return nil }
+        if showsOnHover { return hoveredID }
+        return hoveredID
+            ?? focusedID
+            ?? frames.first(where: \.isFocused)?.id
+            ?? frames.first?.id
     }
 }
 
