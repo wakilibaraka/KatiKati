@@ -486,4 +486,123 @@ final class SmartHomeCoreTests: XCTestCase {
         device.state.isOn = false
         XCTAssertEqual(SmartHomeEnergyLedger.watts(for: device, lightType: "ceiling"), 0)
     }
+
+    // MARK: - Store & Provider Reliability
+
+    @MainActor
+    func testStoreIncludesAllProvidersByDefaultAndClearsStaleErrors() async throws {
+        final class LateConfiguredProvider: SmartHomeProvider, @unchecked Sendable {
+            let id: SmartHomeProviderID = .philipsHue
+            var isConfigured = false
+            var shouldFail = true
+
+            func devices(in plan: SmartHomePlan) async throws -> [SmartHomeDevice] {
+                if shouldFail { throw SmartHomeProviderError("Offline") }
+                return [SmartHomeDevice(
+                    id: "hue:1", planID: "living.main", name: "Ceiling Light",
+                    roomID: "living", kind: .light, capabilities: [.brightness],
+                    state: .off, provider: .philipsHue, position: SmartHomePoint(1, 1)
+                )]
+            }
+
+            func send(_ command: SmartHomeCommand, in plan: SmartHomePlan) async throws {}
+        }
+
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SmartHomeLateProvider.\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let suite = "SmartHomeLateProvider.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        // Default init registers every backend so unconfigured providers connect once configured.
+        let defaultStore = SmartHomeStore(
+            planStore: SmartHomePlanStore(directory: dir),
+            providerDefaults: defaults,
+            providerSecrets: SmartHomeEphemeralSecrets(),
+            energyDefaults: defaults
+        )
+        await defaultStore.refresh()
+        XCTAssertEqual(defaultStore.connections[.philipsHue], .notConfigured)
+
+        let late = LateConfiguredProvider()
+        let store = SmartHomeStore(
+            planStore: SmartHomePlanStore(directory: dir),
+            providers: [SimulatedProvider(plan: .demo), late],
+            energyDefaults: defaults
+        )
+        late.isConfigured = true
+        await store.refresh()
+        XCTAssertEqual(store.lastError, "Offline")
+        XCTAssertTrue(store.isShowingDemoDevices)
+
+        // Simulated control must succeed without rolling back while a real provider had an error.
+        let demoLamp = try XCTUnwrap(store.devices.first(where: { $0.kind == .light }))
+        await store.setPower(demoLamp, on: true)
+        XCTAssertTrue(store.devices.first(where: { $0.id == demoLamp.id })?.state.isOn == true)
+
+        late.shouldFail = false
+        await store.refresh()
+        XCTAssertNil(store.lastError)
+        XCTAssertFalse(store.isShowingDemoDevices)
+        XCTAssertEqual(store.connections[.philipsHue], .connected)
+    }
+
+    @MainActor
+    func testEnergySnapshotDoesNotMutateOrPersistDefaults() async throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SmartHomeSnapshot.\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let suite = "SmartHomeSnapshot.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let store = SmartHomeStore(
+            planStore: SmartHomePlanStore(directory: dir),
+            providers: [SimulatedProvider(plan: .demo)],
+            energyDefaults: defaults
+        )
+        let lamp = try XCTUnwrap(store.devices.first(where: { $0.kind == .light }))
+        await store.setPower(lamp, on: true)
+        let baselineData = defaults.data(forKey: SmartHomeStore.energyDefaultsKey)
+
+        let future = Date().addingTimeInterval(3600)
+        let snapshot = store.energySnapshot(now: future)
+        XCTAssertGreaterThan(snapshot.wattHours(on: future), 0)
+        XCTAssertEqual(defaults.data(forKey: SmartHomeStore.energyDefaultsKey), baselineData)
+    }
+
+    @MainActor
+    func testScheduleCoordinatorUsesInjectedSunTimes() throws {
+        let suite = "SmartHomeSolarTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let calendar = Calendar.current
+        let day = calendar.startOfDay(for: Date())
+        let customSunset = calendar.date(byAdding: .hour, value: 17, to: day)!
+        var fired: [String] = []
+        let coordinator = SmartHomeScheduleCoordinator(
+            defaults: defaults,
+            sunTimesProvider: { _ in SunTimes(sunrise: day.addingTimeInterval(6 * 3600), sunset: customSunset) },
+            onFire: { fired.append($0) }
+        )
+        let rule = SmartHomeScheduleRule(id: "solar", sceneID: "night", trigger: .sunset(offsetMinutes: 0))
+        coordinator.save([rule], now: customSunset.addingTimeInterval(-60))
+        coordinator.fireDueRules(now: customSunset)
+        XCTAssertEqual(fired, ["night"])
+    }
+
+    func testSmartLifeACUses22CDefaultAndSwitchPowerCode() {
+        let parsed = SmartLifeProvider.parseDevice(
+            result: ["name": "Bedroom AC", "category": "kt", "status": []],
+            identifier: "ac1",
+            plan: .demo
+        )
+        XCTAssertEqual(parsed.device.kind, .airConditioner)
+        XCTAssertEqual(parsed.device.state.targetTemperature, 22, accuracy: 0.001)
+        XCTAssertEqual(parsed.powerCode, "switch")
+        XCTAssertEqual(SmartLifeProvider.powerCode(for: "tuya:living.ac", knownCode: nil, in: .demo), "switch")
+        XCTAssertEqual(SmartLifeProvider.powerCode(for: "tuya:living.main", knownCode: nil, in: .demo), "switch_led")
+    }
 }

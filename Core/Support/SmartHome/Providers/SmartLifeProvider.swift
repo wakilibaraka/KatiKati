@@ -15,6 +15,8 @@ final class SmartLifeProvider: SmartHomeProvider, @unchecked Sendable {
 
     private let defaults: UserDefaults
     private let secrets: SmartHomeSecretStoring
+    private let lock = NSLock()
+    private var powerCodesByDeviceID: [String: String] = [:]
 
     init(defaults: UserDefaults = .standard, secrets: SmartHomeSecretStoring = SmartHomeKeychain.shared) {
         self.defaults = defaults
@@ -54,51 +56,78 @@ final class SmartLifeProvider: SmartHomeProvider, @unchecked Sendable {
             throw SmartHomeProviderError(String(localized: "Smart Life is not configured."))
         }
         var found: [SmartHomeDevice] = []
+        var discoveredPowerCodes: [String: String] = [:]
         for identifier in deviceIDs {
             guard let result = try await client.get("/v1.0/devices/" + identifier) as? [String: Any] else {
                 continue
             }
-            let name = result["name"] as? String ?? identifier
-            let category = result["category"] as? String ?? ""
-            let status = (result["status"] as? [[String: Any]]) ?? []
-            var codes: [String: Any] = [:]
-            for entry in status {
-                if let code = entry["code"] as? String { codes[code] = entry["value"] }
-            }
-            let isAC = category.hasPrefix("kt") || category.hasPrefix("wk") || codes["temp_set"] != nil
-                || codes["temp_set_f"] != nil
-            let match = SmartHomePlanMatcher.match(kind: isAC ? .airConditioner : .light,
-                                                   name: name, id: identifier, plan: plan)
-            let power = (codes["switch_led"] as? Bool) ?? (codes["switch"] as? Bool) ?? false
-            if isAC {
-                let target = (codes["temp_set"] as? NSNumber)?.doubleValue ?? 22
-                let current = (codes["temp_current"] as? NSNumber)?.doubleValue
-                let humidity = (codes["humidity_value"] as? NSNumber)?.doubleValue
-                    ?? (codes["va_humidity"] as? NSNumber)?.doubleValue
-                found.append(SmartHomeDevice(
-                    id: "tuya:" + identifier, planID: match.planID, name: match.planName ?? name,
-                    roomID: match.roomID, kind: .airConditioner, capabilities: [.temperature],
-                    state: SmartHomeDeviceState(isOn: power, brightness: 1, colorHex: nil,
-                                                targetTemperature: target / 10,
-                                                currentTemperature: current.map { $0 / 10 },
-                                                currentHumidity: humidity),
-                    provider: .smartLife, position: match.position))
-            } else {
-                let raw = (codes["bright_value_v2"] as? NSNumber)?.doubleValue
-                    ?? (codes["bright_value"] as? NSNumber)?.doubleValue ?? 1000
-                var capabilities = match.capabilities
-                if codes["colour_data_v2"] != nil || codes["colour_data"] != nil {
-                    capabilities.append(.color)
-                }
-                found.append(SmartHomeDevice(
-                    id: "tuya:" + identifier, planID: match.planID, name: match.planName ?? name,
-                    roomID: match.roomID, kind: .light, capabilities: capabilities,
-                    state: SmartHomeDeviceState(isOn: power, brightness: min(max(raw / 1000, 0.01), 1),
-                                                colorHex: nil, targetTemperature: 22, currentTemperature: nil),
-                    provider: .smartLife, position: match.position))
-            }
+            let parsed = Self.parseDevice(result: result, identifier: identifier, plan: plan)
+            found.append(parsed.device)
+            discoveredPowerCodes[parsed.device.id] = parsed.powerCode
         }
+        lock.lock()
+        for (deviceID, code) in discoveredPowerCodes {
+            powerCodesByDeviceID[deviceID] = code
+        }
+        lock.unlock()
         return found.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    static func parseDevice(
+        result: [String: Any],
+        identifier: String,
+        plan: SmartHomePlan
+    ) -> (device: SmartHomeDevice, powerCode: String) {
+        let name = result["name"] as? String ?? identifier
+        let category = result["category"] as? String ?? ""
+        let status = (result["status"] as? [[String: Any]]) ?? []
+        var codes: [String: Any] = [:]
+        for entry in status {
+            if let code = entry["code"] as? String { codes[code] = entry["value"] }
+        }
+        let isAC = category.hasPrefix("kt") || category.hasPrefix("wk") || codes["temp_set"] != nil
+            || codes["temp_set_f"] != nil
+        let match = SmartHomePlanMatcher.match(kind: isAC ? .airConditioner : .light,
+                                               name: name, id: identifier, plan: plan)
+        let powerCode = codes["switch_led"] != nil ? "switch_led"
+            : (codes["switch"] != nil ? "switch" : (isAC ? "switch" : "switch_led"))
+        let power = (codes[powerCode] as? Bool) ?? false
+        if isAC {
+            let target = (codes["temp_set"] as? NSNumber)?.doubleValue ?? 220
+            let current = (codes["temp_current"] as? NSNumber)?.doubleValue
+            let humidity = (codes["humidity_value"] as? NSNumber)?.doubleValue
+                ?? (codes["va_humidity"] as? NSNumber)?.doubleValue
+            let device = SmartHomeDevice(
+                id: "tuya:" + identifier, planID: match.planID, name: match.planName ?? name,
+                roomID: match.roomID, kind: .airConditioner, capabilities: [.temperature],
+                state: SmartHomeDeviceState(isOn: power, brightness: 1, colorHex: nil,
+                                            targetTemperature: target / 10,
+                                            currentTemperature: current.map { $0 / 10 },
+                                            currentHumidity: humidity),
+                provider: .smartLife, position: match.position)
+            return (device, powerCode)
+        } else {
+            let raw = (codes["bright_value_v2"] as? NSNumber)?.doubleValue
+                ?? (codes["bright_value"] as? NSNumber)?.doubleValue ?? 1000
+            var capabilities = match.capabilities
+            if codes["colour_data_v2"] != nil || codes["colour_data"] != nil {
+                capabilities.append(.color)
+            }
+            let device = SmartHomeDevice(
+                id: "tuya:" + identifier, planID: match.planID, name: match.planName ?? name,
+                roomID: match.roomID, kind: .light, capabilities: capabilities,
+                state: SmartHomeDeviceState(isOn: power, brightness: min(max(raw / 1000, 0.01), 1),
+                                            colorHex: nil, targetTemperature: 22, currentTemperature: nil),
+                provider: .smartLife, position: match.position)
+            return (device, powerCode)
+        }
+    }
+
+    static func powerCode(for deviceID: String, knownCode: String?, in plan: SmartHomePlan) -> String {
+        if let knownCode { return knownCode }
+        let raw = tuyaID(deviceID)
+        let isAC = plan.acs.contains { $0.id == deviceID || $0.id == raw }
+        return isAC ? "switch" : "switch_led"
     }
 
     func send(_ command: SmartHomeCommand, in plan: SmartHomePlan) async throws {
@@ -111,7 +140,11 @@ final class SmartLifeProvider: SmartHomeProvider, @unchecked Sendable {
         }
         switch command {
         case .setPower(let deviceID, let on):
-            try await commands(deviceID, [["code": "switch_led", "value": on]])
+            lock.lock()
+            let known = powerCodesByDeviceID[deviceID]
+            lock.unlock()
+            let code = Self.powerCode(for: deviceID, knownCode: known, in: plan)
+            try await commands(deviceID, [["code": code, "value": on]])
         case .setBrightness(let deviceID, let value):
             let scaled = max(Int((min(max(value, 0.01), 1) * 1000).rounded()), 10)
             try await commands(deviceID, [["code": "switch_led", "value": true],

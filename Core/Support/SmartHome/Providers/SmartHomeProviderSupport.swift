@@ -302,3 +302,23 @@ struct SmartHomeBridgeClient: Sendable {
         return data
     }
 }
+
+/// Caches a host-pinned `URLSession` and rebuilds it when the configured bridge host changes.
+final class SmartHomeSessionCache: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cachedHost: String?
+    private var cachedSession: URLSession?
+
+    func session(for host: String) -> URLSession {
+        lock.lock()
+        defer { lock.unlock() }
+        if cachedHost == host, let cachedSession { return cachedSession }
+        let stripped = host.components(separatedBy: ":").first ?? host
+        let parsedHost = URL(string: host.contains("://") ? host : "http://\(host)")?.host
+        let hosts = Array(Set([host, stripped, parsedHost].compactMap { $0 }.filter { !$0.isEmpty }))
+        let next = SmartHomeHTTP.session(trusting: hosts)
+        cachedHost = host
+        cachedSession = next
+        return next
+    }
+}

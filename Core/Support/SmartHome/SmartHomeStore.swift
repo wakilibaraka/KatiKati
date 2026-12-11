@@ -64,6 +64,8 @@ final class SmartHomeStore: ObservableObject {
 
     init(planStore: SmartHomePlanStore = SmartHomePlanStore(),
          providers: [SmartHomeProvider]? = nil,
+         providerDefaults: UserDefaults = .standard,
+         providerSecrets: SmartHomeSecretStoring = SmartHomeKeychain.shared,
          energyDefaults: UserDefaults = .standard) {
         self.planStore = planStore
         self.energyDefaults = energyDefaults
@@ -72,12 +74,18 @@ final class SmartHomeStore: ObservableObject {
             energyLedger = ledger
         }
         let simulated = SimulatedProvider(plan: .demo)
-        self.providers = Dictionary(uniqueKeysWithValues:
-            (providers ?? [simulated] + SmartHomeProviderFactory.configuredProviders()).map { ($0.id, $0) })
+        let resolvedProviders: [SmartHomeProvider] = if let providers {
+            providers
+        } else {
+            [simulated] + SmartHomeProviderFactory
+                .providers(defaults: providerDefaults, secrets: providerSecrets)
+                .filter { $0.id != .simulated }
+        }
+        self.providers = Dictionary(uniqueKeysWithValues: resolvedProviders.map { ($0.id, $0) })
         let loaded = (try? planStore.load()) ?? .demo
         self.plan = loaded
         self.connections = [.simulated: .simulated]
-        simulated.seed(plan: loaded)
+        (self.providers[.simulated] as? SimulatedProvider)?.seed(plan: loaded)
         self.devices = loaded.demoDevices
     }
 
@@ -96,10 +104,17 @@ final class SmartHomeStore: ObservableObject {
         energyDefaults.set(data, forKey: Self.energyDefaultsKey)
     }
 
-    /// Settles the ledger up to `now` and returns it, for a view that is about to draw.
+    /// Settles the ledger up to `now` and returns it, for imperative callers.
     func energySummary(now: Date = Date()) -> SmartHomeEnergyLedger {
         recordEnergy(now: now)
         return energyLedger
+    }
+
+    /// Returns a settled copy up to `now` without mutating state or writing UserDefaults (safe inside SwiftUI `body`).
+    func energySnapshot(now: Date = Date()) -> SmartHomeEnergyLedger {
+        var copy = energyLedger
+        copy.record(devices: devices, lightTypes: lightTypes, now: now)
+        return copy
     }
 
     // MARK: - Subscribers
@@ -208,7 +223,8 @@ final class SmartHomeStore: ObservableObject {
         connections = states
         isShowingDemoDevices = collected.isEmpty
         devices = collected.isEmpty ? plan.demoDevices : collected
-        if let failure { lastError = failure }
+        lastError = failure
+        if holders > 0 { startPollingIfNeeded() }
     }
 
     // MARK: - Commands
@@ -320,8 +336,8 @@ final class SmartHomeStore: ObservableObject {
         var next = previous
         state(&next.state)
         devices[index] = next
-        await send(command, to: [next])
-        if lastError != nil {
+        let sent = await send(command, to: [next])
+        if !sent {
             // The backend refused: put the optimistic state back rather than showing a lie.
             if let rollback = devices.firstIndex(where: { $0.id == previous.id }) {
                 devices[rollback] = previous
@@ -329,18 +345,23 @@ final class SmartHomeStore: ObservableObject {
         }
     }
 
-    private func send(_ command: SmartHomeCommand, to matched: [SmartHomeDevice]) async {
+    @discardableResult
+    private func send(_ command: SmartHomeCommand, to matched: [SmartHomeDevice]) async -> Bool {
         guard let deviceID = command.deviceID,
               let provider = providers[matched.first(where: { $0.id == deviceID })?.provider ?? .simulated]
-        else { return }
+        else { return false }
         do {
             try await provider.send(command, in: plan)
         } catch {
             lastError = error.localizedDescription
             connections[provider.id] = .failed(error.localizedDescription)
-            return
+            return false
         }
-        if provider.id != .simulated { lastError = nil }
+        if provider.id != .simulated {
+            lastError = nil
+            connections[provider.id] = .connected
+        }
+        return true
     }
 }
 
@@ -360,6 +381,13 @@ enum SmartHomeScheduleTrigger: Codable, Equatable, Sendable {
     case time(hour: Int, minute: Int)
     case sunrise(offsetMinutes: Int)
     case sunset(offsetMinutes: Int)
+
+    var isSolar: Bool {
+        switch self {
+        case .time: return false
+        case .sunrise, .sunset: return true
+        }
+    }
 
     var label: String {
         switch self {
@@ -423,17 +451,38 @@ final class SmartHomeScheduleCoordinator: ObservableObject {
     @Published private(set) var rules: [SmartHomeScheduleRule] = []
     private let defaults: UserDefaults
     private let onFire: (String) -> Void
+    private let sunTimesProvider: (Date) -> SunTimes?
     private var timer: DispatchSourceTimer?
 
     var isTimerArmed: Bool { timer != nil }
 
     init(defaults: UserDefaults = .standard,
+         sunTimesProvider: ((Date) -> SunTimes?)? = nil,
          onFire: ((String) -> Void)? = nil) {
         self.defaults = defaults
+        self.sunTimesProvider = sunTimesProvider ?? { date in
+            Self.defaultSunTimes(on: date, defaults: defaults)
+        }
         self.onFire = onFire ?? { sceneID in
             Task { @MainActor in await SmartHomeStore.shared.activate(sceneID: sceneID) }
         }
         reload()
+    }
+
+    static func defaultSunTimes(on date: Date, defaults: UserDefaults, cache: WeatherCache? = .standard) -> SunTimes? {
+        let token = defaults.string(forKey: SavedCities.selectionKey)
+        let selection = WeatherLocationSelection(token: token)
+        if let data = defaults.data(forKey: SavedCities.storageKey),
+           let saved = try? JSONDecoder().decode(SavedCities.self, from: data) {
+            if case .city(let id) = selection, let city = saved.city(id: id) {
+                return SunCalculator.times(on: date, latitude: city.latitude, longitude: city.longitude)
+            }
+            if selection == .current, let first = saved.cities.first,
+               cache?.load(token: selection.token, now: date) == nil {
+                return SunCalculator.times(on: date, latitude: first.latitude, longitude: first.longitude)
+            }
+        }
+        return cache?.load(token: selection.token, now: date)?.sunTimes(on: date)
     }
 
     func save(_ next: [SmartHomeScheduleRule], now: Date = Date()) {
@@ -457,7 +506,8 @@ final class SmartHomeScheduleCoordinator: ObservableObject {
     func reschedule(now: Date = Date()) {
         timer?.cancel()
         timer = nil
-        guard let next = SmartHomeScheduleRule.nextPendingRule(in: rules, after: now) else { return }
+        let sunTimes = rules.contains(where: { $0.isEnabled && $0.trigger.isSolar }) ? sunTimesProvider(now) : nil
+        guard let next = SmartHomeScheduleRule.nextPendingRule(in: rules, after: now, sunTimes: sunTimes) else { return }
         let delay = max(0.5, next.fireDate.timeIntervalSince(now))
         let source = DispatchSource.makeTimerSource(queue: .main)
         source.schedule(deadline: .now() + delay, leeway: .seconds(1))
@@ -471,8 +521,9 @@ final class SmartHomeScheduleCoordinator: ObservableObject {
     func fireDueRules(now: Date = Date()) {
         let windowStart = now.addingTimeInterval(-2)
         let windowEnd = now.addingTimeInterval(2)
+        let sunTimes = rules.contains(where: { $0.isEnabled && $0.trigger.isSolar }) ? sunTimesProvider(now) : nil
         for rule in rules where rule.isEnabled {
-            if let fire = rule.nextFireDate(after: windowStart), fire <= windowEnd {
+            if let fire = rule.nextFireDate(after: windowStart, sunTimes: sunTimes), fire <= windowEnd {
                 onFire(rule.sceneID)
             }
         }

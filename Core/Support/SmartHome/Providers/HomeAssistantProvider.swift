@@ -12,13 +12,11 @@ final class HomeAssistantProvider: SmartHomeProvider, @unchecked Sendable {
 
     private let defaults: UserDefaults
     private let secrets: SmartHomeSecretStoring
-    private let session: URLSession
+    private let sessions = SmartHomeSessionCache()
 
     init(defaults: UserDefaults = .standard, secrets: SmartHomeSecretStoring = SmartHomeKeychain.shared) {
         self.defaults = defaults
         self.secrets = secrets
-        let host = SmartHomeSettings.address(.homeAssistant, in: defaults) ?? ""
-        self.session = SmartHomeHTTP.session(trusting: [host, host.components(separatedBy: ":").first ?? host])
     }
 
     private var baseURL: String? { SmartHomeSettings.address(.homeAssistant, in: defaults) }
@@ -35,7 +33,7 @@ final class HomeAssistantProvider: SmartHomeProvider, @unchecked Sendable {
         guard let baseURL, let token else {
             throw SmartHomeProviderError(String(localized: "Home Assistant is not configured."))
         }
-        let client = SmartHomeBridgeClient(base: baseURL, session: session,
+        let client = SmartHomeBridgeClient(base: baseURL, session: sessions.session(for: baseURL),
                                            authorization: "Bearer \(token)")
         return try await client.request(path, method: method, body: body)
     }
