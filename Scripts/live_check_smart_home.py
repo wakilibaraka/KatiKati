@@ -78,16 +78,15 @@ def main() -> int:
             else:
                 print(f'…  {label} (not on screen)')
                 failures += 1
-        if args.strict:
-            pass
         if failures:
             print(f'⛔ {failures} smart home surface(s) missing')
-            return 1
+            return 1 if args.strict else 0
         print('✅ smart home surfaces read')
         return 0
     finally:
         deck.stop(str(app))
-        deck.write_pref(deck.DECK_PREF + 'edgeActivation', saved_edge)
+        restored_edge = True if saved_edge == '1' else False if saved_edge == '0' else saved_edge
+        deck.write_pref(deck.DECK_PREF + 'edgeActivation', restored_edge)
         deck.write_pref(deck.DECK_PREF + 'defaultTab', saved_tab)
 
 

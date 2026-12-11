@@ -272,18 +272,29 @@ def pref_flag(prefs: dict[str, Any], name: str, default: bool = False) -> bool:
 
 
 def check_taps(pid: int, prefs: dict[str, Any], violations: list[str]) -> None:
-    """LR2 – the tap list must match the feature flags.
+    """LR2 – the .defaultTap list must match the feature flags.
 
-    The green-button override runs its own tap on a dedicated thread, so it is one expected entry
-    whenever it is on (and it is on by default since 2026-11-30). The fullscreen-intent monitor is
-    the other permanent one; the remaining features add a tap each only while enabled.
+    FullscreenIntentMonitor uses .listenOnly (options == 1), so it is not counted among default
+    taps. Green-button override, MediaKeyTap, Command+Tab, Hyperkey, ScrollReverser, and the
+    shared KeyGuardService tap each register one .defaultTap only while enabled.
     """
-    expected_max = 1 if pref_flag(prefs, "fullscreenIntentEnabled", True) else 0
+    expected_max = 0
     if prefs.get("com.katikati.greenButton.behavior", "maximizeInCurrentSpace") == "maximizeInCurrentSpace":
         expected_max += 1
-    for key in ("hyperkeyEnabled", "commandTabEnabled", "slowQuitEnabled", "scrollReverserEnabled"):
+    if pref_flag(prefs, "notch.hudTakeover", False):
+        expected_max += 1
+    for key in ("hyperkey.enabled", "hyperkeyEnabled", "switcher.commandTab", "commandTabEnabled", "scrollReverserEnabled"):
         if pref_flag(prefs, key, False):
             expected_max += 1
+    if any(
+        pref_flag(prefs, key, False)
+        for key in (
+            "keyguard.pause", "keyguard.slowQuit", "slowQuitEnabled",
+            "keyguard.visualizer", "keyguard.capsHold", "keyguard.finderKeys",
+            "snippets.expand", "keyguard.doubleTapCmd",
+        )
+    ):
+        expected_max += 1
 
     try:
         cg = ctypes.CDLL(ctypes.util.find_library("CoreGraphics"))
