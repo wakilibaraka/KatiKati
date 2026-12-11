@@ -12,6 +12,7 @@ struct SideDeckSmartHomeView: View {
     let columnCount: Int
 
     @ObservedObject private var store = SmartHomeStore.shared
+    @ObservedObject private var scheduler = SmartHomeScheduleCoordinator.shared
     @Environment(\.sideDeckStyle) private var stylePreset
 
     @State private var azimuth = SmartHomePlan.demo.camera.azimuth
@@ -23,6 +24,10 @@ struct SideDeckSmartHomeView: View {
     @State private var providerToConfigure: SmartHomeProviderID?
     @State private var statusMessage: String?
     @State private var colorPushTask: Task<Void, Never>?
+    @State private var isAddingSchedule = false
+    @State private var newScheduleSceneID = "cozy"
+    @State private var newScheduleKind = 0 // 0: time, 1: sunrise, 2: sunset
+    @State private var newScheduleTime = Date()
 
     private var columns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: 12), count: max(1, columnCount))
@@ -169,10 +174,106 @@ struct SideDeckSmartHomeView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("SideDeckSmartHomeAllOff")
             }
+
+            schedulesFooter
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .sideDeckCard()
+    }
+
+    private var schedulesFooter: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(String(localized: "Schedules"))
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Button {
+                    newScheduleSceneID = store.plan.scenes.first?.id ?? "cozy"
+                    isAddingSchedule.toggle()
+                } label: {
+                    Image(systemName: isAddingSchedule ? "minus.circle" : "plus.circle")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(accent)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("SideDeckSmartHomeAddSchedule")
+            }
+            if isAddingSchedule {
+                HStack(spacing: 6) {
+                    Picker(selection: $newScheduleSceneID) {
+                        ForEach(store.plan.scenes) { scene in
+                            Text(verbatim: scene.name).tag(scene.id)
+                        }
+                    } label: { EmptyView() }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+
+                    Picker(selection: $newScheduleKind) {
+                        Text(String(localized: "Time")).tag(0)
+                        Text(String(localized: "Sunrise")).tag(1)
+                        Text(String(localized: "Sunset")).tag(2)
+                    } label: { EmptyView() }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+
+                    if newScheduleKind == 0 {
+                        DatePicker(selection: $newScheduleTime, displayedComponents: .hourAndMinute) {
+                            EmptyView()
+                        }
+                        .labelsHidden()
+                    }
+                    Button(String(localized: "Add")) {
+                        let comps = Calendar.current.dateComponents([.hour, .minute], from: newScheduleTime)
+                        let trigger: SmartHomeScheduleTrigger = switch newScheduleKind {
+                        case 1: .sunrise(offsetMinutes: 0)
+                        case 2: .sunset(offsetMinutes: 0)
+                        default: .time(hour: comps.hour ?? 19, minute: comps.minute ?? 0)
+                        }
+                        var next = scheduler.rules
+                        next.append(SmartHomeScheduleRule(sceneID: newScheduleSceneID, trigger: trigger))
+                        scheduler.save(next)
+                        isAddingSchedule = false
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.mini)
+                }
+            }
+            ForEach(scheduler.rules) { rule in
+                HStack(spacing: 6) {
+                    Text(verbatim: store.plan.scene(rule.sceneID)?.name ?? rule.sceneID)
+                        .font(.system(size: 10.5, weight: .medium))
+                    Text(verbatim: rule.trigger.label)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                    Spacer(minLength: 0)
+                    Toggle(isOn: Binding(
+                        get: { rule.isEnabled },
+                        set: { enabled in
+                            var next = scheduler.rules
+                            if let idx = next.firstIndex(where: { $0.id == rule.id }) {
+                                next[idx].isEnabled = enabled
+                                scheduler.save(next)
+                            }
+                        }
+                    )) { EmptyView() }
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                    Button {
+                        scheduler.save(scheduler.rules.filter { $0.id != rule.id })
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(.top, 4)
     }
 
     private func sceneButton(_ scene: SmartHomeSceneSpec) -> some View {

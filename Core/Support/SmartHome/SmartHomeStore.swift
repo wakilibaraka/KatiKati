@@ -321,3 +321,129 @@ private extension SmartHomeCommand {
         }
     }
 }
+
+// MARK: - SH-5 · Scene scheduling
+
+enum SmartHomeScheduleTrigger: Codable, Equatable, Sendable {
+    case time(hour: Int, minute: Int)
+    case sunrise(offsetMinutes: Int)
+    case sunset(offsetMinutes: Int)
+
+    var label: String {
+        switch self {
+        case .time(let hour, let minute):
+            return String(format: "%02d:%02d", hour, minute)
+        case .sunrise(let offset):
+            return offset == 0 ? String(localized: "Sunrise") : String(localized: "Sunrise") + " (\(offset)m)"
+        case .sunset(let offset):
+            return offset == 0 ? String(localized: "Sunset") : String(localized: "Sunset") + " (\(offset)m)"
+        }
+    }
+}
+
+struct SmartHomeScheduleRule: Codable, Equatable, Identifiable, Sendable {
+    var id: String = UUID().uuidString
+    var sceneID: String
+    var trigger: SmartHomeScheduleTrigger
+    var isEnabled: Bool = true
+
+    func nextFireDate(after date: Date,
+                      sunTimes: SunTimes? = nil,
+                      calendar: Calendar = .current) -> Date? {
+        guard isEnabled else { return nil }
+        let start = calendar.startOfDay(for: date)
+        let resolvedTimes = sunTimes ?? SunTimes(
+            sunrise: calendar.date(byAdding: .minute, value: 390, to: start),
+            sunset: calendar.date(byAdding: .minute, value: 1170, to: start)
+        )
+        let candidateToday: Date?
+        switch trigger {
+        case .time(let hour, let minute):
+            candidateToday = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: date)
+        case .sunrise(let offset):
+            candidateToday = resolvedTimes.sunrise?.addingTimeInterval(Double(offset) * 60)
+        case .sunset(let offset):
+            candidateToday = resolvedTimes.sunset?.addingTimeInterval(Double(offset) * 60)
+        }
+        guard let candidate = candidateToday else { return nil }
+        if candidate > date { return candidate }
+        return calendar.date(byAdding: .day, value: 1, to: candidate)
+    }
+
+    static func nextPendingRule(
+        in rules: [SmartHomeScheduleRule],
+        after date: Date,
+        sunTimes: SunTimes? = nil,
+        calendar: Calendar = .current
+    ) -> (rule: SmartHomeScheduleRule, fireDate: Date)? {
+        rules.compactMap { rule in
+            rule.nextFireDate(after: date, sunTimes: sunTimes, calendar: calendar).map { (rule, $0) }
+        }
+        .min { $0.fireDate < $1.fireDate }
+    }
+}
+
+@MainActor
+final class SmartHomeScheduleCoordinator: ObservableObject {
+    static let shared = SmartHomeScheduleCoordinator()
+    static let defaultsKey = "com.katikati.smartHome.schedules"
+
+    @Published private(set) var rules: [SmartHomeScheduleRule] = []
+    private let defaults: UserDefaults
+    private let onFire: (String) -> Void
+    private var timer: DispatchSourceTimer?
+
+    var isTimerArmed: Bool { timer != nil }
+
+    init(defaults: UserDefaults = .standard,
+         onFire: ((String) -> Void)? = nil) {
+        self.defaults = defaults
+        self.onFire = onFire ?? { sceneID in
+            Task { @MainActor in await SmartHomeStore.shared.activate(sceneID: sceneID) }
+        }
+        reload()
+    }
+
+    func save(_ next: [SmartHomeScheduleRule], now: Date = Date()) {
+        rules = next
+        if let data = try? JSONEncoder().encode(next) {
+            defaults.set(data, forKey: Self.defaultsKey)
+        }
+        reschedule(now: now)
+    }
+
+    func reload(now: Date = Date()) {
+        if let data = defaults.data(forKey: Self.defaultsKey),
+           let decoded = try? JSONDecoder().decode([SmartHomeScheduleRule].self, from: data) {
+            rules = decoded
+        } else {
+            rules = []
+        }
+        reschedule(now: now)
+    }
+
+    func reschedule(now: Date = Date()) {
+        timer?.cancel()
+        timer = nil
+        guard let next = SmartHomeScheduleRule.nextPendingRule(in: rules, after: now) else { return }
+        let delay = max(0.5, next.fireDate.timeIntervalSince(now))
+        let source = DispatchSource.makeTimerSource(queue: .main)
+        source.schedule(deadline: .now() + delay, leeway: .seconds(1))
+        source.setEventHandler { [weak self] in
+            MainActor.assumeIsolated { self?.fireDueRules() }
+        }
+        source.resume()
+        timer = source
+    }
+
+    func fireDueRules(now: Date = Date()) {
+        let windowStart = now.addingTimeInterval(-2)
+        let windowEnd = now.addingTimeInterval(2)
+        for rule in rules where rule.isEnabled {
+            if let fire = rule.nextFireDate(after: windowStart), fire <= windowEnd {
+                onFire(rule.sceneID)
+            }
+        }
+        reschedule(now: now.addingTimeInterval(2))
+    }
+}

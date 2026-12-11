@@ -341,4 +341,34 @@ final class SmartHomeCoreTests: XCTestCase {
         await store.performClosedPillAction(.openHomePage) { opened = true }
         XCTAssertTrue(opened)
     }
+
+    // MARK: - Scene Scheduling (SH-5)
+
+    @MainActor
+    func testScheduleCoordinatorArmsOnlyWhenEnabledAndFiresDueRule() throws {
+        let suite = "SmartHomeScheduleTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        var firedScenes: [String] = []
+        let coordinator = SmartHomeScheduleCoordinator(defaults: defaults) { firedScenes.append($0) }
+        XCTAssertFalse(coordinator.isTimerArmed, "zero timer when no rules exist")
+
+        let calendar = Calendar.current
+        let base = calendar.date(from: DateComponents(year: 2026, month: 12, day: 11, hour: 18, minute: 59, second: 0))!
+        let disabled = SmartHomeScheduleRule(id: "r1", sceneID: "cozy", trigger: .time(hour: 19, minute: 0), isEnabled: false)
+        coordinator.save([disabled], now: base)
+        XCTAssertFalse(coordinator.isTimerArmed, "zero timer when all rules are disabled")
+
+        let enabled = SmartHomeScheduleRule(id: "r1", sceneID: "cozy", trigger: .time(hour: 19, minute: 0), isEnabled: true)
+        coordinator.save([enabled], now: base)
+        XCTAssertTrue(coordinator.isTimerArmed, "coalesced timer arms when an enabled rule exists")
+
+        let due = calendar.date(from: DateComponents(year: 2026, month: 12, day: 11, hour: 19, minute: 0, second: 0))!
+        coordinator.fireDueRules(now: due)
+        XCTAssertEqual(firedScenes, ["cozy"])
+
+        coordinator.save([], now: due)
+        XCTAssertFalse(coordinator.isTimerArmed, "timer disarms when rules are cleared")
+    }
 }
