@@ -9563,15 +9563,15 @@
     "semantic_hash": "de6fcdec1b6698ae4a1f7a1cbb8653a4"
   },
   "Core/Support/SettingsSearchIndex.swift": {
-    "mtime": 1796914279.2867267,
-    "seen": 1796915416.2300842,
-    "ast_hash": "1ca664fba49838553ed981863a309ad7",
+    "mtime": 1796985085.6418355,
+    "seen": 1796985178.665783,
+    "ast_hash": "3628e15a3f1071a438088af06956a783",
     "semantic_hash": ""
   },
   "Tests/Unit/SettingsSearchIndexTests.swift": {
-    "mtime": 1796517023.642613,
-    "seen": 1796517796.895307,
-    "ast_hash": "decf8e40fd57c0b7883acc0c318c190c",
+    "mtime": 1796984985.7519796,
+    "seen": 1796985178.666186,
+    "ast_hash": "573f329c67419722b24434b9057e02dc",
     "semantic_hash": ""
   },
   "Scripts/live_check_launcher.py": {
@@ -9749,15 +9749,15 @@
     "semantic_hash": ""
   },
   "Resources/SettingsSearchContent.json": {
-    "mtime": 1796931993.1412265,
-    "seen": 1796935359.849501,
-    "ast_hash": "da356cf36c914b835a65fcea9f4243e6",
+    "mtime": 1796984988.8012376,
+    "seen": 1796985178.665963,
+    "ast_hash": "15be9f6f68952aab44791b981ad707f4",
     "semantic_hash": ""
   },
   "Scripts/generate_settings_search.py": {
-    "mtime": 1796912887.8524914,
-    "seen": 1796914090.936467,
-    "ast_hash": "a0811d1babc54c43fcb50fa6b211f3bf",
+    "mtime": 1796984985.692838,
+    "seen": 1796985178.6659698,
+    "ast_hash": "e1c2ded6d760800ce69da75a673bf9a6",
     "semantic_hash": ""
   },
   "Docs/SETTINGS_TAXONOMY.md": {
@@ -11813,15 +11813,15 @@
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/SideDeckSmartHomeView.swift": {
-    "mtime": 1796982201.7629738,
-    "seen": 1796982339.9144,
-    "ast_hash": "5f7cbd94689368c977510fc442668f1b",
+    "mtime": 1796983383.1048748,
+    "seen": 1796985178.665525,
+    "ast_hash": "c0b9952a6e80b41d484d78d43e62172a",
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/SmartHomePlanEditor.swift": {
-    "mtime": 1796513649.0038576,
-    "seen": 1796514876.066498,
-    "ast_hash": "0e33dd04e55a4c857d4caf01621f6ab6",
+    "mtime": 1796983186.549403,
+    "seen": 1796985178.665526,
+    "ast_hash": "e1604a4e9d61f3db196fe5d8ccd8aac2",
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/SmartHomeStatusPill.swift": {
@@ -11885,15 +11885,15 @@
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/SmartHomeDevice.swift": {
-    "mtime": 1796981431.9558067,
-    "seen": 1796981562.436657,
-    "ast_hash": "181af00126e58bb6bb5c5be3fe0bca98",
+    "mtime": 1796983356.9277396,
+    "seen": 1796985178.665806,
+    "ast_hash": "9b5c86ee09fdc8008240bb98051ba1b3",
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/SmartHomePlan.swift": {
-    "mtime": 1796513650.8128297,
-    "seen": 1796514876.066758,
-    "ast_hash": "75db11019507f51543a0673075a22945",
+    "mtime": 1796983186.54921,
+    "seen": 1796985178.665807,
+    "ast_hash": "efba83cecdd9c9efa5178431cb533f6a",
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/SmartHomePlanStore.swift": {
@@ -11909,9 +11909,9 @@
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/SmartHomeStore.swift": {
-    "mtime": 1796982201.7044976,
-    "seen": 1796982339.914716,
-    "ast_hash": "12ac08654cbbfe15b7f5a99096abcad9",
+    "mtime": 1796983356.9522672,
+    "seen": 1796985178.665809,
+    "ast_hash": "3bd8d9a4dbbba259a19f8abe78963be5",
     "semantic_hash": ""
   },
   "Scripts/live_check_smart_home.py": {
@@ -11921,15 +11921,15 @@
     "semantic_hash": ""
   },
   "Tests/Unit/SmartHomeCoreTests.swift": {
-    "mtime": 1796982201.829511,
-    "seen": 1796982339.915321,
-    "ast_hash": "b2b1df910b443af0d7663d9da0de87ca",
+    "mtime": 1796983425.7301028,
+    "seen": 1796985178.666197,
+    "ast_hash": "081c7b3dd3179c530b37926e36789988",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsSmartHomePane.swift": {
-    "mtime": 1796981999.978207,
-    "seen": 1796982192.754197,
-    "ast_hash": "46b4c214f4e235891183ec51dab8d59d",
+    "mtime": 1796984985.62983,
+    "seen": 1796985178.665515,
+    "ast_hash": "5e3bbeffc6c52466c00385256b7daeee",
     "semantic_hash": ""
   },
   "Scripts/live_check_smart_home_drive.py": {
