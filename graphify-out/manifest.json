@@ -588,10 +588,10 @@
     "semantic_hash": "331de2347f3f5d542a6d77e7374d07d0"
   },
   "App/Entry/PanelCoordinator+Spaces.swift": {
-    "mtime": 1795991051.753403,
-    "seen": 1796236617.65184,
-    "ast_hash": "7f97b5504809a9f5be9cb1c3d25d541b",
-    "semantic_hash": "7f97b5504809a9f5be9cb1c3d25d541b"
+    "mtime": 1796985754.080726,
+    "seen": 1796985941.986516,
+    "ast_hash": "d05c7ad5304434f2af18ab7a5527fd4e",
+    "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+Tooltip.swift": {
     "mtime": 1791999130.7967227,
@@ -1146,9 +1146,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/SettingsTilingPane.swift": {
-    "mtime": 1796936526.668176,
-    "seen": 1796936865.257588,
-    "ast_hash": "f25bcab9b432c9f926cc741d7cc5d0b2",
+    "mtime": 1796985754.1168234,
+    "seen": 1796985941.986688,
+    "ast_hash": "d913088637fc2e270761e28aa2893ae7",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsWindowView.swift": {
@@ -4607,9 +4607,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Settings/SettingsStagePanels.swift": {
-    "mtime": 1796933309.5153952,
-    "seen": 1796935359.848747,
-    "ast_hash": "bf29e249c759f7f4e1b66734387b7978",
+    "mtime": 1796985754.031145,
+    "seen": 1796985941.986676,
+    "ast_hash": "b990ab700df6269cf4bac7f216a8ad47",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsLayoutPane+Appearance.swift": {
@@ -6785,9 +6785,9 @@
     "semantic_hash": "104698c8bb88a437a2a23865ed6dd16c"
   },
   "Core/Support/SpaceSwitchPlan.swift": {
-    "mtime": 1796936486.4331992,
-    "seen": 1796936865.2595148,
-    "ast_hash": "463092efbfd209345156fb3516f71c9a",
+    "mtime": 1796985809.3653748,
+    "seen": 1796985941.986971,
+    "ast_hash": "17da33511c2dad8da79bdb60d2d012d6",
     "semantic_hash": ""
   },
   "Platform/CoreGraphics/DockSwipeEventPoster.swift": {
@@ -6797,9 +6797,9 @@
     "semantic_hash": "69687739fe16ce5d4186db532f96d77d"
   },
   "Tests/Unit/SpaceSwitchPlanTests.swift": {
-    "mtime": 1796929238.253493,
-    "seen": 1796929290.315867,
-    "ast_hash": "0168e0aa76455b24fea920368b7686f3",
+    "mtime": 1796985762.5197916,
+    "seen": 1796985941.987361,
+    "ast_hash": "4fbab15f581b93ef216f5d3ceba2a5e6",
     "semantic_hash": ""
   },
   "App/Composition/DriveMenuBarItem.swift": {
@@ -9749,9 +9749,9 @@
     "semantic_hash": ""
   },
   "Resources/SettingsSearchContent.json": {
-    "mtime": 1796984988.8012376,
-    "seen": 1796985178.665963,
-    "ast_hash": "15be9f6f68952aab44791b981ad707f4",
+    "mtime": 1796985762.4812827,
+    "seen": 1796985941.987123,
+    "ast_hash": "b8ef2490073c52fa6c9df5046d5a7725",
     "semantic_hash": ""
   },
   "Scripts/generate_settings_search.py": {
@@ -12011,9 +12011,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Settings/MissionControlSurface.swift": {
-    "mtime": 1796936545.7175164,
-    "seen": 1796936865.2575412,
-    "ast_hash": "1bc617d464fd4817c04291a672915321",
+    "mtime": 1796985753.986765,
+    "seen": 1796985941.9866729,
+    "ast_hash": "d4947dbe555dd3cf63543b5100e58e02",
     "semantic_hash": ""
   },
   "App/Scenes/MissingArtworkView.swift": {
