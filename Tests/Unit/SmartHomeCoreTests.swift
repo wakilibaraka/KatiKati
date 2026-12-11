@@ -301,4 +301,10 @@ final class SmartHomeCoreTests: XCTestCase {
         XCTAssertEqual(failed.map(\.id), [.homeAssistant, .smartLife])
         XCTAssertEqual(failed.map(\.message), ["Timeout", "Auth"])
     }
+
+    func testColorHexRoundTripClampsOutOfRangeChannels() throws {
+        XCTAssertEqual(SmartHomeColor.hex(r: 1.4, g: -0.2, b: 0.5), "#ff0080")
+        let parsed = try XCTUnwrap(SmartHomeColor.components(hex: "#4cc9f0"))
+        XCTAssertEqual(SmartHomeColor.hex(r: parsed.r, g: parsed.g, b: parsed.b), "#4cc9f0")
+    }
 }

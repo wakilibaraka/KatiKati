@@ -22,6 +22,7 @@ struct SideDeckSmartHomeView: View {
     @State private var isEditing = false
     @State private var providerToConfigure: SmartHomeProviderID?
     @State private var statusMessage: String?
+    @State private var colorPushTask: Task<Void, Never>?
 
     private var columns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: 12), count: max(1, columnCount))
@@ -298,6 +299,7 @@ struct SideDeckSmartHomeView: View {
                 HStack(spacing: 5) {
                     ForEach(SmartHomePalette.swatches, id: \.self) { hex in
                         Button {
+                            colorPushTask?.cancel()
                             Task { await store.setColor(device, hex: hex) }
                         } label: {
                             Circle()
@@ -307,6 +309,23 @@ struct SideDeckSmartHomeView: View {
                         }
                         .buttonStyle(.plain)
                     }
+                    ColorPicker(selection: Binding(
+                        get: { Color(hexString: device.state.colorHex ?? SmartHomePalette.swatches[0]) },
+                        set: { picked in
+                            guard let hex = picked.smartHomeHexString else { return }
+                            colorPushTask?.cancel()
+                            colorPushTask = Task {
+                                try? await Task.sleep(nanoseconds: 120_000_000)
+                                guard !Task.isCancelled else { return }
+                                await store.setColor(device, hex: hex)
+                            }
+                        }
+                    ), supportsOpacity: false) {
+                        EmptyView()
+                    }
+                    .labelsHidden()
+                    .controlSize(.mini)
+                    .accessibilityIdentifier("SideDeckSmartHomeColorPicker-" + device.id)
                     Spacer(minLength: 0)
                 }
             }
