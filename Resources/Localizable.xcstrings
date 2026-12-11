@@ -28668,8 +28668,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Ordner verknüpfen …"
           }
         },
         "en": {
@@ -28680,38 +28680,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Adjuntar carpeta…"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Adjuntar carpeta…"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Joindre un dossier…"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Collega cartella…"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "フォルダを関連付け…"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "폴더 연결…"
           }
         },
         "nl": {
@@ -28722,14 +28722,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Vincular pasta…"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Associar pasta…"
           }
         },
         "ru": {
@@ -28740,14 +28740,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "关联文件夹…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "關聯資料夾…"
           }
         }
       }
@@ -63377,8 +63377,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Ordner trennen"
           }
         },
         "en": {
@@ -63389,38 +63389,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Desvincular carpeta"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Desvincular carpeta"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Détacher le dossier"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Scollega cartella"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "フォルダの関連付けを解除"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "폴더 연결 해제"
           }
         },
         "nl": {
@@ -63431,14 +63431,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Desvincular pasta"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Desassociar pasta"
           }
         },
         "ru": {
@@ -63449,14 +63449,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "取消关联文件夹"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "取消關聯資料夾"
           }
         }
       }
@@ -74440,8 +74440,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Aktiviert Live-Fenstervorschauen. Öffne KatiKati nach dem Ändern des Zugriffs neu, falls macOS darum bittet."
           }
         },
         "en": {
@@ -74452,38 +74452,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Activa las miniaturas de ventana en directo. Tras cambiar el acceso, vuelve a abrir KatiKati si macOS lo pide."
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Activa las miniaturas de ventana en vivo. Tras cambiar el acceso, vuelve a abrir KatiKati si macOS lo pide."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Active les vignettes de fenêtre en direct. Après avoir modifié l’accès, rouvrez KatiKati si macOS le demande."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Abilita le miniature delle finestre in tempo reale. Dopo aver modificato l’accesso, riapri KatiKati se macOS lo richiede."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "ライブウィンドウサムネイルを有効にします。アクセス権を変更したあと、macOS に求められた場合は KatiKati を開き直してください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "실시간 창 축소판을 활성화합니다. 접근 권한을 변경한 뒤 macOS가 요청하면 KatiKati를 다시 여세요."
           }
         },
         "nl": {
@@ -74494,14 +74494,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Ativa miniaturas de janelas ao vivo. Após alterar o acesso, reabra o KatiKati se o macOS pedir."
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Ativa miniaturas de janelas em tempo real. Após alterar o acesso, reabra o KatiKati se o macOS o pedir."
           }
         },
         "ru": {
@@ -74512,14 +74512,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "启用实时窗口缩略图。更改权限后，如果 macOS 提示请重新打开 KatiKati。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "啟用即時視窗縮圖。變更權限後，若 macOS 提示請重新開啟 KatiKati。"
           }
         }
       }
@@ -105194,8 +105194,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "KatiKati Sicherer Start"
           }
         },
         "en": {
@@ -105206,38 +105206,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "Inicio seguro de KatiKati"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "Inicio seguro de KatiKati"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "Démarrage sécurisé de KatiKati"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "Avvio sicuro di KatiKati"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "KatiKati セーフ起動"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "KatiKati 안전 실행"
           }
         },
         "nl": {
@@ -105248,14 +105248,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "Inicialização segura do KatiKati"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "Arranque seguro do KatiKati"
           }
         },
         "ru": {
@@ -105266,14 +105266,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "KatiKati 安全启动"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "KatiKati 安全啟動"
           }
         }
       }
@@ -162001,8 +162001,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Sichtbares Antigravity-Kontingent lesen"
           }
         },
         "en": {
@@ -162013,38 +162013,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Leer cuota visible de Antigravity"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Leer cuota visible de Antigravity"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Lire le quota Antigravity visible"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Leggi la quota visibile di Antigravity"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "表示中の Antigravity クォータを読み取る"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "표시된 Antigravity 할당량 읽기"
           }
         },
         "nl": {
@@ -162055,14 +162055,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Ler cota visível do Antigravity"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Ler quota visível do Antigravity"
           }
         },
         "ru": {
@@ -162073,14 +162073,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "读取可见的 Antigravity 配额"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "讀取可見的 Antigravity 配額"
           }
         }
       }
@@ -176634,8 +176634,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Bildschirmaufnahme-Einstellungen"
           }
         },
         "en": {
@@ -176646,38 +176646,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Ajustes de grabación de pantalla"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Configuración de grabación de pantalla"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Réglages d’enregistrement de l’écran"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Impostazioni registrazione schermo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "画面収録の設定"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "화면 기록 설정"
           }
         },
         "nl": {
@@ -176688,14 +176688,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Ajustes de Gravação da Tela"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Definições de Gravação do Ecrã"
           }
         },
         "ru": {
@@ -176706,14 +176706,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "屏幕录制设置"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "螢幕錄製設定"
           }
         }
       }
