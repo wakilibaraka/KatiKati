@@ -234,10 +234,10 @@
     "semantic_hash": "761f91a72515dcc8e2a715f91e72e03b"
   },
   "App/Composition/KeyGuardService.swift": {
-    "mtime": 1796046188.2634068,
-    "seen": 1796236617.651642,
-    "ast_hash": "7422c3924a3e2e66c5b1fb3b668dc504",
-    "semantic_hash": "7422c3924a3e2e66c5b1fb3b668dc504"
+    "mtime": 1796986142.2007864,
+    "seen": 1796986292.695745,
+    "ast_hash": "39e38ba01215afdc8e0cc59b29e39700",
+    "semantic_hash": ""
   },
   "App/Composition/LaunchAtLoginService.swift": {
     "mtime": 1792077656.5427775,
@@ -2694,10 +2694,10 @@
     "semantic_hash": "bb5ab1b1c82d8f71c37b52de43a7a084"
   },
   "Platform/Clipboard/ClipboardMonitor.swift": {
-    "mtime": 1795988620.5204165,
-    "seen": 1796236617.653171,
-    "ast_hash": "b8a5572433a610934e3645a16413c072",
-    "semantic_hash": "b8a5572433a610934e3645a16413c072"
+    "mtime": 1796986142.157185,
+    "seen": 1796986292.696625,
+    "ast_hash": "97dbb09a84f1ef66ab8c053edb6e0f62",
+    "semantic_hash": ""
   },
   "Platform/CoreGraphics/CoreGraphicsSource.swift": {
     "mtime": 1791999130.9109762,
@@ -4375,10 +4375,10 @@
     "semantic_hash": "c761a1854048312afb1b02410e3a9c6e"
   },
   "Tests/Unit/WindowSnapTests.swift": {
-    "mtime": 1796059625.8282092,
-    "seen": 1796236617.6542,
-    "ast_hash": "df0e300c4173aea638cc43e7294e7193",
-    "semantic_hash": "df0e300c4173aea638cc43e7294e7193"
+    "mtime": 1796986158.9142923,
+    "seen": 1796986292.697154,
+    "ast_hash": "2ac46abeecfe2475b4e3d2f880a699b7",
+    "semantic_hash": ""
   },
   "Tests/Unit/WindowSubscriptionLedgerTests.swift": {
     "mtime": 1791999130.9454675,
@@ -6557,16 +6557,16 @@
     "semantic_hash": "07f716011d5a0516feec618ff7e3d5bd"
   },
   "App/Composition/QuitOnLastWindowService.swift": {
-    "mtime": 1795546263.3169396,
-    "seen": 1796236617.651681,
-    "ast_hash": "82f5047ee2045690c0c056d7060e7630",
-    "semantic_hash": "82f5047ee2045690c0c056d7060e7630"
+    "mtime": 1796986158.8599303,
+    "seen": 1796986292.695777,
+    "ast_hash": "503eef9d622db4a12137ef664629f253",
+    "semantic_hash": ""
   },
   "Core/Support/QuitOnLastWindow.swift": {
-    "mtime": 1794867136.555569,
-    "seen": 1796236617.652891,
-    "ast_hash": "35a36fda159aeffa51a81d583c9442ed",
-    "semantic_hash": "35a36fda159aeffa51a81d583c9442ed"
+    "mtime": 1796986158.7993526,
+    "seen": 1796986292.696448,
+    "ast_hash": "ccb1f79d4e76d8395377a5106aaaacf2",
+    "semantic_hash": ""
   },
   "App/Composition/ClaudeHookInstaller.swift": {
     "mtime": 1793190233.6012452,
@@ -7547,10 +7547,10 @@
     "semantic_hash": "63481d010f50a5ec82074def18e31412"
   },
   "Platform/Desktop/DesktopFileOperations.swift": {
-    "mtime": 1795443823.8137894,
-    "seen": 1796236617.6532009,
-    "ast_hash": "bb6fe2451152b3a8fc1c0180bbaf1ad9",
-    "semantic_hash": "bb6fe2451152b3a8fc1c0180bbaf1ad9"
+    "mtime": 1796986142.0131273,
+    "seen": 1796986292.696641,
+    "ast_hash": "c84b612b6d4af0f9149dbc39c82917b0",
+    "semantic_hash": ""
   },
   "Tests/Unit/DesktopFileOperationsTests.swift": {
     "mtime": 1795443825.7388446,
@@ -7655,10 +7655,10 @@
     "semantic_hash": "ad1c056d11553f98126c979c0577f527"
   },
   "App/Scenes/Desktop/DesktopStackPopoverView.swift": {
-    "mtime": 1795049073.8424647,
-    "seen": 1796236617.651947,
-    "ast_hash": "94bda3ef658d75e162a265b5116e1f88",
-    "semantic_hash": "94bda3ef658d75e162a265b5116e1f88"
+    "mtime": 1796986142.117376,
+    "seen": 1796986292.695913,
+    "ast_hash": "89579681a87482bb1d04c9aebf8763f6",
+    "semantic_hash": ""
   },
   "App/Scenes/Desktop/DesktopAutoOrganizeSheet.swift": {
     "mtime": 1795049762.6599715,
@@ -11945,9 +11945,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/MenuBarThawSettingsBlock.swift": {
-    "mtime": 1796936704.317428,
-    "seen": 1796936865.257397,
-    "ast_hash": "467b2135212ecca627ab128b2c44ca1e",
+    "mtime": 1796986166.368494,
+    "seen": 1796986292.696012,
+    "ast_hash": "9632b669365bbe459798a01f3472bfad",
     "semantic_hash": ""
   },
   "Core/Support/MenuBarThawPlan.swift": {
