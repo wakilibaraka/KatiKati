@@ -605,4 +605,15 @@ final class SmartHomeCoreTests: XCTestCase {
         XCTAssertEqual(SmartLifeProvider.powerCode(for: "tuya:living.ac", knownCode: nil, in: .demo), "switch")
         XCTAssertEqual(SmartLifeProvider.powerCode(for: "tuya:living.main", knownCode: nil, in: .demo), "switch_led")
     }
+
+    func testNextIDSkipsCollisionsAfterDeletionAndLevelSliceFiltersRooms() {
+        XCTAssertEqual(SmartHomePlan.nextID(prefix: "room", existing: ["room-2"]), "room-1")
+        XCTAssertEqual(SmartHomePlan.nextID(prefix: "room", existing: ["room-1", "room-2"]), "room-3")
+
+        var plan = SmartHomePlan.demo
+        let second = plan.addLevel(named: "Upstairs")
+        plan.rooms[1].level = second
+        XCTAssertEqual(plan.slice(level: "level-1").rooms.map(\.id), ["living", "bedroom"])
+        XCTAssertEqual(plan.slice(level: second).rooms.map(\.id), ["kitchen"])
+    }
 }

@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 // FunNotch preset — the closed notch, wearing up to thirteen widgets either side
@@ -104,15 +103,9 @@ struct FunNotchClosedView: View {
                     actionHint: pillActionHint(action),
                     onTap: { triggerClosedPill(action) }
                 )
-                .background(ClosedPillScreenRectReader { rect in
-                    SmartHomeClosedPillClickRouter.shared.update(rect: rect) {
-                        triggerClosedPill(action)
-                    }
-                })
                 .padding(.trailing, 12)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .accessibilityIdentifier("FunNotchSmartHomePill")
-                .onDisappear { SmartHomeClosedPillClickRouter.shared.clear() }
             }
         }
         .frame(width: closedWidth, height: min(FunNotchEarPolicy.maxClosedHeight, metrics.closedSize.height))
@@ -277,57 +270,6 @@ struct FunNotchClosedView: View {
             await smartHome.performClosedPillAction(action) {
                 AppDelegate.shared?.openNotchPage(.smartHome)
             }
-        }
-    }
-}
-
-private struct ClosedPillScreenRectReader: NSViewRepresentable {
-    let onChange: (CGRect) -> Void
-
-    func makeNSView(context: Context) -> NSView { NSView() }
-
-    func updateNSView(_ nsView: NSView, context: Context) {
-        DispatchQueue.main.async {
-            guard let window = nsView.window, nsView.bounds.width > 0, nsView.bounds.height > 0 else {
-                onChange(.zero)
-                return
-            }
-            let inWindow = nsView.convert(nsView.bounds, to: nil)
-            onChange(window.convertToScreen(inWindow))
-        }
-    }
-}
-
-@MainActor
-private final class SmartHomeClosedPillClickRouter {
-    static let shared = SmartHomeClosedPillClickRouter()
-    private var rect: CGRect = .zero
-    private var handler: (() -> Void)?
-    private var monitor: Any?
-
-    func update(rect: CGRect, handler: @escaping () -> Void) {
-        self.rect = rect
-        self.handler = handler
-        guard !rect.isEmpty else {
-            clear()
-            return
-        }
-        guard monitor == nil else { return }
-        monitor = NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] _ in
-            let point = NSEvent.mouseLocation
-            Task { @MainActor [weak self] in
-                guard let self, !self.rect.isEmpty, self.rect.contains(point) else { return }
-                self.handler?()
-            }
-        }
-    }
-
-    func clear() {
-        rect = .zero
-        handler = nil
-        if let monitor {
-            NSEvent.removeMonitor(monitor)
-            self.monitor = nil
         }
     }
 }

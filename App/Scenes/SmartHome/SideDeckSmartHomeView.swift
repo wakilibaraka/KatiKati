@@ -171,7 +171,7 @@ struct SideDeckSmartHomeView: View {
     /// Drawn from the ledger at render time; nothing here schedules work.
     private var energyCard: some View {
         let now = Date()
-        let ledger = store.energySummary(now: now)
+        let ledger = store.energySnapshot(now: now)
         let week = ledger.lastDays(7, endingAt: now)
         let today = week.last ?? 0
         let peak = max(week.max() ?? 0, 1)
@@ -368,7 +368,7 @@ struct SideDeckSmartHomeView: View {
 
     private var roomsGrid: some View {
         LazyVGrid(columns: columns, spacing: 12) {
-            ForEach(store.plan.rooms) { room in
+            ForEach(store.plan.slice(level: levelSelection.wrappedValue).rooms) { room in
                 roomCard(room)
             }
         }

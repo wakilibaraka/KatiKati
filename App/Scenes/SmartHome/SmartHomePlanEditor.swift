@@ -193,9 +193,9 @@ struct SmartHomePlanEditor: View {
     // MARK: - Editing
 
     private func addRoom() {
-        let index = draft.rooms.count + 1
+        let id = SmartHomePlan.nextID(prefix: "room", existing: draft.rooms.map(\.id))
         draft.rooms.append(SmartHomeRoom(
-            id: "room-\(index)", name: String(localized: "New Room"),
+            id: id, name: String(localized: "New Room"),
             rect: [0, 0, 3, 3], floor: "oak", level: levelID))
     }
 
@@ -238,9 +238,9 @@ struct SmartHomePlanEditor: View {
 
     private func addLight() {
         let room = visiblePlan.rooms.first
-        let index = draft.lights.count + 1
+        let id = SmartHomePlan.nextID(prefix: "light", existing: draft.lights.map(\.id))
         draft.lights.append(SmartHomeLightSpec(
-            id: "light-\(index)", name: String(localized: "New Light"),
+            id: id, name: String(localized: "New Light"),
             room: room?.id ?? "", type: "ceiling",
             pos: room?.center ?? SmartHomePoint(1, 1), y: nil, rot: nil, length: nil,
             capabilities: ["brightness"], color: nil))
@@ -248,9 +248,9 @@ struct SmartHomePlanEditor: View {
 
     private func addAC() {
         let room = visiblePlan.rooms.first
-        let index = draft.acs.count + 1
+        let id = SmartHomePlan.nextID(prefix: "ac", existing: draft.acs.map(\.id))
         draft.acs.append(SmartHomeACSpec(
-            id: "ac-\(index)", name: String(localized: "New AC"), room: room?.id ?? "",
+            id: id, name: String(localized: "New AC"), room: room?.id ?? "",
             wall: "west", pos: room?.center ?? SmartHomePoint(1, 1), y: 2.2))
     }
 

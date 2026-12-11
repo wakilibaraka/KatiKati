@@ -25,6 +25,7 @@ struct SmartHomeStatusPill: View {
                 pillContent
             }
             .buttonStyle(.plain)
+            .contentShape(Capsule())
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(Text(verbatim: "\(active.count)"))

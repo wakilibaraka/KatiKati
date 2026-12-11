@@ -339,4 +339,12 @@ extension SmartHomePlan {
             rooms[index].level = target
         }
     }
+
+    /// Generates a non-colliding `prefix-N` identifier across deleted items.
+    static func nextID(prefix: String, existing: [String]) -> String {
+        let used = Set(existing)
+        var number = 1
+        while used.contains("\(prefix)-\(number)") { number += 1 }
+        return "\(prefix)-\(number)"
+    }
 }
