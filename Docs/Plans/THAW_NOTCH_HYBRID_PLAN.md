@@ -398,6 +398,47 @@ Checks: `xcodebuild test` 4663 tests, 2 skipped, 0 failures; `Scripts/build_and_
 `check_input_hygiene.py`; `check_availability_warnings.py`; `generate_settings_search.py --check`.
 None of the five frozen files was touched.
 
+### Repeatable Thaw hand-off check (2026-12-12)
+
+`Scripts/live_check_thaw.py --app <KatiKati.app>` repeats the one-off stub pass:
+
+- no Thaw → **Install Thaw**;
+- a stand-in that answers to `com.stonerl.Thaw` but does not claim `thaw://` → the card redraws to
+  **Show hidden items** with Settings left open, the press shows the refused note, no system URL
+  alert appears and the stand-in receives nothing;
+- remove the stand-in → **Install Thaw** returns, still without reopening Settings;
+- a stand-in that also claims `thaw://` → the same press delivers exactly
+  `thaw://toggle-hidden`, then removal brings the install card back.
+
+It builds the stand-in in `~/Library/Caches/KatiKatiThawCheck/run-…` (LaunchServices marks apps in
+`/tmp` `in-temp-dir` and `launch-disabled`, so a temp folder cannot be resolved by bundle id),
+registers only that path, and in `finally` stops only processes from this bundle path, unregisters
+and deletes only this run's stand-ins, and checks that no `thaw://` handler or `com.stonerl.Thaw`
+bundle remains. It writes no preference: the page is opened with `DOCK_OPEN_SETTINGS=menuBar` for
+the launched process only. It refuses to run when a real Thaw or another `thaw://` handler is
+present, because a second bundle with the same identifier would fight over the scheme.
+
+### Live check with the official Thaw 3.0.0 (2026-12-12)
+
+Tested the installed KatiKati 0.18.0 build against Thaw 3.0.0 from the official disk image
+(`sha256 2fd03636658c1ff39a58ce05a88a43e52abdd79552067b31aadaf116f14dbcb6`, notarized,
+`Developer ID Application: Toni Foerster (456BPWQ6U5)`). The build's source tree equals `main`
+`a0936130` except for `graphify-out/graph.json`.
+
+- Before the press, Thaw had its own hidden section: Leaf, ClipRelay, Vorssaint, Mia for Gmail and
+  Easydict were hidden; ChatGPT was in Always Hidden.
+- **Show hidden items** on KatiKati's External apps card revealed those items in the same menu bar
+  row: the Translate, Leaf, ClipRelay and Mail (2139) items appeared beside the notch. A second press
+  hid them again and the pre-test hidden state returned. No refused note appeared; the handler was
+  `/Applications/Thaw.app`.
+- Real Thaw needs first-run onboarding (Accessibility, and Menu Bar Layout Access on macOS 27). It
+  also applied a default layout on first launch and hid items before KatiKati was involved. The
+  stand-in needed none of this and changed nothing on screen; it only proved URL delivery.
+- Thaw's action is a toggle with its own rehide, so KatiKati's fixed label **Show hidden items**
+  reveals for a time and the second press hides. One press sent while the installer was replacing
+  the app returned accepted but produced no visible change; after the install finished, every press
+  toggled correctly.
+
 ### Honesty pass (2026-12-10, after review)
 
 The page shipped with reveal, rehide and Zen controls that nothing read: `MenuBarThawPlan` stores
