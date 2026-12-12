@@ -16,6 +16,12 @@ commands. This file makes that pass repeatable:
   6. Unregister it again and require the install card to come back.
 
     python3 Scripts/live_check_thaw.py --app /path/to/KatiKati.app [--shots DIR]
+    python3 Scripts/live_check_thaw.py --app /path/to/KatiKati.app --real
+
+`--real` skips the stand-in: it presses the row against the official Thaw and compares the menu bar
+before, after and after a second press. It needs Thaw installed, and it assumes the items start
+hidden. `--hide-real-thaw` lets the stand-in flow run on a machine that has Thaw: quit Thaw, and the
+check unregisters the real bundle for the run and registers it again afterwards.
 
 What it touches, and what it gives back
 ───────────────────────────────────────
@@ -46,6 +52,7 @@ import plistlib
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -126,6 +133,31 @@ case "press":
         }
     }
     print(pressed ? "pressed" : "not-found")
+case "menurect":
+    // Main display only, top band, away from the app menus and the clock.
+    guard let screen = NSScreen.main else { print("none"); exit(1) }
+    let bar = max(screen.frame.maxY - screen.visibleFrame.maxY, 24)
+    let x = screen.frame.width * 0.30
+    let w = screen.frame.width * 0.55
+    print("\(Int(x.rounded())),0,\(Int(w.rounded())),\(Int(bar.rounded(.up)))")
+case "diff":
+    guard args.count > 3,
+          let a = NSBitmapImageRep(data: (try? Data(contentsOf: URL(fileURLWithPath: args[2]))) ?? Data()),
+          let b = NSBitmapImageRep(data: (try? Data(contentsOf: URL(fileURLWithPath: args[3]))) ?? Data())
+    else { print("nan"); exit(2) }
+    if a.pixelsWide != b.pixelsWide || a.pixelsHigh != b.pixelsHigh { print("1.0"); exit(0) }
+    var different = 0, total = 0
+    for y in stride(from: 0, to: a.pixelsHigh, by: 2) {
+        for x in stride(from: 0, to: a.pixelsWide, by: 2) {
+            total += 1
+            guard let ca = a.colorAt(x: x, y: y), let cb = b.colorAt(x: x, y: y) else { continue }
+            let delta = abs(ca.redComponent - cb.redComponent)
+                + abs(ca.greenComponent - cb.greenComponent)
+                + abs(ca.blueComponent - cb.blueComponent)
+            if delta > 0.18 { different += 1 }
+        }
+    }
+    print(Double(different) / Double(max(total, 1)))
 case "owners":
     // On-screen window owners, so a system URL alert (CoreServicesUIAgent) cannot pass unseen.
     let list = (CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]]) ?? []
@@ -320,10 +352,78 @@ def owners(binary: pathlib.Path) -> set[str]:
     return set(run(str(binary), 'owners').stdout.splitlines())
 
 
+def real_check(app: pathlib.Path, binary: pathlib.Path, shots: pathlib.Path | None) -> int:
+    """Press the row against the installed Thaw and compare the menu bar pixels."""
+    pid = 0
+    failures: list[str] = []
+    folder = pathlib.Path(tempfile.mkdtemp(prefix='kk-thaw-real-'))
+
+    def check(step: str, ok, detail: str) -> None:
+        print(f'  {"✅" if ok else "❌"} {step}: {detail}')
+        if not ok:
+            failures.append(step)
+
+    def grab(name: str) -> pathlib.Path:
+        rect = run(str(binary), 'menurect').stdout.strip()
+        path = folder / f'{name}.png'
+        run('screencapture', '-x', f'-R{rect}', str(path))
+        if shots is not None:
+            run('cp', str(path), str(shots / f'{name}.png'))
+        return path
+
+    def diff(before: pathlib.Path, after: pathlib.Path) -> float:
+        try:
+            return float(run(str(binary), 'diff', str(before), str(after)).stdout.strip())
+        except ValueError:
+            return 1.0
+
+    try:
+        pid = launch(str(app)) or 0
+        if not pid:
+            check('launch', False, 'the build never appeared in the process table')
+            return 1
+        check('launch', True, f'pid {pid}, Settings page Menu Bar & Thaw')
+        if not wait_text(binary, pid, TOGGLE, 25):
+            check('installed state', False, f'the page did not show {TOGGLE!r} in 25 s')
+            return 1
+
+        before = grab('bar-before')
+        pressed = press(binary, pid, TOGGLE)
+        time.sleep(1.2)
+        reveal = diff(before, grab('bar-after-first'))
+        press(binary, pid, TOGGLE)
+        time.sleep(1.2)
+        restore = diff(before, grab('bar-after-second'))
+
+        check('real press', pressed, 'the row was pressed against the installed Thaw'
+              if pressed else 'the row was not found or the press failed')
+        check('menu bar changed', reveal >= 0.001,
+              f'{reveal:.2%} of menu bar pixels changed' if reveal >= 0.001 else
+              f'no visible change ({reveal:.2%}); check Thaw permissions and its rehide setting')
+        check('menu bar restored', restore < 0.001,
+              f'{restore:.2%} of menu bar pixels differ from before' if restore < 0.001 else
+              f'{restore:.2%} still differs after the second press')
+        if reveal >= 0.001 and restore >= 0.001:
+            press(binary, pid, TOGGLE)  # best effort: leave the bar as it was found
+    finally:
+        stop(str(app))
+        shutil.rmtree(folder, ignore_errors=True)
+
+    if failures:
+        print('❌ failed: ' + ', '.join(failures))
+        return 1
+    print('✅ real Thaw changed the menu bar on one press and restored it on the next')
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument('--app', required=True, help='path to the built KatiKati.app')
     parser.add_argument('--shots', help='directory for screenshots of each step (created if needed)')
+    parser.add_argument('--real', action='store_true',
+                        help='press against the installed Thaw and compare the menu bar')
+    parser.add_argument('--hide-real-thaw', action='store_true',
+                        help='quit Thaw, unregister it for the run, register it again afterwards')
     args = parser.parse_args()
 
     app = pathlib.Path(args.app)
@@ -340,21 +440,42 @@ def main() -> int:
         print('❌ the terminal is not trusted for Accessibility, so the card cannot be read')
         return 2
 
-    baseline = thaw_state(binary)
-    if baseline.get('bundled') != 'nil':
-        print(f'❌ real Thaw is registered at {baseline.get("bundled")}. This check installs a stand-in '
-              'with the same bundle id, so it needs Thaw absent. Quit and remove Thaw, or run this on a '
-              'machine without it.')
-        return 2
-    if baseline.get('handler') != 'nil':
-        path = baseline.get('handlerpath', '?')
-        print(f'❌ {baseline.get("handler")} already answers thaw:// ({path}). Remove that handler first; '
-              'this check must start with no app for the scheme so the refused case is real.')
-        return 2
-
     shots = pathlib.Path(args.shots) if args.shots else None
     if shots is not None:
         shots.mkdir(parents=True, exist_ok=True)
+
+    baseline = thaw_state(binary)
+    if args.real:
+        if baseline.get('bundled') == 'nil' or baseline.get('handler') != BUNDLE_ID:
+            print('❌ --real needs the official Thaw installed and owning thaw://')
+            return 2
+        return real_check(app, binary, shots)
+
+    restore_real: str | None = None
+    if baseline.get('bundled') != 'nil':
+        if not args.hide_real_thaw:
+            print(f'❌ real Thaw is registered at {baseline.get("bundled")}. This check installs a '
+                  'stand-in with the same bundle id. Quit Thaw and rerun with --hide-real-thaw to '
+                  'set the real bundle aside for the run, or run on a machine without Thaw.')
+            return 2
+        if run('pgrep', '-x', 'Thaw').returncode == 0:
+            print('❌ quit Thaw before --hide-real-thaw; the check will not stop your app')
+            return 2
+        restore_real = baseline['bundled']
+        run(LSREGISTER, '-u', restore_real)
+        if not wait_until(lambda: thaw_state(binary).get('bundled') == 'nil', 8):
+            run(LSREGISTER, '-f', restore_real)
+            print(f'❌ could not set the real Thaw at {restore_real} aside for the run')
+            return 2
+
+    current = thaw_state(binary)
+    if current.get('handler') != 'nil':
+        if restore_real is not None:
+            run(LSREGISTER, '-f', restore_real)
+        path = current.get('handlerpath', '?')
+        print(f'❌ {current.get("handler")} already answers thaw:// ({path}). Remove that handler first; '
+              'this check must start with no app for the scheme so the refused case is real.')
+        return 2
     # LaunchServices refuses apps in a temp folder (in-temp-dir → launch-disabled), so the stand-in
     # gets a per-run folder under Caches instead. The run id keeps two checks from sharing a bundle.
     caches = pathlib.Path.home() / 'Library/Caches/KatiKatiThawCheck'
@@ -463,13 +584,22 @@ def main() -> int:
         shutil.rmtree(folder, ignore_errors=True)
         if caches.is_dir() and not any(caches.iterdir()):
             caches.rmdir()
-        # LaunchServices can take a moment to drop an unregistered app; do not call it a leak early.
-        clean = lambda: all(thaw_state(binary).get(k) == 'nil' for k in ('handler', 'bundled'))
-        if wait_until(clean, 8):
-            print('  ✅ cleanup: no Thaw bundle or thaw:// handler remains')
+        if restore_real is not None:
+            run(LSREGISTER, '-f', restore_real)
+            back = wait_until(lambda: thaw_state(binary).get('bundled') == restore_real, 8)
+            if back:
+                print(f'  ✅ cleanup: real Thaw registered again at {restore_real}')
+            else:
+                print(f'❌ cleanup could not register real Thaw again at {restore_real}')
+                failures.append('cleanup')
         else:
-            print(f'❌ cleanup left a Thaw registration behind: {thaw_state(binary)}')
-            failures.append('cleanup')
+            # LaunchServices can take a moment to drop an unregistered app; do not call it a leak early.
+            clean = lambda: all(thaw_state(binary).get(k) == 'nil' for k in ('handler', 'bundled'))
+            if wait_until(clean, 8):
+                print('  ✅ cleanup: no Thaw bundle or thaw:// handler remains')
+            else:
+                print(f'❌ cleanup left a Thaw registration behind: {thaw_state(binary)}')
+                failures.append('cleanup')
 
     if failures:
         print('❌ failed: ' + ', '.join(failures))

@@ -362,7 +362,8 @@ Not verified in this pass, and why:
   than 28 pt. This machine has one display, a 2560 × 1664 built-in panel, and its right lane is
   725 pt at every clearance the slider allows (24…48); no setting can produce that state here.
 - **Hot-plug** and the display-change re-check need a second display; none was attached.
-- The **Thaw-installed** card (Groups & Profiles + Show hidden items) needs Thaw, which is absent.
+- The **Thaw-installed** card (Groups & Profiles + the hidden-items row, then labelled **Show hidden
+  items**) needs Thaw, which is absent.
 
 ### Follow-up slices (2026-12-10, after the push)
 
@@ -379,9 +380,10 @@ Not verified in this pass, and why:
 
 - **A refused action says so.** The bridge checks that macOS resolves the URL to Thaw before
   opening it. If macOS cannot route or open the URL, the row shows "Thaw did not answer. Open Thaw
-  once, then try again." A successful open means macOS accepted the hand-off, not that Thaw
-  confirmed the action. While the page is open, it checks Thaw's availability every two seconds,
-  so installing or removing the bundle updates the card even if no app starts or quits.
+  once, then try again."   A successful open means macOS accepted the hand-off, not that Thaw
+  confirmed the action; the row then says so and points at Thaw's permissions. While the page is
+  open, the app listens for Thaw's launch and quit notifications and for the app becoming active,
+  so installing or removing the bundle updates the card without a timer.
 - **The card is "External apps".** Thaw owns hidden menu bar items; Wijeti can own the desktop. When
   any KatiKati surface is delegated, the card states that the menu bar stays with KatiKati, and it
   refreshes on `.surfaceDelegationChanged` and `com.wijeti.bridge.changed`. The Thaw rows never write
@@ -416,7 +418,11 @@ registers only that path, and in `finally` stops only processes from this bundle
 and deletes only this run's stand-ins, and checks that no `thaw://` handler or `com.stonerl.Thaw`
 bundle remains. It writes no preference: the page is opened with `DOCK_OPEN_SETTINGS=menuBar` for
 the launched process only. It refuses to run when a real Thaw or another `thaw://` handler is
-present, because a second bundle with the same identifier would fight over the scheme.
+present, because a second bundle with the same identifier would fight over the scheme; quit Thaw
+and pass `--hide-real-thaw` to set the real bundle aside for the run and register it again after.
+
+`--real` runs the opposite way: it needs the installed Thaw, presses the row, and compares the menu
+bar before, after and after a second press. It proves visible change, not just URL delivery.
 
 ### Live check with the official Thaw 3.0.0 (2026-12-12)
 
@@ -438,6 +444,25 @@ Tested the installed KatiKati 0.18.0 build against Thaw 3.0.0 from the official 
   it is now **Toggle hidden items**, with a note that names both outcomes. One press sent while the installer was replacing
   the app returned accepted but produced no visible change; after the install finished, every press
   toggled correctly.
+
+### Follow-ups after the official Thaw test (2026-12-13)
+
+- **Accepted is not changed.** A successful press now shows "Sent to Thaw. If the menu bar does not
+  change, check Thaw's permissions." The row cannot see the bar itself: Thaw owns those items and
+  Thaw's `get` needs its allow-list and signature. The permission note under **Open Thaw Settings**
+  names Accessibility and Menu Bar Layout Access on macOS 27.
+- **No polling.** Launch and quit notifications plus app activation replace the two-second check.
+- **The stand-in check runs on a Thaw machine.** `--hide-real-thaw` unregisters the real bundle only
+  while the check runs, then registers it again. It refuses if Thaw is still running.
+- **Real-Thaw check.** `Scripts/live_check_thaw.py --real` presses the row against the installed app
+  and compares menu bar pixels. It needs the items to start hidden; a rehide that fires before the
+  capture will read as no change.
+- **The row's help is searchable.** The help sentence moved out of the state-dependent note into a
+  direct note, so the search index carries it.
+- **Wrong-handler refusal is tested.** `ThawBridge.perform` takes its handler resolver as a parameter,
+  and tests cover no handler, a foreign handler and a matching handler.
+- The install-time permission limits of Thaw itself are unchanged: onboarding, layout access and
+  rehide are still Thaw's settings, not KatiKati's.
 
 ### Honesty pass (2026-12-10, after review)
 
