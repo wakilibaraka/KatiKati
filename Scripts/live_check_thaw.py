@@ -6,12 +6,12 @@ commands. This file makes that pass repeatable:
 
   1. With no Thaw, the page offers **Install Thaw**.
   2. Register a stand-in bundle that answers to `com.stonerl.Thaw` but does not claim `thaw://`.
-     While the page stays open, the card must redraw to **Show hidden items**.
+     While the page stays open, the card must redraw to **Toggle hidden items**.
   3. Press it: the row must show the refused-action note, no macOS URL alert may appear, and the
      stand-in must receive nothing.
   4. Unregister the stand-in: the card must redraw to **Install Thaw**, still without reopening
      Settings.
-  5. Register a stand-in that also claims `thaw://`, press **Show hidden items**, and require the
+  5. Register a stand-in that also claims `thaw://`, press **Toggle hidden items**, and require the
      stand-in to log exactly `thaw://toggle-hidden`.
   6. Unregister it again and require the install card to come back.
 
@@ -56,7 +56,8 @@ BUNDLE_ID = 'com.stonerl.Thaw'
 SCHEME = 'thaw'
 REFUSED = 'Thaw did not answer. Open Thaw once, then try again.'
 INSTALL = 'Install Thaw'
-INSTALLED = 'Show hidden items'
+TOGGLE = 'Toggle hidden items'
+DELIVERED = 'url thaw://toggle-hidden'
 
 HELPER_SWIFT = r'''
 import AppKit
@@ -188,6 +189,16 @@ def run(*cmd: str, timeout: float = 60) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
 
 
+def wait_until(predicate, timeout: float) -> bool:
+    """Poll until the predicate holds; check once more at the deadline."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if predicate():
+            return True
+        time.sleep(0.4)
+    return predicate()
+
+
 def helper() -> pathlib.Path:
     binary = WORK / 'thawprobe'
     source = WORK / 'thawprobe.swift'
@@ -217,51 +228,21 @@ def app_pid(app: str) -> int | None:
 def stop(app: str) -> None:
     for pid in our_pids(app):
         run('kill', '-TERM', str(pid))
-    for _ in range(15):
-        if not our_pids(app):
-            return
-        time.sleep(0.3)
+    wait_until(lambda: not our_pids(app), 4.5)
 
 
 def launch(app: str) -> int | None:
     run('open', '-n', '--env', 'DOCK_OPEN_SETTINGS=menuBar',
         '--env', 'DOCK_DEV_SKIP_PERMISSIONS=1', app)
-    deadline = time.time() + 25
-    while time.time() < deadline:
-        pid = app_pid(app)
-        if pid:
-            return pid
-        time.sleep(0.4)
-    return None
+    wait_until(lambda: app_pid(app) is not None, 25)
+    return app_pid(app)
 
 
-def ax_tree(binary: pathlib.Path, pid: int, need: str | None = None, timeout: float = 20.0) -> str:
-    deadline = time.time() + timeout
-    tree = ''
-    while time.time() < deadline:
-        tree = run(str(binary), 'tree', str(pid)).stdout
-        if tree.strip() and (need is None or need in tree):
-            return tree
-        time.sleep(0.4)
-    return tree
-
-
-def wait_for(binary: pathlib.Path, pid: int, text: str, timeout: float = 12.0) -> bool:
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        if text in run(str(binary), 'tree', str(pid)).stdout:
-            return True
-        time.sleep(0.4)
-    return False
-
-
-def wait_gone(binary: pathlib.Path, pid: int, text: str, timeout: float = 12.0) -> bool:
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        if text not in run(str(binary), 'tree', str(pid)).stdout:
-            return True
-        time.sleep(0.4)
-    return False
+def wait_text(binary: pathlib.Path, pid: int, text: str, timeout: float = 12.0,
+              present: bool = True) -> bool:
+    """Wait for `text` to appear in (or leave) the app's AX tree."""
+    return wait_until(
+        lambda: (text in run(str(binary), 'tree', str(pid)).stdout) == present, timeout)
 
 
 def press(binary: pathlib.Path, pid: int, label: str) -> bool:
@@ -317,13 +298,9 @@ def register(path: pathlib.Path) -> None:
     run(LSREGISTER, '-f', str(path))
 
 
-def unregister(path: pathlib.Path) -> None:
-    run(LSREGISTER, '-u', str(path))
-
-
 def remove_stub(path: pathlib.Path) -> None:
     """Unregister and delete this run's stand-in; with only `-u` the bundle id can stay resolvable."""
-    unregister(path)
+    run(LSREGISTER, '-u', str(path))
     shutil.rmtree(path, ignore_errors=True)
 
 
@@ -385,10 +362,8 @@ def main() -> int:
     folder = caches / f'run-{os.getpid()}-{int(time.time())}'
     folder.mkdir()
     log_path = folder / 'received.log'
-    registered: list[pathlib.Path] = []
-    built: list[pathlib.Path] = []
+    stubs: list[pathlib.Path] = []
     failures: list[str] = []
-    baseline_scheme = baseline.get('handler', 'nil')
 
     def shot(name: str) -> None:
         if shots is not None:
@@ -402,6 +377,27 @@ def main() -> int:
     def stub_log() -> str:
         return log_path.read_text() if log_path.exists() else ''
 
+    def add_stub(handler: bool) -> pathlib.Path:
+        path = build_stub(folder, log_path, handler)
+        stubs.append(path)
+        register(path)
+        return path
+
+    def check_card(step: str, kind: str) -> bool:
+        ok = wait_text(binary, pid, TOGGLE, 15)
+        check(step, ok, f'the card redraws to {TOGGLE} while the page stays open'
+              if ok else f'the card did not redraw after the {kind} bundle appeared')
+        return ok
+
+    def verify_removal(stub: pathlib.Path, step: str, shot_name: str) -> None:
+        remove_stub(stub)
+        ok = wait_text(binary, pid, INSTALL, 15)
+        check(step, ok, f'card returned to {INSTALL} without reopening Settings'
+              if ok else f'the card did not return to {INSTALL} after the bundle left')
+        check('refused note cleared', wait_text(binary, pid, REFUSED, 5, present=False),
+              'no refused note on the install card')
+        shot(shot_name)
+
     pid = 0
     try:
         pid = launch(args.app) or 0
@@ -410,7 +406,7 @@ def main() -> int:
             return 1
         check('launch', True, f'pid {pid}, Settings page Menu Bar & Thaw')
 
-        if not wait_for(binary, pid, INSTALL, 25):
+        if not wait_text(binary, pid, INSTALL, 25):
             check('install state', False, f'the page showed neither {INSTALL!r} nor a mounted card in 25 s')
             shot('no-card')
             return 1
@@ -418,62 +414,35 @@ def main() -> int:
         shot('install')
 
         # 1. Install without a URL claim: availability changes, the handler does not.
-        no_handler = build_stub(folder, log_path, handler=False)
-        built.append(no_handler)
-        register(no_handler)
-        registered.append(no_handler)
-        ok = wait_for(binary, pid, INSTALLED, 15)
-        check('install redraw', ok, 'card changed to Show hidden items while the page stayed open'
-              if ok else 'the card did not redraw after the bundle appeared')
+        no_handler = add_stub(handler=False)
+        installed = check_card('install redraw', 'installed')
         shot('installed-no-handler')
-
-        if ok:
+        if installed:
             alert_before = owners(binary)
-            pressed = press(binary, pid, INSTALLED)
-            refused = wait_for(binary, pid, REFUSED, 10)
+            pressed = press(binary, pid, TOGGLE)
+            refused = wait_text(binary, pid, REFUSED, 10)
             time.sleep(0.8)
             # A modal "no application knows how to open" alert is drawn by CoreServicesUIAgent; a new
             # window from it means the guard let a system alert through.
             new_agent = 'CoreServicesUIAgent' in (owners(binary) - alert_before)
             check('missing-handler feedback', pressed and refused and not new_agent,
-                  ('pressed the row and the refused note appeared with no system URL alert'
-                   if pressed and refused and not new_agent else
-                   f'pressed={pressed} note={refused} system-alert={new_agent}'))
+                  'pressed the row and the refused note appeared with no system URL alert'
+                  if pressed and refused and not new_agent else
+                  f'pressed={pressed} note={refused} system-alert={new_agent}')
             received = stub_log()
             check('missing-handler receives nothing', 'url ' not in received,
                   'the stand-in logged no URL' if 'url ' not in received else received.strip())
             shot('refused')
 
         # 2. Removal: the install card returns with the page still open.
-        remove_stub(no_handler)
-        ok = wait_for(binary, pid, INSTALL, 15)
-        check('removal redraw', ok, 'card returned to Install Thaw without reopening Settings'
-              if ok else 'the card did not return to Install Thaw after the bundle left')
-        gone = wait_gone(binary, pid, REFUSED, 5)
-        check('refused note cleared', gone, 'the failure note left with the installed card')
-        shot('removed')
+        verify_removal(no_handler, 'removal redraw', 'removed')
 
         # 3. Install with the URL claim: the exact action is delivered.
-        path = log_path
-        if path.exists():
-            path.unlink()
-        handler_stub = build_stub(folder, log_path, handler=True)
-        built.append(handler_stub)
-        register(handler_stub)
-        registered.append(handler_stub)
-        ok = wait_for(binary, pid, INSTALLED, 15)
-        check('handler install redraw', ok, 'card changed to Show hidden items while the page stayed open'
-              if ok else 'the card did not redraw after the handler bundle appeared')
-
-        delivered = False
-        if ok:
-            pressed = press(binary, pid, INSTALLED)
-            deadline = time.time() + 10
-            while time.time() < deadline:
-                if 'url thaw://toggle-hidden' in stub_log():
-                    delivered = True
-                    break
-                time.sleep(0.3)
+        log_path.unlink(missing_ok=True)
+        handler_stub = add_stub(handler=True)
+        if check_card('handler install redraw', 'handler'):
+            pressed = press(binary, pid, TOGGLE)
+            delivered = wait_until(lambda: DELIVERED in stub_log(), 10)
             note = REFUSED in run(str(binary), 'tree', str(pid)).stdout
             check('URL delivery', pressed and delivered,
                   'the stand-in received thaw://toggle-hidden'
@@ -484,37 +453,23 @@ def main() -> int:
             shot('delivered')
 
         # 4. Removal again, with the handler in place.
-        remove_stub(handler_stub)
-        ok = wait_for(binary, pid, INSTALL, 15)
-        check('handler removal redraw', ok, 'card returned to Install Thaw without reopening Settings'
-              if ok else 'the card did not return to Install Thaw after the handler bundle left')
-        gone = wait_gone(binary, pid, REFUSED, 5)
-        check('note cleared again', gone, 'no refused note on the install card')
-        shot('removed-again')
+        verify_removal(handler_stub, 'handler removal redraw', 'removed-again')
     finally:
         # Only this run's processes and registrations, then the temp folder.
         stop(args.app)
-        stop_stubs(built)
-        for path in registered:
-            remove_stub(path)
+        stop_stubs(stubs)
+        for stub in stubs:
+            remove_stub(stub)
         shutil.rmtree(folder, ignore_errors=True)
         if caches.is_dir() and not any(caches.iterdir()):
             caches.rmdir()
-        if baseline_scheme == 'nil':
-            # LaunchServices can take a moment to drop an unregistered app; do not call it a leak early.
-            deadline = time.time() + 8
-            leftover = thaw_state(binary)
-            while time.time() < deadline and (leftover.get('handler') != 'nil' or leftover.get('bundled') != 'nil'):
-                time.sleep(0.5)
-                leftover = thaw_state(binary)
-            if leftover.get('handler') != 'nil' or leftover.get('bundled') != 'nil':
-                print(f'❌ cleanup left a Thaw registration behind: {leftover}')
-                if 'cleanup' not in failures:
-                    failures.append('cleanup')
-            else:
-                print('  ✅ cleanup: no Thaw bundle or thaw:// handler remains')
+        # LaunchServices can take a moment to drop an unregistered app; do not call it a leak early.
+        clean = lambda: all(thaw_state(binary).get(k) == 'nil' for k in ('handler', 'bundled'))
+        if wait_until(clean, 8):
+            print('  ✅ cleanup: no Thaw bundle or thaw:// handler remains')
         else:
-            print(f'  ⚠  baseline had {baseline_scheme} for thaw://; restore it yourself if needed')
+            print(f'❌ cleanup left a Thaw registration behind: {thaw_state(binary)}')
+            failures.append('cleanup')
 
     if failures:
         print('❌ failed: ' + ', '.join(failures))

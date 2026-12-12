@@ -404,7 +404,7 @@ None of the five frozen files was touched.
 
 - no Thaw → **Install Thaw**;
 - a stand-in that answers to `com.stonerl.Thaw` but does not claim `thaw://` → the card redraws to
-  **Show hidden items** with Settings left open, the press shows the refused note, no system URL
+  **Toggle hidden items** with Settings left open, the press shows the refused note, no system URL
   alert appears and the stand-in receives nothing;
 - remove the stand-in → **Install Thaw** returns, still without reopening Settings;
 - a stand-in that also claims `thaw://` → the same press delivers exactly
@@ -434,8 +434,8 @@ Tested the installed KatiKati 0.18.0 build against Thaw 3.0.0 from the official 
 - Real Thaw needs first-run onboarding (Accessibility, and Menu Bar Layout Access on macOS 27). It
   also applied a default layout on first launch and hid items before KatiKati was involved. The
   stand-in needed none of this and changed nothing on screen; it only proved URL delivery.
-- Thaw's action is a toggle with its own rehide, so KatiKati's fixed label **Show hidden items**
-  reveals for a time and the second press hides. One press sent while the installer was replacing
+- Thaw's action is a toggle with its own rehide. At the time the label said **Show hidden items**;
+  it is now **Toggle hidden items**, with a note that names both outcomes. One press sent while the installer was replacing
   the app returned accepted but produced no visible change; after the install finished, every press
   toggled correctly.
 

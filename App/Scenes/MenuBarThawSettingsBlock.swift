@@ -118,10 +118,10 @@ struct MenuBarThawSettingsBlock: View {
                 : nil
         ) {
             SettingsButtonRow(
-                Text("Show hidden items"),
+                Text("Toggle hidden items"),
                 note: failedAction == .toggleHidden
                     ? Text("Thaw did not answer. Open Thaw once, then try again.")
-                    : nil
+                    : Text("Shows or hides the items Thaw keeps hidden.")
             ) {
                 perform(.toggleHidden)
             }

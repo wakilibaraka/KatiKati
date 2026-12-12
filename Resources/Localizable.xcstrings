@@ -242772,79 +242772,156 @@
         }
       }
     },
-    "Show hidden items": {
+    "Toggle hidden items": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ausgeblendete Elemente zeigen"
+            "value": "Ausgeblendete Elemente umschalten"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show hidden items"
+            "value": "Toggle hidden items"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar elementos ocultos"
+            "value": "Alternar elementos ocultos"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar elementos ocultos"
+            "value": "Alternar elementos ocultos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afficher les éléments masqués"
+            "value": "Basculer les éléments masqués"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostra elementi nascosti"
+            "value": "Alterna elementi nascosti"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "隠れた項目を表示"
+            "value": "隠れた項目の表示を切り替える"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "숨긴 항목 표시"
+            "value": "숨긴 항목 표시 전환"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar itens ocultos"
+            "value": "Alternar itens ocultos"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar itens ocultos"
+            "value": "Alternar itens ocultos"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "显示隐藏的菜单项"
+            "value": "切换隐藏的菜单项"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "顯示隱藏的選單項目"
+            "value": "切換隱藏的選單項目"
+          }
+        }
+      }
+    },
+    "Shows or hides the items Thaw keeps hidden.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt die von Thaw ausgeblendeten Elemente an oder blendet sie aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows or hides the items Thaw keeps hidden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra u oculta los elementos que Thaw mantiene ocultos."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra u oculta los elementos que Thaw mantiene ocultos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche ou masque les éléments masqués par Thaw."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra o nasconde gli elementi che Thaw tiene nascosti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw が隠している項目を表示または非表示にします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw가 숨긴 항목을 표시하거나 숨깁니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra ou oculta os itens que o Thaw mantém ocultos."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra ou oculta os itens que o Thaw mantém ocultos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示或隐藏 Thaw 保持隐藏的菜单项。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示或隱藏 Thaw 保持隱藏的選單項目。"
           }
         }
       }
