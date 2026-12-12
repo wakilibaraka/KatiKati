@@ -242926,6 +242926,160 @@
         }
       }
     },
+    "Thaw needs Accessibility, and Menu Bar Layout Access on macOS 27.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw benötigt Bedienungshilfen und unter macOS 27 Zugriff auf das Menüleisten-Layout."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw needs Accessibility, and Menu Bar Layout Access on macOS 27."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw necesita Accesibilidad y, en macOS 27, acceso a la disposición de la barra de menús."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw necesita Accesibilidad y, en macOS 27, acceso a la disposición de la barra de menús."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw a besoin de l’accessibilité et, sur macOS 27, de l’accès à la disposition de la barre des menus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw richiede Accessibilità e, su macOS 27, l’accesso al layout della barra dei menu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw にはアクセシビリティと、macOS 27 ではメニューバーレイアウトへのアクセスが必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw에는 손쉬운 사용과 macOS 27의 메뉴 막대 레이아웃 접근 권한이 필요합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Thaw precisa de Acessibilidade e, no macOS 27, de acesso ao layout da barra de menus."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Thaw precisa de Acessibilidade e, no macOS 27, de acesso à disposição da barra de menus."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw 需要辅助功能权限，macOS 27 上还需要菜单栏布局访问权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw 需要輔助使用權限，macOS 27 上還需要選單列佈局存取權限。"
+          }
+        }
+      }
+    },
+    "Sent to Thaw. If the menu bar does not change, check Thaw's permissions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An Thaw gesendet. Wenn sich die Menüleiste nicht ändert, prüfe die Berechtigungen von Thaw."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent to Thaw. If the menu bar does not change, check Thaw's permissions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado a Thaw. Si la barra de menús no cambia, revisa los permisos de Thaw."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado a Thaw. Si la barra de menús no cambia, revisa los permisos de Thaw."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyé à Thaw. Si la barre des menus ne change pas, vérifiez les autorisations de Thaw."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inviato a Thaw. Se la barra dei menu non cambia, controlla i permessi di Thaw."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw に送信しました。メニューバーが変わらない場合は、Thaw の権限を確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw로 보냈습니다. 메뉴 막대가 바뀌지 않으면 Thaw의 권한을 확인하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado ao Thaw. Se a barra de menus não mudar, verifique as permissões do Thaw."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado para o Thaw. Se a barra de menus não mudar, verifique as permissões do Thaw."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已发送给 Thaw。如果菜单栏没有变化，请检查 Thaw 的权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已傳送給 Thaw。如果選單列沒有變化，請檢查 Thaw 的權限。"
+          }
+        }
+      }
+    },
     "Open Thaw Settings": {
       "extractionState": "manual",
       "localizations": {

@@ -47,20 +47,25 @@ enum ThawBridge {
         return .installed(url)
     }
 
-    /// Open an action in Thaw. Returns `false` when Thaw is missing or the URL did not open, so the
-    /// caller can show the install state instead of pretending the toggle worked.
+    /// Open an action in Thaw. Returns `false` when Thaw is missing, another app owns the scheme, or
+    /// the URL did not open, so the caller can show the install state instead of pretending the
+    /// toggle worked.
+    ///
+    /// `resolveHandler` and `opener` exist so tests can pin the refusal paths without opening a URL
+    /// or touching the live menu bar.
     @discardableResult
     static func perform(
         _ action: ThawAction,
         workspace: NSWorkspace = .shared,
+        resolveHandler: ((URL) -> URL?)? = nil,
         opener: ((URL) -> Bool)? = nil
     ) -> Bool {
         guard availability(workspace: workspace).isInstalled else { return false }
-        if let opener { return opener(action.url) }
         // Missing handlers can trigger a system alert. A different handler must not receive Thaw actions.
-        guard let handler = workspace.urlForApplication(toOpen: action.url),
+        let resolve = resolveHandler ?? { workspace.urlForApplication(toOpen: $0) }
+        guard let handler = resolve(action.url),
               Bundle(url: handler)?.bundleIdentifier == bundleIdentifier else { return false }
-        return workspace.open(action.url)
+        return (opener ?? { workspace.open($0) })(action.url)
     }
 
     static func openDownloadPage(workspace: NSWorkspace = .shared) {

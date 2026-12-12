@@ -48,6 +48,56 @@ final class ThawBridgeTests: XCTestCase {
         }
     }
 
+    func testPerformRefusesAHandlerThatIsNotThaw() throws {
+        var opened: [URL] = []
+        // Calculator exists on every supported macOS; its bundle id is never Thaw's.
+        let other = URL(fileURLWithPath: "/System/Applications/Calculator.app")
+        let performed = ThawBridge.perform(
+            .toggleHidden,
+            resolveHandler: { _ in other },
+            opener: { opened.append($0); return true })
+
+        XCTAssertTrue(ThawBridge.availability().isInstalled,
+                      "this case needs Thaw installed, otherwise the availability guard answers first")
+        XCTAssertFalse(performed, "a foreign thaw:// handler must never receive the action")
+        XCTAssertTrue(opened.isEmpty)
+    }
+
+    func testPerformRefusesWhenNothingResolvesTheScheme() {
+        var opened: [URL] = []
+        let performed = ThawBridge.perform(
+            .toggleHidden,
+            resolveHandler: { _ in nil },
+            opener: { opened.append($0); return true })
+
+        XCTAssertTrue(ThawBridge.availability().isInstalled)
+        XCTAssertFalse(performed)
+        XCTAssertTrue(opened.isEmpty)
+    }
+
+    func testPerformOpensOnlyAfterTheHandlerResolvesToThaw() throws {
+        let bundle = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ThawHandler-\(UUID().uuidString).app")
+        try FileManager.default.createDirectory(at: bundle.appendingPathComponent("Contents"),
+                                                withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: bundle) }
+        let plist: [String: Any] = [
+            "CFBundleIdentifier": "com.stonerl.Thaw",
+            "CFBundlePackageType": "APPL"
+        ]
+        let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+        try data.write(to: bundle.appendingPathComponent("Contents/Info.plist"))
+
+        var opened: [URL] = []
+        let performed = ThawBridge.perform(
+            .toggleHidden,
+            resolveHandler: { _ in bundle },
+            opener: { opened.append($0); return true })
+
+        XCTAssertTrue(performed)
+        XCTAssertEqual(opened, [ThawAction.toggleHidden.url])
+    }
+
     func testOpenActionURLsAreWellFormed() {
         for action in ThawAction.allCases {
             XCTAssertEqual(action.url.scheme, "thaw")
