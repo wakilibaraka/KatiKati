@@ -6,6 +6,7 @@
 > gets the **full weather style catalogue** back inside the Weather page and the Dashboard hero card.
 >
 > Status: implemented 2026-12-03 on `codex/modular-notch`. Verification and its limits are recorded in §5.
+> **Superseded default (GR-1 / GR-2):** Graphite (`.graphite`) later replaced Vivid as the default `SideDeckStylePreset` in `Core/Support/SideDeckStyle.swift`, moving edge controls into the Dashboard grid.
 
 ---
 

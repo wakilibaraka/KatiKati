@@ -145,6 +145,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var windowStrip = WindowStripController(runtime: runtime)
     private lazy var windowBorder = WindowBorderController()
     func showSideDeck(_ tab: SideDeckTab) { windowDrawer.show(tab) }
+    func openNotchPage(_ page: NotchPage) { notchPanel.openPage(page) }
 
     private lazy var windowDrawer = WindowDrawerController(
         runtime: runtime,
@@ -764,6 +765,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         case .snapUndo: WindowSnapService.undo()
                         case .snapRestoreInitial: WindowSnapService.restoreInitialFrame()
                         case .windowStash: WindowStashService.shared.toggleFocusedWindow()
+                        case .smartHomeSceneCozy:
+                            Task { @MainActor in await SmartHomeStore.shared.activate(sceneID: "cozy") }
+                            self.shortcutToast.show(String(localized: "Smart Home: Cozy"), symbol: "flame")
+                        case .smartHomeSceneMovie:
+                            Task { @MainActor in await SmartHomeStore.shared.activate(sceneID: "movie") }
+                            self.shortcutToast.show(String(localized: "Smart Home: Movie"), symbol: "film")
+                        case .smartHomeSceneNight:
+                            Task { @MainActor in await SmartHomeStore.shared.activate(sceneID: "night") }
+                            self.shortcutToast.show(String(localized: "Smart Home: Night"), symbol: "moon")
+                        case .smartHomeAllOff:
+                            Task { @MainActor in await SmartHomeStore.shared.allOff() }
+                            self.shortcutToast.show(String(localized: "Smart Home: All Off"), symbol: "power")
                         default: break
                         }
                     }
@@ -1145,6 +1158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             menuBarStatusCoordinator.start()
             HubScheduleCoordinator.shared.startIfNeeded()
+            SmartHomeScheduleCoordinator.shared.reload()
 
             // 自动更新只在正常安装的副本上跑。挂载在 DMG 里的临时副本更新自己毫无意义
             // ——它卸载就没了——和上面不给它注册全局热键、不向系统申请权限是同一条理由。

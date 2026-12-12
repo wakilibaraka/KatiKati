@@ -26,31 +26,60 @@ enum NotchDefaultsReaction {
 // how long it waits, and which design each screen gets. Pure and dual-compiled; the settings pane and
 // `NotchPanelController` both read through here.
 
+enum NotchSkipStep: Int, CaseIterable, Identifiable, Sendable {
+    case five = 5
+    case ten = 10
+    case fifteen = 15
+
+    static let defaultsKey = "com.katikati.notch.skipStep"
+    static let defaultValue: Self = .ten
+
+    var id: Int { rawValue }
+    var seconds: Double { Double(rawValue) }
+
+    static func resolved(_ raw: Int) -> Self {
+        Self(rawValue: raw) ?? defaultValue
+    }
+}
+
 enum NotchTransportControl: String, CaseIterable, Identifiable, Sendable {
     case previous, playPause, next, backward, forward
 
     static let defaultsKey = "com.katikati.notch.transport"
-    static let initial: [Self] = [.previous, .playPause, .next]
+    static let initial: [Self] = [.backward, .previous, .playPause, .next, .forward]
     static let initialRaw = encode(initial)
     var id: String { rawValue }
 
-    var title: String {
+    var title: String { title(step: .defaultValue) }
+    var symbol: String { symbol(step: .defaultValue) }
+
+    func title(step: NotchSkipStep) -> String {
         switch self {
         case .previous: return String(localized: "Previous Track")
         case .playPause: return String(localized: "Play / Pause")
         case .next: return String(localized: "Next Track")
-        case .backward: return String(localized: "Back 15 Seconds")
-        case .forward: return String(localized: "Forward 15 Seconds")
+        case .backward:
+            switch step {
+            case .five: return String(localized: "Back 5 Seconds")
+            case .ten: return String(localized: "Back 10 Seconds")
+            case .fifteen: return String(localized: "Back 15 Seconds")
+            }
+        case .forward:
+            switch step {
+            case .five: return String(localized: "Forward 5 Seconds")
+            case .ten: return String(localized: "Forward 10 Seconds")
+            case .fifteen: return String(localized: "Forward 15 Seconds")
+            }
         }
     }
 
-    var symbol: String {
+    func symbol(step: NotchSkipStep) -> String {
         switch self {
         case .previous: return "backward.end.fill"
         case .playPause: return "play.fill"
         case .next: return "forward.end.fill"
-        case .backward: return "gobackward.15"
-        case .forward: return "goforward.15"
+        case .backward: return "gobackward.\(step.rawValue)"
+        case .forward: return "goforward.\(step.rawValue)"
         }
     }
 

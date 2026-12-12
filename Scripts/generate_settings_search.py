@@ -40,6 +40,7 @@ ROUTES = {
     "shelf": [("UtilitySettingsBlock.swift", "struct ShelfSettingsBlock", "struct AITrackingSettingsBlock")],
     "notch": [("LiveIslandSettingsBlock.swift",),
               ("UtilitySettingsBlock.swift", "struct NotchHelpersSettingsBlock", "struct ClipboardSettingsPane")],
+    "smartHome": [("SettingsSmartHomePane.swift",)],
     "sideDeck": [("SettingsSideDeckPane.swift",)],
     "edgeBars": [("SettingsLayoutPane+EdgeBars.swift",)],
     "controlCenter": [("SettingsLayoutPane+ControlCenter.swift", "private var controlCenterLayout", "private var controlCenterTiles", "placement"),

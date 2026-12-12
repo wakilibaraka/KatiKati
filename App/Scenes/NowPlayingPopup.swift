@@ -26,17 +26,14 @@ struct NowPlayingPopup: View {
     
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            // Album art when MediaRemote provides it (8b-6), otherwise the turntable.
+            // Album art when MediaRemote provides it (8b-6), otherwise the designed missing-artwork sleeve.
             ZStack {
                 if let data = state.artworkData, let image = NSImage(data: data) {
                     Image(nsImage: image)
                         .resizable()
                         .scaledToFill()
                 } else {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.black.opacity(0.1))
-                    TurntableView(isPlaying: state.isPlaying)
-                        .padding(2)
+                    MissingArtworkView(state: state)
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 8))

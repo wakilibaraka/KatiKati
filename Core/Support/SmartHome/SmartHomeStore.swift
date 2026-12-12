@@ -4,8 +4,26 @@ import Foundation
 /// The closed notch's pill is opt-in: an owner who does not want the resting notch to say anything
 /// about the home leaves this off, and the strip draws exactly what it drew before the page existed.
 /// It lives in the core because both the app and the tests need the same key.
+enum SmartHomeClosedPillAction: String, Codable, CaseIterable, Sendable, Identifiable {
+    case togglePrimaryLight
+    case runCozyScene
+    case allOff
+    case openHomePage
+
+    var id: String { rawValue }
+}
+
 enum SmartHomePillPreferences {
     static let enabledKey = "com.katikati.smartHome.closedPill"
+    static let actionKey = "com.katikati.smartHome.closedPillAction"
+
+    static func action(in defaults: UserDefaults = .standard) -> SmartHomeClosedPillAction {
+        guard let raw = defaults.string(forKey: actionKey),
+              let parsed = SmartHomeClosedPillAction(rawValue: raw) else {
+            return .togglePrimaryLight
+        }
+        return parsed
+    }
 }
 
 // HC-1a — one store for both surfaces.
@@ -21,7 +39,9 @@ final class SmartHomeStore: ObservableObject {
     static let shared = SmartHomeStore()
 
     @Published private(set) var plan: SmartHomePlan
-    @Published private(set) var devices: [SmartHomeDevice] = []
+    @Published private(set) var devices: [SmartHomeDevice] = [] {
+        didSet { recordEnergy() }
+    }
     @Published private(set) var connections: [SmartHomeProviderID: SmartHomeConnectionState] = [:]
     /// The scene most recently applied, so the deck can show which one the home is in.
     @Published private(set) var activeSceneID: String?
@@ -34,22 +54,67 @@ final class SmartHomeStore: ObservableObject {
     var pollInterval: TimeInterval = 30
 
     private let planStore: SmartHomePlanStore
+    private let energyDefaults: UserDefaults
+    static let energyDefaultsKey = "com.katikati.smartHome.energy"
+    private var energyLedger = SmartHomeEnergyLedger()
     private var providers: [SmartHomeProviderID: SmartHomeProvider]
     private var realDevices: [SmartHomeDevice] = []
     private var holders = 0
     private var pollTask: Task<Void, Never>?
 
     init(planStore: SmartHomePlanStore = SmartHomePlanStore(),
-         providers: [SmartHomeProvider]? = nil) {
+         providers: [SmartHomeProvider]? = nil,
+         providerDefaults: UserDefaults = .standard,
+         providerSecrets: SmartHomeSecretStoring = SmartHomeKeychain.shared,
+         energyDefaults: UserDefaults = .standard) {
         self.planStore = planStore
+        self.energyDefaults = energyDefaults
+        if let data = energyDefaults.data(forKey: Self.energyDefaultsKey),
+           let ledger = try? JSONDecoder().decode(SmartHomeEnergyLedger.self, from: data) {
+            energyLedger = ledger
+        }
         let simulated = SimulatedProvider(plan: .demo)
-        self.providers = Dictionary(uniqueKeysWithValues:
-            (providers ?? [simulated] + SmartHomeProviderFactory.configuredProviders()).map { ($0.id, $0) })
+        let resolvedProviders: [SmartHomeProvider] = if let providers {
+            providers
+        } else {
+            [simulated] + SmartHomeProviderFactory
+                .providers(defaults: providerDefaults, secrets: providerSecrets)
+                .filter { $0.id != .simulated }
+        }
+        self.providers = Dictionary(uniqueKeysWithValues: resolvedProviders.map { ($0.id, $0) })
         let loaded = (try? planStore.load()) ?? .demo
         self.plan = loaded
         self.connections = [.simulated: .simulated]
-        simulated.seed(plan: loaded)
+        (self.providers[.simulated] as? SimulatedProvider)?.seed(plan: loaded)
         self.devices = loaded.demoDevices
+    }
+
+    // MARK: - Energy
+
+    private var lightTypes: [String: String] {
+        Dictionary(plan.lights.compactMap { light in light.type.map { (light.id, $0) } },
+                   uniquingKeysWith: { first, _ in first })
+    }
+
+    /// Runs when the devices change (never on a timer). Skips the write when nothing was accrued.
+    private func recordEnergy(now: Date = Date()) {
+        let before = energyLedger
+        energyLedger.record(devices: devices, lightTypes: lightTypes, now: now)
+        guard energyLedger != before, let data = try? JSONEncoder().encode(energyLedger) else { return }
+        energyDefaults.set(data, forKey: Self.energyDefaultsKey)
+    }
+
+    /// Settles the ledger up to `now` and returns it, for imperative callers.
+    func energySummary(now: Date = Date()) -> SmartHomeEnergyLedger {
+        recordEnergy(now: now)
+        return energyLedger
+    }
+
+    /// Returns a settled copy up to `now` without mutating state or writing UserDefaults (safe inside SwiftUI `body`).
+    func energySnapshot(now: Date = Date()) -> SmartHomeEnergyLedger {
+        var copy = energyLedger
+        copy.record(devices: devices, lightTypes: lightTypes, now: now)
+        return copy
     }
 
     // MARK: - Subscribers
@@ -105,6 +170,20 @@ final class SmartHomeStore: ObservableObject {
     /// Lamps and ACs that are on, for a collapsed status pill. Empty means "nothing to say".
     var activeDevices: [SmartHomeDevice] { devices.filter(\.state.isOn) }
 
+    /// Providers currently in a `.failed` state, sorted deterministically for quiet notch/deck banners.
+    nonisolated static func failedConnections(
+        in connections: [SmartHomeProviderID: SmartHomeConnectionState]
+    ) -> [(id: SmartHomeProviderID, message: String)] {
+        SmartHomeProviderID.allCases.compactMap { id in
+            guard case .failed(let message) = connections[id] else { return nil }
+            return (id: id, message: message)
+        }
+    }
+
+    var failedConnections: [(id: SmartHomeProviderID, message: String)] {
+        Self.failedConnections(in: connections)
+    }
+
     // MARK: - Refreshing
 
     /// Asks every configured backend once, in parallel, and keeps the last good states for one that
@@ -144,7 +223,8 @@ final class SmartHomeStore: ObservableObject {
         connections = states
         isShowingDemoDevices = collected.isEmpty
         devices = collected.isEmpty ? plan.demoDevices : collected
-        if let failure { lastError = failure }
+        lastError = failure
+        if holders > 0 { startPollingIfNeeded() }
     }
 
     // MARK: - Commands
@@ -196,6 +276,26 @@ final class SmartHomeStore: ObservableObject {
         await refresh()
     }
 
+    /// Runs the configured closed-notch pill tap action (SH-4).
+    func performClosedPillAction(
+        _ action: SmartHomeClosedPillAction = SmartHomePillPreferences.action(),
+        openHomePage: () -> Void = {}
+    ) async {
+        switch action {
+        case .togglePrimaryLight:
+            guard let target = devices.first(where: { $0.kind == .light && $0.state.isOn })
+                ?? devices.first(where: { $0.kind == .light }) else { return }
+            await toggle(target)
+        case .runCozyScene:
+            let sceneID = plan.scene("cozy")?.id ?? plan.scenes.first?.id
+            if let sceneID { await activate(sceneID: sceneID) }
+        case .allOff:
+            await allOff()
+        case .openHomePage:
+            openHomePage()
+        }
+    }
+
     // MARK: - Plan editing
 
     func replacePlan(_ plan: SmartHomePlan, persist: Bool = true) {
@@ -236,8 +336,8 @@ final class SmartHomeStore: ObservableObject {
         var next = previous
         state(&next.state)
         devices[index] = next
-        await send(command, to: [next])
-        if lastError != nil {
+        let sent = await send(command, to: [next])
+        if !sent {
             // The backend refused: put the optimistic state back rather than showing a lie.
             if let rollback = devices.firstIndex(where: { $0.id == previous.id }) {
                 devices[rollback] = previous
@@ -245,18 +345,23 @@ final class SmartHomeStore: ObservableObject {
         }
     }
 
-    private func send(_ command: SmartHomeCommand, to matched: [SmartHomeDevice]) async {
+    @discardableResult
+    private func send(_ command: SmartHomeCommand, to matched: [SmartHomeDevice]) async -> Bool {
         guard let deviceID = command.deviceID,
               let provider = providers[matched.first(where: { $0.id == deviceID })?.provider ?? .simulated]
-        else { return }
+        else { return false }
         do {
             try await provider.send(command, in: plan)
         } catch {
             lastError = error.localizedDescription
             connections[provider.id] = .failed(error.localizedDescription)
-            return
+            return false
         }
-        if provider.id != .simulated { lastError = nil }
+        if provider.id != .simulated {
+            lastError = nil
+            connections[provider.id] = .connected
+        }
+        return true
     }
 }
 
@@ -267,5 +372,161 @@ private extension SmartHomeCommand {
              .setTargetTemperature(let id, _):
             return id
         }
+    }
+}
+
+// MARK: - SH-5 · Scene scheduling
+
+enum SmartHomeScheduleTrigger: Codable, Equatable, Sendable {
+    case time(hour: Int, minute: Int)
+    case sunrise(offsetMinutes: Int)
+    case sunset(offsetMinutes: Int)
+
+    var isSolar: Bool {
+        switch self {
+        case .time: return false
+        case .sunrise, .sunset: return true
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .time(let hour, let minute):
+            return String(format: "%02d:%02d", hour, minute)
+        case .sunrise(let offset):
+            return offset == 0 ? String(localized: "Sunrise") : String(localized: "Sunrise") + " (\(offset)m)"
+        case .sunset(let offset):
+            return offset == 0 ? String(localized: "Sunset") : String(localized: "Sunset") + " (\(offset)m)"
+        }
+    }
+}
+
+struct SmartHomeScheduleRule: Codable, Equatable, Identifiable, Sendable {
+    var id: String = UUID().uuidString
+    var sceneID: String
+    var trigger: SmartHomeScheduleTrigger
+    var isEnabled: Bool = true
+
+    func nextFireDate(after date: Date,
+                      sunTimes: SunTimes? = nil,
+                      calendar: Calendar = .current) -> Date? {
+        guard isEnabled else { return nil }
+        let start = calendar.startOfDay(for: date)
+        let resolvedTimes = sunTimes ?? SunTimes(
+            sunrise: calendar.date(byAdding: .minute, value: 390, to: start),
+            sunset: calendar.date(byAdding: .minute, value: 1170, to: start)
+        )
+        let candidateToday: Date?
+        switch trigger {
+        case .time(let hour, let minute):
+            candidateToday = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: date)
+        case .sunrise(let offset):
+            candidateToday = resolvedTimes.sunrise?.addingTimeInterval(Double(offset) * 60)
+        case .sunset(let offset):
+            candidateToday = resolvedTimes.sunset?.addingTimeInterval(Double(offset) * 60)
+        }
+        guard let candidate = candidateToday else { return nil }
+        if candidate > date { return candidate }
+        return calendar.date(byAdding: .day, value: 1, to: candidate)
+    }
+
+    static func nextPendingRule(
+        in rules: [SmartHomeScheduleRule],
+        after date: Date,
+        sunTimes: SunTimes? = nil,
+        calendar: Calendar = .current
+    ) -> (rule: SmartHomeScheduleRule, fireDate: Date)? {
+        rules.compactMap { rule in
+            rule.nextFireDate(after: date, sunTimes: sunTimes, calendar: calendar).map { (rule, $0) }
+        }
+        .min { $0.fireDate < $1.fireDate }
+    }
+}
+
+@MainActor
+final class SmartHomeScheduleCoordinator: ObservableObject {
+    static let shared = SmartHomeScheduleCoordinator()
+    static let defaultsKey = "com.katikati.smartHome.schedules"
+
+    @Published private(set) var rules: [SmartHomeScheduleRule] = []
+    private let defaults: UserDefaults
+    private let onFire: (String) -> Void
+    private let sunTimesProvider: (Date) -> SunTimes?
+    private var timer: DispatchSourceTimer?
+
+    var isTimerArmed: Bool { timer != nil }
+
+    init(defaults: UserDefaults = .standard,
+         sunTimesProvider: ((Date) -> SunTimes?)? = nil,
+         onFire: ((String) -> Void)? = nil) {
+        self.defaults = defaults
+        self.sunTimesProvider = sunTimesProvider ?? { date in
+            Self.defaultSunTimes(on: date, defaults: defaults)
+        }
+        self.onFire = onFire ?? { sceneID in
+            Task { @MainActor in await SmartHomeStore.shared.activate(sceneID: sceneID) }
+        }
+        reload()
+    }
+
+    static func defaultSunTimes(on date: Date, defaults: UserDefaults, cache: WeatherCache? = .standard) -> SunTimes? {
+        let token = defaults.string(forKey: SavedCities.selectionKey)
+        let selection = WeatherLocationSelection(token: token)
+        if let data = defaults.data(forKey: SavedCities.storageKey),
+           let saved = try? JSONDecoder().decode(SavedCities.self, from: data) {
+            if case .city(let id) = selection, let city = saved.city(id: id) {
+                return SunCalculator.times(on: date, latitude: city.latitude, longitude: city.longitude)
+            }
+            if selection == .current, let first = saved.cities.first,
+               cache?.load(token: selection.token, now: date) == nil {
+                return SunCalculator.times(on: date, latitude: first.latitude, longitude: first.longitude)
+            }
+        }
+        return cache?.load(token: selection.token, now: date)?.sunTimes(on: date)
+    }
+
+    func save(_ next: [SmartHomeScheduleRule], now: Date = Date()) {
+        rules = next
+        if let data = try? JSONEncoder().encode(next) {
+            defaults.set(data, forKey: Self.defaultsKey)
+        }
+        reschedule(now: now)
+    }
+
+    func reload(now: Date = Date()) {
+        if let data = defaults.data(forKey: Self.defaultsKey),
+           let decoded = try? JSONDecoder().decode([SmartHomeScheduleRule].self, from: data) {
+            rules = decoded
+        } else {
+            rules = []
+        }
+        reschedule(now: now)
+    }
+
+    func reschedule(now: Date = Date()) {
+        timer?.cancel()
+        timer = nil
+        let sunTimes = rules.contains(where: { $0.isEnabled && $0.trigger.isSolar }) ? sunTimesProvider(now) : nil
+        guard let next = SmartHomeScheduleRule.nextPendingRule(in: rules, after: now, sunTimes: sunTimes) else { return }
+        let delay = max(0.5, next.fireDate.timeIntervalSince(now))
+        let source = DispatchSource.makeTimerSource(queue: .main)
+        source.schedule(deadline: .now() + delay, leeway: .seconds(1))
+        source.setEventHandler { [weak self] in
+            MainActor.assumeIsolated { self?.fireDueRules() }
+        }
+        source.resume()
+        timer = source
+    }
+
+    func fireDueRules(now: Date = Date()) {
+        let windowStart = now.addingTimeInterval(-2)
+        let windowEnd = now.addingTimeInterval(2)
+        let sunTimes = rules.contains(where: { $0.isEnabled && $0.trigger.isSolar }) ? sunTimesProvider(now) : nil
+        for rule in rules where rule.isEnabled {
+            if let fire = rule.nextFireDate(after: windowStart, sunTimes: sunTimes), fire <= windowEnd {
+                onFire(rule.sceneID)
+            }
+        }
+        reschedule(now: now.addingTimeInterval(2))
     }
 }

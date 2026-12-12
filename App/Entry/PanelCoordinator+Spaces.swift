@@ -466,6 +466,7 @@ final class MissionControlSession {
             switch effect {
             case .render:
                 updateRender()
+                placeControls()
             case .dismiss:
                 dismiss()
             case .raise(let id):
@@ -541,12 +542,11 @@ final class MissionControlSession {
     private func placeControls() {
         guard let panel = controlPanel else { return }
         let hidden = CGRect(x: -10_000, y: -10_000, width: 80, height: 30)
-        guard configuration.actions.buttons.showsOnHover else {
-            panel.setFrame(hidden, display: false)
-            return
-        }
         let screens = NSScreen.screens
-        guard let hoveredID, let frame = frames.first(where: { $0.id == hoveredID }),
+        guard let targetID = configuration.actions.buttons.targetFrameID(
+                  hoveredID: hoveredID, focusedID: focusedID, frames: frames
+              ),
+              let frame = frames.first(where: { $0.id == targetID }),
               let index = Self.screenIndex(of: frame, screens: screens) else {
             panel.setFrame(hidden, display: false)
             return
@@ -561,7 +561,11 @@ final class MissionControlSession {
     }
 
     private func perform(_ action: MissionControlWindowAction, source: MissionControlInteraction.Source = .pointer) {
-        guard let frame = interaction.target(for: source) else { return }
+        let fallbackID = configuration.actions.buttons.targetFrameID(
+            hoveredID: hoveredID, focusedID: focusedID, frames: frames
+        )
+        guard let frame = interaction.target(for: source)
+                ?? fallbackID.flatMap({ id in frames.first(where: { $0.id == id }) }) else { return }
         _ = WindowActionExecutor.perform(action, on: frame)
         refresh()
     }

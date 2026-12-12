@@ -393,6 +393,23 @@ final class QuitOnLastWindowPolicyTests: XCTestCase {
         XCTAssertNil(policy.resolvedAction(bundleID: "com.tinyspeck.slackmacgap", idleDuration: 3600, memoryBytes: 2 * oneGB))
         // Per-app .hide overrides default .notify
         XCTAssertEqual(policy.resolvedAction(bundleID: "com.spotify.client", idleDuration: 2400, memoryBytes: 2 * oneGB), .hide)
+
+        // Standalone per-app timeout works even when global idleThresholdSeconds == 0
+        let rules = IdleAppAutoQuitPolicy.parsePerAppRules("com.spotify.client=quit:15, com.tinyspeck.slackmacgap=keep")
+        XCTAssertEqual(rules.timeouts["com.spotify.client"], 900)
+        XCTAssertEqual(
+            IdleAppAutoQuitPolicy.serializePerAppRules(actions: rules.actions, timeouts: rules.timeouts),
+            "com.spotify.client=quit:15, com.tinyspeck.slackmacgap=keep"
+        )
+        let standalone = IdleAppAutoQuitPolicy(
+            idleThresholdSeconds: 0,
+            defaultAction: .off,
+            perAppActions: rules.actions,
+            perAppTimeouts: rules.timeouts
+        )
+        XCTAssertNil(standalone.resolvedAction(bundleID: "com.spotify.client", idleDuration: 600))
+        XCTAssertEqual(standalone.resolvedAction(bundleID: "com.spotify.client", idleDuration: 901), .quit)
+        XCTAssertNil(standalone.resolvedAction(bundleID: "com.google.Chrome", idleDuration: 3600))
     }
 }
 

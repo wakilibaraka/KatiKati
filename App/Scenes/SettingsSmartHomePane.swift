@@ -13,10 +13,20 @@ struct SettingsSmartHomePane: View {
     /// needs the app layer is injected by `SettingsWindowView` instead of named here.
     let onOpenDeck: () -> Void
     @AppStorage(SmartHomePillPreferences.enabledKey) private var showsClosedPill = false
+    @AppStorage(SmartHomePillPreferences.actionKey) private var pillActionRaw = SmartHomeClosedPillAction.togglePrimaryLight.rawValue
 
     var body: some View {
         SettingsCard(Text("Smart Home")) {
             SettingsToggleRow(Text("Closed-Notch Pill"), isOn: $showsClosedPill)
+            if showsClosedPill {
+                SettingsDivider()
+                SettingsPickerRow(Text("Pill Tap Action"), selection: $pillActionRaw) {
+                    Text(String(localized: "Toggle Primary Light")).tag(SmartHomeClosedPillAction.togglePrimaryLight.rawValue)
+                    Text(String(localized: "Run Cozy Scene")).tag(SmartHomeClosedPillAction.runCozyScene.rawValue)
+                    Text(String(localized: "All Off")).tag(SmartHomeClosedPillAction.allOff.rawValue)
+                    Text(String(localized: "Open Home Page")).tag(SmartHomeClosedPillAction.openHomePage.rawValue)
+                }
+            }
             SettingsDivider()
             // The plan editor is the deck's: this page never draws a second one.
             SettingsButtonRow(Text("Edit"), action: onOpenDeck)

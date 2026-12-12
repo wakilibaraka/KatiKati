@@ -112,8 +112,7 @@ it.
 `batteryFraction`, `batteryWatts`) · `ProductivityServices.calendar.upcoming` ·
 `ProductivityServices.focus.model` · `WeatherService.currentState`.
 
-Kinds with no KatiKati service (`.notes`, `.wifi`, `.openApp`) draw a neutral
-tile that names the missing service instead of inventing a value.
+> **Update (2026-12-11):** `.notes`, `.wifi`, and `.openApp` were subsequently wired to `NotesController`, `SystemStatusService`, and app launching in `App/Scenes/Notch/FunNotch/FunNotchTiles.swift` (no placeholder tiles remain).
 
 ---
 
@@ -288,5 +287,5 @@ screen-region shots — that is why the frames above capture the notch window it
   renumbered to unique IDs and the four Core files added to the test target.
 - FunNotch's own drag editor is not ported: tiles resize from their context menu
   (`Wider` / `Narrower` / `Remove`), which drives the same `FunNotchGrid` solver.
-- `.notes`, `.wifi` and `.openApp` tiles draw a neutral tile naming the missing
-  service rather than a stand-in value.
+- ~~`.notes`, `.wifi` and `.openApp` tiles draw a neutral tile naming the missing
+  service rather than a stand-in value.~~ *(Superseded: all three tiles are wired in `FunNotchTiles.swift`.)*

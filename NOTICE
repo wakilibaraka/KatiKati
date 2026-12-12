@@ -306,3 +306,7 @@ boring.notch — https://github.com/TheBoredTeam/boring.notch
   SkyLight capture, the Thaw Bar panels, hotkeys/triggers, and its SwiftPM packages). KatiKati
   keeps Thaw external for actual hiding and owns only the notch-safe lanes and the shared page.
 - Plan and slice record: `Docs/Plans/THAW_NOTCH_HYBRID_PLAN.md`.
+
+## Third-Party Data Endpoints (Privacy / Non-Affiliation)
+- **LRCLIB** (`https://lrclib.net`): Optional synced-lyrics lookup for the currently playing track (`Core/Support/LRCLIBClient.swift`); sends only track/artist/album/duration metadata when lyrics are requested. KatiKati is not affiliated with LRCLIB.
+- **ESPN public scoreboard endpoints**: Optional sports live-activity lookup when enabled (`Platform/Notch/SportsScoreService.swift`); KatiKati is not affiliated with ESPN.

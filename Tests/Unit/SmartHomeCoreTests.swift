@@ -275,4 +275,345 @@ final class SmartHomeCoreTests: XCTestCase {
         defer { defaults?.removePersistentDomain(forName: suite) }
         XCTAssertEqual(defaults?.object(forKey: SmartHomePillPreferences.enabledKey) as? Bool, nil)
     }
+
+    // MARK: - Climate readout & connection health (SH-1)
+
+    func testClimateReadoutFormatsTemperatureAndHumidity() {
+        var state = SmartHomeDeviceState.off
+        XCTAssertNil(state.climateReadout)
+        state.currentTemperature = 23.6
+        XCTAssertEqual(state.climateReadout, "24°")
+        state.currentHumidity = 51.4
+        XCTAssertEqual(state.climateReadout, "24° · 51%")
+        state.currentTemperature = nil
+        XCTAssertEqual(state.climateReadout, "51%")
+    }
+
+    func testFailedConnectionsSummarizesOnlyFailedProvidersInOrder() {
+        let map: [SmartHomeProviderID: SmartHomeConnectionState] = [
+            .simulated: .simulated,
+            .philipsHue: .connected,
+            .homeAssistant: .failed("Timeout"),
+            .homebridge: .notConfigured,
+            .smartLife: .failed("Auth")
+        ]
+        let failed = SmartHomeStore.failedConnections(in: map)
+        XCTAssertEqual(failed.map(\.id), [.homeAssistant, .smartLife])
+        XCTAssertEqual(failed.map(\.message), ["Timeout", "Auth"])
+    }
+
+    func testColorHexRoundTripClampsOutOfRangeChannels() throws {
+        XCTAssertEqual(SmartHomeColor.hex(r: 1.4, g: -0.2, b: 0.5), "#ff0080")
+        let parsed = try XCTUnwrap(SmartHomeColor.components(hex: "#4cc9f0"))
+        XCTAssertEqual(SmartHomeColor.hex(r: parsed.r, g: parsed.g, b: parsed.b), "#4cc9f0")
+    }
+
+    // MARK: - Closed-Notch Pill Action (SH-4)
+
+    func testClosedPillActionDefaultsToTogglePrimaryLightAndPersists() throws {
+        let suite = "SmartHomePillActionTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        XCTAssertEqual(SmartHomePillPreferences.action(in: defaults), .togglePrimaryLight)
+        defaults.set(SmartHomeClosedPillAction.runCozyScene.rawValue, forKey: SmartHomePillPreferences.actionKey)
+        XCTAssertEqual(SmartHomePillPreferences.action(in: defaults), .runCozyScene)
+    }
+
+    @MainActor
+    func testPerformClosedPillActionTogglesPrimaryLightAndOpensHomePage() async {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SmartHomePillExec.\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = SmartHomeStore(
+            planStore: SmartHomePlanStore(directory: directory),
+            providers: [SimulatedProvider(plan: .demo)]
+        )
+
+        // Default action turns on first lamp when all are off, then turns it off again.
+        await store.performClosedPillAction(.togglePrimaryLight)
+        XCTAssertTrue(store.devices.first(where: { $0.kind == .light })?.state.isOn == true)
+
+        await store.performClosedPillAction(.togglePrimaryLight)
+        XCTAssertTrue(store.devices.filter { $0.kind == .light }.allSatisfy { !$0.state.isOn })
+
+        var opened = false
+        await store.performClosedPillAction(.openHomePage) { opened = true }
+        XCTAssertTrue(opened)
+    }
+
+    // MARK: - Scene Scheduling (SH-5)
+
+    @MainActor
+    func testScheduleCoordinatorArmsOnlyWhenEnabledAndFiresDueRule() throws {
+        let suite = "SmartHomeScheduleTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        var firedScenes: [String] = []
+        let coordinator = SmartHomeScheduleCoordinator(defaults: defaults) { firedScenes.append($0) }
+        XCTAssertFalse(coordinator.isTimerArmed, "zero timer when no rules exist")
+
+        let calendar = Calendar.current
+        let base = calendar.date(from: DateComponents(year: 2026, month: 12, day: 11, hour: 18, minute: 59, second: 0))!
+        let disabled = SmartHomeScheduleRule(id: "r1", sceneID: "cozy", trigger: .time(hour: 19, minute: 0), isEnabled: false)
+        coordinator.save([disabled], now: base)
+        XCTAssertFalse(coordinator.isTimerArmed, "zero timer when all rules are disabled")
+
+        let enabled = SmartHomeScheduleRule(id: "r1", sceneID: "cozy", trigger: .time(hour: 19, minute: 0), isEnabled: true)
+        coordinator.save([enabled], now: base)
+        XCTAssertTrue(coordinator.isTimerArmed, "coalesced timer arms when an enabled rule exists")
+
+        let due = calendar.date(from: DateComponents(year: 2026, month: 12, day: 11, hour: 19, minute: 0, second: 0))!
+        coordinator.fireDueRules(now: due)
+        XCTAssertEqual(firedScenes, ["cozy"])
+
+        coordinator.save([], now: due)
+        XCTAssertFalse(coordinator.isTimerArmed, "timer disarms when rules are cleared")
+    }
+
+    // MARK: - SH-7 levels
+
+    func testAddingAFirstLevelKeepsEveryRoomOnLevelOne() {
+        var plan = SmartHomePlan.demo
+        let second = plan.addLevel(named: "  Attic ")
+        XCTAssertEqual(plan.levels.map(\.id), ["level-1", second])
+        XCTAssertEqual(plan.levels.last?.name, "Attic")
+        XCTAssertEqual(plan.slice(level: "level-1").rooms.count, 3)
+        XCTAssertTrue(plan.slice(level: second).rooms.isEmpty)
+        XCTAssertTrue(plan.slice(level: second).lights.isEmpty)
+    }
+
+    func testSliceFollowsRoomsToTheirLamps() {
+        var plan = SmartHomePlan.demo
+        let upstairs = plan.addLevel()
+        plan.rooms[2].level = upstairs   // bedroom
+        let up = plan.slice(level: upstairs)
+        XCTAssertEqual(up.rooms.map(\.id), ["bedroom"])
+        XCTAssertEqual(up.lights.map(\.id), ["bedroom.lamp"])
+        XCTAssertFalse(plan.slice(level: "level-1").lights.contains { $0.room == "bedroom" })
+    }
+
+    func testRemovingALevelMovesItsRoomsInsteadOfDeletingThem() {
+        var plan = SmartHomePlan.demo
+        let upstairs = plan.addLevel()
+        plan.rooms[2].level = upstairs
+        plan.removeLevel(upstairs)
+        XCTAssertEqual(plan.rooms.count, 3)
+        XCTAssertEqual(plan.slice(level: "level-1").rooms.count, 3)
+        plan.removeLevel("level-1")
+        XCTAssertTrue(plan.levels.isEmpty)
+        XCTAssertTrue(plan.rooms.allSatisfy { $0.level == nil })
+    }
+
+    func testSingleStoreyPlanAndUnknownLevelAreShownWhole() {
+        let plan = SmartHomePlan.demo
+        XCTAssertEqual(plan.slice(level: nil), plan)
+        XCTAssertEqual(plan.slice(level: "nope"), plan)
+    }
+
+    func testRenameIgnoresBlankNames() {
+        var plan = SmartHomePlan.demo
+        let id = plan.addLevel()
+        plan.renameLevel(id, to: "   ")
+        XCTAssertNotEqual(plan.levels.last?.name, "")
+        plan.renameLevel(id, to: "Loft")
+        XCTAssertEqual(plan.levels.last?.name, "Loft")
+    }
+
+    // MARK: - SH-8 energy
+
+    private func ledgerDevices(on: Bool, brightness: Double = 1) -> [SmartHomeDevice] {
+        var devices = SmartHomePlan.demo.demoDevices
+        for index in devices.indices {
+            devices[index].state.isOn = on
+            devices[index].state.brightness = brightness
+        }
+        return devices
+    }
+
+    func testEnergyAccruesOnlyBetweenSamplesAtThePreviousDraw() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let t0 = Date(timeIntervalSince1970: TimeInterval(1_799_971_200 + 3600)) // 01:00 UTC
+        var ledger = SmartHomeEnergyLedger()
+        let types = ["living.main": "ceiling"]
+        ledger.record(devices: ledgerDevices(on: true), lightTypes: types, now: t0, calendar: calendar)
+        XCTAssertEqual(ledger.wattHours(on: t0, calendar: calendar), 0)   // first sample is a baseline only
+        ledger.record(devices: ledgerDevices(on: false), lightTypes: types,
+                      now: t0.addingTimeInterval(3600), calendar: calendar)
+        // One hour of: ceiling 12 + floor 9... demo has no `type` map for others → 8 W each, TV strip/desk 8.
+        let expected = 12.0 + 8 + 8 + 8 + SmartHomeEnergyLedger.airConditionerWatts
+        XCTAssertEqual(ledger.wattHours(on: t0, calendar: calendar), expected, accuracy: 0.001)
+        // Nothing accrues while everything was off.
+        ledger.record(devices: ledgerDevices(on: false), lightTypes: types,
+                      now: t0.addingTimeInterval(7200), calendar: calendar)
+        XCTAssertEqual(ledger.wattHours(on: t0, calendar: calendar), expected, accuracy: 0.001)
+    }
+
+    func testEnergySplitsAnIntervalAtMidnight() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let midnight = Date(timeIntervalSince1970: TimeInterval(1_799_971_200 + 86400))
+        var ledger = SmartHomeEnergyLedger()
+        ledger.record(devices: ledgerDevices(on: true), lightTypes: [:],
+                      now: midnight.addingTimeInterval(-1800), calendar: calendar)
+        ledger.record(devices: ledgerDevices(on: false), lightTypes: [:],
+                      now: midnight.addingTimeInterval(5400), calendar: calendar)
+        let before = ledger.wattHours(on: midnight.addingTimeInterval(-60), calendar: calendar)
+        let after = ledger.wattHours(on: midnight.addingTimeInterval(60), calendar: calendar)
+        XCTAssertEqual(after / before, 3, accuracy: 0.001)   // 1.5 h after vs 0.5 h before
+    }
+
+    func testEnergyRoundTripsWithoutTheTransientBaseline() throws {
+        var ledger = SmartHomeEnergyLedger()
+        let t = Date(timeIntervalSince1970: 1_800_000_000)
+        ledger.record(devices: ledgerDevices(on: true), lightTypes: [:], now: t)
+        ledger.record(devices: ledgerDevices(on: false), lightTypes: [:], now: t.addingTimeInterval(3600))
+        var decoded = try JSONDecoder().decode(SmartHomeEnergyLedger.self, from: JSONEncoder().encode(ledger))
+        XCTAssertEqual(decoded.days, ledger.days)
+        // Offline time is never counted: a fresh launch has no baseline.
+        decoded.record(devices: ledgerDevices(on: true), lightTypes: [:], now: t.addingTimeInterval(86400 * 3))
+        XCTAssertEqual(decoded.days, ledger.days)
+        XCTAssertEqual(ledger.topDevices(1, endingAt: t).first?.id, "living.ac")
+    }
+
+    func testBrightnessScalesLampDrawAndOffIsZero() {
+        var device = SmartHomePlan.demo.demoDevices[0]
+        device.state.isOn = true
+        device.state.brightness = 0.5
+        XCTAssertEqual(SmartHomeEnergyLedger.watts(for: device, lightType: "ceiling"), 6, accuracy: 0.001)
+        device.state.isOn = false
+        XCTAssertEqual(SmartHomeEnergyLedger.watts(for: device, lightType: "ceiling"), 0)
+    }
+
+    // MARK: - Store & Provider Reliability
+
+    @MainActor
+    func testStoreIncludesAllProvidersByDefaultAndClearsStaleErrors() async throws {
+        final class LateConfiguredProvider: SmartHomeProvider, @unchecked Sendable {
+            let id: SmartHomeProviderID = .philipsHue
+            var isConfigured = false
+            var shouldFail = true
+
+            func devices(in plan: SmartHomePlan) async throws -> [SmartHomeDevice] {
+                if shouldFail { throw SmartHomeProviderError("Offline") }
+                return [SmartHomeDevice(
+                    id: "hue:1", planID: "living.main", name: "Ceiling Light",
+                    roomID: "living", kind: .light, capabilities: [.brightness],
+                    state: .off, provider: .philipsHue, position: SmartHomePoint(1, 1)
+                )]
+            }
+
+            func send(_ command: SmartHomeCommand, in plan: SmartHomePlan) async throws {}
+        }
+
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SmartHomeLateProvider.\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let suite = "SmartHomeLateProvider.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        // Default init registers every backend so unconfigured providers connect once configured.
+        let defaultStore = SmartHomeStore(
+            planStore: SmartHomePlanStore(directory: dir),
+            providerDefaults: defaults,
+            providerSecrets: SmartHomeEphemeralSecrets(),
+            energyDefaults: defaults
+        )
+        await defaultStore.refresh()
+        XCTAssertEqual(defaultStore.connections[.philipsHue], .notConfigured)
+
+        let late = LateConfiguredProvider()
+        let store = SmartHomeStore(
+            planStore: SmartHomePlanStore(directory: dir),
+            providers: [SimulatedProvider(plan: .demo), late],
+            energyDefaults: defaults
+        )
+        late.isConfigured = true
+        await store.refresh()
+        XCTAssertEqual(store.lastError, "Offline")
+        XCTAssertTrue(store.isShowingDemoDevices)
+
+        // Simulated control must succeed without rolling back while a real provider had an error.
+        let demoLamp = try XCTUnwrap(store.devices.first(where: { $0.kind == .light }))
+        await store.setPower(demoLamp, on: true)
+        XCTAssertTrue(store.devices.first(where: { $0.id == demoLamp.id })?.state.isOn == true)
+
+        late.shouldFail = false
+        await store.refresh()
+        XCTAssertNil(store.lastError)
+        XCTAssertFalse(store.isShowingDemoDevices)
+        XCTAssertEqual(store.connections[.philipsHue], .connected)
+    }
+
+    @MainActor
+    func testEnergySnapshotDoesNotMutateOrPersistDefaults() async throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SmartHomeSnapshot.\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let suite = "SmartHomeSnapshot.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let store = SmartHomeStore(
+            planStore: SmartHomePlanStore(directory: dir),
+            providers: [SimulatedProvider(plan: .demo)],
+            energyDefaults: defaults
+        )
+        let lamp = try XCTUnwrap(store.devices.first(where: { $0.kind == .light }))
+        await store.setPower(lamp, on: true)
+        let baselineData = defaults.data(forKey: SmartHomeStore.energyDefaultsKey)
+
+        let future = Date().addingTimeInterval(3600)
+        let snapshot = store.energySnapshot(now: future)
+        XCTAssertGreaterThan(snapshot.wattHours(on: future), 0)
+        XCTAssertEqual(defaults.data(forKey: SmartHomeStore.energyDefaultsKey), baselineData)
+    }
+
+    @MainActor
+    func testScheduleCoordinatorUsesInjectedSunTimes() throws {
+        let suite = "SmartHomeSolarTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let calendar = Calendar.current
+        let day = calendar.startOfDay(for: Date())
+        let customSunset = calendar.date(byAdding: .hour, value: 17, to: day)!
+        var fired: [String] = []
+        let coordinator = SmartHomeScheduleCoordinator(
+            defaults: defaults,
+            sunTimesProvider: { _ in SunTimes(sunrise: day.addingTimeInterval(6 * 3600), sunset: customSunset) },
+            onFire: { fired.append($0) }
+        )
+        let rule = SmartHomeScheduleRule(id: "solar", sceneID: "night", trigger: .sunset(offsetMinutes: 0))
+        coordinator.save([rule], now: customSunset.addingTimeInterval(-60))
+        coordinator.fireDueRules(now: customSunset)
+        XCTAssertEqual(fired, ["night"])
+    }
+
+    func testSmartLifeACUses22CDefaultAndSwitchPowerCode() {
+        let parsed = SmartLifeProvider.parseDevice(
+            result: ["name": "Bedroom AC", "category": "kt", "status": []],
+            identifier: "ac1",
+            plan: .demo
+        )
+        XCTAssertEqual(parsed.device.kind, .airConditioner)
+        XCTAssertEqual(parsed.device.state.targetTemperature, 22, accuracy: 0.001)
+        XCTAssertEqual(parsed.powerCode, "switch")
+        XCTAssertEqual(SmartLifeProvider.powerCode(for: "tuya:living.ac", knownCode: nil, in: .demo), "switch")
+        XCTAssertEqual(SmartLifeProvider.powerCode(for: "tuya:living.main", knownCode: nil, in: .demo), "switch_led")
+    }
+
+    func testNextIDSkipsCollisionsAfterDeletionAndLevelSliceFiltersRooms() {
+        XCTAssertEqual(SmartHomePlan.nextID(prefix: "room", existing: ["room-2"]), "room-1")
+        XCTAssertEqual(SmartHomePlan.nextID(prefix: "room", existing: ["room-1", "room-2"]), "room-3")
+
+        var plan = SmartHomePlan.demo
+        let second = plan.addLevel(named: "Upstairs")
+        plan.rooms[1].level = second
+        XCTAssertEqual(plan.slice(level: "level-1").rooms.map(\.id), ["living", "bedroom"])
+        XCTAssertEqual(plan.slice(level: second).rooms.map(\.id), ["kitchen"])
+    }
 }

@@ -24,7 +24,7 @@ struct MenuBarThawSettingsBlock: View {
     @State private var hasLaneRoom = true
     /// A `thaw://` action that came back refused. Without this the row did nothing at all: the
     /// bridge fails closed and returns `false`, and the page threw that answer away.
-    @State private var lastActionFailed = false
+    @State private var failedAction: ThawAction?
     /// Whether Wijeti owns any surface, so the card can say who keeps the menu bar.
     @State private var wijetiOwnsASurface = false
 
@@ -99,7 +99,12 @@ struct MenuBarThawSettingsBlock: View {
         SettingsCard(Text("Groups & Profiles")) {
             // Groups, profile bindings and bar styling are Thaw's own editors; this page links to
             // them instead of growing a second copy that could disagree (Docs/SETTINGS.md rule 6).
-            SettingsButtonRow(Text("Open Thaw Settings")) {
+            SettingsButtonRow(
+                Text("Open Thaw Settings"),
+                note: failedAction == .openSettings
+                    ? Text("Thaw did not answer. Open Thaw once, then try again.")
+                    : nil
+            ) {
                 perform(.openSettings)
             }
         }
@@ -114,7 +119,7 @@ struct MenuBarThawSettingsBlock: View {
         ) {
             SettingsButtonRow(
                 Text("Show hidden items"),
-                note: lastActionFailed
+                note: failedAction == .toggleHidden
                     ? Text("Thaw did not answer. Open Thaw once, then try again.")
                     : nil
             ) {
@@ -146,8 +151,8 @@ struct MenuBarThawSettingsBlock: View {
     /// A refused URL (Thaw not installed any more, its URI switch off, or the app died as the URL
     /// arrived) now leaves a note on the row instead of a button that appears to do nothing.
     private func perform(_ action: ThawAction) {
-        lastActionFailed = !ThawBridge.perform(action)
-        if lastActionFailed { availability = ThawBridge.availability() }
+        failedAction = ThawBridge.perform(action) ? nil : action
+        if failedAction != nil { availability = ThawBridge.availability() }
     }
 
     private func laneText(_ width: String) -> some View {
@@ -169,7 +174,7 @@ struct MenuBarThawSettingsBlock: View {
             let current = ThawBridge.availability()
             if current != availability {
                 availability = current
-                lastActionFailed = false
+                failedAction = nil
             }
             do {
                 try await Task.sleep(for: .seconds(2))

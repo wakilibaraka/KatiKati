@@ -1170,7 +1170,7 @@ struct MissionControlControlCluster: View {
                         ))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text(verbatim: action.rawValue.capitalized))
+                .accessibilityLabel(Text(verbatim: action.label))
             }
         }
         .padding(4)

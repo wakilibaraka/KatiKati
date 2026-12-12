@@ -25781,6 +25781,83 @@
         }
       }
     },
+    "App icon in badge": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Symbol im Etikett"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App icon in badge"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icono de app en el distintivo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ícono de app en el distintivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icône de l’app dans le badge"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icona dell’app nel badge"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バッジにアプリアイコン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "배지에 앱 아이콘"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ícone do app no selo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ícone da app na etiqueta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "徽标中显示应用图标"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "徽標中顯示應用程式圖示"
+          }
+        }
+      }
+    },
     "App language": {
       "extractionState": "manual",
       "localizations": {
@@ -25931,83 +26008,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "App 名稱"
-          }
-        }
-      }
-    },
-    "App name in badge": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App-Name im Etikett"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "App name in badge"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nombre de app en el distintivo"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nombre de app en el distintivo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nom de l’app dans le badge"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nome dell’app nel badge"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "バッジにアプリ名"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "배지에 앱 이름"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nome do app no selo"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nome da app na etiqueta"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "徽标中显示应用名"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "徽標中顯示應用程式名稱"
           }
         }
       }
@@ -28668,8 +28668,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Ordner verknüpfen …"
           }
         },
         "en": {
@@ -28680,38 +28680,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Adjuntar carpeta…"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Adjuntar carpeta…"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Joindre un dossier…"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Collega cartella…"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "フォルダを関連付け…"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "폴더 연결…"
           }
         },
         "nl": {
@@ -28722,14 +28722,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Vincular pasta…"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "Associar pasta…"
           }
         },
         "ru": {
@@ -28740,14 +28740,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "关联文件夹…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Attach Folder…"
+            "state": "translated",
+            "value": "關聯資料夾…"
           }
         }
       }
@@ -63377,8 +63377,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Ordner trennen"
           }
         },
         "en": {
@@ -63389,38 +63389,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Desvincular carpeta"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Desvincular carpeta"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Détacher le dossier"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Scollega cartella"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "フォルダの関連付けを解除"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "폴더 연결 해제"
           }
         },
         "nl": {
@@ -63431,14 +63431,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Desvincular pasta"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "Desassociar pasta"
           }
         },
         "ru": {
@@ -63449,14 +63449,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "取消关联文件夹"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Detach Folder"
+            "state": "translated",
+            "value": "取消關聯資料夾"
           }
         }
       }
@@ -74440,8 +74440,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Aktiviert Live-Fenstervorschauen. Öffne KatiKati nach dem Ändern des Zugriffs neu, falls macOS darum bittet."
           }
         },
         "en": {
@@ -74452,38 +74452,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Activa las miniaturas de ventana en directo. Tras cambiar el acceso, vuelve a abrir KatiKati si macOS lo pide."
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Activa las miniaturas de ventana en vivo. Tras cambiar el acceso, vuelve a abrir KatiKati si macOS lo pide."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Active les vignettes de fenêtre en direct. Après avoir modifié l’accès, rouvrez KatiKati si macOS le demande."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Abilita le miniature delle finestre in tempo reale. Dopo aver modificato l’accesso, riapri KatiKati se macOS lo richiede."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "ライブウィンドウサムネイルを有効にします。アクセス権を変更したあと、macOS に求められた場合は KatiKati を開き直してください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "실시간 창 축소판을 활성화합니다. 접근 권한을 변경한 뒤 macOS가 요청하면 KatiKati를 다시 여세요."
           }
         },
         "nl": {
@@ -74494,14 +74494,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Ativa miniaturas de janelas ao vivo. Após alterar o acesso, reabra o KatiKati se o macOS pedir."
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "Ativa miniaturas de janelas em tempo real. Após alterar o acesso, reabra o KatiKati se o macOS o pedir."
           }
         },
         "ru": {
@@ -74512,14 +74512,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "启用实时窗口缩略图。更改权限后，如果 macOS 提示请重新打开 KatiKati。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Enables live window thumbnails. After changing access, reopen KatiKati if macOS asks."
+            "state": "translated",
+            "value": "啟用即時視窗縮圖。變更權限後，若 macOS 提示請重新開啟 KatiKati。"
           }
         }
       }
@@ -87419,7 +87419,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free space"
+            "value": "Espacio libre"
           }
         },
         "fr": {
@@ -93036,7 +93036,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Habit Streak"
+            "value": "Racha de hábitos"
           }
         },
         "fr": {
@@ -93113,7 +93113,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Habit Streak: today's habits with a one-click check-off and the streak count."
+            "value": "Racha de hábitos: los hábitos de hoy con un clic para marcarlos y el contador de racha."
           }
         },
         "fr": {
@@ -105194,8 +105194,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "KatiKati Sicherer Start"
           }
         },
         "en": {
@@ -105206,38 +105206,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "Inicio seguro de KatiKati"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "Inicio seguro de KatiKati"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "Démarrage sécurisé de KatiKati"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "Avvio sicuro di KatiKati"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "KatiKati セーフ起動"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "KatiKati 안전 실행"
           }
         },
         "nl": {
@@ -105248,14 +105248,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "Inicialização segura do KatiKati"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "Arranque seguro do KatiKati"
           }
         },
         "ru": {
@@ -105266,14 +105266,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "KatiKati 安全启动"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "KatiKati Safe Launch"
+            "state": "translated",
+            "value": "KatiKati 安全啟動"
           }
         }
       }
@@ -106377,7 +106377,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep Awake: one tap for 15 minutes, an hour or off, with the countdown on the tile."
+            "value": "Mantener despierto: un toque para 15 minutos, una hora o apagado, con la cuenta regresiva."
           }
         },
         "fr": {
@@ -131962,7 +131962,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "No habits yet"
+            "value": "Aún no hay hábitos"
           }
         },
         "fr": {
@@ -162001,8 +162001,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Sichtbares Antigravity-Kontingent lesen"
           }
         },
         "en": {
@@ -162013,38 +162013,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Leer cuota visible de Antigravity"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Leer cuota visible de Antigravity"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Lire le quota Antigravity visible"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Leggi la quota visibile di Antigravity"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "表示中の Antigravity クォータを読み取る"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "표시된 Antigravity 할당량 읽기"
           }
         },
         "nl": {
@@ -162055,14 +162055,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Ler cota visível do Antigravity"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "Ler quota visível do Antigravity"
           }
         },
         "ru": {
@@ -162073,14 +162073,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "读取可见的 Antigravity 配额"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Read visible Antigravity quota"
+            "state": "translated",
+            "value": "讀取可見的 Antigravity 配額"
           }
         }
       }
@@ -168233,101 +168233,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "重設為 OLED 黑"
-          }
-        }
-      }
-    },
-    "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Resets \\(reset.formatted(date: .abbreviated, time: .shortened))"
           }
         }
       }
@@ -176729,8 +176634,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Bildschirmaufnahme-Einstellungen"
           }
         },
         "en": {
@@ -176741,38 +176646,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Ajustes de grabación de pantalla"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Configuración de grabación de pantalla"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Réglages d’enregistrement de l’écran"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Impostazioni registrazione schermo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "画面収録の設定"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "화면 기록 설정"
           }
         },
         "nl": {
@@ -176783,14 +176688,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Ajustes de Gravação da Tela"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "Definições de Gravação do Ecrã"
           }
         },
         "ru": {
@@ -176801,14 +176706,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "屏幕录制设置"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Screen Recording Settings"
+            "state": "translated",
+            "value": "螢幕錄製設定"
           }
         }
       }
@@ -202850,7 +202755,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Storage: free space at rest, live download speed while a transfer runs."
+            "value": "Almacenamiento: espacio libre en reposo, velocidad de descarga en vivo durante una transferencia."
           }
         },
         "fr": {
@@ -210397,8 +210302,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "Das Dock wendet noch eine vorherige Änderung an. Versuche es danach erneut."
           }
         },
         "en": {
@@ -210409,38 +210314,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "El Dock está aplicando un cambio anterior. Inténtalo de nuevo cuando termine."
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "El Dock está aplicando un cambio anterior. Inténtalo de nuevo cuando termine."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "Le Dock applique une modification précédente. Réessayez une fois terminée."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "Il Dock sta applicando una modifica precedente. Riprova al termine."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "Dock が前の変更を適用中です。完了してからやり直してください。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "Dock이 이전 변경 사항을 적용하고 있습니다. 완료된 후 다시 시도하세요."
           }
         },
         "nl": {
@@ -210451,14 +210356,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "O Dock está aplicando uma alteração anterior. Tente novamente quando terminar."
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "A Dock está a aplicar uma alteração anterior. Tente novamente depois de concluir."
           }
         },
         "ru": {
@@ -210469,14 +210374,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "程序坞正在应用上一项更改，请在完成后重试。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The Dock is applying a previous change. Try again after it finishes."
+            "state": "translated",
+            "value": "Dock 正在套用先前的變更，請在完成後再試一次。"
           }
         }
       }
@@ -212448,8 +212353,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "Der Prozess hat sich geändert, während der Dialog geöffnet war."
           }
         },
         "en": {
@@ -212460,38 +212365,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "El proceso cambió mientras el cuadro de diálogo estaba abierto."
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "El proceso cambió mientras el cuadro de diálogo estaba abierto."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "Le processus a changé pendant que la boîte de dialogue était ouverte."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "Il processo è cambiato mentre la finestra di dialogo era aperta."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "ダイアログを開いている間にプロセスが変更されました。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "대화 상자가 열려 있는 동안 프로세스가 변경되었습니다."
           }
         },
         "nl": {
@@ -212502,14 +212407,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "O processo foi alterado enquanto a caixa de diálogo estava aberta."
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "O processo foi alterado enquanto a caixa de diálogo estava aberta."
           }
         },
         "ru": {
@@ -212520,14 +212425,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "对话框打开期间进程已发生更改。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "The process changed while the dialog was open."
+            "state": "translated",
+            "value": "對話方塊開啟期間程序已變更。"
           }
         }
       }
@@ -214422,8 +214327,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Dieser Prozess ist geschützt oder hat sich bereits geändert."
           }
         },
         "en": {
@@ -214434,38 +214339,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Este proceso está protegido o ya ha cambiado."
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Este proceso está protegido o ya cambió."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Ce processus est protégé ou a déjà changé."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Questo processo è protetto o è già cambiato."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "このプロセスは保護されているか、すでに変更されています。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "이 프로세스는 보호되어 있거나 이미 변경되었습니다."
           }
         },
         "nl": {
@@ -214476,14 +214381,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Este processo está protegido ou já foi alterado."
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "Este processo está protegido ou já foi alterado."
           }
         },
         "ru": {
@@ -214494,14 +214399,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "此进程受保护或已发生更改。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "This process is protected or has already changed."
+            "state": "translated",
+            "value": "此程序受保護或已變更。"
           }
         }
       }
@@ -232283,8 +232188,8 @@
         },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "Fenstervorschauen verwenden Bildschirmaufnahme für Live-Miniaturen."
           }
         },
         "en": {
@@ -232295,38 +232200,38 @@
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "Las vistas previas de ventanas usan Grabación de pantalla para miniaturas en directo."
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "Las vistas previas de ventanas usan Grabación de pantalla para miniaturas en vivo."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "Les aperçus de fenêtre utilisent l’enregistrement de l’écran pour les vignettes en direct."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "Le anteprime delle finestre usano Registrazione schermo per le miniature in tempo reale."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "ウィンドウプレビューのライブサムネイルには画面収録を使用します。"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "창 미리보기는 실시간 축소판에 화면 기록을 사용합니다."
           }
         },
         "nl": {
@@ -232337,14 +232242,14 @@
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "As pré-visualizações de janelas usam Gravação da Tela para miniaturas ao vivo."
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "As pré-visualizações de janelas usam Gravação do Ecrã para miniaturas em tempo real."
           }
         },
         "ru": {
@@ -232355,14 +232260,14 @@
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "窗口预览使用屏幕录制权限来生成实时缩略图。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Window previews use Screen Recording for live thumbnails."
+            "state": "translated",
+            "value": "視窗預覽使用螢幕錄製權限以顯示即時縮圖。"
           }
         }
       }
@@ -233997,7 +233902,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Year Progress"
+            "value": "Progreso del año"
           }
         },
         "fr": {
@@ -234074,7 +233979,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Year Progress: how much of the year and the month have gone, and the days left."
+            "value": "Progreso del año: cuánto del año y del mes han pasado y cuántos días quedan."
           }
         },
         "fr": {
@@ -235051,249 +234956,155 @@
         }
       }
     },
-    "\\(100 - reading.remaining)% used · \\(reading.remaining)% remaining": {
+    "%lld%% used · %lld%% remaining": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining) % genutzt · \\(reading.remaining) % übrig"
+            "value": "%lld %% genutzt · %lld %% übrig"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% used · \\(reading.remaining)% remaining"
+            "value": "%lld%% used · %lld%% remaining"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% usado · \\(reading.remaining)% restante"
+            "value": "%lld%% usado · %lld%% restante"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% usado · \\(reading.remaining)% restante"
+            "value": "%lld%% usado · %lld%% restante"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining) % utilisé · \\(reading.remaining) % restant"
+            "value": "%lld %% utilisé · %lld %% restant"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% usato · \\(reading.remaining)% rimanente"
+            "value": "%lld%% usato · %lld%% rimanente"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% 使用済み · \\(reading.remaining)% 残り"
+            "value": "%lld%% 使用済み · %lld%% 残り"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% 사용됨 · \\(reading.remaining)% 남음"
+            "value": "%lld%% 사용됨 · %lld%% 남음"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% usado · \\(reading.remaining)% restante"
+            "value": "%lld%% usado · %lld%% restante"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(100 - reading.remaining)% utilizado · \\(reading.remaining)% restante"
+            "value": "%lld%% utilizado · %lld%% restante"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已用 \\(100 - reading.remaining)% · 剩余 \\(reading.remaining)%"
+            "value": "已用 %lld%% · 剩余 %lld%%"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已用 \\(100 - reading.remaining)% · 剩餘 \\(reading.remaining)%"
+            "value": "已用 %lld%% · 剩餘 %lld%%"
           }
         }
       }
     },
-    "\\(reading.pool) · \\(reading.window)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "\\(reading.pool) · \\(reading.window)"
-          }
-        }
-      }
-    },
-    "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining": {
+    "%@ · %@ used · %@ remaining": {
       "extractionState": "manual",
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
-          }
-        },
         "de": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ genutzt · %@ übrig"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "value": "%@ · %@ used · %@ remaining"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ usado · %@ restante"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ usado · %@ restante"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ utilisé · %@ restant"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ usato · %@ rimanente"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ 使用済み · %@ 残り"
           }
         },
         "ko": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ 사용됨 · %@ 남음"
           }
         },
         "pt-BR": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ usado · %@ restante"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · %@ utilizado · %@ restante"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · 已用 %@ · 剩余 %@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "\\(window.kind.rawValue.capitalized) · \\(used) used · \\(remaining) remaining"
+            "state": "translated",
+            "value": "%@ · 已用 %@ · 剩餘 %@"
           }
         }
       }
@@ -242961,7 +242772,6 @@
         }
       }
     },
-
     "Show hidden items": {
       "extractionState": "manual",
       "localizations": {
@@ -244961,6 +244771,1775 @@
             "value": "Wijeti 管理桌面時，選單列仍由 KatiKati 管理。"
           }
         }
+      }
+    },
+    "Browser": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browser"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browser"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegador"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navigateur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browser"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブラウザ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegador"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navegador"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浏览器"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "瀏覽器"
+          }
+        }
+      }
+    },
+    "Colourful Everything": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles bunt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colourful Everything"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo colorido"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo colorido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout en couleurs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto colorato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カラフル全開"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 색상"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo colorido"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo colorido"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缤纷全彩"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繽紛全彩"
+          }
+        }
+      }
+    },
+    "Comms": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kommunikation"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comms"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comunicación"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comunicación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Communication"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comunicazione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コミュニケーション"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "커뮤니케이션"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comunicação"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comunicação"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通讯"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通訊"
+          }
+        }
+      }
+    },
+    "Control": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrôle"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control"
+          }
+        }
+      }
+    },
+    "Dashed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestrichelt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dashed"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discontinuo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discontinuo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiretés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tratteggiato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "破線"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파선"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracejado"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracejado"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虚线"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "虛線"
+          }
+        }
+      }
+    },
+    "Design": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Design"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Design"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diseño"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diseño"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Design"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Design"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デザイン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "디자인"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Design"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Design"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设计"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設計"
+          }
+        }
+      }
+    },
+    "Option": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opción"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opzione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opção"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opção"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option"
+          }
+        }
+      }
+    },
+    "Release notes": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versionshinweise"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Release notes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notas de la versión"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notas de la versión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes de version"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note di rilascio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リリースノート"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "릴리스 노트"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notas da versão"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notas de lançamento"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发布说明"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發行說明"
+          }
+        }
+      }
+    },
+    "Shift": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mayús"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mayús"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maj"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maiusc"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shift"
+          }
+        }
+      }
+    },
+    "Traffic Light": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ampel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traffic Light"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semáforo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semáforo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feux de circulation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaforo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トラフィックライト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신호등"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semáforo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semáforo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "红绿灯"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紅綠燈"
+          }
+        }
+      }
+    },
+    "Traffic Light is the default: colourful category accents, real app names and window titles, and red/yellow/green action dots, with the border overlay off. Colourful Everything turns the borders up; Liquid Glass and Paper are alternative materials.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ampel ist die Standardeinstellung: farbige Kategorieakzente, echte App-Namen und Fenstertitel sowie rote/gelbe/grüne Aktionspunkte, mit ausgeschaltetem Rahmen-Overlay. Alles bunt verstärkt die Rahmen; Flüssigglas und Papier sind alternative Materialien."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traffic Light is the default: colourful category accents, real app names and window titles, and red/yellow/green action dots, with the border overlay off. Colourful Everything turns the borders up; Liquid Glass and Paper are alternative materials."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semáforo es la opción predeterminada: acentos de categoría coloridos, nombres de apps y títulos de ventanas reales, y puntos de acción rojos/amarillos/verdes, con el borde superpuesto desactivado. Todo colorido intensifica los bordes; Cristal líquido y Papel son materiales alternativos."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semáforo es la opción predeterminada: acentos de categoría coloridos, nombres de apps y títulos de ventanas reales, y puntos de acción rojos/amarillos/verdes, con el borde superpuesto desactivado. Todo colorido intensifica los bordes; Cristal líquido y Papel son materiales alternativos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feux de circulation est l’option par défaut : accents de catégorie colorés, noms d’apps et titres de fenêtres réels, et pastilles d’action rouges/jaunes/vertes, sans bordure superposée. Tout en couleurs renforce les bordures ; Verre liquide et Papier sont des matières alternatives."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semaforo è l’opzione predefinita: accenti di categoria colorati, nomi di app e titoli di finestre reali e punti azione rossi/gialli/verdi, con il bordo sovrapposto disattivato. Tutto colorato aumenta i bordi; Vetro liquido e Carta sono materiali alternativi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トラフィックライトが既定です。カテゴリ別のカラーアクセント、実際のアプリ名とウインドウタイトル、赤・黄・緑のアクションドットを使い、枠線のオーバーレイはオフです。カラフル全開は枠線を強調します。リキッドグラスと紙は別の素材です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "신호등이 기본값입니다. 색상이 있는 카테고리 강조, 실제 앱 이름과 윈도우 제목, 빨강/노랑/초록 동작 점을 사용하며 테두리 오버레이는 꺼져 있습니다. 모든 색상은 테두리를 강조합니다. 리퀴드 글래스와 종이는 다른 재질입니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semáforo é o padrão: acentos de categoria coloridos, nomes de apps e títulos de janelas reais e pontos de ação vermelhos/amarelos/verdes, com a borda sobreposta desativada. Tudo colorido reforça as bordas; Vidro líquido e Papel são materiais alternativos."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semáforo é a predefinição: acentos de categoria coloridos, nomes de apps e títulos de janelas reais e pontos de ação vermelhos/amarelos/verdes, com a borda sobreposta desativada. Tudo colorido reforça as bordas; Vidro líquido e Papel são materiais alternativos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "红绿灯是默认外观：彩色分类强调色、真实的应用名称和窗口标题，以及红/黄/绿操作圆点，边框叠加层关闭。缤纷全彩会加强边框；液态玻璃和纸张是其他材质。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紅綠燈是預設外觀：彩色分類強調色、真實的應用程式名稱和視窗標題，以及紅/黃/綠操作圓點，邊框疊加層關閉。繽紛全彩會加強邊框；液態玻璃和紙張是其他材質。"
+          }
+        }
+      }
+    },
+    "Back 10 Seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 Sekunden zurück"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back 10 Seconds"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retroceder 10 segundos"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retroceder 10 segundos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reculer de 10 secondes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indietro di 10 secondi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10秒戻る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10초 뒤로"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltar 10 segundos"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuar 10 segundos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后退 10 秒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "倒退 10 秒"
+          }
+        }
+      }
+    },
+    "Back 5 Seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 Sekunden zurück"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back 5 Seconds"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retroceder 5 segundos"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retroceder 5 segundos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reculer de 5 secondes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indietro di 5 secondi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5秒戻る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5초 뒤로"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltar 5 segundos"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recuar 5 segundos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后退 5 秒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "倒退 5 秒"
+          }
+        }
+      }
+    },
+    "Forward 10 Seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 Sekunden vor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forward 10 Seconds"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanzar 10 segundos"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanzar 10 segundos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avancer de 10 secondes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanti di 10 secondi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10秒進む"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10초 앞으로"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avançar 10 segundos"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avançar 10 segundos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前进 10 秒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快進 10 秒"
+          }
+        }
+      }
+    },
+    "Forward 5 Seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 Sekunden vor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forward 5 Seconds"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanzar 5 segundos"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanzar 5 segundos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avancer de 5 secondes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanti di 5 secondi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5秒進む"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5초 앞으로"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avançar 5 segundos"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avançar 5 segundos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前进 5 秒"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快進 5 秒"
+          }
+        }
+      }
+    },
+    "Repeat All": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle wiederholen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat All"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir todo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir todo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout répéter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripeti tutto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全曲リピート"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전체 반복"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir tudo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir tudo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表重复"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表重複"
+          }
+        }
+      }
+    },
+    "Repeat Off": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederholen aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat Off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No repetir"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No repetir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Répétition désactivée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripetizione disattivata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リピートオフ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "반복 끔"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetição desativada"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetição desativada"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭重复"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉重複"
+          }
+        }
+      }
+    },
+    "Repeat One": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel wiederholen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat One"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir una"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir una"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Répéter le titre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripeti brano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1曲リピート"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 곡 반복"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir faixa"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetir faixa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单曲重复"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "單曲重複"
+          }
+        }
+      }
+    },
+    "Skip Step": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprungintervall"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip Step"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo de salto"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo de salto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de saut"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervallo di salto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップ秒数"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너뛰기 간격"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo de salto"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo de salto"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快进/后退步长"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快進/倒退步長"
+          }
+        }
+      }
+    },
+    "Smart Home: Cozy": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Smart Home: Gemütlich" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Smart Home: Cozy" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Acogedor" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Acogedor" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Maison connectée : Cosy" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Casa smart: Accogliente" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "スマートホーム: くつろぎ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "스마트 홈: 아늑함" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Aconchego" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Aconchego" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "智能家居：温馨" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "智慧家庭：溫馨" } }
+      }
+    },
+    "Smart Home: Movie": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Smart Home: Kino" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Smart Home: Movie" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Cine" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Cine" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Maison connectée : Cinéma" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Casa smart: Film" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "スマートホーム: 映画" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "스마트 홈: 영화" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Filme" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Filme" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "智能家居：影院" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "智慧家庭：劇院" } }
+      }
+    },
+    "Smart Home: Night": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Smart Home: Nacht" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Smart Home: Night" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Noche" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Noche" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Maison connectée : Nuit" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Casa smart: Notte" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "スマートホーム: ナイト" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "스마트 홈: 밤" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Noite" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Noite" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "智能家居：夜间" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "智慧家庭：夜間" } }
+      }
+    },
+    "Smart Home: All Off": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Smart Home: Alles aus" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Smart Home: All Off" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Todo apagado" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Todo apagado" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Maison connectée : Tout éteindre" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Casa smart: Tutto spento" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "スマートホーム: すべてオフ" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "스마트 홈: 모두 끄기" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Desligar Tudo" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Desligar Tudo" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "智能家居：全部关闭" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "智慧家庭：全部關閉" } }
+      }
+    },
+    "Pill Tap Action": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Tipp-Aktion der Kapsel" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Pill Tap Action" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Acción al pulsar la píldora" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Acción al presionar la píldora" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Action au clic sur la pilule" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Azione tocco pillola" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ピルのタップ操作" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "알약 탭 동작" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Ação ao tocar na pílula" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Ação ao tocar na cápsula" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "胶囊点击操作" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "膠囊點擊操作" } }
+      }
+    },
+    "Toggle Primary Light": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Hauptlicht umschalten" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Toggle Primary Light" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Alternar luz principal" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Alternar luz principal" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Basculer la lumière principale" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Attiva/disattiva luce principale" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "メインライトを切り替え" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "주 조명 전환" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Alternar luz principal" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Alternar luz principal" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "切换主灯" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "切換主燈" } }
+      }
+    },
+    "Run Cozy Scene": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Szene „Gemütlich“ starten" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Run Cozy Scene" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Activar escena Acogedor" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Activar escena Acogedor" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Lancer la scène Cosy" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Avvia scena Accogliente" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "くつろぎシーンを実行" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "아늑함 모드 실행" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Executar cena Aconchego" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Executar cena Aconchego" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "运行温馨场景" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "執行溫馨場景" } }
+      }
+    },
+    "Open Home Page": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Home-Seite öffnen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Open Home Page" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir página de inicio" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Abrir página de inicio" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ouvrir la page Maison" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Apri pagina Casa" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ホームページを開く" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "홈 페이지 열기" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Abrir página Casa" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Abrir página Casa" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "打开家居页面" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "打開家居頁面" } }
+      }
+    },
+    "Levels": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Etagen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Levels" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Niveles" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Niveles" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Niveaux" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Piani" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フロア" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "층" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Andares" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Pisos" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "楼层" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "樓層" } }
+      }
+    },
+    "Add Level": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Etage hinzufügen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Add Level" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Añadir nivel" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Agregar nivel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ajouter un niveau" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Aggiungi piano" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フロアを追加" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "층 추가" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Adicionar andar" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Adicionar piso" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "添加楼层" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "新增樓層" } }
+      }
+    },
+    "Remove Level": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Etage entfernen" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Remove Level" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Quitar nivel" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Quitar nivel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Supprimer le niveau" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Rimuovi piano" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フロアを削除" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "층 삭제" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Remover andar" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Remover piso" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "移除楼层" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "移除樓層" } }
+      }
+    },
+    "Level %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Etage %lld" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Level %lld" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Nivel %lld" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Nivel %lld" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Niveau %lld" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Piano %lld" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フロア %lld" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "%lld층" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Andar %lld" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Piso %lld" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "第 %lld 层" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "第 %lld 層" } }
+      }
+    },
+    "Level Name": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Etagenname" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Level Name" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Nombre del nivel" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Nombre del nivel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Nom du niveau" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Nome del piano" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フロア名" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "층 이름" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Nome do andar" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Nome do piso" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "楼层名称" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "樓層名稱" } }
+      }
+    },
+    "Energy": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Energie" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Energy" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Energía" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Energía" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Énergie" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Energia" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "エネルギー" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "에너지" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Energia" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Energia" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "能耗" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "能耗" } }
+      }
+    },
+    "Today": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Heute" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Today" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Hoy" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Hoy" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aujourd’hui" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Oggi" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "今日" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "오늘" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Hoje" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Hoje" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "今天" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "今天" } }
+      }
+    },
+    "Last 7 Days": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Letzte 7 Tage" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Last 7 Days" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Últimos 7 días" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Últimos 7 días" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "7 derniers jours" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Ultimi 7 giorni" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "過去7日間" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "최근 7일" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Últimos 7 dias" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Últimos 7 dias" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "最近 7 天" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "最近 7 天" } }
+      }
+    },
+    "Estimated from rated wattage": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Geschätzt aus der Nennleistung" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Estimated from rated wattage" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Estimado a partir de la potencia nominal" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Estimado a partir de la potencia nominal" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Estimé d’après la puissance nominale" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Stimato dalla potenza nominale" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "定格消費電力からの推定" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "정격 전력 기준 추정치" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Estimado pela potência nominal" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Estimado pela potência nominal" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "按额定功率估算" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "按額定功率估算" } }
+      }
+    },
+    "No usage recorded yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": { "stringUnit": { "state": "translated", "value": "Noch keine Nutzung erfasst" } },
+        "en": { "stringUnit": { "state": "translated", "value": "No usage recorded yet" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aún no hay uso registrado" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Aún no hay uso registrado" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucune utilisation enregistrée" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Nessun utilizzo registrato" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "使用履歴はまだありません" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "아직 기록된 사용량이 없습니다" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Nenhum uso registrado ainda" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Ainda sem utilização registada" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "尚无使用记录" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "尚無使用記錄" } }
       }
     }
   },

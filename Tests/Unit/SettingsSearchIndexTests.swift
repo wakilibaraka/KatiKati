@@ -61,4 +61,10 @@ final class SettingsSearchIndexTests: XCTestCase {
         let resolved = SettingsSearchIndex.resolvedRowQuery(for: .dockItems, userQuery: "autohide")
         XCTAssertEqual(resolved.lowercased(), "hide dock")
     }
+
+    func testSmartHomeAndNotchControlsAreIndexed() {
+        XCTAssertEqual(SettingsSearchIndex.results(for: "Pill Tap Action").first?.tab, .smartHome)
+        XCTAssertEqual(SettingsSearchIndex.results(for: "Closed-Notch Pill").first?.tab, .smartHome)
+        XCTAssertTrue(SettingsSearchIndex.results(for: "Skip Step").contains { $0.tab == .notch })
+    }
 }

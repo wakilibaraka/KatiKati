@@ -76,6 +76,8 @@ enum ShortcutAction: String, CaseIterable, Sendable {
     case dockFocus
     /// Phase 60: elevate desktop boxes above windows temporarily / toggle hide all. Both default `.off`.
     case desktopQuickReveal, desktopToggleHidden
+    /// Smart Home scenes & all-off shortcuts (SH-3). All default `.off`.
+    case smartHomeSceneCozy, smartHomeSceneMovie, smartHomeSceneNight, smartHomeAllOff
     /// Ribbon (scrolling strip): focus, column moves, width, stacking and tabs.
     case stripFocusNext, stripFocusPrevious
     case stripMoveNext, stripMovePrevious
@@ -233,6 +235,10 @@ enum ShortcutAction: String, CaseIterable, Sendable {
         case .snapUndo: return 123
         case .snapRestoreInitial: return 124
         case .windowStash: return 125
+        case .smartHomeSceneCozy: return 126
+        case .smartHomeSceneMovie: return 127
+        case .smartHomeSceneNight: return 128
+        case .smartHomeAllOff: return 129
         }
     }
 
@@ -270,7 +276,8 @@ enum ShortcutAction: String, CaseIterable, Sendable {
         case .radialDialSnap, .radialDialTools: return .off
         case .notchPageNext, .notchPagePrevious, .captureArea, .captureWindow, .pasteImageToFinder: return .off
         case .spaceNext, .spacePrevious, .peek, .openDictionary, .toggleTerminal, .dictate, .dockFocus,
-             .desktopQuickReveal, .desktopToggleHidden: return .off
+             .desktopQuickReveal, .desktopToggleHidden,
+             .smartHomeSceneCozy, .smartHomeSceneMovie, .smartHomeSceneNight, .smartHomeAllOff: return .off
         case .windowSwitcher: return .key(ShortcutKey(keyCode: 48, modifiers: ShortcutKey.option))
         case .windowDrawer: return .key(ShortcutKey(keyCode: 13, modifiers: ShortcutKey.control | ShortcutKey.option))
         // Ribbon: ⌃⌥⇧R cycles the focused column's width (⌃⌥R belongs to the radial dial), and the

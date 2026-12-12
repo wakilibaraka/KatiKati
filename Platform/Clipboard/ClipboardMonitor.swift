@@ -6,6 +6,7 @@ import Carbon
 /// is written to disk.
 @MainActor
 final class ClipboardMonitor: ObservableObject {
+    static private(set) weak var active: ClipboardMonitor?
     static let enabledKey = "com.katikati.clipboard.enabled"
     static let linkCleanerKey = "com.katikati.linkCleaner"
     static let soundsKey = "com.katikati.clipboard.sounds"
@@ -41,6 +42,9 @@ final class ClipboardMonitor: ObservableObject {
         lastChange = pasteboard.changeCount
         isRecording = defaults.bool(forKey: Self.enabledKey)
         linkCleanerEnabled = defaults.bool(forKey: Self.linkCleanerKey)
+        if defaults === UserDefaults.standard, pasteboard === NSPasteboard.general {
+            Self.active = self
+        }
         syncTimer()
     }
 
@@ -129,6 +133,9 @@ final class ClipboardMonitor: ObservableObject {
 
     /// MC-1: the next external copy is dropped and the latch clears itself.
     func ignoreNextCopy() { skipNextCopy = true }
+
+    /// Advances the change counter after an internal transient write/restore without touching `history`.
+    func syncPasteboardChangeCount() { lastChange = pasteboard.changeCount }
 
     var isSkippingNextCopy: Bool { captureMode.isSkippingNextCopy }
 

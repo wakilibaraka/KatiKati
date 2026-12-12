@@ -12,13 +12,11 @@ final class HueProvider: SmartHomeProvider, @unchecked Sendable {
 
     private let defaults: UserDefaults
     private let secrets: SmartHomeSecretStoring
-    private let session: URLSession
+    private let sessions = SmartHomeSessionCache()
 
     init(defaults: UserDefaults = .standard, secrets: SmartHomeSecretStoring = SmartHomeKeychain.shared) {
         self.defaults = defaults
         self.secrets = secrets
-        let host = SmartHomeSettings.address(.philipsHue, in: defaults) ?? ""
-        self.session = SmartHomeHTTP.session(trusting: [host, host.components(separatedBy: ":").first ?? host])
     }
 
     private var host: String? { SmartHomeSettings.address(.philipsHue, in: defaults) }
@@ -36,7 +34,7 @@ final class HueProvider: SmartHomeProvider, @unchecked Sendable {
             throw SmartHomeProviderError(String(localized: "Philips Hue is not configured."))
         }
         // Hue carries its key in the path, so this client needs no authorization header.
-        let client = SmartHomeBridgeClient(base: host, session: session)
+        let client = SmartHomeBridgeClient(base: host, session: sessions.session(for: host))
         return try await client.request("/api/\(username)\(path)", method: method, body: body)
     }
 

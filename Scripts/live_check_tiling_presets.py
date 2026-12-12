@@ -75,7 +75,7 @@ com.github.th-ch.youtube-music=float
 com.google.Chrome=float
 net.whatsapp.WhatsApp=float"""
 
-HELPER_SWIFT = '''
+HELPER_SWIFT = r'''
 import AppKit
 import CoreGraphics
 
@@ -97,7 +97,7 @@ for window in windows {
           let x = bounds["X"] as? Double, let y = bounds["Y"] as? Double,
           let w = bounds["Width"] as? Double, let h = bounds["Height"] as? Double
     else { continue }
-    print("\\(id)|\\(owner)|\\(layer)|\\(Int(x)),\\(Int(y)),\\(Int(w)),\\(Int(h))")
+    print("\(id)|\(owner)|\(layer)|\(Int(x)),\(Int(y)),\(Int(w)),\(Int(h))")
 }
 '''
 

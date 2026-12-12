@@ -12,6 +12,7 @@ struct SideDeckSmartHomeView: View {
     let columnCount: Int
 
     @ObservedObject private var store = SmartHomeStore.shared
+    @ObservedObject private var scheduler = SmartHomeScheduleCoordinator.shared
     @Environment(\.sideDeckStyle) private var stylePreset
 
     @State private var azimuth = SmartHomePlan.demo.camera.azimuth
@@ -19,9 +20,23 @@ struct SideDeckSmartHomeView: View {
     @State private var zoom: CGFloat = 1
     @State private var pan: CGSize = .zero
     @State private var selectedRoomID: String?
+    @State private var levelID: String?
+
+    /// The shown level; falls back to the first when the saved one no longer exists.
+    private var levelSelection: Binding<String?> {
+        Binding(get: {
+            let levels = store.plan.levels
+            return levels.contains { $0.id == levelID } ? levelID : levels.first?.id
+        }, set: { levelID = $0 })
+    }
     @State private var isEditing = false
     @State private var providerToConfigure: SmartHomeProviderID?
     @State private var statusMessage: String?
+    @State private var colorPushTask: Task<Void, Never>?
+    @State private var isAddingSchedule = false
+    @State private var newScheduleSceneID = "cozy"
+    @State private var newScheduleKind = 0 // 0: time, 1: sunrise, 2: sunset
+    @State private var newScheduleTime = Date()
 
     private var columns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: 12), count: max(1, columnCount))
@@ -38,6 +53,7 @@ struct SideDeckSmartHomeView: View {
                 planCard
                 scenesCard
                 roomsGrid
+                energyCard
                 providersCard
                 footer
             }
@@ -99,7 +115,15 @@ struct SideDeckSmartHomeView: View {
                 .accessibilityIdentifier("SideDeckSmartHomeEdit")
             }
 
-            FloorPlanCanvas(plan: store.plan, devices: store.devices,
+            if store.plan.levels.count > 1 {
+                Picker(String(localized: "Levels"), selection: levelSelection) {
+                    ForEach(store.plan.levels) { Text(verbatim: $0.name).tag($0.id as String?) }
+                }
+                .pickerStyle(.segmented).labelsHidden()
+                .accessibilityIdentifier("SideDeckSmartHomeLevels")
+            }
+
+            FloorPlanCanvas(plan: store.plan.slice(level: levelSelection.wrappedValue), devices: store.devices,
                             azimuth: $azimuth, elevation: $elevation, zoom: $zoom, pan: $pan,
                             inkColor: stylePreset == .graphite ? .white.opacity(0.85) : .primary,
                             selectedDeviceID: nil)
@@ -142,6 +166,58 @@ struct SideDeckSmartHomeView: View {
         .sideDeckCard()
     }
 
+    // MARK: - Energy
+
+    /// Drawn from the ledger at render time; nothing here schedules work.
+    private var energyCard: some View {
+        let now = Date()
+        let ledger = store.energySnapshot(now: now)
+        let week = ledger.lastDays(7, endingAt: now)
+        let today = week.last ?? 0
+        let peak = max(week.max() ?? 0, 1)
+        let names = Dictionary(store.devices.map { ($0.planID, $0.name) }, uniquingKeysWith: { first, _ in first })
+        return VStack(alignment: .leading, spacing: 8) {
+            sectionTitle(String(localized: "Energy"), symbol: "bolt.fill")
+            if week.allSatisfy({ $0 == 0 }) {
+                Text(String(localized: "No usage recorded yet")).font(.system(size: 11)).foregroundStyle(.secondary)
+            } else {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(String(localized: "Today")).font(.system(size: 11)).foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    Text(Measurement(value: today / 1000, unit: UnitEnergy.kilowattHours)
+                        .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                                numberFormatStyle: .number.precision(.fractionLength(2)))))
+                        .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                }
+                HStack(alignment: .bottom, spacing: 4) {
+                    ForEach(Array(week.enumerated()), id: \.offset) { _, value in
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(accent.opacity(0.75))
+                            .frame(height: max(3, 28 * value / peak))
+                    }
+                }
+                .frame(height: 28, alignment: .bottom)
+                .accessibilityLabel(Text(String(localized: "Last 7 Days")))
+                ForEach(ledger.topDevices(3, endingAt: now), id: \.id) { entry in
+                    HStack {
+                        Text(verbatim: names[entry.id] ?? entry.id).font(.system(size: 11)).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Text(Measurement(value: entry.wattHours / 1000, unit: UnitEnergy.kilowattHours)
+                            .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                                    numberFormatStyle: .number.precision(.fractionLength(2)))))
+                            .font(.system(size: 11).monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Text(String(localized: "Estimated from rated wattage"))
+                .font(.system(size: 10)).foregroundStyle(.tertiary)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .sideDeckCard()
+        .accessibilityIdentifier("SideDeckSmartHomeEnergy")
+    }
+
     // MARK: - Scenes
 
     /// A row of names does not fit a Compact column: at 360 pt four capsules in one line truncated every
@@ -168,10 +244,106 @@ struct SideDeckSmartHomeView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("SideDeckSmartHomeAllOff")
             }
+
+            schedulesFooter
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .sideDeckCard()
+    }
+
+    private var schedulesFooter: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(String(localized: "Schedules"))
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Button {
+                    newScheduleSceneID = store.plan.scenes.first?.id ?? "cozy"
+                    isAddingSchedule.toggle()
+                } label: {
+                    Image(systemName: isAddingSchedule ? "minus.circle" : "plus.circle")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(accent)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("SideDeckSmartHomeAddSchedule")
+            }
+            if isAddingSchedule {
+                HStack(spacing: 6) {
+                    Picker(selection: $newScheduleSceneID) {
+                        ForEach(store.plan.scenes) { scene in
+                            Text(verbatim: scene.name).tag(scene.id)
+                        }
+                    } label: { EmptyView() }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+
+                    Picker(selection: $newScheduleKind) {
+                        Text(String(localized: "Time")).tag(0)
+                        Text(String(localized: "Sunrise")).tag(1)
+                        Text(String(localized: "Sunset")).tag(2)
+                    } label: { EmptyView() }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+
+                    if newScheduleKind == 0 {
+                        DatePicker(selection: $newScheduleTime, displayedComponents: .hourAndMinute) {
+                            EmptyView()
+                        }
+                        .labelsHidden()
+                    }
+                    Button(String(localized: "Add")) {
+                        let comps = Calendar.current.dateComponents([.hour, .minute], from: newScheduleTime)
+                        let trigger: SmartHomeScheduleTrigger = switch newScheduleKind {
+                        case 1: .sunrise(offsetMinutes: 0)
+                        case 2: .sunset(offsetMinutes: 0)
+                        default: .time(hour: comps.hour ?? 19, minute: comps.minute ?? 0)
+                        }
+                        var next = scheduler.rules
+                        next.append(SmartHomeScheduleRule(sceneID: newScheduleSceneID, trigger: trigger))
+                        scheduler.save(next)
+                        isAddingSchedule = false
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.mini)
+                }
+            }
+            ForEach(scheduler.rules) { rule in
+                HStack(spacing: 6) {
+                    Text(verbatim: store.plan.scene(rule.sceneID)?.name ?? rule.sceneID)
+                        .font(.system(size: 10.5, weight: .medium))
+                    Text(verbatim: rule.trigger.label)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                    Spacer(minLength: 0)
+                    Toggle(isOn: Binding(
+                        get: { rule.isEnabled },
+                        set: { enabled in
+                            var next = scheduler.rules
+                            if let idx = next.firstIndex(where: { $0.id == rule.id }) {
+                                next[idx].isEnabled = enabled
+                                scheduler.save(next)
+                            }
+                        }
+                    )) { EmptyView() }
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                    Button {
+                        scheduler.save(scheduler.rules.filter { $0.id != rule.id })
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(.top, 4)
     }
 
     private func sceneButton(_ scene: SmartHomeSceneSpec) -> some View {
@@ -196,7 +368,7 @@ struct SideDeckSmartHomeView: View {
 
     private var roomsGrid: some View {
         LazyVGrid(columns: columns, spacing: 12) {
-            ForEach(store.plan.rooms) { room in
+            ForEach(store.plan.slice(level: levelSelection.wrappedValue).rooms) { room in
                 roomCard(room)
             }
         }
@@ -252,6 +424,14 @@ struct SideDeckSmartHomeView: View {
                     .font(.system(size: 11, weight: .medium))
                     .lineLimit(1)
 
+                if device.kind == .airConditioner, let climate = device.state.climateReadout {
+                    Text(verbatim: climate)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
+
                 Spacer(minLength: 0)
 
                 if device.kind == .airConditioner {
@@ -290,6 +470,7 @@ struct SideDeckSmartHomeView: View {
                 HStack(spacing: 5) {
                     ForEach(SmartHomePalette.swatches, id: \.self) { hex in
                         Button {
+                            colorPushTask?.cancel()
                             Task { await store.setColor(device, hex: hex) }
                         } label: {
                             Circle()
@@ -299,6 +480,23 @@ struct SideDeckSmartHomeView: View {
                         }
                         .buttonStyle(.plain)
                     }
+                    ColorPicker(selection: Binding(
+                        get: { Color(hexString: device.state.colorHex ?? SmartHomePalette.swatches[0]) },
+                        set: { picked in
+                            guard let hex = picked.smartHomeHexString else { return }
+                            colorPushTask?.cancel()
+                            colorPushTask = Task {
+                                try? await Task.sleep(nanoseconds: 120_000_000)
+                                guard !Task.isCancelled else { return }
+                                await store.setColor(device, hex: hex)
+                            }
+                        }
+                    ), supportsOpacity: false) {
+                        EmptyView()
+                    }
+                    .labelsHidden()
+                    .controlSize(.mini)
+                    .accessibilityIdentifier("SideDeckSmartHomeColorPicker-" + device.id)
                     Spacer(minLength: 0)
                 }
             }

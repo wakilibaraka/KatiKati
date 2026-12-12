@@ -25,11 +25,13 @@ enum AppleScriptNowPlaying {
         /// Spotify hands out an artwork URL; Music writes artwork 1's bytes to a file. Either may be nil.
         let artworkURL: URL?
         let artworkFile: URL?
+        var shuffleMode: Bool? = nil
+        var repeatMode: MusicRepeatMode? = nil
 
         var bundleIdentifier: String { app == "Spotify" ? "com.spotify.client" : "com.apple.Music" }
     }
 
-    /// Record shape: app, state, title, artist, album, duration(seconds), position(seconds), artwork.
+    /// Record shape: app, state, title, artist, album, duration(seconds), position(seconds), artwork[, shuffle, repeat].
     static func parse(_ raw: String) -> Reading? {
         let fields = raw.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: "\t")
         guard fields.count >= 7 else { return nil }
@@ -43,11 +45,14 @@ enum AppleScriptNowPlaying {
         if fields.count >= 8, !fields[7].isEmpty {
             if app == "Spotify" { artworkURL = URL(string: fields[7]) } else { artworkFile = URL(fileURLWithPath: fields[7]) }
         }
+        let shuffleMode = fields.count >= 9 ? MediaRemoteAdapterStream.parseShuffleMode(fields[8]) : nil
+        let repeatMode = fields.count >= 10 ? MediaRemoteAdapterStream.parseRepeatMode(fields[9]) : nil
         return Reading(app: app, isPlaying: fields[1] == "playing", title: title,
                        artist: fields[3], album: fields[4],
                        duration: duration.isFinite && duration > 0 ? duration : 0,
                        position: position.isFinite && position > 0 ? position : 0,
-                       artworkURL: artworkURL, artworkFile: artworkFile)
+                       artworkURL: artworkURL, artworkFile: artworkFile,
+                       shuffleMode: shuffleMode, repeatMode: repeatMode)
     }
 
     /// A running player that refused the ask: its name and the AppleScript error number it failed with.
@@ -92,7 +97,7 @@ enum AppleScriptNowPlaying {
             \t\ttry
             \t\t\tset stateText to (player state as text)
             \t\t\tset t to current track
-            \t\t\tset out to "Spotify" & sep & stateText & sep & (name of t) & sep & (artist of t) & sep & (album of t) & sep & ((duration of t) / 1000) & sep & (player position) & sep & (artwork url of t)
+            \t\t\tset out to "Spotify" & sep & stateText & sep & (name of t) & sep & (artist of t) & sep & (album of t) & sep & ((duration of t) / 1000) & sep & (player position) & sep & (artwork url of t) & sep & (shuffling as text) & sep & (repeating as text)
             \t\ton error errMsg number errNum
             \t\t\tif refusal is "" then set refusal to "Spotify" & sep & errNum
             \t\tend try
@@ -107,15 +112,16 @@ enum AppleScriptNowPlaying {
             \t\t\ttry
             \t\t\t\tset stateText to (player state as text)
             \t\t\t\tset t to current track
-            \t\t\t\tset out to "Music" & sep & stateText & sep & (name of t) & sep & (artist of t) & sep & (album of t) & sep & (duration of t) & sep & (player position)
+            \t\t\t\tset artPath to ""
             \t\t\t\tif (count of artworks of t) > 0 then
             \t\t\t\t\tset d to (data of artwork 1 of t)
             \t\t\t\t\tset f to (open for access (POSIX file "@ART@") with write permission)
             \t\t\t\t\tset eof f to 0
             \t\t\t\t\twrite d to f
             \t\t\t\t\tclose access f
-            \t\t\t\t\tset out to out & sep & "@ART@"
+            \t\t\t\t\tset artPath to "@ART@"
             \t\t\t\tend if
+            \t\t\t\tset out to "Music" & sep & stateText & sep & (name of t) & sep & (artist of t) & sep & (album of t) & sep & (duration of t) & sep & (player position) & sep & artPath & sep & (shuffle enabled as text) & sep & (song repeat as text)
             \t\t\ton error errMsg number errNum
             \t\t\t\tif refusal is "" then set refusal to "Music" & sep & errNum
             \t\t\tend try
@@ -269,8 +275,8 @@ enum MediaSessions {
     static func readingSource(for app: String) -> String {
         let scriptName = app == "Spotify" ? "Spotify" : "Music"
         let tail = app == "Spotify"
-            ? "\t\t\tset out to \"Spotify\" & sep & stateText & sep & (name of t) & sep & (artist of t) & sep & (album of t) & sep & ((duration of t) / 1000) & sep & (player position) & sep & (artwork url of t)"
-            : "\t\t\tset out to \"Music\" & sep & stateText & sep & (name of t) & sep & (artist of t) & sep & (album of t) & sep & (duration of t) & sep & (player position)\n\t\t\tif (count of artworks of t) > 0 then\n\t\t\t\tset d to (data of artwork 1 of t)\n\t\t\t\tset f to (open for access (POSIX file \"@ART@\") with write permission)\n\t\t\t\tset eof f to 0\n\t\t\t\twrite d to f\n\t\t\t\tclose access f\n\t\t\t\tset out to out & sep & \"@ART@\"\n\t\t\tend if"
+            ? "\t\t\tset out to \"Spotify\" & sep & stateText & sep & (name of t) & sep & (artist of t) & sep & (album of t) & sep & ((duration of t) / 1000) & sep & (player position) & sep & (artwork url of t) & sep & (shuffling as text) & sep & (repeating as text)"
+            : "\t\t\tset artPath to \"\"\n\t\t\tif (count of artworks of t) > 0 then\n\t\t\t\tset d to (data of artwork 1 of t)\n\t\t\t\tset f to (open for access (POSIX file \"@ART@\") with write permission)\n\t\t\t\tset eof f to 0\n\t\t\t\twrite d to f\n\t\t\t\tclose access f\n\t\t\t\tset artPath to \"@ART@\"\n\t\t\tend if\n\t\t\tset out to \"Music\" & sep & stateText & sep & (name of t) & sep & (artist of t) & sep & (album of t) & sep & (duration of t) & sep & (player position) & sep & artPath & sep & (shuffle enabled as text) & sep & (song repeat as text)"
         let body = """
         set sep to (ASCII character 9)
         set out to ""
@@ -340,6 +346,8 @@ struct MediaRemoteAdapterStream {
         var timestamp: Date?
         var rate: Double = 0
         var artworkData: Data?
+        var shuffleMode: Bool? = nil
+        var repeatMode: MusicRepeatMode? = nil
     }
 
     private(set) var accumulatedPayload: [String: Any] = [:]
@@ -458,6 +466,11 @@ struct MediaRemoteAdapterStream {
             cachedArtworkData = decoded
         }
 
+        let shuffleMode = Self.parseShuffleMode(accumulatedPayload["shuffleMode"])
+            ?? Self.commandOption(in: accumulatedPayload, key: "kMRMediaRemoteCommandInfoShuffleMode").flatMap(Self.parseShuffleMode)
+        let repeatMode = Self.parseRepeatMode(accumulatedPayload["repeatMode"])
+            ?? Self.commandOption(in: accumulatedPayload, key: "kMRMediaRemoteCommandInfoRepeatMode").flatMap(Self.parseRepeatMode)
+
         return Update(
             hasTrack: true,
             isPlaying: isPlaying,
@@ -470,8 +483,59 @@ struct MediaRemoteAdapterStream {
             elapsed: elapsed,
             timestamp: timestamp,
             rate: rate,
-            artworkData: cachedArtworkData
+            artworkData: cachedArtworkData,
+            shuffleMode: shuffleMode,
+            repeatMode: repeatMode
         )
+    }
+
+    static func parseShuffleMode(_ raw: Any?) -> Bool? {
+        if let num = raw as? NSNumber {
+            if CFGetTypeID(num) == CFBooleanGetTypeID() { return num.boolValue }
+            switch num.intValue {
+            case 1: return false
+            case 2, 3: return true
+            default: return nil
+            }
+        }
+        if let str = raw as? String {
+            switch str.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+            case "1", "off", "disabled", "false", "none": return false
+            case "2", "3", "tracks", "songs", "albums", "on", "true": return true
+            default: return nil
+            }
+        }
+        return nil
+    }
+
+    static func parseRepeatMode(_ raw: Any?) -> MusicRepeatMode? {
+        if let num = raw as? NSNumber {
+            if CFGetTypeID(num) == CFBooleanGetTypeID() { return nil }
+            switch num.intValue {
+            case 1: return .off
+            case 2: return .one
+            case 3: return .all
+            default: return nil
+            }
+        }
+        if let str = raw as? String {
+            switch str.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+            case "1", "off", "disabled", "false", "none": return .off
+            case "2", "one", "track", "single": return .one
+            case "3", "all", "playlist", "albums", "true": return .all
+            default: return nil
+            }
+        }
+        return nil
+    }
+
+    private static func commandOption(in payload: [String: Any], key: String) -> Any? {
+        guard let commands = payload["supportedCommands"] as? [[String: Any]] else { return nil }
+        for cmd in commands {
+            if let enabled = cmd["enabled"] as? Bool, !enabled { continue }
+            if let value = (cmd["options"] as? [String: Any])?[key] { return value }
+        }
+        return nil
     }
 
     static func streamArguments(scriptPath: String, frameworkPath: String) -> [String] {
@@ -486,6 +550,14 @@ struct MediaRemoteAdapterStream {
         let clamped = seconds.isFinite ? max(0, seconds) : 0
         let micros = Int64((clamped * 1_000_000.0).rounded())
         return [scriptPath, frameworkPath, "seek", "\(micros)"]
+    }
+
+    static func shuffleArguments(scriptPath: String, frameworkPath: String, enabled: Bool) -> [String] {
+        [scriptPath, frameworkPath, "shuffle", enabled ? "3" : "1"]
+    }
+
+    static func repeatArguments(scriptPath: String, frameworkPath: String, mode: MusicRepeatMode) -> [String] {
+        [scriptPath, frameworkPath, "repeat", "\(mode.adapterCode)"]
     }
 
     private static let isoFormatter: ISO8601DateFormatter = {

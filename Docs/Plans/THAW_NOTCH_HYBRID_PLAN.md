@@ -193,8 +193,8 @@ Rules, each a test:
 6. **Hot-plug / clamshell** — the same display ID with new metrics returns a zone whose strips are
    clamped into `displayBounds` and whose `noGo` never exceeds the screen; no cached frame survives.
 
-Wiring (still no item moving): `NotchPanelController` gains a read-only
-`exclusionZone(for display:)` that feeds the live metrics it already computes in `screensChanged()`,
+~~Wiring (still no item moving): `NotchPanelController` gains a read-only
+`exclusionZone(for display:)` that feeds the live metrics it already computes in `screensChanged()`,~~ *(Superseded 2026-12-10 in §Honesty pass: `NotchPanelController.exclusionZone` was removed; `MenuBarLaneProbe` computes the zone on demand, and `MenuBarThawSettingsBlock` ships only Notch clearance + External apps / `thaw://` links, omitting the unconsumed reveal/Zen/appearance cards.)*
 and `MenuBarStatusCoordinator` reads it to place KatiKati's own hub item inside the right strip. Tests:
 `NotchExclusionGeometryTests` (pure, no window server), plus one assertion in `NotchGeometryTests`
 that the zone's `cutout` agrees with `NotchDesignSpec.resolve` on a notched and a notch-less input.

@@ -21,6 +21,7 @@ struct NotchMusicPanel: View {
     @State private var showQueuePopover = false
     @State private var upcomingQueue: [NowPlayingQueueItem] = []
     @AppStorage(NotchTransportControl.defaultsKey) private var transportRaw = NotchTransportControl.initialRaw
+    @AppStorage(NotchSkipStep.defaultsKey) private var skipStepRaw = NotchSkipStep.defaultValue.rawValue
     @AppStorage(PlayerPresentation.defaultsKey) private var playerVariantRaw = PlayerVariant.standard.rawValue
     @ObservedObject private var queueFetcher = MusicQueueFetcher.shared
     var isIdle = false
@@ -29,12 +30,17 @@ struct NotchMusicPanel: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var artworkSize: CGFloat { compact ? 82 : NotchLayoutSpec.albumArtSize }
-
+    private var skipStep: NotchSkipStep { .resolved(skipStepRaw) }
     private var playerVariant: PlayerVariant { .stored(playerVariantRaw) }
 
-    /// The artwork's reduced colour, white when the art is grey or missing.
+    /// The artwork's reduced colour, or the generated sleeve's primary when the art is missing.
     private func accent(_ state: NowPlayingState) -> Color {
-        ArtworkAccentCache.accent(for: state.artworkData).map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? .white
+        if let cached = ArtworkAccentCache.accent(for: state.artworkData) {
+            return Color(red: cached.red, green: cached.green, blue: cached.blue)
+        }
+        guard !(state.title ?? "").isEmpty else { return .white }
+        let fallback = MissingArtwork(state: state).primary
+        return Color(red: fallback.r, green: fallback.g, blue: fallback.b)
     }
 
     var body: some View {
@@ -167,24 +173,31 @@ struct NotchMusicPanel: View {
     /// track is playing (Phase 43 — it used to be a static note glyph either way).
     @ViewBuilder
     private func art(_ data: Data?, isPlaying: Bool) -> some View {
-        let glow = ArtworkAccentCache.accent(for: data).map { Color(red: $0.red, green: $0.green, blue: $0.blue) } ?? Color.black
+        let artState = isIdle ? NowPlayingState(isPlaying: false) : feed.nowPlayingState
+        let glow: Color = {
+            if let cached = ArtworkAccentCache.accent(for: data) {
+                return Color(red: cached.red, green: cached.green, blue: cached.blue)
+            }
+            if isIdle { return .black }
+            let primary = MissingArtwork(state: artState).primary
+            return Color(red: primary.r, green: primary.g, blue: primary.b)
+        }()
         let size = artworkSize
         if playerVariant == .vinyl {
-            VinylArtwork(data: data, isPlaying: isPlaying, glow: glow, size: size)
+            VinylArtwork(state: artState, data: data, isPlaying: isPlaying, glow: glow, size: size)
                 .opensSourceApp(isIdle ? nil : feed.nowPlayingState.bundleIdentifier)
         } else {
-        Group {
-            if let data, let image = NSImage(data: data) {
-                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
-            } else {
-                LinearGradient(colors: [Color.white.opacity(0.14), Color.white.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    .overlay(TurntableView(isPlaying: isPlaying).padding(2))
+            Group {
+                if let data, let image = NSImage(data: data) {
+                    Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+                } else {
+                    MissingArtworkView(state: artState, isPlaying: isPlaying)
+                }
             }
-        }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: NotchLayoutSpec.albumArtCorner, style: .continuous))
-        .shadow(color: glow.opacity(0.55), radius: 12, y: 3)
-        .opensSourceApp(isIdle ? nil : feed.nowPlayingState.bundleIdentifier)
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: NotchLayoutSpec.albumArtCorner, style: .continuous))
+            .shadow(color: glow.opacity(0.55), radius: 12, y: 3)
+            .opensSourceApp(isIdle ? nil : feed.nowPlayingState.bundleIdentifier)
         }
     }
 
@@ -282,9 +295,31 @@ struct NotchMusicPanel: View {
     }
 
     private func transport(_ state: NowPlayingState) -> some View {
-        HStack(spacing: compact ? 12 : 16) {
+        HStack(spacing: compact ? 10 : 14) {
+            if !isIdle, let isShuffled = state.shuffleMode {
+                Button { feed.toggleShuffle() } label: {
+                    Image(systemName: "shuffle")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(isShuffled ? accent(state) : .white.opacity(0.6))
+                        .frame(width: 18, height: 24)
+                }
+                .help(Text("Shuffle"))
+                .accessibilityLabel(Text("Shuffle"))
+                .accessibilityAddTraits(isShuffled ? .isSelected : [])
+            }
             ForEach(NotchTransportControl.decode(transportRaw)) { control in
                 transportButton(control, state: state)
+            }
+            if !isIdle, let repeatMode = state.repeatMode {
+                Button { feed.cycleRepeat() } label: {
+                    Image(systemName: repeatMode.symbolName)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(repeatMode != .off ? accent(state) : .white.opacity(0.6))
+                        .frame(width: 18, height: 24)
+                }
+                .help(Text(verbatim: repeatMode.title))
+                .accessibilityLabel(Text(verbatim: repeatMode.title))
+                .accessibilityAddTraits(repeatMode != .off ? .isSelected : [])
             }
             if !compact {
                 Button {
@@ -316,6 +351,7 @@ struct NotchMusicPanel: View {
     private func transportButton(_ control: NotchTransportControl, state: NowPlayingState) -> some View {
         let isPrimary = control == .playPause
         let isPlaying = state.isPlaying && !isIdle
+        let step = skipStep
         return Button {
             switch control {
             case .previous: feed.previousTrack()
@@ -323,11 +359,11 @@ struct NotchMusicPanel: View {
             case .next: feed.nextTrack()
             case .backward, .forward:
                 guard let duration = state.duration, let progress = state.progress(at: Date()) else { return }
-                let offset: Double = control == .backward ? -15 : 15
+                let offset = control == .backward ? -step.seconds : step.seconds
                 feed.seek(to: min(duration, max(0, progress * duration + offset)))
             }
         } label: {
-            Image(systemName: isPrimary && isPlaying ? "pause.fill" : control.symbol)
+            Image(systemName: isPrimary && isPlaying ? "pause.fill" : control.symbol(step: step))
                 .font(.system(size: isPrimary ? 14 : 13, weight: isPrimary ? .bold : .medium))
                 .frame(width: isPrimary ? 30 : 16, height: 30)
                 .background {
@@ -338,7 +374,8 @@ struct NotchMusicPanel: View {
                 }
         }
         .disabled((control == .backward || control == .forward) && state.progress(at: Date()) == nil)
-        .accessibilityLabel(Text(verbatim: isPrimary ? (isPlaying ? String(localized: "Pause") : String(localized: "Play")) : control.title))
+        .help(Text(verbatim: isPrimary ? (isPlaying ? String(localized: "Pause") : String(localized: "Play")) : control.title(step: step)))
+        .accessibilityLabel(Text(verbatim: isPrimary ? (isPlaying ? String(localized: "Pause") : String(localized: "Play")) : control.title(step: step)))
     }
 
 }
@@ -375,6 +412,7 @@ struct NotchMusicPageView: View {
 /// Phase 7.3 — the cover as a record. Real artwork when the player hands one over; the shipped
 /// `TurntableView` glyph otherwise. It turns only while the track plays, and never with Reduce Motion.
 private struct VinylArtwork: View {
+    let state: NowPlayingState
     let data: Data?
     let isPlaying: Bool
     let glow: Color
@@ -389,7 +427,11 @@ private struct VinylArtwork: View {
                     .frame(width: size, height: size)
                     .clipShape(Circle())
             } else {
-                TurntableView(isPlaying: false)
+                Circle()
+                    .fill(Color(white: 0.12))
+                MissingArtworkView(state: state, isPlaying: isPlaying, labelOnly: true)
+                    .frame(width: size * 0.42, height: size * 0.42)
+                    .clipShape(Circle())
             }
             ForEach(0..<4, id: \.self) { index in
                 Circle()
@@ -421,8 +463,10 @@ private struct VinylArtwork: View {
 /// current choice, plain labels otherwise.
 private struct PlayerVariantMenu: View {
     let variant: PlayerVariant
+    @AppStorage(NotchSkipStep.defaultsKey) private var skipStepRaw = NotchSkipStep.defaultValue.rawValue
 
     var body: some View {
+        let currentStep = NotchSkipStep.resolved(skipStepRaw)
         Menu {
             ForEach(PlayerVariant.allCases) { candidate in
                 Button {
@@ -432,6 +476,20 @@ private struct PlayerVariantMenu: View {
                         Label { Text(verbatim: Self.title(candidate)) } icon: { Image(systemName: "checkmark") }
                     } else {
                         Text(verbatim: Self.title(candidate))
+                    }
+                }
+            }
+            Divider()
+            Menu("Skip Step") {
+                ForEach(NotchSkipStep.allCases) { step in
+                    Button {
+                        skipStepRaw = step.rawValue
+                    } label: {
+                        if step == currentStep {
+                            Label { Text(verbatim: "\(step.rawValue)s") } icon: { Image(systemName: "checkmark") }
+                        } else {
+                            Text(verbatim: "\(step.rawValue)s")
+                        }
                     }
                 }
             }
@@ -579,8 +637,7 @@ private struct ExpandedArtwork: View {
             if let data = state.artworkData, let image = NSImage(data: data) {
                 Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
             } else {
-                RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color.white.opacity(0.10))
-                    .overlay(Image(systemName: "music.note").font(.system(size: 13)).foregroundStyle(.white.opacity(0.5)))
+                MissingArtworkView(state: state)
             }
         }
         .frame(width: 34, height: 34)

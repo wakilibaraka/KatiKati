@@ -12,13 +12,11 @@ final class HomeAssistantProvider: SmartHomeProvider, @unchecked Sendable {
 
     private let defaults: UserDefaults
     private let secrets: SmartHomeSecretStoring
-    private let session: URLSession
+    private let sessions = SmartHomeSessionCache()
 
     init(defaults: UserDefaults = .standard, secrets: SmartHomeSecretStoring = SmartHomeKeychain.shared) {
         self.defaults = defaults
         self.secrets = secrets
-        let host = SmartHomeSettings.address(.homeAssistant, in: defaults) ?? ""
-        self.session = SmartHomeHTTP.session(trusting: [host, host.components(separatedBy: ":").first ?? host])
     }
 
     private var baseURL: String? { SmartHomeSettings.address(.homeAssistant, in: defaults) }
@@ -35,7 +33,7 @@ final class HomeAssistantProvider: SmartHomeProvider, @unchecked Sendable {
         guard let baseURL, let token else {
             throw SmartHomeProviderError(String(localized: "Home Assistant is not configured."))
         }
-        let client = SmartHomeBridgeClient(base: baseURL, session: session,
+        let client = SmartHomeBridgeClient(base: baseURL, session: sessions.session(for: baseURL),
                                            authorization: "Bearer \(token)")
         return try await client.request(path, method: method, body: body)
     }
@@ -68,6 +66,8 @@ final class HomeAssistantProvider: SmartHomeProvider, @unchecked Sendable {
             } else if entity.hasPrefix("climate.") {
                 let match = SmartHomePlanMatcher.match(kind: .airConditioner, name: name, id: entity, plan: plan)
                 let target = (attributes["temperature"] as? NSNumber)?.doubleValue ?? 22
+                let current = (attributes["current_temperature"] as? NSNumber)?.doubleValue
+                let humidity = (attributes["current_humidity"] as? NSNumber)?.doubleValue
                 found.append(SmartHomeDevice(
                     id: "ha:" + entity, planID: match.planID, name: match.planName ?? name,
                     roomID: match.roomID, kind: .airConditioner, capabilities: [.temperature],
@@ -75,7 +75,9 @@ final class HomeAssistantProvider: SmartHomeProvider, @unchecked Sendable {
                                                 || (state["state"] as? String) == "heat"
                                                 || (state["state"] as? String) == "heat_cool",
                                                 brightness: 1, colorHex: nil,
-                                                targetTemperature: target, currentTemperature: nil),
+                                                targetTemperature: target,
+                                                currentTemperature: current,
+                                                currentHumidity: humidity),
                     provider: .homeAssistant, position: match.position))
             }
         }

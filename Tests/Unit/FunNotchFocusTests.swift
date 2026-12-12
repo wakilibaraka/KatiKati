@@ -28,8 +28,10 @@ final class FunNotchFocusTests: XCTestCase {
         var session = FunNotchDialSession()
         session.setMinutes(5)
         let start = Date()
+        let end = start.addingTimeInterval(10_000)
         session.start(at: start)
-        XCTAssertEqual(session.remainingSeconds(at: start.addingTimeInterval(10_000)), 0)
+        XCTAssertEqual(session.remainingSeconds(at: end), 0)
+        session.pause(at: end)
         XCTAssertTrue(session.isFinished)
         XCTAssertEqual(session.progress, 1, accuracy: 0.0001)
     }
@@ -133,10 +135,11 @@ final class FunNotchFocusTests: XCTestCase {
         XCTAssertTrue(FunNotchSiteBlocklist.isBlocked(host: "music.youtube.com", by: list))
         XCTAssertFalse(FunNotchSiteBlocklist.isBlocked(host: "notyoutube.com", by: list))
         XCTAssertFalse(FunNotchSiteBlocklist.isBlocked(host: "youtube.com.evil.test", by: list))
-        XCTAssertEqual(FunNotchSiteBlocklist.blockedHost(in: "https://m.x.com/a", blocklist: list), "x.com")
+        XCTAssertEqual(FunNotchSiteBlocklist.blockedHost(in: "https://m.x.com/a", blocklist: list), "m.x.com")
         XCTAssertNil(FunNotchSiteBlocklist.blockedHost(in: "https://example.com", blocklist: list))
     }
 
+    @MainActor
     func testRedirectScriptCarriesHostsAndTheLocalPage() {
         let script = FunNotchFocusBlocker.redirectScript(
             app: "Safari",

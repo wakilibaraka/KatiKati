@@ -6,7 +6,7 @@ environment written into `com.katikati.wallpaper.terrain`), waits for the deskto
 generated frame in `…/DynamicWallpapers/Generated`, and records a screenshot and the path it found.
 
     ./Scripts/live_check_wallpapers.py                # one environment × 5 phases × 6 skies
-    ./Scripts/live_check_wallpapers.py --full         # all four environments
+    ./Scripts/live_check_wallpapers.py --full         # all configured environments (11)
     ./Scripts/live_check_wallpapers.py --limit 3      # a quick spot check
     ./Scripts/live_check_wallpapers.py --skip-animation
     ./Scripts/live_check_wallpapers.py --skip-cases      # preservation + animation only
@@ -118,8 +118,20 @@ def wait_for_picture(pattern, timeout=25.0) -> str:
     return found
 
 
-def write_setting(key, value):
-    run(["defaults", "write", DOMAIN, key, value])
+def read_setting(key):
+    result = run(["defaults", "read", DOMAIN, key])
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def write_setting(key, value, bool_value: bool = False):
+    if value is None:
+        run(["defaults", "delete", DOMAIN, key])
+        return
+    if bool_value:
+        normalized = "TRUE" if str(value).lower() in ("1", "true", "yes") else "FALSE"
+        run(["defaults", "write", DOMAIN, key, "-bool", normalized])
+    else:
+        run(["defaults", "write", DOMAIN, key, str(value)])
 
 
 def digest_tree(folder: pathlib.Path) -> dict:
@@ -145,6 +157,7 @@ def wait_for_overlay(present: bool, timeout=30.0) -> bool:
 
 def desktop_windows() -> int:
     """How many KatiKati windows sit at desktopWindow + 1 (the Small Animation overlay)."""
+    WINDOW_PROBE.parent.mkdir(parents=True, exist_ok=True)
     if not WINDOW_PROBE.exists() or WINDOW_PROBE.read_text() != SWIFT_PROBE:
         WINDOW_PROBE.write_text(SWIFT_PROBE)
     binary = WINDOW_PROBE.with_suffix("")
@@ -190,6 +203,7 @@ print("desktop covered: \\(Double(hits) / 400 >= 0.98 ? 1 : 0)")
 
 def baked_clock_layers() -> bool:
     """True when anything clock-like is drawn as its own layer over the wallpaper (it must not be)."""
+    WINDOW_PROBE.parent.mkdir(parents=True, exist_ok=True)
     if not WINDOW_PROBE.exists() or WINDOW_PROBE.read_text() != SWIFT_PROBE:
         WINDOW_PROBE.write_text(SWIFT_PROBE)
     binary = WINDOW_PROBE.with_suffix("")
@@ -218,7 +232,7 @@ def case_list(full: bool) -> list:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--full", action="store_true", help="all four environments instead of auto only")
+    parser.add_argument("--full", action="store_true", help="all configured environments instead of auto only")
     parser.add_argument("--limit", type=int, default=0, help="stop after N cases")
     parser.add_argument("--skip-animation", action="store_true")
     parser.add_argument("--skip-preservation", action="store_true")
@@ -241,74 +255,79 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     sky_before = digest_tree(SKY_PACK)
     generated_before = set(GENERATED.glob("*")) if GENERATED.exists() else set()
+    saved_terrain = read_setting("com.katikati.wallpaper.terrain")
+    saved_animate = read_setting("com.katikati.wallpaper.animate")
     planted = GENERATED / "default.heic"
     if GENERATED.exists():
         planted.write_bytes(b"user file that pruning must not touch")
 
-    cases = [] if args.skip_cases else case_list(args.full)
-    if args.limit:
-        cases = cases[:args.limit]
     rows, failures = [], []
-    for environment, phase, sky in cases:
-        write_setting("com.katikati.wallpaper.terrain", environment)
-        quit_app()
-        launch({"DOCK_WALLPAPER_PHASE": f"{phase}:{sky}", "DOCK_WALLPAPER_ANIMATE": "pause"})
-        expected_scene = SCENES.get(environment)
-        pattern = (f"terrain-{expected_scene if expected_scene else f'(?:{ALL_SCENES})'}"
-                   f"-{phase}-{sky}-")
-        found = wait_for_picture(pattern, timeout=25)
-        shot = OUT / f"{environment}-{phase}-{sky}.png"
-        run(["screencapture", "-x", str(shot)])
-        ok = bool(re.search(pattern, found)) and str(GENERATED) in found
-        second = desktop_picture(2)
-        distinct = not second or second != found
-        if environment == "auto" and second:
-            ok = ok and distinct and str(GENERATED) in second
-        no_baked_clock = not baked_clock_layers()
-        ok = ok and no_baked_clock
-        rows.append({"environment": environment, "phase": phase, "sky": sky, "picture": found,
-                     "wallpaper_only": no_baked_clock,
-                     "second_display": second, "distinct_displays": distinct,
-                     "screenshot": str(shot.relative_to(ROOT)), "ok": ok})
-        print(("ok   " if ok else "FAIL ") + f"{environment}/{phase}/{sky} -> {pathlib.Path(found).name}")
-        if not ok:
-            failures.append(f"{environment}/{phase}/{sky}: expected {pattern}… in {GENERATED}, got {found!r}")
+    preservation, animation = {}, {}
+    try:
+        cases = [] if args.skip_cases else case_list(args.full)
+        if args.limit:
+            cases = cases[:args.limit]
+        for environment, phase, sky in cases:
+            write_setting("com.katikati.wallpaper.terrain", environment)
+            quit_app()
+            launch({"DOCK_WALLPAPER_PHASE": f"{phase}:{sky}", "DOCK_WALLPAPER_ANIMATE": "pause"})
+            expected_scene = SCENES.get(environment)
+            pattern = (f"terrain-{expected_scene if expected_scene else f'(?:{ALL_SCENES})'}"
+                       f"-{phase}-{sky}-")
+            found = wait_for_picture(pattern, timeout=25)
+            shot = OUT / f"{environment}-{phase}-{sky}.png"
+            run(["screencapture", "-x", str(shot)])
+            ok = bool(re.search(pattern, found)) and str(GENERATED) in found
+            second = desktop_picture(2)
+            distinct = not second or second != found
+            if environment == "auto" and second:
+                ok = ok and distinct and str(GENERATED) in second
+            no_baked_clock = not baked_clock_layers()
+            ok = ok and no_baked_clock
+            rows.append({"environment": environment, "phase": phase, "sky": sky, "picture": found,
+                         "wallpaper_only": no_baked_clock,
+                         "second_display": second, "distinct_displays": distinct,
+                         "screenshot": str(shot.relative_to(ROOT)), "ok": ok})
+            print(("ok   " if ok else "FAIL ") + f"{environment}/{phase}/{sky} -> {pathlib.Path(found).name}")
+            if not ok:
+                failures.append(f"{environment}/{phase}/{sky}: expected {pattern}… in {GENERATED}, got {found!r}")
 
-    preservation = {}
-    if not args.skip_preservation:
+        if not args.skip_preservation:
+            quit_app()
+            launch({"DOCK_WALLPAPER_PHASE": "night:clear"})
+            time.sleep(2)
+            sky_after = digest_tree(SKY_PACK)
+            preservation["sky_pack_unchanged"] = sky_before == sky_after and bool(sky_before)
+            preservation["planted_file_survives"] = planted.exists()
+            preservation["generated_kept_its_frames"] = bool(generated_before & set(GENERATED.glob("*")))
+            for key, value in preservation.items():
+                print(("ok   " if value else "FAIL ") + key)
+                if not value:
+                    failures.append(key)
+
+        if not args.skip_animation:
+            write_setting("com.katikati.wallpaper.animate", True, bool_value=True)
+            quit_app()
+            launch({"DOCK_WALLPAPER_PHASE": "night:clear"})
+            time.sleep(2)
+            if desktop_is_covered():
+                print("skip overlay_present_when_on (another app covers the desktop, which pauses the overlay)")
+            else:
+                animation["overlay_present_when_on"] = wait_for_overlay(present=True)
+            quit_app()
+            launch({"DOCK_WALLPAPER_PHASE": "night:clear", "DOCK_WALLPAPER_ANIMATE": "pause"})
+            time.sleep(2)
+            animation["overlay_absent_when_paused"] = wait_for_overlay(present=False)
+            animation["desktop_picture_unchanged_by_animation"] = "Generated" in desktop_picture()
+            for key, value in animation.items():
+                print(("ok   " if value else "FAIL ") + key)
+                if not value:
+                    failures.append(key)
+    finally:
         quit_app()
-        launch({"DOCK_WALLPAPER_PHASE": "night:clear"})
-        time.sleep(2)
-        sky_after = digest_tree(SKY_PACK)
-        preservation["sky_pack_unchanged"] = sky_before == sky_after and bool(sky_before)
-        preservation["planted_file_survives"] = planted.exists()
-        preservation["generated_kept_its_frames"] = bool(generated_before & set(GENERATED.glob("*")))
-        for key, value in preservation.items():
-            print(("ok   " if value else "FAIL ") + key)
-            if not value:
-                failures.append(key)
         planted.unlink(missing_ok=True)
-
-    animation = {}
-    if not args.skip_animation:
-        write_setting("com.katikati.wallpaper.animate", "true")
-        quit_app()
-        launch({"DOCK_WALLPAPER_PHASE": "night:clear"})
-        time.sleep(2)
-        if desktop_is_covered():
-            print("skip overlay_present_when_on (another app covers the desktop, which pauses the overlay)")
-        else:
-            animation["overlay_present_when_on"] = wait_for_overlay(present=True)
-        quit_app()
-        launch({"DOCK_WALLPAPER_PHASE": "night:clear", "DOCK_WALLPAPER_ANIMATE": "pause"})
-        time.sleep(2)
-        animation["overlay_absent_when_paused"] = wait_for_overlay(present=False)
-        animation["desktop_picture_unchanged_by_animation"] = "Generated" in desktop_picture()
-        write_setting("com.katikati.wallpaper.animate", "false")
-        for key, value in animation.items():
-            print(("ok   " if value else "FAIL ") + key)
-            if not value:
-                failures.append(key)
+        write_setting("com.katikati.wallpaper.terrain", saved_terrain)
+        write_setting("com.katikati.wallpaper.animate", saved_animate, bool_value=True)
 
     index = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "cases": rows,
              "preservation": preservation, "animation": animation, "failures": failures}

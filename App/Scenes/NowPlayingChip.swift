@@ -142,14 +142,7 @@ struct RailMediaTile: View {
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                 } else {
-                    LinearGradient(
-                        colors: [Color(red: 0.35, green: 0.25, blue: 0.75),
-                                 Color(red: 0.15, green: 0.18, blue: 0.45)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    TurntableView(isPlaying: state.isPlaying)
-                        .padding(2)
+                    MissingArtworkView(state: state)
                 }
             }
             .frame(width: 28, height: 28)

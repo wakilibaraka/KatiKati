@@ -274,6 +274,8 @@ struct MusicScrubControl: View {
 struct MusicSlotView: View {
     let slot: MusicControlSlot?
     var isActive: Bool = false
+    var symbolOverride: String? = nil
+    var titleOverride: String? = nil
     var textColor: Color = .white
     let action: (MusicControlSlot) -> Void
 
@@ -281,14 +283,14 @@ struct MusicSlotView: View {
         Group {
             if let slot {
                 Button { action(slot) } label: {
-                    Image(systemName: slot.symbolName)
+                    Image(systemName: symbolOverride ?? slot.symbolName)
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(isActive ? Color.accentColor : textColor.opacity(0.75))
                         .frame(width: 26, height: 26)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text(slot.title))
+                .accessibilityLabel(Text(verbatim: titleOverride ?? slot.title))
             } else {
                 Color.clear.frame(width: 26, height: 26)
             }
@@ -1045,7 +1047,7 @@ struct MusicGlassCardView: View {
 
     private var slimRow: some View {
         HStack(spacing: 10) {
-            MusicSlotView(slot: resolved.left, isActive: isFavoriteSlot(resolved.left), textColor: textColor, action: perform)
+            slotView(resolved.left)
             Button { playPause() } label: {
                 Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
                     .font(.system(size: 14, weight: .semibold))
@@ -1056,13 +1058,13 @@ struct MusicGlassCardView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(state.isPlaying ? Text("Pause") : Text("Play"))
             Spacer(minLength: 0)
-            MusicSlotView(slot: resolved.right, isActive: isFavoriteSlot(resolved.right), textColor: textColor, action: perform)
+            slotView(resolved.right)
         }
     }
 
     private var transportRow: some View {
         HStack(spacing: 0) {
-            MusicSlotView(slot: resolved.left, isActive: isFavoriteSlot(resolved.left), textColor: textColor, action: perform)
+            slotView(resolved.left)
             Spacer(minLength: 0)
             Button { service.previousTrack() } label: { transportGlyph("backward.fill", size: isLockScreen ? 16 : 14) }
                 .buttonStyle(.plain)
@@ -1083,7 +1085,7 @@ struct MusicGlassCardView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Next"))
             Spacer(minLength: 0)
-            MusicSlotView(slot: resolved.right, isActive: isFavoriteSlot(resolved.right), textColor: textColor, action: perform)
+            slotView(resolved.right)
         }
     }
 
@@ -1099,8 +1101,38 @@ struct MusicGlassCardView: View {
         slot == .favorite && favorites.contains(title: state.title, artist: state.artist)
     }
 
+    private func isSlotActive(_ slot: MusicControlSlot?) -> Bool {
+        switch slot {
+        case .favorite: return favorites.contains(title: state.title, artist: state.artist)
+        case .shuffle: return state.shuffleMode == true
+        case .repeatTrack: return state.repeatMode.map { $0 != .off } ?? false
+        default: return false
+        }
+    }
+
+    private func slotView(_ slot: MusicControlSlot?) -> MusicSlotView {
+        let symbolOverride = slot == .repeatTrack ? state.repeatMode?.symbolName : nil
+        let titleOverride = slot == .repeatTrack ? state.repeatMode?.title : nil
+        return MusicSlotView(
+            slot: slot,
+            isActive: isSlotActive(slot),
+            symbolOverride: symbolOverride,
+            titleOverride: titleOverride,
+            textColor: textColor,
+            action: perform
+        )
+    }
+
+    private var effectiveCapabilities: MusicControlCapabilities {
+        var merged = capabilities
+        let derived = MusicControlCapabilities.from(state)
+        merged.canShuffle = merged.canShuffle || derived.canShuffle
+        merged.canRepeat = merged.canRepeat || derived.canRepeat
+        return merged
+    }
+
     private var resolved: (left: MusicControlSlot?, right: MusicControlSlot?) {
-        assignment.resolved(capabilities)
+        assignment.resolved(effectiveCapabilities)
     }
 
     private func perform(_ slot: MusicControlSlot) {
@@ -1115,8 +1147,10 @@ struct MusicGlassCardView: View {
             let text = [state.title, state.artist].compactMap { $0 }.joined(separator: " — ")
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(text, forType: .string)
-        case .shuffle, .repeatTrack:
-            break
+        case .shuffle:
+            service.toggleShuffle()
+        case .repeatTrack:
+            service.cycleRepeat()
         }
     }
 

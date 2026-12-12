@@ -82,7 +82,8 @@ enum SettingsSearchIndex {
         .desktop: ["Desktop Boxes", "Folder Boxes", "To-Do", "Notes", "Glance", "Identify Displays"],
         .weather: ["Temperature Unit", "Wind Speed", "Weather Style", "Samsung", "Orion", "Not Boring", "Heat Warning", "Snow Warning"],
         .music: ["Desktop Music Widget", "Show on Desktop", "Theme", "Scrubber", "Card Layout", "Synced Lyrics", "Discord Rich Presence"],
-        .notch: ["Live Island", "Notch Skin", "Notch Helpers", "Peripherals HUD", "Hardware Takeover"] + NotchPresetRegistry.available.compactMap(\.title),
+        .notch: ["Live Island", "Notch Skin", "Notch Helpers", "Peripherals HUD", "Hardware Takeover", "Skip Step"] + NotchPresetRegistry.available.compactMap(\.title),
+        .smartHome: ["Closed-Notch Pill", "Pill Tap Action", "Toggle Primary Light", "Run Cozy Scene", "All Off", "Open Home Page", "Edit"],
         .notifications: ["Battery Alerts", "Charging", "Bluetooth Peripherals", "Banner Placement"],
         .sideDeck: ["Edge Activation", "Weather Handle Pill", "Deck Width", "Swap Left / Right Sides",
                     "Open Side Deck at Screen Edge", "Style", "Size Preset", "Size", "Identity Strip",
@@ -137,7 +138,7 @@ enum SettingsSearchIndex {
             "menu": ["Right-Click Menu"]
         ],
         .wallpaper: ["accent": ["Dock Accent"], "music": ["Album Art Wallpaper & Lock Screen"]],
-        .smartHome: ["plan": ["Closed-Notch Pill", "Rooms", "Providers"]],
+        .smartHome: ["plan": ["Closed-Notch Pill", "Pill Tap Action", "Edit"]],
         .notifications: ["history": ["Notification History", "Retention", "Clear History", "System Notifications",
                                       "History Capacity", "Quiet Mode", "Redact Sensitive Apps", "Extra Redacted Bundles", "Inbox Actions"]],
         .desktop: [

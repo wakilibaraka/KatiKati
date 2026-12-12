@@ -245,6 +245,14 @@ extension Color {
         }
         self = Color(red: components.r, green: components.g, blue: components.b)
     }
+
+    /// Converts a SwiftUI color to `#rrggbb` in sRGB for `SmartHomeCommand.setColor`.
+    var smartHomeHexString: String? {
+        guard let srgb = NSColor(self).usingColorSpace(.sRGB) else { return nil }
+        return SmartHomeColor.hex(r: Double(srgb.redComponent),
+                                  g: Double(srgb.greenComponent),
+                                  b: Double(srgb.blueComponent))
+    }
 }
 
 /// The notch's floor plan: the same canvas, framed small and non-interactive so it can never spin or

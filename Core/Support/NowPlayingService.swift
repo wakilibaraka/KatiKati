@@ -38,6 +38,8 @@ public struct NowPlayingState: Equatable {
     public var elapsedAsOf: Date?
     public var rate: Double = 0
     public var artworkData: Data?
+    public var shuffleMode: Bool? = nil
+    public var repeatMode: MusicRepeatMode? = nil
 
     public init(
         isPlaying: Bool,
@@ -50,7 +52,9 @@ public struct NowPlayingState: Equatable {
         elapsed: TimeInterval? = nil,
         elapsedAsOf: Date? = nil,
         rate: Double = 0,
-        artworkData: Data? = nil
+        artworkData: Data? = nil,
+        shuffleMode: Bool? = nil,
+        repeatMode: MusicRepeatMode? = nil
     ) {
         self.isPlaying = isPlaying
         self.title = title
@@ -63,6 +67,8 @@ public struct NowPlayingState: Equatable {
         self.elapsedAsOf = elapsedAsOf
         self.rate = rate
         self.artworkData = artworkData
+        self.shuffleMode = shuffleMode
+        self.repeatMode = repeatMode
     }
 
     /// 0...1 playback progress right now, or nil when unknown (live stream / missing data).
@@ -165,6 +171,24 @@ final class NowPlayingHelper {
             scriptPath: paths.script,
             frameworkPath: paths.framework,
             seconds: seconds
+        ))
+    }
+
+    func setShuffle(_ enabled: Bool) {
+        guard let paths = resolvedPaths ?? Self.locateAdapter() else { return }
+        Self.runShortCommand(MediaRemoteAdapterStream.shuffleArguments(
+            scriptPath: paths.script,
+            frameworkPath: paths.framework,
+            enabled: enabled
+        ))
+    }
+
+    func setRepeat(_ mode: MusicRepeatMode) {
+        guard let paths = resolvedPaths ?? Self.locateAdapter() else { return }
+        Self.runShortCommand(MediaRemoteAdapterStream.repeatArguments(
+            scriptPath: paths.script,
+            frameworkPath: paths.framework,
+            mode: mode
         ))
     }
 
@@ -556,7 +580,9 @@ public final class NowPlayingService: ObservableObject {
             elapsed: update.elapsed,
             elapsedAsOf: update.timestamp ?? Date(),
             rate: update.rate,
-            artworkData: update.artworkData ?? (sameTrack ? state.artworkData : nil)
+            artworkData: update.artworkData ?? (sameTrack ? state.artworkData : nil),
+            shuffleMode: update.shuffleMode,
+            repeatMode: update.repeatMode
         )
         var quiet = next
         quiet.elapsed = state.elapsed
@@ -587,7 +613,9 @@ public final class NowPlayingService: ObservableObject {
             elapsed: reading.position,
             elapsedAsOf: Date(),
             rate: reading.isPlaying ? 1 : 0,
-            artworkData: sameTrack ? state.artworkData : artworkCache[artworkKey(reading)]
+            artworkData: sameTrack ? state.artworkData : artworkCache[artworkKey(reading)],
+            shuffleMode: reading.shuffleMode,
+            repeatMode: reading.repeatMode
         )
         if !sameTrack { loadArtwork(for: reading) }
     }
@@ -746,6 +774,34 @@ public final class NowPlayingService: ObservableObject {
             state.elapsedAsOf = Date()
         }
         fallbackTransport("set player position to " + String(Swift.max(0, seconds)))
+    }
+
+    public func setShuffle(_ enabled: Bool) {
+        guard state.shuffleMode != nil else { return }
+        optimistically { $0.shuffleMode = enabled }
+        if helperHasTrack {
+            helper.setShuffle(enabled)
+        } else if let app = scriptablePlayer {
+            fallbackTransport(app == "Spotify" ? "set shuffling to \(enabled)" : "set shuffle enabled to \(enabled)")
+        }
+    }
+
+    public func toggleShuffle() {
+        guard let current = state.shuffleMode else { return }
+        setShuffle(!current)
+    }
+
+    public func cycleRepeat() {
+        guard let current = state.repeatMode else { return }
+        let next: MusicRepeatMode = (!helperHasTrack && scriptablePlayer == "Spotify")
+            ? (current == .off ? .all : .off)
+            : current.next
+        optimistically { $0.repeatMode = next }
+        if helperHasTrack {
+            helper.setRepeat(next)
+        } else if let app = scriptablePlayer {
+            fallbackTransport(app == "Spotify" ? "set repeating to \(next != .off)" : "set song repeat to \(next.rawValue)")
+        }
     }
 
     private func executeAppleScript(_ source: String) {

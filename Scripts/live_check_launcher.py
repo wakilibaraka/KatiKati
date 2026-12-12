@@ -3,7 +3,7 @@
 
 Verifies:
   1. Launcher panel is absent before trigger;
-  2. Pressing Option+Space opens the Launcher panel with search field and grid items;
+  2. Pressing Option+Shift+Space opens the Launcher panel with search field and grid items;
   3. Escape dismisses the Launcher panel cleanly.
 
 Exit code: 0 passed; 1 failed; 2 setup problem (app running, missing .app, missing AX trust).
@@ -84,7 +84,8 @@ def build_helper() -> pathlib.Path:
     WORK.mkdir(parents=True, exist_ok=True)
     src = WORK / "launcher_helper.swift"
     bin_path = WORK / "launcher_helper"
-    src.write_text(HELPER_SWIFT, encoding="utf-8")
+    if not src.exists() or src.read_text(encoding="utf-8") != HELPER_SWIFT:
+        src.write_text(HELPER_SWIFT, encoding="utf-8")
     if not bin_path.exists() or src.stat().st_mtime > bin_path.stat().st_mtime:
         subprocess.run(["swiftc", "-O", str(src), "-o", str(bin_path)], check=True)
     return bin_path
