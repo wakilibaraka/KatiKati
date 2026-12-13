@@ -1284,7 +1284,9 @@ struct HubAgentCard: View {
 /// module is off (and silent) the moment its view is gone.
 /// Lives inside the Audio Output card: general output level and per-app levels are one audio story.
 struct HubAudioMixerSection: View {
-    @StateObject private var engine = PerAppAudioEngine()
+    // The one engine, shared with the notch and the SideDeck: a card that closed its own engine
+    // would tear down routes another surface is still driving.
+    @ObservedObject private var engine = PerAppAudioEngine.shared
     @Environment(\.dockThemeStyle) private var dockThemeStyle
     @Environment(\.colorScheme) private var colorScheme
 
@@ -1319,8 +1321,8 @@ struct HubAudioMixerSection: View {
             }
         }
         .padding(.top, 2)
-        .onAppear { engine.start() }
-        .onDisappear { engine.stop() }
+        .onAppear { engine.acquire() }
+        .onDisappear { engine.release() }
     }
 
     private func row(_ process: AppAudioProcess) -> some View {

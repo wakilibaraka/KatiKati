@@ -24,9 +24,11 @@ struct NotchMusicPanel: View {
     @AppStorage(NotchSkipStep.defaultsKey) private var skipStepRaw = NotchSkipStep.defaultValue.rawValue
     @AppStorage(PlayerPresentation.defaultsKey) private var playerVariantRaw = PlayerVariant.standard.rawValue
     @ObservedObject private var queueFetcher = MusicQueueFetcher.shared
+    /// AUD-2: discovery lives while the card is on screen and stops with it. It draws nothing yet;
+    /// AUD-3 adds the pill and the secondary strip.
+    @ObservedObject private var audioSessions = AudioSessionsCoordinator.shared
     var isIdle = false
     var compact = false
-    var onExpand: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var artworkSize: CGFloat { compact ? 82 : NotchLayoutSpec.albumArtSize }
@@ -50,17 +52,6 @@ struct NotchMusicPanel: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(spacing: 4) {
                 art(isIdle ? nil : state.artworkData, isPlaying: !isIdle && state.isPlaying)
-                if let onExpand {
-                    Button(action: onExpand) {
-                        Image(systemName: "arrow.up.left.and.arrow.down.right")
-                            .font(.system(size: 9, weight: .semibold))
-                            .frame(width: 26, height: 18)
-                            .background(Capsule().fill(.white.opacity(0.10)))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("Music"))
-                    .help(Text("Open Details"))
-                }
             }
             VStack(alignment: .leading, spacing: 6) {
                 if isIdle {
@@ -142,7 +133,13 @@ struct NotchMusicPanel: View {
         }
         .frame(height: compact ? 104 : NotchLayoutSpec.albumArtSize)
         .foregroundStyle(.white)
-        .onAppear { refreshQueueIfNeeded(state) }
+        .onAppear {
+            refreshQueueIfNeeded(state)
+            // AUD-2: discovery runs only while this card is on screen. It draws nothing yet; AUD-3
+            // adds the source pill and the secondary strip.
+            audioSessions.acquire()
+        }
+        .onDisappear { audioSessions.release() }
         .onChange(of: state.title) { _, _ in refreshQueueIfNeeded(state) }
         .onChange(of: queueFetcher.upcoming) { _, upcoming in
             upcomingQueue = upcoming.map {
@@ -296,7 +293,10 @@ struct NotchMusicPanel: View {
 
     private func transport(_ state: NowPlayingState) -> some View {
         HStack(spacing: compact ? 10 : 14) {
-            if !isIdle, let isShuffled = state.shuffleMode {
+            // Always available: Spotify, browsers and other players often report no mode at all.
+            // An unreported mode reads as off, and the tap still sends the shuffle command.
+            if MediaTransportControls.showsModes(isIdle: isIdle) {
+                let isShuffled = MediaTransportControls.isShuffled(state.shuffleMode)
                 Button { feed.toggleShuffle() } label: {
                     Image(systemName: "shuffle")
                         .font(.system(size: 12, weight: .semibold))
@@ -310,7 +310,8 @@ struct NotchMusicPanel: View {
             ForEach(NotchTransportControl.decode(transportRaw)) { control in
                 transportButton(control, state: state)
             }
-            if !isIdle, let repeatMode = state.repeatMode {
+            if MediaTransportControls.showsModes(isIdle: isIdle) {
+                let repeatMode = MediaTransportControls.repeatMode(state.repeatMode)
                 Button { feed.cycleRepeat() } label: {
                     Image(systemName: repeatMode.symbolName)
                         .font(.system(size: 12, weight: .semibold))
@@ -348,6 +349,12 @@ struct NotchMusicPanel: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// Moves the position by whole skip steps, clamped inside the track.
+    private func skip(_ direction: Double, state: NowPlayingState) {
+        guard let duration = state.duration, let progress = state.progress(at: Date()) else { return }
+        feed.seek(to: min(duration, max(0, progress * duration + direction * skipStep.seconds)))
+    }
+
     private func transportButton(_ control: NotchTransportControl, state: NowPlayingState) -> some View {
         let isPrimary = control == .playPause
         let isPlaying = state.isPlaying && !isIdle
@@ -358,9 +365,7 @@ struct NotchMusicPanel: View {
             case .playPause: feed.togglePlayPause()
             case .next: feed.nextTrack()
             case .backward, .forward:
-                guard let duration = state.duration, let progress = state.progress(at: Date()) else { return }
-                let offset = control == .backward ? -step.seconds : step.seconds
-                feed.seek(to: min(duration, max(0, progress * duration + offset)))
+                skip(control == .backward ? -1 : 1, state: state)
             }
         } label: {
             Image(systemName: isPrimary && isPlaying ? "pause.fill" : control.symbol(step: step))
@@ -463,10 +468,8 @@ private struct VinylArtwork: View {
 /// current choice, plain labels otherwise.
 private struct PlayerVariantMenu: View {
     let variant: PlayerVariant
-    @AppStorage(NotchSkipStep.defaultsKey) private var skipStepRaw = NotchSkipStep.defaultValue.rawValue
 
     var body: some View {
-        let currentStep = NotchSkipStep.resolved(skipStepRaw)
         Menu {
             ForEach(PlayerVariant.allCases) { candidate in
                 Button {
@@ -476,20 +479,6 @@ private struct PlayerVariantMenu: View {
                         Label { Text(verbatim: Self.title(candidate)) } icon: { Image(systemName: "checkmark") }
                     } else {
                         Text(verbatim: Self.title(candidate))
-                    }
-                }
-            }
-            Divider()
-            Menu("Skip Step") {
-                ForEach(NotchSkipStep.allCases) { step in
-                    Button {
-                        skipStepRaw = step.rawValue
-                    } label: {
-                        if step == currentStep {
-                            Label { Text(verbatim: "\(step.rawValue)s") } icon: { Image(systemName: "checkmark") }
-                        } else {
-                            Text(verbatim: "\(step.rawValue)s")
-                        }
                     }
                 }
             }

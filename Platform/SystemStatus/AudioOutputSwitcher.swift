@@ -253,6 +253,11 @@ protocol PerAppAudioSession: AnyObject {
 /// destroys the whole session, which restores the app's normal output path.
 @MainActor
 final class PerAppAudioEngine: ObservableObject {
+    /// One engine for the whole app. The menu-bar card, the notch and the SideDeck each take a lease,
+    /// so routes outlive whichever view created them and are torn down by the last one to leave.
+    /// A second engine would tap the same process twice, so there is exactly one.
+    static let shared = PerAppAudioEngine()
+
     @Published private(set) var processes: [AppAudioProcess] = []
     @Published private(set) var routing: Set<Int32> = []
     @Published private(set) var failures: [Int32: PerAppAudioFailure] = [:]
@@ -276,6 +281,25 @@ final class PerAppAudioEngine: ObservableObject {
     }
 
     func start() { refresh() }
+
+    private var leases = 0
+
+    /// Ref-counted start: the first holder opens the routes, the last one closes them.
+    func acquire() {
+        leases += 1
+        if leases == 1 { start() }
+    }
+
+    /// A leaving view drops its lease. Routes and levels go only when no surface is left.
+    func release() {
+        leases = max(0, leases - 1)
+        if leases == 0 { stop() }
+    }
+
+    /// The process behind a session id: bundle id first, then the app's name.
+    func process(for id: String) -> AppAudioProcess? {
+        processes.first { $0.storageKey == id } ?? processes.first { $0.name == id }
+    }
 
     /// Called when the card leaves the hub: every route is torn down, so closing the panel can never
     /// leave an app muted behind a view that no longer exists.

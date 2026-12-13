@@ -650,6 +650,57 @@ public enum MusicRepeatMode: String, CaseIterable, Codable, Sendable {
     }
 }
 
+/// Which shuffle/repeat controls a media card draws, and how they read when the player reports no
+/// mode at all. Both the notch card and the expanded dock card answer from here, so the two cannot
+/// drift apart again.
+///
+/// Spotify, browsers and other players often report no shuffle or repeat value. Hiding the buttons
+/// then removed working controls: the command still reaches the player through the adapter.
+enum MediaTransportControls {
+    /// Shuffle and repeat draw whenever a track is showing, whatever the player reports.
+    static func showsModes(isIdle: Bool) -> Bool { !isIdle }
+
+    /// An unreported shuffle reads as off, which is what the button draws before the first tap.
+    static func isShuffled(_ mode: Bool?) -> Bool { mode == true }
+
+    /// An unreported repeat reads as off; the first tap then asks for `all`.
+    static func repeatMode(_ mode: MusicRepeatMode?) -> MusicRepeatMode { mode ?? .off }
+}
+
+/// NP-R6: the last shuffle/repeat each player reported. MediaRemote answers no modes for Music, so the
+/// notch used to show the two buttons only while a scriptable reading happened to be live. The service
+/// keeps the last answer per player and fills a missing field from it, so the controls stay put until a
+/// player says otherwise.
+struct MusicModeMemory: Equatable, Sendable {
+    struct Modes: Equatable, Sendable {
+        var shuffle: Bool?
+        var repeatMode: MusicRepeatMode?
+        var isEmpty: Bool { shuffle == nil && repeatMode == nil }
+    }
+
+    private(set) var byBundle: [String: Modes] = [:]
+
+    /// A field the new reading leaves empty keeps the last answer for the same player.
+    func resolving(bundleIdentifier: String?, shuffle: Bool?, repeat repeatMode: MusicRepeatMode?) -> Modes {
+        let known = bundleIdentifier.flatMap { byBundle[$0] }
+        return Modes(shuffle: shuffle ?? known?.shuffle, repeatMode: repeatMode ?? known?.repeatMode)
+    }
+
+    /// Records what a player reported. A nil field never erases a known answer.
+    mutating func record(bundleIdentifier: String?, shuffle: Bool?, repeat repeatMode: MusicRepeatMode?) {
+        guard let bundleIdentifier, !bundleIdentifier.isEmpty else { return }
+        var modes = byBundle[bundleIdentifier] ?? Modes(shuffle: nil, repeatMode: nil)
+        if let shuffle { modes.shuffle = shuffle }
+        if let repeatMode { modes.repeatMode = repeatMode }
+        byBundle[bundleIdentifier] = modes
+    }
+
+    mutating func forget(bundleIdentifier: String?) {
+        guard let bundleIdentifier else { return }
+        byBundle.removeValue(forKey: bundleIdentifier)
+    }
+}
+
 /// What the current player can actually be asked to do. Slots the player cannot serve are hidden, never
 /// rendered as dead buttons.
 struct MusicControlCapabilities: Equatable, Sendable {
@@ -1632,5 +1683,199 @@ enum MusicDesktopWidgetGeometry {
             width: normalized.width * bounds.width,
             height: normalized.height * bounds.height
         ), into: bounds)
+    }
+}
+
+// MARK: - AUD-1: two or more streams at once (registry & arbitration)
+
+/// One app making sound right now. A media player also has a track; an audio-only process (a call, a
+/// game, a background tab) carries nothing but its name. Pure value type: no CoreAudio, no clock.
+struct AudioSession: Identifiable, Equatable, Sendable {
+    enum Kind: String, Sendable {
+        case mediaPlayer
+        case audioOnly
+    }
+
+    /// Bundle id when there is one, so a rename or a helper process cannot split one app into two rows.
+    let id: String
+    let bundleID: String?
+    let appName: String
+    let kind: Kind
+    var title: String?
+    var artist: String?
+    var artworkSeed: String?
+    var isPlaying: Bool
+    var volume: Float
+    var isMuted: Bool
+    var isPinnedPrimary: Bool
+    var lastActive: Date
+
+    init(id: String, bundleID: String? = nil, appName: String, kind: Kind,
+         title: String? = nil, artist: String? = nil, artworkSeed: String? = nil,
+         isPlaying: Bool = true, volume: Float = 1, isMuted: Bool = false,
+         isPinnedPrimary: Bool = false, lastActive: Date = .distantPast) {
+        self.id = id
+        self.bundleID = bundleID
+        self.appName = appName
+        self.kind = kind
+        self.title = title
+        self.artist = artist
+        self.artworkSeed = artworkSeed
+        self.isPlaying = isPlaying
+        self.volume = volume
+        self.isMuted = isMuted
+        self.isPinnedPrimary = isPinnedPrimary
+        self.lastActive = lastActive
+    }
+
+    /// What the sub-row calls the stream: the track when there is one, the app otherwise.
+    var displayTitle: String {
+        let track = (title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return track.isEmpty ? appName : track
+    }
+
+    var isMediaPlayer: Bool { kind == .mediaPlayer }
+}
+
+/// What happens when a second stream starts. `manualMix` is the default: both keep playing and the
+/// user decides which one owns the card.
+enum AudioArbitrationMode: String, CaseIterable, Sendable {
+    /// Both streams play. Per-app volume and mute stay with the user.
+    case manualMix
+    /// Starting a second media player pauses the one that was playing.
+    case autoPausePrevious
+    /// A second stream lowers the primary music to `AudioSessionRegistry.duckedGain`.
+    case smartDucking
+
+    static let defaultsKey = "com.katikati.audio.arbitrationMode"
+
+    static var stored: AudioArbitrationMode {
+        get { AudioArbitrationMode(rawValue: UserDefaults.standard.string(forKey: defaultsKey) ?? "") ?? .manualMix }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: defaultsKey) }
+    }
+}
+
+/// Which stream owns the card and the transport, and what the notch should do about the others.
+/// Pure and deterministic: the same sessions and mode always give the same answer.
+struct AudioSessionRegistry: Equatable, Sendable {
+    /// The level a ducked stream is held at while a second stream plays.
+    static let duckedGain: Float = 0.25
+    /// Minimum spacing between two rows of the mixer, kept here so the rule is stated once.
+    static let minimumVolume: Float = 0
+
+    private(set) var sessions: [AudioSession] = []
+    var mode: AudioArbitrationMode = .manualMix
+
+    init(sessions: [AudioSession] = [], mode: AudioArbitrationMode = .manualMix) {
+        self.sessions = sessions
+        self.mode = mode
+    }
+
+    // MARK: Ranking
+
+    /// Pinned first, then a player with a track (it is the one the card is built for), then the
+    /// streams that are actually playing, then the most recent. Ties keep a stable order by name so
+    /// the card cannot jump between two equally ranked apps.
+    var ranked: [AudioSession] {
+        sessions.sorted { lhs, rhs in
+            if lhs.isPinnedPrimary != rhs.isPinnedPrimary { return lhs.isPinnedPrimary }
+            if lhs.isMediaPlayer != rhs.isMediaPlayer { return lhs.isMediaPlayer }
+            if lhs.isPlaying != rhs.isPlaying { return lhs.isPlaying }
+            if lhs.lastActive != rhs.lastActive { return lhs.lastActive > rhs.lastActive }
+            return lhs.appName.localizedCaseInsensitiveCompare(rhs.appName) == .orderedAscending
+        }
+    }
+
+    /// Zero, one or two or more streams. One means the card stays exactly as it was before.
+    var activeCount: Int { sessions.count }
+
+    /// The stream the card and the transport address.
+    var primary: AudioSession? { ranked.first }
+
+    /// Everything else, in the same order. Empty for a single stream.
+    var secondaries: [AudioSession] { Array(ranked.dropFirst()) }
+
+    /// The pill and the sub-row exist only when there is something to choose between.
+    var showsSwitcher: Bool { sessions.count >= 2 }
+
+    func session(_ id: String) -> AudioSession? { sessions.first { $0.id == id } }
+
+    // MARK: Edits
+
+    /// Replaces the list, keeping the caller's order (that order is what cycling walks). A pin on a
+    /// stream that went away is dropped, so the card falls back to the ranking instead of pointing at
+    /// nothing.
+    mutating func update(_ next: [AudioSession]) {
+        var seen = Set<String>()
+        sessions = next.filter { seen.insert($0.id).inserted }
+        if let pinned = sessions.first(where: { $0.isPinnedPrimary }) {
+            for index in sessions.indices { sessions[index].isPinnedPrimary = sessions[index].id == pinned.id }
+        }
+        if !sessions.contains(where: { $0.isPinnedPrimary }) {
+            for index in sessions.indices { sessions[index].isPinnedPrimary = false }
+        }
+    }
+
+    /// Makes `id` the primary. The pin survives later updates while that stream is still around.
+    mutating func pin(_ id: String?) {
+        for index in sessions.indices {
+            sessions[index].isPinnedPrimary = (id != nil && sessions[index].id == id)
+        }
+    }
+
+    /// Next (or previous) stream becomes primary, wrapping at both ends. The walk follows the list the
+    /// discovery layer supplied, not the live ranking: a pin re-ranks the card, and cycling through a
+    /// list that reorders itself would visit the same app twice.
+    @discardableResult
+    mutating func cyclePrimary(forward: Bool = true) -> String? {
+        guard sessions.count >= 2 else { return primary?.id }
+        let order = sessions
+        guard let current = order.firstIndex(where: { $0.isPinnedPrimary })
+                ?? order.firstIndex(where: { $0.id == primary?.id }) else { return nil }
+        let step = forward ? 1 : -1
+        let next = (current + step + order.count) % order.count
+        pin(order[next].id)
+        return order[next].id
+    }
+
+    mutating func setMuted(_ muted: Bool, for id: String) {
+        guard let index = sessions.firstIndex(where: { $0.id == id }) else { return }
+        sessions[index].isMuted = muted
+    }
+
+    mutating func setVolume(_ volume: Float, for id: String) {
+        guard let index = sessions.firstIndex(where: { $0.id == id }) else { return }
+        sessions[index].volume = min(max(volume, Self.minimumVolume), 1)
+    }
+
+    /// Solo: every other stream is muted, so one app can be heard alone without stopping it.
+    mutating func solo(_ id: String) {
+        for index in sessions.indices { sessions[index].isMuted = sessions[index].id != id }
+    }
+
+    // MARK: Arbitration
+
+    /// The media player to pause when `id` starts, or nil when nothing else is playing. Pinning is
+    /// honoured: the stream the user chose is not paused behind their back.
+    func autoPauseTarget(starting id: String) -> AudioSession? {
+        guard mode == .autoPausePrevious else { return nil }
+        return ranked.first {
+            $0.id != id && $0.isPlaying && $0.isMediaPlayer && !$0.isPinnedPrimary
+        }
+    }
+
+    /// The stream to hold down while `id` plays, and the gain to give it. Only a second, *audio-only*
+    /// or non-primary stream ducks the music; starting music over a call must not raise the call.
+    func duckingTarget(starting id: String) -> (session: AudioSession, gain: Float)? {
+        guard mode == .smartDucking, let primary, primary.id != id,
+              primary.isPlaying, primary.isMediaPlayer else { return nil }
+        return (primary, Self.duckedGain)
+    }
+
+    /// The gain a stream should be at right now: muted wins, then a ducked value, then the user's level.
+    func effectiveGain(for id: String) -> Float? {
+        guard let session = session(id) else { return nil }
+        if session.isMuted { return 0 }
+        return session.volume
     }
 }

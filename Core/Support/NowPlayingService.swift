@@ -87,7 +87,14 @@ public struct NowPlayingState: Equatable {
 /// via `/usr/bin/perl` (preinstalled and platform-signed on every macOS version, ~5 MB RSS, zero Xcode CLT
 /// dependency) loading `MediaRemoteAdapter.framework`. Without it or if MediaRemote APIs change, the service
 /// falls back seamlessly to in-process MediaRemote and `AppleScriptNowPlaying`.
-final class NowPlayingHelper {
+/// The commands a media card sends to the adapter. The notch card's shuffle and repeat buttons reach
+/// the player through this; a test hands in a recorder to read what was dispatched.
+protocol NowPlayingCommandSink: AnyObject {
+    func setShuffle(_ enabled: Bool)
+    func setRepeat(_ mode: MusicRepeatMode)
+}
+
+final class NowPlayingHelper: NowPlayingCommandSink {
     private var process: Process?
     private var buffer = Data()
     private var streamParser = MediaRemoteAdapterStream()
@@ -273,7 +280,20 @@ public final class NowPlayingService: ObservableObject {
     private var isReadingSessions = false
     private var lastSessionsRead = Date.distantPast
     private var artworkCache: [String: Data] = [:]
+    /// NP-R6: last modes each player reported, so a helper reading without modes does not take the
+    /// shuffle and repeat buttons away.
+    private var modeMemory = MusicModeMemory()
+    private var isProbingModes = false
+    private var lastModeProbe = Date.distantPast
+    private static let modeProbeInterval: TimeInterval = 30
     private let helper = NowPlayingHelper()
+    /// Set by `init(forTestingWith:...)`: the adapter is replaced by a recorder, no player process
+    /// starts, and AppleScript is never asked which player answers.
+    private var commandSinkOverride: NowPlayingCommandSink?
+    private var scriptablePlayerOverride: (() -> String?)?
+
+    /// Shuffle and repeat go here: the adapter in the app, the recorder in a test.
+    var commandRoute: NowPlayingCommandSink { commandSinkOverride ?? helper }
 
     /// Ends the `perl` helper before the app goes away. It is a child process of this one, so nothing
     /// reaps it on quit: without this call every launch leaves a `mediaremote-adapter.pl` streaming for
@@ -569,6 +589,14 @@ public final class NowPlayingService: ObservableObject {
             }
             return nil
         }()
+        let modes = modeMemory.resolving(
+            bundleIdentifier: update.bundleIdentifier,
+            shuffle: update.shuffleMode,
+            repeat: update.repeatMode
+        )
+        modeMemory.record(bundleIdentifier: update.bundleIdentifier,
+                          shuffle: update.shuffleMode,
+                          repeat: update.repeatMode)
         let next = NowPlayingState(
             isPlaying: update.isPlaying,
             title: title,
@@ -581,8 +609,8 @@ public final class NowPlayingService: ObservableObject {
             elapsedAsOf: update.timestamp ?? Date(),
             rate: update.rate,
             artworkData: update.artworkData ?? (sameTrack ? state.artworkData : nil),
-            shuffleMode: update.shuffleMode,
-            repeatMode: update.repeatMode
+            shuffleMode: modes.shuffle,
+            repeatMode: modes.repeatMode
         )
         var quiet = next
         quiet.elapsed = state.elapsed
@@ -596,11 +624,47 @@ public final class NowPlayingService: ObservableObject {
         fallbackApp = nil
         playerAccess = .readable
         state = next
+        probeModesIfNeeded()
+    }
+
+    /// NP-R6: MediaRemote answers no shuffle/repeat for Music, and the AppleScript fallback only runs while
+    /// the helper has no track. This reads the modes once when a new track has none, at most once per
+    /// `modeProbeInterval`, so the controls appear without polling the player on a timer.
+    private func probeModesIfNeeded() {
+        guard state.shuffleMode == nil, state.repeatMode == nil, !isProbingModes,
+              Date().timeIntervalSince(lastModeProbe) >= Self.modeProbeInterval,
+              let bundle = state.bundleIdentifier,
+              bundle == "com.apple.Music" || bundle == "com.spotify.client" else { return }
+        let running = Self.runningScriptablePlayers()
+        guard running.spotify || running.music else { return }
+        isProbingModes = true
+        lastModeProbe = Date()
+        let script = MediaSessions.readingSource(for: bundle == "com.spotify.client" ? "Spotify" : "Music")
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let raw = Self.runAppleScript(script)
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.isProbingModes = false
+                guard let reading = AppleScriptNowPlaying.parse(raw),
+                      reading.bundleIdentifier == bundle else { return }
+                self.modeMemory.record(bundleIdentifier: bundle,
+                                       shuffle: reading.shuffleMode,
+                                       repeat: reading.repeatMode)
+                guard self.state.bundleIdentifier == bundle else { return }
+                var next = self.state
+                next.shuffleMode = next.shuffleMode ?? reading.shuffleMode
+                next.repeatMode = next.repeatMode ?? reading.repeatMode
+                if next != self.state { self.state = next }
+            }
+        }
     }
 
     private func apply(_ reading: AppleScriptNowPlaying.Reading) {
         let sameTrack = matchesArtworkRecording(reading)
         playerAccess = .readable
+        modeMemory.record(bundleIdentifier: reading.bundleIdentifier,
+                          shuffle: reading.shuffleMode,
+                          repeat: reading.repeatMode)
         fallbackApp = reading.app
         state = NowPlayingState(
             isPlaying: reading.isPlaying,
@@ -664,7 +728,18 @@ public final class NowPlayingService: ObservableObject {
 
     /// The player a transport command addresses, or nil when nothing scriptable can be commanded.
     private var scriptablePlayer: String? {
-        AppleScriptNowPlaying.transportTarget(fallbackApp: fallbackApp, bundleIdentifier: state.bundleIdentifier)
+        if let scriptablePlayerOverride { return scriptablePlayerOverride() }
+        return AppleScriptNowPlaying.transportTarget(fallbackApp: fallbackApp, bundleIdentifier: state.bundleIdentifier)
+    }
+
+    /// Builds a service that sends shuffle and repeat to `sink`, starts no adapter process and runs no
+    /// AppleScript. `state` arrives as given, so a player that reports no mode can be posed exactly.
+    init(forTestingWith sink: NowPlayingCommandSink,
+         scriptablePlayer: @escaping () -> String?,
+         state: NowPlayingState) {
+        commandSinkOverride = sink
+        scriptablePlayerOverride = scriptablePlayer
+        self.state = state
     }
 
     /// Transport for the fallback player: the private framework command goes nowhere in an unsigned
@@ -691,6 +766,14 @@ public final class NowPlayingService: ObservableObject {
     /// actually took the command: with none, nothing moved and the state must not claim it did.
     private func optimistically(_ mutate: (inout NowPlayingState) -> Void) {
         guard scriptablePlayer != nil || helperHasTrack else { return }
+        var next = state
+        mutate(&next)
+        state = next
+    }
+
+    /// Shuffle and repeat move the drawn state even when the player reports no mode and no scriptable
+    /// player answers: the adapter route still takes the command. The next read corrects a refusal.
+    private func optimisticModeChange(_ mutate: (inout NowPlayingState) -> Void) {
         var next = state
         mutate(&next)
         state = next
@@ -776,29 +859,42 @@ public final class NowPlayingService: ObservableObject {
         fallbackTransport("set player position to " + String(Swift.max(0, seconds)))
     }
 
+    /// AUD-2: pauses one named scriptable player. Auto-pause uses it on the stream it displaces; a
+    /// player the fallback cannot address is left alone rather than guessed at.
+    @discardableResult
+    func pausePlayer(named app: String) -> Bool {
+        guard MediaSessions.known.contains(where: { $0.app == app }) else { return false }
+        executeAppleScript("tell application \"" + app + "\" to pause")
+        return true
+    }
+
     public func setShuffle(_ enabled: Bool) {
-        guard state.shuffleMode != nil else { return }
-        optimistically { $0.shuffleMode = enabled }
-        if helperHasTrack {
-            helper.setShuffle(enabled)
+        // A player that reports no mode still takes the command (Spotify, browsers). At least one
+        // adapter route must accept it; when none does, the optimistic state simply reads back.
+        optimisticModeChange { $0.shuffleMode = enabled }
+        // The adapter's own shuffle command reaches the system player even when the helper holds no
+        // track (a browser, a player that reports nothing). A scriptable player keeps its single
+        // AppleScript route so the toggle is never sent twice.
+        if helperHasTrack || scriptablePlayer == nil {
+            commandRoute.setShuffle(enabled)
         } else if let app = scriptablePlayer {
             fallbackTransport(app == "Spotify" ? "set shuffling to \(enabled)" : "set shuffle enabled to \(enabled)")
         }
     }
 
     public func toggleShuffle() {
-        guard let current = state.shuffleMode else { return }
-        setShuffle(!current)
+        // Unreported means off, which is what the button draws.
+        setShuffle(!(state.shuffleMode ?? false))
     }
 
     public func cycleRepeat() {
-        guard let current = state.repeatMode else { return }
+        let current = state.repeatMode ?? .off
         let next: MusicRepeatMode = (!helperHasTrack && scriptablePlayer == "Spotify")
             ? (current == .off ? .all : .off)
             : current.next
-        optimistically { $0.repeatMode = next }
-        if helperHasTrack {
-            helper.setRepeat(next)
+        optimisticModeChange { $0.repeatMode = next }
+        if helperHasTrack || scriptablePlayer == nil {
+            commandRoute.setRepeat(next)
         } else if let app = scriptablePlayer {
             fallbackTransport(app == "Spotify" ? "set repeating to \(next != .off)" : "set song repeat to \(next.rawValue)")
         }

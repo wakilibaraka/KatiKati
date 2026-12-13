@@ -593,6 +593,39 @@ final class MusicSurfaceCoreTests: XCTestCase {
         XCTAssertEqual(assignment.resolved(capable).left, .shuffle)
     }
 
+    // MARK: - NP-R6: mode memory keeps the shuffle/repeat controls when a reading has no modes
+
+    func testModeMemoryFillsMissingFieldsFromTheLastAnswer() {
+        var memory = MusicModeMemory()
+        let first = memory.resolving(bundleIdentifier: "com.apple.Music", shuffle: nil, repeat: nil)
+        XCTAssertTrue(first.isEmpty, "nothing is known before the first answer")
+        memory.record(bundleIdentifier: "com.apple.Music", shuffle: true, repeat: .one)
+        let filled = memory.resolving(bundleIdentifier: "com.apple.Music", shuffle: nil, repeat: nil)
+        XCTAssertEqual(filled.shuffle, true)
+        XCTAssertEqual(filled.repeatMode, .one)
+    }
+
+    func testModeMemoryKeepsFreshAnswersAndIsPerPlayer() {
+        var memory = MusicModeMemory()
+        memory.record(bundleIdentifier: "com.apple.Music", shuffle: true, repeat: .all)
+        let fresh = memory.resolving(bundleIdentifier: "com.apple.Music", shuffle: false, repeat: .off)
+        XCTAssertEqual(fresh.shuffle, false)
+        XCTAssertEqual(fresh.repeatMode, .off)
+        let other = memory.resolving(bundleIdentifier: "com.spotify.client", shuffle: nil, repeat: nil)
+        XCTAssertTrue(other.isEmpty, "one player's modes must not leak into another")
+    }
+
+    func testModeMemoryIgnoresEmptyRecordsAndForgets() {
+        var memory = MusicModeMemory()
+        memory.record(bundleIdentifier: nil, shuffle: true, repeat: .all)
+        XCTAssertTrue(memory.byBundle.isEmpty)
+        memory.record(bundleIdentifier: "com.apple.Music", shuffle: true, repeat: .all)
+        memory.record(bundleIdentifier: "com.apple.Music", shuffle: nil, repeat: nil)
+        XCTAssertEqual(memory.byBundle["com.apple.Music"]?.shuffle, true, "a nil field never erases a known answer")
+        memory.forget(bundleIdentifier: "com.apple.Music")
+        XCTAssertNil(memory.byBundle["com.apple.Music"])
+    }
+
     func testHorizontalSwipeSkipsOnceTheAxisLocks() {
         var machine = MusicSwipeMachine()
         machine.begin()
@@ -1427,6 +1460,20 @@ final class MusicDesktopWidgetInteractionTests: XCTestCase {
         store().rect(for: displayID, in: surface)
     }
 
+    /// The buttons must stay on screen for a player that reports no modes, which is the case that
+    /// made them vanish on the notch card (Spotify, browsers).
+    func testModesDrawForAnyPlayerWhileATrackShows() {
+        XCTAssertTrue(MediaTransportControls.showsModes(isIdle: false))
+        XCTAssertFalse(MediaTransportControls.showsModes(isIdle: true))
+    }
+
+    func testUnreportedModesReadAsOff() {
+        XCTAssertFalse(MediaTransportControls.isShuffled(nil))
+        XCTAssertTrue(MediaTransportControls.isShuffled(true))
+        XCTAssertEqual(MediaTransportControls.repeatMode(nil), .off)
+        XCTAssertEqual(MediaTransportControls.repeatMode(.one), .one)
+    }
+
     private func assertFrame(_ actual: CGRect?, equals expected: CGRect,
                              file: StaticString = #filePath, line: UInt = #line) {
         guard let actual else {
@@ -1437,5 +1484,269 @@ final class MusicDesktopWidgetInteractionTests: XCTestCase {
         XCTAssertEqual(actual.origin.y, expected.origin.y, accuracy: 0.5, file: file, line: line)
         XCTAssertEqual(actual.width, expected.width, accuracy: 0.5, file: file, line: line)
         XCTAssertEqual(actual.height, expected.height, accuracy: 0.5, file: file, line: line)
+    }
+}
+
+/// Drives the real service exactly as the notch card's buttons do, with a player that reports no
+/// shuffle, no repeat and no track, and records what reaches the adapter. No player session needed.
+@MainActor
+final class NowPlayingModeDispatchTests: XCTestCase {
+    private final class RecordingSink: NowPlayingCommandSink {
+        var shuffleCommands: [Bool] = []
+        var repeatCommands: [MusicRepeatMode] = []
+        func setShuffle(_ enabled: Bool) { shuffleCommands.append(enabled) }
+        func setRepeat(_ mode: MusicRepeatMode) { repeatCommands.append(mode) }
+    }
+
+    private func makeService(_ sink: RecordingSink) -> NowPlayingService {
+        NowPlayingService(
+            forTestingWith: sink,
+            scriptablePlayer: { nil },  // no AppleScript player answers either
+            state: NowPlayingState(isPlaying: true, title: "No Mode Track", artist: "Test")
+        )
+    }
+
+    func testNoModePlayerStillReceivesShuffleAndRepeat() {
+        let sink = RecordingSink()
+        let service = makeService(sink)
+        let isIdle = (service.state.title ?? "").isEmpty
+        print("MODE-CHECK player reports shuffle=\(String(describing: service.state.shuffleMode)) " +
+              "repeat=\(String(describing: service.state.repeatMode)) idle=\(isIdle) " +
+              "cardButtons=\(MediaTransportControls.showsModes(isIdle: isIdle))")
+        XCTAssertFalse(isIdle, "a track is showing")
+        XCTAssertTrue(MediaTransportControls.showsModes(isIdle: isIdle), "shuffle and repeat must draw")
+        XCTAssertNil(service.state.shuffleMode)
+        XCTAssertNil(service.state.repeatMode)
+
+        service.toggleShuffle()
+        print("MODE-CHECK shuffle on  -> adapter \(sink.shuffleCommands) card \(String(describing: service.state.shuffleMode))")
+        XCTAssertEqual(sink.shuffleCommands, [true])
+        XCTAssertEqual(service.state.shuffleMode, true)
+
+        service.toggleShuffle()
+        print("MODE-CHECK shuffle off -> adapter \(sink.shuffleCommands) card \(String(describing: service.state.shuffleMode))")
+        XCTAssertEqual(sink.shuffleCommands, [true, false])
+        XCTAssertEqual(service.state.shuffleMode, false)
+
+        service.cycleRepeat()
+        service.cycleRepeat()
+        service.cycleRepeat()
+        print("MODE-CHECK repeat x3   -> adapter \(sink.repeatCommands) card \(String(describing: service.state.repeatMode))")
+        XCTAssertEqual(sink.repeatCommands, [.all, .one, .off])
+        XCTAssertEqual(service.state.repeatMode, MusicRepeatMode.off)
+
+        service.setShuffle(true)
+        print("MODE-CHECK setShuffle  -> adapter \(sink.shuffleCommands)")
+        XCTAssertEqual(sink.shuffleCommands, [true, false, true])
+    }
+}
+
+
+/// AUD-1: two streams at once. The ranking, the pin and the two arbitration modes are pure, so every
+/// rule is stated here rather than in the views.
+final class AudioArbitrationTests: XCTestCase {
+    private let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
+
+    private func media(_ id: String, _ name: String, playing: Bool = true, age: TimeInterval = 0,
+                       pinned: Bool = false, title: String? = nil) -> AudioSession {
+        AudioSession(id: id, bundleID: id, appName: name, kind: .mediaPlayer,
+                     title: title, isPlaying: playing, isPinnedPrimary: pinned,
+                     lastActive: now.addingTimeInterval(-age))
+    }
+
+    private func audioOnly(_ id: String, _ name: String, playing: Bool = true, age: TimeInterval = 0) -> AudioSession {
+        AudioSession(id: id, bundleID: id, appName: name, kind: .audioOnly,
+                     isPlaying: playing, lastActive: now.addingTimeInterval(-age))
+    }
+
+    func testOneStreamKeepsTheCardAsItWas() {
+        let registry = AudioSessionRegistry(sessions: [media("com.apple.Music", "Music", title: "Love Theory")])
+        XCTAssertEqual(registry.activeCount, 1)
+        XCTAssertFalse(registry.showsSwitcher, "a single stream draws no pill")
+        XCTAssertEqual(registry.primary?.appName, "Music")
+        XCTAssertTrue(registry.secondaries.isEmpty)
+        XCTAssertEqual(registry.primary?.displayTitle, "Love Theory")
+    }
+
+    func testTwoStreamsShowTheSwitcherAndRankThePlayingOneFirst() {
+        var registry = AudioSessionRegistry(sessions: [
+            media("com.apple.Music", "Music", age: 5),
+            media("com.apple.Safari", "Safari", playing: true, age: 0, title: "Walkthrough"),
+        ])
+        XCTAssertTrue(registry.showsSwitcher)
+        XCTAssertEqual(registry.primary?.id, "com.apple.Safari", "the most recent stream owns the card")
+        XCTAssertEqual(registry.secondaries.map(\.id), ["com.apple.Music"])
+
+        registry.pin("com.apple.Music")
+        XCTAssertEqual(registry.primary?.id, "com.apple.Music", "the pin outranks recency")
+        XCTAssertEqual(registry.secondaries.map(\.id), ["com.apple.Safari"])
+    }
+
+    func testPausedStreamRanksBelowAPlayingOne() {
+        let registry = AudioSessionRegistry(sessions: [
+            media("a", "Alpha", playing: false, age: 0),
+            media("b", "Beta", playing: true, age: 60),
+        ])
+        XCTAssertEqual(registry.primary?.id, "b")
+    }
+
+    func testCycleWrapsAndPins() {
+        var registry = AudioSessionRegistry(sessions: [
+            media("a", "Alpha", age: 0),
+            media("b", "Beta", age: 5),
+            media("c", "Gamma", age: 10),
+        ])
+        XCTAssertEqual(registry.cyclePrimary(), "b")
+        XCTAssertEqual(registry.primary?.id, "b")
+        XCTAssertEqual(registry.cyclePrimary(), "c")
+        XCTAssertEqual(registry.cyclePrimary(), "a", "cycling wraps at the end")
+        XCTAssertEqual(registry.cyclePrimary(forward: false), "c", "and walks back the same way")
+    }
+
+    func testPinIsDroppedWhenItsStreamGoesAway() {
+        var registry = AudioSessionRegistry(sessions: [media("a", "Alpha"), media("b", "Beta")])
+        registry.pin("b")
+        registry.update([media("a", "Alpha")])
+        XCTAssertEqual(registry.primary?.id, "a")
+        XCTAssertFalse(registry.sessions.contains { $0.isPinnedPrimary })
+    }
+
+    func testUpdateMergesDuplicateIDs() {
+        var registry = AudioSessionRegistry()
+        registry.update([media("a", "Alpha"), media("a", "Alpha ")])
+        XCTAssertEqual(registry.activeCount, 1)
+    }
+
+    func testSoloMutesEveryOtherStream() {
+        var registry = AudioSessionRegistry(sessions: [media("a", "Alpha"), media("b", "Beta"), media("c", "Gamma")])
+        registry.solo("b")
+        XCTAssertEqual(registry.session("a")?.isMuted, true)
+        XCTAssertEqual(registry.session("b")?.isMuted, false)
+        XCTAssertEqual(registry.session("c")?.isMuted, true)
+        XCTAssertEqual(registry.effectiveGain(for: "a"), 0)
+        XCTAssertEqual(registry.effectiveGain(for: "b"), 1)
+    }
+
+    func testVolumeIsClampedToThePlayableRange() {
+        var registry = AudioSessionRegistry(sessions: [media("a", "Alpha")])
+        registry.setVolume(2.5, for: "a")
+        XCTAssertEqual(registry.session("a")?.volume, 1)
+        registry.setVolume(-1, for: "a")
+        XCTAssertEqual(registry.session("a")?.volume, 0)
+    }
+
+    func testManualMixPausesAndDucksNothing() {
+        let registry = AudioSessionRegistry(sessions: [
+            media("a", "Music"), media("b", "Safari"),
+        ], mode: .manualMix)
+        XCTAssertNil(registry.autoPauseTarget(starting: "b"))
+        XCTAssertNil(registry.duckingTarget(starting: "b"))
+    }
+
+    func testAutoPausePausesThePreviousMediaPlayerOnly() {
+        let registry = AudioSessionRegistry(sessions: [
+            media("a", "Music", age: 2),
+            audioOnly("c", "Zoom", age: 1),
+            media("b", "Safari", age: 0),
+        ], mode: .autoPausePrevious)
+        XCTAssertEqual(registry.autoPauseTarget(starting: "b")?.id, "a")
+        XCTAssertEqual(registry.autoPauseTarget(starting: "c")?.id, "b", "the newest player steps aside")
+        XCTAssertNotEqual(registry.autoPauseTarget(starting: "a")?.id, "a", "never itself")
+        XCTAssertEqual(registry.autoPauseTarget(starting: "a")?.id, "b", "the other player is the one it pauses")
+    }
+
+    func testAutoPauseLeavesAPinnedPrimaryAlone() {
+        var registry = AudioSessionRegistry(sessions: [media("a", "Music"), media("b", "Safari")],
+                                            mode: .autoPausePrevious)
+        registry.pin("a")
+        XCTAssertNil(registry.autoPauseTarget(starting: "b"), "the user chose that stream")
+    }
+
+    func testSmartDuckingHoldsThePrimaryAtAQuarter() {
+        let registry = AudioSessionRegistry(sessions: [
+            media("a", "Music", age: 5),
+            audioOnly("c", "Zoom", age: 0),
+        ], mode: .smartDucking)
+        let plan = registry.duckingTarget(starting: "c")
+        XCTAssertEqual(plan?.session.id, "a")
+        XCTAssertEqual(plan?.gain, AudioSessionRegistry.duckedGain)
+        XCTAssertEqual(AudioSessionRegistry.duckedGain, 0.25)
+    }
+
+    func testSmartDuckingDoesNothingWhenThePrimaryItselfStarts() {
+        let registry = AudioSessionRegistry(sessions: [
+            media("a", "Music", age: 0),
+            audioOnly("c", "Zoom", age: 5),
+        ], mode: .smartDucking)
+        XCTAssertNil(registry.duckingTarget(starting: "a"))
+    }
+
+    func testModeRoundTripsThroughItsRawValue() {
+        for mode in AudioArbitrationMode.allCases {
+            XCTAssertEqual(AudioArbitrationMode(rawValue: mode.rawValue), mode)
+        }
+        XCTAssertEqual(AudioArbitrationMode(rawValue: "nonsense") ?? .manualMix, .manualMix)
+    }
+}
+
+/// AUD-2: the decisions reach the engine's per-process routes, not just the registry.
+@MainActor
+final class AudioEngineWiringTests: XCTestCase {
+    private final class FakeRoute: PerAppAudioSession {
+        let key: String
+        private(set) var gains: [Float]
+        private(set) var tornDown = false
+        init(key: String, gain: Float) {
+            self.key = key
+            self.gains = [gain]
+        }
+        func setGain(_ value: Float) { gains.append(value) }
+        func teardown() { tornDown = true }
+    }
+
+    private let process = AppAudioProcess(id: 4242, pid: 4242, bundleID: "com.example.Player",
+                                          name: "Player", isRunningOutput: true)
+
+    private func engineWithRoute() -> (PerAppAudioEngine, () -> FakeRoute?) {
+        var route: FakeRoute?
+        let engine = PerAppAudioEngine(sessionFactory: { process, gain in
+            let made = FakeRoute(key: process.storageKey, gain: gain)
+            route = made
+            return made
+        })
+        return (engine, { route })
+    }
+
+    func testVolumeAndMuteReachTheTap() {
+        let (engine, route) = engineWithRoute()
+        engine.setGain(0.5, for: process)
+        XCTAssertEqual(route()?.gains, [0.5], "the route opens at the chosen level")
+        engine.setGain(0.25, for: process)
+        XCTAssertEqual(route()?.gains.last, 0.25)
+        engine.setMuted(true, for: process)
+        XCTAssertEqual(route()?.gains.last, 0, "mute wins at the tap")
+        engine.setMuted(false, for: process)
+        XCTAssertEqual(route()?.gains.last, 0.25, "unmute returns the user's level")
+    }
+
+    func testUnityTearsTheTapDownSoOutputIsUntouched() {
+        let (engine, route) = engineWithRoute()
+        engine.setGain(0.4, for: process)
+        XCTAssertFalse(route()?.tornDown ?? true)
+        engine.setGain(1, for: process)
+        XCTAssertTrue(route()?.tornDown ?? false, "100 % removes the route rather than passing through")
+        XCTAssertFalse(engine.isRouted(process))
+    }
+
+    func testLeasesStopTheEngineOnlyWhenTheLastSurfaceLeaves() {
+        let engine = PerAppAudioEngine(sessionFactory: { _, gain in FakeRoute(key: "x", gain: gain) })
+        engine.acquire()
+        engine.acquire()
+        engine.release()
+        engine.setGain(0.5, for: process)
+        XCTAssertTrue(engine.isRouted(process), "a second holder keeps the route alive")
+        engine.release()
+        XCTAssertFalse(engine.isRouted(process), "the last release tears it down")
+        XCTAssertTrue(engine.processes.isEmpty)
     }
 }
