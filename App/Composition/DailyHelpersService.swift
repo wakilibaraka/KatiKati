@@ -55,11 +55,12 @@ final class DailyHelpersService {
     private var batteryRule = BatteryNoticeRule()
     private var mountObserver: NSObjectProtocol?
     private let ejectPill = USBEjectPillController()
-    private var privacyTimer: Timer?
+    /// The privacy dots are on; the CoreAudio/CoreMediaIO listeners follow this and Smart Pause.
+    private var privacyDotsEnabled = false
     private let privacyDots = PrivacyDotController()
     private var reminderTimers: [LiveNoticeKind: Timer] = [:]
     /// PHN-2: the Smart Pause probe — camera/mic/focus state, only while Smart Pause is on.
-    private var wellnessTimer: Timer?
+
     /// The focus timer lives in the Edge layer, which is not part of the test target's compile list;
     /// `AppDelegate` hands the read in so this file stays buildable in both targets.
     var focusActiveProvider: () -> Bool = { false }
@@ -125,23 +126,30 @@ final class DailyHelpersService {
         deliver(.notice(kind, detail: detail))
     }
 
-    /// PHN-2 — Smart Pause's inputs. Two property reads every 2 s while the switch is on; the timer is
-    /// released the moment it is off, so a disabled helper costs nothing.
+    /// PHN-2 — Smart Pause's inputs. Read on the device events (mic or camera starting or stopping,
+    /// a new default input) rather than on a clock; no event, no wake.
     private func applyWellnessProbe() {
         guard WellnessDefaults.isEnabled(.smartPause) else {
-            wellnessTimer?.invalidate()
-            wellnessTimer = nil
             HydrationController.shared.setExternalBlockers(focusActive: false, cameraInUse: false,
                                                            microphoneInUse: false, callActive: false)
+            syncPrivacyObserver()
             return
         }
         probeWellness()
-        guard wellnessTimer == nil else { return }
-        let timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.probeWellness() }
+        syncPrivacyObserver()
+    }
+
+    /// One listener pair serves both the privacy dots and Smart Pause; it lives while either is on.
+    private func syncPrivacyObserver() {
+        let wants = privacyDotsEnabled || WellnessDefaults.isEnabled(.smartPause)
+        if wants, !PrivacyUseObserver.shared.isListening {
+            PrivacyUseObserver.shared.start { [weak self] in
+                self?.probeWellness()
+                self?.pollPrivacy()
+            }
+        } else if !wants, PrivacyUseObserver.shared.isListening {
+            PrivacyUseObserver.shared.stop()
         }
-        timer.tolerance = 0.5
-        wellnessTimer = timer
     }
 
     private func probeWellness() {
@@ -248,17 +256,9 @@ final class DailyHelpersService {
     /// shortcut: two property reads every 2 s while on, instead of per-device property listeners (which need
     /// re-registering as cameras come and go); move to listeners if the wakeups ever show in Activity Monitor.
     private func applyPrivacy(_ on: Bool) {
-        if on, privacyTimer == nil {
-            let timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
-                MainActor.assumeIsolated { self?.pollPrivacy() }
-            }
-            timer.tolerance = 0.5
-            privacyTimer = timer
-            pollPrivacy()
-        } else if !on, privacyTimer != nil {
-            privacyTimer?.invalidate(); privacyTimer = nil
-            privacyDots.hide()
-        }
+        privacyDotsEnabled = on
+        syncPrivacyObserver()
+        if on { pollPrivacy() } else { privacyDots.hide() }
     }
 
     private func pollPrivacy() {

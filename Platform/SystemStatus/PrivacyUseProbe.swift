@@ -34,6 +34,145 @@ enum PrivacyUseProbe {
     }
 }
 
+/// Push instead of poll: the default input device changing, that device starting or stopping, and a
+/// camera device starting or stopping are the only moments either probe can change. With no device
+/// event the app holds no timer, so a paused Mac is not woken to re-read the same two flags.
+@MainActor
+final class PrivacyUseObserver {
+    static let shared = PrivacyUseObserver()
+
+    private var handler: (() -> Void)?
+    private var deviceListeners: [(AudioObjectID, AudioObjectPropertyListenerBlock)] = []
+    private var cmioListeners: [(CMIOObjectID, CMIOObjectPropertyListenerBlock)] = []
+    private var hardwareListener: AudioObjectPropertyListenerBlock?
+    private var cmioHardwareListener: CMIOObjectPropertyListenerBlock?
+
+    var isListening: Bool { handler != nil }
+
+    func start(_ handler: @escaping () -> Void) {
+        self.handler = handler
+        guard hardwareListener == nil else { return }
+        let queue = DispatchQueue.main
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultInputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain)
+        let hardware: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+            Task { @MainActor in self?.attachDevice() }
+        }
+        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, queue, hardware)
+        hardwareListener = hardware
+        attachDevice()
+
+        var devicesAddress = CMIOObjectPropertyAddress(
+            mSelector: CMIOObjectPropertySelector(kCMIOHardwarePropertyDevices),
+            mScope: CMIOObjectPropertyScope(kCMIOObjectPropertyScopeGlobal),
+            mElement: CMIOObjectPropertyElement(kCMIOObjectPropertyElementMain))
+        let camera: CMIOObjectPropertyListenerBlock = { [weak self] _, _ in
+            Task { @MainActor in self?.attachCameras() }
+        }
+        CMIOObjectAddPropertyListenerBlock(CMIOObjectID(kCMIOObjectSystemObject), &devicesAddress, queue, camera)
+        cmioHardwareListener = camera
+        attachCameras()
+        handler()
+    }
+
+    /// The running flag belongs to the device, and the device can be replaced: follow the default one.
+    private func attachDevice() {
+        for (id, block) in deviceListeners {
+            var address = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyDeviceIsRunningSomewhere,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain)
+            AudioObjectRemovePropertyListenerBlock(id, &address, DispatchQueue.main, block)
+        }
+        deviceListeners = []
+        guard var address = Optional(AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultInputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain)) else { return }
+        var device = AudioObjectID(kAudioObjectUnknown)
+        var size = UInt32(MemoryLayout<AudioObjectID>.size)
+        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device) == noErr,
+              device != kAudioObjectUnknown else { handler?(); return }
+        let running: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+            Task { @MainActor in self?.handler?() }
+        }
+        AudioObjectAddPropertyListenerBlock(device, &address, DispatchQueue.main, running)
+        deviceListeners = [(device, running)]
+        handler?()
+    }
+
+    private func attachCameras() {
+        for (id, block) in cmioListeners {
+            var address = CMIOObjectPropertyAddress(
+                mSelector: CMIOObjectPropertySelector(kCMIODevicePropertyDeviceIsRunningSomewhere),
+                mScope: CMIOObjectPropertyScope(kCMIOObjectPropertyScopeGlobal),
+                mElement: CMIOObjectPropertyElement(kCMIOObjectPropertyElementMain))
+            CMIOObjectRemovePropertyListenerBlock(id, &address, DispatchQueue.main, block)
+        }
+        cmioListeners = []
+        var listAddress = CMIOObjectPropertyAddress(
+            mSelector: CMIOObjectPropertySelector(kCMIOHardwarePropertyDevices),
+            mScope: CMIOObjectPropertyScope(kCMIOObjectPropertyScopeGlobal),
+            mElement: CMIOObjectPropertyElement(kCMIOObjectPropertyElementMain))
+        var size: UInt32 = 0
+        guard CMIOObjectGetPropertyDataSize(CMIOObjectID(kCMIOObjectSystemObject), &listAddress, 0, nil, &size) == noErr, size > 0 else { handler?(); return }
+        var ids = [CMIOObjectID](repeating: 0, count: Int(size) / MemoryLayout<CMIOObjectID>.size)
+        var used: UInt32 = 0
+        guard CMIOObjectGetPropertyData(CMIOObjectID(kCMIOObjectSystemObject), &listAddress, 0, nil, size, &used, &ids) == noErr else { handler?(); return }
+        for id in ids {
+            var address = CMIOObjectPropertyAddress(
+                mSelector: CMIOObjectPropertySelector(kCMIODevicePropertyDeviceIsRunningSomewhere),
+                mScope: CMIOObjectPropertyScope(kCMIOObjectPropertyScopeGlobal),
+                mElement: CMIOObjectPropertyElement(kCMIOObjectPropertyElementMain))
+            let block: CMIOObjectPropertyListenerBlock = { [weak self] _, _ in
+                Task { @MainActor in self?.handler?() }
+            }
+            if CMIOObjectAddPropertyListenerBlock(id, &address, DispatchQueue.main, block) == noErr {
+                cmioListeners.append((id, block))
+            }
+        }
+        handler?()
+    }
+
+    func stop() {
+        handler = nil
+        for (id, block) in deviceListeners {
+            var address = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyDeviceIsRunningSomewhere,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain)
+            AudioObjectRemovePropertyListenerBlock(id, &address, DispatchQueue.main, block)
+        }
+        deviceListeners = []
+        for (id, block) in cmioListeners {
+            var address = CMIOObjectPropertyAddress(
+                mSelector: CMIOObjectPropertySelector(kCMIODevicePropertyDeviceIsRunningSomewhere),
+                mScope: CMIOObjectPropertyScope(kCMIOObjectPropertyScopeGlobal),
+                mElement: CMIOObjectPropertyElement(kCMIOObjectPropertyElementMain))
+            CMIOObjectRemovePropertyListenerBlock(id, &address, DispatchQueue.main, block)
+        }
+        cmioListeners = []
+        if let hardware = hardwareListener {
+            var address = AudioObjectPropertyAddress(
+                mSelector: kAudioHardwarePropertyDefaultInputDevice,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain)
+            AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, DispatchQueue.main, hardware)
+            hardwareListener = nil
+        }
+        if let camera = cmioHardwareListener {
+            var address = CMIOObjectPropertyAddress(
+                mSelector: CMIOObjectPropertySelector(kCMIOHardwarePropertyDevices),
+                mScope: CMIOObjectPropertyScope(kCMIOObjectPropertyScopeGlobal),
+                mElement: CMIOObjectPropertyElement(kCMIOObjectPropertyElementMain))
+            CMIOObjectRemovePropertyListenerBlock(CMIOObjectID(kCMIOObjectSystemObject), &address, DispatchQueue.main, camera)
+            cmioHardwareListener = nil
+        }
+    }
+}
+
 /// The two dots, click-through, parked beside the notch / under the top edge.
 @MainActor
 final class PrivacyDotController {
