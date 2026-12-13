@@ -98,9 +98,10 @@ final class DockDevicesFeed: ObservableObject {
         guard timer == nil else { return }
         installAudioListener()
         refresh()
-        timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refresh() }
-        }
+        // No repeating read: `system_profiler` costs the app a full second of CPU per run, and its
+        // device list only moves when a device connects, disconnects or reports a new battery level —
+        // the audio listener and the IOKit registry cover those. A view that needs a fresh list asks
+        // with `refreshIfStale`, which respects the shared cache.
     }
 
     func release() {

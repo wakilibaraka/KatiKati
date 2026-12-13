@@ -76,7 +76,7 @@ struct NotchMusicPanel: View {
                     HStack(alignment: .top, spacing: 8) {
                         VStack(alignment: .leading, spacing: 2) {
                             if showsLyrics && lyrics.mode == .lyricOnly {
-                                TimelineView(.periodic(from: .now, by: 1)) { context in
+                                TimelineView(.periodic(from: .now, by: state.isPlaying ? 1 : 3600)) { context in
                                     let elapsed = (state.progress(at: context.date) ?? 0) * (state.duration ?? 0)
                                     LyricWindow(lines: currentLyrics(state), elapsed: elapsed, presentation: lyrics,
                                                 size: compact ? 2 : 3, font: compact ? 12 : 15, activeFont: compact ? 13 : 16.5)
@@ -97,7 +97,7 @@ struct NotchMusicPanel: View {
                                 } else {
                                     // Phase 7.3: the richer variants trade the state badge for the facts the
                                     // player actually publishes (remaining time, owning app, known queue).
-                                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                                    TimelineView(.periodic(from: .now, by: state.isPlaying ? 1 : 3600)) { context in
                                         Text(verbatim: statsText(state, at: context.date))
                                             .font(.system(size: 8.5, weight: .semibold, design: .rounded).monospacedDigit())
                                             .foregroundStyle(.white.opacity(0.6))
@@ -200,8 +200,9 @@ struct NotchMusicPanel: View {
 
     @ViewBuilder
     private func progress(_ state: NowPlayingState) -> some View {
-        // TimelineView only ticks while music is showing; the bar moves without the feed's own tick.
-        TimelineView(.periodic(from: .now, by: 1)) { context in
+        // Ticks once a second only while the bar can move. A paused track draws the same fraction
+        // every second, and each tick re-laid out the open notch for nothing.
+        TimelineView(.periodic(from: .now, by: state.isPlaying ? 1 : 3600)) { context in
             let fraction = state.progress(at: context.date) ?? 0
             let duration = state.duration ?? 0
             let elapsed = fraction * duration

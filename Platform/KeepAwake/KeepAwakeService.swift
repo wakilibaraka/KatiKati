@@ -124,8 +124,9 @@ final class KeepAwakeService: ObservableObject {
             evaluate()
             return
         }
-        // A working agent keeps the fast cadence; an idle Mac checks once a minute.
-        let cadence: TimeInterval = processWorking ? 10 : 60
+        // A working agent keeps the fast cadence; an idle Mac checks every five minutes. The `ps`
+        // scan and its parse cost tens of milliseconds, which is visible in an idle sample.
+        let cadence: TimeInterval = processWorking ? 10 : 300
         guard Date().timeIntervalSince(lastScan) >= cadence else { evaluate(); return }
         lastScan = Date()
         scanning = true

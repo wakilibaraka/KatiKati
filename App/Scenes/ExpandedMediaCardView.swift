@@ -128,7 +128,10 @@ struct ExpandedMediaCardView: View {
             .allowsHitTesting(true)
         )
         .onReceive(timer) { input in
-            timelineNow = input
+            // Only publish the new second when a second is visible: the scrubber while a track plays,
+            // the wake countdown, the alarm page's countdown. With a paused player every drawn value
+            // is the same, and re-publishing only re-laid out the whole card every tick.
+            if state.isPlaying || awakeTimerActive || currentPage == 4 { timelineNow = input }
             if awakeTimerActive && quickToggles.keepAwakeOn {
                 if awakeRemainingSeconds > 1 {
                     awakeRemainingSeconds -= 1
