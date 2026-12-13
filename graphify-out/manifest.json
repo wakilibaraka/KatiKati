@@ -258,9 +258,9 @@
     "semantic_hash": "dcb577c924888cb7f03ed42e7bb0eac5"
   },
   "App/Composition/LiveActivityFeed.swift": {
-    "mtime": 1796938593.3107514,
-    "seen": 1796942777.1250072,
-    "ast_hash": "556075cbfcbdcd995dab812b7d2b8ccc",
+    "mtime": 1797193322.228189,
+    "seen": 1797193806.6129768,
+    "ast_hash": "c24057bd04751badcab1fee4e6f38884",
     "semantic_hash": ""
   },
   "App/Composition/LiveEventBannerPoster.swift": {
@@ -1008,9 +1008,9 @@
     "semantic_hash": "76901a4b3d6e8bfc6ff0eba7825639ae"
   },
   "App/Scenes/Notch/NotchMusicPanel.swift": {
-    "mtime": 1797187239.5976424,
-    "seen": 1797189419.419081,
-    "ast_hash": "1250e62d347696d6d457d1346511ccaf",
+    "mtime": 1797193732.5427861,
+    "seen": 1797193806.6132858,
+    "ast_hash": "918309a293a39c587ce350584f39f6e3",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchNotificationsPageView.swift": {
@@ -2124,9 +2124,9 @@
     "semantic_hash": ""
   },
   "Core/Support/NowPlayingService.swift": {
-    "mtime": 1797187251.0977306,
-    "seen": 1797189419.419358,
-    "ast_hash": "4e279d96d9ae1149989391e5dcfde4b1",
+    "mtime": 1797193231.557376,
+    "seen": 1797193806.613649,
+    "ast_hash": "a3bd23b3a39efbd136f3db03547c8c3c",
     "semantic_hash": ""
   },
   "Core/Support/PDFReducePlan.swift": {
@@ -2916,10 +2916,10 @@
     "semantic_hash": "704915bc0c09f0572234b903b4c8b08e"
   },
   "Platform/SystemStatus/AudioOutputSwitcher.swift": {
-    "mtime": 1795778498.195609,
-    "seen": 1796236617.653285,
-    "ast_hash": "1ab07f6d1c30fc844d9d8d9a8d59fefd",
-    "semantic_hash": "1ab07f6d1c30fc844d9d8d9a8d59fefd"
+    "mtime": 1797193203.4670458,
+    "seen": 1797193806.6139038,
+    "ast_hash": "eb99caac3744e18d9ead18cbb72c1e0f",
+    "semantic_hash": ""
   },
   "Platform/SystemStatus/BluetoothDeviceReader.swift": {
     "mtime": 1795729674.5677564,
@@ -3883,9 +3883,9 @@
     "semantic_hash": "59d6e77e603ebe9d43ca42c94dceda57"
   },
   "Tests/Unit/NowPlayingProgressTests.swift": {
-    "mtime": 1797193000.8356812,
-    "seen": 1797193090.993776,
-    "ast_hash": "256fc46c9dbc46fcaec597ec2d97d539",
+    "mtime": 1797193656.5147827,
+    "seen": 1797193806.614202,
+    "ast_hash": "bc1803691ab1f34febb154441ba9e72e",
     "semantic_hash": ""
   },
   "Tests/Unit/NowPlayingServiceTests.swift": {
@@ -9551,10 +9551,10 @@
     "semantic_hash": "60b55ec91de939689f45346aa8654383"
   },
   "App/Scenes/Edge/MenuBarCreativeHubView.swift": {
-    "mtime": 1796046882.4847145,
-    "seen": 1796236617.6520588,
-    "ast_hash": "5eaf7a530758c0dc7bcf8c27bf736c39",
-    "semantic_hash": "5eaf7a530758c0dc7bcf8c27bf736c39"
+    "mtime": 1797193206.616354,
+    "seen": 1797193806.613206,
+    "ast_hash": "d09db33a29ca254e1d80de4b9cbb3716",
+    "semantic_hash": ""
   },
   "App/Scenes/ExperimentalSettingsBlock.swift": {
     "mtime": 1796048035.4146626,
