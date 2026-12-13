@@ -93,7 +93,12 @@ final class LiveActivityFeed: ObservableObject {
         guard ticker == nil else { return }
         refresh()
         let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.refresh() }
+            Task { @MainActor in
+                // A paused player and no running clock leave nothing to recompute; the tick still
+                // exists (a surface holds it) but it must not rebuild the feed or relayout the notch.
+                guard let self, self.needsSecondTick else { return }
+                self.refresh()
+            }
         }
         // Common run-loop mode so the island keeps ticking while menus/tracking are open.
         RunLoop.main.add(t, forMode: .common)
@@ -118,6 +123,17 @@ final class LiveActivityFeed: ObservableObject {
 
     /// Whether the tick is running (diagnostics).
     var isTicking: Bool { ticker != nil }
+
+    /// True when a value in the feed moves from one second to the next: playing music (progress),
+    /// a running focus/break, a running countdown, a running stopwatch. Event countdowns move once a
+    /// day, so they arrive through `sourceChanges()`. Read straight from the controllers so the check
+    /// is cheaper than building a snapshot.
+    var needsSecondTick: Bool {
+        nowPlaying.state.isPlaying
+            || focus.model.isRunning
+            || timer.model.isRunning
+            || stopwatch.model.isRunning
+    }
 
     /// Re-read every source and republish only when resolved values change.
     func refresh() {

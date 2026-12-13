@@ -108,9 +108,24 @@ final class DockResourceFeed: ObservableObject {
     @Published private(set) var usage: [String: DockResourceUsage] = [:]
     private var gate = LiveTickGate()
     private var task: Task<Void, Never>?
+    private var observers: [NSObjectProtocol] = []
+    /// A launch or a quit needs a fresh reading now, not at the next idle wake.
+    private func rescan() {
+        guard task != nil else { return }
+        task?.cancel()
+        task = Task { await poll() }
+    }
 
     func retain() {
         guard gate.retain() else { return }
+        if observers.isEmpty {
+            let center = NSWorkspace.shared.notificationCenter
+            for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+                observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.rescan() }
+                })
+            }
+        }
         task = Task { await poll() }
     }
 
@@ -118,6 +133,8 @@ final class DockResourceFeed: ObservableObject {
         guard gate.release() else { return }
         task?.cancel()
         task = nil
+        for observer in observers { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
+        observers = []
         usage = [:]
     }
 
@@ -152,9 +169,16 @@ final class DockResourceFeed: ObservableObject {
                 next[id] = reading
             }
             if usage != next { usage = next }
+            // Only a badge is worth a scan: while no app is near a high-CPU or high-memory mark, the
+            // numbers cannot change what the chips draw, so stop reading every process table. A hot
+            // CPU badge moves every couple of seconds; a memory badge drifts over seconds, so it can
+            // be read ten times less often.
+            let hotCPU = next.values.contains { $0.highCPU }
+            let hotMemory = next.values.contains { $0.highMemory }
             previous = current
             lastTime = sample.1
-            try? await Task.sleep(for: .seconds(2))
+            // A launch or a quit calls `rescan()` at once, so the slow cadences never hide an event.
+            try? await Task.sleep(for: .seconds(hotCPU ? 2 : (hotMemory ? 10 : 60)))
         }
     }
 }

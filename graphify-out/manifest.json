@@ -258,9 +258,9 @@
     "semantic_hash": "dcb577c924888cb7f03ed42e7bb0eac5"
   },
   "App/Composition/LiveActivityFeed.swift": {
-    "mtime": 1797194094.0382614,
-    "seen": 1797194621.5902689,
-    "ast_hash": "2c2209010b5f19d7607f542877c08daa",
+    "mtime": 1797195722.1573567,
+    "seen": 1797196516.412727,
+    "ast_hash": "20b8d9ff94f6a0a28e295b0dcc020190",
     "semantic_hash": ""
   },
   "App/Composition/LiveEventBannerPoster.swift": {
@@ -348,10 +348,10 @@
     "semantic_hash": "1fea954f7433f8aae16cf8a026f0376f"
   },
   "App/Composition/ProcessMemoryReader.swift": {
-    "mtime": 1795988891.0009973,
-    "seen": 1796236617.651679,
-    "ast_hash": "9ef54b01214e29decdbe0efd2a4f12f0",
-    "semantic_hash": "9ef54b01214e29decdbe0efd2a4f12f0"
+    "mtime": 1797196132.7621555,
+    "seen": 1797196516.412745,
+    "ast_hash": "a78733e63e5a1d8eb93afa4ae69af29d",
+    "semantic_hash": ""
   },
   "App/Composition/RecentlyClosedStore.swift": {
     "mtime": 1795096068.1891367,
