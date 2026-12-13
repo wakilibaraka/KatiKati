@@ -61,9 +61,10 @@
     {"label": "Right lane"},
     {"label": "Readings in Settings"},
     {"label": "Groups & Profiles"},
-    {"label": "Open Thaw Settings"},
+    {"label": "Open Thaw Settings", "captions": ["Thaw needs Accessibility, and Menu Bar Layout Access on macOS 27."]},
     {"label": "External apps"},
-    {"label": "Show hidden items"},
+    {"label": "Grant Thaw permissions", "captions": ["Sends Thaw's permission request. Thaw needs Accessibility, and Menu Bar Layout Access on macOS 27."]},
+    {"label": "Toggle hidden items", "captions": ["Shows or hides the items Thaw keeps hidden."]},
     {"label": "Install Thaw", "captions": ["Hiding and revealing items needs the Thaw app."]}
   ],
   "statusAudioDrives": [

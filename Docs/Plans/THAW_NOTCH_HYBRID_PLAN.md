@@ -315,7 +315,7 @@ gains `("MenuBarThawSettingsBlock.swift",)` and the regenerated
 | TH-1 | done | this file, audit from `/tmp/Thaw-ref` at `main` |
 | TH-2 | done | `Core/Support/NotchExclusionGeometry.swift`, `Tests/Unit/NotchExclusionGeometryTests.swift` (15 tests) |
 | TH-2 wiring | done | `MenuBarLaneProbe` + `MenuBarSystemItem.apply()` gate (no metric item is created without a usable lane); `NotchPanelController.exclusionZone`; live readout on the page |
-| TH-3a | done | `Core/Support/MenuBarThawPlan.swift`, `Tests/Unit/MenuBarThawPlanTests.swift` (10 tests) |
+| TH-3a | done, then trimmed 2026-12-12 | `Core/Support/MenuBarThawPlan.swift`, `Tests/Unit/MenuBarThawPlanTests.swift` (5 tests). The section / group / profile / reveal / rehide / Zen model shipped with no reader and was deleted; only the notch clearance remains. |
 | TH-3b | done | `Platform/Thaw/ThawBridge.swift`, `Tests/Unit/ThawBridgeTests.swift` (4 tests) |
 | TH-3c | deferred by this plan | item-moving engine; no code written |
 | TH-4 | done | `SettingsTab.menuBar` retitled "Menu Bar & Thaw" + search terms, `MenuBarThawSettingsBlock.swift`, `Scripts/generate_settings_search.py` route, regenerated `Resources/SettingsSearchContent.json`, `SettingsSearchIndex` terms |
@@ -362,7 +362,8 @@ Not verified in this pass, and why:
   than 28 pt. This machine has one display, a 2560 × 1664 built-in panel, and its right lane is
   725 pt at every clearance the slider allows (24…48); no setting can produce that state here.
 - **Hot-plug** and the display-change re-check need a second display; none was attached.
-- The **Thaw-installed** card (Groups & Profiles + Show hidden items) needs Thaw, which is absent.
+- The **Thaw-installed** card (Groups & Profiles + the hidden-items row, then labelled **Show hidden
+  items**) needs Thaw, which is absent.
 
 ### Follow-up slices (2026-12-10, after the push)
 
@@ -379,9 +380,10 @@ Not verified in this pass, and why:
 
 - **A refused action says so.** The bridge checks that macOS resolves the URL to Thaw before
   opening it. If macOS cannot route or open the URL, the row shows "Thaw did not answer. Open Thaw
-  once, then try again." A successful open means macOS accepted the hand-off, not that Thaw
-  confirmed the action. While the page is open, it checks Thaw's availability every two seconds,
-  so installing or removing the bundle updates the card even if no app starts or quits.
+  once, then try again."   A successful open means macOS accepted the hand-off, not that Thaw
+  confirmed the action; the row then says so and points at Thaw's permissions. While the page is
+  open, the app listens for Thaw's launch and quit notifications and for the app becoming active,
+  so installing or removing the bundle updates the card without a timer.
 - **The card is "External apps".** Thaw owns hidden menu bar items; Wijeti can own the desktop. When
   any KatiKati surface is delegated, the card states that the menu bar stays with KatiKati, and it
   refreshes on `.surfaceDelegationChanged` and `com.wijeti.bridge.changed`. The Thaw rows never write
@@ -404,7 +406,7 @@ None of the five frozen files was touched.
 
 - no Thaw → **Install Thaw**;
 - a stand-in that answers to `com.stonerl.Thaw` but does not claim `thaw://` → the card redraws to
-  **Show hidden items** with Settings left open, the press shows the refused note, no system URL
+  **Toggle hidden items** with Settings left open, the press shows the refused note, no system URL
   alert appears and the stand-in receives nothing;
 - remove the stand-in → **Install Thaw** returns, still without reopening Settings;
 - a stand-in that also claims `thaw://` → the same press delivers exactly
@@ -416,7 +418,11 @@ registers only that path, and in `finally` stops only processes from this bundle
 and deletes only this run's stand-ins, and checks that no `thaw://` handler or `com.stonerl.Thaw`
 bundle remains. It writes no preference: the page is opened with `DOCK_OPEN_SETTINGS=menuBar` for
 the launched process only. It refuses to run when a real Thaw or another `thaw://` handler is
-present, because a second bundle with the same identifier would fight over the scheme.
+present, because a second bundle with the same identifier would fight over the scheme; quit Thaw
+and pass `--hide-real-thaw` to set the real bundle aside for the run and register it again after.
+
+`--real` runs the opposite way: it needs the installed Thaw, presses the row, and compares the menu
+bar before, after and after a second press. It proves visible change, not just URL delivery.
 
 ### Live check with the official Thaw 3.0.0 (2026-12-12)
 
@@ -434,10 +440,75 @@ Tested the installed KatiKati 0.18.0 build against Thaw 3.0.0 from the official 
 - Real Thaw needs first-run onboarding (Accessibility, and Menu Bar Layout Access on macOS 27). It
   also applied a default layout on first launch and hid items before KatiKati was involved. The
   stand-in needed none of this and changed nothing on screen; it only proved URL delivery.
-- Thaw's action is a toggle with its own rehide, so KatiKati's fixed label **Show hidden items**
-  reveals for a time and the second press hides. One press sent while the installer was replacing
+- Thaw's action is a toggle with its own rehide. At the time the label said **Show hidden items**;
+  it is now **Toggle hidden items**, with a note that names both outcomes. One press sent while the installer was replacing
   the app returned accepted but produced no visible change; after the install finished, every press
   toggled correctly.
+
+### Follow-ups after the official Thaw test (2026-12-13)
+
+- **Accepted is not changed.** A successful press now shows "Sent to Thaw. If the menu bar does not
+  change, check Thaw's permissions." The row cannot see the bar itself: Thaw owns those items and
+  Thaw's `get` needs its allow-list and signature. The permission note under **Open Thaw Settings**
+  names Accessibility and Menu Bar Layout Access on macOS 27.
+- **No polling.** Launch and quit notifications plus app activation replace the two-second check.
+- **The stand-in check runs on a Thaw machine.** `--hide-real-thaw` unregisters the real bundle only
+  while the check runs, then registers it again. It refuses if Thaw is still running.
+- **The permissions note has a row.** **Grant Thaw permissions** sits above **Toggle hidden items**
+  and sends `thaw://authorize`, so the sentence "check Thaw's permissions" is no longer advice
+  without an action. Its help names the two permissions; both strings are in all 12 locales and the
+  regenerated search index carries the label and the help.
+- **Real-Thaw check.** `Scripts/live_check_thaw.py --real` presses the row against the installed app
+  and compares menu bar pixels. It needs the items to start hidden; a rehide that fires before the
+  capture will read as no change.
+- **The row's help is searchable.** The help sentence moved out of the state-dependent note into a
+  direct note, so the search index carries it.
+- **Wrong-handler refusal is tested.** `ThawBridge.perform` takes its handler resolver as a parameter,
+  and tests cover no handler, a foreign handler and a matching handler.
+- The install-time permission limits of Thaw itself are unchanged: onboarding, layout access and
+  rehide are still Thaw's settings, not KatiKati's.
+
+### Follow-up batch (2026-12-12)
+
+Eleven follow-ups from the review after the official Thaw test. What was done, and what the machine
+could not do:
+
+1. **`--real` and `--hide-real-thaw` were not run.** Both need a quiet desktop: `--real` stops the
+   KatiKati instance it is given, and `--hide-real-thaw` needs Thaw quit. KatiKati and Thaw were both
+   running, so neither check ran and neither app was stopped. Run them by hand:
+   `python3 Scripts/live_check_thaw.py --app /Applications/KatiKati.app --real` with KatiKati quit,
+   and the stand-in flow with `--hide-real-thaw` with Thaw quit.
+2. **Grant Thaw permissions** row: done (see the entry above).
+3. **The gate now agrees with the geometry in a test.** `MenuBarMetricGateTests` gained a case that
+   builds a notched 1512 pt display whose right lane is 6 pt, asserts the lane does not fit a 28 pt
+   item, and asserts the gate then removes the items and reports `isBlockedByLane`. The live no-room
+   state still needs a narrow display; this machine's right lane is 725 pt at every clearance.
+4. **A change detector without Screen Recording: not available.** `Scripts/live_check_thaw.py
+   --bar-items` lists the on-screen windows that touch the menu bar band. On this macOS 27 machine
+   the bar is **one** Window Server window (`layer=24`, 1710 × 38) plus Thaw's own overlay
+   (`layer=24`, 1710 × 43); the individual status items are not windows. A revealed or hidden item
+   therefore changes no window this API can see, so the "check Thaw's permissions" note stays. Since
+   Recording would be the alternative, the hedge is the honest answer.
+5. **The "Sent to Thaw" note expires.** It clears itself after 8 s, so a note about one press never
+   reads as the current state.
+6. **The card names Thaw's version.** `ThawBridge.version()` reads `CFBundleShortVersionString` from
+   the installed bundle, and the card shows "Version 3.0.0" under the settings row. A test pins the
+   read and the missing-version case.
+7. **Toggle hidden items is in the menu bar icon's right-click menu** while Thaw is installed, so the
+   toggle does not need the Settings window. The rows arrive through `MenuBarHubHooks` closures
+   because `StatusMenuController` is also compiled into the test target, which has no `Platform/`.
+8. **The unread model is gone.** Sections, groups, profiles, reveal triggers, rehide policy and Zen
+   were deleted from `MenuBarThawSettings` and their types and tests with them: the page never drew
+   them and no engine read them. A blob written by the old model still loads, and a test pins that.
+9. **CHANGELOG entry** added under Unreleased.
+10. **The action list was already pinned** by `ThawBridgeTests.testEveryDocumentedActionHasTheDocumentedURL`
+    (set equality over all seven cases). Nothing new was needed.
+11. **Shared helpers.** `Scripts/live_check_support.py` now holds `run`, `wait_until` and
+    `compile_swift`; `live_check_thaw.py` uses them, so a helper rebuild only happens when its Swift
+    text changes.
+
+Checks in this batch: `xcodebuild test` for the three suites, `check_localization.py`,
+`generate_settings_search.py --check`, `check_debug_switches.py`, `check_input_hygiene.py`.
 
 ### Honesty pass (2026-12-10, after review)
 

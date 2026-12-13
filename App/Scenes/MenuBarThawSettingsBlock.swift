@@ -14,8 +14,9 @@ import SwiftUI
 /// with the status items. When Thaw is missing the page offers the install, and no row pretends to
 /// have done something (`ThawBridge.perform` fails closed and returns `false`).
 ///
-/// It follows `Docs/SETTINGS.md`: cards only, one row type, no page-made insets. Only Thaw
-/// availability is checked on an interval, because installation can change without an app launch.
+/// It follows `Docs/SETTINGS.md`: cards only, one row type, no page-made insets. Thaw availability
+/// is asked when the page appears, when macOS launches or quits Thaw, and when the app becomes
+/// active. Nothing polls.
 struct MenuBarThawSettingsBlock: View {
     @State private var plan = MenuBarThawStore().load()
     @State private var availability: ThawAvailability = .notInstalled
@@ -25,8 +26,14 @@ struct MenuBarThawSettingsBlock: View {
     /// A `thaw://` action that came back refused. Without this the row did nothing at all: the
     /// bridge fails closed and returns `false`, and the page threw that answer away.
     @State private var failedAction: ThawAction?
+    /// A `thaw://` action that macOS accepted. Acceptance is not proof that the menu bar changed:
+    /// Thaw can be installed but lack permissions, so the row then says where to look.
+    @State private var acceptedAction: ThawAction?
     /// Whether Wijeti owns any surface, so the card can say who keeps the menu bar.
     @State private var wijetiOwnsASurface = false
+    /// Thaw's own version, read with its availability. Shown beside the settings link so a user on an
+    /// older Thaw, or a support report, says which app the rows act on.
+    @State private var thawVersion: String?
 
     private var store: MenuBarThawStore { MenuBarThawStore() }
 
@@ -36,8 +43,13 @@ struct MenuBarThawSettingsBlock: View {
             .onAppear {
                 refreshWijeti()
                 refreshLane()
+                refreshThaw()
             }
-            .task { await watchThawAvailability() }
+            .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { thawEvent($0) }
+            .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { thawEvent($0) }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                refreshThaw()
+            }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
                 refreshLane()
             }
@@ -49,6 +61,14 @@ struct MenuBarThawSettingsBlock: View {
             }
             .onReceive(DistributedNotificationCenter.default().publisher(for: BridgeContract.wijetiChanged)) { _ in
                 refreshWijeti()
+            }
+            // A note about one press must not outlive it: "Sent to Thaw" clears itself, so the row
+            // never claims that a press from minutes ago is still the current state.
+            .task(id: acceptedAction) {
+                guard acceptedAction != nil else { return }
+                try? await Task.sleep(for: .seconds(8))
+                guard !Task.isCancelled else { return }
+                acceptedAction = nil
             }
         if availability.isInstalled {
             installedCards
@@ -101,11 +121,17 @@ struct MenuBarThawSettingsBlock: View {
             // them instead of growing a second copy that could disagree (Docs/SETTINGS.md rule 6).
             SettingsButtonRow(
                 Text("Open Thaw Settings"),
-                note: failedAction == .openSettings
-                    ? Text("Thaw did not answer. Open Thaw once, then try again.")
-                    : nil
+                note: Text("Thaw needs Accessibility, and Menu Bar Layout Access on macOS 27.")
             ) {
                 perform(.openSettings)
+            }
+            if failedAction == .openSettings {
+                SettingsNote(Text("Thaw did not answer. Open Thaw once, then try again."))
+            }
+            if let thawVersion {
+                // `Text(verbatim:)`: the number is already formatted, so the search index must not
+                // take "Version %@" for a row of its own.
+                SettingsNote(Text(verbatim: String(format: String(localized: "Version %@"), thawVersion)))
             }
         }
 
@@ -117,13 +143,29 @@ struct MenuBarThawSettingsBlock: View {
                 ? Text("The menu bar stays with KatiKati while Wijeti owns the desktop.")
                 : nil
         ) {
+            // The toggle below needs Thaw's permissions before it can change anything, so the
+            // request sits above it: the note that tells the user to check permissions now has a
+            // row that asks for them.
             SettingsButtonRow(
-                Text("Show hidden items"),
-                note: failedAction == .toggleHidden
-                    ? Text("Thaw did not answer. Open Thaw once, then try again.")
-                    : nil
+                Text("Grant Thaw permissions"),
+                note: Text("Sends Thaw's permission request. Thaw needs Accessibility, and Menu Bar Layout Access on macOS 27.")
+            ) {
+                perform(.authorize)
+            }
+            if failedAction == .authorize {
+                SettingsNote(Text("Thaw did not answer. Open Thaw once, then try again."))
+            }
+            SettingsDivider()
+            SettingsButtonRow(
+                Text("Toggle hidden items"),
+                note: Text("Shows or hides the items Thaw keeps hidden.")
             ) {
                 perform(.toggleHidden)
+            }
+            if failedAction == .toggleHidden {
+                SettingsNote(Text("Thaw did not answer. Open Thaw once, then try again."))
+            } else if acceptedAction == .toggleHidden {
+                SettingsNote(Text("Sent to Thaw. If the menu bar does not change, check Thaw's permissions."))
             }
         }
     }
@@ -151,8 +193,10 @@ struct MenuBarThawSettingsBlock: View {
     /// A refused URL (Thaw not installed any more, its URI switch off, or the app died as the URL
     /// arrived) now leaves a note on the row instead of a button that appears to do nothing.
     private func perform(_ action: ThawAction) {
-        failedAction = ThawBridge.perform(action) ? nil : action
-        if failedAction != nil { availability = ThawBridge.availability() }
+        let sent = ThawBridge.perform(action)
+        failedAction = sent ? nil : action
+        acceptedAction = sent && action == .toggleHidden ? action : nil
+        if !sent { availability = ThawBridge.availability() }
     }
 
     private func laneText(_ width: String) -> some View {
@@ -166,22 +210,21 @@ struct MenuBarThawSettingsBlock: View {
         refreshLane()
     }
 
-    /// Install and removal do not require a process to start or quit. Check just this bundle
-    /// while the page is mounted; SwiftUI cancels the task when the card leaves the view.
-    @MainActor
-    private func watchThawAvailability() async {
-        while !Task.isCancelled {
-            let current = ThawBridge.availability()
-            if current != availability {
-                availability = current
-                failedAction = nil
-            }
-            do {
-                try await Task.sleep(for: .seconds(2))
-            } catch {
-                return
-            }
+    /// Install and removal do not require the page to reopen: watch the app notifications and the
+    /// page's own appearance instead of polling the bundle on a timer.
+    private func thawEvent(_ note: Notification) {
+        let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+        if app?.bundleIdentifier == ThawBridge.bundleIdentifier { refreshThaw() }
+    }
+
+    private func refreshThaw() {
+        let current = ThawBridge.availability()
+        if current != availability {
+            availability = current
+            failedAction = nil
+            acceptedAction = nil
         }
+        thawVersion = current.isInstalled ? ThawBridge.version() : nil
     }
 
     /// Any surface handed to Wijeti means the desktop is not ours; the menu bar still is.

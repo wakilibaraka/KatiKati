@@ -453,7 +453,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 guard let id = QuickToggleID(rawValue: token) else { return }
                 QuickToggleEngine.shared.perform(id)
             },
-            refreshToggleStates: { QuickToggleEngine.shared.refresh() }
+            refreshToggleStates: { QuickToggleEngine.shared.refresh() },
+            thawIsInstalled: { ThawBridge.availability().isInstalled },
+            toggleThawHiddenItems: { ThawBridge.perform(.toggleHidden) }
         ),
         taskbarHeader: { [weak self] menu in
             guard let self else { return [] }

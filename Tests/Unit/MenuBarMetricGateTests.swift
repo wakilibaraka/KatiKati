@@ -65,6 +65,49 @@ final class MenuBarMetricGateTests: XCTestCase {
                                                    isDeferredByIsland: false))
     }
 
+    /// The two pure files agree on the no-room case. A 1512 pt display with a 160 pt cutout and a 48 pt
+    /// clearance leaves a 6 pt right lane, which is narrower than the app's own 28 pt item; the gate
+    /// must then remove the items and say why.
+    func testANarrowDisplayLeavesNoLaneAndTheGateRemovesTheItems() {
+        func input(applicationMenuMaxX: CGFloat, statusClusterMinX: CGFloat) -> NotchExclusionInput {
+            NotchExclusionInput(
+                screenFrame: CGRect(x: 0, y: 0, width: 1512, height: 982),
+                safeAreaTop: 32,
+                auxiliaryLeftWidth: 676,
+                auxiliaryRightWidth: 676,
+                menuBarHeight: 32,
+                applicationMenuMaxX: applicationMenuMaxX,
+                statusClusterMinX: statusClusterMinX,
+                islandSize: CGSize(width: 160, height: 32),
+                clearance: 48)
+        }
+
+        // The front app's menus run past the notch, so the left lane is unusable, and the right lane
+        // is 884…890 — 6 pt, narrower than the app's own 28 pt item. No lane, so the gate removes.
+        let narrow = NotchExclusionGeometry.zone(input(applicationMenuMaxX: 900, statusClusterMinX: 890))
+        XCTAssertTrue(narrow.applicationMenuWrapsPastNotch)
+        XCTAssertNil(narrow.lane(fitting: 28), "6 pt of lane cannot hold a 28 pt item")
+
+        let plan = MenuBarMetricGate.plan(
+            isMasterOn: true, laneFits: narrow.lane(fitting: 28) != nil, islandIsOpen: false,
+            enabled: enabled, existing: both)
+        XCTAssertEqual(plan.remove, both)
+        XCTAssertTrue(plan.isBlockedByLane)
+
+        // The same bar with short app menus still has the left lane, so the items stay: a slot on
+        // one side is enough, and the gate must not call this a blocked display.
+        let leftOnly = NotchExclusionGeometry.zone(input(applicationMenuMaxX: 300, statusClusterMinX: 890))
+        XCTAssertNotNil(leftOnly.lane(fitting: 28))
+        XCTAssertEqual(
+            MenuBarMetricGate.plan(isMasterOn: true, laneFits: leftOnly.lane(fitting: 28) != nil,
+                                   islandIsOpen: false, enabled: enabled, existing: both).remove,
+            [])
+
+        // And a bar with room to the right of the notch keeps the items.
+        let roomy = NotchExclusionGeometry.zone(input(applicationMenuMaxX: 300, statusClusterMinX: 1400))
+        XCTAssertNotNil(roomy.lane(fitting: 28))
+    }
+
     func testOrderIsStableSoTwoIdenticalMomentsCompareEqual() {
         XCTAssertEqual(
             MenuBarMetricGate.plan(isMasterOn: true, laneFits: false, islandIsOpen: false,

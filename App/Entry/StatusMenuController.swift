@@ -106,6 +106,11 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         var toggleState: @MainActor (String) -> Bool = { _ in false }
         var performToggle: @MainActor (String) -> Void = { _ in }
         var refreshToggleStates: @MainActor () -> Void = {}
+        /// Thaw's hidden-items toggle, shown in the right-click menu while Thaw is installed. The
+        /// bridge lives in `Platform/Thaw`, which the test target does not compile, so the two calls
+        /// arrive as closures; the default means the row simply does not exist.
+        var thawIsInstalled: @MainActor () -> Bool = { false }
+        var toggleThawHiddenItems: @MainActor () -> Void = {}
     }
     private let menuBarHub: MenuBarHubHooks
     /// The strip background menu's hub-style header. Injected because `DockMenuChrome` lives in
@@ -301,6 +306,14 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         let about = NSMenuItem(title: String(localized: "About KatiKati"), action: #selector(showAboutFromMenu), keyEquivalent: "")
         about.target = self
         menuBarContextMenu.addItem(about)
+        // Thaw owns the hidden items, so the row exists only while it is installed. The same label
+        // as the Settings row, because it is the same action.
+        if menuBarHub.thawIsInstalled() {
+            let thawItem = NSMenuItem(title: String(localized: "Toggle hidden items"),
+                                      action: #selector(toggleThawHiddenItems), keyEquivalent: "")
+            thawItem.target = self
+            menuBarContextMenu.addItem(thawItem)
+        }
         if let version = settingsCoordinator.pendingUpdateVersion {
             let update = NSMenuItem(title: String(format: String(localized: "Install %@…"), version),
                                     action: #selector(installPendingUpdate), keyEquivalent: "")
@@ -312,6 +325,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         let quitItem = NSMenuItem(title: String(localized: "Quit KatiKati"), action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         menuBarContextMenu.addItem(quitItem)
+    }
+
+    @objc private func toggleThawHiddenItems() {
+        menuBarHub.toggleThawHiddenItems()
     }
 
     @objc private func performMenuBarRightClickToggle(_ sender: NSMenuItem) {

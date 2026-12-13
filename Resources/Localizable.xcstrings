@@ -242772,79 +242772,464 @@
         }
       }
     },
-    "Show hidden items": {
+    "Toggle hidden items": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ausgeblendete Elemente zeigen"
+            "value": "Ausgeblendete Elemente umschalten"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show hidden items"
+            "value": "Toggle hidden items"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar elementos ocultos"
+            "value": "Alternar elementos ocultos"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar elementos ocultos"
+            "value": "Alternar elementos ocultos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afficher les éléments masqués"
+            "value": "Basculer les éléments masqués"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostra elementi nascosti"
+            "value": "Alterna elementi nascosti"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "隠れた項目を表示"
+            "value": "隠れた項目の表示を切り替える"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "숨긴 항목 표시"
+            "value": "숨긴 항목 표시 전환"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar itens ocultos"
+            "value": "Alternar itens ocultos"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mostrar itens ocultos"
+            "value": "Alternar itens ocultos"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "显示隐藏的菜单项"
+            "value": "切换隐藏的菜单项"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "顯示隱藏的選單項目"
+            "value": "切換隱藏的選單項目"
+          }
+        }
+      }
+    },
+    "Grant Thaw permissions": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw-Berechtigungen erteilen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grant Thaw permissions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conceder permisos a Thaw"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conceder permisos a Thaw"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser Thaw"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concedi permessi a Thaw"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw に権限を許可"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw 권한 허용"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conceder permissões ao Thaw"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conceder permissões ao Thaw"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "授予 Thaw 权限"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "授予 Thaw 權限"
+          }
+        }
+      }
+    },
+    "Sends Thaw's permission request. Thaw needs Accessibility, and Menu Bar Layout Access on macOS 27.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendet Thaws Berechtigungsanfrage. Thaw benötigt Bedienungshilfen und unter macOS 27 Zugriff auf das Menüleisten-Layout."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sends Thaw's permission request. Thaw needs Accessibility, and Menu Bar Layout Access on macOS 27."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía la solicitud de permisos de Thaw. Thaw necesita Accesibilidad y, en macOS 27, acceso a la disposición de la barra de menús."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía la solicitud de permisos de Thaw. Thaw necesita Accesibilidad y, en macOS 27, acceso a la disposición de la barra de menús."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoie la demande d’autorisation de Thaw. Thaw a besoin de l’accessibilité et, sur macOS 27, de l’accès à la disposition de la barre des menus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia la richiesta di permessi di Thaw. Thaw richiede Accessibilità e, su macOS 27, l’accesso al layout della barra dei menu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw の権限リクエストを送信します。Thaw にはアクセシビリティと、macOS 27 ではメニューバーレイアウトへのアクセスが必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw의 권한 요청을 보냅니다. Thaw에는 손쉬운 사용과 macOS 27의 메뉴 막대 레이아웃 접근 권한이 필요합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envia o pedido de permissões do Thaw. O Thaw precisa de Acessibilidade e, no macOS 27, de acesso ao layout da barra de menus."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envia o pedido de permissões do Thaw. O Thaw precisa de Acessibilidade e, no macOS 27, de acesso à disposição da barra de menus."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送 Thaw 的权限请求。Thaw 需要辅助功能权限，macOS 27 上还需要菜单栏布局访问权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傳送 Thaw 的權限要求。Thaw 需要輔助使用權限，macOS 27 上還需要選單列佈局存取權限。"
+          }
+        }
+      }
+    },
+    "Shows or hides the items Thaw keeps hidden.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt die von Thaw ausgeblendeten Elemente an oder blendet sie aus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows or hides the items Thaw keeps hidden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra u oculta los elementos que Thaw mantiene ocultos."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra u oculta los elementos que Thaw mantiene ocultos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche ou masque les éléments masqués par Thaw."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra o nasconde gli elementi che Thaw tiene nascosti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw が隠している項目を表示または非表示にします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw가 숨긴 항목을 표시하거나 숨깁니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra ou oculta os itens que o Thaw mantém ocultos."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra ou oculta os itens que o Thaw mantém ocultos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示或隐藏 Thaw 保持隐藏的菜单项。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示或隱藏 Thaw 保持隱藏的選單項目。"
+          }
+        }
+      }
+    },
+    "Thaw needs Accessibility, and Menu Bar Layout Access on macOS 27.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw benötigt Bedienungshilfen und unter macOS 27 Zugriff auf das Menüleisten-Layout."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw needs Accessibility, and Menu Bar Layout Access on macOS 27."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw necesita Accesibilidad y, en macOS 27, acceso a la disposición de la barra de menús."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw necesita Accesibilidad y, en macOS 27, acceso a la disposición de la barra de menús."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw a besoin de l’accessibilité et, sur macOS 27, de l’accès à la disposition de la barre des menus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw richiede Accessibilità e, su macOS 27, l’accesso al layout della barra dei menu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw にはアクセシビリティと、macOS 27 ではメニューバーレイアウトへのアクセスが必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw에는 손쉬운 사용과 macOS 27의 메뉴 막대 레이아웃 접근 권한이 필요합니다."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Thaw precisa de Acessibilidade e, no macOS 27, de acesso ao layout da barra de menus."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Thaw precisa de Acessibilidade e, no macOS 27, de acesso à disposição da barra de menus."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw 需要辅助功能权限，macOS 27 上还需要菜单栏布局访问权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw 需要輔助使用權限，macOS 27 上還需要選單列佈局存取權限。"
+          }
+        }
+      }
+    },
+    "Sent to Thaw. If the menu bar does not change, check Thaw's permissions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An Thaw gesendet. Wenn sich die Menüleiste nicht ändert, prüfe die Berechtigungen von Thaw."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent to Thaw. If the menu bar does not change, check Thaw's permissions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado a Thaw. Si la barra de menús no cambia, revisa los permisos de Thaw."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado a Thaw. Si la barra de menús no cambia, revisa los permisos de Thaw."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyé à Thaw. Si la barre des menus ne change pas, vérifiez les autorisations de Thaw."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inviato a Thaw. Se la barra dei menu non cambia, controlla i permessi di Thaw."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw に送信しました。メニューバーが変わらない場合は、Thaw の権限を確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw로 보냈습니다. 메뉴 막대가 바뀌지 않으면 Thaw의 권한을 확인하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado ao Thaw. Se a barra de menus não mudar, verifique as permissões do Thaw."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado para o Thaw. Se a barra de menus não mudar, verifique as permissões do Thaw."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已发送给 Thaw。如果菜单栏没有变化，请检查 Thaw 的权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已傳送給 Thaw。如果選單列沒有變化，請檢查 Thaw 的權限。"
           }
         }
       }
@@ -246239,307 +246624,1310 @@
     "Smart Home: Cozy": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Smart Home: Gemütlich" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Smart Home: Cozy" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Acogedor" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Acogedor" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Maison connectée : Cosy" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Casa smart: Accogliente" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "スマートホーム: くつろぎ" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "스마트 홈: 아늑함" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Aconchego" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Aconchego" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "智能家居：温馨" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "智慧家庭：溫馨" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Home: Gemütlich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Home: Cozy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa inteligente: Acogedor"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa inteligente: Acogedor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maison connectée : Cosy"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa smart: Accogliente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートホーム: くつろぎ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스마트 홈: 아늑함"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa Inteligente: Aconchego"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa Inteligente: Aconchego"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能家居：温馨"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智慧家庭：溫馨"
+          }
+        }
       }
     },
     "Smart Home: Movie": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Smart Home: Kino" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Smart Home: Movie" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Cine" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Cine" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Maison connectée : Cinéma" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Casa smart: Film" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "スマートホーム: 映画" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "스마트 홈: 영화" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Filme" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Filme" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "智能家居：影院" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "智慧家庭：劇院" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Home: Kino"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Home: Movie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa inteligente: Cine"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa inteligente: Cine"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maison connectée : Cinéma"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa smart: Film"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートホーム: 映画"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스마트 홈: 영화"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa Inteligente: Filme"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa Inteligente: Filme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能家居：影院"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智慧家庭：劇院"
+          }
+        }
       }
     },
     "Smart Home: Night": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Smart Home: Nacht" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Smart Home: Night" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Noche" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Noche" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Maison connectée : Nuit" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Casa smart: Notte" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "スマートホーム: ナイト" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "스마트 홈: 밤" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Noite" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Noite" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "智能家居：夜间" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "智慧家庭：夜間" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Home: Nacht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Home: Night"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa inteligente: Noche"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa inteligente: Noche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maison connectée : Nuit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa smart: Notte"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートホーム: ナイト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스마트 홈: 밤"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa Inteligente: Noite"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa Inteligente: Noite"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能家居：夜间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智慧家庭：夜間"
+          }
+        }
       }
     },
     "Smart Home: All Off": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Smart Home: Alles aus" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Smart Home: All Off" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Todo apagado" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Casa inteligente: Todo apagado" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Maison connectée : Tout éteindre" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Casa smart: Tutto spento" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "スマートホーム: すべてオフ" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "스마트 홈: 모두 끄기" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Desligar Tudo" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Casa Inteligente: Desligar Tudo" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "智能家居：全部关闭" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "智慧家庭：全部關閉" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Home: Alles aus"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Home: All Off"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa inteligente: Todo apagado"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa inteligente: Todo apagado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maison connectée : Tout éteindre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa smart: Tutto spento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートホーム: すべてオフ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스마트 홈: 모두 끄기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa Inteligente: Desligar Tudo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Casa Inteligente: Desligar Tudo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智能家居：全部关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "智慧家庭：全部關閉"
+          }
+        }
       }
     },
     "Pill Tap Action": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Tipp-Aktion der Kapsel" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Pill Tap Action" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Acción al pulsar la píldora" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Acción al presionar la píldora" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Action au clic sur la pilule" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Azione tocco pillola" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "ピルのタップ操作" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "알약 탭 동작" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Ação ao tocar na pílula" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Ação ao tocar na cápsula" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "胶囊点击操作" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "膠囊點擊操作" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipp-Aktion der Kapsel"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pill Tap Action"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acción al pulsar la píldora"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acción al presionar la píldora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action au clic sur la pilule"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azione tocco pillola"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ピルのタップ操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알약 탭 동작"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ação ao tocar na pílula"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ação ao tocar na cápsula"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胶囊点击操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "膠囊點擊操作"
+          }
+        }
       }
     },
     "Toggle Primary Light": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Hauptlicht umschalten" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Toggle Primary Light" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Alternar luz principal" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Alternar luz principal" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Basculer la lumière principale" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Attiva/disattiva luce principale" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "メインライトを切り替え" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "주 조명 전환" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Alternar luz principal" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Alternar luz principal" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "切换主灯" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "切換主燈" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauptlicht umschalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle Primary Light"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternar luz principal"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternar luz principal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basculer la lumière principale"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva/disattiva luce principale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メインライトを切り替え"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "주 조명 전환"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternar luz principal"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternar luz principal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换主灯"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切換主燈"
+          }
+        }
       }
     },
     "Run Cozy Scene": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Szene „Gemütlich“ starten" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Run Cozy Scene" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Activar escena Acogedor" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Activar escena Acogedor" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Lancer la scène Cosy" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Avvia scena Accogliente" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "くつろぎシーンを実行" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "아늑함 모드 실행" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Executar cena Aconchego" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Executar cena Aconchego" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "运行温馨场景" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "執行溫馨場景" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szene „Gemütlich“ starten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run Cozy Scene"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar escena Acogedor"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar escena Acogedor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lancer la scène Cosy"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvia scena Accogliente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "くつろぎシーンを実行"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아늑함 모드 실행"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executar cena Aconchego"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Executar cena Aconchego"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行温馨场景"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "執行溫馨場景"
+          }
+        }
       }
     },
     "Open Home Page": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Home-Seite öffnen" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Open Home Page" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Abrir página de inicio" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Abrir página de inicio" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Ouvrir la page Maison" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Apri pagina Casa" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "ホームページを開く" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "홈 페이지 열기" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Abrir página Casa" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Abrir página Casa" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "打开家居页面" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "打開家居頁面" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home-Seite öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Home Page"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir página de inicio"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir página de inicio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir la page Maison"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri pagina Casa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームページを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈 페이지 열기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir página Casa"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir página Casa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开家居页面"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打開家居頁面"
+          }
+        }
       }
     },
     "Levels": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Etagen" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Levels" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Niveles" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Niveles" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Niveaux" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Piani" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "フロア" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "층" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Andares" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Pisos" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "楼层" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "樓層" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levels"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveles"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveaux"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piani"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フロア"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "층"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andares"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pisos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "楼层"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "樓層"
+          }
+        }
       }
     },
     "Add Level": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Etage hinzufügen" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Add Level" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Añadir nivel" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Agregar nivel" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Ajouter un niveau" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Aggiungi piano" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "フロアを追加" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "층 추가" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Adicionar andar" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Adicionar piso" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "添加楼层" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "新增樓層" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etage hinzufügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Level"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir nivel"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agregar nivel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un niveau"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi piano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フロアを追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "층 추가"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar andar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar piso"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加楼层"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增樓層"
+          }
+        }
       }
     },
     "Remove Level": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Etage entfernen" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Remove Level" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Quitar nivel" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Quitar nivel" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Supprimer le niveau" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Rimuovi piano" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "フロアを削除" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "층 삭제" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Remover andar" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Remover piso" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "移除楼层" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "移除樓層" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etage entfernen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove Level"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar nivel"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar nivel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le niveau"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi piano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フロアを削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "층 삭제"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover andar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover piso"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除楼层"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除樓層"
+          }
+        }
       }
     },
     "Level %lld": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Etage %lld" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Level %lld" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Nivel %lld" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Nivel %lld" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Niveau %lld" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Piano %lld" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "フロア %lld" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "%lld층" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Andar %lld" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Piso %lld" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "第 %lld 层" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "第 %lld 層" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etage %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivel %lld"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nivel %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niveau %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piano %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フロア %lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld층"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andar %lld"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piso %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 层"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld 層"
+          }
+        }
       }
     },
     "Level Name": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Etagenname" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Level Name" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Nombre del nivel" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Nombre del nivel" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Nom du niveau" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Nome del piano" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "フロア名" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "층 이름" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Nome do andar" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Nome do piso" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "楼层名称" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "樓層名稱" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etagenname"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level Name"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del nivel"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del nivel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom du niveau"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome del piano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "フロア名"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "층 이름"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome do andar"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome do piso"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "楼层名称"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "樓層名稱"
+          }
+        }
       }
     },
     "Energy": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Energie" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Energy" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Energía" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Energía" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Énergie" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Energia" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "エネルギー" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "에너지" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Energia" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Energia" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "能耗" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "能耗" } }
-      }
-    },
-    "Today": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Heute" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Today" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Hoy" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Hoy" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Aujourd’hui" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Oggi" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "今日" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "오늘" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Hoje" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Hoje" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "今天" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "今天" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energie"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energía"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energía"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Énergie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エネルギー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에너지"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energia"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energia"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "能耗"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "能耗"
+          }
+        }
       }
     },
     "Last 7 Days": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Letzte 7 Tage" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Last 7 Days" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Últimos 7 días" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Últimos 7 días" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "7 derniers jours" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Ultimi 7 giorni" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "過去7日間" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "최근 7일" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Últimos 7 dias" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Últimos 7 dias" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "最近 7 天" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "最近 7 天" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte 7 Tage"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 7 Days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos 7 días"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos 7 días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 derniers jours"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultimi 7 giorni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去7日間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최근 7일"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos 7 dias"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Últimos 7 dias"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 7 天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 7 天"
+          }
+        }
       }
     },
     "Estimated from rated wattage": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Geschätzt aus der Nennleistung" } },
-        "en": { "stringUnit": { "state": "translated", "value": "Estimated from rated wattage" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Estimado a partir de la potencia nominal" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Estimado a partir de la potencia nominal" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Estimé d’après la puissance nominale" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Stimato dalla potenza nominale" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "定格消費電力からの推定" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "정격 전력 기준 추정치" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Estimado pela potência nominal" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Estimado pela potência nominal" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "按额定功率估算" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "按額定功率估算" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschätzt aus der Nennleistung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated from rated wattage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimado a partir de la potencia nominal"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimado a partir de la potencia nominal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimé d’après la puissance nominale"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimato dalla potenza nominale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "定格消費電力からの推定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정격 전력 기준 추정치"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimado pela potência nominal"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimado pela potência nominal"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按额定功率估算"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按額定功率估算"
+          }
+        }
       }
     },
     "No usage recorded yet": {
       "extractionState": "manual",
       "localizations": {
-        "de": { "stringUnit": { "state": "translated", "value": "Noch keine Nutzung erfasst" } },
-        "en": { "stringUnit": { "state": "translated", "value": "No usage recorded yet" } },
-        "es": { "stringUnit": { "state": "translated", "value": "Aún no hay uso registrado" } },
-        "es-419": { "stringUnit": { "state": "translated", "value": "Aún no hay uso registrado" } },
-        "fr": { "stringUnit": { "state": "translated", "value": "Aucune utilisation enregistrée" } },
-        "it": { "stringUnit": { "state": "translated", "value": "Nessun utilizzo registrato" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "使用履歴はまだありません" } },
-        "ko": { "stringUnit": { "state": "translated", "value": "아직 기록된 사용량이 없습니다" } },
-        "pt-BR": { "stringUnit": { "state": "translated", "value": "Nenhum uso registrado ainda" } },
-        "pt-PT": { "stringUnit": { "state": "translated", "value": "Ainda sem utilização registada" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "尚无使用记录" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "尚無使用記錄" } }
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Nutzung erfasst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No usage recorded yet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay uso registrado"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay uso registrado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune utilisation enregistrée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun utilizzo registrato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用履歴はまだありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 기록된 사용량이 없습니다"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenhum uso registrado ainda"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda sem utilização registada"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚无使用记录"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尚無使用記錄"
+          }
+        }
       }
     }
   },

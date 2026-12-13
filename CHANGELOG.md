@@ -4,6 +4,12 @@ All notable changes to KatiKati are documented in this file.
 
 ## [Unreleased]
 
+### Added — Menu Bar & Thaw
+
+- The **External apps** card asks Thaw for its permissions: **Grant Thaw permissions** sends `thaw://authorize`, so the note that said to check them now has a button. The card also names the Thaw version it found, and the "Sent to Thaw" note clears itself after a few seconds instead of staying on the row.
+- The menu bar icon's right-click menu has **Toggle hidden items** while Thaw is installed, so hiding and revealing no longer needs the Settings window. The Settings row is now named **Toggle hidden items** too; it was **Show hidden items**, which was only half the truth.
+- Settings › Menu Bar & Thaw dropped the section, group, profile, reveal, rehide and Zen state that shipped with no reader. The notch clearance stays, because the lane readout and the item gate read it.
+
 ### Added — SideDeck Vivid
 
 - The Side Deck ships a new appearance preset, **Vivid**, and it is the default. Every page gets its own accent — weather amber, Windows cobalt, notifications coral, downloads emerald, storage indigo, dashboard violet — carried by the panel wash, the header capsule, the rail's selection plates and every card, in light and dark. Settings › Side Deck › **Style** switches back to **Classic**, which restores the previous deck exactly (no tints at all). Geometry, Dock clearance and the glass ladder are unchanged.
