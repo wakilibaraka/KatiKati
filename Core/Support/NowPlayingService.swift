@@ -361,6 +361,16 @@ public final class NowPlayingService: ObservableObject {
         refresh()
     }
     
+    /// A write that changes nothing must not wake SwiftUI: MediaRemote sends a now-playing change about
+    /// once a second even while a player is paused, and an equal assignment republishes every surface.
+    private func publish(_ next: NowPlayingState) {
+        let changed = state != next
+        if changed { state = next }
+        if ProcessInfo.processInfo.environment["KATI_TRACE_NOWPLAYING"] != nil {
+            FileHandle.standardError.write(Data((changed ? "nowplaying publish\n" : "nowplaying skip\n").utf8))
+        }
+    }
+
     public func refresh() {
         // First resolve the active playing application PID if possible
         if let getPID = mrGetPID {
@@ -479,8 +489,8 @@ public final class NowPlayingService: ObservableObject {
                 getIsPlaying(DispatchQueue.main) { [weak self] isAppPlaying in
                     guard let self else { return }
                     let playing = isAppPlaying || rate > 0.0
-                    self.playerAccess = .readable
-                    self.state = NowPlayingState(
+                    if self.playerAccess != .readable { self.playerAccess = .readable }
+                    self.publish(NowPlayingState(
                         isPlaying: playing,
                         title: title,
                         artist: artist,
@@ -492,12 +502,12 @@ public final class NowPlayingService: ObservableObject {
                         elapsedAsOf: elapsedAsOf,
                         rate: rate > 0.0 ? rate : (playing ? 1.0 : 0.0),
                         artworkData: artworkData
-                    )
+                    ))
                 }
             } else {
                 let playing = rate > 0.0
-                self.playerAccess = .readable
-                self.state = NowPlayingState(
+                if self.playerAccess != .readable { self.playerAccess = .readable }
+                self.publish(NowPlayingState(
                     isPlaying: playing,
                     title: title,
                     artist: artist,
@@ -509,7 +519,7 @@ public final class NowPlayingService: ObservableObject {
                     elapsedAsOf: elapsedAsOf,
                     rate: rate,
                     artworkData: artworkData
-                )
+                ))
             }
         }
     }
