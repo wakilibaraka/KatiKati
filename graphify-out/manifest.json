@@ -258,9 +258,9 @@
     "semantic_hash": "dcb577c924888cb7f03ed42e7bb0eac5"
   },
   "App/Composition/LiveActivityFeed.swift": {
-    "mtime": 1797195722.1573567,
-    "seen": 1797196516.412727,
-    "ast_hash": "20b8d9ff94f6a0a28e295b0dcc020190",
+    "mtime": 1797198904.8738909,
+    "seen": 1797199210.984769,
+    "ast_hash": "df1ae8ab99feb766d63d03f350372e2e",
     "semantic_hash": ""
   },
   "App/Composition/LiveEventBannerPoster.swift": {
@@ -2904,10 +2904,10 @@
     "semantic_hash": "bab520b736a2e8c7e700c951e69de7f6"
   },
   "Platform/SystemMonitor/SystemMonitorController.swift": {
-    "mtime": 1797196989.0066903,
-    "seen": 1797198327.54427,
-    "ast_hash": "9ea27c1ad9b2a5791a1b3ca9312657fb",
-    "semantic_hash": "9ea27c1ad9b2a5791a1b3ca9312657fb"
+    "mtime": 1797198645.466529,
+    "seen": 1797199210.985754,
+    "ast_hash": "fa1fde08c61f655685ce1aa0b6ad07f8",
+    "semantic_hash": ""
   },
   "Platform/SystemMonitor/SystemMonitorSampler.swift": {
     "mtime": 1795779224.9354308,
@@ -7109,9 +7109,9 @@
     "semantic_hash": "f845b850d2dedb161babf36945cbf6fc"
   },
   "Platform/KeepAwake/KeepAwakeService.swift": {
-    "mtime": 1797197669.1140454,
-    "seen": 1797198327.544211,
-    "ast_hash": "81afa5ebd42b07ab37f28f792f107b29",
+    "mtime": 1797198638.9443436,
+    "seen": 1797199210.985724,
+    "ast_hash": "6d7da56478cf49bedb20363fc6faf0eb",
     "semantic_hash": ""
   },
   "Tests/Unit/AgentProcessScanTests.swift": {
