@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import Foundation
 
 /// Drives the System monitor flyout. Lazy and ref-counted like `SystemStatusService`: the 1 s timer exists only
@@ -16,6 +17,11 @@ final class SystemMonitorController: ObservableObject {
     private var currentInterval: TimeInterval = 1
     private(set) var holders = 0
     var isSampling: Bool { timer != nil }
+    /// A short chain after a real signal, never a standing pulse: a few one-second samples let a
+    /// moving number settle, then the controller sleeps until the next signal.
+    private var remainingBurst = 0
+    private var signals: [NSObjectProtocol] = []
+    private var notchObserver: AnyCancellable?
     private var lastCPU: CPUTicks?
     private var lastNet: NetCounters?
     private var lastDisk: DiskCounters?
@@ -25,29 +31,59 @@ final class SystemMonitorController: ObservableObject {
 
     func acquire() {
         holders += 1
-        guard timer == nil else { return }
+        guard holders == 1 else { return }
+        installSignals()
         lastCPU = SystemMonitorSampler.cpuTicks()
         lastNet = SystemMonitorSampler.network()
         lastDisk = SystemMonitorSampler.diskCounters()
         lastTime = Date()
         ticksSinceDiskStat = Self.diskStatIntervalTicks
         refresh()
-        schedule(interval: currentInterval)
+        kick()
     }
 
-    /// OW-2: the cadence is decided per tick, so a game going full screen (or Low Power Mode turning on)
-    /// slows the sampler without a restart, and leaving it brings the 1 s cadence straight back.
-    private func schedule(interval: TimeInterval) {
-        currentInterval = interval
+    /// The real moments when a displayed number can move: an app appears, goes away or comes to the
+    /// front, a display changes, the Mac wakes, or the notch opens and closes. Between them a static
+    /// screen is not worth a wake.
+    private func installSignals() {
+        guard signals.isEmpty else { return }
+        let workspace = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification,
+                     NSWorkspace.didActivateApplicationNotification, NSWorkspace.didWakeNotification] {
+            signals.append(workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.kick() }
+            })
+        }
+        signals.append(NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.kick() }
+        })
+        notchObserver = LiveActivityFeed.shared.$isNotchExpanded
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.kick() }
+    }
+
+    /// A signal: sample now, then keep a one-second chain for a short burst so a moving number is
+    /// drawn live. When the burst ends the controller sleeps — no standing timer.
+    func kick() {
+        guard holders > 0 else { return }
+        remainingBurst = 3
+        refresh()
+        if timer == nil { arm() }
+    }
+
+    private func arm() {
         timer?.invalidate()
-        let next = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
+        let next = Timer.scheduledTimer(withTimeInterval: currentInterval, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
-        next.tolerance = min(0.2, interval * 0.1)
+        next.tolerance = min(0.2, currentInterval * 0.1)
         timer = next
     }
 
     private func tick() {
+        timer = nil
         refresh()
         let decision = TelemetryPollingPolicy.decision(
             isFullscreenGame: TelemetryEnvironment.isFullscreenGame(),
@@ -55,8 +91,10 @@ final class SystemMonitorController: ObservableObject {
         )
         isThrottled = decision.isThrottled
         if let interval = decision.interval, abs(interval - currentInterval) > 0.05 {
-            schedule(interval: interval)
+            currentInterval = interval
         }
+        remainingBurst -= 1
+        if remainingBurst > 0 { arm() }
     }
 
     func release() {
@@ -64,6 +102,11 @@ final class SystemMonitorController: ObservableObject {
         guard holders == 0 else { return }
         timer?.invalidate()
         timer = nil
+        remainingBurst = 0
+        for signal in signals { NSWorkspace.shared.notificationCenter.removeObserver(signal) }
+        signals = []
+        notchObserver?.cancel()
+        notchObserver = nil
     }
 
     private func refresh() {

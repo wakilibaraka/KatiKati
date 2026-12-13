@@ -74,9 +74,7 @@ final class KeepAwakeService: ObservableObject {
             let installed = LidSleepGuard.isInstalled()
             Task { @MainActor in KeepAwakeService.shared.lidGuardInstalled = installed }
         }
-        timer = Timer.scheduledTimer(withTimeInterval: 10, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.tick() }
-        }
+        schedule(after: 10)
         tick()
     }
 
@@ -114,22 +112,40 @@ final class KeepAwakeService: ObservableObject {
         }
     }
 
+    /// One-shot, re-armed by the work it just did: ten seconds only while an agent is working, five
+    /// minutes on an idle Mac. A standing ten-second pulse was a wake of its own.
+    private func schedule(after delay: TimeInterval) {
+        timer?.invalidate()
+        let next = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+        next.tolerance = min(5, delay * 0.1)
+        timer = next
+    }
+
     private func tick() {
-        guard !scanning else { return }
+        let next = step()
+        guard timer != nil || next > 0 else { return }
+        schedule(after: next)
+    }
+
+    /// One pass; returns the delay before the next one.
+    private func step() -> TimeInterval {
+        guard !scanning else { return 10 }
         // Feature off: no process to look for, and no reason to spawn `ps` every ten seconds.
         guard agentsEnabled else {
-            guard processWorking || !agents.isEmpty else { evaluate(); return }
+            guard processWorking || !agents.isEmpty else { return 300 }
             processWorking = false
             agents = []
             evaluate()
-            return
+            return 300
         }
         // A working agent keeps the fast cadence; an idle Mac checks every five minutes. The `ps`
         // scan and its parse cost tens of milliseconds, which is visible in an idle sample. A skipped
         // tick does nothing at all: `evaluate()` reads IOKit, and repeating it every ten seconds for
         // an unchanged decision was a steady wake of its own.
         let cadence: TimeInterval = processWorking ? 10 : 300
-        guard Date().timeIntervalSince(lastScan) >= cadence else { return }
+        guard Date().timeIntervalSince(lastScan) >= cadence else { return cadence }
         lastScan = Date()
         scanning = true
         let extra = customAgentNames
@@ -148,6 +164,7 @@ final class KeepAwakeService: ObservableObject {
                 self.evaluate()
             }
         }
+        return cadence
     }
 
     private func evaluate() {
