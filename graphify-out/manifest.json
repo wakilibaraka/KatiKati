@@ -2904,9 +2904,9 @@
     "semantic_hash": "bab520b736a2e8c7e700c951e69de7f6"
   },
   "Platform/SystemMonitor/SystemMonitorController.swift": {
-    "mtime": 1797198645.466529,
-    "seen": 1797199210.985754,
-    "ast_hash": "fa1fde08c61f655685ce1aa0b6ad07f8",
+    "mtime": 1797200012.9815767,
+    "seen": 1797200335.2762308,
+    "ast_hash": "2757c51371973bf1d97e3927bb43a01d",
     "semantic_hash": ""
   },
   "Platform/SystemMonitor/SystemMonitorSampler.swift": {
@@ -7109,9 +7109,9 @@
     "semantic_hash": "f845b850d2dedb161babf36945cbf6fc"
   },
   "Platform/KeepAwake/KeepAwakeService.swift": {
-    "mtime": 1797198638.9443436,
-    "seen": 1797199210.985724,
-    "ast_hash": "6d7da56478cf49bedb20363fc6faf0eb",
+    "mtime": 1797199339.3798168,
+    "seen": 1797200335.276206,
+    "ast_hash": "f2666c5544169163f2698c257f200cc9",
     "semantic_hash": ""
   },
   "Tests/Unit/AgentProcessScanTests.swift": {
