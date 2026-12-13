@@ -258,9 +258,9 @@
     "semantic_hash": "dcb577c924888cb7f03ed42e7bb0eac5"
   },
   "App/Composition/LiveActivityFeed.swift": {
-    "mtime": 1797193322.228189,
-    "seen": 1797193806.6129768,
-    "ast_hash": "c24057bd04751badcab1fee4e6f38884",
+    "mtime": 1797194094.0382614,
+    "seen": 1797194621.5902689,
+    "ast_hash": "2c2209010b5f19d7607f542877c08daa",
     "semantic_hash": ""
   },
   "App/Composition/LiveEventBannerPoster.swift": {
@@ -2118,9 +2118,9 @@
     "semantic_hash": "aef755f40139179205bb50ab33d07693"
   },
   "Core/Support/NowPlayingProgress.swift": {
-    "mtime": 1797192896.2811868,
-    "seen": 1797193090.993353,
-    "ast_hash": "125e057b0863f1fa32d28e304ba026c4",
+    "mtime": 1797194048.1856964,
+    "seen": 1797194621.591063,
+    "ast_hash": "492d524f8a761740533672dfe4d70c4f",
     "semantic_hash": ""
   },
   "Core/Support/NowPlayingService.swift": {
@@ -3883,9 +3883,9 @@
     "semantic_hash": "59d6e77e603ebe9d43ca42c94dceda57"
   },
   "Tests/Unit/NowPlayingProgressTests.swift": {
-    "mtime": 1797193656.5147827,
-    "seen": 1797193806.614202,
-    "ast_hash": "bc1803691ab1f34febb154441ba9e72e",
+    "mtime": 1797194116.0644753,
+    "seen": 1797194621.591754,
+    "ast_hash": "6a4f0fd7b3fcbf3ed65cb7d0d368be82",
     "semantic_hash": ""
   },
   "Tests/Unit/NowPlayingServiceTests.swift": {
