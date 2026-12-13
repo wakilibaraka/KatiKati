@@ -48,6 +48,10 @@ final class KeepAwakeService: ObservableObject {
     private var processWorking = false
     private var previousCPU: [Int: Double] = [:]
     private var timer: Timer?
+    /// When the last `ps` scan ran. The 10 s timer is a clock, not a scan rate: a full process scan
+    /// every 10 s was the app's entire idle CPU cost, and nothing needs a fresh answer that often
+    /// while no agent is working.
+    private var lastScan = Date.distantPast
     private var scanning = false
     private var lidEngaged = false
     private var lidGeneration: UInt64 = 0
@@ -112,6 +116,18 @@ final class KeepAwakeService: ObservableObject {
 
     private func tick() {
         guard !scanning else { return }
+        // Feature off: no process to look for, and no reason to spawn `ps` every ten seconds.
+        guard agentsEnabled else {
+            guard processWorking || !agents.isEmpty else { evaluate(); return }
+            processWorking = false
+            agents = []
+            evaluate()
+            return
+        }
+        // A working agent keeps the fast cadence; an idle Mac checks once a minute.
+        let cadence: TimeInterval = processWorking ? 10 : 60
+        guard Date().timeIntervalSince(lastScan) >= cadence else { evaluate(); return }
+        lastScan = Date()
         scanning = true
         let extra = customAgentNames
         let before = previousCPU

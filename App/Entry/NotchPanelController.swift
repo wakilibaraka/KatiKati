@@ -32,7 +32,9 @@ final class NotchPanelController: LiveEventSink {
     /// 60 Hz poll of `NSEvent.mouseLocation`, alive only while the pointer is near the notch or the
     /// notch is open (the `StripPointerTracker` pattern). Resident global mouse monitors are banned by
     /// the project rules (they route every system mouse event through this process).
-    private var hoverTimer: Timer?
+    /// Mouse-moved monitors, not a timer: a still pointer leaves the notch alone, so an open notch
+    /// with nothing playing costs no wake-ups. A 60 Hz poll here was the app's idle CPU cost.
+    private var hoverMonitors: [Any] = []
     private var tickWork: DispatchWorkItem?
     private var scheduledTickDeadline: Date?
     private var defaultsCoalesceWork: DispatchWorkItem?
@@ -388,19 +390,22 @@ final class NotchPanelController: LiveEventSink {
     // MARK: hover
 
     private func startHoverPolling() {
-        guard hoverTimer == nil else { return }
-        let timer = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] _ in
+        guard hoverMonitors.isEmpty else { return }
+        let types: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged, .rightMouseDragged]
+        if let local = NSEvent.addLocalMonitorForEvents(matching: types) { [weak self] event in
+            self?.evaluateHover()
+            return event
+        }, let global = NSEvent.addGlobalMonitorForEvents(matching: types, handler: { [weak self] _ in
             MainActor.assumeIsolated { self?.evaluateHover() }
+        }) {
+            hoverMonitors = [local, global]
         }
-        timer.tolerance = 0.004
-        RunLoop.main.add(timer, forMode: .common)
-        hoverTimer = timer
         evaluateHover()
     }
 
     private func stopHoverPolling() {
-        hoverTimer?.invalidate()
-        hoverTimer = nil
+        for monitor in hoverMonitors { NSEvent.removeMonitor(monitor) }
+        hoverMonitors = []
     }
 
     private func evaluateHover(now: Date = Date()) {

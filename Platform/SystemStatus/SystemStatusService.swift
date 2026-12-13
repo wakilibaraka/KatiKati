@@ -332,7 +332,10 @@ private final class SharedWiFiMonitor {
                 DispatchQueue.main.async { MainActor.assumeIsolated { SharedWiFiMonitor.shared.refresh() } }
             }
             client.delegate = bridge
-            for event in [CWEventType.powerDidChange, .ssidDidChange, .linkDidChange, .linkQualityDidChange] {
+            // Signal strength alone is not worth a wake-up: `linkQualityDidChange` fires on every RSSI
+            // wiggle, and each refresh builds a `CWWiFiClient` read on the utility queue. The SSID and
+            // link events still cover connect, roam and drop.
+            for event in [CWEventType.powerDidChange, .ssidDidChange, .linkDidChange] {
                 try? client.startMonitoringEvent(with: event)
             }
             wifiClient = client
