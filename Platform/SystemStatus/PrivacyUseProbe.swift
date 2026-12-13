@@ -7,15 +7,37 @@ import CoreMediaIO
 // helper is on.
 
 enum PrivacyUseProbe {
+    /// Every device that can record. A recorder may pick a device that is not the system default (a
+    /// Bluetooth headset next to the built-in mic), so asking only the default missed real sessions.
+    static func inputDeviceIDs() -> [AudioObjectID] {
+        var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDevices,
+                                                 mScope: kAudioObjectPropertyScopeGlobal,
+                                                 mElement: kAudioObjectPropertyElementMain)
+        var size: UInt32 = 0
+        guard AudioObjectGetPropertyDataSize(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size) == noErr, size > 0 else { return [] }
+        var ids = [AudioObjectID](repeating: 0, count: Int(size) / MemoryLayout<AudioObjectID>.size)
+        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &ids) == noErr else { return [] }
+        return ids.filter { device in
+            var streamsAddress = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyStreamConfiguration,
+                                                            mScope: kAudioObjectPropertyScopeInput,
+                                                            mElement: kAudioObjectPropertyElementMain)
+            var streamsSize: UInt32 = 0
+            guard AudioObjectGetPropertyDataSize(device, &streamsAddress, 0, nil, &streamsSize) == noErr, streamsSize > 0 else { return false }
+            let buffer = UnsafeMutableRawPointer.allocate(byteCount: Int(streamsSize), alignment: MemoryLayout<AudioBufferList>.alignment)
+            defer { buffer.deallocate() }
+            guard AudioObjectGetPropertyData(device, &streamsAddress, 0, nil, &streamsSize, buffer) == noErr else { return false }
+            let list = UnsafeMutableAudioBufferListPointer(buffer.assumingMemoryBound(to: AudioBufferList.self))
+            return list.contains { $0.mNumberChannels > 0 }
+        }
+    }
+
     static func microphoneInUse() -> Bool {
-        var address = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultInputDevice, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
-        var device = AudioObjectID(kAudioObjectUnknown)
-        var size = UInt32(MemoryLayout<AudioObjectID>.size)
-        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device) == noErr, device != kAudioObjectUnknown else { return false }
-        var running: UInt32 = 0
-        size = UInt32(MemoryLayout<UInt32>.size)
-        var runningAddress = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyDeviceIsRunningSomewhere, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
-        return AudioObjectGetPropertyData(device, &runningAddress, 0, nil, &size, &running) == noErr && running != 0
+        inputDeviceIDs().contains { device in
+            var running: UInt32 = 0
+            var size = UInt32(MemoryLayout<UInt32>.size)
+            var runningAddress = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyDeviceIsRunningSomewhere, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+            return AudioObjectGetPropertyData(device, &runningAddress, 0, nil, &size, &running) == noErr && running != 0
+        }
     }
 
     static func cameraInUse() -> Bool {
@@ -34,6 +56,16 @@ enum PrivacyUseProbe {
     }
 }
 
+/// Runtime trace for the privacy path, off unless `KATI_TRACE_PRIVACY` is set. It exists so the
+/// listener path can be checked against a real microphone instead of being assumed to work.
+enum PrivacyTrace {
+    static let enabled = ProcessInfo.processInfo.environment["KATI_TRACE_PRIVACY"] != nil
+    static func log(_ text: String) {
+        guard enabled else { return }
+        FileHandle.standardError.write(Data((text + "\n").utf8))
+    }
+}
+
 /// Push instead of poll: the default input device changing, that device starting or stopping, and a
 /// camera device starting or stopping are the only moments either probe can change. With no device
 /// event the app holds no timer, so a paused Mac is not woken to re-read the same two flags.
@@ -44,24 +76,27 @@ final class PrivacyUseObserver {
     private var handler: (() -> Void)?
     private var deviceListeners: [(AudioObjectID, AudioObjectPropertyListenerBlock)] = []
     private var cmioListeners: [(CMIOObjectID, CMIOObjectPropertyListenerBlock)] = []
-    private var hardwareListener: AudioObjectPropertyListenerBlock?
+    private var hardwareListeners: [(AudioObjectPropertySelector, AudioObjectPropertyListenerBlock)] = []
     private var cmioHardwareListener: CMIOObjectPropertyListenerBlock?
 
     var isListening: Bool { handler != nil }
 
     func start(_ handler: @escaping () -> Void) {
         self.handler = handler
-        guard hardwareListener == nil else { return }
+        guard hardwareListeners.isEmpty else { return }
         let queue = DispatchQueue.main
-        var address = AudioObjectPropertyAddress(
-            mSelector: kAudioHardwarePropertyDefaultInputDevice,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain)
-        let hardware: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
-            Task { @MainActor in self?.attachDevice() }
+        // The device list changes (a headset arrives) and the default input changes (the user switches).
+        for selector in [kAudioHardwarePropertyDevices, kAudioHardwarePropertyDefaultInputDevice] {
+            var address = AudioObjectPropertyAddress(
+                mSelector: selector,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain)
+            let hardware: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+                Task { @MainActor in self?.attachDevice() }
+            }
+            AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, queue, hardware)
+            hardwareListeners.append((selector, hardware))
         }
-        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, queue, hardware)
-        hardwareListener = hardware
         attachDevice()
 
         var devicesAddress = CMIOObjectPropertyAddress(
@@ -77,7 +112,7 @@ final class PrivacyUseObserver {
         handler()
     }
 
-    /// The running flag belongs to the device, and the device can be replaced: follow the default one.
+    /// The running flag belongs to each device, and devices come and go: follow every input device.
     private func attachDevice() {
         for (id, block) in deviceListeners {
             var address = AudioObjectPropertyAddress(
@@ -87,19 +122,18 @@ final class PrivacyUseObserver {
             AudioObjectRemovePropertyListenerBlock(id, &address, DispatchQueue.main, block)
         }
         deviceListeners = []
-        guard var address = Optional(AudioObjectPropertyAddress(
-            mSelector: kAudioHardwarePropertyDefaultInputDevice,
-            mScope: kAudioObjectPropertyScopeGlobal,
-            mElement: kAudioObjectPropertyElementMain)) else { return }
-        var device = AudioObjectID(kAudioObjectUnknown)
-        var size = UInt32(MemoryLayout<AudioObjectID>.size)
-        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device) == noErr,
-              device != kAudioObjectUnknown else { handler?(); return }
-        let running: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
-            Task { @MainActor in self?.handler?() }
+        for device in PrivacyUseProbe.inputDeviceIDs() {
+            var address = AudioObjectPropertyAddress(
+                mSelector: kAudioDevicePropertyDeviceIsRunningSomewhere,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain)
+            let running: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+                Task { @MainActor in self?.handler?() }
+            }
+            if AudioObjectAddPropertyListenerBlock(device, &address, DispatchQueue.main, running) == noErr {
+                deviceListeners.append((device, running))
+            }
         }
-        AudioObjectAddPropertyListenerBlock(device, &address, DispatchQueue.main, running)
-        deviceListeners = [(device, running)]
         handler?()
     }
 
@@ -154,14 +188,14 @@ final class PrivacyUseObserver {
             CMIOObjectRemovePropertyListenerBlock(id, &address, DispatchQueue.main, block)
         }
         cmioListeners = []
-        if let hardware = hardwareListener {
+        for (selector, hardware) in hardwareListeners {
             var address = AudioObjectPropertyAddress(
-                mSelector: kAudioHardwarePropertyDefaultInputDevice,
+                mSelector: selector,
                 mScope: kAudioObjectPropertyScopeGlobal,
                 mElement: kAudioObjectPropertyElementMain)
             AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, DispatchQueue.main, hardware)
-            hardwareListener = nil
         }
+        hardwareListeners = []
         if let camera = cmioHardwareListener {
             var address = CMIOObjectPropertyAddress(
                 mSelector: CMIOObjectPropertySelector(kCMIOHardwarePropertyDevices),
@@ -200,6 +234,7 @@ final class PrivacyDotController {
             panel.setFrameOrigin(NSPoint(x: screen.frame.midX + 110, y: screen.frame.maxY - size.height - 4))
         }
         panel.orderFrontRegardless()
+        PrivacyTrace.log("privacy dot shown camera=\(dots.camera) mic=\(dots.microphone) frame=\(panel.frame)")
     }
 
     func hide() { panel?.orderOut(nil); panel = nil; shown = nil }

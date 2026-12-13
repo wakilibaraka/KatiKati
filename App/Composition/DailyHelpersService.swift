@@ -143,22 +143,28 @@ final class DailyHelpersService {
     private func syncPrivacyObserver() {
         let wants = privacyDotsEnabled || WellnessDefaults.isEnabled(.smartPause)
         if wants, !PrivacyUseObserver.shared.isListening {
+            PrivacyTrace.log("privacy observer start")
             PrivacyUseObserver.shared.start { [weak self] in
+                PrivacyTrace.log("privacy event mic=\(PrivacyUseProbe.microphoneInUse()) camera=\(PrivacyUseProbe.cameraInUse())")
                 self?.probeWellness()
                 self?.pollPrivacy()
             }
         } else if !wants, PrivacyUseObserver.shared.isListening {
+            PrivacyTrace.log("privacy observer stop")
             PrivacyUseObserver.shared.stop()
         }
     }
 
     private func probeWellness() {
+        let camera = PrivacyUseProbe.cameraInUse()
+        let microphone = PrivacyUseProbe.microphoneInUse()
         HydrationController.shared.setExternalBlockers(
             focusActive: focusActiveProvider(),
-            cameraInUse: PrivacyUseProbe.cameraInUse(),
-            microphoneInUse: PrivacyUseProbe.microphoneInUse(),
+            cameraInUse: camera,
+            microphoneInUse: microphone,
             callActive: false
         )
+        PrivacyTrace.log("wellness mic=\(microphone) camera=\(camera) paused=\(HydrationController.shared.blockers.any)")
     }
 
     // MARK: 36d — hide from screen capture

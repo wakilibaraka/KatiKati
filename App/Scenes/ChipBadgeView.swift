@@ -1093,11 +1093,11 @@ struct DockResourceMarks: View {
         Color.clear.frame(width: size, height: size)
             .overlay(alignment: .bottomLeading) {
                 if reading?.highCPU == true {
-                    TimelineView(.animation(minimumInterval: 1.0 / 15, paused: reduceMotion)) { context in
-                        Image(systemName: "fan.fill")
-                            .rotationEffect(.degrees(reduceMotion ? 0 : (context.date.timeIntervalSinceReferenceDate * 210).truncatingRemainder(dividingBy: 360)))
-                    }
-                    .modifier(DockResourceBadge(size: size, tint: .orange))
+                    // A spin, not a redraw: `TimelineView(.animation)` re-ran this chip's body fifteen
+                    // times a second for as long as one app sat over the CPU mark. A repeating rotation
+                    // is animated by the render server, so the body runs once.
+                    SpinningFanMark()
+                        .modifier(DockResourceBadge(size: size, tint: .orange))
                     .accessibilityLabel("High CPU use")
                 }
             }
@@ -1120,6 +1120,19 @@ struct DockResourceMarks: View {
             .allowsHitTesting(false)
             .onAppear { feed.retain() }
             .onDisappear { feed.release() }
+    }
+}
+
+/// A fan that spins without redrawing: the render server runs the repeating rotation, so a hot
+/// neighbour app no longer costs this app a SwiftUI body per frame.
+private struct SpinningFanMark: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var spinning = false
+    var body: some View {
+        Image(systemName: "fan.fill")
+            .rotationEffect(.degrees(spinning ? 360 : 0))
+            .animation(reduceMotion ? nil : .linear(duration: 1.6).repeatForever(autoreverses: false), value: spinning)
+            .onAppear { spinning = true }
     }
 }
 
