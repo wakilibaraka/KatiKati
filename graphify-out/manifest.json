@@ -996,9 +996,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchHomeView.swift": {
-    "mtime": 1797187261.3010948,
-    "seen": 1797189419.4190779,
-    "ast_hash": "fe2100898ff2c14b8e1b94139493c389",
+    "mtime": 1797197188.3775744,
+    "seen": 1797198327.5422459,
+    "ast_hash": "05bf61fe01f19a8b31bd549696643e59",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchMirrorPageView.swift": {
@@ -1008,9 +1008,9 @@
     "semantic_hash": "76901a4b3d6e8bfc6ff0eba7825639ae"
   },
   "App/Scenes/Notch/NotchMusicPanel.swift": {
-    "mtime": 1797193732.5427861,
-    "seen": 1797193806.6132858,
-    "ast_hash": "918309a293a39c587ce350584f39f6e3",
+    "mtime": 1797198058.5900078,
+    "seen": 1797198327.5422568,
+    "ast_hash": "1ed2c68f0ea6cafb9aded9fe08dac753",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchNotificationsPageView.swift": {
@@ -2904,8 +2904,8 @@
     "semantic_hash": "bab520b736a2e8c7e700c951e69de7f6"
   },
   "Platform/SystemMonitor/SystemMonitorController.swift": {
-    "mtime": 1795443415.1136272,
-    "seen": 1796236617.653281,
+    "mtime": 1797196989.0066903,
+    "seen": 1797198327.54427,
     "ast_hash": "9ea27c1ad9b2a5791a1b3ca9312657fb",
     "semantic_hash": "9ea27c1ad9b2a5791a1b3ca9312657fb"
   },
@@ -6389,9 +6389,9 @@
     "semantic_hash": "1decd86821e6f17b066149e588979b84"
   },
   "App/Scenes/ExpandedMediaCardView.swift": {
-    "mtime": 1797189821.8664706,
-    "seen": 1797192084.4608939,
-    "ast_hash": "40bdfa06c54fd55f7994356222b22a40",
+    "mtime": 1797197513.9835584,
+    "seen": 1797198327.542138,
+    "ast_hash": "24b3cc6e6237b4ff4c6d92fd9d5f4e09",
     "semantic_hash": ""
   },
   "App/Scenes/NowPlayingPopup.swift": {
@@ -6713,10 +6713,10 @@
     "semantic_hash": "7421f8c7c99d70338b50dcfed3ef4454"
   },
   "App/Composition/DockWidgetFeeds.swift": {
-    "mtime": 1797183491.760021,
-    "seen": 1797184038.980042,
-    "ast_hash": "ba388c9930ab8b77f6be6908df2991f7",
-    "semantic_hash": "ba388c9930ab8b77f6be6908df2991f7"
+    "mtime": 1797197667.4169247,
+    "seen": 1797198327.541545,
+    "ast_hash": "7a52b90ea0856e025d7404653d30179e",
+    "semantic_hash": ""
   },
   "App/Scenes/DockWidgets/CalendarDockWidget.swift": {
     "mtime": 1795780709.1406398,
@@ -7109,9 +7109,9 @@
     "semantic_hash": "f845b850d2dedb161babf36945cbf6fc"
   },
   "Platform/KeepAwake/KeepAwakeService.swift": {
-    "mtime": 1797194759.0929797,
-    "seen": 1797195616.593788,
-    "ast_hash": "99897bda2e45abc7542adea80d6ce209",
+    "mtime": 1797197669.1140454,
+    "seen": 1797198327.544211,
+    "ast_hash": "81afa5ebd42b07ab37f28f792f107b29",
     "semantic_hash": ""
   },
   "Tests/Unit/AgentProcessScanTests.swift": {
@@ -7415,8 +7415,8 @@
     "semantic_hash": "5ea38a886b231681ec8aacbf6b51f1ba"
   },
   "App/Composition/DockTelemetryFeed.swift": {
-    "mtime": 1795444608.8696635,
-    "seen": 1796236617.6514938,
+    "mtime": 1797197110.1828203,
+    "seen": 1797198327.541538,
     "ast_hash": "41193f150c6be0835fbeeddec90397e1",
     "semantic_hash": "41193f150c6be0835fbeeddec90397e1"
   },
