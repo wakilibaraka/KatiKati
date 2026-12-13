@@ -540,9 +540,9 @@
     "semantic_hash": "2df84f954829fa620b6c623e814b102a"
   },
   "App/Entry/NotchPanelController.swift": {
-    "mtime": 1797165970.8092203,
-    "seen": 1797166634.622426,
-    "ast_hash": "d5b39e1bfb3fdeda833423ae81e2dcfa",
+    "mtime": 1797194936.5034034,
+    "seen": 1797195616.5932229,
+    "ast_hash": "af245d35a4128940be124b2dd4721762",
     "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+ChipPanel.swift": {
@@ -2940,10 +2940,10 @@
     "semantic_hash": "aac91d71f6c08ec1d681d4d5bed9851b"
   },
   "Platform/SystemStatus/SystemStatusService.swift": {
-    "mtime": 1795779224.167684,
-    "seen": 1796236617.653294,
-    "ast_hash": "3f5ef277562aa60763f63f743cba11a1",
-    "semantic_hash": "3f5ef277562aa60763f63f743cba11a1"
+    "mtime": 1797195250.728861,
+    "seen": 1797195616.5938141,
+    "ast_hash": "70e086a7f15d32cf49fd8299ad693e4d",
+    "semantic_hash": ""
   },
   "Platform/Tasks/TasksController.swift": {
     "mtime": 1795979881.61091,
@@ -7109,10 +7109,10 @@
     "semantic_hash": "f845b850d2dedb161babf36945cbf6fc"
   },
   "Platform/KeepAwake/KeepAwakeService.swift": {
-    "mtime": 1795990939.158829,
-    "seen": 1796236617.653235,
-    "ast_hash": "4b03745385c0f696e982a3e476c76a5e",
-    "semantic_hash": "4b03745385c0f696e982a3e476c76a5e"
+    "mtime": 1797194759.0929797,
+    "seen": 1797195616.593788,
+    "ast_hash": "99897bda2e45abc7542adea80d6ce209",
+    "semantic_hash": ""
   },
   "Tests/Unit/AgentProcessScanTests.swift": {
     "mtime": 1795001411.464338,
