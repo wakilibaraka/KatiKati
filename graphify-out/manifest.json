@@ -90,9 +90,9 @@
     "semantic_hash": "e3340978a32c952d8d52b586fb0c6d2d"
   },
   "App/Composition/DailyHelpersService.swift": {
-    "mtime": 1797201261.7888598,
-    "seen": 1797201723.374974,
-    "ast_hash": "ca1f3eb7fa48e9b7cfff215c1afb9637",
+    "mtime": 1797201830.091142,
+    "seen": 1797203278.572531,
+    "ast_hash": "17a17685194ea2a79e6f5d8af8060f93",
     "semantic_hash": ""
   },
   "App/Composition/DiagnosticReport.swift": {
@@ -690,9 +690,9 @@
     "semantic_hash": "565528f0a1a62edb99474dfa8ac5ba55"
   },
   "App/Scenes/ChipBadgeView.swift": {
-    "mtime": 1796985973.8461854,
-    "seen": 1796986006.747479,
-    "ast_hash": "6db9dbf6a4aba13efcd59fbcaedc76bc",
+    "mtime": 1797202176.986432,
+    "seen": 1797203278.573163,
+    "ast_hash": "00a9896fa724bfd019f8034725fe675b",
     "semantic_hash": ""
   },
   "App/Scenes/ChipPanel/ChipPanelModel.swift": {
@@ -2928,9 +2928,9 @@
     "semantic_hash": "3c470856aa16a12ebf73b6e690f46d3b"
   },
   "Platform/SystemStatus/PrivacyUseProbe.swift": {
-    "mtime": 1797201244.9376476,
-    "seen": 1797201723.37571,
-    "ast_hash": "9623d464d1fba1d6a582d0b32971f4f8",
+    "mtime": 1797202815.1093225,
+    "seen": 1797203278.57533,
+    "ast_hash": "629f41c6bb127103bcb5814bea69d441",
     "semantic_hash": ""
   },
   "Platform/SystemStatus/SystemHealthReaders.swift": {
