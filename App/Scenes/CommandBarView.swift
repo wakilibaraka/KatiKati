@@ -37,6 +37,7 @@ final class CommandBarModel: ObservableObject {
     var events: [EventEntry] = []
     var menuItems: [MenuSearchEntry] = []
     var profiles: [BarProfileSummary] = []
+    var paletteEntries: [PaletteEntry] = []
     var learning = (try? UserDefaults.standard.data(forKey: CommandBarLearning.key).flatMap {
         try JSONDecoder().decode(CommandBarLearning.self, from: $0)
     }) ?? CommandBarLearning()
@@ -80,7 +81,7 @@ final class CommandBarModel: ObservableObject {
         let built = CommandBarResults.build(query: query, apps: apps, usage: usage, running: running,
                                             custom: custom, quicklinks: quicklinks, processes: processes, files: files, clips: clips,
                                             bookmarks: bookmarks, events: events, menuItems: menuItems, profiles: profiles,
-                                            learning: learning,
+                                            paletteEntries: paletteEntries, learning: learning,
                                             generate: { [weak self] in self?.generateValue(for: $0) ?? "" })
         let isEmptyQuery = query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let grouped = CommandBarSectionStore.group(built, isEmptyQuery: isEmptyQuery)
@@ -140,6 +141,8 @@ struct CommandBarView: View {
             return String(localized: "Define")
         case .menuItem:
             return String(localized: "Select")
+        case .palette:
+            return String(localized: "Open")
         default:
             return String(localized: "Open")
         }
@@ -544,6 +547,12 @@ struct CommandBarView: View {
                 Text("Ask AI")
                 Text(verbatim: term).foregroundColor(.secondary).lineLimit(1)
                 Spacer(minLength: 0)
+            case .palette(let entry):
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: entry.title).font(.system(size: 13, weight: .medium)).lineLimit(1)
+                    Text(verbatim: entry.subtitle).font(.system(size: 11)).foregroundColor(.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 0)
             }
             HStack(spacing: 6) {
                 Text(verbatim: badgeTitle(for: badge))
@@ -625,6 +634,9 @@ struct CommandBarView: View {
             Image(systemName: "doc.text.magnifyingglass").font(.system(size: 15, weight: .semibold)).frame(width: 24, height: 24)
         case .askAI:
             Image(systemName: "sparkles").font(.system(size: 15, weight: .semibold)).frame(width: 24, height: 24)
+        case .palette(let entry):
+            Image(systemName: entry.kind == .shelf ? "doc" : (entry.kind == .page ? "rectangle.3.group" : "gearshape"))
+                .font(.system(size: 15, weight: .semibold)).frame(width: 24, height: 24)
         }
     }
 }

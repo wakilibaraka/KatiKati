@@ -479,6 +479,7 @@ enum WidgetMenuBuilder {
             MenuChrome.submenu(String(localized: "Media Player Style"), symbol: "music.note", in: menu) { sub in
                 let current = UserDefaults.standard.string(forKey: "com.katikati.media.preset") ?? NowPlayingPreset.accentCard.rawValue
                 for (preset, title) in [(NowPlayingPreset.accentCard, "Accent Wash Card"),
+                                        (NowPlayingPreset.studioCard, "Extra Large Card"),
                                         (NowPlayingPreset.graphiteCard, String(localized: "Graphite Card")),
                                         (NowPlayingPreset.expandedCard, String(localized: "Expanded Card")),
                                         (NowPlayingPreset.miniChip, String(localized: "Mini Chip"))] {

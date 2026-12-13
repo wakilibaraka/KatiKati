@@ -13,6 +13,8 @@ final class ShelfOCRStore: ObservableObject {
 
     /// Bumped when a read finishes, so a search in progress can re-evaluate.
     @Published private(set) var revision = 0
+    /// Opt-outs and the master switch. Search and the background reader both consult this value.
+    @Published private(set) var privacy: ShelfOCRPrivacy
 
     private let defaults: UserDefaults
     private var index: [String: ShelfTextIndex.Entry]
@@ -22,18 +24,19 @@ final class ShelfOCRStore: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         self.index = ShelfTextIndex.load(defaults: defaults)
+        self.privacy = ShelfOCRPrivacy.load(defaults: defaults)
     }
 
     /// Cached text for a path, only when the file still matches the date and size it was read at.
     func text(forPath path: String) -> String? {
-        guard let stamp = Self.stamp(forPath: path) else { return nil }
+        guard privacy.allows(path), let stamp = Self.stamp(forPath: path) else { return nil }
         return ShelfTextIndex.text(forPath: path, modified: stamp.modified, size: stamp.size, in: index)
     }
 
     /// Starts reads for any of `paths` that do not have fresh text yet. Cheap to call on every appearance.
     func prepare(paths: [String]) {
         for path in Set(paths) {
-            guard !running.contains(path), !failed.contains(path) else { continue }
+            guard privacy.allows(path), !running.contains(path), !failed.contains(path) else { continue }
             guard let stamp = Self.stamp(forPath: path) else { continue }
             if ShelfTextIndex.entry(forPath: path, modified: stamp.modified, size: stamp.size, in: index) != nil {
                 continue
@@ -53,13 +56,46 @@ final class ShelfOCRStore: ObservableObject {
     func prune(keeping paths: [String]) {
         let kept = Set(paths)
         let next = ShelfTextIndex.pruning(index, keeping: kept)
-        guard next != index else { return }
-        index = next
+        if next != index {
+            index = next
+            ShelfTextIndex.save(index, defaults: defaults)
+        }
+        if privacy.prune(keeping: paths) {
+            privacy.save(defaults: defaults)
+        }
+    }
+
+    /// Stops OCR for one path and removes any text already cached for it.
+    func setExcluded(_ excluded: Bool, path: String) {
+        guard privacy.setExcluded(excluded, path: path) else { return }
+        privacy.save(defaults: defaults)
+        if excluded { removeCachedText(path: path) }
+    }
+
+    /// Master switch. Turning it off also clears the cached text so search cannot use it.
+    func setDisabled(_ disabled: Bool) {
+        guard privacy.disabled != disabled else { return }
+        privacy.disabled = disabled
+        privacy.save(defaults: defaults)
+        if disabled { clearAllCachedText() }
+    }
+
+    func clearAllCachedText() {
+        guard !index.isEmpty else { return }
+        index.removeAll()
         ShelfTextIndex.save(index, defaults: defaults)
+        revision += 1
+    }
+
+    private func removeCachedText(path: String) {
+        guard index.removeValue(forKey: path) != nil else { return }
+        ShelfTextIndex.save(index, defaults: defaults)
+        revision += 1
     }
 
     private func finish(path: String, stamp: (modified: TimeInterval, size: Int64), text: String?) {
         running.remove(path)
+        guard privacy.allows(path) else { return }
         guard let text = ShelfSearch.indexedText(text) else {
             failed.insert(path)
             return

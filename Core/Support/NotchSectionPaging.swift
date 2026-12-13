@@ -168,9 +168,13 @@ enum NotchPagingPolicy {
     static func defaultPage(
         aiTurnActive: Bool,
         userPinnedPage: NotchPage? = nil,
-        usesBoringHome: Bool = false
+        usesBoringHome: Bool = false,
+        frontmostBundleID: String? = nil,
+        contextualRules: [ContextualPageRule] = ContextualPagePolicy.defaults
     ) -> NotchPage {
         if let pinned = userPinnedPage { return pinned.navigationPage }
+        if let raw = frontmostBundleID.flatMap({ ContextualPagePolicy.page(for: $0, rules: contextualRules) }),
+           let page = NotchPage(rawValue: raw) { return page.navigationPage }
         if usesBoringHome { return .home }
         if aiTurnActive { return .aiTracker }
         return .home

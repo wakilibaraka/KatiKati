@@ -103,6 +103,7 @@ final class CommandBarPanelController {
         model.custom = CustomCommand.parse(UserDefaults.standard.string(forKey: CustomCommand.key) ?? "")
             + CustomCommand.parseSnippets(UserDefaults.standard.string(forKey: CustomCommand.snippetsKey) ?? "")
         model.quicklinks = Quicklink.parse(UserDefaults.standard.string(forKey: Quicklink.key) ?? "")
+        model.paletteEntries = Self.paletteEntries()
         model.clips = Array(ProductivityServices.shared.clipboard.history.displayOrder.prefix(50))
         model.refresh(resetSelection: true)
         FileIndexService.shared.prepare()
@@ -262,6 +263,24 @@ final class CommandBarPanelController {
         run(model.results[index])
     }
 
+    /// Settings pages, notch pages and shelf items that the palette can find. The index is rebuilt on each
+    /// summon so a newly parked file is searchable immediately.
+    @MainActor private static func paletteEntries() -> [PaletteEntry] {
+        let settings = SettingsTab.allCases.map {
+            PaletteEntry(id: "setting.\($0.rawValue)", title: $0.title, subtitle: String(localized: "Settings"),
+                         kind: .setting, route: $0.rawValue)
+        }
+        let pages = NotchPage.allCases.map {
+            PaletteEntry(id: "page.\($0.rawValue)", title: $0.title, subtitle: String(localized: "Notch"),
+                         kind: .page, route: String($0.rawValue))
+        }
+        let shelf = (AppDelegate.shared?.shelfStore.items ?? []).prefix(50).map {
+            PaletteEntry(id: "shelf.\($0.path)", title: ($0.path as NSString).lastPathComponent,
+                         subtitle: String(localized: "Shelf"), kind: .shelf, route: $0.path)
+        }
+        return settings + pages + shelf
+    }
+
     /// Regular (Dock) apps only: background agents and the app itself have no business in the kill list.
     static func runningApps() -> [RunningAppRef] {
         NSWorkspace.shared.runningApplications
@@ -381,6 +400,20 @@ final class CommandBarPanelController {
             dismiss()
             if let url = URL(string: "https://duckduckgo.com/?q=" + (("! " + term).addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")) {
                 NSWorkspace.shared.open(url)
+            }
+        case .palette(let entry):
+            dismiss()
+            switch entry.kind {
+            case .setting:
+                if let tab = SettingsTab(rawValue: entry.route) {
+                    AppDelegate.shared?.openSettings(selecting: tab)
+                }
+            case .page:
+                AppDelegate.shared?.openSettings(selecting: .notch)
+            case .shelf:
+                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: entry.route)])
+            case .action:
+                break
             }
         }
     }

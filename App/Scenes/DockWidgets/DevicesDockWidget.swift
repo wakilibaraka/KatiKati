@@ -41,19 +41,28 @@ struct DevicesDockChip: View {
             pinnedID: pinnedID
         )
         let shown = planned.visible
+        // Medium and Large are the expanded tile: one device gets the whole slot so its name and
+        // level both fit, and the rest collapse into the `+N` chip. Small keeps the multi-device row.
+        let expanded = size != .small
+        let listed = expanded ? Array(shown.prefix(1)) : shown
+        let overflow = planned.overflowCount + (shown.count - listed.count)
+        // Medium has room for the name or the chip, not both: the name and its level win there.
+        let showsOverflowChip = overflow > 0 && (size == .large || !expanded)
 
         HStack(spacing: style == .ring ? 7 : 8) {
             if shown.isEmpty {
                 Image(systemName: "headphones").font(.system(size: 17)).opacity(DockWidgetStyle.secondaryOpacity)
                 if size != .small { Text("No devices").dockCaption() }
             } else {
-                ForEach(shown) { device in
-                    itemView(device, style: style)
+                ForEach(listed) { device in
+                    itemView(device, style: style, tileWidth: width, hasOverflowChip: showsOverflowChip)
                 }
-                if planned.overflowCount > 0 {
-                    Text(verbatim: "+\(planned.overflowCount)")
+                if showsOverflowChip {
+                    Text(verbatim: "+\(overflow)")
                         .font(.system(size: 10.5, weight: .semibold, design: .rounded))
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .fixedSize()
                         .foregroundStyle(DockWidgetStyle.ink.opacity(0.82))
                         .padding(.horizontal, 5)
                         .padding(.vertical, 2)
@@ -71,29 +80,42 @@ struct DevicesDockChip: View {
     }
 
     @ViewBuilder
-    private func itemView(_ device: BluetoothDevice, style: PeripheralWidgetLayoutStyle) -> some View {
+    private func itemView(_ device: BluetoothDevice, style: PeripheralWidgetLayoutStyle,
+                          tileWidth: CGFloat, hasOverflowChip: Bool = false) -> some View {
         let tint = batteryTint(device.lowestBattery, charging: device.isCharging)
         switch style {
         case .status:
-            let density = WidgetDensityPolicy.resolve(dockHeight: dockHeight, widgetSize: size)
+            // Medium and Large are the expanded tile: they always name the device and print its
+            // level, whatever the dock height. Only Small is one glyph wide, where a name
+            // truncated to "…" reads as a broken tile.
+            let showsName = size != .small
+            let nameOnly = showsName && device.lowestBattery == nil
+            // The name gets every point the glyph and the `+N` chip leave, and shrinks before it
+            // truncates, so a long product name stays whole in the expanded tile.
+            let nameMax = max(40, tileWidth - 34 - (hasOverflowChip ? 34 : 0))
             HStack(spacing: 5) {
                 deviceGlyph(device, size: 15)
                 VStack(alignment: .leading, spacing: 0) {
-                    if density.showsDeviceName {
+                    if showsName {
                         Text(verbatim: device.name)
                             .dockCaption()
                             .lineLimit(1)
-                            .frame(maxWidth: 72, alignment: .leading)
+                            .minimumScaleFactor(0.55)
+                            .frame(width: nameMax, alignment: .leading)
                     }
-                    HStack(spacing: 2) {
-                        if device.isCharging {
-                            Image(systemName: "bolt.fill")
-                                .font(.system(size: 9, weight: .bold))
-                                .foregroundStyle(DockWidgetStyle.good)
+                    // No level reported: draw no level row at all. A dash under the name reads the
+                    // same as the dash the collapsed tile used to show.
+                    if !nameOnly, device.lowestBattery != nil || device.isCharging {
+                        HStack(spacing: 2) {
+                            if device.isCharging {
+                                Image(systemName: "bolt.fill")
+                                    .font(.system(size: 9, weight: .bold))
+                                    .foregroundStyle(DockWidgetStyle.good)
+                            }
+                            Text(verbatim: batteryText(device.lowestBattery))
+                                .font(.system(size: 13, weight: .medium)).monospacedDigit()
+                                .foregroundStyle(tint)
                         }
-                        Text(verbatim: batteryText(device.lowestBattery))
-                            .font(.system(size: 13, weight: .medium)).monospacedDigit()
-                            .foregroundStyle(tint)
                     }
                 }
             }
@@ -235,10 +257,12 @@ struct DevicesPreviewCard: View {
                                     .font(.system(size: 10, weight: .bold))
                                     .foregroundStyle(DockWidgetStyle.good)
                             }
-                            Text(verbatim: batteryText(device.lowestBattery))
-                                .font(.system(size: 13, weight: .semibold)).monospacedDigit()
-                                .foregroundStyle(batteryTint(device.lowestBattery, charging: device.isCharging))
-                                .opacity(isHidden ? 0.45 : 1)
+                            if device.lowestBattery != nil || device.isCharging {
+                                Text(verbatim: batteryText(device.lowestBattery))
+                                    .font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                                    .foregroundStyle(batteryTint(device.lowestBattery, charging: device.isCharging))
+                                    .opacity(isHidden ? 0.45 : 1)
+                            }
 
                             if customizing {
                                 Button {

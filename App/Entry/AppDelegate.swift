@@ -895,6 +895,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         startMainLoopStallProbeIfTracing()
         StackPopupSnapshotProbe.runIfRequested()
         FunNotchSnapshotProbe.runIfRequested()
+        ExpandedMediaCardProbe.runIfRequested()
 
         // Install lineage was captured before any store was constructed.
         let isFreshInstall = installLineage == .pristine

@@ -239,9 +239,16 @@ public enum NowPlayingPreset: String, CaseIterable, Equatable, Codable, Sendable
     case expandedCard = "expanded"
     case accentCard = "accent"
     case graphiteCard = "graphite"
+    /// The extra-large player: the only preset that shows the seven-control row
+    /// (shuffle, −skip, previous, play, next, +skip, repeat). It asks the dock for a 330 pt slot.
+    case studioCard = "studio"
 
     /// Both card presets share the expanded layout; the accent one adds the artwork wash.
     public var isCard: Bool { self != .miniChip }
+
+    /// Only the extra-large preset shows the full transport row. The other cards keep the
+    /// three-button row they always had.
+    public var showsFullTransport: Bool { self == .studioCard }
 
     public var title: String {
         switch self {
@@ -249,6 +256,7 @@ public enum NowPlayingPreset: String, CaseIterable, Equatable, Codable, Sendable
         case .expandedCard: return "Expanded Artwork Card"
         case .accentCard: return "Accent Wash Card"
         case .graphiteCard: return "Graphite Card"
+        case .studioCard: return "Extra Large Card"
         }
     }
 }

@@ -14,6 +14,8 @@ final class ShelfStore: ObservableObject {
     @Published private(set) var shakePulse = 0
     /// Phase 9.2 — the person's own tags and which shelf item carries them.
     @Published private(set) var tagLibrary = ShelfTagLibrary()
+    /// Removal history so a slip can be undone without re-dropping the file.
+    @Published private(set) var undoHistory = ShelfUndoHistory()
     func pulseForShake() { shakePulse += 1 }
     var itemPaths: [String] { items.map(\.path) }
 
@@ -195,6 +197,7 @@ final class ShelfStore: ObservableObject {
 
     func remove(_ path: String) {
         guard let item = item(for: path) else { return }
+        undoHistory.record(ShelfUndoEntry(action: .remove, items: [item], tagLibrary: tagLibrary, date: Date()))
         Self.deleteCopyIfOwned(item)
         items = ShelfPolicy.removing(items, path: item.path)
         persist()
@@ -204,8 +207,24 @@ final class ShelfStore: ObservableObject {
     func clear() {
         let r = ShelfPolicy.clearingUnpinned(items)
         guard !r.dropped.isEmpty else { return }
+        undoHistory.record(ShelfUndoEntry(action: .clear, items: r.dropped, tagLibrary: tagLibrary, date: Date()))
         r.dropped.forEach(Self.deleteCopyIfOwned)
         items = ShelfPolicy.ordered(r.kept)
+        persist()
+    }
+
+    var canUndo: Bool { undoHistory.canUndo }
+
+    /// Restores the last removal's items that still exist. Missing files are skipped rather than added as
+    /// dead rows. The tag library is restored with the items, so labels come back too.
+    func undoLastRemoval() {
+        guard let entry = undoHistory.pop() else { return }
+        let restored = entry.items.filter { FileReachability.of(path: $0.path) != .missing }
+        guard !restored.isEmpty else { return }
+        items = ShelfPolicy.ordered(items + restored.filter { candidate in
+            !items.contains { $0.path == candidate.path }
+        })
+        if let tags = entry.tagLibrary { tagLibrary = tags }
         persist()
     }
 

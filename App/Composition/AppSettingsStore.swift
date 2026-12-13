@@ -2129,11 +2129,14 @@ final class AppSettingsStore: ObservableObject {
     }
     
     /// The saved layout with widgets auto-degraded (L→M→S) to fit `screenWidth`; what the strip and solver use.
-    func fittedWidgetLayout(screenWidth: CGFloat) -> WidgetLayout {
-        widgetLayout.fitted(toBudget: WidgetLayout.widgetBudget(
+    func fittedWidgetLayout(screenWidth: CGFloat, appTiles: Int = 6,
+                            extraReserve: CGFloat = 0) -> WidgetLayout {
+        let budget = WidgetLayout.widgetBudget(
             screenWidth: screenWidth, margin: islandMargin, gap: islandGap,
             tileStride: IslandLayoutSolver.tileStride(barHeight: dockPanelHeight.points),
-            mode: barLayoutMode, order: widgetLayout.visibleOrder, barHeight: dockPanelHeight.points))
+            mode: barLayoutMode, order: widgetLayout.visibleOrder, barHeight: dockPanelHeight.points,
+            appTiles: appTiles, extraReserve: extraReserve)
+        return widgetLayout.fitted(toBudget: budget)
     }
 
     // MARK: Strip placement (Phase 18a)

@@ -118,6 +118,7 @@ final class NotchPanelController: LiveEventSink {
         holdsStatus = true
         window.setFrame(windowFrame(on: screen), display: true)
         lastScreenFrame = screen.frame
+        installTransportKeys()
         updatePlacementVisibility()
         if allowsDashboard { startBatteryBuddy() }
 
@@ -278,6 +279,7 @@ final class NotchPanelController: LiveEventSink {
 
     private func hide() {
         removeIslandOutsideClickMonitor()
+        removeTransportKeys()
         islandStateSubscription?.cancel()
         islandStateSubscription = nil
         islandBridge.stop()
@@ -487,7 +489,8 @@ final class NotchPanelController: LiveEventSink {
                 : NotchPagingPolicy.defaultPage(
                     aiTurnActive: AgentUsageService.shared.snapshot.activeTurn != nil,
                     userPinnedPage: NotchPagingPolicy.storedPinnedPage(d),
-                    usesBoringHome: skin.opensDirectlyToBentoSuite
+                    usesBoringHome: skin.opensDirectlyToBentoSuite,
+                    frontmostBundleID: Self.frontmostContextBundleID
                 )
             let shown = NotchPage.visible(teleprompter: NotchPage.isEnabled(TeleprompterModel.enabledKey, in: d),
                                           mirror: NotchPage.isEnabled(CameraMirrorService.enabledKey, in: d))
@@ -517,6 +520,13 @@ final class NotchPanelController: LiveEventSink {
         }
         LiveActivityFeed.shared.isNotchExpanded = model.isExpanded
         if hover.isOpen { updatePlacementVisibility() } else { syncWindow() }
+    }
+
+    /// The app in front of the user, unless the front app is KatiKati itself. Contextual page rules use it.
+    private static var frontmostContextBundleID: String? {
+        guard let app = NSWorkspace.shared.frontmostApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return nil }
+        return app.bundleIdentifier
     }
 
     /// Shortcut paging: open the notch if closed, then step one page (the dots' mouse-only gap).
@@ -556,6 +566,52 @@ final class NotchPanelController: LiveEventSink {
         }
         LiveActivityFeed.shared.isNotchExpanded = false
         syncWindow()
+    }
+
+    // MARK: Music transport keys
+
+    /// NP-R6: Option-arrow steps the track by the saved skip size, and Space plays or pauses, while the
+    /// notch dashboard is open. A local monitor is used because the notch is a nonactivating panel, so a
+    /// SwiftUI `.onKeyPress` on the card never becomes first responder.
+    private var transportKeyMonitor: Any?
+
+    private func installTransportKeys() {
+        guard transportKeyMonitor == nil else { return }
+        transportKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self else { return event }
+            let inPanel = event.window === self.panel
+            let commandFree = !event.modifierFlags.contains(.command)
+            if event.modifierFlags.contains(.option), commandFree, event.keyCode == 123 || event.keyCode == 124 {
+                self.stepTransport(forward: event.keyCode == 124)
+                return nil
+            }
+            // Space plays and pauses while the dashboard is open. The notch is a nonactivating panel, so it
+            // is not the event's window even when it fills the screen; `model.isOpen` is the same state the
+            // card shows, and the monitor only runs while this app receives keys.
+            if inPanel || self.model.isOpen, commandFree, event.keyCode == 49,
+               event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty {
+                NowPlayingService.shared.togglePlayPause()
+                return nil
+            }
+            return event
+        }
+    }
+
+    private func removeTransportKeys() {
+        if let transportKeyMonitor { NSEvent.removeMonitor(transportKeyMonitor) }
+        transportKeyMonitor = nil
+    }
+
+    private func stepTransport(forward: Bool) {
+        let service = NowPlayingService.shared
+        let state = service.state
+        guard let duration = state.duration, duration > 0 else { return }
+        let current = NowPlayingProgress.elapsed(at: Date(), elapsed: state.elapsed, asOf: state.elapsedAsOf,
+                                                 rate: state.rate, duration: duration) ?? 0
+        let raw = UserDefaults.standard.object(forKey: NotchSkipStep.defaultsKey) as? Int
+            ?? NotchSkipStep.defaultValue.rawValue
+        let step = NotchSkipStep.resolved(raw).seconds
+        service.seek(to: min(duration, max(0, current + (forward ? step : -step))))
     }
 
     // MARK: geometry

@@ -182,10 +182,14 @@ struct WidgetLayout: Codable, Equatable, Sendable {
     /// With a `mode`, the gaps are that mode's island gaps plus the strip chrome each island draws
     /// (`IslandChrome.overhead`), so widgets degrade before split islands could collide (Phase 11a);
     /// the result is in native-scale points, the unit widget widths are authored in.
+    /// `appTiles` is the chip count the app run really draws (six used to be assumed, which left a
+    /// full dock believing it had more room than it had) and `extraReserve` is everything else the
+    /// row draws outside the widgets, in native points — weather, utilities and dividers.
     static func widgetBudget(screenWidth: CGFloat, margin: CGFloat, gap: CGFloat, tileStride: CGFloat,
                              mode: BarLayoutMode? = nil, order: [BarSection] = BarSection.defaultOrder,
-                             barHeight: CGFloat = IslandChrome.nativeBarHeight) -> CGFloat {
-        let apps = 6 * tileStride + 24
+                             barHeight: CGFloat = IslandChrome.nativeBarHeight,
+                             appTiles: Int = 6, extraReserve: CGFloat = 0) -> CGFloat {
+        let apps = CGFloat(max(appTiles, 0)) * tileStride + 24 + extraReserve
         guard let mode else { return screenWidth - 2 * margin - 5 * gap - apps }
         let scale = IslandChrome.scale(barHeight: barHeight)
         let overhead = IslandChrome.overhead(mode: mode, order: order, gap: gap, scale: scale)

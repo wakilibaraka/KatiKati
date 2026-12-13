@@ -24,6 +24,7 @@ final class DesktopQuickCaptureStore: ObservableObject {
     }
 
     func add(_ text: String) { mutate { $0.add(text) } }
+    func addImage(path: String, text: String = "") { mutate { $0.addImage(path: path, text: text) } }
     func delete(_ id: UUID) { mutate { $0.delete(id) } }
 
     private func mutate(_ change: (inout DesktopCaptureLog) -> Void) {

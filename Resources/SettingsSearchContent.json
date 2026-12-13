@@ -263,6 +263,8 @@
     {"label": "System Dock"},
     {"label": "Restore Dock"},
     {"label": "Fixed Space Order", "captions": ["Stops macOS from rearranging Spaces by most recent use, so they stay in the order you made them. The Dock restarts once. Turning this off puts your earlier setting back."]},
+    {"label": "Search shelf"},
+    {"label": "Clear"},
     {"label": "Watched Folders"},
     {"label": "No watched folders"},
     {"label": "Remove"},

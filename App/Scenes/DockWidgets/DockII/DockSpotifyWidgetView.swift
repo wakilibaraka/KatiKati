@@ -462,10 +462,19 @@ struct DockMusicQueueWingView: View {
     @Environment(\.widgetSize) private var size
     @Environment(\.dockWingVertical) private var isVertical
     @State private var queue = MusicSurfaceConfig.queueModel()
+    /// NP-R6: the buttons drive the real player when it reports a mode. They used to look like player
+    /// shuffle and repeat while only reordering this local history list.
+    @ObservedObject private var player = NowPlayingService.shared
 
     private var theme: MusicSurfaceTheme { MusicSurfaceConfig.theme(for: .desktop) }
     private var textColor: Color { theme.isDark ? .white : .black }
     private var metrics: MusicTransportLayout { MusicTransportLayout(size: size) }
+
+    private var shuffleTitle: String {
+        player.state.shuffleMode != nil
+            ? String(localized: "Shuffle")
+            : String(localized: "Shuffle history only")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -474,23 +483,34 @@ struct DockMusicQueueWingView: View {
                 Text("History").font(.system(size: max(9, metrics.glyphSize - 3), weight: .semibold))
                 Spacer(minLength: 0)
                 Button {
-                    queue.isShuffled.toggle(); MusicSurfaceConfig.saveQueueModel(queue)
+                    if player.state.shuffleMode != nil {
+                        player.toggleShuffle()
+                    } else {
+                        queue.isShuffled.toggle(); MusicSurfaceConfig.saveQueueModel(queue)
+                    }
                 } label: {
                     Image(systemName: "shuffle")
                         .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(textColor.opacity(queue.isShuffled ? 1 : 0.45))
+                        .foregroundStyle(textColor.opacity((player.state.shuffleMode ?? queue.isShuffled) ? 1 : 0.45))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("Shuffle"))
+                .help(Text(shuffleTitle))
+                .accessibilityLabel(Text(shuffleTitle))
                 Button {
-                    queue.repeatsTrack.toggle(); MusicSurfaceConfig.saveQueueModel(queue)
+                    if player.state.repeatMode != nil {
+                        player.cycleRepeat()
+                    } else {
+                        queue.repeatsTrack.toggle(); MusicSurfaceConfig.saveQueueModel(queue)
+                    }
                 } label: {
-                    Image(systemName: "repeat")
+                    Image(systemName: player.state.repeatMode?.symbolName ?? "repeat")
                         .font(.system(size: 9, weight: .semibold))
-                        .foregroundStyle(textColor.opacity(queue.repeatsTrack ? 1 : 0.45))
+                        .foregroundStyle(textColor.opacity(
+                            (player.state.repeatMode.map { $0 != .off } ?? queue.repeatsTrack) ? 1 : 0.45))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("Repeat"))
+                .help(Text(verbatim: player.state.repeatMode?.title ?? String(localized: "Repeat history only")))
+                .accessibilityLabel(Text(verbatim: player.state.repeatMode?.title ?? String(localized: "Repeat history only")))
             }
             .foregroundStyle(textColor.opacity(0.6))
 

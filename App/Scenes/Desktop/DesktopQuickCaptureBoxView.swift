@@ -1,4 +1,6 @@
+import AppKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Desktop Quick Capture: a newest-first text inbox with optional screen-text (OCR) capture.
 struct DesktopQuickCaptureBoxView: View {
@@ -25,6 +27,12 @@ struct DesktopQuickCaptureBoxView: View {
                 .buttonStyle(.borderless)
                 .help(Text("Capture Text from Screen"))
                 .accessibilityLabel(Text("Capture Text from Screen"))
+                Button(action: addImage) {
+                    Image(systemName: "photo.badge.plus")
+                }
+                .buttonStyle(.borderless)
+                .help(Text("Add Image"))
+                .accessibilityLabel(Text("Add Image"))
             }
             .padding(.horizontal, 8)
             .padding(.top, 6)
@@ -38,7 +46,16 @@ struct DesktopQuickCaptureBoxView: View {
                     LazyVStack(alignment: .leading, spacing: 6) {
                         ForEach(store.log.entries) { entry in
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: entry.text).font(.system(size: 12)).lineLimit(6)
+                                if let imagePath = entry.imagePath, !imagePath.isEmpty {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: "photo").font(.system(size: 10)).foregroundStyle(.secondary)
+                                        Text(verbatim: (imagePath as NSString).lastPathComponent)
+                                            .font(.system(size: 11, weight: .medium)).lineLimit(1)
+                                    }
+                                }
+                                if !entry.text.isEmpty {
+                                    Text(verbatim: entry.text).font(.system(size: 12)).lineLimit(6)
+                                }
                                 Text(entry.created, style: .relative)
                                     .font(.system(size: 10)).foregroundStyle(.secondary)
                             }
@@ -70,5 +87,14 @@ struct DesktopQuickCaptureBoxView: View {
             if case .done(let text, _) = capture.state { store.add(text) }
             capture.reset()
         }
+    }
+
+    private func addImage() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        store.addImage(path: url.path)
     }
 }

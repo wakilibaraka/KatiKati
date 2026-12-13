@@ -17,6 +17,8 @@ extension EnvironmentValues {
 // MARK: - Expanded Media Player Card (Phase 32)
 
 struct ExpandedMediaCardView: View {
+    /// A snapshot pass hands in the state it wants drawn. Production reads the feed, as before.
+    var stateOverride: NowPlayingState?
     @Environment(\.dockPopoverEdge) private var popoverEdge
     @ObservedObject private var feed = LiveActivityFeed.shared
     @StateObject private var systemStatus = SystemStatusService()
@@ -30,6 +32,7 @@ struct ExpandedMediaCardView: View {
     @State private var timelineNow = Date()
     @AppStorage("com.katikati.media.preset") private var mediaPreset: NowPlayingPreset = .accentCard
     @AppStorage("com.katikati.media.expandedCard.page") private var storedPage: Int = 0
+    @AppStorage(NotchSkipStep.defaultsKey) private var skipStepRaw = NotchSkipStep.defaultValue.rawValue
     @State private var scrollDirection: Int = 1
     @State private var showPopup = false
     @State private var armingAlarm = false
@@ -55,7 +58,7 @@ struct ExpandedMediaCardView: View {
     }
 
     var body: some View {
-        let state = feed.nowPlayingState
+        let state = stateOverride ?? feed.nowPlayingState
         // Never invent a track: with no title from the system the card says so, and the scrubber is
         // drawn only for a position the system actually reported (it used to show a guessed 0.35).
         let progress = state.progress(at: timelineNow)
@@ -120,6 +123,9 @@ struct ExpandedMediaCardView: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .dockTileChrome(isHovered: isHovered, fill: mediaPreset == .graphiteCard ? LinearGradient(colors: [Color(white: 0.085)], startPoint: .top, endPoint: .bottom) : nil)
+        // The other dock widgets all preview on hover; the media card was the one tile that gave
+        // nothing back until it was clicked. This preview carries the facts the bar has no room for.
+        .dockHoverPreview { NowPlayingHoverCard() }
         .onHover { isHovered = $0 }
         .overlay(
             VerticalWheelScrollNSViewRepresentable { direction in
@@ -163,7 +169,61 @@ struct ExpandedMediaCardView: View {
         }
     }
 
-    // MARK: - Page 0: Track Info & Transport
+    /// Hover preview for the media card: artwork, track, artist, album and length, on the shared
+/// dark preview plate. Read-only, so hovering the bar never changes playback.
+private struct NowPlayingHoverCard: View {
+    @ObservedObject private var feed = LiveActivityFeed.shared
+
+    var body: some View {
+        let state = feed.nowPlayingState
+        let hasTitle = !(state.title?.isEmpty ?? true)
+        let title = hasTitle ? (state.title ?? "") : (feed.playerAccess.unreadableMessage ?? String(localized: "Not Playing"))
+        // Artist and album when the player reports them; a bare title left the plate half empty,
+        // so fall back to the source app ("Music", "Spotify") — that is still a fact about the track.
+        let artists = [state.artist, state.album].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " — ")
+        let detail = artists.isEmpty ? (state.appName ?? "") : artists
+        let elapsed = state.elapsed.map { NotchLayoutSpec.clockText($0) }
+        let total = state.duration.map { NotchLayoutSpec.clockText($0) }
+
+        DockPreviewCard {
+            HStack(alignment: .top, spacing: 10) {
+                ZStack {
+                    if let data = state.artworkData, let img = NSImage(data: data) {
+                        Image(nsImage: img).resizable().aspectRatio(contentMode: .fill)
+                    } else {
+                        MissingArtworkView(state: state)
+                    }
+                }
+                .frame(width: 46, height: 46)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .stroke(Color.white.opacity(0.18), lineWidth: 1)
+                )
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: title)
+                        .font(.system(size: 12, weight: .semibold))
+                        .lineLimit(1)
+                    if !detail.isEmpty {
+                        Text(verbatim: detail)
+                            .font(.system(size: 11))
+                            .foregroundStyle(Color.white.opacity(0.62))
+                            .lineLimit(1)
+                    }
+                    if let elapsed, let total {
+                        Text(verbatim: "\(elapsed) / \(total)")
+                            .font(.system(size: 10.5, weight: .medium).monospacedDigit())
+                            .foregroundStyle(Color.white.opacity(0.62))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+}
+
+// MARK: - Page 0: Track Info & Transport
 
     private func trackPageView(state: NowPlayingState, progress: Double?, title: String, artist: String, unreadable: String?) -> some View {
         HStack(spacing: 8) {
@@ -244,39 +304,113 @@ struct ExpandedMediaCardView: View {
             }
             .frame(minWidth: 55, maxWidth: .infinity, alignment: .leading)
 
-            // Playback Transport Controls
-            HStack(spacing: 5) {
-                Button(action: { feed.previousTrack() }) {
-                    Image(systemName: "backward.end.fill")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(Color.white.opacity(0.85))
-                        .frame(width: 18, height: 18)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-
-                Button(action: { feed.togglePlayPause() }) {
-                    ZStack {
-                        Circle()
-                            .fill(Color.white.opacity(0.20))
-                            .frame(width: 22, height: 22)
-                        Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(.white)
-                    }
-                }
-                .buttonStyle(.plain)
-
-                Button(action: { feed.nextTrack() }) {
-                    Image(systemName: "forward.end.fill")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(Color.white.opacity(0.85))
-                        .frame(width: 18, height: 18)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+            // Playback Transport Controls. Every preset draws shuffle, previous, play, next and repeat;
+            // the extra-large preset adds the two skip-step buttons around them.
+            if mediaPreset.showsFullTransport {
+                transportRow(state: state, compact: false)
+                    // The title column is greedy (maxWidth: .infinity), so without a priority the
+                    // transport is offered half the row and loses buttons.
+                    .layoutPriority(1)
+            } else {
+                transportRow(state: state, compact: true)
             }
         }
+    }
+
+    /// Shuffle, previous, play, next and repeat on every card; the two skip-step buttons and the wider
+    /// spacing join them only on the extra-large preset.
+    private func transportRow(state: NowPlayingState, compact: Bool) -> some View {
+        let step = NotchSkipStep.resolved(skipStepRaw)
+        return HStack(spacing: compact ? 5 : 3) {
+            // Always available, like the notch card: a player that reports no mode still takes the
+            // command. An unreported mode reads as off. Only the two skip-step buttons depend on the
+            // card's size, so the five controls the notch card draws never go missing here.
+            let isShuffled = MediaTransportControls.isShuffled(state.shuffleMode)
+            Button(action: { feed.toggleShuffle() }) {
+                Image(systemName: "shuffle")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(isShuffled ? 0.95 : 0.6))
+                    .frame(width: 18, height: 18)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(Text("Shuffle"))
+            .accessibilityLabel(Text("Shuffle"))
+            if !compact {
+                skipButton(backward: true, state: state, step: step)
+            }
+            Button(action: { feed.previousTrack() }) {
+                Image(systemName: "backward.end.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(0.85))
+                    .frame(width: 18, height: 18)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Previous Track"))
+
+            Button(action: { feed.togglePlayPause() }) {
+                ZStack {
+                    Circle()
+                        .fill(Color.white.opacity(0.20))
+                        .frame(width: 22, height: 22)
+                    Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.white)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(state.isPlaying ? "Pause" : "Play"))
+
+            Button(action: { feed.nextTrack() }) {
+                Image(systemName: "forward.end.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(0.85))
+                    .frame(width: 18, height: 18)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Next Track"))
+
+            if !compact {
+                skipButton(backward: false, state: state, step: step)
+            }
+            let repeatMode = MediaTransportControls.repeatMode(state.repeatMode)
+            Button(action: { feed.cycleRepeat() }) {
+                Image(systemName: repeatMode.symbolName)
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(repeatMode != .off ? 0.95 : 0.6))
+                    .frame(width: 18, height: 18)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(Text(verbatim: repeatMode.title))
+            .accessibilityLabel(Text(verbatim: repeatMode.title))
+        }
+    }
+
+    private func skipButton(backward: Bool, state: NowPlayingState, step: NotchSkipStep) -> some View {
+        Button {
+            guard let duration = state.duration, let progress = state.progress(at: Date()) else { return }
+            let offset = backward ? -step.seconds : step.seconds
+            feed.seek(to: min(duration, max(0, progress * duration + offset)))
+        } label: {
+            Image(systemName: "\(backward ? "gobackward" : "goforward").\(step.rawValue)")
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundStyle(Color.white.opacity(0.85))
+                .frame(width: 18, height: 18)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(state.progress(at: Date()) == nil)
+        .help(Text(verbatim: title(backward: backward, step: step)))
+        .accessibilityLabel(Text(verbatim: title(backward: backward, step: step)))
+    }
+
+    private func title(backward: Bool, step: NotchSkipStep) -> String {
+        backward
+            ? NotchTransportControl.backward.title(step: step)
+            : NotchTransportControl.forward.title(step: step)
     }
 
     // MARK: - Page 1: Volume & Audio Destination

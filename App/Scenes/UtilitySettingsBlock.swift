@@ -346,6 +346,8 @@ struct ShelfSettingsBlock: View {
     @AppStorage(ShelfPolicy.syncNotchTrayKey) private var syncNotchTray = true
     /// Phase 9.2 — folders whose new files land on the shelf, read from the same preference the service uses.
     @State private var watchedFolders = ShelfWatchFolders.load()
+    /// OCR is opt-out: turning this off stops new reads and hides already cached text from search.
+    @ObservedObject private var ocr = ShelfOCRStore.shared
 
     private func updateWatchedFolders(_ folders: [ShelfWatchFolder]) {
         watchedFolders = folders
@@ -422,6 +424,15 @@ struct ShelfSettingsBlock: View {
                     note: Text("Stops macOS from rearranging Spaces by most recent use, so they stay in the order you made them. The Dock restarts once. Turning this off puts your earlier setting back.")
                 )
             }
+            SettingsCard(Text("Search shelf")) {
+                SettingsToggleRow(
+                    Text("Search shelf"),
+                    isOn: Binding(get: { !ocr.privacy.disabled }, set: { ocr.setDisabled(!$0) })
+                )
+                SettingsDivider()
+                SettingsButtonRow(Text("Clear")) { ocr.clearAllCachedText() }
+            }
+            TapeStyleSettingsCard()
             SettingsCard(Text("Watched Folders")) {
                 if watchedFolders.isEmpty {
                     SettingsRow(Text("No watched folders")) { EmptyView() }

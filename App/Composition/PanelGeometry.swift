@@ -454,7 +454,10 @@ enum PanelGeometry {
             // content like every other mode — the plate is the content plus the chrome, centred in
             // the space the wings leave — instead of running edge to edge with the spare width
             // poured into section boundaries.
-            let capsuleSpace = controlCentreTrailing ? 0 : metrics.capsuleGap + metrics.capsuleWidth
+            // The capsule's slot is reserved in every case: the Control Centre disc used to ride
+            // over the plate's trailing end, which covered the last tile's label (Devices at Large).
+            // Standing it beside the plate keeps the widgets clear at every height and size.
+            let capsuleSpace = metrics.capsuleGap + metrics.capsuleWidth
             var wingSpace = dockWingReserve(config: wingConfig, metrics: metrics)
             if capsuleSpace > 0, wingConfig.hasAnyActiveWing {
                 if placement == .left { wingSpace.left += 2 * metrics.shadowPadding }
@@ -476,7 +479,7 @@ enum PanelGeometry {
             )
 
         case .centered:
-            let capsuleSpace = controlCentreTrailing ? 0 : metrics.capsuleGap + metrics.capsuleWidth
+            let capsuleSpace = metrics.capsuleGap + metrics.capsuleWidth
             // Dock II wings are separate panels parked *outside* the plate, so the plate has to hand
             // their width back before it is clamped to the screen. Without this a busy dock grows the
             // plate to the whole usable width, `wingPanelFrames` sees zero room on both sides and
@@ -516,7 +519,7 @@ enum PanelGeometry {
             // bar's 54 pt stride would drop a chip the rail has room for (Phase 41b).
             let stride = tileStride ?? IslandLayoutSolver.tileStride(barHeight: metrics.panelHeight)
             let appCount = max(1, Int((contentWidth / stride).rounded()))
-            let capsuleSpace = controlCentreTrailing ? 0 : metrics.capsuleGap + metrics.capsuleWidth
+            let capsuleSpace = metrics.capsuleGap + metrics.capsuleWidth
             
             // IslandLayoutSolver adds 24 to clusterWidth. 
             // We want appsWidth to be exactly (contentWidth + capsuleSpace).
@@ -818,20 +821,12 @@ enum PanelGeometry {
         metrics: PanelLayoutMetrics = .tungstenEdge,
         controlCentreTrailing: Bool = false
     ) -> CGRect {
-        let rawX: CGFloat
-        if controlCentreTrailing {
-            // One slot in from the plate's trailing end, centred in the hole the strip reserves
-            // there: `inset + disc + gap + capsule`, measured from the plate's trailing edge.
-            let scale = metrics.panelHeight / IslandChrome.nativeBarHeight
-            let plate = dockFrame.insetBy(dx: metrics.shadowPadding, dy: metrics.shadowPadding)
-            rawX = plate.maxX - IslandChrome.contentInset * scale
-                - BarSection.widgets.defaultWidgetWidth * scale
-                - metrics.capsuleGap - metrics.capsuleWidth
-        } else {
-            rawX = placement == .left
-                ? dockFrame.minX + metrics.shadowPadding - metrics.capsuleGap - metrics.capsuleWidth
-                : dockFrame.maxX - metrics.shadowPadding + metrics.capsuleGap
-        }
+        // The disc stands beside the plate in every case. Riding over the plate's trailing end put
+        // it on top of the last widget tile, whose label then clipped under it (Devices at Large),
+        // and no strip width could fix that because the disc moved with the plate.
+        let rawX: CGFloat = placement == .left
+            ? dockFrame.minX + metrics.shadowPadding - metrics.capsuleGap - metrics.capsuleWidth
+            : dockFrame.maxX - metrics.shadowPadding + metrics.capsuleGap
         let rawY = dockFrame.minY + metrics.shadowPadding + (metrics.panelHeight - metrics.capsuleWidth) / 2
         let clampedX = min(max(rawX, screen.frame.minX), screen.frame.maxX - metrics.capsuleWidth)
         let clampedY = min(max(rawY, screen.frame.minY), screen.frame.maxY - metrics.capsuleWidth)

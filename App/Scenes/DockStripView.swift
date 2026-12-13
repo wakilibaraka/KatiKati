@@ -257,6 +257,8 @@ struct DockStripView: View {
     /// Slice D: keyboard focus over the cards. `nil` index = the keyboard is not on the bar.
     @State var dockFocus = DockFocusModel()
     @State private var wheelVolumeState = WheelVolumeThrottle.State()
+    /// Screen points the drawn widget row ran past the strip (see `noteWidgetOverflow`).
+    @State private var widgetOverflow: CGFloat = 0
 
     var body: some View {
         let projectionStart = HoverTrace.now()
@@ -317,6 +319,7 @@ struct DockStripView: View {
                 }
                 .frame(alignment: isRail ? .top : .leading)
                 .padding(isRail ? .vertical : .horizontal, (isRail ? Style.railContentInset : Style.chipContentInset) * dockScale)
+                .padding(.trailing, isRail ? 0 : StripScrollAnchor.barTrailingClearance * dockScale)
                 // DP-5: a rail's plate is `tile + 2·inset` thick, not the bar's height. The panel
                 // window is solved to the same thickness in `PanelGeometry.stripTargetFrame`, so the
                 // strip and its plate cannot disagree.
@@ -347,7 +350,9 @@ struct DockStripView: View {
                 .environment(\.chipPillUsesGlass, usesLiquidGlass)
             }
             .clipShape(RoundedRectangle(cornerRadius: taskbarCornerRadius, style: .continuous))
-            .defaultScrollAnchor(StripScrollAnchor.pinsToTop(isRail: isRail) ? .top : .leading)
+            // An overflowing bar keeps its trailing end (the widget block) in view; the app run is what
+            // scrolls. Pinning the leading end used to push the last widget under the capsule.
+            .defaultScrollAnchor(StripScrollAnchor.pinsToTop(isRail: isRail) ? .top : .trailing)
             .onReceive(NotificationCenter.default.publisher(for: .dockFocusToggle)) { _ in
                 toggleDockFocus()
             }
@@ -593,6 +598,9 @@ struct DockStripView: View {
         }
         .onChange(of: chipHoverRequest(projection: projection)) { onChipHover($0) }
         .onChange(of: projection.liveOrderIDs) { _ in reconcileLiveOrder(freshProjection()) }
+        // A new height or widget set redraws the row from scratch, so the measured overshoot is stale.
+        .onChange(of: settingsStore.dockPanelHeight) { _ in widgetOverflow = 0 }
+        .onChange(of: settingsStore.widgetLayout) { _ in widgetOverflow = 0 }
         .onChange(of: keptAppStore.bundleIDs) { _ in reconcileLiveOrder(freshProjection()) }
         .onChange(of: messagingStore.bundleIDs) { _ in reconcileLiveOrder(freshProjection()) }
         .onAppear { reconcileLiveOrder(projection) }
@@ -605,6 +613,7 @@ struct DockStripView: View {
             HoverTrace.stripInput("chipFrames", surface: stripSurfaceID, changed: registry != frames.chipRegistry)
             let moved = registry.all != frames.chipRegistry.all
             frames.chipRegistry = registry
+            noteWidgetOverflow(registry)
             popChipFrameSink?.stripFrame = frames.popFrame
             popChipFrameSink?.utilityStripFrames = frames.sectionFrames
             if moved { updateLandingAnchor() }
@@ -1186,8 +1195,8 @@ struct DockStripView: View {
             return .init(labelWidth: 0, iconSpacing: Style.railChipSpacing,
                          sectionSpacing: Style.dividerSidePadding, iconScale: 1.0, stage: 0, needsScroll: false)
         }
-        let fitted = settingsStore.fittedWidgetLayout(screenWidth: stripScreenWidth)
-        let s = max(dockScale, 0.01)
+                    let fitted = settingsStore.fittedWidgetLayout(screenWidth: stripWidgetBudget)
+            let s = max(dockScale, 0.01)
         var fixedWidth = 2 * Style.chipContentInset
         var labeledCount = 0
         var iconCount = 0
@@ -1203,7 +1212,8 @@ struct DockStripView: View {
                 fixedWidth += (1 / s) + 4
             case let .sectionPlaceholder(section):
                 let baseW = fitted.width(for: section)
-                fixedWidth += (section == .media && mediaPreset.isCard) ? max(baseW, 215) : baseW
+                fixedWidth += (section == .media && mediaPreset.isCard)
+                    ? max(baseW, mediaPreset == .studioCard ? 330 : 215) : baseW
             }
         }
         return DockDynamicCompressionSolver.solve(
@@ -1629,17 +1639,24 @@ struct DockStripView: View {
             // default, edited via sliders in Settings. Floored at the intrinsic
             // minimum so a stale stored value (e.g. clock = 40) can never clip
             // the chip inside an in-bounds island frame.
-            let fitted = settingsStore.fittedWidgetLayout(screenWidth: stripScreenWidth)
+            let fitted = settingsStore.fittedWidgetLayout(screenWidth: stripWidgetBudget)
             let baseWidth = fitted.width(for: section)
-            let targetWidth = (section == .media && mediaPreset.isCard) ? max(baseWidth, 215) : baseWidth
             let widgetSize = fitted.instance(for: section).size
+            // Every card keeps its usual 215 pt slot. Only the extra-large player preset asks for the
+            // 330 pt it needs for its seven-control row; choosing it is the only way to get that width.
+            let cardFloor: CGFloat = mediaPreset == .studioCard ? 330 : 215
+            let targetWidth = (section == .media && mediaPreset.isCard) ? max(baseWidth, cardFloor) : baseWidth
             // Control Centre at the trailing end (2026-10-21): the disc sits where the drawer capsule
-            // used to, so its slot grows by the hole the capsule panel now fills — same number the
-            // panel's frame is solved from, so the two cannot drift apart.
+            // used to; the strip keeps its own slot and the room is taken from the widget budget
+            // (`stripWidgetBudget`), not from one slot, so no tile is widened out of the plate.
             let controlCentreHole: CGFloat = 0
+            // No room for this tile beside the chips: it steps out rather than run under the disc.
+            let dropped = droppedWidgetSections(fitted).contains(section)
 
             Group {
-                if isRail {
+                if dropped {
+                    EmptyView()
+                } else if isRail {
                     // Side rail: one size for every tile (Phase 40b), so a widget matches the app chips
                     // beside it — `BarSection.railTileLength` is the rail's own square measure.
                     Group {
@@ -2120,6 +2137,68 @@ extension DockStripView {
                 )
             } else {
                 widgetChip(section, size: .small)
+            }
+        }
+    }
+
+    /// Width the widget auto-degrade may spend: the screen less the strip's margins, the capsule's
+    /// reserved slot and the extra the extra-large player asks for. The app run is passed to the
+    /// fitter as a real chip count (`stripAppTiles`), so a full dock sheds a widget size instead of
+    /// running past the plate and letting the ScrollView cut the last label.
+    var stripWidgetBudget: CGFloat {
+        guard !isRail else { return stripScreenWidth }
+        let m = settingsStore.dockPanelHeight.metrics
+        let scale = max(dockScale, 0.01)
+        let fixed = 2 * Style.chipContentInset * scale + m.capsuleGap + m.capsuleWidth + 2 * m.outerMargin
+        let cardExtra = mediaPreset == .studioCard
+            ? (330 - BarSection.media.widgetWidth(for: .medium)) * scale : 0
+        return max(320, stripScreenWidth - fixed - cardExtra - widgetOverflow)
+    }
+
+    /// What the drawn row reports back: how far the last tile ran past the plate (`widgetOverflow`).
+    /// The width solve can only estimate the app run, so the drawing corrects it; the latch only
+    /// grows, so feeding it back cannot oscillate.
+    func noteWidgetOverflow(_ registry: StripChipFrames) {
+        guard !isRail else { return }
+        // The plate's own trailing edge is the real limit: the row scrolls inside it, so anything past
+        // it is clipped, and the capsule's slot is already taken out of the plate by `PanelGeometry`.
+        let m = settingsStore.dockPanelHeight.metrics
+        let plateRight = frames.stripRootScreenRect.maxX - m.shadowPadding
+        guard plateRight > 0 else { return }
+        let limit = plateRight - Style.chipContentInset * dockScale
+        let sections = registry.frames(in: .section).values.filter { $0.width > 1 }
+        guard let trailing = sections.map(\.maxX).max() else { return }
+        let excess = max(0, trailing - limit)
+        if excess > widgetOverflow + 0.5 { widgetOverflow = excess }
+    }
+
+    /// Widgets the row must drop so the block clears the capsule slot and the viewport edge. Sizes
+    /// are degraded first (`fitted`); when even the smallest slots do not fit, the trailing widgets
+    /// leave the row instead of the last tile sliding under the disc.
+    func droppedWidgetSections(_ fitted: WidgetLayout) -> Set<BarSection> {
+        guard !isRail else { return [] }
+        let scale = max(dockScale, 0.01)
+        var need = widgetOverflow
+        var order = fitted.visibleOrder.filter { $0.supportsWidgetSizes }
+        var dropped: Set<BarSection> = []
+        while need > 1, order.count > 1 {
+            let last = order.removeLast()
+            dropped.insert(last)
+            need -= fitted.width(for: last) * scale
+        }
+        return dropped
+    }
+
+
+    /// Chips the app run really draws, so the widget fitter does not assume six.
+    func stripAppTiles(for projection: StripProjection) -> Int {
+        projection.entries.reduce(0) { count, entry in
+            switch entry {
+            case .window, .messagingApp, .keptApp, .pinnedFolder, .shelf, .pop, .appGroup,
+                 .backgroundApps, .trash, .externalDropGhost:
+                return count + 1
+            case .divider, .sectionPlaceholder:
+                return count
             }
         }
     }

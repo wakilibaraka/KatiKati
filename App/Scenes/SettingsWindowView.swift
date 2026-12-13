@@ -148,6 +148,7 @@ struct SettingsWindowContent: View {
                                     sections: [SettingsPageSection.desktop, .widgets, .layout, .displays, .search, .performance],
                                     title: { Text($0.title) }) { section in
                     DesktopSettingsBlock(store: store, section: section)
+                    if section == .performance { EnergySettingsCard() }
                 }
             case .weather: weatherPane
             case .music: SettingsMusicPane(store: store, tabState: tabState)
@@ -209,6 +210,7 @@ struct SettingsWindowContent: View {
                 ExperimentalSettingsBlock(tabState: tabState)
             case .labs:
                 ExperimentalResetCard(store: store)
+                PluginManifestSettingsCard()
                 DockLayeringSettingsBlock(store: store)
                 ExperimentalLabsSettingsBlock(store: store)
                 SettingsLayoutPane(store: store, mode: .notifications)
@@ -432,6 +434,7 @@ struct SettingsWindowContent: View {
     @ViewBuilder
     private var notchPane: some View {
         LiveIslandSettingsBlock(store: store, selectedDisplayID: $notchPreviewDisplayID)
+        PresetComparisonSettingsCard()
         NotchHelpersSettingsBlock()
     }
 

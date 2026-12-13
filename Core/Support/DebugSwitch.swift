@@ -159,6 +159,9 @@ enum DebugSwitch: String, CaseIterable, Sendable {
     /// A folder: `FunNotchSnapshotProbe` draws the FunNotch preset's real views (closed ears,
     /// open shell per context, dial, pixel weather, one cell per tile) into PNGs there and quits.
     case funNotchSnapshot = "DOCK_FUNNOTCH_SNAPSHOT"
+    /// A folder: `ExpandedMediaCardProbe` draws the expanded dock media card on its own, with a player
+    /// that reports a track but no shuffle and no repeat, into `expanded-media-card.png` there and quits.
+    case expandedMediaSnapshot = "DOCK_EXPANDED_MEDIA_SHOT"
     /// `=1`: the notch counts as pinned open, so a live screenshot of an expanded state can be
     /// taken without a pointer in the keep-open zone. Never set in normal use.
     case notchStayOpen = "DOCK_NOTCH_STAY_OPEN"
@@ -308,7 +311,7 @@ enum DebugSwitch: String, CaseIterable, Sendable {
              .liquidGlassBorderCut, .liquidGlassBorderSpread, .liquidGlassBorderWidth, .liquidGlassBorderInner,
              .liquidGlassBackgroundOpacity, .liquidGlassWindowBlur, .liquidGlassContentInset,
              .liquidGlassSystemVariant, .stackPopupSnapshot, .stackPopupMode, .stackPopupTheme,
-             .chipFramesOut, .funNotchSnapshot, .notchStayOpen, .funNotchContext, .funNotchPage, .funNotchDialDemo, .dockTheme, .wallpaperPhase, .wallpaperAnimate, .wallpaperOverlay, .dockIconFrame, .openSettings,
+             .chipFramesOut, .funNotchSnapshot, .expandedMediaSnapshot, .notchStayOpen, .funNotchContext, .funNotchPage, .funNotchDialDemo, .dockTheme, .wallpaperPhase, .wallpaperAnimate, .wallpaperOverlay, .dockIconFrame, .openSettings,
              .openDeck, .openNotchPage,
              .powerNotificationDemo, .settingsPageHeight, .cheatSheetCheck, .permissionProbe,
              .welcomeStep:

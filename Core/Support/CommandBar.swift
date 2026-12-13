@@ -78,6 +78,8 @@ enum CommandBarResult: Equatable, Sendable, Identifiable {
     case searchFilesFallback(String)
     /// Fallback row to ask AI when direct search has no match.
     case askAI(String)
+    /// A settings page, notch page or shelf item from the unified index.
+    case palette(PaletteEntry)
 
     var id: String {
         switch self {
@@ -92,6 +94,8 @@ enum CommandBarResult: Equatable, Sendable, Identifiable {
             return "fallback:files:\(term)"
         case .askAI(let term):
             return "fallback:ai:\(term)"
+        case .palette(let entry):
+            return "palette:\(entry.id)"
         case .app(let app):
             return "app:\(app.bundleID):\(app.path)"
         case .quit(let ref):
@@ -148,6 +152,13 @@ enum CommandBarResult: Equatable, Sendable, Identifiable {
         case .menuItem: return "Menu Item"; case .profile, .saveProfile: return "Profile"
         case .define: return "Dictionary"; case .quicklink: return "Quicklink"
         case .searchFilesFallback: return "Search Files"; case .askAI: return "AI"
+        case .palette(let entry):
+            switch entry.kind {
+            case .setting: return "Settings"
+            case .page: return "Notch"
+            case .shelf: return "Shelf"
+            case .action: return "Action"
+            }
         }
     }
 }
@@ -408,6 +419,7 @@ enum CommandBarResults {
                       events: [EventEntry] = [],
                       menuItems: [MenuSearchEntry] = [],
                       profiles: [BarProfileSummary] = [],
+                      paletteEntries: [PaletteEntry] = [],
                       learning: CommandBarLearning = .init(),
                       now: Date = Date(),
                       generate: (CommandGenerator) -> String = { $0.value() }) -> [CommandBarResult] {
@@ -459,7 +471,8 @@ enum CommandBarResults {
             return LauncherAnswers.answers(for: routed).map(CommandBarResult.answer)
         case .apps(let term):
             if term.lowercased() == "trash" { return [.trash(.open), .trash(.empty)] }
-            var rows = appRows(term, apps: apps.filter(learning.visible), usage: usage, running: running, custom: custom, quicklinks: quicklinks, generate: generate)
+            var rows = UnifiedPalette.search(paletteEntries, query: term).prefix(6).map(CommandBarResult.palette)
+            rows += appRows(term, apps: apps.filter(learning.visible), usage: usage, running: running, custom: custom, quicklinks: quicklinks, generate: generate)
             if case .macro(let macro)? = keyword { rows.insert(.action(macro), at: 0) }
 
             // Guarded inline math check (e.g. 24 * 7, 100 / 4)
@@ -726,6 +739,8 @@ enum CommandBarSectionStore {
         case .quit, .forceQuit, .action, .generator, .process, .script, .shortcut,
              .clip, .trash, .emoji, .event, .menuItem, .profile, .saveProfile, .define:
             return CommandBarResultMetadata(section: .commands, badge: .command)
+        case .palette:
+            return CommandBarResultMetadata(section: .suggestions, badge: .command)
         }
     }
 

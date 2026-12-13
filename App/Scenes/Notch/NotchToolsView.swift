@@ -190,6 +190,7 @@ struct DroppyFileTrayView: View {
     @State private var selectionAnchor: String?
     /// Phase 9.2 — nil shows everything; otherwise only items carrying this tag.
     @State private var tagFilter: UUID?
+    @State private var smartFilter: ShelfSmartCollection = .all
     @State private var searchQuery = ""
     /// OCR text for search, read only while a query is active and cached by file date/size.
     @ObservedObject private var ocr = ShelfOCRStore.shared
@@ -210,7 +211,7 @@ struct DroppyFileTrayView: View {
     }
 
     private var isFiltering: Bool {
-        tagFilter != nil || !searchQuery.trimmingCharacters(in: .whitespaces).isEmpty
+        tagFilter != nil || smartFilter != .all || !searchQuery.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     /// The shelf's order, narrowed by the tag filter and then by the search query. Neither reorders or
@@ -219,6 +220,14 @@ struct DroppyFileTrayView: View {
         var list = entries
         if syncNotchTray, let tagFilter {
             let allowed = Set(shelfStore.paths(tagged: tagFilter))
+            list = list.filter { allowed.contains($0.path) }
+        }
+        if syncNotchTray, smartFilter != .all {
+            let files = list.map { entry -> (path: String, size: Int64) in
+                let size = (try? URL(fileURLWithPath: entry.path).resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+                return (entry.path, Int64(size))
+            }
+            let allowed = Set(ShelfIntelligence.filter(smartFilter, files: files))
             list = list.filter { allowed.contains($0.path) }
         }
         let tokens = ShelfSearch.tokens(searchQuery)
@@ -276,6 +285,23 @@ struct DroppyFileTrayView: View {
                     .padding(.vertical, 3)
                     .background(Capsule().fill(Color.white.opacity(0.08)))
                 }
+                if expanded, syncNotchTray {
+                    Menu {
+                        Button("All") { smartFilter = .all }
+                        Divider()
+                        Button("Duplicates") { smartFilter = .duplicates }
+                        Button("Large Files") { smartFilter = .large }
+                        Button("Recent") { smartFilter = .recent }
+                    } label: {
+                        Image(systemName: smartFilter == .all ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(smartFilter == .all ? .white.opacity(0.55) : accentColor)
+                    }
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    .help(Text("Smart Collections"))
+                    .accessibilityLabel(Text("Smart Collections"))
+                }
                 if expanded, syncNotchTray, !shelfStore.tagLibrary.isEmpty {
                     Menu {
                         Button("All Items") { tagFilter = nil }
@@ -295,6 +321,16 @@ struct DroppyFileTrayView: View {
                     .menuStyle(.borderlessButton)
                     .fixedSize()
                     .help(Text("Tags"))
+                }
+                if syncNotchTray, shelfStore.canUndo {
+                    Button { shelfStore.undoLastRemoval() } label: {
+                        Image(systemName: "arrow.uturn.backward")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.55))
+                    }
+                    .buttonStyle(.plain)
+                    .help(Text("Undo"))
+                    .accessibilityLabel(Text("Undo"))
                 }
                 if !items.isEmpty {
                     Button {

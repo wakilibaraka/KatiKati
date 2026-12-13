@@ -31,6 +31,7 @@ struct NotchCalendarPanel: View {
             if Calendar.current.isDateInToday(date) { dayProgress }
             TimelineView(.periodic(from: .now, by: 15)) { context in
                 events(for: date, now: context.date)
+                meetingInbox(now: context.date)
             }
             Spacer(minLength: 0)
         }
@@ -73,6 +74,32 @@ struct NotchCalendarPanel: View {
     private static func clock(_ seconds: TimeInterval) -> String {
         let total = Int(max(0, seconds))
         return String(format: "%d:%02d", total / 3600, (total % 3600) / 60)
+    }
+
+    /// The active-session inbox under the next-event row. The next event is already drawn above, so this
+    /// lists only the rows after it. It is empty when there is one meeting or none.
+    @ViewBuilder
+    private func meetingInbox(now: Date) -> some View {
+        let slots = calendar.events.map {
+            MeetingSlot(id: $0.id, title: $0.title, start: $0.start, end: $0.end, isAllDay: $0.isAllDay)
+        }
+        let rows = Array(MeetingTimeline.inbox(slots, now: now).dropFirst().prefix(3))
+        if !rows.isEmpty {
+            VStack(alignment: .leading, spacing: 3) {
+                ForEach(rows) { slot in
+                    HStack(spacing: 5) {
+                        Circle().fill(slot.start <= now ? Color.green : Color.accentColor)
+                            .frame(width: 4, height: 4)
+                        Text(verbatim: slot.title).font(.system(size: 10, weight: .medium)).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Text(verbatim: slot.start.formatted(date: .omitted, time: .shortened))
+                            .font(.system(size: 9).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.55))
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
     }
 
     private func weekStrip(_ now: Date) -> some View {

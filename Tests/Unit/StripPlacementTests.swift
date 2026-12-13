@@ -152,4 +152,12 @@ final class StripPlacementTests: XCTestCase {
         XCTAssertTrue(StripScrollAnchor.pinsToTop(isRail: true))
         XCTAssertFalse(StripScrollAnchor.pinsToTop(isRail: false))
     }
+
+    /// The widget block rides the bar's trailing end, where the capsule stands. An overflowing bar
+    /// must start pinned there, or the last tile slides under the Control Centre disc.
+    func testBarPinsItsScrollContentToTheTrailingEnd() {
+        XCTAssertTrue(StripScrollAnchor.pinsToTrailing(isRail: false))
+        XCTAssertFalse(StripScrollAnchor.pinsToTrailing(isRail: true))
+        XCTAssertGreaterThan(StripScrollAnchor.barTrailingClearance, 0)
+    }
 }

@@ -246,3 +246,65 @@ enum FunNotchSnapshotProbe {
         return image
     }
 }
+
+/// `DOCK_EXPANDED_MEDIA_SHOT=<folder>`: draws the expanded dock media card on its own, with a player
+/// that reports a track but no shuffle and no repeat, writes `expanded-media-card.png`, then quits.
+/// Off screen only, like the probes above. This is the one card the live dock cannot show while its
+/// media slot draws the capsule style.
+@MainActor
+enum ExpandedMediaCardProbe {
+    static func runIfRequested() {
+        guard let folder = DebugSwitch.expandedMediaSnapshot.value(), !folder.isEmpty else { return }
+        let directory = URL(fileURLWithPath: folder, isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+        var report: [String] = []
+        let size = CGSize(width: 430, height: 120)
+        let state = NowPlayingState(
+            isPlaying: true, title: "No Mode Track", artist: "Test Artist",
+            duration: 240, elapsed: 60, elapsedAsOf: Date(), rate: 1,
+            shuffleMode: nil, repeatMode: nil
+        )
+        report.append("state: title=\(state.title ?? "-") shuffle=\(String(describing: state.shuffleMode)) repeat=\(String(describing: state.repeatMode))")
+
+        let host = NSHostingView(rootView: AnyView(
+            ExpandedMediaCardView(stateOverride: state)
+                .frame(width: size.width, height: size.height)
+                .environment(\.colorScheme, .dark)
+        ))
+        host.frame = NSRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: NSRect(x: -30_000, y: -30_000,
+                                                  width: size.width, height: size.height),
+                              styleMask: .borderless, backing: .buffered, defer: false)
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.contentView = host
+        window.orderFrontRegardless()
+        host.layoutSubtreeIfNeeded()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.6))
+        host.layoutSubtreeIfNeeded()
+        host.displayIfNeeded()
+
+        let scale = window.backingScaleFactor
+        if let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: Int((size.width * scale).rounded()),
+            pixelsHigh: Int((size.height * scale).rounded()),
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        ) {
+            rep.size = size
+            host.cacheDisplay(in: CGRect(origin: .zero, size: size), to: rep)
+            if let data = rep.representation(using: .png, properties: [:]) {
+                try? data.write(to: directory.appendingPathComponent("expanded-media-card.png"))
+                report.append("expanded-media-card.png: \(Int(size.width))x\(Int(size.height)) @\(scale)x, \(data.count) bytes")
+            }
+        }
+
+        window.contentView = nil
+        window.orderOut(nil)
+        try? report.joined(separator: "\n").write(to: directory.appendingPathComponent("report.txt"),
+                                                  atomically: true, encoding: .utf8)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { NSApp.terminate(nil) }
+    }
+}

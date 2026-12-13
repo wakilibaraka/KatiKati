@@ -1542,7 +1542,10 @@ private struct NotchStylePreviewGallery: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 8) {
+        // A single eight-up row cut the names to "Compact…", "Dynamic I…", "Workspac…" once the
+        // Settings window narrowed. The grid drops to a second row instead, and a name may use two
+        // lines, so every preset reads in full at the narrowest window the panel allows.
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)], spacing: 8) {
             ForEach(LiveIslandSkin.allCases, id: \.self) { skin in
                 let active = selected == skin
                 Button {
@@ -1555,7 +1558,10 @@ private struct NotchStylePreviewGallery: View {
                         titleText(for: skin)
                             .font(.system(size: 11, weight: active ? .semibold : .medium))
                             .foregroundStyle(active ? .primary : .secondary)
-                            .lineLimit(1)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.85)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
