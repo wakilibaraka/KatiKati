@@ -2124,9 +2124,9 @@
     "semantic_hash": ""
   },
   "Core/Support/NowPlayingService.swift": {
-    "mtime": 1797193231.557376,
-    "seen": 1797193806.613649,
-    "ast_hash": "a3bd23b3a39efbd136f3db03547c8c3c",
+    "mtime": 1797200765.63958,
+    "seen": 1797201179.950648,
+    "ast_hash": "080165e91b8ea3d6bb824e7e79fe260d",
     "semantic_hash": ""
   },
   "Core/Support/PDFReducePlan.swift": {
