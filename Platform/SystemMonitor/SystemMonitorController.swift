@@ -93,7 +93,9 @@ final class SystemMonitorController: ObservableObject {
         } else {
             ticksSinceDiskStat += 1
         }
-        snapshot = next
+        // Reading and publishing are different jobs: a sample that matches what is already on screen
+        // must not invalidate every chip that shows it.
+        if next != snapshot { snapshot = next }
     }
 
     deinit { timer?.invalidate() }

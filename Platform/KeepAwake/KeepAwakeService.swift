@@ -125,9 +125,11 @@ final class KeepAwakeService: ObservableObject {
             return
         }
         // A working agent keeps the fast cadence; an idle Mac checks every five minutes. The `ps`
-        // scan and its parse cost tens of milliseconds, which is visible in an idle sample.
+        // scan and its parse cost tens of milliseconds, which is visible in an idle sample. A skipped
+        // tick does nothing at all: `evaluate()` reads IOKit, and repeating it every ten seconds for
+        // an unchanged decision was a steady wake of its own.
         let cadence: TimeInterval = processWorking ? 10 : 300
-        guard Date().timeIntervalSince(lastScan) >= cadence else { evaluate(); return }
+        guard Date().timeIntervalSince(lastScan) >= cadence else { return }
         lastScan = Date()
         scanning = true
         let extra = customAgentNames

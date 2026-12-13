@@ -91,18 +91,21 @@ final class LiveActivityFeed: ObservableObject {
     /// Begin the live tick. Safe to call twice (idempotent).
     func start() {
         guard ticker == nil else { return }
-        refresh()
         let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 // A paused player and no running clock leave nothing to recompute; the tick still
                 // exists (a surface holds it) but it must not rebuild the feed or relayout the notch.
-                guard let self, self.needsSecondTick else { return }
+                guard let self else { return }
+                guard self.needsSecondTick else { self.stop(); return }
                 self.refresh()
             }
         }
         // Common run-loop mode so the island keeps ticking while menus/tracking are open.
         RunLoop.main.add(t, forMode: .common)
         ticker = t
+        // After the timer exists: `refresh()` re-syncs the ticker, and syncing before the timer is
+        // assigned would start it again for ever.
+        refresh()
     }
 
     /// Stop the live tick (idle-CPU gate: no timer while the surface is hidden).
@@ -113,7 +116,14 @@ final class LiveActivityFeed: ObservableObject {
     /// A surface appeared and needs the tick. The timer runs while at least one surface holds the
     /// feed, so two displays or the dock plus the notch share one timer, and none runs when all are off.
     func retain() {
-        if tickGate.retain() { start() }
+        if tickGate.retain() { syncTicker() }
+    }
+
+    /// Holds the 1 Hz timer only while a second can actually change something. A paused player with no
+    /// running clock produces the same picture every second, so the timer stops; `sourceChanges()` and
+    /// `refresh()` bring it back the moment a value moves.
+    private func syncTicker() {
+        if tickGate.isActive && needsSecondTick { start() } else { stop() }
     }
 
     /// A surface went away. Pairs with `retain()`; extra releases are ignored.
@@ -142,6 +152,7 @@ final class LiveActivityFeed: ObservableObject {
         if activity != nextActivity { activity = nextActivity }
         let nextSecondary = LiveActivityPolicy.secondary(snapshot, after: nextActivity.kind)
         if secondaryActivity != nextSecondary { secondaryActivity = nextSecondary }
+        syncTicker()
     }
 
     private func refreshMeetingPlatform() {
