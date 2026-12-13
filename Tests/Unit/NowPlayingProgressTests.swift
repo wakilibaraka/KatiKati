@@ -1750,3 +1750,82 @@ final class AudioEngineWiringTests: XCTestCase {
         XCTAssertTrue(engine.processes.isEmpty)
     }
 }
+
+/// AUD-2 follow-up: a duck ends even when the secondary dies without any notification.
+final class AudioDuckStateTests: XCTestCase {
+    private let now = Date(timeIntervalSinceReferenceDate: 900_000_000)
+
+    func testDuckStaysWhileItsReasonIsStillPlaying() {
+        var duck = AudioDuckState()
+        duck.begin(ducked: "music", reason: "safari", at: now)
+        XCTAssertTrue(duck.refresh(active: ["music", "safari"], at: now.addingTimeInterval(2)))
+        XCTAssertEqual(duck.duckedID, "music")
+    }
+
+    func testDuckEndsWhenItsReasonVanishesWithoutANotification() {
+        var duck = AudioDuckState()
+        duck.begin(ducked: "music", reason: "safari", at: now)
+        // The only event is a refresh: the browser is gone from the active set, nothing else fired.
+        XCTAssertFalse(duck.refresh(active: ["music"], at: now.addingTimeInterval(3)))
+        XCTAssertFalse(duck.isDucking, "the music must not stay held down")
+        XCTAssertNil(duck.duckedID)
+        XCTAssertNil(duck.reasonID)
+    }
+
+    func testDuckEndsAtItsDeadlineEvenIfTheReasonIsStillListed() {
+        var duck = AudioDuckState()
+        duck.begin(ducked: "music", reason: "safari", at: now)
+        XCTAssertFalse(duck.refresh(active: ["music", "safari"],
+                                    at: now.addingTimeInterval(AudioDuckState.maximumDuration + 0.5)))
+        XCTAssertFalse(duck.isDucking, "the safety release is bounded")
+    }
+
+    func testRampSlidesInsteadOfJumping() {
+        let down = (1...AudioDuckRamp.steps).map { AudioDuckRamp.gain(from: 1, to: 0.25, step: $0) }
+        XCTAssertEqual(down.last, 0.25)
+        XCTAssertEqual(down.count, AudioDuckRamp.steps)
+        XCTAssertTrue(zip(down, down.dropFirst()).allSatisfy { $0 > $1 }, "each step lowers the level")
+        XCTAssertGreaterThan(down[0], 0.25, "the first step is not the target")
+
+        let up = (1...AudioDuckRamp.steps).map { AudioDuckRamp.gain(from: 0.25, to: 1, step: $0) }
+        XCTAssertEqual(up.last, 1)
+        XCTAssertTrue(zip(up, up.dropFirst()).allSatisfy { $0 < $1 }, "each step raises the level")
+        XCTAssertLessThan(up[0], 1, "the release ramps, it does not snap")
+    }
+}
+
+/// AUD-2: MediaRemote players and CoreAudio processes become one row per app.
+final class AudioSessionMergeTests: XCTestCase {
+    private let stamp = Date(timeIntervalSinceReferenceDate: 900_000_000)
+
+    private func stream(_ id: String, _ name: String, title: String? = nil, player: Bool) -> AudioSessionMerge.Stream {
+        AudioSessionMerge.Stream(id: id, bundleID: id, name: name, title: title, isMediaPlayer: player)
+    }
+
+    func testPlayersComeFirstAndOneRowSurvivesPerApp() {
+        let rows = AudioSessionMerge.rows(
+            media: [stream("com.apple.Music", "Music", title: "Love Theory", player: true),
+                    stream("com.apple.Safari", "Safari", title: "Walkthrough", player: true)],
+            processes: [stream("com.apple.Music", "Music", player: false),
+                        stream("com.zoom.x", "zoom.us", player: false)],
+            at: stamp
+        )
+        XCTAssertEqual(rows.map(\.id), ["com.apple.Music", "com.apple.Safari", "com.zoom.x"])
+        XCTAssertEqual(rows[0].kind, .mediaPlayer, "the player row wins over its own CoreAudio process")
+        XCTAssertEqual(rows[2].kind, .audioOnly)
+        XCTAssertEqual(rows[2].displayTitle, "zoom.us", "a process with no track shows its app name")
+        XCTAssertEqual(rows[0].displayTitle, "Love Theory")
+    }
+
+    func testABrowserOnlyCoreAudioSeesBecomesAnAudioOnlyRow() {
+        let rows = AudioSessionMerge.rows(
+            media: [stream("com.apple.Music", "Music", title: "Track", player: true)],
+            processes: [stream("com.google.Chrome", "Google Chrome", player: false),
+                        stream("com.google.Chrome", "Google Chrome Helper", player: false)],
+            at: stamp
+        )
+        XCTAssertEqual(rows.count, 2)
+        XCTAssertEqual(rows[1].appName, "Google Chrome")
+        XCTAssertEqual(rows[1].kind, .audioOnly)
+    }
+}

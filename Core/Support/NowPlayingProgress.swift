@@ -1879,3 +1879,94 @@ struct AudioSessionRegistry: Equatable, Sendable {
         return session.volume
     }
 }
+
+// MARK: - AUD-2: a duck that cannot outlive its reason
+
+/// One duck, with a hard deadline. A secondary stream that dies without a notification would leave
+/// the music held down for ever, so the duck also expires: the caller refreshes at that moment and
+/// the release happens even though no audio event ever arrived.
+struct AudioDuckState: Equatable, Sendable {
+    /// Longest a duck may last without a further refresh.
+    static let maximumDuration: TimeInterval = 12
+
+    private(set) var duckedID: String?
+    private(set) var reasonID: String?
+    private(set) var deadline: Date?
+
+    var isDucking: Bool { duckedID != nil }
+
+    mutating func begin(ducked: String, reason: String, at now: Date) {
+        duckedID = ducked
+        reasonID = reason
+        deadline = now.addingTimeInterval(Self.maximumDuration)
+    }
+
+    /// One refresh: `active` is every stream playing right now. The duck stays only while its reason
+    /// is still active and its deadline has not passed. Returns whether the music stays held down.
+    @discardableResult
+    mutating func refresh(active: Set<String>, at now: Date) -> Bool {
+        guard let reasonID else { return false }
+        let reasonGone = !active.contains(reasonID)
+        let expired = now >= (deadline ?? .distantPast)
+        guard reasonGone || expired else { return true }
+        clear()
+        return false
+    }
+
+    mutating func clear() {
+        duckedID = nil
+        reasonID = nil
+        deadline = nil
+    }
+}
+
+/// The ramp a duck uses in both directions, so the music slides instead of jumping.
+enum AudioDuckRamp {
+    static let steps = 4
+    static let stepDelay: TimeInterval = 0.12
+
+    /// Gain after `step` of `steps` between two levels, inclusive of the last step.
+    static func gain(from: Float, to: Float, step: Int) -> Float {
+        guard steps > 0 else { return to }
+        let fraction = Float(min(max(step, 0), steps)) / Float(steps)
+        return from + (to - from) * fraction
+    }
+}
+
+/// AUD-2: one row per app. MediaRemote players come first because they own the card, then the
+/// processes only CoreAudio knows about. A bundle id seen twice keeps its player row.
+enum AudioSessionMerge {
+    struct Stream: Equatable, Sendable {
+        let id: String
+        let bundleID: String?
+        let name: String
+        let title: String?
+        let artist: String?
+        let isPlaying: Bool
+        let isMediaPlayer: Bool
+
+        init(id: String, bundleID: String?, name: String, title: String? = nil,
+             artist: String? = nil, isPlaying: Bool = true, isMediaPlayer: Bool) {
+            self.id = id
+            self.bundleID = bundleID
+            self.name = name
+            self.title = title
+            self.artist = artist
+            self.isPlaying = isPlaying
+            self.isMediaPlayer = isMediaPlayer
+        }
+    }
+
+    static func rows(media: [Stream], processes: [Stream], at stamp: Date) -> [AudioSession] {
+        var seen = Set<String>()
+        var rows: [AudioSession] = []
+        for stream in media + processes {
+            guard seen.insert(stream.id).inserted else { continue }
+            rows.append(AudioSession(id: stream.id, bundleID: stream.bundleID, appName: stream.name,
+                                     kind: stream.isMediaPlayer ? .mediaPlayer : .audioOnly,
+                                     title: stream.title, artist: stream.artist,
+                                     isPlaying: stream.isPlaying, lastActive: stamp))
+        }
+        return rows
+    }
+}

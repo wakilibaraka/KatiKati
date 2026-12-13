@@ -275,7 +275,11 @@ final class AudioSessionsCoordinator: ObservableObject {
     private var processBlock: AudioObjectPropertyListenerBlock?
     private var runningBlocks: [(AudioObjectID, AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
     private var mediaObservers: [NSObjectProtocol] = []
-    private var duckedID: String?
+    private var duck = AudioDuckState()
+    private var duckDeadlineWork: DispatchWorkItem?
+    /// Streams whose level is being ramped: the ramp owns them until it ends, so a refresh cannot
+    /// overwrite the sliding value with the target.
+    private var ramping: Set<String> = []
     private var soloSnapshot: [String: Bool]?
     private var playing: Set<String> = []
 
@@ -388,36 +392,31 @@ final class AudioSessionsCoordinator: ObservableObject {
     /// Media players from MediaRemote first (they own the card), then every CoreAudio output process
     /// that is not one of them. One row per app: the bundle id is the identity.
     private func mergedSessions() -> [AudioSession] {
-        let stamp = Date()
-        var rows: [AudioSession] = []
-        var seen = Set<String>()
-
-        func add(_ session: AudioSession) {
-            guard seen.insert(session.id).inserted else { return }
-            var kept = session
-            if let old = registry.session(session.id) {
-                kept.volume = old.volume
-                kept.isMuted = old.isMuted
-                kept.isPinnedPrimary = old.isPinnedPrimary
-            }
-            rows.append(kept)
-        }
-
+        var media: [AudioSessionMerge.Stream] = []
         for session in nowPlaying.sessions where !session.bundleID.isEmpty {
-            add(AudioSession(id: session.bundleID, bundleID: session.bundleID, appName: session.app,
-                             kind: .mediaPlayer, title: session.title, artist: session.artist,
-                             isPlaying: session.isPlaying, lastActive: stamp))
+            media.append(AudioSessionMerge.Stream(id: session.bundleID, bundleID: session.bundleID,
+                                                  name: session.app, title: session.title,
+                                                  artist: session.artist, isPlaying: session.isPlaying,
+                                                  isMediaPlayer: true))
         }
         let state = nowPlaying.state
         if let title = state.title, !title.isEmpty {
             let id = state.bundleIdentifier ?? state.appName ?? "system.nowPlaying"
-            add(AudioSession(id: id, bundleID: state.bundleIdentifier, appName: state.appName ?? id,
-                             kind: .mediaPlayer, title: title, artist: state.artist,
-                             isPlaying: state.isPlaying, lastActive: stamp))
+            media.append(AudioSessionMerge.Stream(id: id, bundleID: state.bundleIdentifier,
+                                                  name: state.appName ?? id, title: title,
+                                                  artist: state.artist, isPlaying: state.isPlaying,
+                                                  isMediaPlayer: true))
         }
-        for process in engine.processes where process.isRunningOutput {
-            add(AudioSession(id: process.storageKey, bundleID: process.bundleID, appName: process.name,
-                             kind: .audioOnly, isPlaying: true, lastActive: stamp))
+        let processes = engine.processes.filter(\.isRunningOutput).map {
+            AudioSessionMerge.Stream(id: $0.storageKey, bundleID: $0.bundleID, name: $0.name,
+                                     isMediaPlayer: false)
+        }
+        var rows = AudioSessionMerge.rows(media: media, processes: processes, at: Date())
+        for index in rows.indices {
+            guard let old = registry.session(rows[index].id) else { continue }
+            rows[index].volume = old.volume
+            rows[index].isMuted = old.isMuted
+            rows[index].isPinnedPrimary = old.isPinnedPrimary
         }
         return rows
     }
@@ -464,15 +463,56 @@ final class AudioSessionsCoordinator: ObservableObject {
     /// A second playing stream holds the primary music down. The duck ends as soon as a refresh shows
     /// the second stream gone, which the per-process listener and the MediaRemote notice both cause.
     private func applyDucking() {
-        let wanted: String?
-        if registry.mode == .smartDucking,
-           registry.sessions.filter(\.isPlaying).count >= 2,
-           let primary = registry.primary, primary.isMediaPlayer, primary.isPlaying {
-            wanted = primary.id
-        } else {
-            wanted = nil
+        let now = Date()
+        let active = Set(registry.sessions.filter(\.isPlaying).map(\.id))
+        if duck.isDucking {
+            guard !duck.refresh(active: active, at: now) else { return }
+            endDuck()
         }
-        duckedID = wanted
+        guard registry.mode == .smartDucking, let primary = registry.primary,
+              primary.isPlaying, primary.isMediaPlayer,
+              let reason = registry.ranked.first(where: { $0.id != primary.id && $0.isPlaying }) else { return }
+        duck.begin(ducked: primary.id, reason: reason.id, at: now)
+        ramp(primary.id, to: AudioSessionRegistry.duckedGain)
+        scheduleDuckDeadline()
+    }
+
+    /// The duck ends: the ramp slides the music back to the user's own level and the deadline is
+    /// cancelled. Called when the reason stops, and when the deadline fires with no event at all.
+    private func endDuck() {
+        let id = duck.duckedID
+        duck.clear()
+        duckDeadlineWork?.cancel()
+        duckDeadlineWork = nil
+        if let id { ramp(id, to: nil) }
+    }
+
+    /// One animation of a stream's gain, in `AudioDuckRamp.steps` writes. Each is a single queued
+    /// callback: nothing repeats, and a cancelled duck leaves no timer behind.
+    private func ramp(_ id: String, to target: Float?) {
+        guard let process = engine.process(for: id) else { return }
+        let from = Float(engine.gain(for: process))
+        let to = target ?? registry.session(id).map(\.volume) ?? 1
+        ramping.insert(id)
+        for step in 1...AudioDuckRamp.steps {
+            let value = AudioDuckRamp.gain(from: from, to: to, step: step)
+            DispatchQueue.main.asyncAfter(deadline: .now() + AudioDuckRamp.stepDelay * Double(step)) { [weak self] in
+                guard let self else { return }
+                if step == AudioDuckRamp.steps { self.ramping.remove(id) }
+                self.engine.setGain(Double(value), for: process)
+            }
+        }
+    }
+
+    /// The bounded safety release: a ducked primary cannot outlive `AudioDuckState.maximumDuration`
+    /// even if the secondary dies without any notification reaching us.
+    private func scheduleDuckDeadline() {
+        duckDeadlineWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated { self?.refresh() }
+        }
+        duckDeadlineWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + AudioDuckState.maximumDuration + 0.1, execute: work)
     }
 
     /// A stream that started since the last refresh: in auto-pause mode the player it displaced is
@@ -491,8 +531,9 @@ final class AudioSessionsCoordinator: ObservableObject {
         for session in registry.sessions {
             guard let process = engine.process(for: session.id) else { continue }
             let target = session.isMuted ? 0.0
-                : (duckedID == session.id ? Double(AudioSessionRegistry.duckedGain) : Double(session.volume))
+                : (duck.duckedID == session.id ? Double(AudioSessionRegistry.duckedGain) : Double(session.volume))
             let current = engine.gain(for: process)
+            guard !ramping.contains(session.id) else { continue }
             let muted = engine.isMuted(process)
             if muted != (target == 0) {
                 engine.setMuted(target == 0, for: process)
