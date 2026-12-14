@@ -833,6 +833,7 @@
 		ED0000000000000000000907 /* SettingsSearchIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000905 /* SettingsSearchIndex.swift */; };
 		ED0000000000000000000909 /* ExperimentalSettingsBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000908 /* ExperimentalSettingsBlock.swift */; };
 		5D000000000000000000F003 /* FollowUpsSettingsBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000F004 /* FollowUpsSettingsBlock.swift */; };
+		5D000000000000000000F0A1 /* SmartHomeOfflineNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D000000000000000000F0A0 /* SmartHomeOfflineNotifier.swift */; };
 		ED0000000000000000000911 /* SettingsSearchIndexTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000910 /* SettingsSearchIndexTests.swift */; };
 		ED0000000000000000000015 /* EdgeFlyoutController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000014 /* EdgeFlyoutController.swift */; };
 		ED0000000000000000000021 /* NotesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0000000000000000000020 /* NotesModel.swift */; };
@@ -2362,6 +2363,7 @@
 		ED0000000000000000000905 /* SettingsSearchIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsSearchIndex.swift; path = Core/Support/SettingsSearchIndex.swift; sourceTree = SOURCE_ROOT; };
 		ED0000000000000000000908 /* ExperimentalSettingsBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ExperimentalSettingsBlock.swift; path = App/Scenes/ExperimentalSettingsBlock.swift; sourceTree = SOURCE_ROOT; };
 		5D000000000000000000F004 /* FollowUpsSettingsBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = FollowUpsSettingsBlock.swift; path = App/Scenes/FollowUpsSettingsBlock.swift; sourceTree = SOURCE_ROOT; };
+		5D000000000000000000F0A0 /* SmartHomeOfflineNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SmartHomeOfflineNotifier.swift; path = App/Composition/SmartHomeOfflineNotifier.swift; sourceTree = SOURCE_ROOT; };
 		ED0000000000000000000910 /* SettingsSearchIndexTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsSearchIndexTests.swift; path = Tests/Unit/SettingsSearchIndexTests.swift; sourceTree = SOURCE_ROOT; };
 		ED0000000000000000000014 /* EdgeFlyoutController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EdgeFlyoutController.swift; path = App/Entry/EdgeFlyoutController.swift; sourceTree = SOURCE_ROOT; };
 		ED0000000000000000000020 /* NotesModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotesModel.swift; path = Core/Support/NotesModel.swift; sourceTree = SOURCE_ROOT; };
@@ -3170,6 +3172,7 @@
 				A00000000000000000000003 /* AppComposition.swift */,
 				B70000000000000000000110 /* QuitOnLastWindowService.swift */,
 				5CFE6DC9809708BCA4360FFD /* IdleAppNotifier.swift */,
+				5D000000000000000000F0A0 /* SmartHomeOfflineNotifier.swift */,
 				B70000000000000000000120 /* CleanerService.swift */,
 				B10000000000000000000136 /* DisplayTopologyStore.swift */,
 				A0000000000000000000006B /* DrawerStore.swift */,
@@ -3978,6 +3981,7 @@
 				EDBF3A1DF3404E16B0667F67 /* SideDeckSmartHomeView.swift in Sources */,
 				89EC26BD66E6430B941B687B /* SmartHomePlanEditor.swift in Sources */,
 				E5EC1ED2E09544FC93E047D0 /* NotchSmartHomePage.swift in Sources */,
+				5D000000000000000000F0A1 /* SmartHomeOfflineNotifier.swift in Sources */,
 				316FBA66B5924483917D66D1 /* SmartHomeStatusPill.swift in Sources */,
 				FA33E0000000000000000001 /* FunNotchDial.swift in Sources */,
 				FA33E0000000000000000002 /* FunNotchEarWidgets.swift in Sources */,

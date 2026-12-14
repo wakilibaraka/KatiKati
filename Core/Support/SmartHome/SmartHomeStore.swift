@@ -530,3 +530,58 @@ final class SmartHomeScheduleCoordinator: ObservableObject {
         reschedule(now: now.addingTimeInterval(2))
     }
 }
+
+// MARK: - SH-6 · Offline notifications
+
+/// Off by default: an alert is a system banner, so the owner opts in.
+enum SmartHomeOfflineAlertPreferences {
+    static let enabledKey = "com.katikati.smartHome.offlineAlerts"
+
+    static func isEnabled(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: enabledKey)
+    }
+}
+
+struct SmartHomeConnectionChange: Equatable, Sendable, Identifiable {
+    enum Kind: Equatable, Sendable { case offline, recovered }
+
+    var provider: SmartHomeProviderID
+    var kind: Kind
+    var message: String?
+
+    var id: String { "\(provider.rawValue).\(kind)" }
+}
+
+/// Turns the store's connection map into edges. The first map only sets a baseline, so launch does
+/// not announce providers that were already unreachable. `.notConfigured` and `.connecting` are not
+/// news; only a settled failure, and the recovery from one, are.
+struct SmartHomeConnectionWatch: Equatable, Sendable {
+    private var previous: [SmartHomeProviderID: SmartHomeConnectionState]?
+
+    mutating func observe(
+        _ connections: [SmartHomeProviderID: SmartHomeConnectionState]
+    ) -> [SmartHomeConnectionChange] {
+        let before = previous
+        previous = connections
+        guard let before else { return [] }
+        return SmartHomeProviderID.allCases.compactMap { id in
+            let old = before[id] ?? .notConfigured
+            let new = connections[id] ?? .notConfigured
+            if case .failed(let message) = new {
+                guard !old.isFailed else { return nil }
+                return SmartHomeConnectionChange(provider: id, kind: .offline, message: message)
+            }
+            if old.isFailed, new.isAvailable {
+                return SmartHomeConnectionChange(provider: id, kind: .recovered, message: nil)
+            }
+            return nil
+        }
+    }
+}
+
+private extension SmartHomeConnectionState {
+    var isFailed: Bool {
+        if case .failed = self { return true }
+        return false
+    }
+}

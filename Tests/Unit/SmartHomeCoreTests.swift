@@ -616,4 +616,46 @@ final class SmartHomeCoreTests: XCTestCase {
         XCTAssertEqual(plan.slice(level: "level-1").rooms.map(\.id), ["living", "bedroom"])
         XCTAssertEqual(plan.slice(level: second).rooms.map(\.id), ["kitchen"])
     }
+
+    // MARK: - SH-6 offline alerts
+
+    func testConnectionWatchUsesTheFirstMapAsABaseline() {
+        var watch = SmartHomeConnectionWatch()
+        XCTAssertTrue(watch.observe([.philipsHue: .failed("Down")]).isEmpty,
+                      "an already-absent bridge is not news at launch")
+    }
+
+    func testConnectionWatchReportsOneEdgePerFailureAndRecovery() {
+        var watch = SmartHomeConnectionWatch()
+        _ = watch.observe([.philipsHue: .connected])
+
+        let offline = watch.observe([.philipsHue: .failed("Timeout")])
+        XCTAssertEqual(offline.map(\.provider), [.philipsHue])
+        XCTAssertEqual(offline.first?.kind, .offline)
+        XCTAssertEqual(offline.first?.message, "Timeout")
+
+        XCTAssertTrue(watch.observe([.philipsHue: .failed("Timeout")]).isEmpty,
+                      "a repeated failure is the same outage")
+
+        let recovered = watch.observe([.philipsHue: .connected])
+        XCTAssertEqual(recovered.map(\.provider), [.philipsHue])
+        XCTAssertEqual(recovered.first?.kind, .recovered)
+    }
+
+    func testConnectionWatchIgnoresUnconfiguredAndConnecting() {
+        var watch = SmartHomeConnectionWatch()
+        _ = watch.observe([.homeAssistant: .connected])
+        XCTAssertTrue(watch.observe([.homeAssistant: .notConfigured]).isEmpty)
+        XCTAssertTrue(watch.observe([.homeAssistant: .connecting]).isEmpty)
+        XCTAssertTrue(watch.observe([.homeAssistant: .connected]).isEmpty)
+    }
+
+    func testOfflineAlertsAreOffByDefault() throws {
+        let suite = "SmartHomeOfflineTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertFalse(SmartHomeOfflineAlertPreferences.isEnabled(in: defaults))
+        defaults.set(true, forKey: SmartHomeOfflineAlertPreferences.enabledKey)
+        XCTAssertTrue(SmartHomeOfflineAlertPreferences.isEnabled(in: defaults))
+    }
 }

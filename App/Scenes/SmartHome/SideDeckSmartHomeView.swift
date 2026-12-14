@@ -62,6 +62,7 @@ struct SideDeckSmartHomeView: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .onAppear {
             store.hold()
+            SmartHomeOfflineNotifier.shared.start(store: store)
             azimuth = store.plan.camera.azimuth
             elevation = store.plan.camera.elevation
         }

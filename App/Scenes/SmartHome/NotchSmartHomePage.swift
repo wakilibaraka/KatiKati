@@ -36,7 +36,10 @@ struct NotchSmartHomePage: View {
         .padding(NotchDesignSpec.cardPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .notchCard()
-        .onAppear { store.hold() }
+        .onAppear {
+            store.hold()
+            SmartHomeOfflineNotifier.shared.start(store: store)
+        }
         .onDisappear { store.release() }
     }
 

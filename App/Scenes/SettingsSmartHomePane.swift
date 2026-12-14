@@ -14,6 +14,7 @@ struct SettingsSmartHomePane: View {
     let onOpenDeck: () -> Void
     @AppStorage(SmartHomePillPreferences.enabledKey) private var showsClosedPill = false
     @AppStorage(SmartHomePillPreferences.actionKey) private var pillActionRaw = SmartHomeClosedPillAction.togglePrimaryLight.rawValue
+    @AppStorage(SmartHomeOfflineAlertPreferences.enabledKey) private var offlineAlerts = false
 
     var body: some View {
         SettingsCard(Text("Smart Home")) {
@@ -27,6 +28,10 @@ struct SettingsSmartHomePane: View {
                     Text(String(localized: "Open Home Page")).tag(SmartHomeClosedPillAction.openHomePage.rawValue)
                 }
             }
+            SettingsDivider()
+            // A banner is opt-in. The notifier is started by the home surfaces, which are also the
+            // only time the store polls, so this switch alone never opens a socket.
+            SettingsToggleRow(Text("Notifications"), isOn: $offlineAlerts)
             SettingsDivider()
             // The plan editor is the deck's: this page never draws a second one.
             SettingsButtonRow(Text("Edit"), action: onOpenDeck)
