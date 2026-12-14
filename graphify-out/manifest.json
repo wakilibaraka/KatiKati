@@ -9749,9 +9749,9 @@
     "semantic_hash": ""
   },
   "Resources/SettingsSearchContent.json": {
-    "mtime": 1797166030.2765267,
-    "seen": 1797166634.6233978,
-    "ast_hash": "ba26b73459c1d658e8add4f88b2c9f24",
+    "mtime": 1797260854.2738605,
+    "seen": 1797260873.012811,
+    "ast_hash": "5e0371056b933ae550999d8892d291eb",
     "semantic_hash": ""
   },
   "Scripts/generate_settings_search.py": {
@@ -11807,15 +11807,15 @@
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/NotchSmartHomePage.swift": {
-    "mtime": 1796981442.324074,
-    "seen": 1796981562.4363468,
-    "ast_hash": "ffa34856d0d7501958a69ad7d8e03746",
+    "mtime": 1797260578.227019,
+    "seen": 1797260873.011868,
+    "ast_hash": "af3433e494a07fb1d7e29a4377f3a7c5",
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/SideDeckSmartHomeView.swift": {
-    "mtime": 1796985557.2310607,
-    "seen": 1796985717.578232,
-    "ast_hash": "a3619d16a4e915c569a6b6545b9026a7",
+    "mtime": 1797260578.7478602,
+    "seen": 1797260873.01187,
+    "ast_hash": "a7caa224041e45f17b175843fde473eb",
     "semantic_hash": ""
   },
   "App/Scenes/SmartHome/SmartHomePlanEditor.swift": {
@@ -11909,9 +11909,9 @@
     "semantic_hash": ""
   },
   "Core/Support/SmartHome/SmartHomeStore.swift": {
-    "mtime": 1796985245.0330944,
-    "seen": 1796985513.9542458,
-    "ast_hash": "ac5230602e85cb8b6832f341488da372",
+    "mtime": 1797260551.4013493,
+    "seen": 1797260873.012491,
+    "ast_hash": "b98becef05ea3c73789d8f9eac39e7f4",
     "semantic_hash": ""
   },
   "Scripts/live_check_smart_home.py": {
@@ -11921,15 +11921,15 @@
     "semantic_hash": ""
   },
   "Tests/Unit/SmartHomeCoreTests.swift": {
-    "mtime": 1796985562.7296271,
-    "seen": 1796985717.5788648,
-    "ast_hash": "df4c2862ba8f858b48be7527c48bbdca",
+    "mtime": 1797260606.197108,
+    "seen": 1797260873.013226,
+    "ast_hash": "88b6435539b38c3e83520833825507f7",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsSmartHomePane.swift": {
-    "mtime": 1796984985.62983,
-    "seen": 1796985178.665515,
-    "ast_hash": "5e3bbeffc6c52466c00385256b7daeee",
+    "mtime": 1797260594.1200175,
+    "seen": 1797260873.0118568,
+    "ast_hash": "fdeb8c408ce35505e4baac58745654e3",
     "semantic_hash": ""
   },
   "Scripts/live_check_smart_home_drive.py": {
@@ -12080,6 +12080,12 @@
     "mtime": 1797185613.745165,
     "seen": 1797185698.306941,
     "ast_hash": "8dc2e856fd9716e672df1d87c3cf6b8c",
+    "semantic_hash": ""
+  },
+  "App/Composition/SmartHomeOfflineNotifier.swift": {
+    "mtime": 1797260552.3017488,
+    "seen": 1797260873.011318,
+    "ast_hash": "d4a87c854a4edc101dfc735f945b18ba",
     "semantic_hash": ""
   }
 }
