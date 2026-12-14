@@ -371,6 +371,7 @@
     {"label": "Smart Home"},
     {"label": "Closed-Notch Pill"},
     {"label": "Pill Tap Action"},
+    {"label": "Notifications"},
     {"label": "Edit"}
   ],
   "sideDeck": [
