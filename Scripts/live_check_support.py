@@ -11,7 +11,7 @@ in here instead of being rediscovered per script:
   (a flaky check) or wasted time on every run.
 
 LaunchServices is not here: the app-registration rules live with the one check that installs a
-stand-in bundle (`live_check_thaw.py`), because they are about that check's app, not about scripts.
+stand-in bundle (`live_check_native_hidden.py`), because they are about that check's app, not about scripts.
 """
 from __future__ import annotations
 
