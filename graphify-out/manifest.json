@@ -486,9 +486,9 @@
     "semantic_hash": "dcb9c43c0c92742dc048b08938bf49b9"
   },
   "App/Entry/AppDelegate.swift": {
-    "mtime": 1797391061.4793363,
-    "seen": 1797391542.092705,
-    "ast_hash": "2efc160d6de60d4f709d82a891f86756",
+    "mtime": 1797391579.551295,
+    "seen": 1797392592.859308,
+    "ast_hash": "a3f65483c8040f7a5255314f15baa510",
     "semantic_hash": ""
   },
   "App/Entry/ChipPanelController.swift": {
@@ -1122,9 +1122,9 @@
     "semantic_hash": "336cbfa6769f9a32f2bea78a84b85725"
   },
   "App/Scenes/SettingsAppearancePane.swift": {
-    "mtime": 1797391113.431947,
-    "seen": 1797391542.092968,
-    "ast_hash": "746ece90c98af562b7194b545b2548f1",
+    "mtime": 1797391579.5493639,
+    "seen": 1797392592.859652,
+    "ast_hash": "47310291c0708c8327ede9b4f70d4a83",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsCard.swift": {
@@ -3883,9 +3883,9 @@
     "semantic_hash": "59d6e77e603ebe9d43ca42c94dceda57"
   },
   "Tests/Unit/NowPlayingProgressTests.swift": {
-    "mtime": 1797387968.3723059,
-    "seen": 1797387993.564843,
-    "ast_hash": "6a4f0fd7b3fcbf3ed65cb7d0d368be82",
+    "mtime": 1797392259.1064453,
+    "seen": 1797392592.860667,
+    "ast_hash": "b39f481fb0dc4e82a1d6fd1acc60ad49",
     "semantic_hash": ""
   },
   "Tests/Unit/NowPlayingServiceTests.swift": {
@@ -7583,9 +7583,9 @@
     "semantic_hash": "41228edb7fbec3bec0103545e61cff2d"
   },
   "App/Entry/DesktopWidgetPanelController.swift": {
-    "mtime": 1797391061.4752421,
-    "seen": 1797391542.092712,
-    "ast_hash": "8edb43075d8f3054dca93db3037ec857",
+    "mtime": 1797391579.5474145,
+    "seen": 1797392592.859314,
+    "ast_hash": "972bc439fcf06b92064fee67392e1dbf",
     "semantic_hash": ""
   },
   "App/Composition/DesktopCanvasCoordinator.swift": {
@@ -8051,8 +8051,8 @@
     "semantic_hash": ""
   },
   "Core/Support/Desktop/MusicDesktopWidgetPlacement.swift": {
-    "mtime": 1795543762.8056433,
-    "seen": 1796236617.652578,
+    "mtime": 1797391742.2941737,
+    "seen": 1797392592.859849,
     "ast_hash": "3d67e970b94e7066374dc22446b06b0a",
     "semantic_hash": "3d67e970b94e7066374dc22446b06b0a"
   },
@@ -9448,12 +9448,6 @@
     "ast_hash": "0b8d53ea48ee299c89ebd0dee9225e15",
     "semantic_hash": "0b8d53ea48ee299c89ebd0dee9225e15"
   },
-  "App/Scenes/LockScreenCalendarCard.swift": {
-    "mtime": 1795747589.5694191,
-    "seen": 1796236617.6521258,
-    "ast_hash": "77ead0ff88e0fb9fefa0a5e2681c260d",
-    "semantic_hash": "77ead0ff88e0fb9fefa0a5e2681c260d"
-  },
   "Core/Support/CountdownUrgency.swift": {
     "mtime": 1795744929.1138117,
     "seen": 1796236617.652511,
@@ -9467,8 +9461,8 @@
     "semantic_hash": "c0d4701e3201c8b05d7cca1f2d74feb4"
   },
   "Core/Support/LockScreenSurfacePolicy.swift": {
-    "mtime": 1795746064.0294044,
-    "seen": 1796236617.652776,
+    "mtime": 1797391742.2950103,
+    "seen": 1797392592.859958,
     "ast_hash": "06c70bf9a8806537a2fbef8e2d4735fe",
     "semantic_hash": "06c70bf9a8806537a2fbef8e2d4735fe"
   },
@@ -9491,8 +9485,8 @@
     "semantic_hash": "e5b5616426cec1d0b585dccd2463222f"
   },
   "Tests/Unit/LockScreenSurfacePolicyTests.swift": {
-    "mtime": 1796048035.422118,
-    "seen": 1796236617.653852,
+    "mtime": 1797391742.2981942,
+    "seen": 1797392592.860561,
     "ast_hash": "088d471918776fa5a4f162a13bb86a6d",
     "semantic_hash": "088d471918776fa5a4f162a13bb86a6d"
   },
@@ -9557,10 +9551,10 @@
     "semantic_hash": ""
   },
   "App/Scenes/ExperimentalSettingsBlock.swift": {
-    "mtime": 1796048035.4146626,
-    "seen": 1796236617.652096,
-    "ast_hash": "de6fcdec1b6698ae4a1f7a1cbb8653a4",
-    "semantic_hash": "de6fcdec1b6698ae4a1f7a1cbb8653a4"
+    "mtime": 1797391579.5503335,
+    "seen": 1797392592.859478,
+    "ast_hash": "c0521037f53600eb0e63b87170ee76b4",
+    "semantic_hash": ""
   },
   "Core/Support/SettingsSearchIndex.swift": {
     "mtime": 1796985085.6418355,
@@ -9665,9 +9659,9 @@
     "semantic_hash": "53b1f88baee693fe39d36ea4ada6d22f"
   },
   "App/Composition/WijetiBridgeService.swift": {
-    "mtime": 1797391061.4774845,
-    "seen": 1797391542.092693,
-    "ast_hash": "12afb3af2a23497fac284c7602011de5",
+    "mtime": 1797391579.5518224,
+    "seen": 1797392592.859295,
+    "ast_hash": "0039a2da5543facbb4215fcfb2f75474",
     "semantic_hash": ""
   },
   "App/Composition/WijetiWidgetInstaller.swift": {
