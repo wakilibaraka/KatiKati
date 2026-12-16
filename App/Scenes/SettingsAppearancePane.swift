@@ -963,7 +963,6 @@ struct LockScreenClockSettingsCard: View {
     private func binding<Value>(_ keyPath: WritableKeyPath<WallpaperWidgetConfig, Value>) -> Binding<Value> {
         Binding(get: { config[keyPath: keyPath] }, set: { value in
             WallpaperWidgetStore.update { $0[keyPath: keyPath] = value }
-            LockScreenMusicCardController.shared.refresh()
         })
     }
 }
@@ -989,8 +988,7 @@ struct SettingsLockScreenMusicCard: View {
         ) {
             SettingsToggleRow(Text("Lock Screen Card"), isOn: Binding(get: { lockScreenCard }, set: { on in
                 lockScreenCard = on
-                LockScreenMusicCardController.shared.refresh()
-            }))
+                }))
             SettingsDivider()
             SettingsToggleRow(Text("Show the volume slider"), isOn: $lockVolume,
                               note: Text("Puts the full-width volume row under the transport, like the lock widget in the sample."))

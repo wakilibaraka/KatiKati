@@ -889,7 +889,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             MainActor.assumeIsolated { self?.controlCenterSurfaceDidChange() }
         }
         MusicSurfaceConfig.ensureWallpaperDefaultMigrated()
-        MusicDesktopWidgetController.shared.start()
         _ = DesktopPerformanceStore.shared
         WebDAVBackupService.shared.startScheduler()
 

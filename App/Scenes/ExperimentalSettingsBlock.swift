@@ -87,7 +87,6 @@ struct ExperimentalResetCard: View {
         NotificationCenter.default.post(name: MissionControlSettings.changedNotification, object: nil)
         MusicSurfaceConfig.resetExperimentalPreferences()
         MusicWallpaperController.shared.stop()
-        LockScreenMusicCardController.shared.refresh()
         MusicSurfaceConfig.notifyChange()
         store.setDockLayeringMode(.alwaysOnTop)
         store.setDockSkyLightReinforcement(true)

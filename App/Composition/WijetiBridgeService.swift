@@ -201,8 +201,7 @@ final class WijetiBridgeService {
 
     func publishLive() {
         let detail = Self.lockScreenDetail()
-        let enabled = LockScreenMusicCardController.isEnabled
-            || UserDefaults.standard.bool(forKey: LockScreenPrefs.calendarEnabledKey)
+        let enabled = false
         publish(sharedData: liveSharedData(),
                 lockScreen: LockScreenState(enabled: enabled, detail: detail))
     }
@@ -237,12 +236,6 @@ final class WijetiBridgeService {
             releaseWallpaper(from: WallpaperEngine.shared)
         } else {
             reclaimWallpaper(from: WallpaperEngine.shared)
-        }
-
-        if SurfaceDelegation.isDelegated(.lockScreen) {
-            LockScreenMusicCardController.shared.stop()
-        } else if LockScreenMusicCardController.isEnabled {
-            LockScreenMusicCardController.shared.start()
         }
 
         publishLive()
