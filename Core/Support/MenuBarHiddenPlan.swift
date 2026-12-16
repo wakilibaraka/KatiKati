@@ -1,11 +1,12 @@
+import CoreGraphics
 import Foundation
 
 // TH-6 — native hidden menu bar items, without the Thaw app.
 //
 // The user chooses which other apps' menu bar items KatiKati hides. This file is the pure model:
-// item identity, the hidden set, the hide/reveal plan and the rule that Apple's own items and
-// KatiKati's own status item are never touched. The live AX work lives in
-// `Platform/MenuBar/MenuBarItemEngine.swift`.
+// item identity, the hidden set, the saved positions that survive a restart, the hide/reveal plan
+// and the rule that Apple's own items and KatiKati's own status item are never touched. The live
+// AX work lives in `Platform/MenuBar/MenuBarItemEngine.swift`.
 
 /// One item on another app's menu bar. Identity is the app's bundle identifier plus the item's
 /// name, the same pair Thaw uses for its sections (see NOTICE and `Docs/Plans/THAW_NATIVE_PLAN.md`).
@@ -14,12 +15,43 @@ struct MenuBarHiddenItem: Codable, Hashable, Sendable {
     var name: String
 }
 
-/// The saved choice: which items the user wants hidden.
+/// Where an item sat before KatiKati moved it off the bar. Saved in the store so a reveal or a
+/// restart can put the item back.
+struct MenuBarHiddenOrigin: Codable, Equatable, Sendable {
+    var item: MenuBarHiddenItem
+    var x: Double
+    var y: Double
+}
+
+/// The saved choice: which items the user wants hidden, and where each hidden item came from.
 struct MenuBarHiddenSettings: Codable, Equatable, Sendable {
     static let currentSchemaVersion = 1
 
     var schemaVersion = MenuBarHiddenSettings.currentSchemaVersion
     var hiddenItems: [MenuBarHiddenItem] = []
+    var savedOrigins: [MenuBarHiddenOrigin] = []
+
+    enum CodingKeys: String, CodingKey {
+        case schemaVersion, hiddenItems, savedOrigins
+    }
+
+    /// A blob written before `savedOrigins` existed still loads with an empty list.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        schemaVersion = try container.decodeIfPresent(Int.self, forKey: .schemaVersion)
+            ?? MenuBarHiddenSettings.currentSchemaVersion
+        hiddenItems = try container.decodeIfPresent([MenuBarHiddenItem].self, forKey: .hiddenItems) ?? []
+        savedOrigins = try container.decodeIfPresent([MenuBarHiddenOrigin].self, forKey: .savedOrigins) ?? []
+    }
+
+    init() {}
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(schemaVersion, forKey: .schemaVersion)
+        try container.encode(hiddenItems, forKey: .hiddenItems)
+        try container.encode(savedOrigins, forKey: .savedOrigins)
+    }
 }
 
 enum MenuBarHiddenRules {
@@ -45,6 +77,17 @@ enum MenuBarHiddenRules {
         }
         return out
     }
+
+    /// Saved origins without protected entries and without duplicates; the first origin for an item
+    /// wins so a later off-bar reading cannot overwrite the real one.
+    static func effectiveOrigins(_ origins: [MenuBarHiddenOrigin]) -> [MenuBarHiddenOrigin] {
+        var seen = Set<MenuBarHiddenItem>()
+        var out: [MenuBarHiddenOrigin] = []
+        for origin in origins where canHide(origin.item) && seen.insert(origin.item).inserted {
+            out.append(origin)
+        }
+        return out
+    }
 }
 
 /// What to do right now: which live items to move off the bar and which saved ones to put back.
@@ -60,8 +103,13 @@ enum MenuBarHiddenPlanner {
         hiddenItems: [MenuBarHiddenItem],
         live: [MenuBarHiddenItem],
         currentlyHidden: [MenuBarHiddenItem],
-        isRevealed: Bool
+        isRevealed: Bool,
+        isAccessibilityTrusted: Bool = true
     ) -> MenuBarHiddenPlan {
+        // Fail closed: without Accessibility nothing can be moved or put back, so no action is planned.
+        guard isAccessibilityTrusted else {
+            return MenuBarHiddenPlan(toHide: [], toReveal: [], hiddenCount: currentlyHidden.count)
+        }
         let hidden = MenuBarHiddenRules.effectiveHidden(hiddenItems)
         let liveSet = Set(live)
         let currentSet = Set(currentlyHidden)
@@ -95,13 +143,20 @@ struct MenuBarHiddenStore {
         return decoded
     }
 
+    private static func normalized(_ settings: MenuBarHiddenSettings) -> MenuBarHiddenSettings {
+        var clean = settings
+        clean.schemaVersion = MenuBarHiddenSettings.currentSchemaVersion
+        clean.hiddenItems = MenuBarHiddenRules.effectiveHidden(settings.hiddenItems)
+        clean.savedOrigins = MenuBarHiddenRules.effectiveOrigins(settings.savedOrigins)
+        return clean
+    }
+
     @discardableResult
     func save(_ settings: MenuBarHiddenSettings) -> Bool {
-        var clean = settings
-        clean.hiddenItems = MenuBarHiddenRules.effectiveHidden(settings.hiddenItems)
+        let clean = Self.normalized(settings)
         if let existing = defaults.data(forKey: Self.defaultsKey),
            let decoded = try? JSONDecoder().decode(MenuBarHiddenSettings.self, from: existing),
-           MenuBarHiddenRules.effectiveHidden(decoded.hiddenItems) == clean.hiddenItems {
+           Self.normalized(decoded) == clean {
             return false
         }
         guard let data = try? JSONEncoder().encode(clean) else { return false }
@@ -123,4 +178,32 @@ struct MenuBarHiddenStore {
         guard settings.hiddenItems != before else { return false }
         return save(settings)
     }
+
+    /// Remember where a hidden item sat, so a reveal or a restart puts it back. Returns whether the
+    /// stored value changed.
+    @discardableResult
+    func setOrigin(_ origin: MenuBarHiddenOrigin) -> Bool {
+        guard MenuBarHiddenRules.canHide(origin.item) else { return false }
+        var settings = load()
+        // The first origin wins: an off-bar reading can never replace the item's real home.
+        if settings.savedOrigins.contains(where: { $0.item == origin.item }) { return false }
+        settings.savedOrigins.append(origin)
+        return save(settings)
+    }
+
+    @discardableResult
+    func clearOrigin(for item: MenuBarHiddenItem) -> Bool {
+        var settings = load()
+        let before = settings.savedOrigins
+        settings.savedOrigins.removeAll { $0.item == item }
+        guard settings.savedOrigins != before else { return false }
+        return save(settings)
+    }
+
+    /// The saved origin for one item, if any.
+    func origin(for item: MenuBarHiddenItem) -> CGPoint? {
+        guard let entry = load().savedOrigins.first(where: { $0.item == item }) else { return nil }
+        return CGPoint(x: entry.x, y: entry.y)
+    }
 }
+
