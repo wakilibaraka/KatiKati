@@ -278,7 +278,7 @@ boring.notch — https://github.com/TheBoredTeam/boring.notch
   SwiftUI (`App/Scenes/SmartHome/FloorPlanCanvas.swift`) so a collapsed notch can render nothing at all. Its
   local AI/MCP bridge (`AgentGateway`, `AgentHTTP`) is not ported and KatiKati opens no listening port.
 
-## thaw-app/Thaw (2026-12-10 — menu bar sections, notch-safe lanes, thaw:// bridge, GPL-3.0)
+## thaw-app/Thaw (2026-12-10 — menu bar sections, notch-safe lanes, native hidden items, GPL-3.0)
 - Repository: https://github.com/thaw-app/Thaw
 - Copyright (C) 2024 Jordan Baird (Ice)
 - Copyright (C) 2026 Toni Förster (Thaw)

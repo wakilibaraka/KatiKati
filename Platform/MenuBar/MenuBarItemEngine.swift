@@ -6,7 +6,8 @@
 //  The item walk and the rule that an item is known by its bundle identifier plus its name follow
 //  Thaw's model (Copyright (Thaw) © 2026 Toni Förster, GPLv3, see NOTICE).
 //  Modified for KatiKati, 2026-12-16: no Thaw app, no helper process, no Thaw Bar. Hiding moves the
-//  item off the bar with Accessibility and reveal puts back the saved position.
+//  item off the bar with Accessibility; the saved origin is stored so reveal or a restart puts the
+//  item back.
 //
 
 import AppKit
@@ -30,17 +31,12 @@ final class MenuBarItemEngine {
         var hiddenCount = 0
     }
 
-    private struct Saved {
-        let element: AXUIElement
-        let position: CGPoint
-    }
-
     private let store = MenuBarHiddenStore()
     private var settings = MenuBarHiddenSettings()
     private var elements: [MenuBarHiddenItem: AXUIElement] = [:]
-    private var saved: [MenuBarHiddenItem: Saved] = [:]
     private var liveItems: [MenuBarHiddenLiveItem] = []
     private var liveIdentities: [MenuBarHiddenItem] = []
+    private var lastHiddenCount = 0
     private var observers: [NSObjectProtocol] = []
     private var started = false
     private(set) var isRevealed = false
@@ -75,7 +71,7 @@ final class MenuBarItemEngine {
             hidden: Set(settings.hiddenItems),
             isRevealed: isRevealed,
             isTrusted: isTrusted,
-            hiddenCount: saved.count
+            hiddenCount: lastHiddenCount
         )
     }
 
@@ -106,42 +102,68 @@ final class MenuBarItemEngine {
         let trusted = AXIsProcessTrusted()
         isTrusted = trusted
         guard trusted else {
-            // Without Accessibility nothing can be moved or put back. Keep the saved positions so a
-            // grant later in the session still restores every item.
+            // Fail closed: without Accessibility nothing is moved or put back, and the saved
+            // origins stay in the store for the moment the grant lands.
             elements = [:]
             liveItems = []
             liveIdentities = []
+            lastHiddenCount = 0
             return
         }
         let live = scanLive()
         liveItems = live
         liveIdentities = live.map(\.identity)
+        let offScreenX = (NSScreen.screens.map(\.frame.minX).min() ?? 0) - 2000
+        let origins = Dictionary(
+            settings.savedOrigins.map { ($0.item, CGPoint(x: $0.x, y: $0.y)) },
+            uniquingKeysWith: { first, _ in first })
+        // An item is hidden by us when it sits off the bar and has a saved origin. That holds for
+        // items this session moved and for items an earlier session left off the bar.
+        let currentlyHidden = liveIdentities.filter { identity in
+            guard origins[identity] != nil,
+                  let element = elements[identity],
+                  let now = position(of: element) else { return false }
+            return now.x <= offScreenX + 1
+        }
         let plan = MenuBarHiddenPlanner.plan(
             hiddenItems: settings.hiddenItems,
             live: liveIdentities,
-            currentlyHidden: Array(saved.keys),
-            isRevealed: isRevealed
+            currentlyHidden: currentlyHidden,
+            isRevealed: isRevealed,
+            isAccessibilityTrusted: trusted
         )
-        // Reveal first: a saved position is always put back before any new hide starts.
+        // Reveal first: put the saved origin back, then forget it.
         for item in plan.toReveal {
-            if let entry = saved.removeValue(forKey: item) {
-                _ = setPosition(entry.position, of: entry.element)
+            guard let element = elements[item], let origin = origins[item] else {
+                _ = store.clearOrigin(for: item)
+                continue
+            }
+            if setPosition(origin, of: element) {
+                _ = store.clearOrigin(for: item)
             }
         }
-        // An item that left the bar with its app has nothing left to restore.
-        let liveSet = Set(liveIdentities)
-        for item in Array(saved.keys) where !liveSet.contains(item) {
-            saved.removeValue(forKey: item)
+        // A visible item with an origin that is no longer wanted (the user removed it or revealed
+        // it while its app was not running) needs no saved origin any more.
+        let wanted = Set(isRevealed ? [] : MenuBarHiddenRules.effectiveHidden(settings.hiddenItems))
+        let hiddenSet = Set(currentlyHidden)
+        for item in origins.keys where !wanted.contains(item) && !hiddenSet.contains(item) {
+            _ = store.clearOrigin(for: item)
         }
-        let offScreenX = (NSScreen.screens.map(\.frame.minX).min() ?? 0) - 2000
         for item in plan.toHide {
-            guard let element = elements[item], let origin = position(of: element) else { continue }
+            guard let element = elements[item], let current = position(of: element) else { continue }
             // An item already off the bar (for example hidden by its own app) is left where it is.
-            if origin.x <= offScreenX + 1 { continue }
-            if setPosition(CGPoint(x: offScreenX, y: origin.y), of: element) {
-                saved[item] = Saved(element: element, position: origin)
+            // Never record an off-bar reading as the item's home.
+            if current.x <= offScreenX + 1 { continue }
+            let home = origins[item] ?? current
+            if origins[item] == nil {
+                // Saved before the move: if KatiKati dies between these two lines, the next
+                // session still knows where the item belongs.
+                _ = store.setOrigin(MenuBarHiddenOrigin(item: item, x: home.x, y: home.y))
             }
+            _ = setPosition(CGPoint(x: offScreenX, y: home.y), of: element)
         }
+        lastHiddenCount = plan.hiddenCount
+        settings = store.load()
     }
 
     /// Opens the System Settings page where the grant lives, and asks macOS to list KatiKati there.

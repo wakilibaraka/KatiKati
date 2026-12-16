@@ -30,9 +30,12 @@ Native Accessibility moving, as the probe proved:
 - `Platform/MenuBar/MenuBarItemEngine.swift` walks each third-party app's `AXExtrasMenuBar`, hides a
   chosen item by moving it 2000 pt left of the leftmost display, and reveals it by putting the saved
   origin back. Success is the read-back position, not the AX return code.
+- The saved origin is written to the store before the item moves. A reveal or a KatiKati restart
+  reads it back, so a hidden item is never left off the bar without a way home.
 - Triggers are events only: toggle press, app launch or quit, display change and wake. No timers,
   no polling, no global input monitor.
-- Without Accessibility the engine fails closed: it moves nothing and the page shows the grant row.
+- Without Accessibility the engine fails closed: the planner returns no hide and no reveal actions,
+  the engine moves nothing, and the page shows the grant row.
 
 ## Limits
 
@@ -45,8 +48,10 @@ Native Accessibility moving, as the probe proved:
 
 - Probe on this Mac: Notion's status item moved from x=1755 to x=-1245 (off the bar) and back
 to x=1755 when the saved origin was set again.
-- `MenuBarHiddenPlanTests` (7 tests) and the related menu bar suites pass (24 tests, 0 failures).
-  Full `Scripts/build_and_run.sh --test`: 4781 tests, 2 skipped, 0 failures. `--check-signing` green.
+- `MenuBarHiddenPlanTests` (13 tests) covers hide, reveal, restore after a restart, saved-origin
+  round trip, Apple and KatiKati items never hidden, and the no-Accessibility fail-closed plan.
+  The related menu bar suites pass, and the full `Scripts/build_and_run.sh --test` and
+  `--check-signing` are re-run on the final tip.
 - App live check (`Scripts/live_check_native_hidden.py`): the dev build is not granted Accessibility
   on this machine (`AXIsProcessTrusted()` is NO inside the app, at `build/` and at `/Applications`),
   so the **Hidden items** card showed the **Open Accessibility Settings…** row and moved nothing.
