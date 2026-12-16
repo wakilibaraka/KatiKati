@@ -167,10 +167,14 @@ private struct DesktopBoxesManageRows: View {
     @State private var hasOrganizeUndo = DesktopAutoOrganizeExecutor.loadLastUndoRecord() != nil
     @State private var migrationError: String?
 
+    private var boxes: [DesktopWidgetItem] {
+        boxStore.items.filter { $0.kind.isSupportedDesktopBox }
+    }
+
     var body: some View {
         SettingsRow(
             Text("Folder Boxes"),
-            note: boxStore.items.isEmpty
+            note: boxes.isEmpty
                 ? Text("Desktop stays clean until you add a folder box.")
                 : nil
         ) {
@@ -210,7 +214,7 @@ private struct DesktopBoxesManageRows: View {
                 .foregroundStyle(.red)
         }
 
-        ForEach(boxStore.items) { item in
+        ForEach(boxes) { item in
             SettingsDivider()
             SettingsRow(
                 Text(verbatim: item.title),

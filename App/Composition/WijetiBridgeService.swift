@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import Foundation
 
 /// KatiKati's side of the bridge: writes `katikati-state.json` and answers "is Wijeti there?".
@@ -14,6 +15,7 @@ final class WijetiBridgeService {
     private let paths = BridgePaths.standard()
     private let defaults = UserDefaults.standard
     private(set) var lastPublishedAt: Date?
+    private var cancellables: Set<AnyCancellable> = []
 
     /// Where Dock II is, per display. Injected by `AppDelegate` because the panels live there;
     /// nil publishes an empty band list, which reads as "no dock" and changes nothing.
@@ -91,12 +93,22 @@ final class WijetiBridgeService {
     /// now fetches its own weather, media and calendar feeds.
     func startSharedDataFeed() {
         publishLive()
+        // Weather arrives after launch, and a units change lands in defaults: republish so Wijeti
+        // gets the city and units that are actually on screen rather than the launch placeholder.
+        WeatherService.shared.$currentState
+            .removeDuplicates()
+            .sink { [weak self] _ in self?.publishLive() }
+            .store(in: &cancellables)
+        NotificationCenter.default
+            .publisher(for: UserDefaults.didChangeNotification)
+            .sink { [weak self] _ in self?.publishLive() }
+            .store(in: &cancellables)
     }
 
     /// The city and units KatiKati reads from the same defaults its Weather UI writes.
     static func liveWeatherPreferences(defaults: UserDefaults = .standard) -> WeatherPreferenceSync? {
         let state = WeatherService.shared.currentState
-        guard !state.cityName.isEmpty else { return nil }
+        guard state.hasData, !state.cityName.isEmpty else { return nil }
         let temp = TemperatureUnit(rawValue: defaults.string(forKey: WeatherUnits.temperatureKey) ?? "")
             ?? .celsius
         let wind = WindSpeedUnit(rawValue: defaults.string(forKey: WeatherUnits.windKey) ?? "")
@@ -116,7 +128,7 @@ final class WijetiBridgeService {
         var data = SharedData()
 
         let weather = WeatherService.shared.currentState
-        if !weather.cityName.isEmpty {
+        if weather.hasData, !weather.cityName.isEmpty {
             data.weather = WeatherSnapshot(
                 temperatureCelsius: weather.temperatureCelsius,
                 symbol: weather.symbolName,

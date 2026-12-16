@@ -22,6 +22,8 @@ final class SystemMonitorController: ObservableObject {
     private var remainingBurst = 0
     private var signals: [NSObjectProtocol] = []
     private var notchObserver: AnyCancellable?
+    private var screenLockObserver: AnyCancellable?
+    private var screenLocked = false
     private var lastCPU: CPUTicks?
     private var lastNet: NetCounters?
     private var lastDisk: DiskCounters?
@@ -33,6 +35,7 @@ final class SystemMonitorController: ObservableObject {
         holders += 1
         guard holders == 1 else { return }
         installSignals()
+        installScreenLockObserver()
         lastCPU = SystemMonitorSampler.cpuTicks()
         lastNet = SystemMonitorSampler.network()
         lastDisk = SystemMonitorSampler.diskCounters()
@@ -67,10 +70,38 @@ final class SystemMonitorController: ObservableObject {
     /// A signal: sample now, then keep a one-second chain for a short burst so a moving number is
     /// drawn live. When the burst ends the controller sleeps — no standing timer.
     func kick() {
-        guard holders > 0 else { return }
+        guard holders > 0, !screenLocked else { return }
         remainingBurst = 3
         refresh()
         if timer == nil { arm() }
+    }
+
+    private func installScreenLockObserver() {
+        screenLocked = WijetiBridgeService.shared.isScreenLocked
+        if screenLocked {
+            timer?.invalidate()
+            timer = nil
+            remainingBurst = 0
+        }
+        guard screenLockObserver == nil else { return }
+        screenLockObserver = DistributedNotificationCenter.default()
+            .publisher(for: BridgeContract.wijetiChanged)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.syncScreenLock() }
+    }
+
+    private func syncScreenLock() {
+        let locked = WijetiBridgeService.shared.isScreenLocked
+        guard locked != screenLocked else { return }
+        screenLocked = locked
+        NSLog("system monitor: %@ while the screen is locked", locked ? "paused" : "resumed")
+        if locked {
+            timer?.invalidate()
+            timer = nil
+            remainingBurst = 0
+        } else if holders > 0 {
+            kick()
+        }
     }
 
     private func arm() {
@@ -84,6 +115,7 @@ final class SystemMonitorController: ObservableObject {
 
     private func tick() {
         timer = nil
+        guard !screenLocked else { remainingBurst = 0; return }
         refresh()
         let decision = TelemetryPollingPolicy.decision(
             isFullscreenGame: TelemetryEnvironment.isFullscreenGame(),
@@ -107,6 +139,9 @@ final class SystemMonitorController: ObservableObject {
         signals = []
         notchObserver?.cancel()
         notchObserver = nil
+        screenLockObserver?.cancel()
+        screenLockObserver = nil
+        screenLocked = false
     }
 
     private func refresh() {

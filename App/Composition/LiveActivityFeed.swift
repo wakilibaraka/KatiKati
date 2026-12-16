@@ -44,6 +44,8 @@ final class LiveActivityFeed: ObservableObject {
     /// How many rendering surfaces (dock capsule per display, notch) currently need the tick.
     private var tickGate = LiveTickGate()
     private var cancellables = Set<AnyCancellable>()
+    private var screenLockObserver: AnyCancellable?
+    private var screenLocked = false
 
     /// The one app-wide feed (8b-5). The dock capsule on every display and the notch all read this,
     /// so there is a single 1 Hz timer and a single source of truth no matter how many surfaces are
@@ -84,6 +86,12 @@ final class LiveActivityFeed: ObservableObject {
                 self?.refresh()
             }
             .store(in: &cancellables)
+
+        screenLocked = WijetiBridgeService.shared.isScreenLocked
+        screenLockObserver = DistributedNotificationCenter.default()
+            .publisher(for: BridgeContract.wijetiChanged)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.syncScreenLock() }
     }
 
     deinit { ticker?.invalidate() }
@@ -96,6 +104,7 @@ final class LiveActivityFeed: ObservableObject {
                 // A paused player and no running clock leave nothing to recompute; the tick still
                 // exists (a surface holds it) but it must not rebuild the feed or relayout the notch.
                 guard let self else { return }
+                guard !self.screenLocked else { self.stop(); return }
                 guard self.needsSecondTick else { self.stop(); return }
                 self.refresh()
             }
@@ -123,7 +132,18 @@ final class LiveActivityFeed: ObservableObject {
     /// running clock produces the same picture every second, so the timer stops; `sourceChanges()` and
     /// `refresh()` bring it back the moment a value moves.
     private func syncTicker() {
-        if tickGate.isActive && needsSecondTick { start() } else { stop() }
+        if tickGate.isActive && needsSecondTick && !screenLocked { start() } else { stop() }
+    }
+
+    /// Wijeti owns the live lock state; while the session is locked there is no visible surface to
+    /// update, so the Notch and SideDeck feeds pause until the bridge reports the unlock.
+    private func syncScreenLock() {
+        let locked = WijetiBridgeService.shared.isScreenLocked
+        guard locked != screenLocked else { return }
+        screenLocked = locked
+        NSLog("live feed: %@ while the screen is locked", locked ? "paused" : "resumed")
+        syncTicker()
+        if !locked { refresh() }
     }
 
     /// A surface went away. Pairs with `retain()`; extra releases are ignored.
@@ -147,6 +167,7 @@ final class LiveActivityFeed: ObservableObject {
 
     /// Re-read every source and republish only when resolved values change.
     func refresh() {
+        guard !screenLocked else { syncTicker(); return }
         let snapshot = sources(at: Date()).snapshot(now: Date())
         let nextActivity = LiveActivityPolicy.resolve(snapshot)
         if activity != nextActivity { activity = nextActivity }

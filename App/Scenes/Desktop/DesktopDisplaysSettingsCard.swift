@@ -162,7 +162,7 @@ struct DesktopDisplaysSettingsCard: View {
 
     private func widgets(on displayUUID: String) -> [DesktopWidgetItem] {
         boxStore.items
-            .filter { !$0.isHidden && coordinator.resolvedDisplayUUID(forWidget: $0.id) == displayUUID }
+            .filter { $0.kind.isSupportedDesktopBox && !$0.isHidden && coordinator.resolvedDisplayUUID(forWidget: $0.id) == displayUUID }
             .sorted { $0.zOrder < $1.zOrder }
     }
 

@@ -30,6 +30,7 @@ struct DockStripView: View {
     @AppStorage(LumabarSurfaceTheme.defaultsKey) private var lumabarThemeRaw: String = LumabarSurfaceTheme.obsidianBlack.rawValue
     @AppStorage(DockScreenEdge.defaultsKey) private var dockScreenEdgeRaw: String = DockScreenEdge.bottom.rawValue
     @AppStorage(ClipboardToastBadge.dockTileKey) private var showDockClipboardTile: Bool = false
+    @State private var bridgeRevision = 0
 
     @ViewBuilder
     private var widgetControls: some View {
@@ -631,6 +632,9 @@ struct DockStripView: View {
         }
         // 中转格显隐会改变整个固定区的落点几何：正在进行的外部拖放悬停立即收掉，不留高亮。
         // 入场动画只摘 "shelf" 这一个 id——整片清掉会让重新勾上时所有文件夹 chip 一起重放入场。
+        .onReceive(DistributedNotificationCenter.default().publisher(for: BridgeContract.wijetiChanged)) { _ in
+            bridgeRevision &+= 1
+        }
         .onChange(of: settingsStore.showShelf) { visible in
             if !visible { animatedEntryIDs.remove("shelf") }
             externalDropHoverEnded(isLanding: false)

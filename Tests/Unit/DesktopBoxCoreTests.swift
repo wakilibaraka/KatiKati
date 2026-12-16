@@ -55,6 +55,18 @@ final class DesktopBoxCoreTests: XCTestCase {
         XCTAssertEqual(decoded.wingPreset, .network)
     }
 
+    func testRetiredFeatureWidgetsDoNotCreatePanels() {
+        let items = [
+            DesktopWidgetItem(kind: .folder, title: "Folder"),
+            DesktopWidgetItem(kind: .search, title: "Search"),
+            DesktopWidgetItem(kind: .todo, title: "To-Do"),
+            DesktopWidgetItem(kind: .quickCapture, title: "Quick Capture"),
+            DesktopWidgetItem(kind: .clock, title: "Clock")
+        ]
+        let groups = DesktopTabGroupEngine.panelGroups(from: items)
+        XCTAssertEqual(Set(groups.map(\.activeItem.title)), ["Folder", "Search"])
+    }
+
     func testPhase61FileStacksAndTabGroupRoundTrip() throws {
         let groupID = UUID()
         let item = DesktopWidgetItem(

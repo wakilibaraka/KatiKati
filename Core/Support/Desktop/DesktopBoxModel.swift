@@ -165,6 +165,9 @@ enum MusicSurfaceConfig {
 enum DesktopWidgetKind: String, Codable, CaseIterable, Sendable {
     case folder, todo, quickCapture, glance, weather, music, search, wordOfTheDay,
          yearProgress, keepAwake, habitStreak, storageGlance, pinnedNote, quickPasteClipboard, clock
+
+    /// Only folder and search boxes still have a desktop surface; the feature widgets moved to Wijeti.
+    var isSupportedDesktopBox: Bool { self == .folder || self == .search }
 }
 
 enum DesktopFolderViewStyle: String, Codable, CaseIterable, Sendable {

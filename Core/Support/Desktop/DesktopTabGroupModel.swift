@@ -15,7 +15,7 @@ enum DesktopTabGroupEngine {
         var groupedBuckets: [UUID: [DesktopWidgetItem]] = [:]
         var groupOrder: [UUID] = []
 
-        for item in items {
+        for item in items where item.kind.isSupportedDesktopBox {
             if let gid = item.tabGroupID {
                 if groupedBuckets[gid] == nil { groupOrder.append(gid) }
                 groupedBuckets[gid, default: []].append(item)
