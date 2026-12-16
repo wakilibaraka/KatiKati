@@ -486,9 +486,9 @@
     "semantic_hash": "dcb9c43c0c92742dc048b08938bf49b9"
   },
   "App/Entry/AppDelegate.swift": {
-    "mtime": 1797387968.3427455,
-    "seen": 1797387993.5640278,
-    "ast_hash": "1e8abc259e7f992e33228a1bb02f64ad",
+    "mtime": 1797388747.2778811,
+    "seen": 1797390021.786676,
+    "ast_hash": "37bc2a0cfed1287942f496f23dd3a09c",
     "semantic_hash": ""
   },
   "App/Entry/ChipPanelController.swift": {
@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   "App/Entry/EdgeBarPanelController.swift": {
-    "mtime": 1796235150.8859956,
-    "seen": 1796236617.651805,
-    "ast_hash": "9d5e4226ea9260b09a1104d4bf00bad2",
+    "mtime": 1797388745.4322042,
+    "seen": 1797390021.786697,
+    "ast_hash": "d8607d3e9c448b49af0f3ea8dfc0855e",
     "semantic_hash": ""
   },
   "App/Entry/EdgeFlyoutController.swift": {
@@ -648,10 +648,10 @@
     "semantic_hash": ""
   },
   "App/Entry/TaskbarScreenOrchestrator.swift": {
-    "mtime": 1796040181.1169262,
-    "seen": 1796236617.6518679,
-    "ast_hash": "907b5479de22e03e6bd8a5dcd007f747",
-    "semantic_hash": "907b5479de22e03e6bd8a5dcd007f747"
+    "mtime": 1797388746.672109,
+    "seen": 1797390021.786826,
+    "ast_hash": "3dcb8d420a1b353c2f36cfbb736638bd",
+    "semantic_hash": ""
   },
   "App/Entry/TeleprompterWindowController.swift": {
     "mtime": 1796327379.3735979,
@@ -7061,9 +7061,9 @@
     "semantic_hash": "54c8748118e5357c57fd85a1ef8a20b0"
   },
   "App/Composition/WindowDrawerController.swift": {
-    "mtime": 1796500842.1925685,
-    "seen": 1796502476.81885,
-    "ast_hash": "f89c40da3cadcd0cab60931aec915898",
+    "mtime": 1797388744.2811763,
+    "seen": 1797390021.786658,
+    "ast_hash": "ec3f41768d64dad9fba0376d5a4f267d",
     "semantic_hash": ""
   },
   "App/Composition/WindowStripController.swift": {
@@ -7583,15 +7583,15 @@
     "semantic_hash": "41228edb7fbec3bec0103545e61cff2d"
   },
   "App/Entry/DesktopWidgetPanelController.swift": {
-    "mtime": 1796191877.8839228,
-    "seen": 1796236617.6517959,
-    "ast_hash": "dd4643cd7ab2d8156dd99beecf9713d4",
+    "mtime": 1797388743.054887,
+    "seen": 1797390021.78669,
+    "ast_hash": "6e5e160b57b8a07ad8241ffb337b8fef",
     "semantic_hash": ""
   },
   "App/Composition/DesktopCanvasCoordinator.swift": {
-    "mtime": 1796205654.4095423,
-    "seen": 1796236617.651468,
-    "ast_hash": "b6b4edbd56b3c6dfc1666848e4118f05",
+    "mtime": 1797388743.652884,
+    "seen": 1797390021.786305,
+    "ast_hash": "3e24035ae8d3d0261717ff1108f6d5c0",
     "semantic_hash": ""
   },
   "App/Scenes/Desktop/DesktopSettingsBlock.swift": {
@@ -9665,9 +9665,9 @@
     "semantic_hash": "53b1f88baee693fe39d36ea4ada6d22f"
   },
   "App/Composition/WijetiBridgeService.swift": {
-    "mtime": 1796302368.5033417,
-    "seen": 1796303203.685722,
-    "ast_hash": "3175f72d6779f0f3027875a3dd822da1",
+    "mtime": 1797388939.8072722,
+    "seen": 1797390021.786647,
+    "ast_hash": "adaab64a0eebdcaf2291bbeb82334dde",
     "semantic_hash": ""
   },
   "App/Composition/WijetiWidgetInstaller.swift": {
@@ -9725,9 +9725,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/WijetiBridgeTests.swift": {
-    "mtime": 1796304926.6637497,
-    "seen": 1796305505.986161,
-    "ast_hash": "b4ba7b9d8953e98511eec42f3d8ff18b",
+    "mtime": 1797388765.6806376,
+    "seen": 1797390021.7888389,
+    "ast_hash": "ce77b11d21c131bb48dae7b4cf59bdd3",
     "semantic_hash": ""
   },
   "Tests/Unit/WijetiWidgetPresetTests.swift": {
@@ -9737,9 +9737,9 @@
     "semantic_hash": "b909adb6901a9e8865dddfa888801ce8"
   },
   "Vendor/WijetiBridge/WijetiBridge.swift": {
-    "mtime": 1796304915.4775896,
-    "seen": 1796305505.9868789,
-    "ast_hash": "3965cfbf1b22653dc33ce756325b77da",
+    "mtime": 1797388637.730388,
+    "seen": 1797390021.789222,
+    "ast_hash": "402f1f49953b34c7937a688f266b06c1",
     "semantic_hash": ""
   },
   "Vendor/WijetiBridge/README.md": {
@@ -12110,6 +12110,12 @@
     "mtime": 1797387975.3372512,
     "seen": 1797387993.5652952,
     "ast_hash": "d661bda85f7f79e351af2654d471570b",
+    "semantic_hash": ""
+  },
+  "Scripts/check_wijeti_bridge_sync.sh": {
+    "mtime": 1797388693.0307667,
+    "seen": 1797390021.788238,
+    "ast_hash": "0a42031e9a60c264940e4f6ad2b26d1a",
     "semantic_hash": ""
   }
 }
