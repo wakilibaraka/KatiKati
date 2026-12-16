@@ -4,6 +4,10 @@ All notable changes to KatiKati are documented in this file.
 
 ## [Unreleased]
 
+### Changed — Menu Bar & Thaw
+
+- Menu bar item hiding is native now. KatiKati hides and reveals other apps' menu bar items itself through Accessibility; the Thaw app, its install row and the `thaw://` bridge are gone. The **Hidden items** card lists the other apps' items, lets you pick which ones stay hidden, and has a **Reveal hidden items** switch. Without Accessibility it shows a grant row and moves nothing. The menu bar icon's right-click menu always has **Toggle hidden items**.
+
 ### Added — Menu Bar & Thaw
 
 - The **External apps** card asks Thaw for its permissions: **Grant Thaw permissions** sends `thaw://authorize`, so the note that said to check them now has a button. The card also names the Thaw version it found, and the "Sent to Thaw" note clears itself after a few seconds instead of staying on the row.

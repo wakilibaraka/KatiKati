@@ -454,8 +454,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 QuickToggleEngine.shared.perform(id)
             },
             refreshToggleStates: { QuickToggleEngine.shared.refresh() },
-            thawIsInstalled: { ThawBridge.availability().isInstalled },
-            toggleThawHiddenItems: { ThawBridge.perform(.toggleHidden) }
+            toggleHiddenMenuBarItems: { _ = MenuBarItemEngine.shared.toggle() }
         ),
         taskbarHeader: { [weak self] menu in
             guard let self else { return [] }
@@ -1160,6 +1159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.statusMenuController.refreshStatusIcon()
             }
             menuBarStatusCoordinator.start()
+            MenuBarItemEngine.shared.start()
             HubScheduleCoordinator.shared.startIfNeeded()
             SmartHomeScheduleCoordinator.shared.reload()
 
