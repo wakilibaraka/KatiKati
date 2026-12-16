@@ -298,14 +298,15 @@ boring.notch — https://github.com/TheBoredTeam/boring.notch
     Hidden), item identity by bundle identifier plus autosave name, groups, display/Space/Focus
     profile binding, and `MenuBar/AutomaticZenRequests.swift` (automatic sources for presenting and
     recording, with a manual toggle taking ownership).
-  - `Platform/Thaw/ThawBridge.swift` uses the seven documented `thaw://` actions from Thaw's
-    `docs/URI_SCHEMES.md`. Thaw's settings URI (`set` / `toggle` / `get`) is deliberately **not**
-    used: it needs Thaw's own allow-list and a sender-signature check that KatiKati cannot satisfy.
-- Not ported: Thaw's item-moving engine (Accessibility status-item movement, the macOS 27
-  Menu Bar Layout Access file, the `MenuBarItemService` / `MenuBarCaptureService` XPC helpers,
-  SkyLight capture, the Thaw Bar panels, hotkeys/triggers, and its SwiftPM packages). KatiKati
-  keeps Thaw external for actual hiding and owns only the notch-safe lanes and the shared page.
-- Plan and slice record: `Docs/Plans/THAW_NOTCH_HYBRID_PLAN.md`.
+  - `Core/Support/MenuBarHiddenPlan.swift` and `Platform/MenuBar/MenuBarItemEngine.swift` follow
+    Thaw's item identity rule (bundle identifier plus the item name read from the accessibility
+    identifier, title and description) and its Accessibility item walk. Modified for KatiKati,
+    2026-12-16: the engine hides and reveals other apps' items from inside KatiKati by moving them
+    off the bar with Accessibility and restoring the saved position. No Thaw app is needed.
+- Not ported: Thaw's macOS 27 Menu Bar Layout Access file, the `MenuBarItemService` /
+  `MenuBarCaptureService` XPC helpers, SkyLight capture, the Thaw Bar panels, hotkeys/triggers,
+  sections/groups/profiles, and its SwiftPM packages.
+- Plan and slice record: `Docs/Plans/THAW_NOTCH_HYBRID_PLAN.md`, `Docs/Plans/THAW_NATIVE_PLAN.md`.
 
 ## Third-Party Data Endpoints (Privacy / Non-Affiliation)
 - **LRCLIB** (`https://lrclib.net`): Optional synced-lyrics lookup for the currently playing track (`Core/Support/LRCLIBClient.swift`); sends only track/artist/album/duration metadata when lyrics are requested. KatiKati is not affiliated with LRCLIB.

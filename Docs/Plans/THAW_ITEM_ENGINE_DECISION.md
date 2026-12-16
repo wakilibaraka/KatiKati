@@ -1,5 +1,10 @@
 # Decision: depend on Thaw, do not embed its item engine
 
+> **Superseded 2026-12-16 (TH-6).** The owner asked for hiding without the Thaw app. The macOS 27
+> probe showed Accessibility can still move status items, so KatiKati now hides and reveals them
+> itself. See `Docs/Plans/THAW_NATIVE_PLAN.md`. This record stays for the reasons behind the first
+> choice.
+
 TH-3c decision record. Written 2026-12-10 on `codex/modular-notch`, after TH-2, TH-3a, TH-3b and TH-4
 landed. The hybrid plan (§4, TH-3c) defers the menu-bar item engine and asks for "its own decision doc
 first"; this is that doc.
