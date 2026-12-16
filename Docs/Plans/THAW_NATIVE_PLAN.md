@@ -40,3 +40,15 @@ Native Accessibility moving, as the probe proved:
 - An item whose app changes its own accessibility title between sessions can lose its place; the
   user selects it again.
 - A hidden item is moved back when its app quits, so no item is ever left lost off the bar.
+
+## Checks (2026-12-16)
+
+- Probe on this Mac: Notion's status item moved from x=1755 to x=-1245 (off the bar) and back
+to x=1755 when the saved origin was set again.
+- `MenuBarHiddenPlanTests` (7 tests) and the related menu bar suites pass (24 tests, 0 failures).
+  Full `Scripts/build_and_run.sh --test`: 4781 tests, 2 skipped, 0 failures. `--check-signing` green.
+- App live check (`Scripts/live_check_native_hidden.py`): the dev build is not granted Accessibility
+  on this machine (`AXIsProcessTrusted()` is NO inside the app, at `build/` and at `/Applications`),
+  so the **Hidden items** card showed the **Open Accessibility Settings…** row and moved nothing.
+  That is the fail-closed path, observed live. The hide and reveal steps of the script still need
+  one run after Accessibility is granted to the app.
