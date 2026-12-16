@@ -12089,9 +12089,9 @@
     "semantic_hash": ""
   },
   "Scripts/live_check_native_hidden.py": {
-    "mtime": 1797382219.8568969,
-    "seen": 1797383169.8535092,
-    "ast_hash": "14da8ce3ae49803991ed561bf2dd7d67",
+    "mtime": 1797383834.3896658,
+    "seen": 1797383846.2168808,
+    "ast_hash": "fe39fbe384f06638cdc90f0c58771230",
     "semantic_hash": ""
   },
   "Tests/Unit/MenuBarHiddenPlanTests.swift": {
