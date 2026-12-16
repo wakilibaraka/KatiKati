@@ -31,8 +31,28 @@ public struct SavedCities: Codable, Equatable, Sendable {
     public static let storageKey = "com.katikati.weather.cities"
     public static let selectionKey = "com.katikati.weather.selection"
 
+    /// The out-of-the-box place: a fresh install shows Rome until the user adds a city or allows location.
+    public static let defaultRome = SavedCity(id: 3169070, name: "Rome", admin: "Lazio", country: "Italy",
+                                              latitude: 41.9028, longitude: 12.4964)
+
     public private(set) var cities: [SavedCity] = []
     public init(cities: [SavedCity] = []) { self.cities = Array(cities.prefix(Self.limit)) }
+
+    /// The stored cities and selection, or Rome when the user never chose a place. A saved choice
+    /// is never overwritten; only the truly unset state gets the default.
+    public static func initial(defaults: UserDefaults = .standard)
+        -> (cities: SavedCities, selection: WeatherLocationSelection, seeded: Bool) {
+        let stored = defaults.data(forKey: storageKey)
+            .flatMap { try? JSONDecoder().decode(SavedCities.self, from: $0) }
+        let token = defaults.string(forKey: selectionKey)
+        if let stored, !stored.cities.isEmpty {
+            return (stored, stored.resolved(WeatherLocationSelection(token: token)), false)
+        }
+        if token == nil {
+            return (SavedCities(cities: [defaultRome]), .city(defaultRome.id), true)
+        }
+        return (stored ?? SavedCities(), WeatherLocationSelection(token: token), false)
+    }
 
     /// Adds `city` unless it is a duplicate (same id, or within ~1 km) or the list is full.
     @discardableResult

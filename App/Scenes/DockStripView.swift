@@ -25,7 +25,7 @@ struct DockStripView: View {
     @AppStorage(NotchWidgetPages.defaultsKey) private var widgetPagesRaw = ""
     @State private var showsWidgetPages = false
     @AppStorage("com.katikati.widgets.fabStyle") private var widgetsFABStyle: String = "gauge"
-    @AppStorage("com.katikati.media.preset") private var mediaPreset: NowPlayingPreset = .accentCard
+    @AppStorage("com.katikati.media.preset") private var mediaPreset: NowPlayingPreset = .expandedCard
     @AppStorage(DockBarLayoutStyle.defaultsKey) private var dockBarLayoutStyleRaw: String = DockBarLayoutStyle.unifiedBar.rawValue
     @AppStorage(LumabarSurfaceTheme.defaultsKey) private var lumabarThemeRaw: String = LumabarSurfaceTheme.obsidianBlack.rawValue
     @AppStorage(DockScreenEdge.defaultsKey) private var dockScreenEdgeRaw: String = DockScreenEdge.bottom.rawValue

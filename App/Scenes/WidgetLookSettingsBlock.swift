@@ -25,7 +25,7 @@ struct WidgetLookSettingsBlock: View {
 
     @AppStorage(WidgetLook.storageKey) private var lookRaw = WidgetLook.default.rawValue
     @AppStorage("com.katikati.clock.preset") private var clockPresetRaw: String = ClockPreset.stackedCard.rawValue
-    @AppStorage("com.katikati.media.preset") private var mediaPresetRaw: String = NowPlayingPreset.accentCard.rawValue
+    @AppStorage("com.katikati.media.preset") private var mediaPresetRaw: String = NowPlayingPreset.default.rawValue
     @AppStorage(CalendarLookaheadHorizon.defaultsKey) private var lookaheadRaw: Int = CalendarLookaheadHorizon.defaultPreset.rawValue
     @AppStorage(CalendarDockAction.singleClickKey) private var calendarSingleClick: CalendarDockAction = .togglePanel
     @AppStorage(CalendarDockAction.doubleClickKey) private var calendarDoubleClick: CalendarDockAction = .openCalendarApp

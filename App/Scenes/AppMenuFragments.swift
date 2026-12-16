@@ -477,7 +477,7 @@ enum WidgetMenuBuilder {
         }
         if section == .media {
             MenuChrome.submenu(String(localized: "Media Player Style"), symbol: "music.note", in: menu) { sub in
-                let current = UserDefaults.standard.string(forKey: "com.katikati.media.preset") ?? NowPlayingPreset.accentCard.rawValue
+                let current = UserDefaults.standard.string(forKey: "com.katikati.media.preset") ?? NowPlayingPreset.default.rawValue
                 for (preset, title) in [(NowPlayingPreset.accentCard, "Accent Wash Card"),
                                         (NowPlayingPreset.studioCard, "Extra Large Card"),
                                         (NowPlayingPreset.graphiteCard, String(localized: "Graphite Card")),

@@ -334,6 +334,16 @@ struct TendederoStore: Equatable, Codable, Sendable {
         for idx in items.indices { items[idx].isUnread = false }
     }
 
+    /// Seeds the existing screenshots found at launch into the flyout, newest first. They are
+    /// marked read so the dock tile does not show a badge for pictures taken before KatiKati ran.
+    mutating func seedScreenshots(_ entries: [(path: String, createdAt: Date)], limit: Int = 12) {
+        for entry in entries.prefix(limit).reversed() {
+            let url = URL(fileURLWithPath: entry.path)
+            _ = add(kind: .screenshot(url: url), title: url.lastPathComponent, now: entry.createdAt)
+        }
+        markAllRead()
+    }
+
     mutating func applyImpulse(id: UUID, degrees: Double) {
         guard let idx = items.firstIndex(where: { $0.id == id }) else { return }
         items[idx].swingVelocity += degrees * 8

@@ -147,6 +147,17 @@ final class TendederoStoreTests: XCTestCase {
         XCTAssertEqual(store.items.map(\.id), [pinned.id])
     }
 
+    func testSeedScreenshotsKeepsNewestFirstAndMarkedRead() {
+        var store = TendederoStore()
+        let t0 = Date(timeIntervalSince1970: 1000)
+        store.seedScreenshots([
+            (path: "/tmp/new.png", createdAt: t0.addingTimeInterval(2)),
+            (path: "/tmp/old.png", createdAt: t0),
+        ])
+        XCTAssertEqual(store.items.map(\.title), ["new.png", "old.png"])
+        XCTAssertEqual(store.unreadCount, 0, "pictures taken before launch do not badge the dock")
+    }
+
     func testExpiryAndUnlimitedModeAndSpringDamping() {
         var store = TendederoStore()
         store.capacityMode = .capped(maxUnpinned: 10, expireAfter: 60)

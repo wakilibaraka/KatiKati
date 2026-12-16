@@ -4,6 +4,12 @@ All notable changes to KatiKati are documented in this file.
 
 ## [Unreleased]
 
+### Fixed — Dock widgets & weather
+
+- **Dock music no longer overflows.** The extra-large player keeps shuffle, skip and repeat; the normal cards return to the old three-button row (previous, play, next), and the default Now Playing style is the old compact artwork card with no shuffle or repeat controls. The Live Island mini player's idle buttons also tighten on the small slot so they stay inside the widget.
+- **Dictionary, Terminal, Screenshots and Clipboard dock tiles.** The Screenshots flyout now lists screenshots already on disk at launch, updates from app launch and has a Capture button. The Clipboard flyout offers **Turn On Clipboard History** when recording is off, so the tile is not a dead end.
+- **Rome is the default weather place.** A fresh install fetches Rome until the user picks a city; existing saved cities and selections are kept. Hovering the weather widget shows **Add City** and **Allow Location Access** right in the preview.
+
 ### Changed — Menu Bar & Thaw
 
 - Menu bar item hiding is native now. KatiKati hides and reveals other apps' menu bar items itself through Accessibility; the Thaw app, its install row and the `thaw://` bridge are gone. The **Hidden items** card lists the other apps' items, lets you pick which ones stay hidden, and has a **Reveal hidden items** switch. Without Accessibility it shows a grant row and moves nothing. The menu bar icon's right-click menu always has **Toggle hidden items**.

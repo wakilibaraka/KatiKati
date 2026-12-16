@@ -30,7 +30,7 @@ struct ExpandedMediaCardView: View {
     @State private var awakeTimerActive: Bool = false
     @State private var isHovered = false
     @State private var timelineNow = Date()
-    @AppStorage("com.katikati.media.preset") private var mediaPreset: NowPlayingPreset = .accentCard
+    @AppStorage("com.katikati.media.preset") private var mediaPreset: NowPlayingPreset = .expandedCard
     @AppStorage("com.katikati.media.expandedCard.page") private var storedPage: Int = 0
     @AppStorage(NotchSkipStep.defaultsKey) private var skipStepRaw = NotchSkipStep.defaultValue.rawValue
     @State private var scrollDirection: Int = 1
@@ -304,8 +304,8 @@ private struct NowPlayingHoverCard: View {
             }
             .frame(minWidth: 55, maxWidth: .infinity, alignment: .leading)
 
-            // Playback Transport Controls. Every preset draws shuffle, previous, play, next and repeat;
-            // the extra-large preset adds the two skip-step buttons around them.
+            // Playback Transport Controls: the old three-button row on every card, and the full
+            // shuffle / skip / repeat row only on the extra-large preset.
             if mediaPreset.showsFullTransport {
                 transportRow(state: state, compact: false)
                     // The title column is greedy (maxWidth: .infinity), so without a priority the
@@ -317,26 +317,23 @@ private struct NowPlayingHoverCard: View {
         }
     }
 
-    /// Shuffle, previous, play, next and repeat on every card; the two skip-step buttons and the wider
-    /// spacing join them only on the extra-large preset.
+    /// Compact cards keep the old three-button row: previous, play, next. The extra-large preset
+    /// adds shuffle, the two skip-step buttons and repeat.
     private func transportRow(state: NowPlayingState, compact: Bool) -> some View {
         let step = NotchSkipStep.resolved(skipStepRaw)
         return HStack(spacing: compact ? 5 : 3) {
-            // Always available, like the notch card: a player that reports no mode still takes the
-            // command. An unreported mode reads as off. Only the two skip-step buttons depend on the
-            // card's size, so the five controls the notch card draws never go missing here.
-            let isShuffled = MediaTransportControls.isShuffled(state.shuffleMode)
-            Button(action: { feed.toggleShuffle() }) {
-                Image(systemName: "shuffle")
-                    .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(Color.white.opacity(isShuffled ? 0.95 : 0.6))
-                    .frame(width: 18, height: 18)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help(Text("Shuffle"))
-            .accessibilityLabel(Text("Shuffle"))
             if !compact {
+                let isShuffled = MediaTransportControls.isShuffled(state.shuffleMode)
+                Button(action: { feed.toggleShuffle() }) {
+                    Image(systemName: "shuffle")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(Color.white.opacity(isShuffled ? 0.95 : 0.6))
+                        .frame(width: 18, height: 18)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(Text("Shuffle"))
+                .accessibilityLabel(Text("Shuffle"))
                 skipButton(backward: true, state: state, step: step)
             }
             Button(action: { feed.previousTrack() }) {
@@ -374,18 +371,18 @@ private struct NowPlayingHoverCard: View {
 
             if !compact {
                 skipButton(backward: false, state: state, step: step)
+                let repeatMode = MediaTransportControls.repeatMode(state.repeatMode)
+                Button(action: { feed.cycleRepeat() }) {
+                    Image(systemName: repeatMode.symbolName)
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(Color.white.opacity(repeatMode != .off ? 0.95 : 0.6))
+                        .frame(width: 18, height: 18)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(Text(verbatim: repeatMode.title))
+                .accessibilityLabel(Text(verbatim: repeatMode.title))
             }
-            let repeatMode = MediaTransportControls.repeatMode(state.repeatMode)
-            Button(action: { feed.cycleRepeat() }) {
-                Image(systemName: repeatMode.symbolName)
-                    .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(Color.white.opacity(repeatMode != .off ? 0.95 : 0.6))
-                    .frame(width: 18, height: 18)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help(Text(verbatim: repeatMode.title))
-            .accessibilityLabel(Text(verbatim: repeatMode.title))
         }
     }
 

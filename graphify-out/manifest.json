@@ -450,9 +450,9 @@
     "semantic_hash": "904215081c1a07c1ab8bc2266e62424c"
   },
   "App/Composition/WeatherService.swift": {
-    "mtime": 1797406090.6425693,
-    "seen": 1797406865.877505,
-    "ast_hash": "5a71d7f66187bcbf8de95a3cab543ec6",
+    "mtime": 1797416162.3050973,
+    "seen": 1797416413.6613739,
+    "ast_hash": "757d9da804d065a39ff5a94d3d99270b",
     "semantic_hash": ""
   },
   "App/Composition/WindowLayoutRestoreController.swift": {
@@ -666,9 +666,9 @@
     "semantic_hash": "dfb22b35e47af4d2a9ce82268479613f"
   },
   "App/Scenes/AppMenuFragments.swift": {
-    "mtime": 1797387968.345166,
-    "seen": 1797387993.564064,
-    "ast_hash": "e5834732e29c685ddcadd6e18625f003",
+    "mtime": 1797416123.583735,
+    "seen": 1797416413.661417,
+    "ast_hash": "11a32033b59e04f1d320d5e213ae8ef0",
     "semantic_hash": ""
   },
   "App/Scenes/BehaviourSettingsBlock.swift": {
@@ -780,9 +780,9 @@
     "semantic_hash": "bf3e7dcc03668d92636b8a7792d5b48e"
   },
   "App/Scenes/DockStripView.swift": {
-    "mtime": 1797397943.3675776,
-    "seen": 1797398524.6882792,
-    "ast_hash": "ccd4cf5bdc59c4b962cc51b0a03957b1",
+    "mtime": 1797419899.9065013,
+    "seen": 1797421584.1164742,
+    "ast_hash": "5e0fe7618a0be5edcc7b01e7e68da94f",
     "semantic_hash": ""
   },
   "App/Scenes/DockTheme.swift": {
@@ -828,9 +828,9 @@
     "semantic_hash": "e68f6ed98b748437af71eeaa901b344a"
   },
   "App/Scenes/Edge/ClipboardFlyoutView.swift": {
-    "mtime": 1796397730.3300152,
-    "seen": 1796502476.81898,
-    "ast_hash": "afab38fcde2847a89c6e95e999b2dfe9",
+    "mtime": 1797418465.975628,
+    "seen": 1797421584.1164968,
+    "ast_hash": "d62a635530b0da300181eaf3cb425b6a",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/DeckLabel.swift": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/NowPlayingChip.swift": {
-    "mtime": 1796939028.0273936,
-    "seen": 1796942777.1252239,
-    "ast_hash": "2eaf80ab837698cea43a9f36310af780",
+    "mtime": 1797419901.2991314,
+    "seen": 1797421584.116582,
+    "ast_hash": "6e9e966c0e7bd75e4d60a581827e8131",
     "semantic_hash": ""
   },
   "App/Scenes/PermissionOnboardingView.swift": {
@@ -1290,9 +1290,9 @@
     "semantic_hash": "6358ba37efa8127da3d696779b6b7dff"
   },
   "App/Scenes/WeatherPanelView.swift": {
-    "mtime": 1796325794.3739116,
-    "seen": 1796326188.117758,
-    "ast_hash": "3fca544661b42c7d15af880c91fb9cde",
+    "mtime": 1797416163.4923432,
+    "seen": 1797416413.66159,
+    "ast_hash": "9733997b9d2bcc4e2c5f25ba44e4d39d",
     "semantic_hash": ""
   },
   "App/Scenes/WelcomeGuideView.swift": {
@@ -1320,10 +1320,10 @@
     "semantic_hash": "ec5a0c607a58a740746b56cd66eb700a"
   },
   "App/Scenes/WidgetLookSettingsBlock.swift": {
-    "mtime": 1796047922.2885067,
-    "seen": 1796236617.652359,
-    "ast_hash": "8495d3cc80c5edc686e405518b643c41",
-    "semantic_hash": "8495d3cc80c5edc686e405518b643c41"
+    "mtime": 1797416123.060296,
+    "seen": 1797416413.6615942,
+    "ast_hash": "2ce63496b160cff6b34f37337a17e15c",
+    "semantic_hash": ""
   },
   "App/Scenes/WidgetMotionAnimation.swift": {
     "mtime": 1792118770.1062224,
@@ -1764,9 +1764,9 @@
     "semantic_hash": "7b59cff49ef6fa5abe627a1b0d84d287"
   },
   "Core/Support/EdgeBarPrefs.swift": {
-    "mtime": 1796510641.3149538,
-    "seen": 1796514876.066628,
-    "ast_hash": "131042a16b13990f7ab456267725fab0",
+    "mtime": 1797416197.5262327,
+    "seen": 1797416413.661691,
+    "ast_hash": "9d209d04503699aef23e9853f18cdbab",
     "semantic_hash": ""
   },
   "Core/Support/EdgeBarSlot.swift": {
@@ -2334,9 +2334,9 @@
     "semantic_hash": "985f07515c48ff805c3cc06ebf793a90"
   },
   "Core/Support/SystemGaugeModel.swift": {
-    "mtime": 1797387968.3557248,
-    "seen": 1797387993.564508,
-    "ast_hash": "a5477035efe33833d16e423586366b3c",
+    "mtime": 1797419898.0202286,
+    "seen": 1797421584.11695,
+    "ast_hash": "e2a806bf2eaed3013b52838905a03408",
     "semantic_hash": ""
   },
   "Core/Support/SystemMonitorMath.swift": {
@@ -2448,10 +2448,10 @@
     "semantic_hash": "b7229f7313f3c3037259cf0ad656dc91"
   },
   "Core/Support/WeatherLocations.swift": {
-    "mtime": 1791999130.751721,
-    "seen": 1796236617.6530418,
-    "ast_hash": "bad365bb2ca9de231f0e9b5de2bb8d80",
-    "semantic_hash": "bad365bb2ca9de231f0e9b5de2bb8d80"
+    "mtime": 1797416161.1168392,
+    "seen": 1797416413.661858,
+    "ast_hash": "4cc7256601c29d07d16385f67eb0fcf6",
+    "semantic_hash": ""
   },
   "Core/Support/WeatherResponseParsing.swift": {
     "mtime": 1791999130.7492619,
@@ -3427,10 +3427,10 @@
     "semantic_hash": "8f717354445526a7d437563bc5f38fb9"
   },
   "Tests/Unit/EdgeBarPrefsTests.swift": {
-    "mtime": 1795557406.1230662,
-    "seen": 1796236617.65368,
-    "ast_hash": "85280d84ffd9646b5e29c2157acc4bce",
-    "semantic_hash": "85280d84ffd9646b5e29c2157acc4bce"
+    "mtime": 1797416227.343635,
+    "seen": 1797416413.6620731,
+    "ast_hash": "c3e42e427c0ae9eb988d42f673d47194",
+    "semantic_hash": ""
   },
   "Tests/Unit/EdgeBarSlotTests.swift": {
     "mtime": 1796235150.9114778,
@@ -4147,10 +4147,10 @@
     "semantic_hash": "92cb5edef3de63317cb195be1a445fc6"
   },
   "Tests/Unit/SystemGaugeTests.swift": {
-    "mtime": 1795803891.64843,
-    "seen": 1796236617.6540868,
-    "ast_hash": "45faadc5c46f629336aad4d080893d70",
-    "semantic_hash": "45faadc5c46f629336aad4d080893d70"
+    "mtime": 1797419901.916024,
+    "seen": 1797421584.117381,
+    "ast_hash": "e1272c571c2e0839e46c954e6d914858",
+    "semantic_hash": ""
   },
   "Tests/Unit/SystemHealthTests.swift": {
     "mtime": 1792261093.544625,
@@ -4261,10 +4261,10 @@
     "semantic_hash": "0ee4db17e40be82b5967f22ff9d4d7b3"
   },
   "Tests/Unit/WeatherLocationsTests.swift": {
-    "mtime": 1795013059.961492,
-    "seen": 1796236617.654142,
-    "ast_hash": "a338c5089d97bf9ee99aa716ebac9ea8",
-    "semantic_hash": "a338c5089d97bf9ee99aa716ebac9ea8"
+    "mtime": 1797416226.7971125,
+    "seen": 1797416413.662237,
+    "ast_hash": "18d99d90f05344ac4b044ef0fe49e528",
+    "semantic_hash": ""
   },
   "Tests/Unit/WeatherResponseParsingTests.swift": {
     "mtime": 1792112984.8387687,
@@ -6383,9 +6383,9 @@
     "semantic_hash": "1decd86821e6f17b066149e588979b84"
   },
   "App/Scenes/ExpandedMediaCardView.swift": {
-    "mtime": 1797387968.3479233,
-    "seen": 1797387993.564141,
-    "ast_hash": "24b3cc6e6237b4ff4c6d92fd9d5f4e09",
+    "mtime": 1797419900.4548094,
+    "seen": 1797421584.1165252,
+    "ast_hash": "9c55878a983d6df2ae96e4bb9114efdf",
     "semantic_hash": ""
   },
   "App/Scenes/NowPlayingPopup.swift": {
@@ -6737,10 +6737,10 @@
     "semantic_hash": "48cbf1b73760b6506b50fd4154e3e4b9"
   },
   "App/Scenes/DockWidgets/WeatherPreviewCard.swift": {
-    "mtime": 1792928619.5133,
-    "seen": 1796236617.6520221,
-    "ast_hash": "4155213e06b730d10c67a5a78031878d",
-    "semantic_hash": "4155213e06b730d10c67a5a78031878d"
+    "mtime": 1797416225.6749167,
+    "seen": 1797416413.66146,
+    "ast_hash": "ba6e46e222c46846dcc5d027fd6616b3",
+    "semantic_hash": ""
   },
   "Core/Support/EventTimeUntil.swift": {
     "mtime": 1792928466.8030636,
@@ -7055,9 +7055,9 @@
     "semantic_hash": "54c8748118e5357c57fd85a1ef8a20b0"
   },
   "App/Composition/WindowDrawerController.swift": {
-    "mtime": 1797406048.7924984,
-    "seen": 1797406865.877509,
-    "ast_hash": "ba12b30989be25738e63cdb3ab5e4fa3",
+    "mtime": 1797416199.1012635,
+    "seen": 1797416413.661377,
+    "ast_hash": "605c54cf4a9a9dcc104b401306c61988",
     "semantic_hash": ""
   },
   "App/Composition/WindowStripController.swift": {
@@ -9467,10 +9467,10 @@
     "semantic_hash": "54b9ec557024cd3ec7070b9b5faf72ab"
   },
   "App/Composition/TendederoClotheslineController.swift": {
-    "mtime": 1795988620.51686,
-    "seen": 1796236617.651705,
-    "ast_hash": "60b55ec91de939689f45346aa8654383",
-    "semantic_hash": "60b55ec91de939689f45346aa8654383"
+    "mtime": 1797418464.1702387,
+    "seen": 1797421584.116367,
+    "ast_hash": "01ee67a780c3e5acebe42624b4cc3523",
+    "semantic_hash": ""
   },
   "App/Scenes/Edge/MenuBarCreativeHubView.swift": {
     "mtime": 1797387968.3477194,

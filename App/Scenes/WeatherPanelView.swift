@@ -718,7 +718,7 @@ struct CitySearchPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             TextField("Search city", text: $query).textFieldStyle(.roundedBorder)
-            Button { service.select(.current); close() } label: {
+            Button { service.useCurrentLocation(); close() } label: {
                 Label { Text("Use Current Location") } icon: { Image(systemName: "location.fill") }
             }.buttonStyle(.plain).font(.system(size: 12))
             if !service.savedCities.cities.isEmpty { Divider() }

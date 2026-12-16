@@ -243,11 +243,15 @@ public enum NowPlayingPreset: String, CaseIterable, Equatable, Codable, Sendable
     /// (shuffle, −skip, previous, play, next, +skip, repeat). It asks the dock for a 330 pt slot.
     case studioCard = "studio"
 
+    /// The old compact artwork card is the default: the three-button row (previous, play, next)
+    /// with no shuffle or repeat controls, so the bar never overflows on first launch.
+    public static let `default`: NowPlayingPreset = .expandedCard
+
     /// Both card presets share the expanded layout; the accent one adds the artwork wash.
     public var isCard: Bool { self != .miniChip }
 
-    /// Only the extra-large preset shows the full transport row. The other cards keep the
-    /// three-button row they always had.
+    /// Only the extra-large preset shows the full transport row (shuffle, skip, repeat). The
+    /// other cards keep the old three-button row (previous, play, next).
     public var showsFullTransport: Bool { self == .studioCard }
 
     public var title: String {

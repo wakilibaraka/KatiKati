@@ -87,6 +87,26 @@ final class TendederoClotheslineController: NSObject, ObservableObject, QLPrevie
         }
     }
 
+    /// Runs the interactive screen capture and adds the result to the clothesline. `screencapture -i -c`
+    /// writes only to the pasteboard and never to a Spotlight-indexed file, so without this the
+    /// flyout's Capture button left the list unchanged.
+    func captureInteractive() {
+        let pb = NSPasteboard.general
+        let before = pb.changeCount
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: ScreenshotCommand.launchPath)
+        task.arguments = ScreenshotCommand.arguments
+        task.terminationHandler = { [weak self] _ in
+            Task { @MainActor in
+                guard let self, pb.changeCount != before, let image = NSImage(pasteboard: pb),
+                      let tiff = image.tiffRepresentation else { return }
+                self.addAndAnimate(kind: .imageData(tiff),
+                                   title: "Screenshot \(Int(image.size.width))×\(Int(image.size.height))")
+            }
+        }
+        try? task.run()
+    }
+
     func togglePin(_ id: UUID) { store.togglePin(id: id); startPhysicsIfNeeded() }
     func remove(_ id: UUID) { store.remove(id: id) }
     func clearUnpinned() { store.clearUnpinned() }
@@ -212,11 +232,17 @@ final class TendederoClotheslineController: NSObject, ObservableObject, QLPrevie
     private func seedInitialScreenshots(_ q: NSMetadataQuery) {
         q.disableUpdates()
         defer { q.enableUpdates() }
+        var entries: [(path: String, createdAt: Date)] = []
         for item in q.results.prefix(30) {
             if let md = item as? NSMetadataItem, let path = md.value(forAttribute: NSMetadataItemPathKey) as? String {
                 seenScreenshotPaths.insert(path)
+                if entries.count < 12 {
+                    let created = md.value(forAttribute: kMDItemFSCreationDate as String) as? Date ?? Date()
+                    entries.append((path: path, createdAt: created))
+                }
             }
         }
+        store.seedScreenshots(entries)
     }
 
     private func ingestNewScreenshots(_ q: NSMetadataQuery) {

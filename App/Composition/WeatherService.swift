@@ -46,12 +46,18 @@ public final class WeatherService: NSObject, ObservableObject, CLLocationManager
         config.timeoutIntervalForResource = 25
         self.session = URLSession(configuration: config)
         let defaults = UserDefaults.standard
-        savedCities = defaults.data(forKey: SavedCities.storageKey)
-            .flatMap { try? JSONDecoder().decode(SavedCities.self, from: $0) } ?? SavedCities()
-        selection = WeatherLocationSelection(token: defaults.string(forKey: SavedCities.selectionKey))
+        let initialPlaces = SavedCities.initial(defaults: defaults)
+        savedCities = initialPlaces.cities
+        selection = initialPlaces.selection
         carouselConfig = WeatherCarouselConfig.decode(defaults.data(forKey: WeatherCarouselConfig.defaultsKey)) ?? .default
         super.init()
         selection = savedCities.resolved(selection)
+        if initialPlaces.seeded {
+            if let data = try? JSONEncoder().encode(savedCities) {
+                defaults.set(data, forKey: SavedCities.storageKey)
+            }
+            defaults.set(selection.token, forKey: SavedCities.selectionKey)
+        }
         seedCachedStatesAsync()
         configObserver = NotificationCenter.default.addObserver(
             forName: .weatherCarouselConfigDidChange,
@@ -190,6 +196,30 @@ public final class WeatherService: NSObject, ObservableObject, CLLocationManager
                     cache?.saveAsync(parsed, token: token)
                 }
             }
+        }
+    }
+
+    /// Switches the widget to device location and asks for Location Services access when needed.
+    /// Unlike `select(.current)` this keeps the selection on current while the system prompt is up,
+    /// so the granted location is fetched instead of falling back to the saved city.
+    public func useCurrentLocation() {
+        locationTimeoutTask?.cancel(); locationTimeoutTask = nil
+        isFetchingLocation = false
+        geocoder.cancelGeocode()
+        activeRefreshTask?.cancel(); activeRefreshTask = nil
+        needsLocation = false
+        selection = .current
+        UserDefaults.standard.set(WeatherLocationSelection.current.token, forKey: SavedCities.selectionKey)
+        switch locationManager.authorizationStatus {
+        case .notDetermined:
+            NSApp.activate(ignoringOtherApps: true)
+            locationManager.requestAlwaysAuthorization()
+        case .denied, .restricted:
+            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices") {
+                NSWorkspace.shared.open(url)
+            }
+        default:
+            Task { await refresh() }
         }
     }
 

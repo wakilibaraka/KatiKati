@@ -33,7 +33,7 @@ import SwiftUI
 /// the slot renders nothing and holds no tick, so the notch can run alone.
 public struct NowPlayingChip: View {
     @EnvironmentObject var settingsStore: AppSettingsStore
-    @AppStorage("com.katikati.media.preset") private var mediaPreset: NowPlayingPreset = .accentCard
+    @AppStorage("com.katikati.media.preset") private var mediaPreset: NowPlayingPreset = .expandedCard
     @Environment(\.liveIslandVertical) private var isVertical
 
     public init() {}
@@ -313,21 +313,24 @@ struct LiveIslandDockCapsule: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.5)
+                    .truncationMode(.tail)
                     .layoutPriority(1)
             }
         }
     }
 
     /// Idle state (10c-1): no clock — the time capsule already shows the time. Three one-tap quick actions
-    /// that match the notch's Focus / Timer / Keep Awake.
+    /// that match the notch's Focus / Timer / Keep Awake. On the small slot the row tightens to
+    /// 3 × 18 pt so all three buttons stay inside the 72 pt widget instead of overhanging its neighbours.
     private func idleActions(vertical: Bool) -> some View {
+        let compact = !vertical && widgetSize == .small
         let buttons = ForEach(LiveIdleAction.allCases, id: \.self) { action in
             Button { perform(action) } label: {
                 Image(systemName: action == .keepAwake && keepAwakeOn ? "cup.and.saucer.fill" : action.symbolName)
-                    .font(.system(size: vertical ? 15 : 13, weight: .semibold))
+                    .font(.system(size: vertical ? 15 : (compact ? 11 : 13), weight: .semibold))
                     .foregroundStyle(idleTint(action))
-                    .frame(width: vertical ? 30 : 24, height: 24)
+                    .frame(width: compact ? 18 : (vertical ? 30 : 24), height: 24)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -338,7 +341,7 @@ struct LiveIslandDockCapsule: View {
             if vertical {
                 VStack(spacing: 2) { buttons }
             } else {
-                HStack(spacing: 4) { buttons }
+                HStack(spacing: compact ? 1 : 4) { buttons }
             }
         }
         .onAppear { keepAwakeOn = runtime.isKeepAwakeOn?() ?? false }

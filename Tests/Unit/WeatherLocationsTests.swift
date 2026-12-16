@@ -17,6 +17,25 @@ final class WeatherLocationsTests: XCTestCase {
         XCTAssertEqual(s.cities.map(\.id), [1, 2, 4, 5, 7])
     }
 
+    func testInitialPlacesDefaultToRomeAndKeepSavedChoices() throws {
+        let name = "WeatherLocationsTests.\(UUID())"
+        let d = UserDefaults(suiteName: name)!
+        defer { d.removePersistentDomain(forName: name) }
+
+        let fresh = SavedCities.initial(defaults: d)
+        XCTAssertTrue(fresh.seeded)
+        XCTAssertEqual(fresh.cities.cities.map(\.name), ["Rome"])
+        XCTAssertEqual(fresh.selection, .city(SavedCities.defaultRome.id))
+
+        let saved = SavedCities(cities: [city(42)])
+        d.set(try JSONEncoder().encode(saved), forKey: SavedCities.storageKey)
+        d.set("city:42", forKey: SavedCities.selectionKey)
+        let kept = SavedCities.initial(defaults: d)
+        XCTAssertFalse(kept.seeded, "an explicit saved choice is never re-seeded")
+        XCTAssertEqual(kept.cities.cities.map(\.id), [42])
+        XCTAssertEqual(kept.selection, .city(42))
+    }
+
     func testSelectionTokensAndResolution() {
         XCTAssertEqual(WeatherLocationSelection(token: nil), .current)
         XCTAssertEqual(WeatherLocationSelection(token: "city:42"), .city(42))

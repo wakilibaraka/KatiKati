@@ -6,6 +6,9 @@ struct WeatherPreviewCard: View {
     @AppStorage(WeatherUnits.temperatureKey) private var temperatureUnit: TemperatureUnit = .celsius
     @AppStorage(WeatherUnits.windKey) private var windUnit: WindSpeedUnit = .kmh
     @State private var tab = Tab.now
+    @State private var searching = false
+    @State private var query = ""
+    @State private var results: [SavedCity] = []
 
     private enum Tab: CaseIterable { case now, hourly, daily }
 
@@ -24,8 +27,81 @@ struct WeatherPreviewCard: View {
                 } else {
                     Text("No forecast yet").dockCaption()
                 }
+                placeControls
             }
         }
+    }
+
+    /// Hover actions: choose a custom city, or switch to device location. Rome is the default place,
+    /// so these controls let the user replace it without opening the full weather panel.
+    private var placeControls: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Button { searching.toggle() } label: {
+                    Label { Text("Add City") } icon: { Image(systemName: "magnifyingglass") }
+                }
+                .buttonStyle(.plain)
+                Button { weatherService.useCurrentLocation() } label: {
+                    Label { Text("Allow Location Access") } icon: { Image(systemName: "location.fill") }
+                }
+                .buttonStyle(.plain)
+            }
+            .font(.system(size: 11.5, weight: .semibold))
+            .foregroundStyle(DockWidgetStyle.ink.opacity(0.9))
+
+            if searching {
+                VStack(alignment: .leading, spacing: 6) {
+                    TextField("Search city", text: $query)
+                        .textFieldStyle(.roundedBorder)
+                        .font(.system(size: 12))
+                    Button { weatherService.useCurrentLocation(); searching = false } label: {
+                        Label { Text("Use Current Location") } icon: { Image(systemName: "location.fill") }
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 11.5))
+                    ForEach(weatherService.savedCities.cities) { city in
+                        HStack(spacing: 6) {
+                            Button { choose(city) } label: {
+                                Text(verbatim: city.name).font(.system(size: 12, weight: .semibold))
+                            }
+                            .buttonStyle(.plain)
+                            Spacer()
+                            Button { weatherService.removeCity(id: city.id) } label: {
+                                Image(systemName: "minus.circle")
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    ForEach(results) { city in
+                        Button { choose(city) } label: {
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(verbatim: city.name).font(.system(size: 12, weight: .semibold))
+                                if !city.subtitle.isEmpty {
+                                    Text(verbatim: city.subtitle).font(.system(size: 10)).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .task(id: query) {
+                    try? await Task.sleep(nanoseconds: 300_000_000)
+                    guard !Task.isCancelled else { return }
+                    results = await weatherService.searchCities(query)
+                }
+            }
+        }
+    }
+
+    private func choose(_ city: SavedCity) {
+        if weatherService.savedCities.city(id: city.id) != nil {
+            weatherService.select(.city(city.id))
+        } else {
+            _ = weatherService.addCity(city)
+        }
+        searching = false
+        query = ""
+        results = []
     }
 
     private func t(_ celsius: Double) -> String { WeatherUnits.degrees(celsius, temperatureUnit) }

@@ -570,6 +570,8 @@ struct DockScreenshotsFlyoutView: View {
                     Label("Screenshots", systemImage: "camera.viewfinder")
                         .font(.system(size: 12.5, weight: .semibold))
                     Spacer()
+                    Button("Capture") { controller.captureInteractive() }
+                        .buttonStyle(.plain).font(.caption).foregroundStyle(.primary)
                     if !shots.isEmpty {
                         Button("Clear") { controller.clearUnpinned() }
                             .buttonStyle(.plain).font(.caption).foregroundStyle(.secondary)
@@ -582,6 +584,8 @@ struct DockScreenshotsFlyoutView: View {
                         Text("No recent screenshots").font(.system(size: 12, weight: .medium))
                         Text("Captures and image drops appear here as draggable cards.")
                             .font(.system(size: 10.5)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        Button("Capture") { controller.captureInteractive() }
+                            .buttonStyle(.borderedProminent).controlSize(.small)
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 16)
                 } else {
@@ -679,8 +683,15 @@ struct DockClipboardStackFlyoutView: View {
                     .controlSize(.small)
 
                 if entries.isEmpty {
-                    Text(monitor.isRecording ? "Nothing copied yet" : "Clipboard recording is off")
-                        .font(.system(size: 11.5)).foregroundStyle(.secondary).padding(.vertical, 14)
+                    VStack(spacing: 8) {
+                        Text(monitor.isRecording ? "Nothing copied yet" : "Clipboard recording is off")
+                            .font(.system(size: 11.5)).foregroundStyle(.secondary)
+                        if !monitor.isRecording {
+                            Button("Turn On Clipboard History") { monitor.setRecording(true) }
+                                .buttonStyle(.borderedProminent).controlSize(.small)
+                        }
+                    }
+                    .padding(.vertical, 14)
                 } else {
                     ScrollView {
                         VStack(spacing: -6) {
@@ -802,20 +813,31 @@ struct DockScreenshotsUtilityHostedView: View {
         HStack(spacing: 8) {
             Image(systemName: "camera.viewfinder").font(.system(size: 12.5, weight: .semibold)).foregroundStyle(.cyan)
             Text("Screenshots").font(.system(size: 13.5, weight: .semibold)).foregroundStyle(.white)
+                .lineLimit(1).fixedSize()
             if !shots.isEmpty {
                 Text(verbatim: "\(shots.count)")
                     .font(.system(size: 10, weight: .bold, design: .rounded).monospacedDigit())
                     .foregroundStyle(.white.opacity(0.85))
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(Capsule().fill(.white.opacity(0.16)))
+                    .fixedSize()
             }
             Spacer(minLength: 4)
+            Button("Capture") { controller.captureInteractive() }
+                .buttonStyle(.plain).font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.9))
+                .lineLimit(1).fixedSize()
+                .padding(.horizontal, 7).padding(.vertical, 4)
+                .background(Capsule().fill(.white.opacity(0.16)))
             if !shots.isEmpty {
-                Button("Clear") { controller.clearUnpinned() }
-                    .buttonStyle(.plain).font(.system(size: 10.5, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.75))
-                    .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Capsule().fill(.white.opacity(0.12)))
+                Button { controller.clearUnpinned() } label: {
+                    Image(systemName: "trash").font(.system(size: 10.5, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.75))
+                        .frame(width: 24, height: 24)
+                        .background(Circle().fill(.white.opacity(0.12)))
+                }
+                .buttonStyle(.plain)
+                .help(Text("Clear"))
             }
             DockUtilityPinButton(isPinned: $isPinned)
             Button(action: onClose) {
@@ -831,11 +853,13 @@ struct DockScreenshotsUtilityHostedView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             Image(systemName: "camera.viewfinder").font(.system(size: 24)).foregroundStyle(.white.opacity(0.5))
             Text("No recent screenshots").font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.85))
             Text("Captures and image drops appear here as draggable cards.")
                 .font(.system(size: 10.5)).foregroundStyle(.white.opacity(0.6)).multilineTextAlignment(.center)
+            Button("Capture") { controller.captureInteractive() }
+                .buttonStyle(.borderedProminent).controlSize(.small)
         }
         .padding(.horizontal, 18)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1047,10 +1071,14 @@ struct DockClipboardUtilityHostedView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             Image(systemName: "doc.on.clipboard").font(.system(size: 22)).foregroundStyle(.white.opacity(0.5))
             Text(monitor.isRecording ? "Nothing copied yet" : "Clipboard recording is off")
                 .font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.75))
+            if !monitor.isRecording {
+                Button("Turn On Clipboard History") { monitor.setRecording(true) }
+                    .buttonStyle(.borderedProminent).controlSize(.small)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

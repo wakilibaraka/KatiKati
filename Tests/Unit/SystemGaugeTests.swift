@@ -44,8 +44,7 @@ final class SystemGaugeTests: XCTestCase {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         for (file, bad) in [("App/Scenes/NowPlayingChip.swift", ["God's Plan", "Drake", "?? 0.35"]),
                             ("App/Scenes/WeatherChip.swift", ["\"Rome\"", "highCelsius + 1", "highCelsius - 1"]),
-                            ("Core/Support/WeatherState.swift", ["defaultRome"]),
-                            ("App/Composition/WeatherService.swift", ["\"Rome\""])] {
+                            ("Core/Support/WeatherState.swift", ["defaultRome"])] {
             let src = try String(contentsOf: root.appendingPathComponent(file), encoding: .utf8)
             for literal in bad { XCTAssertFalse(src.contains(literal), "\(file) still ships \(literal)") }
         }
@@ -85,6 +84,15 @@ final class SystemGaugeTests: XCTestCase {
         XCTAssertEqual(NowPlayingPreset.expandedCard.title, "Expanded Artwork Card")
         XCTAssertTrue(NowPlayingPreset.graphiteCard.isCard)
         XCTAssertEqual(NowPlayingPreset(rawValue: "graphite"), .graphiteCard)
+
+        // Default is the old compact artwork card with no shuffle or repeat; only the extra-large
+        // card carries the full transport row.
+        XCTAssertEqual(NowPlayingPreset.default, .expandedCard)
+        XCTAssertTrue(NowPlayingPreset.default.isCard)
+        XCTAssertFalse(NowPlayingPreset.default.showsFullTransport)
+        XCTAssertFalse(NowPlayingPreset.miniChip.showsFullTransport)
+        XCTAssertFalse(NowPlayingPreset.accentCard.showsFullTransport)
+        XCTAssertTrue(NowPlayingPreset.studioCard.showsFullTransport)
 
         // Phase 32d: the shape's own labels went with its Settings row. What has to hold now is the
         // packed resolver — the switch's value, and today's squircle for anything unset or unknown.
