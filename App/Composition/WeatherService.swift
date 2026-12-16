@@ -257,6 +257,33 @@ public final class WeatherService: NSObject, ObservableObject, CLLocationManager
         return true
     }
 
+    /// Adopts a place edited in Wijeti. Reuses a saved city within ~1 km; otherwise adds one when
+    /// the saved list has room. Current-location weather that already matches is left untouched.
+    @discardableResult
+    public func adoptExternalLocation(cityName: String?, latitude: Double, longitude: Double) -> Bool {
+        guard (-90...90).contains(latitude), (-180...180).contains(longitude) else { return false }
+        if currentState.hasData,
+           let currentLatitude = currentState.latitude,
+           let currentLongitude = currentState.longitude,
+           abs(currentLatitude - latitude) < 0.01,
+           abs(currentLongitude - longitude) < 0.01 {
+            return true
+        }
+        if let existing = savedCities.cities.first(where: {
+            abs($0.latitude - latitude) < 0.01 && abs($0.longitude - longitude) < 0.01
+        }) {
+            if selection != .city(existing.id) { select(.city(existing.id)) }
+            return true
+        }
+        let trimmed = cityName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let name = trimmed.isEmpty ? String(format: "%.2f, %.2f", latitude, longitude) : trimmed
+        var id = -Int(abs((latitude * 10_000).rounded() * 100_003 + (longitude * 10_000).rounded())) - 1
+        while savedCities.city(id: id) != nil { id -= 1 }
+        let city = SavedCity(id: id, name: name, admin: nil, country: nil,
+                             latitude: latitude, longitude: longitude)
+        return addCity(city)
+    }
+
     public func removeCity(id: Int) {
         var next = savedCities
         next.remove(id: id)

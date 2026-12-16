@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import CoreGraphics
 import Foundation
 
 /// KatiKati's side of the bridge: writes `katikati-state.json` and answers "is Wijeti there?".
@@ -9,13 +10,22 @@ import Foundation
 /// * A wallpaper release restores the user's pictures *before* it publishes, and publishes the
 ///   exact URLs that went back. Wijeti adopts those URLs and never captures the desktop itself.
 @MainActor
-final class WijetiBridgeService {
+final class WijetiBridgeService: ObservableObject {
     static let shared = WijetiBridgeService()
 
     private let paths = BridgePaths.standard()
     private let defaults = UserDefaults.standard
     private(set) var lastPublishedAt: Date?
     private var cancellables: Set<AnyCancellable> = []
+    private var heartbeatTimer: Timer?
+    private var screenLockObservers: [NSObjectProtocol] = []
+    private var systemScreenLocked = false
+    private var applyingRemoteWeather = false
+    private let lastWijetiWeatherEditKey = "com.katikati.bridge.lastWijetiWeatherEdit"
+
+    /// True while macOS is locked or a fresh Wijeti snapshot says the session is locked.
+    /// Published so the notch, SideDeck, live feed and system monitor can all gate on one value.
+    @Published private(set) var isScreenLocked = false
 
     /// Where Dock II is, per display. Injected by `AppDelegate` because the panels live there;
     /// nil publishes an empty band list, which reads as "no dock" and changes nothing.
@@ -44,7 +54,7 @@ final class WijetiBridgeService {
     /// `.notInstalled` when Wijeti has never written state, `.stopped` when its pid no longer
     /// belongs to Wijeti, `.running` otherwise. Never a stored flag.
     func wijetiStatus() -> BridgePeerStatus {
-        let state = BridgeFile(url: paths.wijetiState).read(WijetiBridgeState.self)
+        let state = rawWijetiState
         return BridgePeer.status(
             of: state?.peer,
             expectedBundleID: BridgeContract.wijetiBundleID,
@@ -52,20 +62,38 @@ final class WijetiBridgeService {
         )
     }
 
+    /// Connected (fresh + running), Degraded (running but stale snapshot), or Off.
+    func connectionState(now: TimeInterval = Date().timeIntervalSince1970) -> BridgeConnectionState {
+        BridgePeer.connectionState(
+            of: rawWijetiState?.peer,
+            expectedBundleID: BridgeContract.wijetiBundleID,
+            isAlive: Self.isRunning,
+            now: now
+        )
+    }
+
     static func isRunning(pid: Int32, bundleIdentifier: String) -> Bool {
         NSRunningApplication(processIdentifier: pid)?.bundleIdentifier == bundleIdentifier
     }
 
-    var wijetiState: WijetiBridgeState? {
+    /// The file as written, used only for diagnostics and connection-state checks.
+    private var rawWijetiState: WijetiBridgeState? {
         BridgeFile(url: paths.wijetiState).read(WijetiBridgeState.self)
     }
 
+    /// Fresh snapshot from a running Wijeti. Dead pids and stale heartbeats read as nil, so old
+    /// accents, lock flags, inline widgets and claimed surfaces stop affecting KatiKati.
+    var wijetiState: WijetiBridgeState? {
+        guard let state = rawWijetiState,
+              BridgePeer.status(of: state.peer,
+                                expectedBundleID: BridgeContract.wijetiBundleID,
+                                isAlive: Self.isRunning) == .running,
+              BridgeFreshness.isFresh(state.peer) else { return nil }
+        return state
+    }
+
     var inlineWidgets: [String: InlineWidgetKind] {
-        let state = wijetiState
-        let status = BridgePeer.status(
-            of: state?.peer, expectedBundleID: BridgeContract.wijetiBundleID, isAlive: Self.isRunning
-        )
-        return NotchWidgetPages.wijetiCatalog(state, peerIsRunning: status == .running)
+        NotchWidgetPages.wijetiCatalog(wijetiState, peerIsRunning: wijetiState != nil)
     }
 
     /// The strips Wijeti trims its widget work area with: the very same bands the desktop boxes
@@ -83,15 +111,13 @@ final class WijetiBridgeService {
         wijetiState?.wallpaper.luminance
     }
 
-    var isScreenLocked: Bool {
-        wijetiState?.isScreenLocked ?? false
-    }
-
     // MARK: - Live shared data
 
     /// Publishes once and observes delegation. No polling timer and no calendar retain: each app
     /// now fetches its own weather, media and calendar feeds.
     func startSharedDataFeed() {
+        installScreenLockObservers()
+        startHeartbeat()
         publishLive()
         // Weather arrives after launch, and a units change lands in defaults: republish so Wijeti
         // gets the city and units that are actually on screen rather than the launch placeholder.
@@ -101,8 +127,100 @@ final class WijetiBridgeService {
             .store(in: &cancellables)
         NotificationCenter.default
             .publisher(for: UserDefaults.didChangeNotification)
-            .sink { [weak self] _ in self?.publishLive() }
+            .sink { [weak self] _ in
+                guard let self, !self.applyingRemoteWeather else { return }
+                self.publishLive()
+            }
             .store(in: &cancellables)
+        DistributedNotificationCenter.default()
+            .publisher(for: BridgeContract.wijetiChanged)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                self.refreshScreenLock()
+                self.applyWijetiWeatherPreferencesIfNeeded()
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - Heartbeat and stale recovery
+
+    private func startHeartbeat() {
+        guard heartbeatTimer == nil else { return }
+        let timer = Timer(timeInterval: BridgeContract.heartbeatInterval, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.heartbeat() }
+        }
+        timer.tolerance = 1
+        RunLoop.main.add(timer, forMode: .common)
+        heartbeatTimer = timer
+    }
+
+    /// Keeps `peer.updatedAt` fresh without rewriting shared data or posting a change event.
+    private func heartbeat() {
+        if var state = BridgeFile(url: paths.katiKatiState).read(KatiKatiBridgeState.self) {
+            state.peer = peer
+            try? BridgeFile(url: paths.katiKatiState).write(state)
+        } else {
+            publishLive()
+        }
+        refreshScreenLock()
+    }
+
+    // MARK: - Screen lock (bridge flag + system fallback)
+
+    private func installScreenLockObservers() {
+        guard screenLockObservers.isEmpty else { return }
+        if let session = CGSessionCopyCurrentDictionary() as? [String: Any],
+           let locked = session["CGSSessionScreenIsLocked"] as? Bool {
+            systemScreenLocked = locked
+        }
+        let center = DistributedNotificationCenter.default()
+        for (name, locked) in [("com.apple.screenIsLocked", true), ("com.apple.screenIsUnlocked", false)] {
+            screenLockObservers.append(center.addObserver(
+                forName: Notification.Name(name), object: nil, queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in
+                    self?.systemScreenLocked = locked
+                    self?.refreshScreenLock()
+                }
+            })
+        }
+        refreshScreenLock()
+    }
+
+    private func refreshScreenLock() {
+        // The system lock wins even when Wijeti is closed or its file is stale.
+        let locked = systemScreenLocked || (wijetiState?.isScreenLocked ?? false)
+        if isScreenLocked != locked {
+            isScreenLocked = locked
+            NSLog("bridge: screen lock %@", locked ? "engaged" : "released")
+        }
+    }
+
+    // MARK: - Weather preferences (two-way)
+
+    /// Applies a user edit from Wijeti once, guarded by `editedAt`, then republishes KatiKati's
+    /// authoritative snapshot so both apps settle on the same city and units.
+    private func applyWijetiWeatherPreferencesIfNeeded() {
+        guard !applyingRemoteWeather,
+              let prefs = wijetiState?.weatherPreferences,
+              let editedAt = prefs.editedAt,
+              editedAt > defaults.double(forKey: lastWijetiWeatherEditKey) else { return }
+        defaults.set(editedAt, forKey: lastWijetiWeatherEditKey)
+        applyingRemoteWeather = true
+        if let temp = prefs.temperatureUnit, TemperatureUnit(rawValue: temp) != nil {
+            defaults.set(temp, forKey: WeatherUnits.temperatureKey)
+        }
+        if let wind = prefs.windUnit, WindSpeedUnit(rawValue: wind) != nil {
+            defaults.set(wind, forKey: WeatherUnits.windKey)
+        }
+        if let latitude = prefs.latitude, let longitude = prefs.longitude {
+            WeatherService.shared.adoptExternalLocation(
+                cityName: prefs.cityName, latitude: latitude, longitude: longitude
+            )
+        }
+        publishLive()
+        applyingRemoteWeather = false
     }
 
     /// The city and units KatiKati reads from the same defaults its Weather UI writes.

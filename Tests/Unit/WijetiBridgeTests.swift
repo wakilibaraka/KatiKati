@@ -495,6 +495,35 @@ final class WijetiBridgeTests: XCTestCase {
         XCTAssertEqual(read.weatherPreferences?.cityName, "Nairobi")
     }
 
+    func testFreshnessAndConnectionState() {
+        let expected = BridgeContract.wijetiBundleID
+        let alive: (Int32, String) -> Bool = { _, _ in true }
+        let dead: (Int32, String) -> Bool = { _, _ in false }
+        let now: TimeInterval = 1_000
+        let fresh = peer(42, expected, at: now - 5)
+        let stale = peer(42, expected, at: now - BridgeContract.staleAfter - 1)
+        XCTAssertEqual(BridgePeer.connectionState(of: fresh, expectedBundleID: expected, isAlive: alive, now: now), .connected)
+        XCTAssertEqual(BridgePeer.connectionState(of: stale, expectedBundleID: expected, isAlive: alive, now: now), .degraded)
+        XCTAssertEqual(BridgePeer.connectionState(of: fresh, expectedBundleID: expected, isAlive: dead, now: now), .off)
+        XCTAssertEqual(BridgePeer.connectionState(of: nil, expectedBundleID: expected, isAlive: alive, now: now), .off)
+    }
+
+    func testWijetiWeatherEditRoundTripAndNilClearing() throws {
+        let file = BridgeFile(url: paths.wijetiState)
+        var state = WijetiBridgeState(peer: peer(42, BridgeContract.wijetiBundleID))
+        state.weatherPreferences = WeatherPreferenceSync(
+            cityName: "Nairobi", latitude: -1.29, longitude: 36.82,
+            temperatureUnit: "fahrenheit", windUnit: "mph", editedAt: 99
+        )
+        try file.write(state)
+        XCTAssertEqual(try XCTUnwrap(file.read(WijetiBridgeState.self)).weatherPreferences,
+                       state.weatherPreferences)
+        state.weatherPreferences = nil
+        try file.write(state)
+        let raw = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file.url)) as? [String: Any])
+        XCTAssertTrue(raw["weatherPreferences"] is NSNull)
+    }
+
     func testWijetiStateDecodesLuminanceAndLockFlagDefaults() throws {
         let file = BridgeFile(url: paths.wijetiState)
         try Data(#"{"schemaVersion":1}"#.utf8).write(to: file.url)

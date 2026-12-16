@@ -25,6 +25,7 @@ final class NotchPanelController: LiveEventSink {
     private var metrics = NotchMetrics(closedSize: CGSize(width: NotchGeometry.fallbackNotchWidth, height: NotchGeometry.fallbackHeight), hasHardwareNotch: false)
     private var holdsFeed = false
     private var holdsStatus = false
+    private var screenPausedForLock = false
     // Hover intent: a pure state machine fed from mouse monitors (see `NotchHoverMachine`). The window is
     // never resized by hover itself, so there is no resize → tracking-area → hover feedback loop.
     private var hover = NotchHoverMachine()
@@ -122,6 +123,12 @@ final class NotchPanelController: LiveEventSink {
         updatePlacementVisibility()
         if allowsDashboard { startBatteryBuddy() }
 
+        screenPausedForLock = WijetiBridgeService.shared.isScreenLocked
+        WijetiBridgeService.shared.$isScreenLocked
+            .receive(on: RunLoop.main)
+            .sink { [weak self] locked in
+                MainActor.assumeIsolated { self?.screenLockChanged(locked) }
+            }.store(in: &cancellables)
         LiveActivityFeed.shared.$activity.map(\.kind).removeDuplicates().sink { [weak self] _ in self?.activityChanged() }.store(in: &cancellables)
         LiquidAgentHub.shared.$sessions.map(\.isEmpty).removeDuplicates().sink { [weak self] _ in self?.syncWindow() }.store(in: &cancellables)
         statusService.$status.map(\.volume).removeDuplicates().dropFirst()
@@ -761,8 +768,28 @@ final class NotchPanelController: LiveEventSink {
         )
     }
 
+    /// While the screen is locked the notch is behind the lock UI: order it out and stop its
+    /// tracking/feed work. Unlock restores visibility through the normal sync path.
+    private func screenLockChanged(_ locked: Bool) {
+        guard locked != screenPausedForLock else { return }
+        screenPausedForLock = locked
+        if locked {
+            if panel?.isVisible == true { panel?.orderOut(nil) }
+            if model.isSurfaceVisible { model.isSurfaceVisible = false }
+            trackPill.hide(animated: false)
+            batteryPill.hide(animated: false)
+        } else {
+            syncWindow(immediate: true)
+        }
+    }
+
     private func updatePlacementVisibility(target: CGRect? = nil, allowHide: Bool = true) {
         guard let panel, let frame = target ?? targetScreen().map({ windowFrame(on: $0) }) else { return }
+        if screenPausedForLock {
+            if panel.isVisible { panel.orderOut(nil) }
+            if model.isSurfaceVisible { model.isSurfaceVisible = false }
+            return
+        }
         let visible = frame.height > 0 && design.showsAdaptivePanel(
             expanded: model.isExpanded,
             hasActivity: LiveActivityFeed.shared.activity.kind != .clock,
@@ -1268,6 +1295,7 @@ final class NotchPanelCoordinator: LiveEventSink {
         let timer = Timer(timeInterval: 0.15, repeats: true) { [weak self] timer in
             MainActor.assumeIsolated {
                 guard let self else { timer.invalidate(); return }
+                guard !WijetiBridgeService.shared.isScreenLocked else { return }
                 let current = Self.screenUnderPointer(NSScreen.screens)?.displayID
                 if current != self.pointerDisplayID { self.reconcile() }
             }

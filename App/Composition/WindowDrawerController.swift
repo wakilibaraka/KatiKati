@@ -42,6 +42,8 @@ final class WindowDrawerController: ObservableObject {
     private let onSearch: () -> Void
     private let onApps: () -> Void
     private var panel: DrawerPanel?
+    private var screenLockCancellable: AnyCancellable?
+    private var screenPausedForLock = false
     private var clickMonitor: Any?
     private var keyMonitor: Any?
     /// SD-1: the resting handle owns the edge now — its tracking area replaces the old location poll.
@@ -100,6 +102,12 @@ final class WindowDrawerController: ObservableObject {
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.scheduleFocusDisplayUpdate() }
         }
+        screenPausedForLock = WijetiBridgeService.shared.isScreenLocked
+        screenLockCancellable = WijetiBridgeService.shared.$isScreenLocked
+            .receive(on: RunLoop.main)
+            .sink { [weak self] locked in
+                Task { @MainActor in self?.screenLockChanged(locked) }
+            }
         applyEdgeHover()
         TendederoClotheslineController.shared.onNewScreenshot = { [weak self] in
             // NP-1: the screenshot still hangs itself; only the deck peek needs the owner's opt-in.
@@ -115,6 +123,19 @@ final class WindowDrawerController: ObservableObject {
         tab = .tendedero
         if panel == nil { open() }
         schedulePeekClose()
+    }
+
+    /// SideDeck stays out of the lock screen view: close an open deck and hide the handle until
+    /// the session unlocks, then restore the handle through the normal edge-hover pass.
+    private func screenLockChanged(_ locked: Bool) {
+        guard locked != screenPausedForLock else { return }
+        screenPausedForLock = locked
+        if locked {
+            if panel != nil { close() }
+            handle?.hide()
+        } else {
+            applyEdgeHover()
+        }
     }
 
     private func schedulePeekClose() {
@@ -136,6 +157,10 @@ final class WindowDrawerController: ObservableObject {
     /// SD-1: the 7 Hz `NSEvent.mouseLocation` poll is retired. The resting handle is a window with its own
     /// tracking area, so the deck learns about the pointer from the system instead of asking for it.
     private func applyEdgeHover() {
+        if screenPausedForLock {
+            handle?.hide()
+            return
+        }
         let config = SideDeckConfig.migrating(from: .standard)
         guard config.edgeActivation else {
             handle?.hide()
@@ -456,6 +481,7 @@ final class WindowDrawerController: ObservableObject {
     // MARK: - Showing
 
     private func open() {
+        guard !screenPausedForLock else { return }
         // RS-2: an interrupted exit — the panel is still on screen, sliding away. Cancelling the pending
         // order-out and flipping `isClosing` back re-targets the same value-scoped spring from where the deck
         // currently is, so it returns without a jump and without a second entry animation.

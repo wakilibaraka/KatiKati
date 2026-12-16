@@ -1,14 +1,23 @@
+import Combine
 import SwiftUI
 
 /// Settings › Advanced › Wijeti Companion: a slim status card. The surface switches are gone —
 /// Wijeti owns wallpaper, lock screen and desktop feature widgets permanently.
 struct WijetiCompanionCard: View {
-    @State private var bridgeRunning = false
+    @State private var connection: BridgeConnectionState = .off
+
+    private var statusText: String {
+        switch connection {
+        case .connected: return "Connected"
+        case .degraded: return "Degraded — snapshot is stale"
+        case .off: return "Off"
+        }
+    }
 
     var body: some View {
         SettingsCard(Text(verbatim: "Wijeti Companion")) {
             SettingsRow(Text(verbatim: "Wijeti")) {
-                Text(verbatim: bridgeRunning ? "Connected" : "Not connected")
+                Text(verbatim: statusText)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -27,6 +36,19 @@ struct WijetiCompanionCard: View {
                 .buttonStyle(SettingsGelButtonStyle())
             }
         }
-        .onAppear { bridgeRunning = WijetiBridgeService.shared.wijetiStatus() == .running }
+        .task {
+            while !Task.isCancelled {
+                refreshConnection()
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: BridgeContract.wijetiChanged)) { _ in
+            refreshConnection()
+        }
+    }
+
+    @MainActor
+    private func refreshConnection() {
+        connection = WijetiBridgeService.shared.connectionState()
     }
 }

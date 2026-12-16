@@ -84,14 +84,12 @@ final class SystemMonitorController: ObservableObject {
             remainingBurst = 0
         }
         guard screenLockObserver == nil else { return }
-        screenLockObserver = DistributedNotificationCenter.default()
-            .publisher(for: BridgeContract.wijetiChanged)
+        screenLockObserver = WijetiBridgeService.shared.$isScreenLocked
             .receive(on: RunLoop.main)
-            .sink { [weak self] _ in self?.syncScreenLock() }
+            .sink { [weak self] locked in self?.applyScreenLock(locked) }
     }
 
-    private func syncScreenLock() {
-        let locked = WijetiBridgeService.shared.isScreenLocked
+    private func applyScreenLock(_ locked: Bool) {
         guard locked != screenLocked else { return }
         screenLocked = locked
         NSLog("system monitor: %@ while the screen is locked", locked ? "paused" : "resumed")

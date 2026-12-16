@@ -88,10 +88,9 @@ final class LiveActivityFeed: ObservableObject {
             .store(in: &cancellables)
 
         screenLocked = WijetiBridgeService.shared.isScreenLocked
-        screenLockObserver = DistributedNotificationCenter.default()
-            .publisher(for: BridgeContract.wijetiChanged)
+        screenLockObserver = WijetiBridgeService.shared.$isScreenLocked
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.syncScreenLock() }
+            .sink { [weak self] locked in self?.applyScreenLock(locked) }
     }
 
     deinit { ticker?.invalidate() }
@@ -137,8 +136,7 @@ final class LiveActivityFeed: ObservableObject {
 
     /// Wijeti owns the live lock state; while the session is locked there is no visible surface to
     /// update, so the Notch and SideDeck feeds pause until the bridge reports the unlock.
-    private func syncScreenLock() {
-        let locked = WijetiBridgeService.shared.isScreenLocked
+    private func applyScreenLock(_ locked: Bool) {
         guard locked != screenLocked else { return }
         screenLocked = locked
         NSLog("live feed: %@ while the screen is locked", locked ? "paused" : "resumed")
