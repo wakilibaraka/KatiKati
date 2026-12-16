@@ -127,7 +127,7 @@ case "$MODE" in
     # reads a still-running instance). This runs the tests and puts the local identity straight back
     # on, printing the verdict for both. Extra arguments pass through, so -only-testing filters and
     # other xcodebuild flags work unchanged:
-    #   Scripts/build_and_run.sh --test -only-testing:KatiKatiTests/WallpaperMoodTests
+    #   Scripts/build_and_run.sh --test -only-testing:KatiKatiTests/WijetiBridgeTests
     stop_katikati_at "$APP_EXECUTABLE"
     test_log="${KATIKATI_TEST_LOG:-/tmp/katikati-test.log}"
     # Read the build time *before* xcodebuild relinks the product: afterwards every timestamp on disk belongs

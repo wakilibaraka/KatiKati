@@ -120,7 +120,6 @@ struct SettingsWindowContent: View {
                 BackupSettingsBlock()
                 WebDAVSettingsCard()
             case .appearance: SettingsAppearancePane(store: store)
-            case .wallpaper: EmptyView()
             case .dockItems:
                 SettingsSubsections(tabState: tabState, sections: [DockLayoutSection.position, .layout, .items, .wings, .profiles],
                                     title: { $0.title }) { section in
@@ -200,8 +199,6 @@ struct SettingsWindowContent: View {
                                     title: { Text($0.title) }) { section in
                     SettingsMissionControlPane(spaces: Self.missionControlSpaces(), section: section)
                 }
-            case .lockScreenWidgets, .liveMusicWallpaper:
-                EmptyView()
             case .labs:
                 ExperimentalResetCard(store: store)
                 PluginManifestSettingsCard()

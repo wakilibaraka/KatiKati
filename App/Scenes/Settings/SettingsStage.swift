@@ -7,7 +7,7 @@ extension SettingsTab {
     var showsStage: Bool { switch self {
         case .appearance, .dockItems, .appIcons, .iconStudio, .shelf, .barWidgets, .notch, .edgeBars,
              .controlCenter, .radialDial, .tiling, .windowManagement, .maximize, .dockWindows,
-             .displaysSpaces, .quitApps, .experimental, .lockScreenWidgets, .liveMusicWallpaper, .shortcuts,
+             .displaysSpaces, .quitApps, .experimental, .shortcuts,
              .downloads, .menuBar, .statusAudioDrives, .sideDeck, .launcher, .commandBar, .notifications, .desktop, .labs:
             return true
         default: return false
@@ -214,7 +214,7 @@ struct SettingsStage: View {
                 case .shortcuts: StageShortcuts(store: store)
                 case .downloads: StageDownloads()
                 case .launcher, .commandBar, .menuBar, .statusAudioDrives, .sideDeck, .notifications, .desktop,
-                     .lockScreenWidgets, .liveMusicWallpaper, .labs:
+                     .labs:
                     StageSettingsSurface(tab: tab, store: store)
                 default: EmptyView()
                 }

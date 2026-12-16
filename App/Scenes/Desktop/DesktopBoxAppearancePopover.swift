@@ -12,7 +12,7 @@ struct DesktopBoxAppearancePopover: View {
     @State private var emojiDraft = ""
 
     private enum IconMode: Hashable { case systemDefault, emoji, sfSymbol, customImage }
-    private enum BackgroundMode: Hashable { case materialOnly, tint, image, panorama }
+    private enum BackgroundMode: Hashable { case materialOnly, tint, image }
 
     private static let emojiPresets = ["📁", "📌", "⭐️", "🚀", "📦", "🎨"]
     private static let symbolPresets = [
@@ -37,7 +37,6 @@ struct DesktopBoxAppearancePopover: View {
         case .materialOnly: return .materialOnly
         case .tint: return .tint
         case .image: return .image
-        case .panorama: return .panorama
         }
     }
 
@@ -143,12 +142,11 @@ struct DesktopBoxAppearancePopover: View {
                 Text("Material Only").tag(BackgroundMode.materialOnly)
                 Text("Color Tint").tag(BackgroundMode.tint)
                 Text("Image").tag(BackgroundMode.image)
-                Text("Panorama").tag(BackgroundMode.panorama)
             } label: { EmptyView() }
             .pickerStyle(.segmented).controlSize(.small)
 
             switch item.appearance.background {
-            case .materialOnly, .panorama:
+            case .materialOnly:
                 EmptyView()
             case .tint(let hex, let opacity):
                 swatchRow(selectedHex: hex, allowDefault: false) { chosen in
@@ -286,9 +284,6 @@ struct DesktopBoxAppearancePopover: View {
         case .materialOnly: updateAppearance { $0.background = .materialOnly }
         case .tint: updateAppearance { $0.background = .tint(hex: "#3B82F6", opacity: 0.28) }
         case .image: pickAndImportImage(kind: .widgetBackground)
-        case .panorama:
-            let _ = canvasTheme
-            updateAppearance { $0.background = .panorama }
         }
     }
 

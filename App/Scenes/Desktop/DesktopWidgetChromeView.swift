@@ -150,31 +150,6 @@ struct DesktopWidgetChromeView<Content: View>: View {
                     .opacity(opacity)
                     .allowsHitTesting(false)
             }
-        case .panorama:
-            if canvasTheme.panoramaEnabled,
-               let path = canvasTheme.panoramaImagePath,
-               let nsImg = DesktopAssetStore.decodedImage(
-                   at: path,
-                   maxPixelDimension: DesktopAssetKind.panorama.maxPixelDimension
-               ),
-               let slice = DesktopPanoramaEngine.slice(
-                   widgetFrame: item.frame,
-                   canvasBounds: canvasBounds,
-                   imageSize: nsImg.size,
-                   scaleMode: canvasTheme.panoramaScaleMode
-               ) {
-                Image(nsImage: nsImg)
-                    .resizable()
-                    .frame(width: slice.imageDrawSize.width, height: slice.imageDrawSize.height)
-                    .blur(radius: canvasTheme.panoramaBlur)
-                    .opacity(canvasTheme.panoramaOpacity)
-                    .position(
-                        x: slice.imageOriginInWidget.x + slice.imageDrawSize.width / 2.0,
-                        y: slice.imageOriginInWidget.y + slice.imageDrawSize.height / 2.0
-                    )
-                    .frame(width: item.frame.width, height: item.frame.height)
-                    .allowsHitTesting(false)
-            }
         }
     }
 

@@ -190,210 +190,23 @@ private struct ThemeName: View {
 // same values the engine paints with, so the preview cannot drift from the desktop.
 struct SettingsWallpaperPane: View {
     @ObservedObject var store: AppSettingsStore
-    /// §10: the page lives in Settings → Music; this pane only points at it.
     var tabState: SettingsTabState? = nil
     var onlySection: SettingsPageSection? = nil
-    @Environment(\.colorScheme) private var colorScheme
-    // ML-5: music surfaces. The values live in `MusicSurfaceConfig`, shared with the card and the engine.
-    @AppStorage(MusicSurfaceConfig.wallpaperEnabledKey) private var musicWallpaper = false
-    @AppStorage(MusicSurfaceConfig.wallpaperClassicKey) private var musicClassic = true
-    @AppStorage(MusicSurfaceConfig.wallpaperAnimatedKey) private var musicAnimated = false
+    @State private var editSurface: MusicSurface = .desktop
     @AppStorage(MusicSurfaceConfig.menuBarLyricsKey) private var menuBarLyrics = false
     @AppStorage(MusicSurfaceConfig.discordPresenceKey) private var discordPresence = false
-    @State private var editSurface: MusicSurface = .desktop
-    @AppStorage(MusicSurfaceConfig.glassStyleKey) private var musicGlass = MusicSurfaceConfig.defaultGlassStyle.rawValue
     @AppStorage(MusicSurfaceConfig.leftSlotKey) private var musicLeftSlot = MusicControlAssignment.defaultLeft.rawValue
     @AppStorage(MusicSurfaceConfig.rightSlotKey) private var musicRightSlot = MusicControlAssignment.defaultRight.rawValue
-    @AppStorage(MusicSurfaceConfig.lockScreenCardKey) private var lockScreenCard = false
-
-    @State private var followLiveTime = true
-    @State private var previewHour = 12.0
-    @State private var previewSky: WallpaperSky = .clear
     @State private var draftStops: [String] = []
-    @State private var cacheBytes: Int64 = 0
-    @State private var cacheFileCount = 0
-    @State private var isClearingCache = false
-
-    private var mode: WallpaperMode { WallpaperMode(rawValue: store.wallpaperMode) ?? .both }
 
     @ViewBuilder
     var body: some View {
-        if onlySection == .accent {
-            accentCard.onAppear(perform: loadDraft)
-        } else if onlySection == .music {
+        if onlySection == .music {
             musicCard
         } else {
-        Group {
-            if let tabState {
-                SettingsSubsections(tabState: tabState, sections: [SettingsPageSection.wallpaper, .accent, .music],
-                                    title: { Text($0.title) }) { section in
-                    switch section {
-                    case .accent: accentCard
-                    case .music: musicCard
-                    default: previewCard; dynamicCard; restoreCard
-                    }
-                }
-            } else {
-                previewCard
-                dynamicCard
-                restoreCard
-            }
-        }
-        .onAppear {
-            loadDraft()
-            refreshCacheStats()
-        }
+            accentCard.onAppear(perform: loadDraft)
         }
     }
-
-    // MARK: Stage
-
-    private var previewCard: some View {
-        SettingsCard(
-            Text("Live Preview"),
-            note: Text("Scrub the day and the sky to see the scene. The desktop follows your own clock and forecast; until the weather service reports sun times this preview uses a 06:30–19:30 day.")
-        ) {
-            WallpaperStageView(environment: previewEnvironment, atmosphere: previewAtmosphere, accent: accentPreviewColors)
-                .frame(height: 168)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.18)))
-                .accessibilityHidden(true)
-            SettingsToggleRow(Text("Follow Live Time"), isOn: $followLiveTime)
-            SettingsDivider()
-            SettingsSliderRow(
-                Text("Time of Day"),
-                value: followLiveTime ? liveHour : previewHour,
-                range: 0...24,
-                step: 0.25,
-                valueText: hourLabel(followLiveTime ? liveHour : previewHour),
-                set: { previewHour = $0; followLiveTime = false }
-            )
-            SettingsDivider()
-            SettingsSegmentedRow(Text("Sky"), selection: $previewSky) {
-                ForEach(WallpaperSky.allCases, id: \.self) { sky in
-                    Text(skyTitle(sky)).tag(sky)
-                }
-            }
-        }
-    }
-
-    // MARK: Pillars
-
-    private var dynamicCard: some View {
-        SettingsCard(
-            Text("Dynamic Wallpaper"),
-            note: Text("Painted locally from the clock and the forecast already in the app — no downloads and no extra location prompt.")
-        ) {
-            SettingsToggleRow(
-                Text("Dynamic Wallpaper"),
-                isOn: Binding(get: { store.wallpaperEnabled }, set: store.setWallpaperEnabled)
-            )
-            SettingsDivider()
-            SettingsToggleRow(
-                Text("Live Time & Solar"),
-                isOn: Binding(get: { mode != .weather }, set: { on in setMode(time: on, weather: mode != .time) })
-            )
-            SettingsDivider()
-            SettingsToggleRow(
-                Text("Live Weather"),
-                isOn: Binding(get: { mode != .time }, set: { on in setMode(time: mode != .weather, weather: on) })
-            )
-            SettingsDivider()
-            // DW-10: a separate click-through cloud layer, off by default — the note is permanent, the status short.
-            SettingsToggleRow(
-                Text("Small Animation"),
-                isOn: Binding(get: { store.wallpaperAnimate }, set: store.setWallpaperAnimate),
-                note: animationNote
-            )
-            SettingsDivider()
-            // DW-6: Auto follows the forecast; a locked mood paints its own sky + time of day until Auto is chosen again.
-            SettingsRow(
-                Text("Weather Mood"),
-                note: store.wallpaperMoodValue == .auto
-                    ? Text("Auto follows the live forecast and the clock.")
-                    : Text("Locked: this atmosphere stays until you choose Auto.")
-            ) {
-                Picker("Weather Mood", selection: Binding(get: { store.wallpaperMoodValue }, set: store.setWallpaperMood)) {
-                    ForEach(WallpaperMood.allCases, id: \.self) { mood in
-                        Text(Self.moodTitle(mood)).tag(mood)
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .fixedSize()
-            }
-            SettingsDivider()
-            // DW-13: the nature rotation is a menu rather than four segments — eleven scenes need the room.
-            SettingsRow(Text("Environment")) {
-                Picker("Environment", selection: Binding(get: { store.wallpaperTerrainValue }, set: store.setWallpaperTerrain)) {
-                    ForEach(WallpaperTerrain.allCases, id: \.self) { terrain in
-                        Self.terrainTitle(terrain).tag(terrain)
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .fixedSize()
-            }
-            SettingsDivider()
-            // Rule 7: the source in use is the label; the buttons change it.
-            SettingsRow(
-                store.wallpaperFolder.isEmpty
-                    ? Text("Built-in Scenes")
-                    : Text(verbatim: (store.wallpaperFolder as NSString).lastPathComponent)
-            ) {
-                HStack(spacing: 8) {
-                    if !store.wallpaperFolder.isEmpty {
-                        Button("Built-in Scenes") { store.setWallpaperFolder("") }
-                            .buttonStyle(SettingsGelButtonStyle())
-                    }
-                    Button("Choose Folder…") { chooseWallpaperFolder() }
-                        .buttonStyle(SettingsGelButtonStyle())
-                }
-            }
-            SettingsDivider()
-            SettingsToggleRow(
-                Text("Reapply on Space Change"),
-                isOn: Binding(get: { store.wallpaperReapplyOnSpaceChange }, set: store.setWallpaperReapplyOnSpaceChange)
-            )
-            SettingsDivider()
-            SettingsToggleRow(
-                Text("Respect Low Power Mode"),
-                isOn: Binding(get: { store.wallpaperRespectLowPower }, set: store.setWallpaperRespectLowPower)
-            )
-            SettingsDivider()
-            SettingsToggleRow(
-                Text("Tint Dock by Time of Day"),
-                isOn: Binding(get: { store.tintSurfacesByPhase }, set: store.setTintSurfacesByPhase)
-            )
-        }
-    }
-
-    private static func terrainTitle(_ terrain: WallpaperTerrain) -> Text {
-        switch terrain {
-        case .auto: return Text("Auto")
-        case .city: return Text("City")
-        case .countryside: return Text("Countryside")
-        case .terrain: return Text("Terrain")
-        case .forest: return Text("Forest")
-        case .river: return Text("River")
-        case .mountain: return Text("Mountain")
-        case .hill: return Text("Hill")
-        case .plain: return Text("Plain")
-        case .grass: return Text("Grass")
-        case .flower: return Text("Flower")
-        }
-    }
-
-    /// DW-10's permanent note, with the guard's own status when it is currently pausing.
-    private var animationNote: Text {
-        if store.wallpaperAnimate,
-           NSWorkspace.shared.accessibilityDisplayShouldReduceMotion || ProcessInfo.processInfo.isLowPowerModeEnabled {
-            return Text("Paused to save power")
-        }
-        return Text("Drifts a few soft clouds across the sky on a separate, click-through layer behind your windows. It is off by default; when on it uses a tiny amount of CPU and GPU (well under one percent of a core in testing), keeps no full-resolution frames in memory, and costs a little battery while the desktop is visible. It pauses on Low Power Mode, with Reduce Motion, when the screen locks or sleeps, and while a full-screen app covers the desktop.")
-    }
-
-    // MARK: Dock accent
 
     private var accentCard: some View {
         SettingsCard(
@@ -512,19 +325,6 @@ struct SettingsWallpaperPane: View {
                 .frame(width: 150)
             }
             SettingsDivider()
-            SettingsRow(Text("Wallpaper Style")) {
-                Picker("Wallpaper Style", selection: Binding(
-                    get: { musicWallpaperStyle },
-                    set: { value in updateStyle { $0.wallpaperStyle = value } }
-                )) {
-                    ForEach(MusicWallpaperStyle.allCases, id: \.self) { style in
-                        wallpaperStyleTitle(style).tag(style)
-                    }
-                }
-                .labelsHidden()
-                .frame(width: 150)
-            }
-            SettingsDivider()
             SettingsToggleRow(Text("Menu Bar Synced Lyrics"), isOn: Binding(get: { menuBarLyrics }, set: { on in
                 menuBarLyrics = on
                 MusicSurfaceConfig.notifyChange()
@@ -555,10 +355,6 @@ struct SettingsWallpaperPane: View {
 
     private var musicLayout: MusicCardLayout {
         MusicSurfaceConfig.styleSelection().layout(for: editSurface)
-    }
-
-    private var musicWallpaperStyle: MusicWallpaperStyle {
-        MusicSurfaceConfig.styleSelection().wallpaperStyle(for: editSurface)
     }
 
     private func updateStyle(_ mutate: (inout MusicSurfaceStyle) -> Void) {
@@ -596,18 +392,6 @@ struct SettingsWallpaperPane: View {
         }
     }
 
-    private func wallpaperStyleTitle(_ style: MusicWallpaperStyle) -> Text {
-        switch style {
-        case .atmosphericMesh: return Text("Atmospheric Mesh")
-        case .fullBleedFade: return Text("Full-Bleed Fade")
-        case .blurredAlbum: return Text("Blurred Album")
-        case .adaptiveTint: return Text("Adaptive Tint")
-        case .oledBlack: return Text("OLED Black")
-        case .crispLight: return Text("Crisp Light")
-        case .heroArtwork: return Text("Hero Artwork")
-        }
-    }
-
     private func surfaceTitle(_ surface: MusicSurface) -> Text {
         switch surface {
         case .wallpaper: return Text("Wallpaper")
@@ -635,72 +419,6 @@ struct SettingsWallpaperPane: View {
         .frame(width: 150)
     }
 
-    private var restoreCard: some View {
-        SettingsCard {
-            SettingsButtonRow(
-                Text("Restore Wallpaper"),
-                note: store.wallpaperEnabled ? nil : Text("Turn Dynamic Wallpaper on to restore it.")
-            ) { WallpaperEngine.shared.restoreNow() }
-                .disabled(!store.wallpaperEnabled)
-            SettingsDivider()
-            SettingsRow(
-                Text("Wallpaper Cache"),
-                note: Text(verbatim: "\(ByteCountFormatter.string(fromByteCount: cacheBytes, countStyle: .file)) (\(cacheFileCount))")
-            ) {
-                Button("Clear Wallpaper Cache") { clearWallpaperCaches() }
-                    .buttonStyle(SettingsGelButtonStyle())
-                    .disabled(isClearingCache)
-            }
-        }
-    }
-
-    private func refreshCacheStats() {
-        DispatchQueue.global(qos: .utility).async {
-            let stats = WallpaperEngine.cacheStats()
-            Task { @MainActor in
-                cacheBytes = stats.totalBytes
-                cacheFileCount = stats.fileCount
-            }
-        }
-    }
-
-    private func clearWallpaperCaches() {
-        guard !isClearingCache else { return }
-        isClearingCache = true
-        let activeURLs = Set(NSScreen.screens.compactMap { NSWorkspace.shared.desktopImageURL(for: $0) })
-        DispatchQueue.global(qos: .utility).async {
-            _ = WallpaperEngine.clearWallpaperCaches(keeping: activeURLs)
-            let stats = WallpaperEngine.cacheStats()
-            Task { @MainActor in
-                cacheBytes = stats.totalBytes
-                cacheFileCount = stats.fileCount
-                isClearingCache = false
-            }
-        }
-    }
-
-    // MARK: Model
-
-    /// The scene drawn on the stage: the pinned environment (or Auto's fallback), the previewed sky and either the
-    /// real clock or the scrubber, run through the same evaluator the engine uses.
-    private var previewEnvironment: WallpaperEnvironment {
-        let hour = followLiveTime ? liveHour : previewHour
-        let live = Self.phase(forHour: hour, on: Date()).solarPhase
-        // The stage obeys the same mood resolution the engine does, so a locked atmosphere is what the page shows —
-        // not the clock's sky with a label saying otherwise.
-        let resolved = store.wallpaperMoodValue.resolve(weather: previewSky, phase: live)
-        let scene = TerrainMimicCatalog.resolve(store.wallpaperTerrainValue, latitude: nil, cityName: "")
-        return TerrainMimicCatalog.environment(scene: scene, phase: resolved.phase, sky: resolved.sky)
-    }
-
-    private var previewAtmosphere: SkyAtmosphere {
-        let hour = followLiveTime ? liveHour : previewHour
-        let live = Self.phase(forHour: hour, on: Date()).solarPhase
-        let resolved = store.wallpaperMoodValue.resolve(weather: previewSky, phase: live)
-        let date = Calendar.current.date(bySettingHour: Int(previewHour), minute: Int((previewHour - floor(previewHour)) * 60), second: 0, of: Date()) ?? Date()
-        return SkyAtmosphere.plan(phase: resolved.phase, sky: resolved.sky, date: date, seed: 0x51D3)
-    }
-
     private var accentPreviewColors: [Color] {
         store.dockAccent.resolved(wallpaperAccent: sampledAccentHexes).map {
             Color(red: $0.red, green: $0.green, blue: $0.blue)
@@ -709,68 +427,7 @@ struct SettingsWallpaperPane: View {
 
     /// The wallpaper's own sampled accent as hex, the same palette the dock reads when nothing is entered.
     private var sampledAccentHexes: [String] {
-        previewEnvironment.accent.map {
-            DockAccentColor(r: CGFloat($0.r), g: CGFloat($0.g), b: CGFloat($0.b)).hex
-        }
-    }
-
-    /// A synthetic 06:30–19:30 day on `date`'s calendar day: the preview cannot read the weather service's sun times
-    /// (the Settings window has no weather environment), and a fixed day is honest about it.
-    static func times(on date: Date) -> SunTimes {
-        let calendar = Calendar.current
-        let start = calendar.startOfDay(for: date)
-        return SunTimes(sunrise: calendar.date(byAdding: .minute, value: 390, to: start),
-                        sunset: calendar.date(byAdding: .minute, value: 1170, to: start))
-    }
-
-    static func phase(forHour hour: Double, on date: Date) -> DaylightPhase {
-        let calendar = Calendar.current
-        let start = calendar.startOfDay(for: date)
-        let at = start.addingTimeInterval(min(max(hour, 0), 24) * 3600)
-        return SolarDaylightEvaluator.sample(at: at, times: times(on: date)).phase
-    }
-
-    private var liveHour: Double {
-        let calendar = Calendar.current
-        let now = Date()
-        return Double(calendar.component(.hour, from: now)) + Double(calendar.component(.minute, from: now)) / 60
-    }
-
-    private func hourLabel(_ hour: Double) -> String {
-        let whole = Int(hour) % 24
-        let minutes = Int(((hour - floor(hour)) * 60).rounded())
-        return String(format: "%02d:%02d", whole, minutes == 60 ? 0 : minutes)
-    }
-
-    static func moodTitle(_ mood: WallpaperMood) -> String {
-        switch mood {
-        case .auto: return String(localized: "Auto")
-        case .rainyEvening: return String(localized: "Rainy Evening")
-        case .goldenEvening: return String(localized: "Golden Evening")
-        case .snowyDay: return String(localized: "Snowy Day")
-        case .stormNight: return String(localized: "Storm Night")
-        case .clearNight: return String(localized: "Clear Night")
-        }
-    }
-
-    private func skyTitle(_ sky: WallpaperSky) -> String {
-        switch sky {
-        case .clear: return String(localized: "Clear")
-        case .cloudy: return String(localized: "Cloudy")
-        case .rain: return String(localized: "Rain")
-        case .snow: return String(localized: "Snow")
-        case .storm: return String(localized: "Storm")
-        case .fog: return String(localized: "Fog")
-        }
-    }
-
-    private func setMode(time: Bool, weather: Bool) {
-        switch (time, weather) {
-        case (true, true): store.setWallpaperMode(.both)
-        case (true, false): store.setWallpaperMode(.time)
-        case (false, true): store.setWallpaperMode(.weather)
-        case (false, false): store.setWallpaperMode(.time)   // neither is not a mode; keep the clock
-        }
+        WijetiBridgeService.shared.wallpaperAccentHexes
     }
 
     private func loadDraft() {
@@ -798,12 +455,14 @@ struct SettingsWallpaperPane: View {
     /// as a `String` keeps `TextField` on its verbatim initializer instead of making the catalog carry it.
     private static let hexPlaceholder = "#RRGGBB"
 
-    private func chooseWallpaperFolder() {
-        let panel = NSOpenPanel()
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.allowsMultipleSelection = false
-        if panel.runModal() == .OK, let url = panel.url { store.setWallpaperFolder(url.path) }
+}
+
+struct SettingsMusicPane: View {
+    @ObservedObject var store: AppSettingsStore
+    @ObservedObject var tabState: SettingsTabState
+
+    var body: some View {
+        SettingsWallpaperPane(store: store, tabState: tabState, onlySection: .music)
     }
 }
 
@@ -823,352 +482,6 @@ struct SpaceSwitchingSettingsCard: View {
             SettingsDivider()
             SettingsSliderRow(Text("Duration"), value: duration, range: SpaceTransitionSettings.durationRange, step: 0.02,
                               valueText: "\(Int((duration * 1000).rounded())) ms", set: { duration = $0 })
-        }
-    }
-}
-
-/// The stage: sky gradient, sun/moon glow and the three silhouette bands of the resolved scene, plus a capsule in
-/// the current accent stops so the dock's own colours are visible next to the picture they were sampled from.
-struct WallpaperStageView: View {
-    let environment: WallpaperEnvironment
-    var atmosphere: SkyAtmosphere?
-    let accent: [Color]
-
-    var body: some View {
-        Canvas { context, size in
-            let sky = Gradient(colors: [color(environment.skyTop), color(environment.skyBottom)])
-            context.fill(Path(CGRect(origin: .zero, size: size)),
-                         with: .linearGradient(sky, startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
-            let moonPoint: CGPoint? = {
-                guard let moon = atmosphere?.moon, moon.visibility > 0 else { return nil }
-                let x = size.width * min(max(0.5 + moon.azimuth / 720, 0.14), 0.86)
-                let y = size.height * min(max(0.46 - moon.altitude / 220, 0.16), 0.56)
-                return CGPoint(x: x, y: y)
-            }()
-            if environment.glowStrength > 0 || moonPoint != nil {
-                let center = moonPoint ?? CGPoint(x: size.width * 0.72, y: size.height * 0.34)
-                let strength = max(environment.glowStrength, (atmosphere?.moon.visibility ?? 0) * 0.35)
-                let radius = size.height * 0.45
-                context.fill(Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius,
-                                                    width: radius * 2, height: radius * 2)),
-                             with: .radialGradient(Gradient(colors: [color(environment.glow).opacity(strength), .clear]),
-                                                   center: center, startRadius: 0, endRadius: radius))
-            }
-            if let atmosphere {
-                let starCount = min(atmosphere.starCount, 90)
-                for index in 0..<starCount {
-                    let dx = Double((index * 83 + 17) % 100) / 100
-                    let dy = Double((index * 47 + 11) % 64) / 100
-                    let radius = index.isMultiple(of: 7) ? 1.4 : 0.8
-                    let rect = CGRect(x: size.width * dx, y: size.height * dy,
-                                      width: radius, height: radius)
-                    context.fill(Path(ellipseIn: rect), with: .color(.white.opacity(atmosphere.starOpacity)))
-                }
-                if let moonPoint {
-                    let haloRect = CGRect(x: moonPoint.x - 10, y: moonPoint.y - 10, width: 20, height: 20)
-                    context.fill(Path(ellipseIn: haloRect), with: .color(.white.opacity(atmosphere.moon.visibility * 0.18)))
-                    let moonRect = CGRect(x: moonPoint.x - 6, y: moonPoint.y - 6, width: 12, height: 12)
-                    context.fill(Path(ellipseIn: moonRect), with: .color(.white.opacity(atmosphere.moon.visibility)))
-                }
-                for (index, band) in atmosphere.clouds.enumerated() {
-                    let y = size.height * (0.22 + Double(index) * 0.11)
-                    let width = size.width * band.coverage
-                    let rect = CGRect(x: size.width * 0.08 + band.drift * size.width * 0.1,
-                                      y: y, width: width, height: 8 + band.thickness * 10)
-                    context.fill(Path(roundedRect: rect, cornerRadius: 8),
-                                 with: .color(.white.opacity(band.opacity * 0.45)))
-                }
-            }
-            for (index, layer) in environment.layers.enumerated() {
-                context.fill(band(index: index, of: environment.layers.count, size: size), with: .color(color(layer)))
-            }
-            let capsule = CGRect(x: size.width * 0.25, y: size.height - 34, width: size.width * 0.5, height: 18)
-            context.fill(Path(roundedRect: capsule, cornerRadius: 9),
-                         with: .linearGradient(Gradient(colors: accent.map { $0.opacity(0.9) }),
-                                               startPoint: CGPoint(x: capsule.minX, y: 0),
-                                               endPoint: CGPoint(x: capsule.maxX, y: 0)))
-        }
-    }
-
-    /// The same band geometry the PNG renderer paints, in SwiftUI coordinates (origin top-left).
-    private func band(index: Int, of count: Int, size: CGSize) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: 0, y: size.height))
-        let depth = CGFloat(count - index - 1)
-        let base = size.height * (0.90 - 0.08 * depth)
-        switch environment.scene {
-        case .city:
-            return cityPath(index: index, base: base, size: size)
-        default:
-            let steps = 96
-            let amplitude: CGFloat = environment.scene == .alpine ? 0.30 : environment.scene == .countryside ? 0.16 : 0.24
-            let sea = environment.scene == .coast && index == count - 1
-            for step in 0...steps {
-                let t = CGFloat(step) / CGFloat(steps)
-                let ridge = CGFloat(SceneGeometry.ridge(x: Double(t), layer: index, peakX: environment.scene == .coast ? 0.28 : 0.5))
-                let y = sea ? size.height * 0.94 : base - size.height * amplitude * ridge
-                path.addLine(to: CGPoint(x: t * size.width, y: y))
-            }
-        }
-        path.addLine(to: CGPoint(x: size.width, y: size.height))
-        path.closeSubpath()
-        return path
-    }
-
-    private func cityPath(index: Int, base: CGFloat, size: CGSize) -> Path {
-        var path = Path()
-        let blocks = 14
-        var x: CGFloat = 0
-        for i in 0..<blocks {
-            let seed = (i &* 73 &+ index &* 31) & 97
-            let width = size.width / CGFloat(blocks) * (0.7 + CGFloat(seed % 6) / 10)
-            let height = size.height * (0.10 + CGFloat(seed % 9) / 100)
-            path.addRect(CGRect(x: x, y: base - height, width: min(width, size.width - x), height: height + (size.height - base)))
-            x += width
-            if x >= size.width { break }
-        }
-        return path
-    }
-
-    private func color(_ c: SkyRGB) -> Color { Color(red: c.r, green: c.g, blue: c.b) }
-}
-
-
-// MARK: - Lock Screen widgets page
-
-struct LockScreenClockSettingsCard: View {
-    @State private var config = WallpaperWidgetStore.load()
-
-    var body: some View {
-        SettingsCard {
-            SettingsToggleRow(Text("Lock Screen Clock"), isOn: binding(\.lockScreenClock))
-            SettingsDivider()
-            SettingsToggleRow(Text("Show Date"), isOn: binding(\.showsDate))
-            SettingsDivider()
-            SettingsToggleRow(Text("Show Weather"), isOn: binding(\.showsWeather))
-            SettingsDivider()
-            SettingsToggleRow(Text("24-Hour Clock"), isOn: binding(\.uses24Hour))
-            SettingsDivider()
-            SettingsPickerRow(Text("Style"), selection: binding(\.style)) {
-                Text("Glass").tag(WallpaperClockStyle.glass)
-                Text("Plain").tag(WallpaperClockStyle.plain)
-                Text("Bold").tag(WallpaperClockStyle.bold)
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: WallpaperWidgetStore.didChangeNotification)) { _ in
-            config = WallpaperWidgetStore.load()
-        }
-    }
-
-    private func binding<Value>(_ keyPath: WritableKeyPath<WallpaperWidgetConfig, Value>) -> Binding<Value> {
-        Binding(get: { config[keyPath: keyPath] }, set: { value in
-            WallpaperWidgetStore.update { $0[keyPath: keyPath] = value }
-        })
-    }
-}
-
-struct SettingsLockScreenMusicCard: View {
-    @AppStorage(MusicSurfaceConfig.lockScreenCardKey) private var lockScreenCard = false
-    @AppStorage(MusicSurfaceConfig.lockVolumeKey) private var lockVolume = true
-    @AppStorage(LockScreenPrefs.calendarEnabledKey) private var lockCalendar = false
-    @AppStorage(LockScreenPrefs.calendarDetailKey) private var lockCalendarDetail = LockScreenDetailMode.busyOnly.rawValue
-    @AppStorage(LockScreenPrefs.glanceEnabledKey) private var lockGlance = true
-    @AppStorage(LockScreenPrefs.fullArtBackdropKey) private var lockFullArtBackdrop = false
-    @State private var selection = MusicSurfaceConfig.styleSelection()
-
-    private var layout: MusicCardLayout {
-        let chosen = selection.layout(for: .lockScreen)
-        return chosen == .slim ? .full : chosen
-    }
-
-    var body: some View {
-        SettingsCard(
-            Text("Lock Screen Card"),
-            note: Text("The same glass card as the desktop widget, drawn over your wallpaper while the Mac is locked.")
-        ) {
-            SettingsToggleRow(Text("Lock Screen Card"), isOn: Binding(get: { lockScreenCard }, set: { on in
-                lockScreenCard = on
-                }))
-            SettingsDivider()
-            SettingsToggleRow(Text("Show the volume slider"), isOn: $lockVolume,
-                              note: Text("Puts the full-width volume row under the transport, like the lock widget in the sample."))
-            SettingsDivider()
-            SettingsToggleRow(Text("Lock Screen Calendar"), isOn: $lockCalendar)
-            if lockCalendar {
-                SettingsRow(Text("Calendar Privacy")) {
-                    Picker(selection: $lockCalendarDetail) {
-                        Text("Busy Only").tag(LockScreenDetailMode.busyOnly.rawValue)
-                        Text("Event Titles").tag(LockScreenDetailMode.titles.rawValue)
-                    } label: { Text("Calendar Privacy") }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .frame(width: 170)
-                }
-            }
-            SettingsDivider()
-            SettingsToggleRow(Text("Lock Screen Glance Bar"), isOn: $lockGlance)
-            SettingsDivider()
-            SettingsToggleRow(Text("Full-Screen Blurred Artwork"), isOn: $lockFullArtBackdrop)
-            SettingsDivider()
-            SettingsRow(Text("Lock Screen Layout")) {
-                Picker("Lock Screen Layout", selection: Binding(
-                    get: { layout },
-                    set: { value in
-                        var style = selection.style(for: .lockScreen)
-                        style.layout = value
-                        selection.set(style, for: .lockScreen)
-                        MusicSurfaceConfig.saveStyleSelection(selection)
-                    }
-                )) {
-                    Text("Full").tag(MusicCardLayout.full)
-                    Text("Hero").tag(MusicCardLayout.hero)
-                }
-                .labelsHidden()
-                .frame(width: 130)
-            }
-            SettingsDivider()
-            SettingsRow(Text("Card Size")) {
-                Text(verbatim: "\(Int(MusicCardLayout.lockWidth)) × \(Int(layout.lockHeight(showsVolumeRow: lockVolume))) pt")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("lockCardSize")
-            }
-        }
-    }
-}
-
-// MARK: - §10 Music page
-
-/// Settings → Music (Surfaces, right after Weather): the desktop widget is the primary surface, so it gets
-/// its own page with the preset picker and a live thumbnail. The album-art wallpaper stays available but is
-/// opt-in and points back to the Wallpaper page for its own controls.
-struct SettingsMusicPane: View {
-    @ObservedObject var store: AppSettingsStore
-    @ObservedObject var tabState: SettingsTabState
-
-    @AppStorage(MusicSurfaceConfig.desktopEnabledKey) private var desktopEnabled = true
-    @AppStorage(MusicSurfaceConfig.desktopPresetKey) private var presetRaw = MusicDesktopWidgetPreset.standard.rawValue
-    @AppStorage(MusicSurfaceConfig.enabledKey) private var widgetEnabled = true
-    @AppStorage(MusicSurfaceConfig.wallpaperEnabledKey) private var wallpaperEnabled = false
-    @AppStorage(MusicSurfaceConfig.lockScreenCardKey) private var lockScreenCard = false
-
-    private var preset: MusicDesktopWidgetPreset {
-        MusicDesktopWidgetPreset(rawValue: presetRaw) ?? .standard
-    }
-
-    private static func title(_ preset: MusicDesktopWidgetPreset) -> String {
-        switch preset {
-        case .poster: return String(localized: "Poster")
-        case .stage: return String(localized: "Stage")
-        case .card: return String(localized: "Card")
-        case .strip: return String(localized: "Strip")
-        }
-    }
-
-    private static func detail(_ preset: MusicDesktopWidgetPreset) -> String {
-        switch preset {
-        case .poster:
-            return String(localized: "Full-screen art behind your icons. Click-through, so icons, right-click and drag-select all keep working.")
-        case .stage:
-            return String(localized: "Half the screen: art, title, scrubber and transport. Above the icons, below every app window.")
-        case .card:
-            return String(localized: "The compact card in the corner. Above the icons, below every app window.")
-        case .strip:
-            return String(localized: "A thin bar with title, scrubber and transport, docked to the bottom edge.")
-        }
-    }
-
-    var body: some View {
-        SettingsWallpaperPane(store: store, tabState: tabState, onlySection: .music)
-    }
-
-    /// Live preview on a mock desktop with icons, so "does not obstruct" is visible, not just claimed.
-    private var thumbnail: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Preview")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.secondary)
-            GeometryReader { proxy in
-                ZStack(alignment: presetAlignment) {
-                    LinearGradient(colors: [Color(red: 0.16, green: 0.19, blue: 0.28),
-                                            Color(red: 0.05, green: 0.06, blue: 0.10)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                    if preset != .poster { icons }
-                    scaledPreview(in: proxy.size)
-                        .frame(width: previewWidth, height: previewHeight, alignment: presetAlignment)
-                        .clipShape(RoundedRectangle(cornerRadius: preset == .poster ? 0 : 8, style: .continuous))
-                    if preset == .poster { icons }
-                }
-                .frame(width: proxy.size.width, height: proxy.size.height)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 210)
-            .clipped()
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .allowsHitTesting(false)
-            .accessibilityIdentifier("musicPresetPreview")
-        }
-    }
-
-    @ViewBuilder
-    private func scaledPreview(in canvas: CGSize) -> some View {
-        let scale: CGFloat = {
-            switch preset {
-            case .poster: return 0.52
-            case .stage: return 0.54
-            case .card: return 0.50
-            case .strip: return 0.72
-            }
-        }()
-        let virtualWidth = (previewWidth ?? canvas.width) / scale
-        let virtualHeight = (previewHeight ?? canvas.height) / scale
-        MusicDesktopPresetView(preset: preset)
-            .frame(width: virtualWidth, height: virtualHeight, alignment: presetAlignment)
-            .scaleEffect(scale, anchor: .center)
-            .frame(width: previewWidth ?? canvas.width,
-                   height: previewHeight ?? canvas.height)
-    }
-
-    private var icons: some View {
-        VStack {
-            HStack(spacing: 10) {
-                ForEach(0..<8, id: \.self) { _ in
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(Color.white.opacity(0.32))
-                        .frame(width: 16, height: 16)
-                }
-                Spacer(minLength: 0)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(12)
-        .allowsHitTesting(false)
-    }
-
-    private var presetAlignment: Alignment {
-        switch preset {
-        case .poster, .stage: return .center
-        case .card: return .bottomTrailing
-        case .strip: return .bottom
-        }
-    }
-
-    private var previewWidth: CGFloat? {
-        switch preset {
-        case .poster: return nil
-        case .stage: return 150
-        case .card: return 150
-        case .strip: return nil
-        }
-    }
-
-    private var previewHeight: CGFloat? {
-        switch preset {
-        case .poster: return nil
-        case .stage: return nil
-        case .card: return 104
-        case .strip: return 34
         }
     }
 }

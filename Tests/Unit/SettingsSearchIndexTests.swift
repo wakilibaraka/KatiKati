@@ -32,8 +32,6 @@ final class SettingsSearchIndexTests: XCTestCase {
     func testRowContentSearchIndexesMovedAndNestedSettings() {
         XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: "Detached Capsule").contains(.dockItems))
         XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: "Left Wing").contains(.dockItems))
-        XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: "Lock Screen Card").contains(.lockScreenWidgets))
-        XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: "Album Art Wallpaper").contains(.liveMusicWallpaper))
         XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: "Mission Control").contains(.experimental))
         XCTAssertTrue(SettingsSearchIndex.matchingTabs(for: "F2 Rename").contains(.keyboard))
     }
@@ -42,7 +40,7 @@ final class SettingsSearchIndexTests: XCTestCase {
         let cases: [(String, SettingsTab)] = [
             ("taskbar", .dockItems), ("alt-tab", .windowManagement), ("tilling", .tiling),
             ("notsh", .notch), ("swicher", .windowManagement), ("wingz", .dockItems),
-            ("locksreen", .lockScreenWidgets), ("Spotlight", .commandBar)
+            ("Spotlight", .commandBar)
         ]
         for (query, tab) in cases {
             XCTAssertEqual(SettingsSearchIndex.results(for: query).first?.tab, tab, query)

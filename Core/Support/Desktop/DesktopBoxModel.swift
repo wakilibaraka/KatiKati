@@ -10,11 +10,6 @@ enum DesktopCanvasConfig {
     static let doubleClickDesktopKey = "com.katikati.desktop.doubleClickDesktop"
     static let showOnAllSpacesKey = "com.katikati.desktop.showOnAllSpaces"
     static let materialStyleKey = "com.katikati.desktop.materialStyle"
-    static let panoramaEnabledKey = "com.katikati.desktop.panoramaEnabled"
-    static let panoramaImagePathKey = "com.katikati.desktop.panoramaImagePath"
-    static let panoramaOpacityKey = "com.katikati.desktop.panoramaOpacity"
-    static let panoramaBlurKey = "com.katikati.desktop.panoramaBlur"
-    static let panoramaScaleModeKey = "com.katikati.desktop.panoramaScaleMode"
     static let seededDefaultsKey = "com.katikati.desktop.seededDefaults"
     static let defaultCapsuleModeKey = "com.katikati.desktop.defaultCapsuleMode"
     /// Placement policy, shared with Wijeti through the bridge: `keepClear` / `allowUnderDock`.
@@ -28,8 +23,6 @@ enum DesktopCanvasConfig {
     static let edgeMarginRange: ClosedRange<Double> = 0...48
     static let iconSizeRange: ClosedRange<CGFloat> = 24...96
     static let defaultIconSize: CGFloat = 44
-    static let defaultPanoramaOpacity: Double = 0.65
-    static let defaultPanoramaBlur: Double = 0.0
     static let cornerRadiusRange: ClosedRange<CGFloat> = 6...28
 
     static func clampedSnapGap(_ value: Double) -> Double {
@@ -62,44 +55,20 @@ enum DesktopCanvasConfig {
         !defaults.bool(forKey: seededDefaultsKey) && isEnabledByUser(defaults: defaults) && !hasExistingItems
     }
 
-    static let defaultSeedKinds: [DesktopWidgetKind] = [.todo, .quickCapture]
 }
 
 /// ML-1: one place for the music-surface preferences, so the card, the wallpaper source, and the Settings
 /// rows agree on keys and defaults. Values live in `UserDefaults` (no `AppSettingsStore` wiring until ML-5).
 enum MusicSurfaceConfig {
     static let enabledKey = "com.katikati.music.widgetEnabled"
-    static let wallpaperEnabledKey = "com.katikati.music.wallpaperEnabled"
-    static let desktopEnabledKey = "com.katikati.music.desktopWidgetEnabled"
-    static let desktopPresetKey = "com.katikati.music.desktopPreset"
-    static let desktopFramesKey = "com.katikati.music.desktopFrames"
-    /// Recorded once so a later default flip can never re-enable the wallpaper for someone who chose.
-    static let wallpaperDefaultMigratedKey = "com.katikati.music.wallpaperDefaultMigrated"
-    static let wallpaperClassicKey = "com.katikati.music.wallpaperClassic"
-    static let wallpaperAnimatedKey = "com.katikati.music.wallpaperAnimated"
     static let glassStyleKey = "com.katikati.music.glassStyle"
     static let leftSlotKey = "com.katikati.music.control.left"
     static let rightSlotKey = "com.katikati.music.control.right"
-    static let slimKey = "com.katikati.music.widgetSlim"
-    static let stashEdgeKey = "com.katikati.music.widgetStashEdge"
     static let favoritesKey = "com.katikati.music.favorites"
-    /// Same stored key the notch track uses for its lock-screen extra, so there is one switch in the app.
     static let lockScreenCardKey = "com.katikati.liquid.lockScreenEnabled"
-
-    static func resetExperimentalPreferences(defaults: UserDefaults = .standard) {
-        for key in [wallpaperEnabledKey, wallpaperClassicKey, wallpaperAnimatedKey, lockScreenCardKey,
-                    lockVolumeKey, LockScreenPrefs.calendarEnabledKey, LockScreenPrefs.calendarDetailKey,
-                    LockScreenPrefs.glanceEnabledKey, LockScreenPrefs.fullArtBackdropKey] {
-            defaults.removeObject(forKey: key)
-        }
-        WallpaperWidgetStore.update({ $0.lockScreenClock = WallpaperWidgetConfig.default.lockScreenClock }, defaults: defaults)
-    }
-    /// Posted after any of the keys above changes, so the wallpaper source and cards repaint without polling.
     static let didChangeNotification = Notification.Name("com.katikati.music.surfaceDidChange")
 
     static let defaultGlassStyle: MusicGlassStyle = .semi
-    static let defaultSlimHeight: CGFloat = 96
-    static let defaultFullHeight: CGFloat = 300
 
     static func glassStyle(defaults: UserDefaults = .standard) -> MusicGlassStyle {
         defaults.string(forKey: glassStyleKey).flatMap(MusicGlassStyle.init(rawValue:)) ?? defaultGlassStyle
@@ -110,60 +79,13 @@ enum MusicSurfaceConfig {
                                rightRaw: defaults.string(forKey: rightSlotKey))
     }
 
-    /// The desktop widget is on for fresh installs; the washed album-art wallpaper is not (§10).
-    static var isDesktopWidgetEnabled: Bool {
-        (UserDefaults.standard.object(forKey: desktopEnabledKey) as? Bool) ?? true
-    }
-
-    static func desktopPreset(defaults: UserDefaults = .standard) -> MusicDesktopWidgetPreset {
-        defaults.string(forKey: desktopPresetKey).flatMap(MusicDesktopWidgetPreset.init(rawValue:))
-            ?? MusicDesktopWidgetPreset.standard
-    }
-
-    static func setDesktopPreset(_ preset: MusicDesktopWidgetPreset, defaults: UserDefaults = .standard) {
-        if defaults.string(forKey: desktopPresetKey) != preset.rawValue {
-            defaults.set(preset.rawValue, forKey: desktopPresetKey)
-        }
-        notifyChange()
-    }
-
-    /// One-time: honour a stored wallpaper choice, otherwise leave the album-art wallpaper off.
-    static func ensureWallpaperDefaultMigrated(defaults: UserDefaults = .standard) {
-        guard defaults.object(forKey: wallpaperDefaultMigratedKey) == nil else { return }
-        if defaults.object(forKey: wallpaperEnabledKey) == nil {
-            defaults.set(false, forKey: wallpaperEnabledKey)
-        }
-        defaults.set(true, forKey: wallpaperDefaultMigratedKey)
-    }
-
-    static func mode(defaults: UserDefaults = .standard) -> MusicWidgetMode {
-        defaults.bool(forKey: slimKey) ? .slim : .full
-    }
-
-    static func stashEdge(defaults: UserDefaults = .standard) -> MusicStashEdge? {
-        defaults.string(forKey: stashEdgeKey).flatMap(MusicStashEdge.init(rawValue:))
-    }
-
-    /// Classic (static, unblurred art) is the default; a missing key must not mean "animated".
-    static var isClassicBackdrop: Bool {
-        (UserDefaults.standard.object(forKey: wallpaperClassicKey) as? Bool) ?? true
-    }
-
-    /// Animated art is opt-in and only meaningful with the wallpaper on; it still yields to Classic.
-    static var isAnimatedBackdrop: Bool {
-        UserDefaults.standard.bool(forKey: wallpaperAnimatedKey)
-    }
-
     static let styleSelectionKey = "com.katikati.music.styleSelection"
     static let menuBarLyricsKey = "com.katikati.music.menuBarLyrics"
     static let discordPresenceKey = "com.katikati.music.discordPresence"
     static let discordClientIDKey = "com.katikati.music.discordClientId"
-    static let edgeVolumeKey = "com.katikati.music.edgeVolume"
     static let viewModeKey = "com.katikati.music.viewMode"
-    static let lockVolumeKey = "com.katikati.music.lockVolume"
     static let queueHistoryKey = "com.katikati.music.queueHistory"
 
-    /// §5.7/§5.8 — one persisted selection, decoded once per read. Falls back to the shipped style.
     static func styleSelection(defaults: UserDefaults = .standard) -> MusicStyleSelection {
         guard let data = defaults.data(forKey: styleSelectionKey),
               let selection = try? JSONDecoder().decode(MusicStyleSelection.self, from: data)
@@ -177,7 +99,6 @@ enum MusicSurfaceConfig {
         notifyChange()
     }
 
-    /// Atmospheric's Now Playing / Synced Lyrics / Queue-History switcher, remembered per surface.
     static func viewMode(for surface: MusicSurface = .desktop, defaults: UserDefaults = .standard) -> MusicViewMode {
         let raw = defaults.string(forKey: viewModeKey + "." + surface.rawValue)
         return raw.flatMap(MusicViewMode.init(rawValue:)) ?? .nowPlaying
@@ -189,7 +110,6 @@ enum MusicSurfaceConfig {
         notifyChange()
     }
 
-    /// Session history survives launches: it is the only "queue" macOS gives us without Automation.
     static func queueModel(defaults: UserDefaults = .standard) -> MusicQueueModel {
         guard let data = defaults.data(forKey: queueHistoryKey),
               let model = try? JSONDecoder().decode(MusicQueueModel.self, from: data)
@@ -204,7 +124,6 @@ enum MusicSurfaceConfig {
 
     static func theme(for surface: MusicSurface = .desktop, defaults: UserDefaults = .standard) -> MusicSurfaceTheme {
         let selection = styleSelection(defaults: defaults)
-        // A legacy glass choice still drives the shared theme until the user picks a newer preset.
         if selection == MusicStyleSelection(),
            let legacy = defaults.string(forKey: glassStyleKey).flatMap(MusicGlassStyle.init(rawValue:)) {
             return MusicSurfaceTheme(legacy: legacy)
@@ -220,15 +139,6 @@ enum MusicSurfaceConfig {
         styleSelection(defaults: defaults).layout(for: .desktop)
     }
 
-    static func wallpaperStyle(defaults: UserDefaults = .standard) -> MusicWallpaperStyle {
-        styleSelection(defaults: defaults).wallpaperStyle(for: .wallpaper)
-    }
-
-    /// The lock-screen card shows the volume row unless the user turns it off (the sample lock widget has one).
-    static var isLockVolumeEnabled: Bool {
-        (UserDefaults.standard.object(forKey: lockVolumeKey) as? Bool) ?? true
-    }
-
     static var isMenuBarLyricsEnabled: Bool {
         UserDefaults.standard.bool(forKey: menuBarLyricsKey)
     }
@@ -242,10 +152,6 @@ enum MusicSurfaceConfig {
         return (id?.isEmpty ?? true) ? nil : id
     }
 
-    static var isWallpaperEnabled: Bool {
-        UserDefaults.standard.bool(forKey: wallpaperEnabledKey)
-    }
-
     static var isWidgetEnabled: Bool {
         (UserDefaults.standard.object(forKey: enabledKey) as? Bool) ?? true
     }
@@ -253,6 +159,7 @@ enum MusicSurfaceConfig {
     static func notifyChange() {
         NotificationCenter.default.post(name: didChangeNotification, object: nil)
     }
+
 }
 
 enum DesktopWidgetKind: String, Codable, CaseIterable, Sendable {

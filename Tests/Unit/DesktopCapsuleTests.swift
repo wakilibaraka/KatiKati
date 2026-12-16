@@ -128,7 +128,6 @@ final class DesktopCapsuleTests: XCTestCase {
         XCTAssertTrue(DesktopCanvasConfig.shouldSeedDefaults(defaults: defaults, hasExistingItems: false))
         // Existing boxes are never seeded over.
         XCTAssertFalse(DesktopCanvasConfig.shouldSeedDefaults(defaults: defaults, hasExistingItems: true))
-        XCTAssertEqual(DesktopCanvasConfig.defaultSeedKinds, [.todo, .quickCapture])
 
         // Once seeded, never again.
         defaults.set(true, forKey: DesktopCanvasConfig.seededDefaultsKey)

@@ -118,7 +118,6 @@ final class DesktopCanvasCoordinator {
     var isQuickRevealed: Bool { revealState.visibility == .quickRevealed }
 
     func start() {
-        observeSurfaceDelegation()
         guard cancellables.isEmpty, defaultObservers.isEmpty else { return }
 
         Publishers.CombineLatest4(
@@ -160,31 +159,10 @@ final class DesktopCanvasCoordinator {
         ) { [weak self] _ in MainActor.assumeIsolated { self?.handleTopologyChange() } }
 
         DesktopManagedStorage.cleanupOrphanedStagingDirectories()
-        seedDefaultWidgetsIfNeeded()
         handleTopologyChange()
         syncBlankDesktopMonitor()
         syncPanels()
         startIdleCleanupTimer()
-    }
-
-    private var delegationObserver: NSObjectProtocol?
-
-    /// Installed before the delegation guard, so a canvas stopped by delegation still hears the
-    /// switch that turns it back on.
-    private func observeSurfaceDelegation() {
-        guard delegationObserver == nil else { return }
-        delegationObserver = NotificationCenter.default.addObserver(
-            forName: .surfaceDelegationChanged, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                if SurfaceDelegation.isDelegated(.desktopWidgets) {
-                    self.tearDown()
-                } else {
-                    self.start()
-                }
-            }
-        }
     }
 
     func tearDown() {
@@ -330,68 +308,23 @@ final class DesktopCanvasCoordinator {
         )
     }
 
-    func addTodoBox() { addFeatureBox(kind: .todo) }
-
-    /// One-time starter widgets so a fresh Desktop page is useful immediately.
-    private func seedDefaultWidgetsIfNeeded() {
-        guard !CanvasOwnership.wijetiOwnsCanvas else { return }
-        let defaults = UserDefaults.standard
-        guard DesktopCanvasConfig.shouldSeedDefaults(defaults: defaults, hasExistingItems: !store.items.isEmpty) else { return }
-        defaults.set(true, forKey: DesktopCanvasConfig.seededDefaultsKey)
-        for kind in DesktopCanvasConfig.defaultSeedKinds { addFeatureBox(kind: kind) }
-    }
-
-    /// A Wijeti preset: exactly the host widget `addFeatureBox(kind:)` would add, re-themed with the
-    /// preset's material, accent and corner radius, then written immediately so a quit straight
-    /// after the click still finds it.
-    @discardableResult
-    func installWijetiPreset(_ preset: WijetiWidgetPreset) -> Bool {
-        guard !CanvasOwnership.wijetiOwnsCanvas else { return false }
-        addFeatureBox(kind: preset.kind)
-        guard var item = store.items.first(where: { $0.kind == preset.kind }) else { return false }
-        item.appearance = preset.appearance(appliedTo: item.appearance)
-        item.isHidden = false
-        store.update(item, immediate: true)
-        NSLog("wijeti: preset %@ applied to %@", preset.id, preset.kind.rawValue)
-        return true
-    }
-
-    /// One instance per feature kind; re-adding unhides the existing box instead of stacking duplicates.
+    /// Retired feature widgets are no longer created; only the Search pill remains as a desktop box kind.
     func addFeatureBox(kind: DesktopWidgetKind) {
-        guard kind != .folder else { return }
-        guard !CanvasOwnership.wijetiOwnsCanvas || kind == .search else { return }
-        if var existing = store.items.first(where: { $0.kind == kind }) {
+        guard kind == .search else { return }
+        if var existing = store.items.first(where: { $0.kind == .search }) {
             if existing.isHidden {
                 existing.isHidden = false
                 store.update(existing, immediate: true)
             }
             return
         }
-        let title: String
-        let size: CGSize
-        switch kind {
-        case .todo: title = String(localized: "To-Do"); size = CGSize(width: 260, height: 300)
-        case .quickCapture: title = String(localized: "Quick Capture"); size = CGSize(width: 260, height: 240)
-        case .glance: title = String(localized: "Glance"); size = CGSize(width: 240, height: 200)
-        case .weather: title = String(localized: "Weather"); size = CGSize(width: 260, height: 200)
-        case .music: title = String(localized: "Vinyl Music"); size = CGSize(width: 260, height: 280)
-        case .search: title = String(localized: "Search"); size = CGSize(width: 320, height: 96)
-        case .wordOfTheDay: title = String(localized: "Word of the Day"); size = CGSize(width: 300, height: 200)
-        case .yearProgress: title = String(localized: "Year Progress"); size = CGSize(width: 240, height: 190)
-        case .keepAwake: title = String(localized: "Keep Awake"); size = CGSize(width: 240, height: 150)
-        case .habitStreak: title = String(localized: "Habit Streak"); size = CGSize(width: 240, height: 200)
-        case .storageGlance: title = String(localized: "Storage"); size = CGSize(width: 240, height: 190)
-        case .pinnedNote: title = String(localized: "Pinned Note"); size = CGSize(width: 260, height: 220)
-        case .quickPasteClipboard: title = String(localized: "Quick-Paste Clipboard"); size = CGSize(width: 260, height: 230)
-        case .clock: title = String(localized: "Clock"); size = CGSize(width: 260, height: 200)
-        case .folder: return
-        }
+        let size = CGSize(width: 320, height: 96)
         let target = screenContaining(point: NSEvent.mouseLocation)
         let siblings = store.items.filter { !$0.isHidden }.map(\.frame)
         let frame = initialPlacement(existing: siblings, in: target.visibleFrame, size: size)
         store.add(DesktopWidgetItem(
-            kind: kind,
-            title: title,
+            kind: .search,
+            title: String(localized: "Search"),
             displayUUID: target.uuid,
             frame: frame,
             normalizedFrame: DesktopLayoutEngine.normalize(frame, in: target.visibleFrame),
@@ -515,15 +448,6 @@ final class DesktopCanvasCoordinator {
         pruneUnusedDesktopAssets()
     }
 
-    func applyPanoramaToAllBoxes() {
-        let next = store.items.map { item -> DesktopWidgetItem in
-            var copy = item
-            copy.appearance.background = .panorama
-            return copy
-        }
-        store.replaceAll(next, immediate: true)
-    }
-
     /// Collapses every visible widget to compact capsule mode.
     func collapseAllToCapsule() {
         let next = store.items.map { item -> DesktopWidgetItem in
@@ -560,9 +484,6 @@ final class DesktopCanvasCoordinator {
             if case .image(let path, _, _) = item.appearance.background, !path.isEmpty {
                 refs.insert(path)
             }
-        }
-        if let currentPanorama = DesktopCanvasThemeState.load().panoramaImagePath, !currentPanorama.isEmpty {
-            refs.insert(currentPanorama)
         }
         DesktopAssetStore.pruneUnusedAssets(referencedPaths: refs)
     }

@@ -246,9 +246,6 @@
 		F41000000000000000000202 /* PeripheralWidgetLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000201 /* PeripheralWidgetLayout.swift */; };
 		F41000000000000000000203 /* PeripheralWidgetLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000201 /* PeripheralWidgetLayout.swift */; };
 		F41000000000000000000212 /* PeripheralWidgetLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000211 /* PeripheralWidgetLayoutTests.swift */; };
-		F41000000000000000000302 /* LockScreenSurfacePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000301 /* LockScreenSurfacePolicy.swift */; };
-		F41000000000000000000303 /* LockScreenSurfacePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000301 /* LockScreenSurfacePolicy.swift */; };
-		F41000000000000000000312 /* LockScreenSurfacePolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000311 /* LockScreenSurfacePolicyTests.swift */; };
 		F41000000000000000000322 /* MusicQueueFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000321 /* MusicQueueFetcher.swift */; };
 		F41000000000000000000402 /* EdgeInsertIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000401 /* EdgeInsertIndex.swift */; };
 		F41000000000000000000403 /* EdgeInsertIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000401 /* EdgeInsertIndex.swift */; };
@@ -292,7 +289,6 @@
 		FA10A1000000000000000082 /* SkyPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA10A1000000000000000081 /* SkyPalette.swift */; };
 		FA10A1000000000000000083 /* SkyPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA10A1000000000000000081 /* SkyPalette.swift */; };
 		FA10A1000000000000000092 /* SkyPaletteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA10A1000000000000000091 /* SkyPaletteTests.swift */; };
-		FA10A10000000000000000A2 /* WallpaperEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA10A10000000000000000A1 /* WallpaperEngine.swift */; };
 		FA10A1000000000000000072 /* SolarPhaseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA10A1000000000000000071 /* SolarPhaseTests.swift */; };
 		FA10A1000000000000000063 /* WallpaperSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA10A1000000000000000061 /* WallpaperSelector.swift */; };
 		FA10A1000000000000000062 /* WallpaperSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA10A1000000000000000061 /* WallpaperSelector.swift */; };
@@ -390,26 +386,18 @@
 		DB6200000000000000000012 /* DesktopThemeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6200000000000000000011 /* DesktopThemeModel.swift */; };
 		DB6200000000000000000013 /* DesktopThemeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6200000000000000000011 /* DesktopThemeModel.swift */; };
 		DB6200000000000000000022 /* DesktopThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6200000000000000000021 /* DesktopThemeTests.swift */; };
-		DB6200000000000000000032 /* DesktopPanoramaEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6200000000000000000031 /* DesktopPanoramaEngine.swift */; };
-		DB6200000000000000000033 /* DesktopPanoramaEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6200000000000000000031 /* DesktopPanoramaEngine.swift */; };
-		DB6200000000000000000042 /* DesktopPanoramaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6200000000000000000041 /* DesktopPanoramaTests.swift */; };
 		DB6200000000000000000052 /* DesktopAssetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6200000000000000000051 /* DesktopAssetStore.swift */; };
 		DB6200000000000000000053 /* DesktopAssetStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6200000000000000000051 /* DesktopAssetStore.swift */; };
 		DB6200000000000000000062 /* DesktopAssetStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6200000000000000000061 /* DesktopAssetStoreTests.swift */; };
 		DB6200000000000000000072 /* DesktopBoxAppearancePopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6200000000000000000071 /* DesktopBoxAppearancePopover.swift */; };
 		DB6300000000000000000012 /* DesktopGlanceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000011 /* DesktopGlanceEngine.swift */; };
 		DB6300000000000000000013 /* DesktopGlanceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000011 /* DesktopGlanceEngine.swift */; };
-		DB6300000000000000000032 /* DesktopTodoBoxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000031 /* DesktopTodoBoxView.swift */; };
 		DB6300000000000000000042 /* DesktopQuickCaptureModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000041 /* DesktopQuickCaptureModel.swift */; };
 		DB6300000000000000000141 /* DesktopQuickCaptureModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000041 /* DesktopQuickCaptureModel.swift */; };
 		DB6300000000000000000052 /* DesktopGlanceNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000051 /* DesktopGlanceNames.swift */; };
 		DB6300000000000000000151 /* DesktopGlanceNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000051 /* DesktopGlanceNames.swift */; };
 		DB6300000000000000000062 /* DesktopQuickCaptureStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000061 /* DesktopQuickCaptureStore.swift */; };
 		DB6300000000000000000161 /* DesktopQuickCaptureStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000061 /* DesktopQuickCaptureStore.swift */; };
-		DB6300000000000000000072 /* DesktopQuickCaptureBoxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000071 /* DesktopQuickCaptureBoxView.swift */; };
-		DB6300000000000000000082 /* DesktopGlanceBoxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000081 /* DesktopGlanceBoxView.swift */; };
-		DB6300000000000000000092 /* DesktopWeatherBoxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000091 /* DesktopWeatherBoxView.swift */; };
-		DB63000000000000000000A2 /* DesktopVinylBoxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB63000000000000000000A1 /* DesktopVinylBoxView.swift */; };
 		DB6300000000000000000B2 /* DesktopFeatureWidgetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000B1 /* DesktopFeatureWidgetTests.swift */; };
 		DB6300000000000000000022 /* DesktopGlanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6300000000000000000021 /* DesktopGlanceTests.swift */; };
 		DB6400000000000000000012 /* DesktopCapsuleModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB6400000000000000000011 /* DesktopCapsuleModel.swift */; };
@@ -524,12 +512,7 @@
 		7B5000000000000000000172 /* BoringNotchWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000171 /* BoringNotchWindow.swift */; };
 		BB0A0000000000000000A001 /* WijetiBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A002 /* WijetiBridge.swift */; };
 		BB0A0000000000000000A003 /* WijetiBridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A004 /* WijetiBridgeTests.swift */; };
-		BB0A0000000000000000A005 /* SurfaceDelegation.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A006 /* SurfaceDelegation.swift */; };
-		BB0A0000000000000000A007 /* WallpaperHandoffCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A008 /* WallpaperHandoffCoordinator.swift */; };
 		BB0A0000000000000000A009 /* WijetiBridgeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A00A /* WijetiBridgeService.swift */; };
-		BB0A0000000000000000A00B /* SurfaceDelegation.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A006 /* SurfaceDelegation.swift */; };
-		BB0A0000000000000000A00C /* WallpaperHandoffCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A008 /* WallpaperHandoffCoordinator.swift */; };
-		BB0A0000000000000000A00D /* SurfaceDelegationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A00E /* SurfaceDelegationTests.swift */; };
 		BB0A0000000000000000A00F /* WijetiHandoffSettingsBlock.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A010 /* WijetiHandoffSettingsBlock.swift */; };
 		BB0A0000000000000000A012 /* WijetiWidgetPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A011 /* WijetiWidgetPresets.swift */; };
 		BB0A0000000000000000A013 /* WijetiWidgetPresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0A0000000000000000A011 /* WijetiWidgetPresets.swift */; };
@@ -772,8 +755,6 @@
 		7B500000000000000000010D /* NowPlayingProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B500000000000000000010E /* NowPlayingProgressTests.swift */; };
 		7B500000000000000000010A /* NowPlayingProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B500000000000000000010C /* NowPlayingProgress.swift */; };
 		7B500000000000000000010B /* NowPlayingProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B500000000000000000010C /* NowPlayingProgress.swift */; };
-		7B5000000000000000000202 /* MusicDesktopWidgetPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000201 /* MusicDesktopWidgetPlacement.swift */; };
-		7B5000000000000000000203 /* MusicDesktopWidgetPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000201 /* MusicDesktopWidgetPlacement.swift */; };
 		7C5000000000000000A002 /* ArtworkAccent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5000000000000000A001 /* ArtworkAccent.swift */; };
 		7C5000000000000000A003 /* ArtworkAccent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5000000000000000A001 /* ArtworkAccent.swift */; };
 		7C5000000000000000A005 /* ArtworkAccentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5000000000000000A004 /* ArtworkAccentTests.swift */; };
@@ -1930,8 +1911,6 @@
 		F41000000000000000000131 /* UsageThresholdPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = UsageThresholdPolicyTests.swift; path = Tests/Unit/UsageThresholdPolicyTests.swift; sourceTree = SOURCE_ROOT; };
 		F41000000000000000000201 /* PeripheralWidgetLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PeripheralWidgetLayout.swift; path = Core/Support/PeripheralWidgetLayout.swift; sourceTree = SOURCE_ROOT; };
 		F41000000000000000000211 /* PeripheralWidgetLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PeripheralWidgetLayoutTests.swift; path = Tests/Unit/PeripheralWidgetLayoutTests.swift; sourceTree = SOURCE_ROOT; };
-		F41000000000000000000301 /* LockScreenSurfacePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LockScreenSurfacePolicy.swift; path = Core/Support/LockScreenSurfacePolicy.swift; sourceTree = SOURCE_ROOT; };
-		F41000000000000000000311 /* LockScreenSurfacePolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LockScreenSurfacePolicyTests.swift; path = Tests/Unit/LockScreenSurfacePolicyTests.swift; sourceTree = SOURCE_ROOT; };
 		F41000000000000000000321 /* MusicQueueFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MusicQueueFetcher.swift; path = App/Composition/MusicQueueFetcher.swift; sourceTree = SOURCE_ROOT; };
 		F41000000000000000000401 /* EdgeInsertIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EdgeInsertIndex.swift; path = Core/Support/EdgeInsertIndex.swift; sourceTree = SOURCE_ROOT; };
 		F41000000000000000000411 /* EdgeInsertIndexTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EdgeInsertIndexTests.swift; path = Tests/Unit/EdgeInsertIndexTests.swift; sourceTree = SOURCE_ROOT; };
@@ -1966,7 +1945,6 @@
 		FA10A10000000000000000B1 /* StackRelevance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StackRelevance.swift; sourceTree = "<group>"; };
 		FA10A1000000000000000081 /* SkyPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyPalette.swift; sourceTree = "<group>"; };
 		FA10A1000000000000000091 /* SkyPaletteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyPaletteTests.swift; sourceTree = "<group>"; };
-		FA10A10000000000000000A1 /* WallpaperEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WallpaperEngine.swift; path = App/Composition/WallpaperEngine.swift; sourceTree = SOURCE_ROOT; };
 		FA10A1000000000000000071 /* SolarPhaseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarPhaseTests.swift; sourceTree = "<group>"; };
 		FA10A1000000000000000061 /* WallpaperSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperSelector.swift; sourceTree = "<group>"; };
 		FA10A1000000000000000051 /* SolarPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolarPhase.swift; sourceTree = "<group>"; };
@@ -2046,8 +2024,6 @@
 		DB61000000000000000000B1 /* DesktopAutoOrganizeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopAutoOrganizeSheet.swift; path = App/Scenes/Desktop/DesktopAutoOrganizeSheet.swift; sourceTree = SOURCE_ROOT; };
 		DB6200000000000000000011 /* DesktopThemeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopThemeModel.swift; path = Core/Support/Desktop/DesktopThemeModel.swift; sourceTree = SOURCE_ROOT; };
 		DB6200000000000000000021 /* DesktopThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopThemeTests.swift; path = Tests/Unit/DesktopThemeTests.swift; sourceTree = SOURCE_ROOT; };
-		DB6200000000000000000031 /* DesktopPanoramaEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopPanoramaEngine.swift; path = Core/Support/Desktop/DesktopPanoramaEngine.swift; sourceTree = SOURCE_ROOT; };
-		DB6200000000000000000041 /* DesktopPanoramaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopPanoramaTests.swift; path = Tests/Unit/DesktopPanoramaTests.swift; sourceTree = SOURCE_ROOT; };
 		DB6200000000000000000051 /* DesktopAssetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopAssetStore.swift; path = Platform/Desktop/DesktopAssetStore.swift; sourceTree = SOURCE_ROOT; };
 		DB6200000000000000000061 /* DesktopAssetStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopAssetStoreTests.swift; path = Tests/Unit/DesktopAssetStoreTests.swift; sourceTree = SOURCE_ROOT; };
 		DB6200000000000000000071 /* DesktopBoxAppearancePopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopBoxAppearancePopover.swift; path = App/Scenes/Desktop/DesktopBoxAppearancePopover.swift; sourceTree = SOURCE_ROOT; };
@@ -2055,12 +2031,7 @@
 		DB6300000000000000000041 /* DesktopQuickCaptureModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopQuickCaptureModel.swift; path = Core/Support/Desktop/DesktopQuickCaptureModel.swift; sourceTree = SOURCE_ROOT; };
 		DB6300000000000000000051 /* DesktopGlanceNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopGlanceNames.swift; path = Core/Support/Desktop/DesktopGlanceNames.swift; sourceTree = SOURCE_ROOT; };
 		DB6300000000000000000061 /* DesktopQuickCaptureStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopQuickCaptureStore.swift; path = Platform/Desktop/DesktopQuickCaptureStore.swift; sourceTree = SOURCE_ROOT; };
-		DB6300000000000000000071 /* DesktopQuickCaptureBoxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopQuickCaptureBoxView.swift; path = App/Scenes/Desktop/DesktopQuickCaptureBoxView.swift; sourceTree = SOURCE_ROOT; };
-		DB6300000000000000000081 /* DesktopGlanceBoxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopGlanceBoxView.swift; path = App/Scenes/Desktop/DesktopGlanceBoxView.swift; sourceTree = SOURCE_ROOT; };
-		DB6300000000000000000091 /* DesktopWeatherBoxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopWeatherBoxView.swift; path = App/Scenes/Desktop/DesktopWeatherBoxView.swift; sourceTree = SOURCE_ROOT; };
-		DB63000000000000000000A1 /* DesktopVinylBoxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopVinylBoxView.swift; path = App/Scenes/Desktop/DesktopVinylBoxView.swift; sourceTree = SOURCE_ROOT; };
 		DB6300000000000000000B1 /* DesktopFeatureWidgetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopFeatureWidgetTests.swift; path = Tests/Unit/DesktopFeatureWidgetTests.swift; sourceTree = SOURCE_ROOT; };
-		DB6300000000000000000031 /* DesktopTodoBoxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopTodoBoxView.swift; path = App/Scenes/Desktop/DesktopTodoBoxView.swift; sourceTree = SOURCE_ROOT; };
 		DB6300000000000000000021 /* DesktopGlanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopGlanceTests.swift; path = Tests/Unit/DesktopGlanceTests.swift; sourceTree = SOURCE_ROOT; };
 		DB6400000000000000000011 /* DesktopCapsuleModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopCapsuleModel.swift; path = Core/Support/Desktop/DesktopCapsuleModel.swift; sourceTree = SOURCE_ROOT; };
 		DB6400000000000000000021 /* DesktopCapsuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DesktopCapsuleTests.swift; path = Tests/Unit/DesktopCapsuleTests.swift; sourceTree = SOURCE_ROOT; };
@@ -2145,8 +2116,6 @@
 		7B5000000000000000000171 /* BoringNotchWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BoringNotchWindow.swift; path = Vendor/boring.notch/BoringNotchWindow.swift; sourceTree = SOURCE_ROOT; };
 		BB0A0000000000000000A002 /* WijetiBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WijetiBridge.swift; path = Vendor/WijetiBridge/WijetiBridge.swift; sourceTree = SOURCE_ROOT; };
 		BB0A0000000000000000A004 /* WijetiBridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WijetiBridgeTests.swift; path = Tests/Unit/WijetiBridgeTests.swift; sourceTree = SOURCE_ROOT; };
-		BB0A0000000000000000A006 /* SurfaceDelegation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SurfaceDelegation.swift; path = Core/Support/SurfaceDelegation.swift; sourceTree = SOURCE_ROOT; };
-		BB0A0000000000000000A008 /* WallpaperHandoffCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WallpaperHandoffCoordinator.swift; path = Core/Support/WallpaperHandoffCoordinator.swift; sourceTree = SOURCE_ROOT; };
 		BB0A0000000000000000A00A /* WijetiBridgeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WijetiBridgeService.swift; path = App/Composition/WijetiBridgeService.swift; sourceTree = SOURCE_ROOT; };
 		BB0A0000000000000000A010 /* WijetiHandoffSettingsBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WijetiHandoffSettingsBlock.swift; path = App/Scenes/WijetiHandoffSettingsBlock.swift; sourceTree = SOURCE_ROOT; };
 		BB0A0000000000000000A011 /* WijetiWidgetPresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WijetiWidgetPresets.swift; path = Core/Support/WijetiWidgetPresets.swift; sourceTree = SOURCE_ROOT; };
@@ -2155,7 +2124,6 @@
 		BB0A0000000000000000A019 /* WijetiPresetSettingsBlock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WijetiPresetSettingsBlock.swift; path = App/Scenes/WijetiPresetSettingsBlock.swift; sourceTree = SOURCE_ROOT; };
 		BB0A0000000000000000A01B /* WijetiWidgetPresetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WijetiWidgetPresetTests.swift; path = Tests/Unit/WijetiWidgetPresetTests.swift; sourceTree = SOURCE_ROOT; };
 		BB0A0000000000000000A01D /* WijetiURLQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WijetiURLQueue.swift; path = Core/Support/WijetiURLQueue.swift; sourceTree = SOURCE_ROOT; };
-		BB0A0000000000000000A00E /* SurfaceDelegationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SurfaceDelegationTests.swift; path = Tests/Unit/SurfaceDelegationTests.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000161 /* NotchShape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchShape.swift; path = Vendor/boring.notch/NotchShape.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000151 /* NotchPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchPanelController.swift; path = App/Entry/NotchPanelController.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000141 /* LiveIslandStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LiveIslandStyle.swift; path = App/Scenes/LiveIslandStyle.swift; sourceTree = SOURCE_ROOT; };
@@ -2314,7 +2282,6 @@
 		FA33A0000000000000000171 /* DownloadManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = DownloadManagerTests.swift; path = Tests/Unit/DownloadManagerTests.swift; sourceTree = SOURCE_ROOT; };
 		7B500000000000000000010E /* NowPlayingProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NowPlayingProgressTests.swift; path = Tests/Unit/NowPlayingProgressTests.swift; sourceTree = SOURCE_ROOT; };
 		7B500000000000000000010C /* NowPlayingProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NowPlayingProgress.swift; path = Core/Support/NowPlayingProgress.swift; sourceTree = SOURCE_ROOT; };
-		7B5000000000000000000201 /* MusicDesktopWidgetPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MusicDesktopWidgetPlacement.swift; path = Core/Support/Desktop/MusicDesktopWidgetPlacement.swift; sourceTree = SOURCE_ROOT; };
 		7C5000000000000000A001 /* ArtworkAccent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ArtworkAccent.swift; path = Core/Support/ArtworkAccent.swift; sourceTree = SOURCE_ROOT; };
 		7C5000000000000000A004 /* ArtworkAccentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ArtworkAccentTests.swift; path = Tests/Unit/ArtworkAccentTests.swift; sourceTree = SOURCE_ROOT; };
 		7C5000000000000000A011 /* NowPlayingTapPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NowPlayingTapPolicy.swift; path = Core/Support/NowPlayingTapPolicy.swift; sourceTree = SOURCE_ROOT; };
@@ -4001,8 +3968,6 @@
 				A0000000000000000000C801 /* KeepAwakePolicy.swift in Sources */,
 				F1A1C0DE0000000000000002 /* FluidRailGeometry.swift in Sources */,
 				BB0A0000000000000000A001 /* WijetiBridge.swift in Sources */,
-				BB0A0000000000000000A005 /* SurfaceDelegation.swift in Sources */,
-				BB0A0000000000000000A007 /* WallpaperHandoffCoordinator.swift in Sources */,
 				BB0A0000000000000000A009 /* WijetiBridgeService.swift in Sources */,
 				BB0A0000000000000000A00F /* WijetiHandoffSettingsBlock.swift in Sources */,
 				BB0A0000000000000000A012 /* WijetiWidgetPresets.swift in Sources */,
@@ -4215,7 +4180,6 @@
 				F41000000000000000000112 /* NotchPeripheralConnectView.swift in Sources */,
 				F41000000000000000000122 /* HardwareHUDTakeoverService.swift in Sources */,
 				F41000000000000000000202 /* PeripheralWidgetLayout.swift in Sources */,
-				F41000000000000000000302 /* LockScreenSurfacePolicy.swift in Sources */,
 				F41000000000000000000322 /* MusicQueueFetcher.swift in Sources */,
 				F41000000000000000000402 /* EdgeInsertIndex.swift in Sources */,
 				F41000000000000000000422 /* EdgeExtraCards.swift in Sources */,
@@ -4523,7 +4487,6 @@
 				7B50000000000000000000A2 /* WindowLiftRecovery.swift in Sources */,
 				7B50000000000000000000C2 /* LiveActivityPolicy.swift in Sources */,
 				7B50000000000000000000D2 /* LiveActivityFeed.swift in Sources */,
-				FA10A10000000000000000A2 /* WallpaperEngine.swift in Sources */,
 				FA10A10000000000000000D2 /* SmartStackSlot.swift in Sources */,
 				FA10A10000000000000000E2 /* ContextPresetController.swift in Sources */,
 				FA10A10000000000000000F2 /* PhaseSurfaceTint.swift in Sources */,
@@ -4543,7 +4506,6 @@
 				7B50000000000000000000F2 /* LiveEventDetector.swift in Sources */,
 				7B5000000000000000000101 /* LiveSurfaceRouting.swift in Sources */,
 				7B500000000000000000010A /* NowPlayingProgress.swift in Sources */,
-				7B5000000000000000000202 /* MusicDesktopWidgetPlacement.swift in Sources */,
 				7C5000000000000000A002 /* ArtworkAccent.swift in Sources */,
 				7C5000000000000000A012 /* NowPlayingTapPolicy.swift in Sources */,
 				7C5000000000000000A022 /* NotchMusicGlow.swift in Sources */,
@@ -4733,18 +4695,12 @@
 				DB61000000000000000000A2 /* DesktopStackPopoverView.swift in Sources */,
 				DB61000000000000000000B2 /* DesktopAutoOrganizeSheet.swift in Sources */,
 				DB6200000000000000000012 /* DesktopThemeModel.swift in Sources */,
-				DB6200000000000000000032 /* DesktopPanoramaEngine.swift in Sources */,
 				DB6200000000000000000052 /* DesktopAssetStore.swift in Sources */,
 				DB6200000000000000000072 /* DesktopBoxAppearancePopover.swift in Sources */,
 				DB6300000000000000000012 /* DesktopGlanceEngine.swift in Sources */,
-				DB6300000000000000000032 /* DesktopTodoBoxView.swift in Sources */,
 				DB6300000000000000000042 /* DesktopQuickCaptureModel.swift in Sources */,
 				DB6300000000000000000052 /* DesktopGlanceNames.swift in Sources */,
 				DB6300000000000000000062 /* DesktopQuickCaptureStore.swift in Sources */,
-				DB6300000000000000000072 /* DesktopQuickCaptureBoxView.swift in Sources */,
-				DB6300000000000000000082 /* DesktopGlanceBoxView.swift in Sources */,
-				DB6300000000000000000092 /* DesktopWeatherBoxView.swift in Sources */,
-				DB63000000000000000000A2 /* DesktopVinylBoxView.swift in Sources */,
 				DB6400000000000000000012 /* DesktopCapsuleModel.swift in Sources */,
 				DB6400000000000000000032 /* DesktopCapsuleView.swift in Sources */,
 				DB6500000000000000000102 /* DesktopTopologyArchive.swift in Sources */,
@@ -4895,13 +4851,10 @@
 				BB0A0000000000000000A003 /* WijetiBridgeTests.swift in Sources */,
 				EE4400000000000000000048 /* ShortcutToastPresenter.swift in Sources */,
 				BB0A0000000000000000A001 /* WijetiBridge.swift in Sources */,
-				BB0A0000000000000000A00B /* SurfaceDelegation.swift in Sources */,
 				BB0A0000000000000000A013 /* WijetiWidgetPresets.swift in Sources */,
 				BB0A0000000000000000A016 /* WijetiWidgetCommand.swift in Sources */,
 				BB0A0000000000000000A01C /* WijetiWidgetPresetTests.swift in Sources */,
 				BB0A0000000000000000A01F /* WijetiURLQueue.swift in Sources */,
-				BB0A0000000000000000A00C /* WallpaperHandoffCoordinator.swift in Sources */,
-				BB0A0000000000000000A00D /* SurfaceDelegationTests.swift in Sources */,
 				F1A1C0DE0000000000000003 /* FluidRailGeometry.swift in Sources */,
 				F1A1C0DE0000000000000007 /* FluidRailGeometryTests.swift in Sources */,
 				A20000000000002003 /* SpaceSwitchPlan.swift in Sources */,
@@ -5022,8 +4975,6 @@
 				DB6100000000000000000092 /* DesktopAutoOrganizeTests.swift in Sources */,
 				DB6200000000000000000013 /* DesktopThemeModel.swift in Sources */,
 				DB6200000000000000000022 /* DesktopThemeTests.swift in Sources */,
-				DB6200000000000000000033 /* DesktopPanoramaEngine.swift in Sources */,
-				DB6200000000000000000042 /* DesktopPanoramaTests.swift in Sources */,
 				DB6200000000000000000053 /* DesktopAssetStore.swift in Sources */,
 				DB6200000000000000000062 /* DesktopAssetStoreTests.swift in Sources */,
 				DB6300000000000000000013 /* DesktopGlanceEngine.swift in Sources */,
@@ -5067,7 +5018,6 @@
 				FA44E0000000000000000302 /* NotchStageTransition.swift in Sources */,
 				FB41A00000000000000E03 /* NotchPreview.swift in Sources */,
 				7B500000000000000000010B /* NowPlayingProgress.swift in Sources */,
-				7B5000000000000000000203 /* MusicDesktopWidgetPlacement.swift in Sources */,
 				7C5000000000000000A003 /* ArtworkAccent.swift in Sources */,
 				7C5000000000000000A013 /* NowPlayingTapPolicy.swift in Sources */,
 				7C5000000000000000A023 /* NotchMusicGlow.swift in Sources */,
@@ -5259,7 +5209,6 @@
 				F41000000000000000000042 /* MediaKeyDecodeTests.swift in Sources */,
 				F41000000000000000000132 /* UsageThresholdPolicyTests.swift in Sources */,
 				F41000000000000000000212 /* PeripheralWidgetLayoutTests.swift in Sources */,
-				F41000000000000000000312 /* LockScreenSurfacePolicyTests.swift in Sources */,
 				F41000000000000000000412 /* EdgeInsertIndexTests.swift in Sources */,
 				F41000000000000000000512 /* CountdownUrgencyTests.swift in Sources */,
 				F41000000000000000000532 /* WidgetDensityPolicyTests.swift in Sources */,
@@ -5544,7 +5493,6 @@
 				F41000000000000000000013 /* MediaKeyDecode.swift in Sources */,
 				F41000000000000000000103 /* UsageThresholdPolicy.swift in Sources */,
 				F41000000000000000000203 /* PeripheralWidgetLayout.swift in Sources */,
-				F41000000000000000000303 /* LockScreenSurfacePolicy.swift in Sources */,
 				F41000000000000000000403 /* EdgeInsertIndex.swift in Sources */,
 				F41000000000000000000503 /* CountdownUrgency.swift in Sources */,
 				F41000000000000000000523 /* WidgetDensityPolicy.swift in Sources */,

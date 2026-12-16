@@ -47,8 +47,10 @@ final class SettingsTabTests: XCTestCase {
         XCTAssertEqual(SettingsTab(rawValue: "music"), .music)
         XCTAssertEqual(SettingsTab.allCases[SettingsTab.allCases.firstIndex(of: .weather)! + 1], .music,
                        "Music sits after Weather")
-        // DW-4: Wallpaper became a page of its own next to Appearance.
-        XCTAssertEqual(SettingsTab(rawValue: "wallpaper"), .wallpaper)
+        // MIG-4: retired canvas ownership tabs no longer resolve.
+        XCTAssertNil(SettingsTab(rawValue: "wallpaper"))
+        XCTAssertNil(SettingsTab(rawValue: "lockScreenWidgets"))
+        XCTAssertNil(SettingsTab(rawValue: "liveMusicWallpaper"))
         // 2026-11 reorganization: Menu Bar, Shelf, AI Tracking elevated; Drawer folded into Launcher (DO-1 / DO-9).
         XCTAssertEqual(SettingsTab(rawValue: "menuBar"), .menuBar)
         XCTAssertEqual(SettingsTab(rawValue: "drawer"), .launcher)

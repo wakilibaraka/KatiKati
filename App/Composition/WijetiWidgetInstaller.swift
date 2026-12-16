@@ -10,8 +10,7 @@ enum WijetiWidgetInstaller {
     /// Wijeti owns would be a half-add — saved, persisted, and invisible.
     @discardableResult
     static func install(_ preset: WijetiWidgetPreset) -> Bool {
-        guard !SurfaceDelegation.isDelegated(.desktopWidgets) else { return false }
-        guard let coordinator = DesktopCanvasManager.shared.activeCoordinator else { return false }
-        return coordinator.installWijetiPreset(preset)
+        // KatiKati no longer hosts Wijeti's retired desktop feature widgets.
+        false
     }
 }

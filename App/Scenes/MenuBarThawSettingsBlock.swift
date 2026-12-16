@@ -20,8 +20,6 @@ struct MenuBarThawSettingsBlock: View {
     @State private var leftLane = "—"
     @State private var rightLane = "—"
     @State private var hasLaneRoom = true
-    /// Whether Wijeti owns any surface, so the card can say who keeps the menu bar.
-    @State private var wijetiOwnsASurface = false
     @State private var hiddenItems: [MenuBarHiddenLiveItem] = []
     @State private var hiddenSet: Set<MenuBarHiddenItem> = []
     @State private var isRevealed = false
@@ -34,7 +32,6 @@ struct MenuBarThawSettingsBlock: View {
         // Attach observers to one stable card, not to a Group that repeats them for each child.
         notchCard
             .onAppear {
-                refreshWijeti()
                 refreshLane()
                 refreshHidden()
             }
@@ -50,11 +47,7 @@ struct MenuBarThawSettingsBlock: View {
             .onReceive(LiveActivityFeed.shared.$isNotchExpanded.removeDuplicates()) { _ in
                 refreshLane()
             }
-            .onReceive(NotificationCenter.default.publisher(for: .surfaceDelegationChanged)) { _ in
-                refreshWijeti()
-            }
             .onReceive(DistributedNotificationCenter.default().publisher(for: BridgeContract.wijetiChanged)) { _ in
-                refreshWijeti()
             }
         hiddenItemsCard
     }
@@ -99,9 +92,7 @@ struct MenuBarThawSettingsBlock: View {
     private var hiddenItemsCard: some View {
         SettingsCard(
             Text("Hidden items"),
-            note: wijetiOwnsASurface
-                ? Text("The menu bar stays with KatiKati while Wijeti owns the desktop.")
-                : nil
+            note: Text("The menu bar stays with KatiKati while Wijeti owns the desktop.")
         ) {
             SettingsToggleRow(
                 Text("Reveal hidden items"),
@@ -165,11 +156,6 @@ struct MenuBarThawSettingsBlock: View {
     private func persist() {
         store.save(plan)
         refreshLane()
-    }
-
-    /// Any surface handed to Wijeti means the desktop is not ours; the menu bar still is.
-    private func refreshWijeti() {
-        wijetiOwnsASurface = !SurfaceDelegation.delegatedSurfaces().isEmpty
     }
 
     /// Reads the live lanes once. No timer: the readout is refreshed on appear, on a control change and

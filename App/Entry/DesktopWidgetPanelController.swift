@@ -129,54 +129,8 @@ private struct DesktopWidgetRootView: View {
             ) {
                 Group {
                 switch hostState.item.kind {
-                case .todo:
-                    DesktopTodoBoxView(
-                        tasks: ProductivityServices.shared.tasks,
-                        onAcquireLock: callbacks.onAcquireLock,
-                        onReleaseLock: callbacks.onReleaseLock
-                    )
-                case .clock:
-                    if let weather = AppDelegate.shared?.weatherService {
-                        DesktopClockBoxView(weather: weather)
-                    }
-                case .quickCapture:
-                    DesktopQuickCaptureBoxView(
-                        store: DesktopQuickCaptureStore.shared,
-                        onAcquireLock: callbacks.onAcquireLock,
-                        onReleaseLock: callbacks.onReleaseLock
-                    )
-                case .glance:
-                    DesktopGlanceBoxView()
-                case .weather:
-                    if let weather = AppDelegate.shared?.weatherService {
-                        DesktopWeatherBoxView(service: weather)
-                    }
-                case .music:
-                    DesktopVinylBoxView(
-                        service: DesktopWidgetServices.nowPlaying,
-                        onRequestHeight: { height in
-                            var item = hostState.item
-                            item.frame.size.height = height
-                            callbacks.onUpdateItem(item)
-                        },
-                        onStashToggle: { callbacks.onMusicStashToggle() }
-                    )
                 case .search:
                     DesktopSearchPillView()
-                case .wordOfTheDay:
-                    DesktopWordOfTheDayBoxView()
-                case .yearProgress:
-                    DesktopYearProgressBoxView()
-                case .keepAwake:
-                    DesktopKeepAwakeBoxView()
-                case .habitStreak:
-                    DesktopHabitStreakBoxView()
-                case .storageGlance:
-                    DesktopStorageGlanceBoxView()
-                case .pinnedNote:
-                    DesktopPinnedNoteBoxView(controller: AppDelegate.shared?.notesController)
-                case .quickPasteClipboard:
-                    DesktopClipboardBoxView()
                 default:
                     DesktopFolderBoxView(
                         item: hostState.item,

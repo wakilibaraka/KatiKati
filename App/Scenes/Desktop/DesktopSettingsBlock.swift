@@ -14,25 +14,15 @@ struct DesktopSettingsBlock: View {
     @AppStorage(DesktopCanvasConfig.doubleClickDesktopKey) private var doubleClickDesktop = false
     @AppStorage(DesktopCanvasConfig.showOnAllSpacesKey) private var showOnAllSpaces = true
     @AppStorage(DesktopCanvasConfig.materialStyleKey) private var materialStyleRaw = DesktopBoxMaterialStyle.inheritDock.rawValue
-    @AppStorage(DesktopCanvasConfig.panoramaEnabledKey) private var panoramaEnabled = false
-    @AppStorage(DesktopCanvasConfig.panoramaImagePathKey) private var panoramaImagePath = ""
-    @AppStorage(DesktopCanvasConfig.panoramaOpacityKey) private var panoramaOpacity = DesktopCanvasConfig.defaultPanoramaOpacity
-    @AppStorage(DesktopCanvasConfig.panoramaBlurKey) private var panoramaBlur = DesktopCanvasConfig.defaultPanoramaBlur
     @AppStorage(DesktopCanvasConfig.dockClearanceKey) private var dockClearanceRaw = DockClearance.keepClear.rawValue
     @AppStorage(DesktopCanvasConfig.overlapKey) private var overlapRaw = WidgetOverlap.spread.rawValue
     @AppStorage(DesktopCanvasConfig.defaultCapsuleModeKey) private var defaultCapsuleModeRaw = "expanded"
-    @AppStorage(DesktopCanvasConfig.panoramaScaleModeKey) private var panoramaScaleModeRaw = DesktopPanoramaScaleMode.aspectFill.rawValue
 
     var body: some View {
         switch section {
         case .desktop:
             boxesSettings
             if enabled { DesktopHowToCard() }
-        case .widgets:
-            if enabled, let coordinator = manager.activeCoordinator {
-                DesktopFeatureWidgetRows(boxStore: coordinator.store, coordinator: coordinator)
-            }
-            if enabled { capsuleSettings }
         case .search:
             if enabled { DesktopSearchSettingsCard() }
         case .performance:
@@ -136,7 +126,7 @@ struct DesktopSettingsBlock: View {
                 }
             }
 
-            SettingsCard(Text("Desktop Appearance & Panorama")) {
+            SettingsCard(Text("Desktop Appearance")) {
                 SettingsPickerRow(Text("Default Box Material"), selection: $materialStyleRaw) {
                     Text("Inherit Dock").tag(DesktopBoxMaterialStyle.inheritDock.rawValue)
                     Text("Frosted Glass").tag(DesktopBoxMaterialStyle.frostedGlass.rawValue)
@@ -144,57 +134,6 @@ struct DesktopSettingsBlock: View {
                     Text("Solid Card").tag(DesktopBoxMaterialStyle.solidCard.rawValue)
                     Text("Clear").tag(DesktopBoxMaterialStyle.clearMinimal.rawValue)
                 }
-                SettingsDivider()
-                SettingsToggleRow(Text("Panorama Background"), isOn: $panoramaEnabled)
-                SettingsDivider()
-                SettingsRow(
-                    Text("Panorama Image"),
-                    note: panoramaImagePath.isEmpty
-                        ? nil
-                        : Text(verbatim: URL(fileURLWithPath: panoramaImagePath).lastPathComponent)
-                ) {
-                    HStack(spacing: SettingsMetrics.controlSpacing) {
-                        Button("Choose Image…") { pickPanoramaImage() }
-                            .buttonStyle(SettingsGelButtonStyle())
-                        if !panoramaImagePath.isEmpty {
-                            Button("Clear Image") {
-                                panoramaImagePath = ""
-                                manager.activeCoordinator?.pruneUnusedDesktopAssets()
-                            }
-                            .buttonStyle(SettingsGelButtonStyle())
-                        }
-                    }
-                }
-                SettingsDivider()
-                SettingsSegmentedRow(Text("Scale Mode"), selection: $panoramaScaleModeRaw) {
-                    Text("Fill").tag(DesktopPanoramaScaleMode.aspectFill.rawValue)
-                    Text("Fit").tag(DesktopPanoramaScaleMode.aspectFit.rawValue)
-                }
-                SettingsDivider()
-                SettingsSliderRow(
-                    Text("Opacity"),
-                    value: panoramaOpacity,
-                    range: 0.1...1.0,
-                    step: 0.05,
-                    valueText: "\(Int((panoramaOpacity * 100).rounded()))%"
-                ) { panoramaOpacity = $0 }
-                SettingsDivider()
-                SettingsSliderRow(
-                    Text("Blur"),
-                    value: panoramaBlur,
-                    range: 0...24,
-                    step: 1,
-                    valueText: "\(Int(panoramaBlur.rounded())) pt"
-                ) { panoramaBlur = $0 }
-                SettingsDivider()
-                SettingsButtonRow(Text("Apply to All Boxes")) {
-                    manager.activeCoordinator?.applyPanoramaToAllBoxes()
-                }
-                .disabled(
-                    !panoramaEnabled
-                        || panoramaImagePath.isEmpty
-                        || (manager.activeCoordinator?.store.items.isEmpty ?? true)
-                )
             }
 
     }
@@ -219,20 +158,6 @@ struct DesktopSettingsBlock: View {
             }
     }
 
-    private func pickPanoramaImage() {
-        NSApp.activate(ignoringOtherApps: true)
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.image]
-        panel.canChooseFiles = true
-        panel.canChooseDirectories = false
-        panel.allowsMultipleSelection = false
-        guard panel.runModal() == .OK, let url = panel.url,
-              let imported = try? DesktopAssetStore.importImage(from: url, kind: .panorama)
-        else { return }
-        panoramaImagePath = imported.path
-        panoramaEnabled = true
-        manager.activeCoordinator?.pruneUnusedDesktopAssets()
-    }
 }
 
 private struct DesktopBoxesManageRows: View {
@@ -358,59 +283,6 @@ private struct DesktopBoxesManageRows: View {
                     .help(Text("Remove Box"))
                     .accessibilityLabel(Text("Remove Box"))
                 }
-            }
-        }
-    }
-}
-
-/// One on/off toggle per one-instance feature widget; off hides the box, on adds or unhides it.
-private struct DesktopFeatureWidgetRows: View {
-    @ObservedObject var boxStore: DesktopBoxStore
-    let coordinator: DesktopCanvasCoordinator
-
-    private struct Feature { let kind: DesktopWidgetKind; let title: String; let hint: String }
-
-    private var features: [Feature] {
-        [
-            Feature(kind: .todo, title: String(localized: "To-Do"), hint: String(localized: "To-Do: type a task and press Return, click the circle to finish it and the star to mark it important.")),
-            Feature(kind: .quickCapture, title: String(localized: "Quick Capture"), hint: String(localized: "Quick Capture: jot quick notes, or grab text from anywhere on screen with the capture button (OCR).")),
-            Feature(kind: .glance, title: String(localized: "Glance"), hint: String(localized: "Glance: today's date with the lunar date, solar term and festivals.")),
-            Feature(kind: .weather, title: String(localized: "Weather"), hint: String(localized: "Weather: live conditions, temperature and today's high and low.")),
-            Feature(kind: .music, title: String(localized: "Vinyl Music"), hint: String(localized: "Vinyl Music: a spinning record for what is playing, with play, pause and skip.")),
-            Feature(kind: .search, title: String(localized: "Search"), hint: String(localized: "Search: one pill for Spotlight files, apps, Settings pages, notes and to-dos, with ⌘/⇧ multi-select and batch actions.")),
-            Feature(kind: .wordOfTheDay, title: String(localized: "Word of the Day"), hint: String(localized: "Word of the Day: today's word with its offline definition, a speaker and a lookup field.")),
-            Feature(kind: .yearProgress, title: String(localized: "Year Progress"), hint: String(localized: "Year Progress: how much of the year and the month have gone, and the days left.")),
-            Feature(kind: .keepAwake, title: String(localized: "Keep Awake"), hint: String(localized: "Keep Awake: one tap for 15 minutes, an hour or off, with the countdown on the tile.")),
-            Feature(kind: .habitStreak, title: String(localized: "Habit Streak"), hint: String(localized: "Habit Streak: today's habits with a one-click check-off and the streak count.")),
-            Feature(kind: .storageGlance, title: String(localized: "Storage"), hint: String(localized: "Storage: free space at rest, live download speed while a transfer runs.")),
-            Feature(kind: .pinnedNote, title: String(localized: "Pinned Note"), hint: String(localized: "Pinned Note: the notes you pinned in the edge deck, kept in sight on the desktop.")),
-            Feature(kind: .quickPasteClipboard, title: String(localized: "Quick-Paste Clipboard"), hint: String(localized: "Quick-Paste Clipboard: your latest copies, one click puts one back on the clipboard.")),
-            Feature(kind: .clock, title: String(localized: "Clock"), hint: String(localized: "Clock: a large time, date and weather face that matches the wallpaper and lock-screen clock."))
-        ]
-    }
-
-    private func isOn(_ kind: DesktopWidgetKind) -> Bool {
-        boxStore.items.contains { $0.kind == kind && !$0.isHidden }
-    }
-
-    var body: some View {
-        SettingsCard(Text("Desktop Widgets")) {
-            ForEach(Array(features.enumerated()), id: \.element.kind) { index, feature in
-                if index > 0 { SettingsDivider() }
-                SettingsToggleRow(
-                    Text(verbatim: feature.title),
-                    isOn: Binding(
-                        get: { isOn(feature.kind) },
-                        set: { on in
-                            if on {
-                                coordinator.addFeatureBox(kind: feature.kind)
-                            } else if let item = boxStore.items.first(where: { $0.kind == feature.kind && !$0.isHidden }) {
-                                coordinator.toggleWidgetHidden(id: item.id)
-                            }
-                        }
-                    ),
-                    info: feature.hint
-                )
             }
         }
     }

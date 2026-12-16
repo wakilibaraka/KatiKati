@@ -2435,22 +2435,6 @@ private struct ThreadProbeLaunchBackend: LaunchAtLoginBackend {
 
 @MainActor
 final class WallpaperAnimationSettingTests: XCTestCase {
-    func testSmallAnimationDefaultsOffAndOnlyChangesWhenTheUserAsks() {
-        let suite = "katikati.wallpaper.animate.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let store = AppSettingsStore(defaults: defaults)
-        XCTAssertFalse(store.wallpaperAnimate, "off by default")
-
-        store.setWallpaperAnimate(true)
-        XCTAssertTrue(store.wallpaperAnimate)
-        XCTAssertTrue(defaults.bool(forKey: "com.katikati.wallpaper.animate"))
-        XCTAssertTrue(AppSettingsStore(defaults: defaults).wallpaperAnimate, "persists")
-
-        store.setWallpaperAnimate(false)
-        XCTAssertFalse(AppSettingsStore(defaults: defaults).wallpaperAnimate)
-    }
-
     func testFollowDockThemeDefaultsToTrueAndPersists() {
         let suite = "katikati.theme.followDock.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!

@@ -282,22 +282,8 @@ final class AppSettingsStore: ObservableObject {
     }
     /// Phase 18: which edge the strip sits on, globally and per display (default bottom).
     @Published private(set) var stripPlacementMap: StripPlacementMap
-    /// 10b: weather/time reactive desktop wallpaper (DW-2: on by default), its mode (`WallpaperMode` raw) and optional custom folder.
-    @Published private(set) var wallpaperEnabled: Bool
-    @Published private(set) var wallpaperMode: String
-    @Published private(set) var wallpaperFolder: String
-    /// DW-2: the environment pin (`WallpaperTerrain` raw), the Space/wake re-apply and low-power switches, and the
-    /// dock accent (solid / gradient / mesh / wallpaper-adaptive) written by the Wallpaper page.
-    @Published private(set) var wallpaperTerrain: String
-    @Published private(set) var wallpaperReapplyOnSpaceChange: Bool
-    @Published private(set) var wallpaperRespectLowPower: Bool
-    @Published private(set) var wallpaperAnimate: Bool
+    /// Dock accent (solid / gradient / mesh / wallpaper-adaptive).
     @Published private(set) var dockAccent: DockAccentSpec
-    /// DW-6: Auto follows the forecast; every other value locks a sky + time of day until set back to Auto.
-    @Published private(set) var wallpaperMood: String
-
-    var wallpaperTerrainValue: WallpaperTerrain { WallpaperTerrain(rawValue: wallpaperTerrain) ?? .auto }
-    var wallpaperMoodValue: WallpaperMood { WallpaperMood(rawValue: wallpaperMood) ?? .auto }
     /// 10b: tint the dock surface from the current sun phase (off by default).
     @Published private(set) var tintSurfacesByPhase: Bool
     /// 10a-7: schedule-driven widget presets (off by default); preset ids per window, "" = none.
@@ -521,13 +507,6 @@ final class AppSettingsStore: ObservableObject {
             Keys.hyperkeyExcludedApps: "",
             Keys.showAllRunningApps: false,
             Keys.linkCleanerEnabled: false,
-            Keys.wallpaperEnabled: true,
-            Keys.wallpaperMode: WallpaperMode.both.rawValue,
-            Keys.wallpaperTerrain: WallpaperTerrain.auto.rawValue,
-            Keys.wallpaperReapplyOnSpaceChange: true,
-            Keys.wallpaperRespectLowPower: true,
-            Keys.wallpaperAnimate: false,
-            Keys.wallpaperMood: WallpaperMood.auto.rawValue,
             Keys.deckScale: DeckSettingsRules.defaultScale,
             Keys.deckMagnify: true,
             Keys.launcherScroll: LauncherScrollDirection.default.rawValue,
@@ -649,16 +628,6 @@ final class AppSettingsStore: ObservableObject {
         }
         showPinAsAppIcon = defaults.bool(forKey: AppMembershipMenuPlan.showPinAsAppIconKey)
         linkCleanerEnabled = defaults.bool(forKey: Keys.linkCleanerEnabled)
-        wallpaperEnabled = defaults.bool(forKey: Keys.wallpaperEnabled)
-        wallpaperMode = WallpaperMode(rawValue: defaults.string(forKey: Keys.wallpaperMode) ?? "")?.rawValue ?? WallpaperMode.both.rawValue
-        wallpaperFolder = defaults.string(forKey: Keys.wallpaperFolder) ?? ""
-        wallpaperTerrain = WallpaperTerrain(rawValue: defaults.string(forKey: Keys.wallpaperTerrain) ?? "")?.rawValue
-            ?? WallpaperTerrain.auto.rawValue
-        wallpaperReapplyOnSpaceChange = defaults.bool(forKey: Keys.wallpaperReapplyOnSpaceChange)
-        wallpaperRespectLowPower = defaults.bool(forKey: Keys.wallpaperRespectLowPower)
-        wallpaperAnimate = defaults.bool(forKey: Keys.wallpaperAnimate)
-        wallpaperMood = WallpaperMood(rawValue: defaults.string(forKey: Keys.wallpaperMood) ?? "")?.rawValue
-            ?? WallpaperMood.auto.rawValue
         dockAccent = DockAccentSpec.decode(defaults.data(forKey: Keys.dockAccent))
         tintSurfacesByPhase = defaults.bool(forKey: Keys.tintByPhase)
         contextPresetsEnabled = defaults.bool(forKey: ContextPresetRules.enabledKey)
@@ -1757,53 +1726,6 @@ final class AppSettingsStore: ObservableObject {
         defaults.set(value, forKey: Keys.tintByPhase)
     }
 
-    func setWallpaperEnabled(_ value: Bool) {
-        guard wallpaperEnabled != value else { return }
-        wallpaperEnabled = value
-        defaults.set(value, forKey: Keys.wallpaperEnabled)
-    }
-
-    func setWallpaperMode(_ value: WallpaperMode) {
-        wallpaperMode = value.rawValue
-        defaults.set(value.rawValue, forKey: Keys.wallpaperMode)
-    }
-
-    func setWallpaperFolder(_ path: String) {
-        wallpaperFolder = path
-        defaults.set(path, forKey: Keys.wallpaperFolder)
-    }
-
-    func setWallpaperTerrain(_ value: WallpaperTerrain) {
-        guard wallpaperTerrain != value.rawValue else { return }
-        wallpaperTerrain = value.rawValue
-        defaults.set(value.rawValue, forKey: Keys.wallpaperTerrain)
-    }
-
-    func setWallpaperReapplyOnSpaceChange(_ value: Bool) {
-        guard wallpaperReapplyOnSpaceChange != value else { return }
-        wallpaperReapplyOnSpaceChange = value
-        defaults.set(value, forKey: Keys.wallpaperReapplyOnSpaceChange)
-    }
-
-    func setWallpaperRespectLowPower(_ value: Bool) {
-        guard wallpaperRespectLowPower != value else { return }
-        wallpaperRespectLowPower = value
-        defaults.set(value, forKey: Keys.wallpaperRespectLowPower)
-    }
-
-    /// DW-10 — Small Animation. Off by default; the overlay itself is only created when this is true.
-    func setWallpaperAnimate(_ value: Bool) {
-        guard wallpaperAnimate != value else { return }
-        wallpaperAnimate = value
-        defaults.set(value, forKey: Keys.wallpaperAnimate)
-    }
-
-    func setWallpaperMood(_ value: WallpaperMood) {
-        guard wallpaperMood != value.rawValue else { return }
-        wallpaperMood = value.rawValue
-        defaults.set(value.rawValue, forKey: Keys.wallpaperMood)
-    }
-
     /// Stores the repaired spec: a gradient that lost a stop falls back to wallpaper-adaptive rather than
     /// painting one arbitrary colour.
     func setDockAccent(_ spec: DockAccentSpec) {
@@ -2565,14 +2487,6 @@ private enum Keys {
     static let chipGroupingDefault = "com.katikati.chips.groupingDefault"
     static let chipGroupingOverrides = "com.katikati.chips.groupingOverrides"
     static let linkCleanerEnabled = "com.katikati.linkCleaner"
-    static let wallpaperEnabled = "com.katikati.wallpaper.enabled"
-    static let wallpaperMode = "com.katikati.wallpaper.mode"
-    static let wallpaperFolder = "com.katikati.wallpaper.folder"
-    static let wallpaperTerrain = "com.katikati.wallpaper.terrain"
-    static let wallpaperReapplyOnSpaceChange = "com.katikati.wallpaper.reapplyOnSpaceChange"
-    static let wallpaperRespectLowPower = "com.katikati.wallpaper.respectLowPower"
-    static let wallpaperAnimate = "com.katikati.wallpaper.animate"
-    static let wallpaperMood = "com.katikati.wallpaper.mood"
     static let dockAccent = "com.katikati.dock.accent.v1"
     static let tintByPhase = "com.katikati.theme.tintByPhase"
     static let contextWorkPreset = "com.katikati.widgets.contextPresets.work"

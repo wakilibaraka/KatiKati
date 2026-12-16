@@ -446,13 +446,6 @@ struct StageSettingsSurface: View {
     @AppStorage(SideDeckConfig.defaultsKey + ".stylePreset") private var sideDeckStylePreset = SideDeckStylePreset.graphite.rawValue
     @AppStorage(DesktopCanvasConfig.enabledKey) private var desktopBoxesEnabled = true
     @AppStorage("com.katikati.commandbar.hints") private var commandHints = true
-    @AppStorage(MusicSurfaceConfig.lockScreenCardKey) private var musicCard = false
-    @AppStorage(MusicSurfaceConfig.wallpaperEnabledKey) private var artworkEnabled = false
-    @AppStorage(MusicSurfaceConfig.wallpaperClassicKey) private var classicArtwork = true
-    @AppStorage(MusicSurfaceConfig.wallpaperAnimatedKey) private var animatedArtwork = false
-    @AppStorage(LockScreenPrefs.calendarEnabledKey) private var lockCalendar = false
-    @AppStorage(LockScreenPrefs.glanceEnabledKey) private var lockGlance = true
-    @AppStorage(WallpaperWidgetStore.configKey) private var lockClockData = Data()
     @State private var expanded = true
     @State private var sampleQuery = ""
 
@@ -538,31 +531,6 @@ struct StageSettingsSurface: View {
                     .frame(width: frame.width, height: frame.height)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 5))
                     .position(x: frame.midX, y: frame.midY)
-            case .lockScreenWidgets:
-                let clock = (try? JSONDecoder().decode(WallpaperWidgetConfig.self, from: lockClockData)) ?? .default
-                VStack(spacing: 5) {
-                    if clock.lockScreenClock {
-                        Text(verbatim: clock.uses24Hour ? "21:41" : "9:41")
-                            .font(.system(size: 20, weight: clock.style == .bold ? .black : .medium, design: .rounded))
-                        if clock.showsDate || clock.showsWeather {
-                            HStack {
-                                if clock.showsDate { Image(systemName: "calendar") }
-                                if clock.showsWeather { Image(systemName: "cloud.sun") }
-                            }
-                            .font(.caption2)
-                        }
-                    }
-                    sampleGrid(symbols: (musicCard ? ["music.note"] : []) + (lockCalendar ? ["calendar"] : [])
-                               + (lockGlance ? ["battery.75percent"] : []))
-                }
-                .padding(7).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            case .liveMusicWallpaper:
-                Image(systemName: artworkEnabled ? "music.note.house" : "photo")
-                    .font(.system(size: animatedArtwork && !classicArtwork ? 46 : 34))
-                    .padding(9)
-                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             default:
                 sampleGrid(symbols: desktopBoxesEnabled ? ["folder", "checklist", "note.text"] : ["photo"])
                     .padding(6).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))

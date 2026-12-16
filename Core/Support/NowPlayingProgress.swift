@@ -1,5 +1,7 @@
 import CoreGraphics
 import Foundation
+import CoreImage
+import SwiftUI
 
 // Phase 8b-6 — pure playback-progress maths for the Live Island's music surfaces.
 //
@@ -489,74 +491,14 @@ enum MusicScrubberStyle: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 }
 
-/// §5.7 — how the wallpaper paints the same theme full-bleed.
-enum MusicWallpaperStyle: String, CaseIterable, Codable, Sendable, Identifiable {
-    case atmosphericMesh
-    case fullBleedFade
-    case blurredAlbum
-    case adaptiveTint
-    case oledBlack
-    case crispLight
-    case heroArtwork
-
-    var id: String { rawValue }
-
-    var blurRadius: Double {
-        switch self {
-        case .atmosphericMesh: return 64
-        case .fullBleedFade: return 58
-        case .blurredAlbum: return 55
-        case .heroArtwork: return 42
-        case .adaptiveTint: return 30
-        case .oledBlack: return 24
-        case .crispLight: return 18
-        }
-    }
-
-    /// The two Atmospheric styles paint their own artwork treatment in the renderer.
-    var isAtmospheric: Bool { self == .atmosphericMesh || self == .fullBleedFade }
-
-    /// Crisp-art styles keep the artwork readable; the others are washes.
-    var keepsArtworkCrisp: Bool {
-        switch self {
-        case .oledBlack, .crispLight, .heroArtwork, .fullBleedFade: return true
-        case .blurredAlbum, .adaptiveTint, .atmosphericMesh: return false
-        }
-    }
-
-    var dim: Double {
-        switch self {
-        case .blurredAlbum: return 0
-        case .adaptiveTint: return 0.08
-        case .oledBlack: return 0.42
-        case .crispLight: return 0
-        case .heroArtwork: return 0.12
-        case .atmosphericMesh: return 0.16
-        case .fullBleedFade: return 0.10
-        }
-    }
-
-    var brighten: Double { self == .crispLight ? 0.10 : 0 }
-
-    var tintMix: Double {
-        switch self {
-        case .adaptiveTint: return 0.30
-        case .atmosphericMesh: return 0.24
-        default: return 0
-        }
-    }
-}
-
 /// A single shared style, optionally overridden per surface (§5.8).
 struct MusicSurfaceStyle: Equatable, Codable, Sendable {
     var theme: MusicSurfaceTheme
     var scrubber: MusicScrubberStyle
     var layout: MusicCardLayout
-    var wallpaperStyle: MusicWallpaperStyle
 
     /// Atmospheric (Full-Bleed) is the default on all four surfaces; every earlier style stays selectable.
-    static let standard = MusicSurfaceStyle(theme: .semiGlass, scrubber: .pill, layout: .full,
-                                            wallpaperStyle: .atmosphericMesh)
+    static let standard = MusicSurfaceStyle(theme: .semiGlass, scrubber: .pill, layout: .full)
 }
 
 struct MusicStyleSelection: Equatable, Codable, Sendable {
@@ -573,7 +515,6 @@ struct MusicStyleSelection: Equatable, Codable, Sendable {
     func theme(for surface: MusicSurface) -> MusicSurfaceTheme { style(for: surface).theme }
     func scrubber(for surface: MusicSurface) -> MusicScrubberStyle { style(for: surface).scrubber }
     func layout(for surface: MusicSurface) -> MusicCardLayout { style(for: surface).layout }
-    func wallpaperStyle(for surface: MusicSurface) -> MusicWallpaperStyle { style(for: surface).wallpaperStyle }
 
     mutating func set(_ style: MusicSurfaceStyle, for surface: MusicSurface) {
         guard !matchesAcrossSurfaces else { base = style; return }
@@ -1130,100 +1071,6 @@ enum MusicEdgeStash {
         }
     }
 }
-
-// MARK: - Wallpaper ownership
-
-/// Which feature is currently painting the desktop picture. Exactly one capture of the user's original is
-/// shared by all of them.
-enum WallpaperSource: String, CaseIterable, Sendable {
-    case weather
-    case music
-}
-
-/// The fix for a real corruption path: `WallpaperEngine` captures the original only when no capture
-/// exists and deletes it on restore, so a second writer used to make the *first* writer's next capture be
-/// album art. The lease captures once per chain and restores only when the last holder releases.
-struct WallpaperLease: Equatable, Sendable {
-    private(set) var holders: Set<WallpaperSource> = []
-    private(set) var isCaptured = false
-
-    var isEmpty: Bool { holders.isEmpty }
-
-    /// Returns true when the caller must capture the original now (first holder of a fresh chain).
-    mutating func acquire(_ source: WallpaperSource) -> Bool {
-        let needsCapture = holders.isEmpty && !isCaptured
-        holders.insert(source)
-        if needsCapture { isCaptured = true }
-        return needsCapture
-    }
-
-    /// Returns true when the caller must restore the original (last holder released).
-    mutating func release(_ source: WallpaperSource) -> Bool {
-        holders.remove(source)
-        guard holders.isEmpty, isCaptured else { return false }
-        isCaptured = false
-        return true
-    }
-
-    /// Adopt a capture left on disk by a previous run (crash recovery) without capturing again.
-    mutating func adoptCapture() {
-        isCaptured = true
-    }
-
-    /// Quit / "restore now": every holder drops and the capture is consumed.
-    @discardableResult
-    mutating func reset() -> Bool {
-        holders.removeAll()
-        guard isCaptured else { return false }
-        isCaptured = false
-        return true
-    }
-}
-
-/// Pure backup/restore machine for the lock-screen card's own wallpaper swaps, with a persisted
-/// `restorePending` marker so a crash mid-swap still restores on the next launch.
-struct LockScreenWallpaperBackup: Equatable, Codable, Sendable {
-    enum State: String, Codable, Sendable {
-        case idle
-        case held
-        case restorePending
-    }
-
-    private(set) var state: State = .idle
-    private(set) var originalURL: String?
-
-    var isHolding: Bool { state != .idle }
-
-    init() {}
-
-    /// Returns false when a capture is already held (never overwrite the user's real wallpaper).
-    mutating func capture(_ url: String) -> Bool {
-        guard state == .idle, !url.isEmpty else { return false }
-        originalURL = url
-        state = .held
-        return true
-    }
-
-    /// Called right before restoring, so a crash during the swap is still recoverable.
-    mutating func markRestorePending() {
-        guard state == .held else { return }
-        state = .restorePending
-    }
-
-    /// Consumes the pending original and returns to idle.
-    mutating func takeRestore() -> String? {
-        guard state != .idle, let url = originalURL else { return nil }
-        originalURL = nil
-        state = .idle
-        return url
-    }
-
-    mutating func cancel() {
-        originalURL = nil
-        state = .idle
-    }
-}
-
 
 // MARK: - Atmospheric (Full-Bleed) — ML-7 pure core
 
@@ -1968,5 +1815,169 @@ enum AudioSessionMerge {
                                      isPlaying: stream.isPlaying, lastActive: stamp))
         }
         return rows
+    }
+}
+
+enum MusicTimecode {
+    static func elapsed(_ seconds: TimeInterval) -> String {
+        let total = Int(max(0, seconds).rounded(.down))
+        return String(format: "%d:%02d", total / 60, total % 60)
+    }
+
+    static func remaining(elapsed: TimeInterval, duration: TimeInterval?) -> String {
+        guard let duration, duration.isFinite, duration > 0 else { return "--:--" }
+        let left = Int(max(0, duration - max(0, elapsed)).rounded(.up))
+        return "-" + String(format: "%d:%02d", left / 60, left % 60)
+    }
+}
+
+/// Scrubbable progress with `1:52` / `-1:52` labels. Dragging seeks optimistically through the service.
+/// `MusicScrubberStyle` changes only what is drawn — the gesture, labels and seek path are identical.
+struct MusicScrubControl: View {
+    let state: NowPlayingState
+    var tint: Color
+    var style: MusicScrubberStyle = .slim
+    var labelColor: Color = .white
+    let onSeek: (TimeInterval) -> Void
+
+    @State private var dragFraction: Double?
+
+    private func progress(at now: Date) -> Double {
+        if let dragFraction { return dragFraction }
+        guard let duration = state.duration, duration > 0 else { return 0 }
+        return NowPlayingProgress.fraction(at: now, elapsed: state.elapsed, asOf: state.elapsedAsOf,
+                                           rate: state.rate, duration: duration) ?? 0
+    }
+
+    private func elapsed(at now: Date) -> TimeInterval {
+        guard let duration = state.duration, duration > 0 else { return state.elapsed ?? 0 }
+        return progress(at: now) * duration
+    }
+
+    var body: some View {
+        // Half-second ticks only while playing; a paused card schedules nothing.
+        TimelineView(.animation(minimumInterval: 0.5, paused: !state.isPlaying || dragFraction != nil)) { context in
+            content(now: context.date)
+        }
+    }
+
+    private func content(now: Date) -> some View {
+        let progress = progress(at: now)
+        let elapsed = elapsed(at: now)
+        return VStack(spacing: 4) {
+            GeometryReader { proxy in
+                let width = max(proxy.size.width, 1)
+                ZStack(alignment: .leading) {
+                    track(progress: progress, width: width)
+                }
+                .frame(maxHeight: .infinity, alignment: .center)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            dragFraction = min(max(Double(value.location.x / width), 0), 1)
+                        }
+                        .onEnded { _ in
+                            guard let fraction = dragFraction, let duration = state.duration, duration > 0 else {
+                                dragFraction = nil
+                                return
+                            }
+                            onSeek(fraction * duration)
+                            dragFraction = nil
+                        }
+                )
+                .accessibilityLabel(Text("Playback Position"))
+            }
+            .frame(height: 14)
+
+            if style != .waveform {
+                HStack {
+                    Text(verbatim: MusicTimecode.elapsed(elapsed))
+                    Spacer(minLength: 0)
+                    Text(verbatim: MusicTimecode.remaining(elapsed: elapsed, duration: state.duration))
+                }
+                .font(.system(size: 10, weight: .medium, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(labelColor.opacity(0.55))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func track(progress: Double, width: CGFloat) -> some View {
+        switch style {
+        case .pill:
+            ZStack(alignment: .leading) {
+                Capsule().fill(labelColor.opacity(0.22)).frame(height: 5)
+                Capsule().fill(tint).frame(width: CGFloat(progress) * width, height: 5)
+                Circle().fill(labelColor)
+                    .frame(width: 11, height: 11)
+                    .offset(x: max(0, min(width - 11, CGFloat(progress) * width - 5.5)))
+            }
+        case .slim:
+            ZStack(alignment: .leading) {
+                Capsule().fill(labelColor.opacity(0.18)).frame(height: 3)
+                Capsule().fill(tint).frame(width: CGFloat(progress) * width, height: 3)
+                Circle().fill(labelColor)
+                    .frame(width: 9, height: 9)
+                    .offset(x: max(0, min(width - 9, CGFloat(progress) * width - 4.5)))
+            }
+        case .dotted:
+            let count = style.barCount
+            HStack(spacing: 2) {
+                ForEach(0..<count, id: \.self) { index in
+                    Capsule()
+                        .fill(Double(index) / Double(count) <= progress ? tint : labelColor.opacity(0.16))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 4)
+                }
+            }
+        case .waveform:
+            // Seeded heights: the same track draws the same shape on every surface and every launch.
+            let heights = style.heights(title: state.title, artist: state.artist)
+            HStack(alignment: .center, spacing: 1.5) {
+                ForEach(heights.indices, id: \.self) { index in
+                    Capsule()
+                        .fill(Double(index) / Double(max(heights.count, 1)) <= progress
+                              ? tint : labelColor.opacity(0.16))
+                        .frame(width: 2, height: max(3, heights[index] * 12))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// §5.7 — one CoreImage downsample per artwork hash, then the pure `MusicArtworkPalette` maths. Cached so a
+/// card, the lock screen and the wallpaper all read the same accent without recomputing anything.
+final class MusicArtworkPaletteCache {
+    static let shared = MusicArtworkPaletteCache()
+
+    private let lock = NSLock()
+    private static let ciContext = CIContext(options: [.useSoftwareRenderer: false])
+    private var cache: [Int: MusicArtworkPalette] = [:]
+
+    func palette(for data: Data?) -> MusicArtworkPalette {
+        guard let data, !data.isEmpty else { return .fallback }
+        let key = MusicArtworkSignature.of(data)
+        if let cached = lock.withLock({ cache[key] }) { return cached }
+        let palette = Self.extract(data) ?? .fallback
+        lock.withLock {
+            if cache.count >= 24 { cache.removeAll(keepingCapacity: true) }
+            cache[key] = palette
+        }
+        return palette
+    }
+
+    private static func extract(_ data: Data) -> MusicArtworkPalette? {
+        guard let source = CIImage(data: data), source.extent.width > 1, source.extent.height > 1 else { return nil }
+        let side: CGFloat = 24
+        let scale = side / max(source.extent.width, source.extent.height)
+        let small = source.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+        let bounds = CGRect(x: 0, y: 0, width: side, height: side)
+        var pixels = [UInt8](repeating: 0, count: Int(side * side) * 4)
+        ciContext.render(small, toBitmap: &pixels, rowBytes: Int(side) * 4, bounds: bounds,
+                         format: .RGBA8, colorSpace: CGColorSpaceCreateDeviceRGB())
+        return MusicArtworkPalette(pixels: pixels)
     }
 }

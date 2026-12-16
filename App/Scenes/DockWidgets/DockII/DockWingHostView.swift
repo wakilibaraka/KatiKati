@@ -789,8 +789,8 @@ struct DockStorageGlanceChipView: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.white.opacity(0.75))
             Text(verbatim: downloads.aggregateDownloadBps > 0
-                 ? "\(DesktopStorageGlanceBoxView.bytes(downloads.aggregateDownloadBps))/s"
-                 : DesktopStorageGlanceBoxView.bytes(DesktopStorageGlanceBoxView.freeBytes))
+                 ? "\(DesktopStorageMetrics.bytes(downloads.aggregateDownloadBps))/s"
+                 : DesktopStorageMetrics.bytes(DesktopStorageMetrics.freeBytes))
                 .font(.system(size: 12, weight: .semibold))
                 .monospacedDigit()
                 .lineLimit(1)
@@ -885,5 +885,17 @@ struct DockClipboardChipView: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 9)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+}
+
+enum DesktopStorageMetrics {
+    static var freeBytes: Int64 {
+        let url = URL(fileURLWithPath: NSHomeDirectory())
+        let values = try? url.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        return values?.volumeAvailableCapacityForImportantUsage ?? 0
+    }
+
+    static func bytes(_ value: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: value, countStyle: .file)
     }
 }

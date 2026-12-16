@@ -888,7 +888,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.controlCenterSurfaceDidChange() }
         }
-        MusicSurfaceConfig.ensureWallpaperDefaultMigrated()
         _ = DesktopPerformanceStore.shared
         WebDAVBackupService.shared.startScheduler()
 
@@ -1344,7 +1343,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         WindowStashService.shared.restoreAll()
         // Give the system Dock back as the user had it before KatiKati hid it (next launch re-hides it).
         nativeDockPreferencesService.restoreOriginal()
-        WallpaperEngine.shared.restoreForQuit()
         DisplayBrightness.shared.restoreAll()   // MD-5: never leave a display gamma-dimmed
         SystemResizeCursor.shared.reset()   // never leave the ▲▼ or a hidden pointer behind us
         SystemCursorHider.shared.show()

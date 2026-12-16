@@ -1209,3 +1209,8 @@ final class MusicMenuBarLyricsBridge {
     }
 }
 
+/// One shared system-wide now-playing reader for every music surface (created on first use).
+@MainActor
+enum DesktopWidgetServices {
+    static let nowPlaying = NowPlayingService.shared
+}

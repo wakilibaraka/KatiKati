@@ -6,7 +6,6 @@ enum SettingsTab: String, CaseIterable {
     case general
     case menuBar
     case appearance
-    case wallpaper
     case dockItems
     case appIcons
     case shelf
@@ -46,8 +45,6 @@ enum SettingsTab: String, CaseIterable {
     case maximize
     case dockWindows
     case displaysSpaces
-    case lockScreenWidgets
-    case liveMusicWallpaper
     case labs
 
     init?(rawValue: String) {
@@ -69,7 +66,6 @@ enum SettingsTab: String, CaseIterable {
         case .general: return String(localized: "General & Language")
         case .menuBar: return String(localized: "Menu Bar & Thaw")
         case .appearance: return String(localized: "Appearance & Themes")
-        case .wallpaper: return String(localized: "Wallpaper")
         case .dockItems: return String(localized: "Dock Layout")
         case .appIcons: return String(localized: "Apps, Folders & Groups")
         case .shelf: return String(localized: "Shelf")
@@ -107,8 +103,6 @@ enum SettingsTab: String, CaseIterable {
         case .maximize: return String(localized: "Maximize & Green Button")
         case .dockWindows: return String(localized: "Dock Windows & Hover Previews")
         case .displaysSpaces: return String(localized: "Displays & Spaces")
-        case .lockScreenWidgets: return String(localized: "Lock Screen Widgets")
-        case .liveMusicWallpaper: return String(localized: "Live Music Wallpaper")
         case .labs: return String(localized: "Private-API & Beta Labs")
         }
     }
@@ -118,11 +112,10 @@ enum SettingsTab: String, CaseIterable {
     var subtitle: String {
         switch self {
         case .general, .menuBar, .windowManagement, .experimental, .permissions, .backupSync,
-             .iconStudio, .maximize, .dockWindows, .displaysSpaces, .lockScreenWidgets,
-             .liveMusicWallpaper, .labs, .smartHome: return ""
+             .iconStudio, .maximize, .dockWindows, .displaysSpaces,
+             .labs, .smartHome: return ""
         case .statusAudioDrives: return String(localized: "System metrics, drive capacity, and status items.")
         case .appearance: return String(localized: "Themes, icons, and bar layout.")
-        case .wallpaper: return String(localized: "Dynamic scenes, daylight and weather, and the dock accent.")
         case .dockItems: return String(localized: "Dock position, modular slots, detached capsule, utilities, and flanking wings.")
         case .appIcons: return String(localized: "Instance presets, spacing, dynamic resizing, app groups, and hover feedback.")
         case .shelf: return String(localized: "Floating card stack, shake-to-shelf, Notch File Tray, and space pinning.")
@@ -158,7 +151,6 @@ enum SettingsTab: String, CaseIterable {
         case .general: return "gearshape"
         case .menuBar: return "menubar.rectangle"
         case .appearance: return "paintpalette"
-        case .wallpaper: return "sparkles.rectangle.stack"
         case .dockItems: return "dock.rectangle"
         case .appIcons: return "app.badge"
         case .shelf: return "tray.and.arrow.down"
@@ -196,8 +188,6 @@ enum SettingsTab: String, CaseIterable {
         case .maximize: return "arrow.up.left.and.arrow.down.right"
         case .dockWindows: return "macwindow.on.rectangle"
         case .displaysSpaces: return "display.2"
-        case .lockScreenWidgets: return "lock"
-        case .liveMusicWallpaper: return "music.note.house"
         case .labs: return "testtube.2"
         }
     }
@@ -208,7 +198,6 @@ enum SettingsTab: String, CaseIterable {
         case .general: return (0.56, 0.56, 0.58)
         case .menuBar: return (0.15, 0.65, 0.95)
         case .appearance: return (0.96, 0.33, 0.50)
-        case .wallpaper: return (0.34, 0.50, 0.86)
         case .dockItems: return (0.72, 0.52, 0.20)
         case .appIcons: return (0.92, 0.48, 0.15)
         case .shelf: return (0.48, 0.36, 0.88)
@@ -243,7 +232,7 @@ enum SettingsTab: String, CaseIterable {
         case .statusAudioDrives: return Self.menuBar.hue
         case .iconStudio: return Self.appIcons.hue
         case .maximize, .dockWindows, .displaysSpaces: return Self.windowManagement.hue
-        case .lockScreenWidgets, .liveMusicWallpaper, .labs: return Self.experimental.hue
+        case .labs: return Self.experimental.hue
         }
     }
 
@@ -253,7 +242,6 @@ enum SettingsTab: String, CaseIterable {
         case .general: return "general launch login language updates about reset"
         case .menuBar: return "menu bar thaw notch clearance lanes sections groups profiles cpu memory gpu storage battery network disk drives"
         case .appearance: return "theme layout mode position bar height spacing icons dark light colour accent"
-        case .wallpaper: return "wallpaper dynamic time solar daylight weather terrain city countryside mountains coast gradient mesh accent scene"
         case .dockItems: return "dock layout position slots detached capsule utilities background activity wings battery peripherals telemetry ram network disk floating stack"
         case .appIcons: return "app icons hover presets spacing dynamic resizing groups keep in dock"
         case .shelf: return "shelf file tray notch card stack shake storage expire unpinned system dock spaces"
@@ -291,8 +279,6 @@ enum SettingsTab: String, CaseIterable {
         case .maximize: return "maximize maximise zoom green button full screen fullscreen exceptions"
         case .dockWindows: return "hover previews peek thumbnails chips desktop window box delay"
         case .displaysSpaces: return "display displays monitor spaces workspace profiles cap overflow"
-        case .lockScreenWidgets: return "lock screen locksreen lockscreen music clock"
-        case .liveMusicWallpaper: return "album art music wallpaper animated artwork"
         case .labs: return "experimental beta labs private api skylight gesture pinch sensor"
         }
     }
@@ -342,7 +328,7 @@ enum SettingsGroup: String, CaseIterable, Identifiable {
 }
 
 enum SettingsPageSection: String {
-    case startup, language, icon, hub, menu, layout, items, profiles, themes, desktop, wallpaper
+    case startup, language, icon, hub, menu, layout, items, profiles, themes, desktop
     case widgets, displays, search, performance, music, accent, alerts, history, status, names, framing, colors, actions
     case groups, feedback, placement, shortcuts
 
@@ -358,7 +344,6 @@ enum SettingsPageSection: String {
         case .profiles: String(localized: "Dock Profiles")
         case .themes: String(localized: "Theme")
         case .desktop: String(localized: "Desktop")
-        case .wallpaper: String(localized: "Wallpaper")
         case .widgets: String(localized: "Widgets")
         case .displays: String(localized: "Displays")
         case .search: String(localized: "Search")

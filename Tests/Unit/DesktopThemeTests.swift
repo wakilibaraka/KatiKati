@@ -61,7 +61,7 @@ final class DesktopThemeTests: XCTestCase {
             accentHex: "#8B5CF6",
             textTreatment: .highContrast,
             iconBadge: .emoji("🎨"),
-            background: .panorama,
+            background: .tint(hex: "#3B82F6", opacity: 0.28),
             cornerRadiusOverride: 22
         )
         let item = DesktopWidgetItem(title: "Studio", appearance: customAppearance)
@@ -74,11 +74,6 @@ final class DesktopThemeTests: XCTestCase {
         XCTAssertEqual(reloadedStore.items.first?.appearance, customAppearance)
 
         defaults.set(DesktopBoxMaterialStyle.solidCard.rawValue, forKey: DesktopCanvasConfig.materialStyleKey)
-        defaults.set(true, forKey: DesktopCanvasConfig.panoramaEnabledKey)
-        defaults.set("/tmp/panorama.png", forKey: DesktopCanvasConfig.panoramaImagePathKey)
-        defaults.set(0.42, forKey: DesktopCanvasConfig.panoramaOpacityKey)
-        defaults.set(6.0, forKey: DesktopCanvasConfig.panoramaBlurKey)
-        defaults.set(DesktopPanoramaScaleMode.aspectFit.rawValue, forKey: DesktopCanvasConfig.panoramaScaleModeKey)
         let expectedTheme = DesktopCanvasThemeState.load(defaults: defaults)
 
         let service = SettingsBackupService(
@@ -90,11 +85,6 @@ final class DesktopThemeTests: XCTestCase {
         let backup = service.makeBackup(categories: [.settingsAndShortcuts])
         for key in [
             DesktopCanvasConfig.materialStyleKey,
-            DesktopCanvasConfig.panoramaEnabledKey,
-            DesktopCanvasConfig.panoramaImagePathKey,
-            DesktopCanvasConfig.panoramaOpacityKey,
-            DesktopCanvasConfig.panoramaBlurKey,
-            DesktopCanvasConfig.panoramaScaleModeKey,
         ] {
             XCTAssertNotNil(backup.defaults[key], "Missing Phase 62 key \(key) in backup defaults")
         }

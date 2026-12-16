@@ -226,16 +226,12 @@ enum DebugSwitch: String, CaseIterable, Sendable {
     case liveEvents = "DOCK_LIVE_EVENTS"
 
     /// Phase 10b live-check aid: force the wallpaper's sun phase / sky, `phase` or `phase:sky` (e.g. `dusk:rain`).
-    /// Value switch; parsed by `WallpaperDebugOverride`. Unset in normal use.
-    case wallpaperPhase = "DOCK_WALLPAPER_PHASE"
+    /// Retired value switch kept for raw storage compatibility. Unset in normal use.
     /// Small Animation live check: `pause` forces the overlay off without touching the user setting.
-    case wallpaperAnimate = "DOCK_WALLPAPER_ANIMATE"
     /// Small Animation live check: `on` / `off` pins the overlay regardless of the user setting, Reduce Motion,
     /// Low Power, a locked screen or a covered desktop. Unset in normal use.
-    case wallpaperOverlay = "DOCK_WALLPAPER_OVERLAY"
 
     /// 交接第二阶段：本机强制把四个界面交给 Wijeti，用于现场验证，不改任何已保存的开关。
-    case surfacesDelegated = "DOCK_SURFACES_DELEGATED"
 
     /// Phase 32d, packed (owner 2026-10-16): the dock app icons' frame, `circle` or unset for the
     /// squircle every icon wears today. Value switch; read once by `DockIconShape.packed`.
@@ -302,7 +298,7 @@ enum DebugSwitch: String, CaseIterable, Sendable {
              .hoverTrace, .edgehoverTrace, .stripWheelTrace, .chipAnimTrace, .labelProbe,
              .spaceIntentTrace, .scrollReverserTrace, .windowLiftTrace, .minimizeAppFallback,
              .devSkipPermissions, .welcomeGuide, .welcomeGuideNoPrompts, .edgeBars, .edgeFan,
-             .keyGuardTrace, .keyGuardOff, .surfacesDelegated, .storageScanDemo:
+             .keyGuardTrace, .keyGuardOff,  .storageScanDemo:
             return .trace
         case .reconcileAxTimeoutMs, .seedAxTimeoutMs, .dragFlightMs, .labelAnim, .inventoryLog,
              .panelLevel, .panelMaterial, .panelSaturation, .panelThickness,
@@ -311,7 +307,7 @@ enum DebugSwitch: String, CaseIterable, Sendable {
              .liquidGlassBorderCut, .liquidGlassBorderSpread, .liquidGlassBorderWidth, .liquidGlassBorderInner,
              .liquidGlassBackgroundOpacity, .liquidGlassWindowBlur, .liquidGlassContentInset,
              .liquidGlassSystemVariant, .stackPopupSnapshot, .stackPopupMode, .stackPopupTheme,
-             .chipFramesOut, .funNotchSnapshot, .expandedMediaSnapshot, .notchStayOpen, .funNotchContext, .funNotchPage, .funNotchDialDemo, .dockTheme, .wallpaperPhase, .wallpaperAnimate, .wallpaperOverlay, .dockIconFrame, .openSettings,
+             .chipFramesOut, .funNotchSnapshot, .expandedMediaSnapshot, .notchStayOpen, .funNotchContext, .funNotchPage, .funNotchDialDemo, .dockTheme,    .dockIconFrame, .openSettings,
              .openDeck, .openNotchPage,
              .powerNotificationDemo, .settingsPageHeight, .cheatSheetCheck, .permissionProbe,
              .welcomeStep:

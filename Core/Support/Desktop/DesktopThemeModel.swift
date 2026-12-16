@@ -23,11 +23,6 @@ enum DesktopBoxTextTreatment: String, Codable, CaseIterable, Sendable {
     case monospaced
 }
 
-enum DesktopPanoramaScaleMode: String, Codable, CaseIterable, Sendable {
-    case aspectFill
-    case aspectFit
-}
-
 /// Pure hex color parser/normalizer supporting `#RGB`, `#RRGGBB`, or bare hex strings.
 enum DesktopHexColor {
     static func parse(_ raw: String) -> (r: Double, g: Double, b: Double)? {
@@ -112,7 +107,6 @@ enum DesktopBoxBackground: Codable, Equatable, Sendable {
     case materialOnly
     case tint(hex: String, opacity: Double)
     case image(path: String, opacity: Double, blurRadius: Double)
-    case panorama
 
     private enum CodingKeys: String, CodingKey { case type, hex, path, opacity, blurRadius }
 
@@ -130,8 +124,6 @@ enum DesktopBoxBackground: Codable, Equatable, Sendable {
             let opacity = Self.clampedOpacity(try c.decodeIfPresent(Double.self, forKey: .opacity) ?? 0.7)
             let blur = Self.clampedBlur(try c.decodeIfPresent(Double.self, forKey: .blurRadius) ?? 0)
             self = path.isEmpty ? .materialOnly : .image(path: path, opacity: opacity, blurRadius: blur)
-        case "panorama":
-            self = .panorama
         default:
             self = .materialOnly
         }
@@ -151,8 +143,6 @@ enum DesktopBoxBackground: Codable, Equatable, Sendable {
             try c.encode(path, forKey: .path)
             try c.encode(Self.clampedOpacity(opacity), forKey: .opacity)
             try c.encode(Self.clampedBlur(blurRadius), forKey: .blurRadius)
-        case .panorama:
-            try c.encode("panorama", forKey: .type)
         }
     }
 
@@ -235,26 +225,12 @@ struct DesktopWidgetAppearance: Codable, Equatable, Sendable {
 
 struct DesktopCanvasThemeState: Equatable, Sendable {
     var materialStyle: DesktopBoxMaterialStyle = .inheritDock
-    var panoramaEnabled: Bool = false
-    var panoramaImagePath: String?
-    var panoramaOpacity: Double = DesktopCanvasConfig.defaultPanoramaOpacity
-    var panoramaBlur: Double = DesktopCanvasConfig.defaultPanoramaBlur
-    var panoramaScaleMode: DesktopPanoramaScaleMode = .aspectFill
 
     nonisolated static func load(defaults: UserDefaults = .standard) -> DesktopCanvasThemeState {
         let rawMaterial = defaults.string(forKey: DesktopCanvasConfig.materialStyleKey) ?? ""
-        let rawScale = defaults.string(forKey: DesktopCanvasConfig.panoramaScaleModeKey) ?? ""
-        let opacity = defaults.object(forKey: DesktopCanvasConfig.panoramaOpacityKey) as? Double
-            ?? DesktopCanvasConfig.defaultPanoramaOpacity
-        let blur = defaults.object(forKey: DesktopCanvasConfig.panoramaBlurKey) as? Double
-            ?? DesktopCanvasConfig.defaultPanoramaBlur
         return DesktopCanvasThemeState(
-            materialStyle: DesktopBoxMaterialStyle(rawValue: rawMaterial) ?? .inheritDock,
-            panoramaEnabled: defaults.bool(forKey: DesktopCanvasConfig.panoramaEnabledKey),
-            panoramaImagePath: defaults.string(forKey: DesktopCanvasConfig.panoramaImagePathKey),
-            panoramaOpacity: DesktopBoxBackground.clampedOpacity(opacity),
-            panoramaBlur: DesktopBoxBackground.clampedBlur(blur),
-            panoramaScaleMode: DesktopPanoramaScaleMode(rawValue: rawScale) ?? .aspectFill
+            materialStyle: DesktopBoxMaterialStyle(rawValue: rawMaterial) ?? .inheritDock
         )
     }
+
 }

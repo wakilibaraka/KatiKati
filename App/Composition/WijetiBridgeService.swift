@@ -13,7 +13,6 @@ final class WijetiBridgeService {
 
     private let paths = BridgePaths.standard()
     private let defaults = UserDefaults.standard
-    private(set) var handoff: WallpaperHandoffCoordinator
     private(set) var lastPublishedAt: Date?
 
     /// Where Dock II is, per display. Injected by `AppDelegate` because the panels live there;
@@ -28,10 +27,7 @@ final class WijetiBridgeService {
     /// The weather city and units KatiKati is showing, so Wijeti fetches the same place itself.
     var weatherPreferenceProvider: (() -> WeatherPreferenceSync?)?
 
-    private init() {
-        let stored = BridgeFile(url: paths.katiKatiState).read(KatiKatiBridgeState.self)?.wallpaperHandoff
-        handoff = WallpaperHandoffCoordinator(handoff: stored ?? WallpaperHandoff())
-    }
+    private init() {}
 
     // MARK: - Identity
 
@@ -89,55 +85,11 @@ final class WijetiBridgeService {
         wijetiState?.isScreenLocked ?? false
     }
 
-    // MARK: - Wallpaper hand-off
-
-    /// Restore, then publish. Called from `WallpaperEngine.start()` when the wallpaper is delegated.
-    func releaseWallpaper(from engine: WallpaperEngine) {
-        let now = Date().timeIntervalSince1970
-        guard handoff.beginRelease(at: now) else { return }
-        engine.restoreNow()
-        let urls = Self.desktopPictureURLsByDisplayUUID()
-        guard handoff.released(urls: urls, at: now) else { return }
-        publish()
-        NSLog("bridge: wallpaper released to Wijeti (%d display(s))", urls.count)
-    }
-
-    /// Wijeti claimed the surface: strip everything KatiKati was painting over the desktop too.
-    @discardableResult
-    func markWallpaperOwned() -> Bool {
-        guard handoff.markOwned(at: Date().timeIntervalSince1970) else { return false }
-        publish()
-        return true
-    }
-
-    /// Taking the surface back. The originals captured at release are put back here, before the
-    /// engine paints again — otherwise its first capture would record a Wijeti-painted frame as
-    /// the user's own wallpaper.
-    func reclaimWallpaper(from engine: WallpaperEngine) {
-        let now = Date().timeIntervalSince1970
-        guard handoff.beginReclaim(at: now) else {
-            engine.resumeAfterReclaim()
-            return
-        }
-        for (uuid, raw) in handoff.handoff.originalURLsByDisplayUUID {
-            guard let url = URL(string: raw) else { continue }
-            for screen in NSScreen.screens where Self.displayUUID(for: screen) == uuid {
-                try? NSWorkspace.shared.setDesktopImageURL(url, for: screen, options: [:])
-            }
-        }
-        handoff.finishReclaim(at: now)
-        publish()
-        engine.resumeAfterReclaim()
-        NSLog("bridge: wallpaper reclaimed from Wijeti (%d display(s) restored)",
-              handoff.displaysAwaitingRestore.count)
-    }
-
     // MARK: - Live shared data
 
     /// Publishes once and observes delegation. No polling timer and no calendar retain: each app
     /// now fetches its own weather, media and calendar feeds.
     func startSharedDataFeed() {
-        observeDelegation()
         publishLive()
     }
 
@@ -200,45 +152,8 @@ final class WijetiBridgeService {
     }
 
     func publishLive() {
-        let detail = Self.lockScreenDetail()
-        let enabled = false
         publish(sharedData: liveSharedData(),
-                lockScreen: LockScreenState(enabled: enabled, detail: detail))
-    }
-
-    static func lockScreenDetail() -> LockScreenDetail {
-        let raw = UserDefaults.standard.string(forKey: LockScreenPrefs.calendarDetailKey) ?? ""
-        let mode = LockScreenPrefs.detailMode(from: raw)
-        return LockScreenDetail(rawValue: mode.rawValue) ?? .busyOnly
-    }
-
-    // MARK: - Delegation changes
-
-    private var delegationObserver: NSObjectProtocol?
-
-    func observeDelegation() {
-        guard delegationObserver == nil else { return }
-        delegationObserver = NotificationCenter.default.addObserver(
-            forName: .surfaceDelegationChanged, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.reconcileDelegation() }
-        }
-    }
-
-    /// The one place that answers "who renders this surface now?". Cells, panels and cards are
-    /// stopped and started here rather than in each settings row.
-    func reconcileDelegation() {
-        guard !CanvasOwnership.wijetiOwnsCanvas else {
-            publishLive()
-            return
-        }
-        if SurfaceDelegation.isDelegated(.wallpaper) {
-            releaseWallpaper(from: WallpaperEngine.shared)
-        } else {
-            reclaimWallpaper(from: WallpaperEngine.shared)
-        }
-
-        publishLive()
+                lockScreen: LockScreenState(enabled: false, detail: .busyOnly))
     }
 
     // MARK: - Publishing
@@ -252,8 +167,8 @@ final class WijetiBridgeService {
         let lock = lockScreen ?? LockScreenState(enabled: false, detail: .busyOnly)
         let state = KatiKatiBridgeState(
             peer: peer,
-            delegatedSurfaces: SurfaceDelegation.bridgeSurfaces(defaults: defaults),
-            wallpaperHandoff: handoff.handoff,
+            delegatedSurfaces: [.wallpaper, .desktopWidgets, .lockScreen],
+            wallpaperHandoff: WallpaperHandoff(phase: .ownedByWijeti),
             sharedData: sharedData.redacted(for: lock.detail),
             lockScreen: lock,
             dockBands: dockBandsForPlacement(),

@@ -524,3 +524,23 @@ struct DockUtilityPulse: View {
             .accessibilityHidden(true)
     }
 }
+
+enum WordOfTheDayWidget {
+    typealias Today = (word: String, entry: DictionaryEntry?)
+
+    private static var cachedKey: Int?
+    private static var cachedWord = ""
+    private static var cachedEntry: DictionaryEntry?
+
+    static func today(_ date: Date = Date()) -> Today {
+        let key = Calendar.current.ordinality(of: .day, in: .era, for: date) ?? 0
+        let word = WordOfTheDay.word(on: date)
+        if cachedKey == key, cachedWord.caseInsensitiveCompare(word) == .orderedSame {
+            return (word, cachedEntry)
+        }
+        cachedEntry = DictionaryEntry.parse(headword: word, payload: DictionaryService.define(word))
+        cachedKey = key
+        cachedWord = word
+        return (word, cachedEntry)
+    }
+}

@@ -107,3 +107,45 @@ struct TasksFlyoutView: View {
         .font(.system(size: 10, weight: .semibold)).foregroundColor(state == .overdue ? .red : env.secondary)
     }
 }
+
+struct TaskFolderPicker: View {
+    let item: TaskItem
+    let tasks: TasksController
+
+    var body: some View {
+        Button("Attach Folder…") {
+            let panel = NSOpenPanel()
+            panel.canChooseDirectories = true
+            panel.canChooseFiles = false
+            panel.allowsMultipleSelection = true
+            panel.begin { response in
+                if response == .OK { tasks.attachFolders(panel.urls, to: item.id) }
+            }
+        }
+    }
+}
+
+extension View {
+    func taskFolderAttachments(_ item: TaskItem, tasks: TasksController) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            self
+            ForEach(item.folderPaths, id: \.self) { path in
+                let url = URL(fileURLWithPath: path, isDirectory: true)
+                let name = FileManager.default.displayName(atPath: path)
+                Button {
+                    if !NSWorkspace.shared.open(url) { NSSound.beep() }
+                } label: {
+                    Label(name, systemImage: "folder").lineLimit(1)
+                }
+                .buttonStyle(.plain)
+                .font(.caption)
+                .onDrag { FileDragItemProvider.make(for: url) }
+                .contextMenu {
+                    Button("Detach Folder") { tasks.detachFolder(path, from: item.id) }
+                }
+            }
+        }
+        .contentShape(Rectangle())
+        .dropDestination(for: URL.self) { urls, _ in tasks.attachFolders(urls, to: item.id) }
+    }
+}
