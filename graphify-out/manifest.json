@@ -258,9 +258,9 @@
     "semantic_hash": "dcb577c924888cb7f03ed42e7bb0eac5"
   },
   "App/Composition/LiveActivityFeed.swift": {
-    "mtime": 1797396548.834929,
-    "seen": 1797398524.688162,
-    "ast_hash": "1368394dee5395ece6ffa6ed2a430b2d",
+    "mtime": 1797406048.7904358,
+    "seen": 1797406865.877453,
+    "ast_hash": "e52568b6bb6afbf349d6df11e65e7850",
     "semantic_hash": ""
   },
   "App/Composition/LiveEventBannerPoster.swift": {
@@ -450,9 +450,9 @@
     "semantic_hash": "904215081c1a07c1ab8bc2266e62424c"
   },
   "App/Composition/WeatherService.swift": {
-    "mtime": 1796323072.0486765,
-    "seen": 1796324528.63419,
-    "ast_hash": "d3bb3cb61ac0790c7cc6aa74d68f67e2",
+    "mtime": 1797406090.6425693,
+    "seen": 1797406865.877505,
+    "ast_hash": "5a71d7f66187bcbf8de95a3cab543ec6",
     "semantic_hash": ""
   },
   "App/Composition/WindowLayoutRestoreController.swift": {
@@ -534,9 +534,9 @@
     "semantic_hash": "2df84f954829fa620b6c623e814b102a"
   },
   "App/Entry/NotchPanelController.swift": {
-    "mtime": 1797387968.3433762,
-    "seen": 1797387993.564041,
-    "ast_hash": "af245d35a4128940be124b2dd4721762",
+    "mtime": 1797406048.7916467,
+    "seen": 1797406865.877528,
+    "ast_hash": "97fcf32f3d8e6755bf5799065036bd36",
     "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+ChipPanel.swift": {
@@ -2898,9 +2898,9 @@
     "semantic_hash": "bab520b736a2e8c7e700c951e69de7f6"
   },
   "Platform/SystemMonitor/SystemMonitorController.swift": {
-    "mtime": 1797396549.5114279,
-    "seen": 1797398524.6887848,
-    "ast_hash": "9b18afaca049335d950d512ad5eb13f3",
+    "mtime": 1797406048.7908592,
+    "seen": 1797406865.878166,
+    "ast_hash": "3f61a4924de5034ea0fe1a9a25516c04",
     "semantic_hash": ""
   },
   "Platform/SystemMonitor/SystemMonitorSampler.swift": {
@@ -7055,9 +7055,9 @@
     "semantic_hash": "54c8748118e5357c57fd85a1ef8a20b0"
   },
   "App/Composition/WindowDrawerController.swift": {
-    "mtime": 1797388744.2811763,
-    "seen": 1797390021.786658,
-    "ast_hash": "ec3f41768d64dad9fba0376d5a4f267d",
+    "mtime": 1797406048.7924984,
+    "seen": 1797406865.877509,
+    "ast_hash": "ba12b30989be25738e63cdb3ab5e4fa3",
     "semantic_hash": ""
   },
   "App/Composition/WindowStripController.swift": {
@@ -9587,9 +9587,9 @@
     "semantic_hash": "53b1f88baee693fe39d36ea4ada6d22f"
   },
   "App/Composition/WijetiBridgeService.swift": {
-    "mtime": 1797397255.2642968,
-    "seen": 1797398524.6882071,
-    "ast_hash": "33281ae6655cdd6d4f15f94f546d925e",
+    "mtime": 1797406064.8426304,
+    "seen": 1797406865.877506,
+    "ast_hash": "314e4e5d562c1495e7fe54cd249544b1",
     "semantic_hash": ""
   },
   "App/Composition/WijetiWidgetInstaller.swift": {
@@ -9599,9 +9599,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/WijetiHandoffSettingsBlock.swift": {
-    "mtime": 1797391128.2040498,
-    "seen": 1797391542.093044,
-    "ast_hash": "d383fa7fdd2fd13c1b9505edf6aec5cc",
+    "mtime": 1797406064.8424346,
+    "seen": 1797406865.877762,
+    "ast_hash": "14ba36ff6a47d84518a6a0a69e367745",
     "semantic_hash": ""
   },
   "App/Scenes/WijetiPresetSettingsBlock.swift": {
@@ -9629,9 +9629,9 @@
     "semantic_hash": "74eecc30e5964d8ff397e3f3576492b4"
   },
   "Tests/Unit/WijetiBridgeTests.swift": {
-    "mtime": 1797388765.6806376,
-    "seen": 1797390021.7888389,
-    "ast_hash": "ce77b11d21c131bb48dae7b4cf59bdd3",
+    "mtime": 1797406227.1790757,
+    "seen": 1797406865.87852,
+    "ast_hash": "eff117790b81956a53b71a19a5afd043",
     "semantic_hash": ""
   },
   "Tests/Unit/WijetiWidgetPresetTests.swift": {
@@ -9641,9 +9641,9 @@
     "semantic_hash": "b909adb6901a9e8865dddfa888801ce8"
   },
   "Vendor/WijetiBridge/WijetiBridge.swift": {
-    "mtime": 1797396825.5214918,
-    "seen": 1797398524.689263,
-    "ast_hash": "1c99199c30d8170a515b0950d84a1d80",
+    "mtime": 1797405624.6292758,
+    "seen": 1797406865.878726,
+    "ast_hash": "a63b88a660baddcb99a61cb875d594e1",
     "semantic_hash": ""
   },
   "Vendor/WijetiBridge/README.md": {
@@ -12020,6 +12020,12 @@
     "mtime": 1797388693.0307667,
     "seen": 1797390021.788238,
     "ast_hash": "0a42031e9a60c264940e4f6ad2b26d1a",
+    "semantic_hash": ""
+  },
+  "Scripts/check_mig5_bridge.py": {
+    "mtime": 1797406474.2321322,
+    "seen": 1797406865.8781939,
+    "ast_hash": "b49fccd45b16a1cc7ae93cc04e2c492a",
     "semantic_hash": ""
   }
 }
