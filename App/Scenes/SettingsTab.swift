@@ -74,7 +74,7 @@ enum SettingsTab: String, CaseIterable {
         case .appIcons: return String(localized: "Apps, Folders & Groups")
         case .shelf: return String(localized: "Shelf")
         case .barWidgets: return String(localized: "Dock Widgets")
-        case .desktop: return String(localized: "Desktop & Wallpaper")
+        case .desktop: return String(localized: "Desktop Boxes")
         case .weather: return String(localized: "Weather")
         case .music: return String(localized: "Music")
         case .notch: return String(localized: "Notch & Live Island")
@@ -127,7 +127,7 @@ enum SettingsTab: String, CaseIterable {
         case .appIcons: return String(localized: "Instance presets, spacing, dynamic resizing, app groups, and hover feedback.")
         case .shelf: return String(localized: "Floating card stack, shake-to-shelf, Notch File Tray, and space pinning.")
         case .barWidgets: return String(localized: "In-dock widgets: Weather, Now Playing, Clock, styles, and order.")
-        case .desktop: return String(localized: "Folder boxes, to-dos, notes, and glanceable widgets on your desktop.")
+        case .desktop: return String(localized: "Folder boxes pinned as floating glass boxes on your desktop.")
         case .weather: return String(localized: "Weather units, layout, and warnings.")
         case .music: return String(localized: "The desktop music widget, its preset, and playback style.")
         case .notch: return String(localized: "The Dynamic Notch: skin, pages, size, and alerts.")
@@ -335,8 +335,8 @@ enum SettingsGroup: String, CaseIterable, Identifiable {
         case .notch: [.notch, .smartHome]
         case .sidebar: [.sideDeck, .edgeBars]
         case .quickAccess: [.controlCenter, .commandBar, .launcher, .radialDial, .clipboard, .downloads, .tools]
-        case .windows: [.tiling, .maximize, .windowManagement, .dockWindows, .displaysSpaces, .quitApps, .desktop, .wallpaper]
-        case .experimental: [.experimental, .lockScreenWidgets, .liveMusicWallpaper, .labs, .mouseGestures]
+        case .windows: [.tiling, .maximize, .windowManagement, .dockWindows, .displaysSpaces, .quitApps, .desktop]
+        case .experimental: [.experimental, .labs, .mouseGestures]
         }
     }
 }

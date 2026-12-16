@@ -91,7 +91,7 @@ struct SettingsAppearancePane: View {
                 
                 }
             }
-
+            SettingsWallpaperPane(store: store, onlySection: .accent)
         }
     }
 
@@ -192,6 +192,7 @@ struct SettingsWallpaperPane: View {
     @ObservedObject var store: AppSettingsStore
     /// §10: the page lives in Settings → Music; this pane only points at it.
     var tabState: SettingsTabState? = nil
+    var onlySection: SettingsPageSection? = nil
     @Environment(\.colorScheme) private var colorScheme
     // ML-5: music surfaces. The values live in `MusicSurfaceConfig`, shared with the card and the engine.
     @AppStorage(MusicSurfaceConfig.wallpaperEnabledKey) private var musicWallpaper = false
@@ -215,7 +216,13 @@ struct SettingsWallpaperPane: View {
 
     private var mode: WallpaperMode { WallpaperMode(rawValue: store.wallpaperMode) ?? .both }
 
+    @ViewBuilder
     var body: some View {
+        if onlySection == .accent {
+            accentCard.onAppear(perform: loadDraft)
+        } else if onlySection == .music {
+            musicCard
+        } else {
         Group {
             if let tabState {
                 SettingsSubsections(tabState: tabState, sections: [SettingsPageSection.wallpaper, .accent, .music],
@@ -235,6 +242,7 @@ struct SettingsWallpaperPane: View {
         .onAppear {
             loadDraft()
             refreshCacheStats()
+        }
         }
     }
 
@@ -451,20 +459,8 @@ struct SettingsWallpaperPane: View {
     private var musicCard: some View {
         SettingsCard(
             Text("Music"),
-            note: Text("Desktop Now Playing lives on Music; experimental Album Art Wallpaper and Lock Screen Card live in Experimental.")
+            note: Text("Theme, scrubber, controls and copy for KatiKati's own music surfaces.")
         ) {
-            SettingsRow(Text("Desktop Music Widget")) {
-                Button("Open Music") { tabState?.selected = .music }
-                    .buttonStyle(SettingsGelButtonStyle())
-            }
-            SettingsDivider()
-            SettingsRow(Text("Album Art Wallpaper & Lock Screen")) {
-                Button(SettingsTab.liveMusicWallpaper.title) { tabState?.selected = .liveMusicWallpaper }
-                    .buttonStyle(SettingsGelButtonStyle())
-                Button(SettingsTab.lockScreenWidgets.title) { tabState?.selected = .lockScreenWidgets }
-                    .buttonStyle(SettingsGelButtonStyle())
-            }
-            SettingsDivider()
             SettingsSegmentedRow(Text("Theme"), selection: Binding(
                 get: { musicTheme },
                 set: { style in updateStyle { $0.theme = style } }
@@ -1085,70 +1081,7 @@ struct SettingsMusicPane: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            SettingsCard(
-                Text("Desktop Music Widget"),
-                note: Text("A music surface at the desktop layer. It never covers an app window and it never changes your wallpaper.")
-            ) {
-                SettingsToggleRow(Text("Show on Desktop"), isOn: Binding(
-                    get: { desktopEnabled },
-                    set: { on in
-                        desktopEnabled = on
-                        MusicDesktopWidgetController.shared.reload()
-                    }
-                ), note: Text("One panel per display, remembered where you leave it."))
-                SettingsDivider()
-                SettingsSegmentedRow(Text("Preset"), selection: Binding(
-                    get: { preset },
-                    set: { newValue in
-                        guard newValue != preset else { return }
-                        presetRaw = newValue.rawValue
-                        MusicSurfaceConfig.setDesktopPreset(newValue)
-                    }
-                )) {
-                    ForEach(MusicDesktopWidgetPreset.allCases, id: \.self) { value in
-                        Text(Self.title(value)).tag(value)
-                    }
-                }
-                SettingsDivider()
-                thumbnail
-                SettingsDivider()
-                SettingsRow(Text("Behaviour")) {
-                    Text(Self.detail(preset))
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.trailing)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
-            SettingsCard(
-                Text("Experimental Music Surfaces"),
-                note: Text("Album Art Wallpaper and Lock Screen Card moved to Experimental.")
-            ) {
-                SettingsToggleRow(Text("Desktop Now Playing Widget"), isOn: $widgetEnabled,
-                                  note: Text("The card inside the desktop boxes, unchanged."))
-                SettingsDivider()
-                SettingsRow(Text("Album Art Wallpaper & Lock Screen")) {
-                    Button(SettingsTab.liveMusicWallpaper.title) { tabState.selected = .liveMusicWallpaper }
-                        .buttonStyle(SettingsGelButtonStyle())
-                    Button(SettingsTab.lockScreenWidgets.title) { tabState.selected = .lockScreenWidgets }
-                        .buttonStyle(SettingsGelButtonStyle())
-                }
-                SettingsDivider()
-                SettingsRow(Text("Flanking Dock Wings")) {
-                    Button("Open Dock Layout") { tabState.selected = .dockItems }
-                        .buttonStyle(SettingsGelButtonStyle())
-                }
-                SettingsDivider()
-                SettingsRow(Text("Backdrop, animation & theme")) {
-                    Button("Open Wallpaper") { tabState.selected = .wallpaper }
-                        .buttonStyle(SettingsGelButtonStyle())
-                }
-            }
-        }
-        .onChange(of: presetRaw) { _, _ in MusicDesktopWidgetController.shared.reload() }
-        .onChange(of: desktopEnabled) { _, _ in MusicDesktopWidgetController.shared.reload() }
+        SettingsWallpaperPane(store: store, tabState: tabState, onlySection: .music)
     }
 
     /// Live preview on a mock desktop with icons, so "does not obstruct" is visible, not just claimed.

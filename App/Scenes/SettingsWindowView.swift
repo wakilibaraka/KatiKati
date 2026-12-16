@@ -65,7 +65,7 @@ struct SettingsWindowView: View {
         .environment(\.dockThemeStyle, store.themeMaterial)
         // DW-6: slider tracks and previews inside Settings fill from the same resolved accent stops as the bar.
         .environment(\.dockAccent, DockAccentEnvironment.resolve(spec: store.dockAccent,
-                                                                 wallpaperAccent: WallpaperEngine.shared.accentHexes))
+                                                                 wallpaperAccent: WijetiBridgeService.shared.wallpaperAccentHexes))
         .environment(\.importDockPins, onImportDockPins)
         .environment(\.dockProfileActions, dockProfileActions)
         .frame(minWidth: SettingsMetrics.minWindowWidth, minHeight: SettingsMetrics.minWindowHeight)
@@ -119,9 +119,8 @@ struct SettingsWindowContent: View {
             case .backupSync:
                 BackupSettingsBlock()
                 WebDAVSettingsCard()
-                WijetiHandoffSettingsBlock()
             case .appearance: SettingsAppearancePane(store: store)
-            case .wallpaper: SettingsWallpaperPane(store: store, tabState: tabState)
+            case .wallpaper: EmptyView()
             case .dockItems:
                 SettingsSubsections(tabState: tabState, sections: [DockLayoutSection.position, .layout, .items, .wings, .profiles],
                                     title: { $0.title }) { section in
@@ -145,7 +144,7 @@ struct SettingsWindowContent: View {
                 WidgetLookSettingsBlock(store: store)
             case .desktop:
                 SettingsSubsections(tabState: tabState,
-                                    sections: [SettingsPageSection.desktop, .widgets, .layout, .displays, .search, .performance],
+                                    sections: [SettingsPageSection.desktop, .layout, .displays, .search, .performance],
                                     title: { Text($0.title) }) { section in
                     DesktopSettingsBlock(store: store, section: section)
                     if section == .performance { EnergySettingsCard() }
@@ -201,13 +200,8 @@ struct SettingsWindowContent: View {
                                     title: { Text($0.title) }) { section in
                     SettingsMissionControlPane(spaces: Self.missionControlSpaces(), section: section)
                 }
-            case .lockScreenWidgets:
-                ExperimentalResetCard(store: store)
-                SettingsLockScreenMusicCard()
-                LockScreenClockSettingsCard()
-            case .liveMusicWallpaper:
-                ExperimentalResetCard(store: store)
-                ExperimentalSettingsBlock(tabState: tabState)
+            case .lockScreenWidgets, .liveMusicWallpaper:
+                EmptyView()
             case .labs:
                 ExperimentalResetCard(store: store)
                 PluginManifestSettingsCard()
@@ -385,6 +379,7 @@ struct SettingsWindowContent: View {
     @ViewBuilder
     private var advancedPane: some View {
         BehaviourSettingsBlock(store: store)
+        WijetiCompanionCard()
         SettingsCard {
             diagnosticsRow
             SettingsDivider()

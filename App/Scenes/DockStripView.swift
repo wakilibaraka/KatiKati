@@ -646,7 +646,7 @@ struct DockStripView: View {
         // DW-6: the strip's own surfaces (pills, running dots) fill from the resolved accent stops. Rebuilt whenever
         // the store publishes a new spec or the wallpaper engine repaints with a new sampled palette.
         .environment(\.dockAccent, DockAccentEnvironment.resolve(spec: settingsStore.dockAccent,
-                                                                 wallpaperAccent: WallpaperEngine.shared.accentHexes))
+                                                                 wallpaperAccent: WijetiBridgeService.shared.wallpaperAccentHexes))
         .environment(\.themeTuning, settingsStore.themeTuning)
         .environment(\.iconSet, settingsStore.iconSet)
         .environment(\.runningDotEdge, RunningDotEdge(placement: stripPlacement))

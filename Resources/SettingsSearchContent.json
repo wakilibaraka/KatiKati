@@ -31,7 +31,9 @@
     {"label": "Checking the connection…"},
     {"label": "Backing up to WebDAV…"},
     {"label": "Restoring from WebDAV…"},
-    {"label": "Wijeti"}
+    {"label": "Wijeti Companion"},
+    {"label": "Wijeti"},
+    {"label": "Companion App"}
   ],
   "advanced": [
     {"label": "Behaviour"},
@@ -195,10 +197,7 @@
     {"label": "Apply Accent", "section": "accent"},
     {"label": "Angle", "section": "accent"},
     {"label": "Accent Preview", "section": "accent"},
-    {"label": "Music", "section": "music", "captions": ["Desktop Now Playing lives on Music; experimental Album Art Wallpaper and Lock Screen Card live in Experimental."]},
-    {"label": "Desktop Music Widget", "section": "music"},
-    {"label": "Open Music", "section": "music"},
-    {"label": "Album Art Wallpaper & Lock Screen", "section": "music"},
+    {"label": "Music", "section": "music", "captions": ["Theme, scrubber, controls and copy for KatiKati's own music surfaces."]},
     {"label": "Theme", "section": "music"},
     {"label": "Match across Wallpaper, Lock Screen & Desktop", "section": "music", "captions": ["One style for the wallpaper, the lock-screen card and the desktop widget. Turn off for per-surface overrides."]},
     {"label": "Edit Surface", "section": "music"},
@@ -218,18 +217,7 @@
     {"label": "Full-screen art behind your icons. Click-through, so icons, right-click and drag-select all keep working."},
     {"label": "Half the screen: art, title, scrubber and transport. Above the icons, below every app window."},
     {"label": "The compact card in the corner. Above the icons, below every app window."},
-    {"label": "A thin bar with title, scrubber and transport, docked to the bottom edge."},
-    {"label": "Desktop Music Widget", "captions": ["A music surface at the desktop layer. It never covers an app window and it never changes your wallpaper."]},
-    {"label": "Show on Desktop", "captions": ["One panel per display, remembered where you leave it."]},
-    {"label": "Preset"},
-    {"label": "Behaviour"},
-    {"label": "Experimental Music Surfaces", "captions": ["Album Art Wallpaper and Lock Screen Card moved to Experimental."]},
-    {"label": "Desktop Now Playing Widget", "captions": ["The card inside the desktop boxes, unchanged."]},
-    {"label": "Album Art Wallpaper & Lock Screen"},
-    {"label": "Flanking Dock Wings"},
-    {"label": "Open Dock Layout"},
-    {"label": "Backdrop, animation & theme"},
-    {"label": "Open Wallpaper"}
+    {"label": "A thin bar with title, scrubber and transport, docked to the bottom edge."}
   ],
   "weather": [
     {"label": "Weather Style"},
