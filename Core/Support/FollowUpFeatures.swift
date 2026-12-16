@@ -152,6 +152,10 @@ struct ShelfTapeContext: Equatable, Sendable {
 }
 
 enum ShelfTapePolicy {
+    /// The settings switch and the shelf's wheel handler share this key.
+    static let enabledKey = "com.katikati.shelf.tapeScrolling"
+
+
     /// Scrolling is allowed only when the desktop is settled. Fullscreen and Mission Control keep the
     /// shelf in its compact card and pass the gesture through instead of stealing it.
     static func allowsScrolling(_ context: ShelfTapeContext) -> Bool {
@@ -161,6 +165,15 @@ enum ShelfTapePolicy {
     /// The tray should not animate its focus ring when the desktop is moving or Reduce Motion is on.
     static func animatesFocus(_ context: ShelfTapeContext) -> Bool {
         allowsScrolling(context) && !context.reduceMotion
+    }
+
+    /// The sideways step the shelf takes for one wheel event. `nil` means the event is left alone.
+    /// The settings switch, the settled-desktop rule and the available overflow all gate it.
+    static func wheelStep(enabled: Bool, context: ShelfTapeContext,
+                          input: StripWheelScroll.Input, overflow: CGFloat) -> CGFloat? {
+        guard enabled, overflow > 0, allowsScrolling(context),
+              let step = StripWheelScroll.horizontalStep(for: input) else { return nil }
+        return step
     }
 }
 

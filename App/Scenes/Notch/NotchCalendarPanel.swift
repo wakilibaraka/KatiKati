@@ -1,5 +1,7 @@
 import SwiftUI
 
+extension AgendaEvent: FollowUpAgendaEvent {}
+
 /// Right half of the full notch skin: month / year, a one-week strip with today highlighted, then the
 /// next event or the empty state.
 struct NotchCalendarPanel: View {
@@ -80,10 +82,8 @@ struct NotchCalendarPanel: View {
     /// lists only the rows after it. It is empty when there is one meeting or none.
     @ViewBuilder
     private func meetingInbox(now: Date) -> some View {
-        let slots = calendar.events.map {
-            MeetingSlot(id: $0.id, title: $0.title, start: $0.start, end: $0.end, isAllDay: $0.isAllDay)
-        }
-        let rows = Array(MeetingTimeline.inbox(slots, now: now).dropFirst().prefix(3))
+        let slots = FollowUpMeetingModel.slots(from: calendar.events)
+        let rows = FollowUpMeetingModel.inbox(slots, now: now)
         if !rows.isEmpty {
             VStack(alignment: .leading, spacing: 3) {
                 ForEach(rows) { slot in

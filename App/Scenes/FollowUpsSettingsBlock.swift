@@ -22,7 +22,7 @@ struct FollowUpsSettingsBlock: View {
     @State private var manifests = FollowUpsPersistence.loadPlugins()
     @State private var pluginError: String?
 
-    private static let tapeKey = "com.katikati.shelf.tapeScrolling"
+    private static let tapeKey = ShelfTapePolicy.enabledKey
     private static let baselineKey = "com.katikati.followups.presetBaseline"
 
     private var paletteEntries: [PaletteEntry] {
@@ -366,12 +366,10 @@ private enum FollowUpsPersistence {
 
 /// Shelf settings: the tape-style scrolling gate and its current fullscreen state.
 struct TapeStyleSettingsCard: View {
-    @AppStorage("com.katikati.shelf.tapeScrolling") private var enabled = true
+    @AppStorage(ShelfTapePolicy.enabledKey) private var enabled = true
 
     private var context: ShelfTapeContext {
-        ShelfTapeContext(hasFullScreenApp: false, isMissionControl: false,
-                         isSpaceTransitioning: false,
-                         reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+        FollowUpTapeModel.context(missionControl: MissionControlSession.shared.isOpen)
     }
 
     var body: some View {
@@ -395,16 +393,7 @@ struct PresetComparisonSettingsCard: View {
     @State private var differences: [PresetDifference] = []
 
     private func snapshot(_ id: NotchPresetID) -> PresetSnapshot {
-        let descriptor = NotchPresetRegistry.descriptor(for: id)
-        return PresetSnapshot(
-            preset: descriptor?.title ?? id.storedValue,
-            expandedWidth: Double(descriptor?.openSize.width ?? 0),
-            expandedHeight: Double(descriptor?.openSize.height ?? 0),
-            collapsedWidth: Double(NotchGeometry.fallbackNotchWidth),
-            collapsedHeight: Double(NotchGeometry.fallbackHeight),
-            pages: NotchPage.visible().map(\.title),
-            hudOnlyExternal: descriptor?.capabilities.supportsCompactExternal ?? false
-        )
+        FollowUpPresetModel.snapshot(for: id)
     }
 
     var body: some View {
@@ -422,7 +411,7 @@ struct PresetComparisonSettingsCard: View {
             }
             SettingsDivider()
             SettingsButtonRow(Text("Compare")) {
-                differences = PresetComparison.differences(before: snapshot(beforePreset), after: snapshot(afterPreset))
+                differences = FollowUpPresetModel.compare(before: beforePreset, after: afterPreset)
             }
             if differences.isEmpty {
                 SettingsRow(Text("No differences")) { EmptyView() }
@@ -446,20 +435,24 @@ struct PresetComparisonSettingsCard: View {
 
 /// Desktop performance: the persisted energy mode and the polling interval it suggests.
 struct EnergySettingsCard: View {
-    @AppStorage("com.katikati.followups.energy") private var raw = EnergyMode.balanced.rawValue
-
-    private var mode: EnergyMode { EnergyMode(rawValue: raw) ?? .balanced }
+    @State private var mode = FollowUpEnergyModel.load()
 
     var body: some View {
         SettingsCard(Text("Energy")) {
-            SettingsPickerRow(Text("Energy"), selection: $raw) {
-                ForEach(EnergyMode.allCases, id: \.rawValue) { mode in
-                    Text(verbatim: mode.rawValue.capitalized).tag(mode.rawValue)
+            SettingsPickerRow(Text("Energy"), selection: Binding(
+                get: { mode },
+                set: {
+                    mode = $0
+                    FollowUpEnergyModel.save($0)
+                }
+            )) {
+                ForEach(EnergyMode.allCases, id: \.rawValue) { option in
+                    Text(verbatim: option.rawValue.capitalized).tag(option)
                 }
             }
             SettingsDivider()
             SettingsRow(Text("Polling")) {
-                Text(verbatim: String(format: "%.0fs", mode.suggestedInterval))
+                Text(verbatim: FollowUpEnergyModel.pollingLabel(mode))
                     .foregroundStyle(.secondary)
             }
         }
@@ -468,7 +461,7 @@ struct EnergySettingsCard: View {
 
 /// Labs: import and list the manifest-only plugin pages this build accepts.
 struct PluginManifestSettingsCard: View {
-    @State private var manifests = FollowUpsPersistence.loadPlugins()
+    @State private var manifests = FollowUpPluginModel.load()
     @State private var error: String?
 
     var body: some View {
@@ -502,9 +495,8 @@ struct PluginManifestSettingsCard: View {
         panel.canChooseDirectories = false
         guard panel.runModal() == .OK else { return }
         let data = panel.urls.compactMap { try? Data(contentsOf: $0) }
-        let accepted = NotchPluginManifest.accepted(from: data)
-        error = accepted.count == data.count ? nil : String(localized: "Some plugins were not valid.")
-        manifests = accepted
-        FollowUpsPersistence.savePlugins(accepted)
+        let imported = FollowUpPluginModel.importData(data)
+        error = imported.rejected == 0 ? nil : String(localized: "Some plugins were not valid.")
+        manifests = imported.accepted
     }
 }

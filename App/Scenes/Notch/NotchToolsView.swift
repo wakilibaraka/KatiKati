@@ -184,6 +184,7 @@ struct DroppyFileTrayView: View {
     @ObservedObject private var tray = DroppyFileTrayStore.shared
     @ObservedObject private var shelfStore = AppDelegate.shared?.shelfStore ?? NotchToolsFallbackShelf.shared
     @AppStorage(ShelfPolicy.syncNotchTrayKey) private var syncNotchTray = true
+    @AppStorage(ShelfTapePolicy.enabledKey) private var tapeScrolling = true
     @State private var isBusy = false
     @State private var statusText: String?
     @State private var selection = Set<String>()
@@ -217,30 +218,18 @@ struct DroppyFileTrayView: View {
     /// The shelf's order, narrowed by the tag filter and then by the search query. Neither reorders or
     /// edits the shelf: both only remove items, and an empty query returns everything.
     private var shownEntries: [TrayEntry] {
-        var list = entries
-        if syncNotchTray, let tagFilter {
-            let allowed = Set(shelfStore.paths(tagged: tagFilter))
-            list = list.filter { allowed.contains($0.path) }
-        }
-        if syncNotchTray, smartFilter != .all {
-            let files = list.map { entry -> (path: String, size: Int64) in
-                let size = (try? URL(fileURLWithPath: entry.path).resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-                return (entry.path, Int64(size))
-            }
-            let allowed = Set(ShelfIntelligence.filter(smartFilter, files: files))
-            list = list.filter { allowed.contains($0.path) }
-        }
-        let tokens = ShelfSearch.tokens(searchQuery)
-        guard syncNotchTray, !tokens.isEmpty else { return list }
-        let documents = list.map { entry in
-            ShelfSearchDocument(
-                path: entry.path,
-                name: entry.fileName,
+        guard syncNotchTray else { return entries }
+        let rows = entries.map { entry in
+            let size = (try? URL(fileURLWithPath: entry.path).resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            return FollowUpShelfRow(
+                id: entry.id, path: entry.path, isPinned: entry.isPinned, size: Int64(size),
                 tagNames: shelfStore.tags(forPath: entry.path).map(\.name),
                 text: ocr.text(forPath: entry.path))
         }
-        let matched = Set(ShelfSearch.filter(documents, query: searchQuery).map(\.path))
-        return list.filter { matched.contains($0.path) }
+        let tagPaths = tagFilter.map { Set(shelfStore.paths(tagged: $0)) }
+        let visible = Set(FollowUpShelfModel.visible(rows, collection: smartFilter,
+                                                     tagPaths: tagPaths, query: searchQuery).map(\.path))
+        return entries.filter { visible.contains($0.path) }
     }
 
     /// OCR is expensive, so it is only prepared once the person has typed something. Reads already cached
@@ -415,6 +404,7 @@ struct DroppyFileTrayView: View {
                                         HStack(spacing: 6) {
                                             ForEach(tray.items) { item in trayPill(item) }
                                         }
+                                        .overlay(ShelfTapeWheelBridge(enabled: tapeScrolling))
                                     }
                                     .frame(maxHeight: 58)
                                 }
@@ -429,6 +419,7 @@ struct DroppyFileTrayView: View {
                                 trayPill(item)
                             }
                         }
+                        .overlay(ShelfTapeWheelBridge(enabled: tapeScrolling))
                     }
                     .frame(maxHeight: expanded ? 68 : 58)
                 }
@@ -938,5 +929,21 @@ struct NotchSystemCard: View {
             }
             .frame(height: 4)
         }
+    }
+}
+
+/// Maps a vertical wheel or trackpad scroll over the shelf to sideways movement, like pulling a tape.
+/// Clicks and horizontal swipes fall through untouched. The settings switch is the gate, and the
+/// shipped fullscreen policy blocks the mapping while a fullscreen window is up.
+private struct ShelfTapeWheelBridge: View {
+    let enabled: Bool
+
+    var body: some View {
+        WheelScrollInterceptorRepresentable(resolve: { input, overflow in
+            let context = FollowUpTapeModel.context(missionControl: MissionControlSession.shared.isOpen)
+            guard let step = FollowUpTapeModel.step(enabled: enabled, context: context,
+                                                    input: input, overflow: overflow) else { return .ignore }
+            return .scrollStrip(by: step)
+        })
     }
 }

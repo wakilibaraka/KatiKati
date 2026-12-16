@@ -37,9 +37,11 @@ ROUTES = {
                   ("SettingsAppearancePane.swift", "private var musicCard", "private var musicStyleMatches", "music")],
     "music": [("SettingsAppearancePane.swift", "struct SettingsMusicPane", None)],
     "weather": [("SettingsWindowView.swift", "struct WeatherSettingsBlock", "struct MenuBarMetricRow")],
-    "shelf": [("UtilitySettingsBlock.swift", "struct ShelfSettingsBlock", "struct AITrackingSettingsBlock")],
+    "shelf": [("UtilitySettingsBlock.swift", "struct ShelfSettingsBlock", "struct AITrackingSettingsBlock"),
+              ("FollowUpsSettingsBlock.swift", "struct TapeStyleSettingsCard", "struct PresetComparisonSettingsCard")],
     "notch": [("LiveIslandSettingsBlock.swift",),
-              ("UtilitySettingsBlock.swift", "struct NotchHelpersSettingsBlock", "struct ClipboardSettingsPane")],
+              ("UtilitySettingsBlock.swift", "struct NotchHelpersSettingsBlock", "struct ClipboardSettingsPane"),
+              ("FollowUpsSettingsBlock.swift", "struct PresetComparisonSettingsCard", "struct EnergySettingsCard")],
     "smartHome": [("SettingsSmartHomePane.swift",)],
     "sideDeck": [("SettingsSideDeckPane.swift",)],
     "edgeBars": [("SettingsLayoutPane+EdgeBars.swift",)],
@@ -81,6 +83,7 @@ ROUTES = {
                 ("Desktop/DesktopSettingsBlock.swift", "private var capsuleSettings", "private func pickPanoramaImage", "widgets"),
                 ("Desktop/DesktopDisplaysSettingsCard.swift", None, None, "displays"),
                 ("Desktop/DesktopPerformanceSettingsCard.swift", None, None, "performance"),
+                ("FollowUpsSettingsBlock.swift", "struct EnergySettingsCard", "struct PluginManifestSettingsCard", "performance"),
                 ("Desktop/DesktopSettingsBlock.swift", "struct DesktopSearchSettingsCard", None, "search")],
     "notifications": [("SettingsNotificationsPane.swift", "private var alertSettings", "private var historySettings", "alerts"),
                       ("SettingsNotificationsPane.swift", "private var historySettings", "private var eventSettings", "history"),
@@ -94,7 +97,8 @@ ROUTES = {
     "liveMusicWallpaper": [("ExperimentalSettingsBlock.swift", "struct ExperimentalSettingsBlock", "struct ExperimentalResetCard")],
     "labs": [("ExperimentalSettingsBlock.swift", "struct ExperimentalLabsSettingsBlock", None),
              ("BehaviourSettingsBlock.swift", "struct DockLayeringSettingsBlock", "struct GreenButtonSettingsBlock"),
-             ("SettingsLayoutPane+ControlCenter.swift", "var notificationSections", "private var bannerStatusNote")],
+             ("SettingsLayoutPane+ControlCenter.swift", "var notificationSections", "private var bannerStatusNote"),
+             ("FollowUpsSettingsBlock.swift", "struct PluginManifestSettingsCard", None)],
 }
 
 LITERAL = r'"((?:[^"\\]|\\.)*)"'

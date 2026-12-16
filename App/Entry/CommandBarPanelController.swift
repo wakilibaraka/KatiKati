@@ -265,20 +265,10 @@ final class CommandBarPanelController {
 
     /// Settings pages, notch pages and shelf items that the palette can find. The index is rebuilt on each
     /// summon so a newly parked file is searchable immediately.
-    @MainActor private static func paletteEntries() -> [PaletteEntry] {
-        let settings = SettingsTab.allCases.map {
-            PaletteEntry(id: "setting.\($0.rawValue)", title: $0.title, subtitle: String(localized: "Settings"),
-                         kind: .setting, route: $0.rawValue)
-        }
-        let pages = NotchPage.allCases.map {
-            PaletteEntry(id: "page.\($0.rawValue)", title: $0.title, subtitle: String(localized: "Notch"),
-                         kind: .page, route: String($0.rawValue))
-        }
-        let shelf = (AppDelegate.shared?.shelfStore.items ?? []).prefix(50).map {
-            PaletteEntry(id: "shelf.\($0.path)", title: ($0.path as NSString).lastPathComponent,
-                         subtitle: String(localized: "Shelf"), kind: .shelf, route: $0.path)
-        }
-        return settings + pages + shelf
+    @MainActor static func paletteEntries(shelfPaths: [String]? = nil) -> [PaletteEntry] {
+        let paths = shelfPaths ?? (AppDelegate.shared?.shelfStore.items ?? []).prefix(50).map(\.path)
+        return FollowUpPaletteModel.entries(settings: SettingsTab.allCases, pages: NotchPage.allCases,
+                                            shelfPaths: paths)
     }
 
     /// Regular (Dock) apps only: background agents and the app itself have no business in the kill list.

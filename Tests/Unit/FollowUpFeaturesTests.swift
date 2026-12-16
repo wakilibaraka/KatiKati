@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 @testable import KatiKati
 
 final class FollowUpFeaturesTests: XCTestCase {
@@ -62,6 +63,15 @@ final class FollowUpFeaturesTests: XCTestCase {
                                                                        isSpaceTransitioning: false, reduceMotion: false)))
         XCTAssertFalse(ShelfTapePolicy.animatesFocus(ShelfTapeContext(hasFullScreenApp: false, isMissionControl: false,
                                                                       isSpaceTransitioning: false, reduceMotion: true)))
+
+        let wheel = StripWheelScroll.Input(deltaX: 0, deltaY: -20, hasPreciseDeltas: true,
+                                          isDirectionInverted: false, isOptionPressed: false)
+        XCTAssertNotNil(ShelfTapePolicy.wheelStep(enabled: true, context: settled, input: wheel, overflow: 120))
+        XCTAssertNil(ShelfTapePolicy.wheelStep(enabled: false, context: settled, input: wheel, overflow: 120))
+        XCTAssertNil(ShelfTapePolicy.wheelStep(enabled: true, context: settled, input: wheel, overflow: 0))
+        let fullscreen = ShelfTapeContext(hasFullScreenApp: true, isMissionControl: false,
+                                          isSpaceTransitioning: false, reduceMotion: false)
+        XCTAssertNil(ShelfTapePolicy.wheelStep(enabled: true, context: fullscreen, input: wheel, overflow: 120))
     }
 
     // 5
@@ -169,4 +179,195 @@ final class FollowUpFeaturesTests: XCTestCase {
         let data = [try! JSONEncoder().encode(good), try! JSONEncoder().encode(good)]
         XCTAssertEqual(NotchPluginManifest.accepted(from: data), [good])
     }
+
+    // MARK: - App-layer paths (the code the screens call)
+
+    @MainActor
+    func testPaletteControllerPathIncludesSettingsPagesAndEmptyShelf() {
+        let empty = FollowUpPaletteModel.entries(settings: SettingsTab.allCases, pages: NotchPage.allCases,
+                                                 shelfPaths: [])
+        XCTAssertTrue(empty.contains { $0.kind == .setting && $0.route == SettingsTab.shelf.rawValue })
+        XCTAssertTrue(empty.contains { $0.kind == .page })
+        XCTAssertFalse(empty.contains { $0.kind == .shelf })
+
+        let withShelf = FollowUpPaletteModel.entries(settings: SettingsTab.allCases, pages: NotchPage.allCases,
+                                                     shelfPaths: ["/tmp/Tape Report.txt"])
+        let results = FollowUpPaletteModel.results(withShelf, query: "tape report")
+        XCTAssertEqual(results.map(\.kind), [.shelf])
+        XCTAssertEqual(FollowUpPaletteModel.results(withShelf, query: "no-such-row").count, 0)
+    }
+
+    struct TestAgendaEvent: FollowUpAgendaEvent {
+        let id: String
+        let title: String
+        let start: Date
+        let end: Date
+        let isAllDay: Bool
+    }
+
+    func testMeetingPanelPathEmptyAndPopulated() {
+        let now = Date(timeIntervalSinceReferenceDate: 20_000)
+        let active = TestAgendaEvent(id: "a", title: "Standup", start: now.addingTimeInterval(-60),
+                                     end: now.addingTimeInterval(600), isAllDay: false)
+        let next = TestAgendaEvent(id: "b", title: "Review", start: now.addingTimeInterval(900),
+                                   end: now.addingTimeInterval(1800), isAllDay: false)
+        let slots = FollowUpMeetingModel.slots(from: [active, next])
+        XCTAssertEqual(slots.map(\.id), ["a", "b"])
+        XCTAssertEqual(FollowUpMeetingModel.countdown(slots, now: now)?.slot.id, "a")
+        XCTAssertEqual(FollowUpMeetingModel.inbox(slots, now: now).map(\.id), ["b"])
+
+        XCTAssertNil(FollowUpMeetingModel.countdown([], now: now))
+        XCTAssertTrue(FollowUpMeetingModel.inbox([], now: now).isEmpty)
+    }
+
+    @MainActor
+    func testOCRStorePathPersistsPrivacyAndReturnsNilWhenEmpty() {
+        let suite = "FollowUpOCR-\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = ShelfOCRStore(defaults: defaults)
+        XCTAssertNil(store.text(forPath: "/tmp/not-there.png"))
+
+        store.setExcluded(true, path: "/tmp/private.png")
+        let reloaded = ShelfOCRStore(defaults: defaults)
+        XCTAssertFalse(reloaded.privacy.allows("/tmp/private.png"))
+        XCTAssertTrue(reloaded.privacy.allows("/tmp/public.png"))
+
+        reloaded.setDisabled(true)
+        store.setDisabled(true)
+        XCTAssertFalse(ShelfOCRStore(defaults: defaults).privacy.allows("/tmp/public.png"))
+    }
+
+    @MainActor
+    func testTapeActionPathBlocksFullscreenAndMissionControl() {
+        let wheel = StripWheelScroll.Input(deltaX: 0, deltaY: -30, hasPreciseDeltas: true,
+                                          isDirectionInverted: false, isOptionPressed: false)
+        let settled = FollowUpTapeModel.context(fullscreen: false, missionControl: false,
+                                                transitioning: false, reduceMotion: false)
+        XCTAssertNotNil(FollowUpTapeModel.step(enabled: true, context: settled, input: wheel, overflow: 100))
+        XCTAssertNil(FollowUpTapeModel.step(enabled: false, context: settled, input: wheel, overflow: 100))
+
+        let fullscreen = FollowUpTapeModel.context(fullscreen: true, missionControl: false,
+                                                   transitioning: false, reduceMotion: false)
+        let missionControl = FollowUpTapeModel.context(fullscreen: false, missionControl: true,
+                                                       transitioning: false, reduceMotion: false)
+        XCTAssertNil(FollowUpTapeModel.step(enabled: true, context: fullscreen, input: wheel, overflow: 100))
+        XCTAssertNil(FollowUpTapeModel.step(enabled: true, context: missionControl, input: wheel, overflow: 100))
+        XCTAssertFalse(ShelfTapePolicy.animatesFocus(fullscreen))
+        XCTAssertFalse(ShelfTapePolicy.animatesFocus(missionControl))
+    }
+
+    @MainActor
+    func testPresetCardPathComparesSameAndDifferentPresets() {
+        let same = FollowUpPresetModel.compare(before: .full, after: .full)
+        XCTAssertTrue(same.isEmpty)
+        let changed = FollowUpPresetModel.compare(before: .full, after: .liquid)
+        XCTAssertFalse(changed.isEmpty)
+        XCTAssertTrue(changed.contains { $0.field == "expandedWidth" })
+        XCTAssertEqual(FollowUpPresetModel.snapshot(for: .full).preset, NotchPresetRegistry.descriptor(for: .full)?.title ?? "full")
+    }
+
+    func testAccessibilityCatalogFromRealSurfacesHasNoUnlabeledControls() {
+        XCTAssertFalse(FollowUpAccessibilityModel.controls.isEmpty)
+        XCTAssertTrue(FollowUpAccessibilityModel.unlabeled.isEmpty)
+        XCTAssertEqual(FollowUpAccessibilityModel.controls.count,
+                       SettingsTab.allCases.count + NotchPage.visible().count)
+    }
+
+    func testShelfTrayPathEmptyAndFilters() {
+        let rows = [
+            FollowUpShelfRow(id: "1", path: "/a/Photo.png", isPinned: false, size: 100,
+                             tagNames: ["Work"], text: nil),
+            FollowUpShelfRow(id: "2", path: "/b/Photo.png", isPinned: false, size: 100,
+                             tagNames: [], text: nil),
+            FollowUpShelfRow(id: "3", path: "/c/Big.mov", isPinned: false, size: 30_000_000,
+                             tagNames: [], text: nil)
+        ]
+        XCTAssertTrue(FollowUpShelfModel.visible([], collection: .all).isEmpty)
+        XCTAssertEqual(FollowUpShelfModel.visible(rows, collection: .duplicates).map(\.id), ["1", "2"])
+        XCTAssertEqual(FollowUpShelfModel.visible(rows, collection: .large).map(\.id), ["3"])
+        XCTAssertEqual(FollowUpShelfModel.visible(rows, collection: .recent, query: "photo").map(\.id), ["1", "2"])
+        XCTAssertEqual(FollowUpShelfModel.visible(rows, collection: .all, tagPaths: ["/a/Photo.png"]).map(\.id), ["1"])
+        XCTAssertTrue(FollowUpShelfModel.visible(rows, collection: .all, query: "missing").isEmpty)
+    }
+
+    @MainActor
+    func testQuickCaptureStorePersistsTextImageAndEmptyState() {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("QuickCapture-\(UUID())")
+        let url = dir.appendingPathComponent("capture.json")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = DesktopQuickCaptureStore(url: url)
+        XCTAssertTrue(store.log.entries.isEmpty)
+
+        store.add("  first note  ")
+        store.addImage(path: "/tmp/shot.png", text: "receipt")
+        let reloaded = DesktopQuickCaptureStore(url: url)
+        XCTAssertEqual(reloaded.log.entries.count, 2)
+        XCTAssertEqual(reloaded.log.entries[0].imagePath, "/tmp/shot.png")
+        XCTAssertEqual(reloaded.log.entries[1].text, "first note")
+
+        reloaded.delete(reloaded.log.entries[0].id)
+        XCTAssertEqual(reloaded.log.entries.count, 1)
+    }
+
+    func testContextualNotchPathFallsBackWhenEmpty() {
+        XCTAssertNil(ContextualPagePolicy.page(for: "", rules: ContextualPagePolicy.defaults))
+        XCTAssertEqual(NotchPagingPolicy.defaultPage(aiTurnActive: false, frontmostBundleID: ""), .home)
+        XCTAssertEqual(NotchPagingPolicy.defaultPage(aiTurnActive: false, frontmostBundleID: "com.apple.Music",
+                                                     contextualRules: ContextualPagePolicy.defaults), .home)
+        XCTAssertEqual(NotchPagingPolicy.defaultPage(aiTurnActive: false, frontmostBundleID: "com.example.Code",
+                                                     contextualRules: [ContextualPageRule(bundleID: "com.example.Code", pageID: 12)]), .shelf)
+    }
+
+    func testEnergyCardPathPersistsAndDefaultsToBalanced() {
+        let suite = "FollowUpEnergy-\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertEqual(FollowUpEnergyModel.load(defaults: defaults), .balanced)
+        FollowUpEnergyModel.save(.low, defaults: defaults)
+        XCTAssertEqual(FollowUpEnergyModel.load(defaults: defaults), .low)
+        XCTAssertEqual(FollowUpEnergyModel.pollingLabel(.low), "5s")
+        defaults.set("invalid", forKey: FollowUpEnergyModel.key)
+        XCTAssertEqual(FollowUpEnergyModel.load(defaults: defaults), .balanced)
+    }
+
+    @MainActor
+    func testShelfUndoStorePathRestoresAndHandlesEmptyHistory() {
+        let suite = "FollowUpUndo-\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("ShelfUndo-\(UUID())")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { defaults.removePersistentDomain(forName: suite); try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("a.txt")
+        try? "a".write(to: file, atomically: true, encoding: .utf8)
+
+        let store = ShelfStore(defaults: defaults)
+        store.undoLastRemoval()
+        XCTAssertFalse(store.canUndo)
+        store.stash(paths: [file.path])
+        store.remove(file.path)
+        XCTAssertTrue(store.canUndo)
+        store.undoLastRemoval()
+        XCTAssertEqual(store.itemPaths, [file.path])
+        store.undoLastRemoval()
+        XCTAssertFalse(store.canUndo)
+    }
+
+    func testPluginCardPathImportsPersistsAndHandlesEmptyState() {
+        let suite = "FollowUpPlugin-\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertTrue(FollowUpPluginModel.load(defaults: defaults).isEmpty)
+
+        let good = NotchPluginManifest(id: "com.example.weather", name: "Weather", version: "1.0",
+                                       pageTitle: "Weather", widgetIDs: ["katikati.weather"])
+        let bad = NotchPluginManifest(id: "", name: "", version: "", pageTitle: "", widgetIDs: [""])
+        let imported = FollowUpPluginModel.importData([try! JSONEncoder().encode(good),
+                                                       try! JSONEncoder().encode(bad)], defaults: defaults)
+        XCTAssertEqual(imported.accepted, [good])
+        XCTAssertEqual(imported.rejected, 1)
+        XCTAssertEqual(FollowUpPluginModel.load(defaults: defaults), [good])
+    }
+
+
 }

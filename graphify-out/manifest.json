@@ -498,9 +498,9 @@
     "semantic_hash": "07f15dc7e910ee0f16f66f9d4c853590"
   },
   "App/Entry/CommandBarPanelController.swift": {
-    "mtime": 1797165970.8076947,
-    "seen": 1797166634.6224089,
-    "ast_hash": "bf7bf00e2ce566e2230b5bfeb66da1e6",
+    "mtime": 1797267169.499856,
+    "seen": 1797379607.142446,
+    "ast_hash": "40294ce51866e4461c33fcdfb71861ce",
     "semantic_hash": ""
   },
   "App/Entry/EdgeBarPanelController.swift": {
@@ -588,9 +588,9 @@
     "semantic_hash": "331de2347f3f5d542a6d77e7374d07d0"
   },
   "App/Entry/PanelCoordinator+Spaces.swift": {
-    "mtime": 1796985754.080726,
-    "seen": 1796985941.986516,
-    "ast_hash": "d05c7ad5304434f2af18ab7a5527fd4e",
+    "mtime": 1797267137.0407243,
+    "seen": 1797379607.142474,
+    "ast_hash": "28b96499fcefe3fc384e1b30d3bd45ba",
     "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+Tooltip.swift": {
@@ -978,9 +978,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchCalendarPanel.swift": {
-    "mtime": 1797165970.8154914,
-    "seen": 1797166634.6226351,
-    "ast_hash": "ca8ab0d49fa9417d1edc90a80a9718c3",
+    "mtime": 1797378430.8622756,
+    "seen": 1797379607.142689,
+    "ast_hash": "bcc0c53c1d4dac693e86c7b9e4e5a985",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchContinuousMaskShape.swift": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchToolsView.swift": {
-    "mtime": 1797165970.8175955,
-    "seen": 1797166634.622656,
-    "ast_hash": "bc831d96c903ea9ce0062c30883f8946",
+    "mtime": 1797378431.7894309,
+    "seen": 1797379607.142711,
+    "ast_hash": "f9a3d3c1ba31461741527c6eedd102ac",
     "semantic_hash": ""
   },
   "App/Scenes/NotchIslandView.swift": {
@@ -9749,15 +9749,15 @@
     "semantic_hash": ""
   },
   "Resources/SettingsSearchContent.json": {
-    "mtime": 1797260854.2738605,
-    "seen": 1797260873.012811,
-    "ast_hash": "5e0371056b933ae550999d8892d291eb",
+    "mtime": 1797266469.6973574,
+    "seen": 1797379607.14349,
+    "ast_hash": "e306d99ce68a5e0ac40dfc76723da21b",
     "semantic_hash": ""
   },
   "Scripts/generate_settings_search.py": {
-    "mtime": 1797111169.772052,
-    "seen": 1797166634.62341,
-    "ast_hash": "e1c2ded6d760800ce69da75a673bf9a6",
+    "mtime": 1797266461.5412135,
+    "seen": 1797379607.143502,
+    "ast_hash": "dcd6128a1446bad10c193b98dde74fac",
     "semantic_hash": ""
   },
   "Docs/SETTINGS_TAXONOMY.md": {
@@ -12053,15 +12053,15 @@
     "semantic_hash": ""
   },
   "App/Scenes/FollowUpsSettingsBlock.swift": {
-    "mtime": 1797185960.897612,
-    "seen": 1797186066.7931368,
-    "ast_hash": "7f7afcb0936dd0600c1f69dd3fa23ed7",
+    "mtime": 1797378432.605989,
+    "seen": 1797379607.142644,
+    "ast_hash": "7023caa2a67ad69c3283ccde2c9d5a71",
     "semantic_hash": ""
   },
   "Core/Support/FollowUpFeatures.swift": {
-    "mtime": 1797111990.841279,
-    "seen": 1797166634.622963,
-    "ast_hash": "2e3c0859c3f90815bc2ed7a722f8f231",
+    "mtime": 1797266245.388101,
+    "seen": 1797266345.810775,
+    "ast_hash": "b86b25b44c9794a9abfae69bcc69ce9a",
     "semantic_hash": ""
   },
   "Scripts/live_check_support.py": {
@@ -12071,9 +12071,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/FollowUpFeaturesTests.swift": {
-    "mtime": 1797112814.5803127,
-    "seen": 1797166634.6236002,
-    "ast_hash": "2c1f3038593ab9f906476371252054d3",
+    "mtime": 1797378433.249463,
+    "seen": 1797379607.1437068,
+    "ast_hash": "046cd0f63a8e3fe601a36be8a7f0c392",
     "semantic_hash": ""
   },
   "Scripts/sign_debug_app.sh": {
@@ -12086,6 +12086,12 @@
     "mtime": 1797260552.3017488,
     "seen": 1797260873.011318,
     "ast_hash": "d4a87c854a4edc101dfc735f945b18ba",
+    "semantic_hash": ""
+  },
+  "App/Composition/FollowUpFeaturePaths.swift": {
+    "mtime": 1797378430.2934198,
+    "seen": 1797379607.14231,
+    "ast_hash": "cf972b630845336deae931e5e5ad850b",
     "semantic_hash": ""
   }
 }

@@ -271,7 +271,10 @@
     {"label": "Add Folder…"},
     {"label": "New files in these folders appear on the Shelf."},
     {"label": "How to Use Shelf & File Tray"},
-    {"label": "Test Shake Shelf"}
+    {"label": "Test Shake Shelf"},
+    {"label": "Tape-style Scrolling"},
+    {"label": "Enable Tape-style Scrolling"},
+    {"label": "Fullscreen"}
   ],
   "notch": [
     {"label": "Dynamic Notch"},
@@ -365,7 +368,12 @@
     {"label": "Teleprompter Notch Page"},
     {"label": "Camera Mirror Notch Page"},
     {"label": "Sharp Notch Edges"},
-    {"label": "Synced Lyrics", "captions": ["Looks up synced lyrics from lrclib.net by sending the current song title and artist when the music notch card is open."]}
+    {"label": "Synced Lyrics", "captions": ["Looks up synced lyrics from lrclib.net by sending the current song title and artist when the music notch card is open."]},
+    {"label": "Preset Comparison"},
+    {"label": "Before"},
+    {"label": "After"},
+    {"label": "Compare"},
+    {"label": "No differences"}
   ],
   "smartHome": [
     {"label": "Smart Home"},
@@ -920,6 +928,8 @@
     {"label": "Marquee Scrolling", "section": "performance"},
     {"label": "Glance Rotation", "section": "performance"},
     {"label": "Capsule Effects", "section": "performance"},
+    {"label": "Energy", "section": "performance"},
+    {"label": "Polling", "section": "performance"},
     {"label": "Desktop Search", "section": "search"},
     {"label": "Result Limit", "section": "search"},
     {"label": "Excluded Paths", "section": "search"},
@@ -1037,6 +1047,10 @@
     {"label": "Cancel"},
     {"label": "Banners"},
     {"label": "Move Notification Banners", "captions": ["KatiKati moves each notification banner to the position you pick with the Accessibility API. Notification Center's private interface changes between macOS updates: when the layout looks unfamiliar, KatiKati leaves notifications alone, and only the first banner of a burst moves. Turning this off restores the macOS default immediately."]},
-    {"label": "This Display"}
+    {"label": "This Display"},
+    {"label": "Plugins"},
+    {"label": "Import Plugin"},
+    {"label": "Import Plugin…"},
+    {"label": "No plugins"}
   ]
 }

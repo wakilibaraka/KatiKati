@@ -120,6 +120,8 @@ final class MissionControlSession {
     private var suspendedUntil: Date?
     private var configuration = MissionControlConfiguration()
     private var isActive = false
+    /// Read by the shelf's tape gate: Mission Control must keep the shelf compact.
+    var isOpen: Bool { isActive }
     /// Pure enter/exit rules, so a probe without a backdrop or without thumbnails is a teardown.
     private var presence = MissionControlPresence()
     /// Probes only while the overlay is up: Mission Control closes without a readable Dock event, so
