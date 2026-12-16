@@ -12077,15 +12077,15 @@
     "semantic_hash": ""
   },
   "Core/Support/MenuBarHiddenPlan.swift": {
-    "mtime": 1797382014.4039574,
-    "seen": 1797383169.8532639,
-    "ast_hash": "bd6c88be6fc77b6b983ecbe7a7c8ea28",
+    "mtime": 1797384487.4827714,
+    "seen": 1797384602.542028,
+    "ast_hash": "e8fb66b2769487a80a797a1f4f9b05c6",
     "semantic_hash": ""
   },
   "Platform/MenuBar/MenuBarItemEngine.swift": {
-    "mtime": 1797382439.4485354,
-    "seen": 1797383169.853458,
-    "ast_hash": "d4c964e4b95d1142d68f501656884293",
+    "mtime": 1797384237.6070468,
+    "seen": 1797384602.542312,
+    "ast_hash": "f3b909c8810419cad7133486f4fd90a2",
     "semantic_hash": ""
   },
   "Scripts/live_check_native_hidden.py": {
@@ -12095,15 +12095,15 @@
     "semantic_hash": ""
   },
   "Tests/Unit/MenuBarHiddenPlanTests.swift": {
-    "mtime": 1797382016.190025,
-    "seen": 1797383169.853654,
-    "ast_hash": "c15cb0b7ae9949502f9c302108f7ad23",
+    "mtime": 1797384180.7188358,
+    "seen": 1797384602.54261,
+    "ast_hash": "b619010dfab1ff34ad7a7f2fab9c2e87",
     "semantic_hash": ""
   },
   "Docs/Plans/THAW_NATIVE_PLAN.md": {
-    "mtime": 1797383924.2279286,
-    "seen": 1797383946.608959,
-    "ast_hash": "dfcca41355b3d9265b90ff59feba7816",
+    "mtime": 1797384454.79887,
+    "seen": 1797384602.5433369,
+    "ast_hash": "6425b8e707f4cef32969476b729f09f4",
     "semantic_hash": ""
   }
 }
