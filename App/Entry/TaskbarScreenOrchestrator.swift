@@ -477,6 +477,12 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
                 settings: deckSettings(for: key.side)
             )
         }
+        WijetiBridgeService.shared.publishLive()
+    }
+
+    /// Edge bar bands currently on screen, for the bridge clearance list.
+    func edgeBarClearanceBands() -> [ClearanceBand] {
+        edgeControllers.values.compactMap { $0.clearanceBand() }
     }
 
     /// Content per active edge for the current preset. `DOCK_EDGE_BARS=1` with the preset off shows a

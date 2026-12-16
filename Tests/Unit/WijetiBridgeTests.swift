@@ -459,9 +459,55 @@ final class WijetiBridgeTests: XCTestCase {
         )
         object.removeValue(forKey: "dockBands")
         object.removeValue(forKey: "widgetLayout")
+        object.removeValue(forKey: "clearanceBands")
+        object.removeValue(forKey: "weatherPreferences")
         let legacy = try JSONSerialization.data(withJSONObject: object)
         let read = try XCTUnwrap(JSONDecoder().decode(KatiKatiBridgeState.self, from: legacy))
         XCTAssertEqual(read.dockBands, [])
         XCTAssertEqual(read.widgetLayout, WidgetLayoutPublication())
+        XCTAssertEqual(read.clearanceBands, [])
+        XCTAssertNil(read.weatherPreferences)
+    }
+
+    func testClearanceBandsAndWeatherPreferencesRoundTrip() throws {
+        let state = KatiKatiBridgeState(
+            peer: peer(41, BridgeContract.katiKatiBundleID),
+            clearanceBands: [
+                ClearanceBand(displayUUID: "A1", surface: .sideDeck,
+                              rect: BridgeRect(x: 0, y: 0, width: 420, height: 870), edge: "left",
+                              updatedAt: 12),
+                ClearanceBand(displayUUID: "A1", surface: .edgeBar,
+                              rect: BridgeRect(x: 1390, y: 300, width: 50, height: 400), edge: "right",
+                              autoHide: true, updatedAt: 13),
+                ClearanceBand(displayUUID: "A1", surface: .desktopBox,
+                              rect: BridgeRect(x: 80, y: 120, width: 300, height: 280),
+                              identifier: "box-1", updatedAt: 14),
+            ],
+            weatherPreferences: WeatherPreferenceSync(
+                cityName: "Nairobi", latitude: -1.29, longitude: 36.82,
+                temperatureUnit: "celsius", windUnit: "kmh")
+        )
+        let file = BridgeFile(url: paths.katiKatiState)
+        try file.write(state)
+        let read = try XCTUnwrap(file.read(KatiKatiBridgeState.self))
+        XCTAssertEqual(read, state)
+        XCTAssertEqual(read.clearanceBands.map(\.surface), [.sideDeck, .edgeBar, .desktopBox])
+        XCTAssertEqual(read.weatherPreferences?.cityName, "Nairobi")
+    }
+
+    func testWijetiStateDecodesLuminanceAndLockFlagDefaults() throws {
+        let file = BridgeFile(url: paths.wijetiState)
+        try Data(#"{"schemaVersion":1}"#.utf8).write(to: file.url)
+        let older = try XCTUnwrap(file.read(WijetiBridgeState.self))
+        XCTAssertFalse(older.isScreenLocked)
+        XCTAssertNil(older.wallpaper.luminance)
+
+        let state = WijetiBridgeState(
+            peer: peer(42, BridgeContract.wijetiBundleID),
+            wallpaper: WallpaperPublication(mode: "both", accentHexes: ["#112233"], luminance: 0.42),
+            isScreenLocked: true
+        )
+        try file.write(state)
+        XCTAssertEqual(file.read(WijetiBridgeState.self), state)
     }
 }

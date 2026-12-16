@@ -98,6 +98,22 @@ final class EdgeBarPanelController {
     private static let forceFan = DebugSwitch.edgeFan.isEnabled(in: ProcessInfo.processInfo.environment)
 
     var allSpacesPanels: [NSPanel] { panel.map { [$0] } ?? [] }
+
+    /// The shown deck's on-screen rect as a bridge clearance band, so Wijeti keeps clear of it.
+    func clearanceBand() -> ClearanceBand? {
+        guard let panel, panel.isVisible,
+              let screen = panel.screen ?? NSScreen.screens.first(where: { $0.frame.intersects(panel.frame) })
+        else { return nil }
+        let rect = DesktopDockClearance.bridge(panel.frame)
+        return ClearanceBand(
+            displayUUID: WijetiBridgeService.displayUUID(for: screen) ?? "",
+            surface: .edgeBar,
+            rect: rect,
+            edge: WidgetPlacementRules.edge(for: rect, on: DesktopDockClearance.bridge(screen.frame)),
+            autoHide: false,
+            updatedAt: Date().timeIntervalSince1970
+        )
+    }
     private var side: EdgeSide { slotKey.side }
 
     // MARK: Update (orchestrator → controller)

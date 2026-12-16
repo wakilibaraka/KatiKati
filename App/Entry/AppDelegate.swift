@@ -2083,8 +2083,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Wires the one source of dock geometry into the bridge (Wijeti reads it) and into the desktop
     /// canvas (the boxes are laid out on it), so both apps share a single answer. Safe to call
     /// again when the canvas coordinator is recreated; the observation is installed once.
+    /// SideDeck, edge bar and visible desktop folder box rects for the bridge clearance list.
+    private func clearanceBands() -> [ClearanceBand] {
+        var bands: [ClearanceBand] = []
+        if let band = windowDrawer.clearanceBand() { bands.append(band) }
+        bands += panelCoordinator?.edgeBarClearanceBands() ?? []
+        bands += desktopCanvasCoordinator?.activeBoxClearanceBands() ?? []
+        return bands
+    }
+
     private func wireWidgetPlacement() {
         WijetiBridgeService.shared.dockBandProvider = { [weak self] in self?.dockBands() ?? [] }
+        WijetiBridgeService.shared.clearanceBandProvider = { [weak self] in self?.clearanceBands() ?? [] }
+        WijetiBridgeService.shared.weatherPreferenceProvider = { WijetiBridgeService.liveWeatherPreferences() }
         WijetiBridgeService.shared.layoutProvider = {
             let defaults = UserDefaults.standard
             return WidgetLayoutPublication(

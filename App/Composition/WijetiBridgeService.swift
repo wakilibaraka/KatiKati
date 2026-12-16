@@ -22,6 +22,11 @@ final class WijetiBridgeService {
     /// The placement policy KatiKati's own desktop boxes run, published so Wijeti can show it and
     /// so both apps agree on the rules.
     var layoutProvider: (() -> WidgetLayoutPublication)?
+    /// SideDeck, edge bar and desktop folder box clearance. Injected by `AppDelegate` because
+    /// those panels live there; nil publishes an empty list.
+    var clearanceBandProvider: (() -> [ClearanceBand])?
+    /// The weather city and units KatiKati is showing, so Wijeti fetches the same place itself.
+    var weatherPreferenceProvider: (() -> WeatherPreferenceSync?)?
 
     private init() {
         let stored = BridgeFile(url: paths.katiKatiState).read(KatiKatiBridgeState.self)?.wallpaperHandoff
@@ -121,23 +126,28 @@ final class WijetiBridgeService {
 
     // MARK: - Live shared data
 
-    private var feedTimer: Timer?
-    private var holdsCalendarFeed = false
-
-    /// Publishes immediately, then every 20 s. Wijeti's lock cards read this file, so a stale file
-    /// means a lock surface that lies about what is playing or what is next.
+    /// Publishes once and observes delegation. No polling timer and no calendar retain: each app
+    /// now fetches its own weather, media and calendar feeds.
     func startSharedDataFeed() {
         observeDelegation()
-        if !holdsCalendarFeed {
-            // The feed only refreshes while someone retains it.
-            DockCalendarFeed.shared.retain()
-            holdsCalendarFeed = true
-        }
         publishLive()
-        guard feedTimer == nil else { return }
-        feedTimer = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.publishLive() }
-        }
+    }
+
+    /// The city and units KatiKati reads from the same defaults its Weather UI writes.
+    static func liveWeatherPreferences(defaults: UserDefaults = .standard) -> WeatherPreferenceSync? {
+        let state = WeatherService.shared.currentState
+        guard !state.cityName.isEmpty else { return nil }
+        let temp = TemperatureUnit(rawValue: defaults.string(forKey: WeatherUnits.temperatureKey) ?? "")
+            ?? .celsius
+        let wind = WindSpeedUnit(rawValue: defaults.string(forKey: WeatherUnits.windKey) ?? "")
+            ?? .kmh
+        return WeatherPreferenceSync(
+            cityName: state.cityName,
+            latitude: state.latitude,
+            longitude: state.longitude,
+            temperatureUnit: temp.rawValue,
+            windUnit: wind.rawValue
+        )
     }
 
     /// Weather, media and the next few events, from the services KatiKati already runs — no second
@@ -242,7 +252,9 @@ final class WijetiBridgeService {
             sharedData: sharedData.redacted(for: lock.detail),
             lockScreen: lock,
             dockBands: dockBandsForPlacement(),
-            widgetLayout: layoutProvider?() ?? WidgetLayoutPublication()
+            widgetLayout: layoutProvider?() ?? WidgetLayoutPublication(),
+            clearanceBands: clearanceBandProvider?() ?? [],
+            weatherPreferences: weatherPreferenceProvider?() ?? Self.liveWeatherPreferences()
         )
         do {
             try BridgeFile(url: paths.katiKatiState).write(state)

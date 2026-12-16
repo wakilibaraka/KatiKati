@@ -53,6 +53,27 @@ final class DesktopCanvasCoordinator {
 
     /// Same strips Wijeti receives: one dock band per display that has a bar.
     var dockBands: [DockBand] { dockBandsProvider?() ?? [] }
+
+    /// Visible folder box panels as bridge clearance bands, so Wijeti widgets keep off them.
+    /// Quick-revealed is still visible; hidden-all reserves nothing.
+    func activeBoxClearanceBands() -> [ClearanceBand] {
+        guard revealState.visibility != .hiddenAll else { return [] }
+        return controllers.values.compactMap { controller in
+            guard let frame = controller.clearanceFrame(), frame.width >= 1, frame.height >= 1,
+                  let screen = NSScreen.screens.first(where: { $0.frame.intersects(frame) })
+            else { return nil }
+            let rect = DesktopDockClearance.bridge(frame)
+            return ClearanceBand(
+                displayUUID: WijetiBridgeService.displayUUID(for: screen) ?? "",
+                surface: .desktopBox,
+                rect: rect,
+                edge: WidgetPlacementRules.edge(for: rect, on: DesktopDockClearance.bridge(screen.frame)),
+                autoHide: false,
+                identifier: controller.activeWidgetID.uuidString,
+                updatedAt: Date().timeIntervalSince1970
+            )
+        }
+    }
     var dockClearance: DockClearance { dockClearanceProvider?() ?? .keepClear }
     var overlapPolicy: WidgetOverlap {
         DesktopDockClearance.overlap(defaults: .standard)
@@ -641,6 +662,7 @@ final class DesktopCanvasCoordinator {
                 created.applyVisibility(revealState.visibility, isWidgetHidden: group.activeItem.isHidden)
             }
         }
+        WijetiBridgeService.shared.publishLive()
     }
 
     /// Re-lays every box inside the current work area and re-presents it. Called when the placement
@@ -1019,6 +1041,7 @@ final class DesktopCanvasCoordinator {
             store.replaceAll(next, immediate: true)
             dragOriginFrames.removeAll()
         }
+        if commit { WijetiBridgeService.shared.publishLive() }
     }
 
     private func handleResize(panelKey: UUID, handle: DesktopResizeHandle, delta: CGSize, commit: Bool) {
@@ -1042,6 +1065,7 @@ final class DesktopCanvasCoordinator {
             store.replaceAll(next, immediate: true)
             resizeOriginFrame = nil
         }
+        if commit { WijetiBridgeService.shared.publishLive() }
     }
 
     // MARK: - Monitors & Helpers
@@ -1059,6 +1083,7 @@ final class DesktopCanvasCoordinator {
             controllers[group.panelKey]?.applyVisibility(revealState.visibility, isWidgetHidden: group.activeItem.isHidden)
         }
         revealState.visibility == .quickRevealed ? installQuickRevealMonitors() : removeQuickRevealMonitors()
+        WijetiBridgeService.shared.publishLive()
     }
 
     private func handleLockReleased(_ lock: DesktopInteractionLock) {

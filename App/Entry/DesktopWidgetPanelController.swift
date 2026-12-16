@@ -536,6 +536,12 @@ final class DesktopWidgetPanelController: NSObject, QLPreviewPanelDataSource, QL
         }
     }
 
+    /// The panel's frame while it is visible, for bridge clearance to Wijeti.
+    func clearanceFrame() -> CGRect? {
+        guard panel.isVisible else { return nil }
+        return panel.frame
+    }
+
     func contains(screenPoint: CGPoint) -> Bool {
         guard panel.isVisible else { return false }
         if musicStashEdge != nil { return panel.frame.contains(screenPoint) }

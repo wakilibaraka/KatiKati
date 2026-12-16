@@ -53,6 +53,22 @@ final class WindowDrawerController: ObservableObject {
     private var focusDebounceWork: DispatchWorkItem?
     /// Supplies macOS + KatiKati Dock obstacles on a display so SideDeck clears both Docks and auto-hide lanes.
     var dockObstaclesProvider: ((NSScreen) -> [SideDeckConfig.DockObstacle])?
+
+    /// The open deck's on-screen rect as a bridge clearance band. A closed or closing deck
+    /// reserves nothing.
+    func clearanceBand() -> ClearanceBand? {
+        guard let panel, panel.isVisible, !isClosing, let screen = panel.screen ?? NSScreen.main
+        else { return nil }
+        let rect = DesktopDockClearance.bridge(panel.frame)
+        return ClearanceBand(
+            displayUUID: WijetiBridgeService.displayUUID(for: screen) ?? "",
+            surface: .sideDeck,
+            rect: rect,
+            edge: WidgetPlacementRules.edge(for: rect, on: DesktopDockClearance.bridge(screen.frame)),
+            autoHide: false,
+            updatedAt: Date().timeIntervalSince1970
+        )
+    }
     /// RS-2: dismissal is a motion now, so `close()` no longer tears the panel down on the same run loop. The
     /// view reads `isClosing` to slide back toward its docked edge, and one scheduled `orderOut` finishes the
     /// job; a re-open before it fires cancels it and springs back from the current on-screen state.
@@ -491,6 +507,7 @@ final class WindowDrawerController: ObservableObject {
         self.panel = panel
         installMonitors(for: panel)
         loadThumbnails()
+        WijetiBridgeService.shared.publishLive()
     }
 
     /// RS-2: one place installs the deck's two input monitors, because a deck that is re-opened while it is
@@ -559,6 +576,7 @@ final class WindowDrawerController: ObservableObject {
         items = []
         thumbnails = [:]
         applyEdgeHover()
+        WijetiBridgeService.shared.publishLive()
     }
 }
 
