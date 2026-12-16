@@ -250,7 +250,6 @@
 		F41000000000000000000303 /* LockScreenSurfacePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000301 /* LockScreenSurfacePolicy.swift */; };
 		F41000000000000000000312 /* LockScreenSurfacePolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000311 /* LockScreenSurfacePolicyTests.swift */; };
 		F41000000000000000000322 /* MusicQueueFetcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000321 /* MusicQueueFetcher.swift */; };
-		F41000000000000000000332 /* LockScreenCalendarCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000331 /* LockScreenCalendarCard.swift */; };
 		F41000000000000000000402 /* EdgeInsertIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000401 /* EdgeInsertIndex.swift */; };
 		F41000000000000000000403 /* EdgeInsertIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000401 /* EdgeInsertIndex.swift */; };
 		F41000000000000000000412 /* EdgeInsertIndexTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41000000000000000000411 /* EdgeInsertIndexTests.swift */; };
@@ -1934,7 +1933,6 @@
 		F41000000000000000000301 /* LockScreenSurfacePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LockScreenSurfacePolicy.swift; path = Core/Support/LockScreenSurfacePolicy.swift; sourceTree = SOURCE_ROOT; };
 		F41000000000000000000311 /* LockScreenSurfacePolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LockScreenSurfacePolicyTests.swift; path = Tests/Unit/LockScreenSurfacePolicyTests.swift; sourceTree = SOURCE_ROOT; };
 		F41000000000000000000321 /* MusicQueueFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MusicQueueFetcher.swift; path = App/Composition/MusicQueueFetcher.swift; sourceTree = SOURCE_ROOT; };
-		F41000000000000000000331 /* LockScreenCalendarCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LockScreenCalendarCard.swift; path = App/Scenes/LockScreenCalendarCard.swift; sourceTree = SOURCE_ROOT; };
 		F41000000000000000000401 /* EdgeInsertIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EdgeInsertIndex.swift; path = Core/Support/EdgeInsertIndex.swift; sourceTree = SOURCE_ROOT; };
 		F41000000000000000000411 /* EdgeInsertIndexTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EdgeInsertIndexTests.swift; path = Tests/Unit/EdgeInsertIndexTests.swift; sourceTree = SOURCE_ROOT; };
 		F41000000000000000000421 /* EdgeExtraCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = EdgeExtraCards.swift; path = App/Scenes/Edge/EdgeExtraCards.swift; sourceTree = SOURCE_ROOT; };
@@ -4219,7 +4217,6 @@
 				F41000000000000000000202 /* PeripheralWidgetLayout.swift in Sources */,
 				F41000000000000000000302 /* LockScreenSurfacePolicy.swift in Sources */,
 				F41000000000000000000322 /* MusicQueueFetcher.swift in Sources */,
-				F41000000000000000000332 /* LockScreenCalendarCard.swift in Sources */,
 				F41000000000000000000402 /* EdgeInsertIndex.swift in Sources */,
 				F41000000000000000000422 /* EdgeExtraCards.swift in Sources */,
 				F41000000000000000000502 /* CountdownUrgency.swift in Sources */,
