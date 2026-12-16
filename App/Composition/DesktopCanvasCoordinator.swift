@@ -119,12 +119,6 @@ final class DesktopCanvasCoordinator {
 
     func start() {
         observeSurfaceDelegation()
-        // The canvas is the desktop-panel half of the "Desktop" surface: while Wijeti owns it,
-        // KatiKati's boxes, to-dos and notes must not be drawn at all.
-        guard !SurfaceDelegation.isDelegated(.desktopWidgets) else {
-            tearDown()
-            return
-        }
         guard cancellables.isEmpty, defaultObservers.isEmpty else { return }
 
         Publishers.CombineLatest4(
@@ -340,6 +334,7 @@ final class DesktopCanvasCoordinator {
 
     /// One-time starter widgets so a fresh Desktop page is useful immediately.
     private func seedDefaultWidgetsIfNeeded() {
+        guard !CanvasOwnership.wijetiOwnsCanvas else { return }
         let defaults = UserDefaults.standard
         guard DesktopCanvasConfig.shouldSeedDefaults(defaults: defaults, hasExistingItems: !store.items.isEmpty) else { return }
         defaults.set(true, forKey: DesktopCanvasConfig.seededDefaultsKey)
@@ -351,7 +346,7 @@ final class DesktopCanvasCoordinator {
     /// after the click still finds it.
     @discardableResult
     func installWijetiPreset(_ preset: WijetiWidgetPreset) -> Bool {
-        guard !SurfaceDelegation.isDelegated(.desktopWidgets) else { return false }
+        guard !CanvasOwnership.wijetiOwnsCanvas else { return false }
         addFeatureBox(kind: preset.kind)
         guard var item = store.items.first(where: { $0.kind == preset.kind }) else { return false }
         item.appearance = preset.appearance(appliedTo: item.appearance)
@@ -364,6 +359,7 @@ final class DesktopCanvasCoordinator {
     /// One instance per feature kind; re-adding unhides the existing box instead of stacking duplicates.
     func addFeatureBox(kind: DesktopWidgetKind) {
         guard kind != .folder else { return }
+        guard !CanvasOwnership.wijetiOwnsCanvas || kind == .search else { return }
         if var existing = store.items.first(where: { $0.kind == kind }) {
             if existing.isHidden {
                 existing.isHidden = false
@@ -583,11 +579,6 @@ final class DesktopCanvasCoordinator {
         // defaults change used to rebuild every box even while Wijeti painted that desktop, so two
         // apps drew one surface. Every path through here has to honour the hand-off, not just
         // start().
-        guard !SurfaceDelegation.isDelegated(.desktopWidgets) else {
-            for controller in controllers.values { controller.tearDown() }
-            controllers.removeAll()
-            return
-        }
         let groups = DesktopTabGroupEngine.panelGroups(from: store.items)
         let liveKeys = Set(groups.map(\.panelKey))
         for (key, controller) in controllers where !liveKeys.contains(key) {

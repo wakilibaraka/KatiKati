@@ -860,7 +860,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         //   • the delegation observer tears down or restarts the wallpaper engine, the lock cards
         //     and the desktop canvas the moment a Settings row flips.
         WijetiBridgeService.shared.startSharedDataFeed()
-        WallpaperEngine.shared.configure(settings: settingsStore, weather: weatherService)
+        // Music companions stay in KatiKati even though Wijeti owns the wallpaper canvas.
+        DiscordPresence.shared.start(service: DesktopWidgetServices.nowPlaying)
+        MusicMenuBarLyricsBridge.shared.start(service: DesktopWidgetServices.nowPlaying)
         ContextPresetController.shared.configure(settings: settingsStore)
         WeatherPanelHost.service = weatherService
         WeatherPanelHost.onPrimaryClick = { [weak self] in self?.showSideDeck(.weather) }

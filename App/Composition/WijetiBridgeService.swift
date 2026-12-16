@@ -81,6 +81,14 @@ final class WijetiBridgeService {
         wijetiState?.wallpaper.accentHexes ?? []
     }
 
+    var wallpaperLuminance: Double? {
+        wijetiState?.wallpaper.luminance
+    }
+
+    var isScreenLocked: Bool {
+        wijetiState?.isScreenLocked ?? false
+    }
+
     // MARK: - Wallpaper hand-off
 
     /// Restore, then publish. Called from `WallpaperEngine.start()` when the wallpaper is delegated.
@@ -221,6 +229,10 @@ final class WijetiBridgeService {
     /// The one place that answers "who renders this surface now?". Cells, panels and cards are
     /// stopped and started here rather than in each settings row.
     func reconcileDelegation() {
+        guard !CanvasOwnership.wijetiOwnsCanvas else {
+            publishLive()
+            return
+        }
         if SurfaceDelegation.isDelegated(.wallpaper) {
             releaseWallpaper(from: WallpaperEngine.shared)
         } else {

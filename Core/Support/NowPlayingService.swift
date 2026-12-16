@@ -1160,3 +1160,52 @@ enum MusicArtworkSignature {
         return Int(truncatingIfNeeded: hash)
     }
 }
+
+
+/// ML-5 — menu-bar synced lyrics. The status item lives in a file the test target also compiles, so it only
+/// listens to this notification; the app-side bridge owns the Now Playing and lyrics reads.
+@MainActor
+final class MusicMenuBarLyricsBridge {
+    static let shared = MusicMenuBarLyricsBridge()
+    static let didChange = Notification.Name("com.katikati.music.menuBarLyric")
+    static let enabledKey = "com.katikati.music.menuBarLyrics"
+
+    private var cancellable: AnyCancellable?
+    private var lastLine: String?
+
+    func start(service: NowPlayingService) {
+        guard cancellable == nil else { return }
+        cancellable = service.$state
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] state in self?.update(state) }
+        NotificationCenter.default.addObserver(
+            forName: MusicSurfaceConfig.didChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.update(service.state) }
+        }
+    }
+
+    private func update(_ state: NowPlayingState) {
+        guard UserDefaults.standard.bool(forKey: Self.enabledKey) else {
+            publish(nil)
+            return
+        }
+        guard let title = state.title, !title.isEmpty else {
+            publish(nil)
+            return
+        }
+        LyricsStore.shared.loadIfNeeded(for: state)
+        let lines = LyricsStore.shared.lines(for: state)
+        let elapsed = NowPlayingProgress.elapsed(
+            at: Date(), elapsed: state.elapsed, asOf: state.elapsedAsOf, rate: state.rate, duration: state.duration
+        ) ?? 0
+        publish(lines.last { $0.time <= elapsed + 0.1 }?.text)
+    }
+
+    private func publish(_ line: String?) {
+        guard line != lastLine else { return }
+        lastLine = line
+        NotificationCenter.default.post(name: Self.didChange, object: line)
+    }
+}
+

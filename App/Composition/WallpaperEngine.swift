@@ -82,27 +82,6 @@ final class WallpaperEngine: ObservableObject {
             }
             .store(in: &cancellables)
         // DW-10: turning Small Animation on or off re-evaluates the overlay immediately, without repainting the frame.
-        // ML-2: the album-art source runs without the weather plan and shares the same capture.
-        if MusicSurfaceConfig.isWallpaperEnabled {
-            MusicWallpaperController.shared.start(service: DesktopWidgetServices.nowPlaying)
-            DiscordPresence.shared.start(service: DesktopWidgetServices.nowPlaying)
-            MusicMenuBarLyricsBridge.shared.start(service: DesktopWidgetServices.nowPlaying)
-        }
-        if LockScreenMusicCardController.isEnabled {
-            LockScreenMusicCardController.shared.start()
-        }
-        // Settings / menu-bar switches post this; start or stop the opt-in card without polling.
-        musicSurfaceObserver = NotificationCenter.default.addObserver(
-            forName: MusicSurfaceConfig.didChangeNotification, object: nil, queue: .main
-        ) { _ in
-            Task { @MainActor in
-                if LockScreenMusicCardController.isEnabled {
-                    LockScreenMusicCardController.shared.start()
-                } else {
-                    LockScreenMusicCardController.shared.stop()
-                }
-            }
-        }
         settings.$wallpaperAnimate
             .removeDuplicates()
             .receive(on: DispatchQueue.main)
@@ -113,6 +92,7 @@ final class WallpaperEngine: ObservableObject {
     // MARK: - Lifecycle
 
     private func start() {
+        guard !CanvasOwnership.wijetiOwnsCanvas else { return }
         // Phase 2 hand-off: when the wallpaper belongs to Wijeti, restore the user's pictures,
         // publish them and stay out of the way. Restoring first is the contract — Wijeti adopts
         // those URLs and never captures the desktop itself.
@@ -199,6 +179,7 @@ final class WallpaperEngine: ObservableObject {
     /// The coordinator restores the pre-hand-off pictures first, so the first capture here records
     /// the user's wallpaper rather than Wijeti's frame.
     func resumeAfterReclaim() {
+        guard !CanvasOwnership.wijetiOwnsCanvas else { return }
         guard !SurfaceDelegation.isDelegated(.wallpaper, defaults: .standard) else { return }
         start()
     }
@@ -911,6 +892,7 @@ final class MusicWallpaperController {
     private var renderedByScreen: [(id: String, url: URL)] = []
 
     func start(service: NowPlayingService) {
+        guard !CanvasOwnership.wijetiOwnsCanvas else { return }
         guard self.service == nil else { return }
         self.service = service
         stateCancellable = service.$state
@@ -2004,53 +1986,6 @@ final class MusicArtworkPaletteCache {
         ciContext.render(small, toBitmap: &pixels, rowBytes: Int(side) * 4, bounds: bounds,
                          format: .RGBA8, colorSpace: CGColorSpaceCreateDeviceRGB())
         return MusicArtworkPalette(pixels: pixels)
-    }
-}
-
-/// ML-5 — menu-bar synced lyrics. The status item lives in a file the test target also compiles, so it only
-/// listens to this notification; the app-side bridge owns the Now Playing and lyrics reads.
-@MainActor
-final class MusicMenuBarLyricsBridge {
-    static let shared = MusicMenuBarLyricsBridge()
-    static let didChange = Notification.Name("com.katikati.music.menuBarLyric")
-    static let enabledKey = "com.katikati.music.menuBarLyrics"
-
-    private var cancellable: AnyCancellable?
-    private var lastLine: String?
-
-    func start(service: NowPlayingService) {
-        guard cancellable == nil else { return }
-        cancellable = service.$state
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] state in self?.update(state) }
-        NotificationCenter.default.addObserver(
-            forName: MusicSurfaceConfig.didChangeNotification, object: nil, queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor in self?.update(service.state) }
-        }
-    }
-
-    private func update(_ state: NowPlayingState) {
-        guard UserDefaults.standard.bool(forKey: Self.enabledKey) else {
-            publish(nil)
-            return
-        }
-        guard let title = state.title, !title.isEmpty else {
-            publish(nil)
-            return
-        }
-        LyricsStore.shared.loadIfNeeded(for: state)
-        let lines = LyricsStore.shared.lines(for: state)
-        let elapsed = NowPlayingProgress.elapsed(
-            at: Date(), elapsed: state.elapsed, asOf: state.elapsedAsOf, rate: state.rate, duration: state.duration
-        ) ?? 0
-        publish(lines.last { $0.time <= elapsed + 0.1 }?.text)
-    }
-
-    private func publish(_ line: String?) {
-        guard line != lastLine else { return }
-        lastLine = line
-        NotificationCenter.default.post(name: Self.didChange, object: line)
     }
 }
 

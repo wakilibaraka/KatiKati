@@ -762,6 +762,7 @@ final class LockScreenMusicCardController {
     /// DW-13: the same controller hosts the clock layer, so a Mac with only the clock enabled still gets a lock
     /// surface. Each surface is independent: the music card can be off while the clock is on, and vice versa.
     static var isEnabled: Bool {
+        guard !CanvasOwnership.wijetiOwnsCanvas else { return false }
         // While Wijeti owns the lock screen, KatiKati's cards stay off even with the switch on:
         // the switch records what the user wants, the delegation decides who draws it.
         guard !SurfaceDelegation.isDelegated(.lockScreen) else { return false }
@@ -958,6 +959,7 @@ final class MusicDesktopWidgetController {
 
     /// Idempotent: the app calls this once at launch; Settings calls `reload()` after a change.
     func start() {
+        guard !CanvasOwnership.wijetiOwnsCanvas else { return }
         guard !isRunning else { reload(); return }
         isRunning = true
         print("[musicdesk] start enabled=\(MusicSurfaceConfig.isDesktopWidgetEnabled) preset=\(MusicSurfaceConfig.desktopPreset().rawValue) screens=\(NSScreen.screens.count)")
@@ -987,6 +989,7 @@ final class MusicDesktopWidgetController {
 
     /// Rebuilds the panels for the current preset, display set and enabled state.
     func reload() {
+        guard !CanvasOwnership.wijetiOwnsCanvas else { return }
         guard isRunning else { return }
         let enabled = MusicSurfaceConfig.isDesktopWidgetEnabled && SurfaceDelegation.paintsDesktop()
         if MusicSurfaceConfig.isDesktopWidgetEnabled, !SurfaceDelegation.paintsDesktop() {

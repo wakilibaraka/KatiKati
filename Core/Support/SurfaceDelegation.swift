@@ -2,6 +2,12 @@ import Foundation
 
 /// A surface KatiKati can hand to Wijeti. The raw values match `BridgeSurface` in
 /// `Vendor/WijetiBridge/WijetiBridge.swift`, so one string means one thing on both sides.
+/// Permanent canvas ownership split: Wijeti owns wallpaper, lock screen and desktop feature
+/// widgets. KatiKati keeps Dock II, SideDeck, EdgeBar, Notch and Finder Desktop Folder Boxes.
+enum CanvasOwnership {
+    static let wijetiOwnsCanvas = true
+}
+
 enum DelegatedSurface: String, CaseIterable, Codable, Sendable {
     case wallpaper
     case desktopWidgets

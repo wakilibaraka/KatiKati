@@ -8,7 +8,6 @@ import SwiftUI
 struct PhaseSurfaceTint: View {
     let cornerRadius: CGFloat
     @EnvironmentObject private var weatherService: WeatherService
-    @ObservedObject private var wallpaper = WallpaperEngine.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -22,15 +21,12 @@ struct PhaseSurfaceTint: View {
         let state = weatherService.currentState
         let times = state.sunTimes(on: date) ?? SunTimes(sunrise: nil, sunset: nil, polar: state.isNight ? .night : .day)
         let sample = SolarDaylightEvaluator.sample(at: date, times: times)
-        // A locked weather mood paints the bar with the same atmosphere as the wallpaper, not the live forecast.
-        let mood = WallpaperMood(rawValue: UserDefaults.standard.string(forKey: Self.moodKey) ?? "") ?? .auto
-        let resolved = mood.resolve(weather: WallpaperSky(state.conditionFamily), phase: sample.phase.solarPhase)
-        let sky = resolved.sky
-        let terrain = WallpaperTerrain(rawValue: UserDefaults.standard.string(forKey: Self.terrainKey) ?? "") ?? .auto
-        let scene = TerrainMimicCatalog.resolve(terrain, latitude: state.latitude, cityName: state.cityName)
-        let environment = TerrainMimicCatalog.environment(scene: scene, phase: resolved.phase, sky: sky)
+        // The bar follows the live forecast and the wallpaper palette Wijeti publishes on the bridge.
+        let sky = WallpaperSky(state.conditionFamily)
+        let scene = TerrainMimicCatalog.resolve(.auto, latitude: state.latitude, cityName: state.cityName)
+        let environment = TerrainMimicCatalog.environment(scene: scene, phase: sample.phase.solarPhase, sky: sky)
         let accent = DockAccentSpec.decode(UserDefaults.standard.data(forKey: DockAccentSpec.defaultsKey))
-        let stops = accent.resolved(wallpaperAccent: wallpaper.accentHexes)
+        let stops = accent.resolved(wallpaperAccent: WijetiBridgeService.shared.wallpaperAccentHexes)
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
 
         shape
@@ -72,6 +68,4 @@ struct PhaseSurfaceTint: View {
         return (UnitPoint(x: 0.5 - dx, y: 0.5 - dy), UnitPoint(x: 0.5 + dx, y: 0.5 + dy))
     }
 
-    private static let terrainKey = "com.katikati.wallpaper.terrain"
-    private static let moodKey = "com.katikati.wallpaper.mood"
 }
