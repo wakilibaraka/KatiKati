@@ -38,7 +38,7 @@ struct FunNotchDialView: View {
     private var session: FunNotchDialSession { store.session }
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: session.isRunning ? FunNotchDialMath.tickInterval : 1.0)) { timeline in
+        TimelineView(.periodic(from: .now, by: session.isRunning ? FunNotchDialMath.tickInterval : 3600)) { timeline in
             content(at: timeline.date)
         }
     }

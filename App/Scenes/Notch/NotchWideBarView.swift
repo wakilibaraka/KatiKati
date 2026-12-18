@@ -14,9 +14,9 @@ struct NotchWideBarView: View {
         HStack(spacing: 12) {
             let preset = NotchRestContent.resolved(raw: rest)
             if preset == .time || preset == .timeBattery {
-                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                TimelineView(.everyMinute) { ctx in
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: ctx.date.formatted(.dateTime.hour().minute().second()))
+                        Text(verbatim: ctx.date.formatted(.dateTime.hour().minute()))
                             .font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit())
                         Text(verbatim: ctx.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
                             .font(.system(size: 9, weight: .medium)).foregroundStyle(.white.opacity(0.6))

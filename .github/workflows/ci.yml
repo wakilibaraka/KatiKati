@@ -44,6 +44,9 @@ jobs:
       - name: Debug-switch registry check
         run: python3 Scripts/check_debug_switches.py
 
+      - name: Notch idle-wakeup budget check
+        run: python3 Scripts/check_idle_wakeups.py
+
       - name: Unit tests
         run: |
           set -o pipefail

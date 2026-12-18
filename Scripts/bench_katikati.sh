@@ -36,7 +36,9 @@ REPORT="$OUT/$STAMP.md"
 : > "$LOG"
 
 BENCHTOOL="$OUT/benchtool"
-swiftc -O "$REPO_ROOT/Tools/Bench/benchtool.swift" -o "$BENCHTOOL"
+if [[ ! -x "$BENCHTOOL" || "$REPO_ROOT/Tools/Bench/benchtool.swift" -nt "$BENCHTOOL" ]]; then
+  swiftc -O "$REPO_ROOT/Tools/Bench/benchtool.swift" -o "$BENCHTOOL"
+fi
 
 extract() { # file key
   awk -F= -v k="$2" '$1 == k { value = $2; found = 1 } END { print found ? value : "n/a" }' "$1"
@@ -165,3 +167,36 @@ SIZE_MB="$(du -sm "$APP" | awk '{print $1}')"
 cat "$REPORT"
 echo
 echo "Raw log: $LOG"
+
+JSON_SUMMARY="$OUT/$STAMP.json"
+IDLE_CPU="$(extract "$LOG" idle_cpu_pct)"
+IDLE_MEM="$(extract "$LOG" idle_total_mb)"
+IDLE_WAKEUPS="$(extract "$LOG" pm_wakeups_s)"
+python3 - "$JSON_SUMMARY" "$IDLE_CPU" "$IDLE_MEM" "$IDLE_WAKEUPS" "$SIZE_MB" \
+  "${BENCH_MAX_IDLE_CPU:-}" "${BENCH_MAX_MEM_MB:-}" "${BENCH_MAX_WAKEUPS_S:-}" <<'PY'
+import json, sys
+out_path, cpu_s, mem_s, wake_s, size_s, max_cpu, max_mem, max_wake = sys.argv[1:9]
+def num(v):
+    try: return float(v)
+    except Exception: return None
+summary = {
+    "idle_cpu_pct": num(cpu_s),
+    "idle_total_mb": num(mem_s),
+    "pm_wakeups_s": num(wake_s),
+    "app_size_mb": num(size_s),
+}
+with open(out_path, "w", encoding="utf-8") as f:
+    json.dump(summary, f, indent=2)
+failures = []
+for label, val, limit in [
+    ("idle_cpu_pct", summary["idle_cpu_pct"], num(max_cpu)),
+    ("idle_total_mb", summary["idle_total_mb"], num(max_mem)),
+    ("pm_wakeups_s", summary["pm_wakeups_s"], num(max_wake)),
+]:
+    if limit is not None and val is not None and val > limit:
+        failures.append(f"{label}={val} exceeded threshold {limit}")
+if failures:
+    print("FAIL: " + "; ".join(failures), file=sys.stderr)
+    sys.exit(1)
+PY
+echo "JSON summary: $JSON_SUMMARY"

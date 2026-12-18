@@ -298,7 +298,7 @@ enum DebugSwitch: String, CaseIterable, Sendable {
              .hoverTrace, .edgehoverTrace, .stripWheelTrace, .chipAnimTrace, .labelProbe,
              .spaceIntentTrace, .scrollReverserTrace, .windowLiftTrace, .minimizeAppFallback,
              .devSkipPermissions, .welcomeGuide, .welcomeGuideNoPrompts, .edgeBars, .edgeFan,
-             .keyGuardTrace, .keyGuardOff,  .storageScanDemo:
+             .keyGuardTrace, .keyGuardOff, .storageScanDemo, .notchStayOpen:
             return .trace
         case .reconcileAxTimeoutMs, .seedAxTimeoutMs, .dragFlightMs, .labelAnim, .inventoryLog,
              .panelLevel, .panelMaterial, .panelSaturation, .panelThickness,
@@ -307,7 +307,7 @@ enum DebugSwitch: String, CaseIterable, Sendable {
              .liquidGlassBorderCut, .liquidGlassBorderSpread, .liquidGlassBorderWidth, .liquidGlassBorderInner,
              .liquidGlassBackgroundOpacity, .liquidGlassWindowBlur, .liquidGlassContentInset,
              .liquidGlassSystemVariant, .stackPopupSnapshot, .stackPopupMode, .stackPopupTheme,
-             .chipFramesOut, .funNotchSnapshot, .expandedMediaSnapshot, .notchStayOpen, .funNotchContext, .funNotchPage, .funNotchDialDemo, .dockTheme,    .dockIconFrame, .openSettings,
+             .chipFramesOut, .funNotchSnapshot, .expandedMediaSnapshot, .funNotchContext, .funNotchPage, .funNotchDialDemo, .dockTheme,    .dockIconFrame, .openSettings,
              .openDeck, .openNotchPage,
              .powerNotificationDemo, .settingsPageHeight, .cheatSheetCheck, .permissionProbe,
              .welcomeStep:

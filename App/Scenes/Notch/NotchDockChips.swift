@@ -152,11 +152,8 @@ struct NotchBatteryChip: View {
     }
 
     private func updatePulse() {
-        if battery.isCharging {
-            withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) { pulse = true }
-        } else {
-            withAnimation(.easeOut(duration: 0.2)) { pulse = false }
-        }
+        // Avoid a standing repeatForever CoreAnimation wakeup on the always-mounted closed notch chip.
+        withAnimation(.easeOut(duration: 0.2)) { pulse = battery.isCharging }
     }
 }
 
