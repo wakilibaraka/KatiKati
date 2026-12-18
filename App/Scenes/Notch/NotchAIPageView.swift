@@ -87,11 +87,31 @@ struct NotchAIPageView: View {
                         if turn.isActive {
                             Text(turn.started..<max(turn.started, now), format: .timeDuration)
                                 .monospacedDigit()
+                        } else if turn.isReady {
+                            Text("Ready")
+                                .font(.system(size: 9, weight: .semibold, design: .rounded))
+                                .padding(.horizontal, 5).padding(.vertical, 1)
+                                .background(Capsule().fill(Color.green.opacity(0.22)))
+                                .foregroundStyle(.green)
                         } else {
                             Text(turn.lastActivity, style: .relative)
                         }
                     }
-                    Text((turn.project as NSString).lastPathComponent).foregroundStyle(.secondary).lineLimit(1)
+                    HStack(spacing: 6) {
+                        Text((turn.project as NSString).lastPathComponent).foregroundStyle(.secondary).lineLimit(1)
+                        Spacer(minLength: 4)
+                        if let command = turn.resumeCommand {
+                            Button {
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(command, forType: .string)
+                            } label: {
+                                Label("Copy Resume", systemImage: "doc.on.doc").labelStyle(.iconOnly)
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(.secondary)
+                            .help(Text(verbatim: command))
+                        }
+                    }
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -139,6 +159,20 @@ struct NotchAIPageView: View {
                             }
                         }
                         .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+            let upcoming = AIQuotaReset.upcoming(rows, now: now)
+            if !upcoming.isEmpty {
+                Divider().opacity(0.25)
+                Text("Upcoming Resets").fontWeight(.semibold)
+                ForEach(upcoming.prefix(4)) { item in
+                    HStack {
+                        Text(item.account.provider + " · " + item.quota.title).lineLimit(1)
+                        Spacer(minLength: 6)
+                        Text(now..<max(item.date, now), format: .timeDuration)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
                     }
                 }
             }

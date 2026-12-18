@@ -139,9 +139,21 @@ struct AgentLiveTurn: Equatable, Identifiable, Sendable {
     var tokens: AgentTokens
     var cost: Double
     var isActive: Bool
+    var isReady: Bool = false
     var activeTool: AgentToolCall? = nil
 
     var providerScopedID: String { provider.rawValue + ":" + id }
+
+    /// Exact copyable CLI resume command when a session identifier is known.
+    var resumeCommand: String? {
+        let session = id.components(separatedBy: ".jsonl").first ?? id
+        guard !session.isEmpty, session.count <= 128 else { return nil }
+        switch provider {
+        case .claude: return "claude --resume \(session)"
+        case .codex: return "codex resume \(session)"
+        case .opencode, .copilot: return nil
+        }
+    }
 }
 
 /// Active tool invocation by an agent (e.g., Read, Edit, Bash).
@@ -549,5 +561,98 @@ struct AIQuotaReset: Identifiable {
             if $0.date == $1.date { return $0.id < $1.id }
             return $0.date < $1.date
         }
+    }
+}
+
+/// Phase 2.2 — Pure parser for Codex App Server `account/rateLimits/read` JSON-RPC responses.
+/// Reads `result.rateLimits.primary` / `secondary` (or top-level `rateLimits`) without fabricating
+/// missing windows.
+enum CodexAppServerParser {
+    static func parseRateLimits(data: Data, now: Date = .now) -> AgentLimits? {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        let result = (root["result"] as? [String: Any]) ?? root
+        let limitsObj = (result["rateLimits"] as? [String: Any]) ?? result
+        var windows: [AgentLimitWindow] = []
+        if let primary = limitsObj["primary"] as? [String: Any],
+           let win = parseWindow(primary, id: "codex-app-primary", defaultKind: .session) {
+            windows.append(win)
+        }
+        if let secondary = limitsObj["secondary"] as? [String: Any],
+           let win = parseWindow(secondary, id: "codex-app-secondary", defaultKind: .weekly) {
+            windows.append(win)
+        }
+        guard !windows.isEmpty else { return nil }
+        return AgentLimits(provider: .codex, windows: windows, observedAt: now)
+    }
+
+    private static func parseWindow(_ dict: [String: Any], id: String, defaultKind: AgentLimitWindow.Kind) -> AgentLimitWindow? {
+        let used: Double?
+        if let n = dict["usedPercent"] as? Double { used = n }
+        else if let n = dict["used_percent"] as? Double { used = n }
+        else if let n = dict["usedPercent"] as? Int { used = Double(n) }
+        else if let n = dict["used_percent"] as? Int { used = Double(n) }
+        else { used = nil }
+        guard let used, used.isFinite else { return nil }
+        let mins = (dict["windowDurationMins"] as? Int) ?? (dict["window_duration_mins"] as? Int)
+        let resetsAt = parseDate(dict["resetsAt"] ?? dict["resets_at"])
+        let kind: AgentLimitWindow.Kind = mins.map { $0 >= 1440 ? .weekly : .session } ?? defaultKind
+        return AgentLimitWindow(
+            id: id,
+            kind: kind,
+            minutes: mins,
+            scope: dict["scope"] as? String,
+            usedPercent: min(100, max(0, used)),
+            resetsAt: resetsAt
+        )
+    }
+
+    fileprivate static func parseDate(_ raw: Any?) -> Date? {
+        if let epoch = raw as? Double { return Date(timeIntervalSince1970: epoch > 1_000_000_000_000 ? epoch / 1000 : epoch) }
+        if let epoch = raw as? Int { return Date(timeIntervalSince1970: epoch > 1_000_000_000_000 ? Double(epoch) / 1000 : Double(epoch)) }
+        if let iso = raw as? String {
+            let f = ISO8601DateFormatter()
+            f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            return f.date(from: iso) ?? ISO8601DateFormatter().date(from: iso)
+        }
+        return nil
+    }
+}
+
+/// Phase 2.2 — Pure parser for Claude Code's documented status-line JSON payload.
+/// Supports independently optional `five_hour` and `seven_day` windows under `rate_limits`;
+/// an omitted window stays absent rather than becoming 0%.
+enum ClaudeStatusLineParser {
+    static func parse(data: Data, now: Date = .now) -> AgentLimits? {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        let limitsObj = (root["rate_limits"] as? [String: Any]) ?? root
+        var windows: [AgentLimitWindow] = []
+        if let five = limitsObj["five_hour"] as? [String: Any],
+           let win = parseWindow(five, id: "claude-statusline-5h", kind: .session, minutes: 300) {
+            windows.append(win)
+        }
+        if let seven = limitsObj["seven_day"] as? [String: Any],
+           let win = parseWindow(seven, id: "claude-statusline-7d", kind: .weekly, minutes: 10080) {
+            windows.append(win)
+        }
+        guard !windows.isEmpty else { return nil }
+        return AgentLimits(provider: .claude, windows: windows, observedAt: now)
+    }
+
+    private static func parseWindow(_ dict: [String: Any], id: String, kind: AgentLimitWindow.Kind, minutes: Int) -> AgentLimitWindow? {
+        let used: Double?
+        if let n = dict["used_percentage"] as? Double { used = n }
+        else if let n = dict["used_percentage"] as? Int { used = Double(n) }
+        else if let n = dict["utilization"] as? Double { used = n }
+        else { used = nil }
+        guard let used, used.isFinite else { return nil }
+        let resetsAt = CodexAppServerParser.parseDate(dict["resets_at"] ?? dict["resetsAt"])
+        return AgentLimitWindow(
+            id: id,
+            kind: kind,
+            minutes: minutes,
+            scope: nil,
+            usedPercent: min(100, max(0, used)),
+            resetsAt: resetsAt
+        )
     }
 }

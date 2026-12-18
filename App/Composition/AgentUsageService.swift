@@ -141,11 +141,21 @@ final class AgentUsageService: ObservableObject {
             let now = Date()
             var newSnapshot = AgentUsageSnapshot()
 
-            // 1. Read Claude Desktop plan limits
+            // 1. Read Claude Desktop plan limits + documented Claude Code status-line snapshot
             let planURL = home.appendingPathComponent("Library/Application Support/Claude/plan-usage-history.json")
             if let data = try? Data(contentsOf: planURL),
                let limits = AgentClaudeParser.parsePlanUsageHistory(data: data) {
                 newSnapshot.limits[.claude] = limits
+            }
+            let statusLineURL = home.appendingPathComponent(".claude/katikati-statusline.json")
+            if let data = try? Data(contentsOf: statusLineURL),
+               let statusLimits = ClaudeStatusLineParser.parse(data: data, now: now) {
+                newSnapshot.limits[.claude] = statusLimits
+            }
+            let codexLimitsURL = home.appendingPathComponent(".codex/katikati-rate-limits.json")
+            if let data = try? Data(contentsOf: codexLimitsURL),
+               let codexLimits = CodexAppServerParser.parseRateLimits(data: data, now: now) {
+                newSnapshot.limits[.codex] = codexLimits
             }
 
             var totalTokens = AgentTokens()
@@ -215,6 +225,8 @@ final class AgentUsageService: ObservableObject {
 
                                     let projectName = fileURL.deletingLastPathComponent().lastPathComponent
                                     if isRecent(modDate) {
+                                        let active = claudeWorking ?? isRecent(modDate)
+                                        let ready = (claudeWorking == false) && isRecent(modDate)
                                         recentTurns.append(AgentLiveTurn(
                                             id: "\(fileURL.lastPathComponent)-\(modDate.timeIntervalSince1970)",
                                             provider: .claude,
@@ -224,7 +236,8 @@ final class AgentUsageService: ObservableObject {
                                             lastActivity: modDate,
                                             tokens: parsed.tokens,
                                             cost: c,
-                                            isActive: claudeWorking ?? isRecent(modDate)
+                                            isActive: active,
+                                            isReady: ready
                                         ))
                                     }
                                 }

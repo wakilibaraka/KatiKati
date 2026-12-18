@@ -580,4 +580,32 @@ final class AgentLoadoutSummaryTests: XCTestCase {
         XCTAssertEqual(AgentLoadoutSummary.nextProfile(after: .allOn), .leanCoding)
         XCTAssertEqual(AgentLoadoutSummary.nextProfile(after: .offlineLocal), .allOn)
     }
+
+    func testCodexAppServerAndClaudeStatusLineParsers() throws {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let codexJSON = Data("""
+        {"result":{"rateLimits":{"primary":{"usedPercent":42.5,"windowDurationMins":300,"resetsAt":1700003600},"secondary":{"usedPercent":15,"windowDurationMins":10080,"resetsAt":1700500000}}}}
+        """.utf8)
+        let codex = try XCTUnwrap(CodexAppServerParser.parseRateLimits(data: codexJSON, now: now))
+        XCTAssertEqual(codex.provider, .codex)
+        XCTAssertEqual(codex.windows.count, 2)
+        XCTAssertEqual(codex.windows[0].usedPercent, 42.5, accuracy: 0.001)
+        XCTAssertEqual(codex.windows[1].kind, .weekly)
+
+        // Independently optional window: only five_hour present, seven_day omitted (never fabricated as 0%).
+        let claudeJSON = Data("""
+        {"rate_limits":{"five_hour":{"used_percentage":68,"resets_at":"2026-12-18T18:00:00Z"}}}
+        """.utf8)
+        let claude = try XCTUnwrap(ClaudeStatusLineParser.parse(data: claudeJSON, now: now))
+        XCTAssertEqual(claude.provider, .claude)
+        XCTAssertEqual(claude.windows.count, 1)
+        XCTAssertEqual(claude.windows[0].usedPercent, 68, accuracy: 0.001)
+
+        let turn = AgentLiveTurn(
+            id: "abc-123.jsonl-1700", provider: .claude, model: "Sonnet", project: "/tmp/KatiKati",
+            started: now, lastActivity: now, tokens: AgentTokens(), cost: 0, isActive: false, isReady: true
+        )
+        XCTAssertTrue(turn.isReady)
+        XCTAssertEqual(turn.resumeCommand, "claude --resume abc-123")
+    }
 }

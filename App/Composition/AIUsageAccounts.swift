@@ -11,6 +11,9 @@ final class AIUsageAccounts: ObservableObject {
     @Published private(set) var credits: [CreditEntry] = []
     @Published private(set) var refreshing = false
     @Published private(set) var refreshFailed = false
+    /// Edge-triggered threshold alerts claimed from `UsageLimitsKit`'s `NotificationLedger`.
+    @Published private(set) var pendingAlerts: [NotificationEvaluator.Event] = []
+    var onThresholdAlert: ((NotificationEvaluator.Event) -> Void)?
 
     private let directory = URL.applicationSupportDirectory
         .appending(path: "KatiKati/AIUsage", directoryHint: .isDirectory)
@@ -51,6 +54,28 @@ final class AIUsageAccounts: ObservableObject {
             refreshFailed = true
         }
         await readCache()
+        if let events = try? await container.pendingNotifications() {
+            let deliverable = events.filter { !$0.line.isEmpty }
+            if !deliverable.isEmpty {
+                pendingAlerts.append(contentsOf: deliverable)
+                if pendingAlerts.count > 20 { pendingAlerts = Array(pendingAlerts.suffix(20)) }
+                deliverable.forEach { onThresholdAlert?($0) }
+            }
+        }
+    }
+
+    func dismissAlert(key: String) {
+        pendingAlerts.removeAll { $0.key == key }
+    }
+
+    func notificationSettings() async -> NotificationSettings {
+        await container.settings().notifications
+    }
+
+    func save(notificationSettings: NotificationSettings) async {
+        var current = await container.settings()
+        current.notifications = notificationSettings
+        try? await container.save(settings: current)
     }
 
     func accounts(local: AgentUsageSnapshot, at now: Date = .now) -> [AIQuotaAccount] {
