@@ -579,6 +579,21 @@ final class TilingEngine: ObservableObject {
     }
 
     func setGaps(_ newGaps: TilingGaps) {
+        // AT-2 completion: with per-display profiles on, the Tiling page's gap sliders edit the
+        // active display's profile; the single global value is what every screen reads only while
+        // multi-display management is off.
+        if let screen = activeScreen(),
+           let updated = DisplayProfiles.applying(
+               gaps: newGaps, to: displayProfiles,
+               key: screenKey(for: screen), name: screen.localizedName,
+               role: displayRole(for: screen), multiDisplayEnabled: multiDisplayEnabled
+           ) {
+            guard updated != displayProfiles else { return }
+            displayProfiles = updated
+            DisplayProfiles.save(displayProfiles)
+            if isEnabled { reapplyLayout() }
+            return
+        }
         guard newGaps != gaps else { return }
         gaps = newGaps
         UserDefaults.standard.set(Double(newGaps.inner), forKey: Self.innerGapKey)
@@ -652,6 +667,27 @@ final class TilingEngine: ObservableObject {
     }
 
     func setOptions(_ new: TilingLayoutOptions) {
+        // AT-2 completion: the Tiling page's Main Window Size slider calls this setter, so the
+        // active display's profile owns the ratio here too (same path as `adjustMainRatio`).
+        // Mirroring stays one global switch.
+        let ratioChanged = new.mainRatio != options.mainRatio
+        if ratioChanged, let screen = activeScreen(),
+           let updated = DisplayProfiles.applying(
+               mainRatio: new.mainRatio, to: displayProfiles,
+               key: screenKey(for: screen), name: screen.localizedName,
+               role: displayRole(for: screen), multiDisplayEnabled: multiDisplayEnabled
+           ) {
+            if updated != displayProfiles {
+                displayProfiles = updated
+                DisplayProfiles.save(displayProfiles)
+            }
+            if new.mirrored != options.mirrored {
+                options = TilingLayoutOptions(mainRatio: options.mainRatio, mirrored: new.mirrored)
+                UserDefaults.standard.set(new.mirrored, forKey: Self.mirroredKey)
+            }
+            if isEnabled { reapplyLayout() }
+            return
+        }
         guard new != options else { return }
         options = new
         UserDefaults.standard.set(Double(new.mainRatio), forKey: Self.mainRatioKey)

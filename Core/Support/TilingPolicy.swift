@@ -199,6 +199,31 @@ enum DisplayProfiles {
         return .powerUser(role: role)
     }
 
+    /// AT-2 completion: where one edit from the single Tiling page goes. While multi-display
+    /// management is on, every display reads its own profile, so a gap or main-ratio edit that
+    /// stayed in the one global value would change nothing on screen. Resolves the active display
+    /// the same way rendering does (UUID → name → role default), applies the edit, clamps it and
+    /// saves it under the display's UUID key. Returns nil while management is off: the caller then
+    /// updates the single global value as before.
+    static func applying(
+        gaps: TilingGaps? = nil,
+        mainRatio: CGFloat? = nil,
+        to profiles: [String: DisplayTilingProfile],
+        key: String,
+        name: String,
+        role: DisplayRole,
+        multiDisplayEnabled: Bool
+    ) -> [String: DisplayTilingProfile]? {
+        guard multiDisplayEnabled else { return nil }
+        var next = profiles
+        var edited = resolve(key: key, name: name, role: role, profiles: profiles)
+        if let gaps { edited.gaps = gaps }
+        if let mainRatio { edited.mainRatio = mainRatio }
+        next[key] = edited.clamped()
+        next.removeValue(forKey: name)
+        return next
+    }
+
     /// Seeds a profile for every connected display. A display that already has one keeps it, so
     /// turning the toggle off and on never overwrites a tuned setup.
     static func seeded(

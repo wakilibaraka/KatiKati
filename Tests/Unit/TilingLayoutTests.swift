@@ -592,4 +592,75 @@ final class TilingLayoutTests: XCTestCase {
         )
         XCTAssertEqual(seeded["fresh-uuid"], tuned)
     }
+
+    // MARK: - AT-2 completion: the Tiling page's gap and ratio controls are profile-aware
+
+    private let builtinProfile = DisplayTilingProfile.powerUser(role: .builtin)
+    private let externalProfile = DisplayTilingProfile.powerUser(role: .external)
+
+    /// With multi-display management on every display reads its own profile, so an edit from the
+    /// single Tiling page must land on the active display's profile or it changes nothing on screen.
+    func testGapEditLandsOnTheActiveDisplaysProfileWhenMultiDisplayIsOn() {
+        let profiles = ["builtin-uuid": builtinProfile, "lg-uuid": externalProfile]
+        let updated = DisplayProfiles.applying(
+            gaps: TilingGaps(inner: 3, outer: 4), to: profiles,
+            key: "lg-uuid", name: "LG HDR 4K", role: .external, multiDisplayEnabled: true
+        )
+        XCTAssertEqual(updated?["lg-uuid"]?.gaps, TilingGaps(inner: 3, outer: 4))
+        XCTAssertEqual(updated?["lg-uuid"]?.maxWindowsPerSpace, 4, "only the gaps change")
+        XCTAssertEqual(updated?["lg-uuid"]?.mainRatio, externalProfile.mainRatio)
+        XCTAssertEqual(updated?["builtin-uuid"], builtinProfile, "the other display is untouched")
+    }
+
+    func testGapEditStaysGlobalWhenMultiDisplayIsOff() {
+        XCTAssertNil(DisplayProfiles.applying(
+            gaps: TilingGaps(inner: 3, outer: 4),
+            to: ["lg-uuid": externalProfile],
+            key: "lg-uuid", name: "LG HDR 4K", role: .external, multiDisplayEnabled: false
+        ))
+    }
+
+    /// A profile stored under the old name key migrates onto the display's UUID on the first edit,
+    /// and hand-typed values are clamped the same way the seeds are.
+    func testGapEditMigratesANameKeyedProfileAndClamps() {
+        let tuned = DisplayTilingProfile(role: .external, gaps: TilingGaps(inner: 2, outer: 2),
+                                         mainRatio: 0.5, maxWindowsPerSpace: 5)
+        let updated = DisplayProfiles.applying(
+            gaps: TilingGaps(inner: 80, outer: 99), to: ["LG HDR 4K": tuned],
+            key: "fresh-uuid", name: "LG HDR 4K", role: .external, multiDisplayEnabled: true
+        )
+        XCTAssertEqual(updated?["fresh-uuid"]?.gaps, TilingGaps(inner: 32, outer: 32))
+        XCTAssertEqual(updated?["fresh-uuid"]?.maxWindowsPerSpace, 5)
+        XCTAssertEqual(updated?["fresh-uuid"]?.mainRatio, 0.5)
+        XCTAssertNil(updated?["LG HDR 4K"], "the legacy name key is replaced by the UUID key")
+    }
+
+    func testGapEditMaterialisesTheRoleDefaultWhenNoProfileIsStored() {
+        let updated = DisplayProfiles.applying(
+            gaps: TilingGaps(inner: 2, outer: 4), to: [:],
+            key: "builtin-uuid", name: "Built-in Retina Display", role: .builtin,
+            multiDisplayEnabled: true
+        )
+        var expected = DisplayTilingProfile.powerUser(role: .builtin)
+        expected.gaps = TilingGaps(inner: 2, outer: 4)
+        XCTAssertEqual(updated?["builtin-uuid"], expected)
+    }
+
+    func testMainRatioEditLandsOnTheActiveDisplaysProfileAndClamps() {
+        let profiles = ["builtin-uuid": builtinProfile, "lg-uuid": externalProfile]
+        let updated = DisplayProfiles.applying(
+            mainRatio: 0.9, to: profiles,
+            key: "lg-uuid", name: "LG HDR 4K", role: .external, multiDisplayEnabled: true
+        )
+        XCTAssertEqual(updated?["lg-uuid"]?.mainRatio, TilingLayoutOptions.ratioRange.upperBound)
+        XCTAssertEqual(updated?["lg-uuid"]?.gaps, externalProfile.gaps)
+        XCTAssertEqual(updated?["builtin-uuid"], builtinProfile)
+    }
+
+    func testMainRatioEditStaysGlobalWhenMultiDisplayIsOff() {
+        XCTAssertNil(DisplayProfiles.applying(
+            mainRatio: 0.62, to: ["lg-uuid": externalProfile],
+            key: "lg-uuid", name: "LG HDR 4K", role: .external, multiDisplayEnabled: false
+        ))
+    }
 }

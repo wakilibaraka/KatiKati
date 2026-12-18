@@ -77,7 +77,7 @@ The three TextEdit frames are the previous session's two-half layout plus the pa
 | Slice | Deliverable | Files | Status |
 |---|---|---|---|
 | AT-1 | this baseline + probe | `build/live-check/topology.swift`, this doc | done (2026-11-27) |
-| AT-2 | `DisplayTilingProfile`, role resolution, store, per-display gaps/ratio | `Core/Support/TilingPolicy.swift`, `App/Composition/TilingEngine.swift` | done |
+| AT-2 | `DisplayTilingProfile`, role resolution, store, per-display gaps/ratio | `Core/Support/TilingPolicy.swift`, `App/Composition/TilingEngine.swift` | done; gap/main-ratio edits from the Tiling page made profile-aware 2026-12-18 (§12) |
 | AT-3 | `SpaceWindowCap` + overflow policies + centered spill frame | `Core/Support/TilingLayout.swift`, `Core/Support/TilingGaps.swift`, engine | done |
 | AT-4 | app categories, `=display:` and `=hideIsland` rules, island media policy | `Core/Support/WorkspaceRules.swift`, `Core/Support/NotchBehavior.swift`, engine, `App/Entry/NotchPanelController.swift` | done (rule wiring + policy completed 2026-11-28, §7) |
 | AT-5 | workspace names, cap badge, HUD + control `status` + Mission Control pill | `Core/Support/Workspaces.swift`, `WorkspaceHUD*`, `WorkspaceControlServer`, `PanelCoordinator+Spaces` | done |
@@ -223,3 +223,23 @@ Verification: 179 focused unit tests green (`GreenButtonToggleTests`, `GreenButt
 `check_availability_warnings.py` pass. The live pass (real green-button clicks, menu-bar/Dock clearance,
 an excluded app still entering native full screen, ⌥-click) still needs the owner's UI: PyObjC Quartz is
 not installed here, so `live_check_input_hygiene.py` cannot probe this machine.
+
+## 12. AT-2 completion (2026-12-18) — gap and main-ratio controls were inert with profiles on
+
+AT-2 named `setGaps` as profile-aware, but only `adjustMainRatio` was wired. The Tiling page
+(Window Management → Tiling) still had one Inner Gap, Outer Gap and Main Window Size control that
+called `setGaps` / `setOptions`, writing the single global value. With multi-display management on,
+every screen reads `profile.gaps` / `profile.mainRatio` instead, so moving those sliders changed
+nothing on screen.
+
+- `DisplayProfiles.applying(gaps:mainRatio:to:key:name:role:multiDisplayEnabled:)` (pure,
+  `Core/Support/TilingPolicy.swift`) resolves the active display the same way rendering does
+  (UUID → name → role default), applies the edit, clamps it and saves it under the UUID key
+  (a name-keyed legacy profile migrates). Returns nil while management is off so the caller keeps
+  the single global value.
+- `TilingEngine.setGaps` and `TilingEngine.setOptions` route a ratio edit through it; mirroring
+  stays one global switch, and `setOptions` still persists it when it changes with the ratio.
+- Tests first (`TilingLayoutTests`, 43 → 49): gap edit lands on the active profile only, stays
+  global when management is off, migrates a name-keyed profile and clamps, materialises the role
+  default when nothing is stored, main-ratio edit lands and clamps, ratio edit stays global when off.
+  The six tests failed first with `type 'DisplayProfiles' has no member 'applying'`.
