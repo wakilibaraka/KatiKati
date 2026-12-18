@@ -61,6 +61,14 @@ struct NotchDownloadsPage: View {
 
             summaryView
             Spacer(minLength: 0)
+            Button {
+                AppDelegate.shared?.showSideDeck(.downloads)
+            } label: {
+                Label("Review in Side Deck", systemImage: "sidebar.right")
+                    .font(.system(size: 9.5, weight: .semibold))
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.white.opacity(0.65))
         }
     }
 

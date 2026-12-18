@@ -76,10 +76,18 @@ struct NotchMusicPanel: View {
                     HStack(alignment: .top, spacing: 8) {
                         VStack(alignment: .leading, spacing: 2) {
                             if showsLyrics && lyrics.mode == .lyricOnly {
-                                TimelineView(.periodic(from: .now, by: state.isPlaying ? 1 : 3600)) { context in
-                                    let elapsed = (state.progress(at: context.date) ?? 0) * (state.duration ?? 0)
-                                    LyricWindow(lines: currentLyrics(state), elapsed: elapsed, presentation: lyrics,
-                                                size: compact ? 2 : 3, font: compact ? 12 : 15, activeFont: compact ? 13 : 16.5)
+                                let lines = currentLyrics(state)
+                                if lines.isEmpty {
+                                    (lyricStatusText(state) ?? Text(verbatim: state.title ?? ""))
+                                        .font(.system(size: compact ? 13 : 15, weight: .semibold, design: .rounded))
+                                        .foregroundStyle(.primary.opacity(SideDeckGraphite.secondaryInk))
+                                        .lineLimit(compact ? 2 : 1)
+                                } else {
+                                    TimelineView(.periodic(from: .now, by: state.isPlaying ? 1 : 3600)) { context in
+                                        let elapsed = (state.progress(at: context.date) ?? 0) * (state.duration ?? 0)
+                                        LyricWindow(lines: lines, elapsed: elapsed, presentation: lyrics,
+                                                    size: compact ? 2 : 3, font: compact ? 12 : 15, activeFont: compact ? 13 : 16.5)
+                                    }
                                 }
                             } else {
                             if !compact {
@@ -522,7 +530,7 @@ private struct LyricWindow: View {
                 Text(verbatim: line.text)
                     .font(.system(size: isActive ? activeFont : font,
                                   weight: isActive ? .semibold : .regular, design: .rounded))
-                    .foregroundStyle(isActive ? .white : .white.opacity(0.45))
+                    .foregroundStyle(isActive ? Color.primary.opacity(SideDeckGraphite.ink) : Color.primary.opacity(SideDeckGraphite.tertiaryInk))
                     .lineLimit(1)
             }
         }
@@ -579,6 +587,7 @@ private struct LyricsModeMenu: View {
 struct ExpandedLyricsPage: View {
     @ObservedObject var feed: LiveActivityFeed
     let presentation: LyricsPresentation
+    var isFloating = false
     @ObservedObject private var lyricsStore = LyricsStore.shared
 
     var body: some View {
@@ -589,22 +598,32 @@ struct ExpandedLyricsPage: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: state.title ?? "Not Playing")
                         .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white).lineLimit(1)
+                        .foregroundStyle(.primary.opacity(SideDeckGraphite.ink)).lineLimit(1)
                     Text(verbatim: state.artist ?? "")
-                        .font(.system(size: 10.5)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                        .font(.system(size: 10.5)).foregroundStyle(.primary.opacity(SideDeckGraphite.secondaryInk)).lineLimit(1)
                 }
                 Spacer(minLength: 4)
                 if presentation.offset != 0 {
                     Text(verbatim: String(format: "%+.1fs", presentation.offset))
                         .font(.system(size: 9, weight: .semibold, design: .rounded).monospacedDigit())
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(.primary.opacity(SideDeckGraphite.tertiaryInk))
                 }
                 Button { feed.togglePlayPause() } label: {
                     Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                        .font(.system(size: 13, weight: .bold)).foregroundStyle(.primary.opacity(SideDeckGraphite.ink))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(state.isPlaying ? "Pause" : "Play"))
+                if !isFloating {
+                    Button { LyricsWindowController.shared.show() } label: {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.primary.opacity(SideDeckGraphite.secondaryInk))
+                    }
+                    .buttonStyle(.plain)
+                    .help(Text("Floating Lyrics"))
+                    .accessibilityLabel(Text("Floating Lyrics"))
+                }
             }
 
             ExpandedLyricList(state: state, presentation: presentation)
@@ -652,7 +671,7 @@ private struct ExpandedLyricList: View {
 
     var body: some View {
         let lines = lyricsStore.lines(for: state)
-        TimelineView(.periodic(from: .now, by: 1)) { context in
+        TimelineView(.periodic(from: .now, by: state.isPlaying ? 1 : 3600)) { context in
             let elapsed = (state.progress(at: context.date) ?? 0) * (state.duration ?? 0)
             let activeIndex = LyricTimelineMatcher.activeIndex(in: lines, at: presentation.adjusted(elapsed))
             ScrollViewReader { proxy in
@@ -660,13 +679,13 @@ private struct ExpandedLyricList: View {
                     VStack(alignment: .leading, spacing: 3) {
                         if lines.isEmpty {
                             Text(verbatim: emptyStateText)
-                                .font(.system(size: 10)).foregroundStyle(.white.opacity(0.5))
+                                .font(.system(size: 10)).foregroundStyle(.primary.opacity(SideDeckGraphite.secondaryInk))
                         }
                         ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                             Text(verbatim: line.text)
                                 .font(.system(size: index == activeIndex ? 12 : 10.5,
                                               weight: index == activeIndex ? .semibold : .regular, design: .rounded))
-                                .foregroundStyle(index == activeIndex ? .white : .white.opacity(0.45))
+                                .foregroundStyle(index == activeIndex ? Color.primary.opacity(SideDeckGraphite.ink) : Color.primary.opacity(SideDeckGraphite.tertiaryInk))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .id(index)
                         }
@@ -802,5 +821,83 @@ struct NotchQueuePopoverView: View {
         }
         .padding(10)
         .frame(width: 180)
+    }
+}
+
+/// Phase 7.2 / Tear-Off — Floating Lyrics panel hosting the shared `ExpandedLyricsPage` with
+/// click-through support and dock-back handoff via `PresenterHandoffStack`.
+// INPUT-HYGIENE: INTERACTIVE
+@MainActor
+final class LyricsWindowController: NSObject, NSWindowDelegate {
+    static let shared = LyricsWindowController()
+    private var window: NSPanel?
+    private let presenter = UUID()
+    private(set) var handoff = PresenterHandoffStack()
+    var isClickThrough = false {
+        didSet { window?.ignoresMouseEvents = isClickThrough }
+    }
+
+    func show() {
+        if window == nil {
+            let w = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 380, height: 240),
+                            styleMask: [.titled, .closable, .resizable, .utilityWindow], backing: .buffered, defer: false)
+            w.title = String(localized: "Floating Lyrics")
+            w.level = .floating
+            w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+            w.isReleasedWhenClosed = false
+            w.delegate = self
+            w.hidesOnDeactivate = false
+            w.backgroundColor = NSColor(white: SideDeckGraphite.panel, alpha: 0.96)
+            w.contentView = NSHostingView(rootView: FloatingLyricsRootView(onDockBack: { [weak self] in
+                self?.dockBack()
+            }))
+            w.setFrameAutosaveName("KatiKatiFloatingLyrics")
+            w.center()
+            window = w
+        }
+        window?.ignoresMouseEvents = isClickThrough
+        window?.makeKeyAndOrderFront(nil)
+        handoff.present(presenter, takeOver: true)
+    }
+
+    func hide() {
+        window?.orderOut(nil)
+        handoff.dismiss(presenter)
+    }
+
+    func dockBack() {
+        hide()
+        AppDelegate.shared?.openNotchPage(.audioDeck)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        handoff.dismiss(presenter)
+    }
+}
+
+private struct FloatingLyricsRootView: View {
+    let onDockBack: () -> Void
+    @AppStorage(LyricsPresentation.modeKey) private var modeRaw = LyricsViewMode.expanded.rawValue
+    @AppStorage(LyricsPresentation.offsetKey) private var offset = 0.0
+
+    var body: some View {
+        VStack(spacing: 6) {
+            HStack {
+                Spacer()
+                Button { onDockBack() } label: {
+                    Label("Dock Back", systemImage: "arrow.down.right.and.arrow.up.left")
+                        .font(.system(size: 10, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+            }
+            ExpandedLyricsPage(
+                feed: LiveActivityFeed.shared,
+                presentation: LyricsPresentation(mode: LyricsViewMode(rawValue: modeRaw) ?? .expanded, offset: offset),
+                isFloating: true
+            )
+        }
+        .padding(8)
+        .preferredColorScheme(.dark)
     }
 }

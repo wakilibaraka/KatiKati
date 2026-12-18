@@ -399,11 +399,27 @@ final class CommandBarPanelController {
                     AppDelegate.shared?.openSettings(selecting: tab)
                 }
             case .page:
-                AppDelegate.shared?.openSettings(selecting: .notch)
+                if let raw = Int(entry.route), let page = NotchPage(rawValue: raw) {
+                    AppDelegate.shared?.openNotchPage(page)
+                } else {
+                    AppDelegate.shared?.openSettings(selecting: .notch)
+                }
             case .shelf:
                 NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: entry.route)])
             case .action:
-                break
+                switch entry.route {
+                case "notch.tools": AppDelegate.shared?.toggleNotchTools()
+                case "notch.nextPage": AppDelegate.shared?.stepNotchPage(forward: true)
+                case "notch.prevPage": AppDelegate.shared?.stepNotchPage(forward: false)
+                case "notch.shelf": AppDelegate.shared?.openNotchPage(.shelf)
+                case "tearoff.lyrics": LyricsWindowController.shared.show()
+                case "tearoff.shelf": ShelfBasketWindowController.shared.show()
+                case "tearoff.teleprompter": TeleprompterWindowController.shared.show()
+                case "sidedeck.ai": AppDelegate.shared?.showSideDeck(.aiMissionControl)
+                case "sidedeck.storage": AppDelegate.shared?.showSideDeck(.storage)
+                case "sidedeck.downloads": AppDelegate.shared?.showSideDeck(.downloads)
+                default: break
+                }
             }
         }
     }

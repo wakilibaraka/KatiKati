@@ -83,8 +83,12 @@ final class NotchPanelController: LiveEventSink {
 
     private var isWide: Bool { design == .wideBar }
 
-    /// Whether the panel exists and is on screen — the router's "usable" test for the notch.
-    var isUsable: Bool { panel?.isVisible ?? false }
+    /// Whether the panel exists and can present a live event — includes `.autoHide` so transient alerts
+    /// can wake a hidden panel instead of silently falling back or dropping.
+    var isUsable: Bool {
+        guard let panel, !screenPausedForLock, design != .hudOnly else { return false }
+        return panel.isVisible || design == .autoHide
+    }
 
     // MARK: lifecycle
 
@@ -338,9 +342,15 @@ final class NotchPanelController: LiveEventSink {
         }
         let presentation = LiveEventPresentation(event)
         let now = Date()
+        let isClipboard: Bool
+        switch event {
+        case .clipboardCopied, .clipboardPasted: isClipboard = true
+        default: isClipboard = false
+        }
+        let itemID = isClipboard ? event.dedupeKey : "event.\(presentation.symbol)"
         model.activityQueue.enqueue(
             NotchActivityItem(
-                id: "event.\(presentation.symbol)",
+                id: itemID,
                 priority: .notification,
                 title: presentation.headline,
                 subtitle: presentation.detail,
@@ -350,6 +360,7 @@ final class NotchPanelController: LiveEventSink {
             ),
             now: now
         )
+        syncWindow()
         scheduleHUDExpiration()
         let anchor = targetScreen().map { windowFrame(on: $0, expanded: false) } ?? panel.frame
         trackPill.show(below: model.isExpanded ? panel.frame : anchor) { pill in
@@ -489,16 +500,22 @@ final class NotchPanelController: LiveEventSink {
         if hover.isOpen && !model.isOpen {
             if NotchBehavior.haptic() { NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now) }
             let d = UserDefaults.standard
-            // The FunNotch preset's home *is* the two-row grid; its pinned page is the grid, not a
-            // bento page, so opening it never swaps straight to a page the way the other skins do.
-            let wanted = skin.usesFunNotchShell
-                ? NotchPage.home
-                : NotchPagingPolicy.defaultPage(
+            let isBuiltin: Bool? = targetScreen().flatMap { screen in
+                (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)
+                    .map { CGDisplayIsBuiltin(CGDirectDisplayID($0.uint32Value)) != 0 }
+            }
+            let context = skin.usesFunNotchShell
+                ? (page: NotchPage.home, widgetPageID: nil as UUID?)
+                : NotchPagingPolicy.resolveContext(
                     aiTurnActive: AgentUsageService.shared.snapshot.activeTurn != nil,
                     userPinnedPage: NotchPagingPolicy.storedPinnedPage(d),
                     usesBoringHome: skin.opensDirectlyToBentoSuite,
-                    frontmostBundleID: Self.frontmostContextBundleID
+                    frontmostBundleID: Self.frontmostContextBundleID,
+                    focusRunning: ProductivityServices.shared.focus.model.isRunning,
+                    isBuiltinDisplay: isBuiltin
                 )
+            let wanted = context.page
+            model.contextWidgetPageID = context.widgetPageID
             let shown = NotchPage.visible(teleprompter: NotchPage.isEnabled(TeleprompterModel.enabledKey, in: d),
                                           mirror: NotchPage.isEnabled(CameraMirrorService.enabledKey, in: d))
             model.activePage = shown.contains(wanted.navigationPage) ? wanted : (shown.first ?? .home)
@@ -575,11 +592,46 @@ final class NotchPanelController: LiveEventSink {
         syncWindow()
     }
 
-    // MARK: Music transport keys
+    /// Dispatches a typed `NotchSurfaceAction` through `NotchActionRouter` so keyboard, Command Bar,
+    /// and surface buttons all follow the exact same availability and routing contract.
+    func perform(_ action: NotchSurfaceAction) {
+        let env = NotchEnvironmentSnapshot(
+            skin: skin,
+            isExpanded: model.isExpanded,
+            activePage: model.activePage,
+            hasHardwareNotch: metrics.hasHardwareNotch,
+            closedSize: model.closedSize,
+            openSize: model.openSize,
+            reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+            isSurfaceVisible: model.isSurfaceVisible
+        )
+        guard NotchActionRouter.isAvailable(action, in: env) else { return }
+        switch NotchActionRouter.destination(for: action, in: env) {
+        case .expand(let page):
+            if let page { openPage(page) } else { openByClick() }
+        case .collapse:
+            collapse()
+        case .tools:
+            toggleTools()
+        case .step(let forward):
+            stepPage(forward: forward)
+        case .page(let page):
+            openPage(page)
+        case .shelf:
+            openPage(.shelf)
+        case .settings:
+            onOpenSettings()
+        case .activity(let id):
+            model.activityQueue.dismiss(id: id)
+            syncWindow()
+        }
+    }
 
-    /// NP-R6: Option-arrow steps the track by the saved skip size, and Space plays or pauses, while the
-    /// notch dashboard is open. A local monitor is used because the notch is a nonactivating panel, so a
-    /// SwiftUI `.onKeyPress` on the card never becomes first responder.
+    // MARK: Keyboard-first notch & music transport keys
+
+    /// Keyboard-first notch navigation (`Esc`, `⌘[`/`⌘]`, `⌘1–⌘9`, `⌘K`) plus NP-R6 transport keys
+    /// (`⌥←`/`⌥→`, `Space`). Skips text-entry views so typing in Shelf search or URL fields is never
+    /// intercepted.
     private var transportKeyMonitor: Any?
 
     private func installTransportKeys() {
@@ -587,16 +639,46 @@ final class NotchPanelController: LiveEventSink {
         transportKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self else { return event }
             let inPanel = event.window === self.panel
-            let commandFree = !event.modifierFlags.contains(.command)
-            if event.modifierFlags.contains(.option), commandFree, event.keyCode == 123 || event.keyCode == 124 {
+            let active = inPanel || self.model.isOpen
+            guard active else { return event }
+            let isTyping = event.window?.firstResponder is NSTextView
+            let mods = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+            let commandFree = !mods.contains(.command)
+
+            // Esc closes the open notch (even when a search field has focus).
+            if event.keyCode == 53, mods.isEmpty {
+                self.perform(.close)
+                return nil
+            }
+            // ⌘K opens the unified Command Bar.
+            if mods == .command, event.charactersIgnoringModifiers?.lowercased() == "k" {
+                AppDelegate.shared?.toggleCommandBar()
+                return nil
+            }
+            // ⌘[ and ⌘] step pages backward/forward.
+            if mods == .command, let ch = event.charactersIgnoringModifiers, ch == "[" || ch == "]" {
+                self.perform(.stepPage(forward: ch == "]"))
+                return nil
+            }
+            // ⌘1–⌘9 jump directly to visible notch page slots.
+            if mods == .command, let ch = event.charactersIgnoringModifiers,
+               let digit = Int(ch), (1...9).contains(digit) {
+                let d = UserDefaults.standard
+                let visible = NotchPage.visible(
+                    teleprompter: NotchPage.isEnabled(TeleprompterModel.enabledKey, in: d),
+                    mirror: NotchPage.isEnabled(CameraMirrorService.enabledKey, in: d)
+                )
+                if digit - 1 < visible.count {
+                    self.perform(.goToPage(visible[digit - 1]))
+                    return nil
+                }
+            }
+            guard !isTyping else { return event }
+            if mods.contains(.option), commandFree, event.keyCode == 123 || event.keyCode == 124 {
                 self.stepTransport(forward: event.keyCode == 124)
                 return nil
             }
-            // Space plays and pauses while the dashboard is open. The notch is a nonactivating panel, so it
-            // is not the event's window even when it fills the screen; `model.isOpen` is the same state the
-            // card shows, and the monitor only runs while this app receives keys.
-            if inPanel || self.model.isOpen, commandFree, event.keyCode == 49,
-               event.modifierFlags.intersection(.deviceIndependentFlagsMask).isEmpty {
+            if commandFree, event.keyCode == 49, mods.isEmpty {
                 NowPlayingService.shared.togglePlayPause()
                 return nil
             }
@@ -790,10 +872,14 @@ final class NotchPanelController: LiveEventSink {
             if model.isSurfaceVisible { model.isSurfaceVisible = false }
             return
         }
+        let hasIslandHUD = skin.usesIslandSurfaceEngine && (
+            !islandBridge.driver.snapshot.activities.isEmpty
+            || islandBridge.driver.scene.presentation != .idle
+        )
         let visible = frame.height > 0 && design.showsAdaptivePanel(
             expanded: model.isExpanded,
             hasActivity: LiveActivityFeed.shared.activity.kind != .clock,
-            hasHUD: model.activeHUDItem != nil
+            hasHUD: model.activeHUDItem != nil || hasIslandHUD
         )
         guard visible || allowHide else { return }
         if model.isSurfaceVisible != visible { model.isSurfaceVisible = visible }
@@ -1350,13 +1436,11 @@ final class NotchPanelCoordinator: LiveEventSink {
     /// asks for the page a live check wants to read.
     func openSpacious(_ page: NotchPage) { spaciousController?.openPage(page) }
 
-    /// `DOCK_OPEN_NOTCH_PAGE`: open the notch under the pointer on `page`. A build without an
-    /// Accessibility grant cannot hover the collapsed notch open, so a live check asks for the page here.
-    /// The open is pinned: without it the hover poll closes the notch within a second and the next
-    /// hover open resets the page to the default, so a probe would never read the asked-for rows.
-    func openPage(_ page: NotchPage) {
+    /// Open the notch under the pointer on `page`. Pass `pinForProbe: true` only for `DOCK_OPEN_NOTCH_PAGE`
+    /// probes so interactive keyboard/Command Bar opens still collapse normally when the pointer leaves.
+    func openPage(_ page: NotchPage, pinForProbe: Bool = false) {
         let controller = underPointer ?? controllers.values.first
-        controller?.pinForLiveCheck()
+        if pinForProbe { controller?.pinForLiveCheck() }
         controller?.openPage(page)
     }
 

@@ -23,7 +23,17 @@ enum FollowUpPaletteModel {
             PaletteEntry(id: "shelf.\($0)", title: ($0 as NSString).lastPathComponent,
                          subtitle: String(localized: "Shelf"), kind: .shelf, route: $0)
         }
-        return settingRows + pageRows + shelfRows
+        let actionRows: [PaletteEntry] = [
+            PaletteEntry(id: "action.notch.tools", title: String(localized: "Tools"), subtitle: String(localized: "Notch"), kind: .action, route: "notch.tools"),
+            PaletteEntry(id: "action.notch.shelf", title: String(localized: "Shelf"), subtitle: String(localized: "Notch"), kind: .action, route: "notch.shelf"),
+            PaletteEntry(id: "action.tearoff.lyrics", title: String(localized: "Floating Lyrics"), subtitle: String(localized: "Notch"), kind: .action, route: "tearoff.lyrics"),
+            PaletteEntry(id: "action.tearoff.shelf", title: String(localized: "Shelf Basket"), subtitle: String(localized: "Shelf"), kind: .action, route: "tearoff.shelf"),
+            PaletteEntry(id: "action.tearoff.teleprompter", title: String(localized: "Teleprompter"), subtitle: String(localized: "Notch"), kind: .action, route: "tearoff.teleprompter"),
+            PaletteEntry(id: "action.sidedeck.ai", title: String(localized: "Open AI Usage"), subtitle: String(localized: "Notch"), kind: .action, route: "sidedeck.ai"),
+            PaletteEntry(id: "action.sidedeck.storage", title: String(localized: "Storage"), subtitle: String(localized: "Review in Side Deck"), kind: .action, route: "sidedeck.storage"),
+            PaletteEntry(id: "action.sidedeck.downloads", title: String(localized: "Downloads"), subtitle: String(localized: "Review in Side Deck"), kind: .action, route: "sidedeck.downloads"),
+        ]
+        return settingRows + pageRows + actionRows + shelfRows
     }
 
     static func results(_ entries: [PaletteEntry], query: String, limit: Int = 8) -> [PaletteEntry] {

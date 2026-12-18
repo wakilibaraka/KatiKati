@@ -39,6 +39,8 @@ final class NotchModel: ObservableObject {
     /// 0...1 lift of the music glow; the controller sets 1 on a track change and eases it back (50d).
     @Published var glowBoost = 0.0
     @Published var activePage: NotchPage = .home
+    /// Context-aware custom widget page override resolved when the notch opens.
+    @Published var contextWidgetPageID: UUID?
     /// Phase 1.3b: false while the host holds no on-screen panel, so the surface draws nothing and its
     /// subviews release the feeds they retained.
     @Published var isSurfaceVisible = true
@@ -48,7 +50,9 @@ final class NotchModel: ObservableObject {
     @Published var activityQueue = NotchActivityQueue(maxItems: 8)
     @Published var isDropTargeted = false
     weak var shelfStore: ShelfStore?
-    var activeHUDItem: NotchActivityItem? { activityQueue.items.first { $0.level != nil } }
+    var activeHUDItem: NotchActivityItem? {
+        activityQueue.items.first { $0.level != nil || $0.id.hasPrefix("clipboard|") || $0.id.hasPrefix("clipboardPaste|") }
+    }
     var isExpanded: Bool { isOpen || event != nil }
     /// Shape sizes, set by the controller (closed width grows with the activity "sneak"). The window is
     /// as large as the larger of the two while a transition runs, so the shape animates inside it.
@@ -405,7 +409,8 @@ struct NotchIslandView: View {
 
     @ViewBuilder
     private func inlineHUDContent(_ hud: NotchActivityItem) -> some View {
-        if hud.id.hasPrefix("clipboard|") || hud.icon == "doc.on.clipboard" || hud.icon == "doc.on.clipboard.fill" {
+        if hud.id.hasPrefix("clipboard|") || hud.id.hasPrefix("clipboardPaste|")
+            || hud.icon == "doc.on.clipboard" || hud.icon == "doc.on.clipboard.fill" || hud.icon == "link.badge.plus" {
             clipboardToastContent(hud)
         } else {
             let level = hud.level ?? 0

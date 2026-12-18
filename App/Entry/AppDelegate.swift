@@ -145,7 +145,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var windowStrip = WindowStripController(runtime: runtime)
     private lazy var windowBorder = WindowBorderController()
     func showSideDeck(_ tab: SideDeckTab) { windowDrawer.show(tab) }
-    func openNotchPage(_ page: NotchPage) { notchPanel.openPage(page) }
+    func openNotchPage(_ page: NotchPage) { notchPanel.openPage(page, pinForProbe: false) }
+    func toggleNotchTools() { notchPanel.toggleTools() }
+    func stepNotchPage(forward: Bool) { notchPanel.stepPage(forward: forward) }
 
     private lazy var windowDrawer = WindowDrawerController(
         runtime: runtime,
@@ -945,7 +947,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if let raw = DebugSwitch.openNotchPage.value(), let page = Int(raw).flatMap(NotchPage.init(rawValue:)) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { [weak self] in
-                self?.notchPanel.openPage(page)
+                self?.notchPanel.openPage(page, pinForProbe: true)
             }
         }
 

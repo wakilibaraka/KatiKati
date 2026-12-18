@@ -181,6 +181,7 @@ struct DroppyFileTrayView: View {
     let accentColor: Color
     var expanded = false
     let isDropTargeted: Bool
+    var isFloatingBasket = false
     @ObservedObject private var tray = DroppyFileTrayStore.shared
     @ObservedObject private var shelfStore = AppDelegate.shared?.shelfStore ?? NotchToolsFallbackShelf.shared
     @AppStorage(ShelfPolicy.syncNotchTrayKey) private var syncNotchTray = true
@@ -310,6 +311,16 @@ struct DroppyFileTrayView: View {
                     .menuStyle(.borderlessButton)
                     .fixedSize()
                     .help(Text("Tags"))
+                }
+                if expanded, !isFloatingBasket {
+                    Button { ShelfBasketWindowController.shared.show() } label: {
+                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.6))
+                    }
+                    .buttonStyle(.plain)
+                    .help(Text("Shelf Basket"))
+                    .accessibilityLabel(Text("Shelf Basket"))
                 }
                 if syncNotchTray, shelfStore.canUndo {
                     Button { shelfStore.undoLastRemoval() } label: {
@@ -945,5 +956,63 @@ private struct ShelfTapeWheelBridge: View {
                                                     input: input, overflow: overflow) else { return .ignore }
             return .scrollStrip(by: step)
         })
+    }
+}
+
+/// Phase 9.2 / Tear-Off — Floating Shelf Basket panel bound to the shared `ShelfStore` so files can
+/// be dragged across Spaces and docked back into the notch shelf on close.
+// INPUT-HYGIENE: INTERACTIVE
+@MainActor
+final class ShelfBasketWindowController: NSObject, NSWindowDelegate {
+    static let shared = ShelfBasketWindowController()
+    private var window: NSPanel?
+    private let presenter = UUID()
+    private(set) var handoff = PresenterHandoffStack()
+
+    func show() {
+        if window == nil {
+            let w = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 340, height: 220),
+                            styleMask: [.titled, .closable, .resizable, .utilityWindow], backing: .buffered, defer: false)
+            w.title = String(localized: "Shelf Basket")
+            w.level = .floating
+            w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+            w.isReleasedWhenClosed = false
+            w.delegate = self
+            w.hidesOnDeactivate = false
+            w.backgroundColor = NSColor(white: SideDeckGraphite.panel, alpha: 0.96)
+            w.contentView = NSHostingView(rootView: VStack(spacing: 4) {
+                HStack {
+                    Spacer()
+                    Button { [weak self] in self?.dockBack() } label: {
+                        Label("Dock Back", systemImage: "arrow.down.right.and.arrow.up.left")
+                            .font(.system(size: 10, weight: .semibold))
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                }
+                DroppyFileTrayView(accentColor: .accentColor, expanded: true, isDropTargeted: false, isFloatingBasket: true)
+            }
+            .padding(8)
+            .preferredColorScheme(.dark))
+            w.setFrameAutosaveName("KatiKatiShelfBasket")
+            w.center()
+            window = w
+        }
+        window?.makeKeyAndOrderFront(nil)
+        handoff.present(presenter, takeOver: true)
+    }
+
+    func hide() {
+        window?.orderOut(nil)
+        handoff.dismiss(presenter)
+    }
+
+    func dockBack() {
+        hide()
+        AppDelegate.shared?.openNotchPage(.shelf)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        handoff.dismiss(presenter)
     }
 }

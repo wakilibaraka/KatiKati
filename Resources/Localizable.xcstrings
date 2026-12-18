@@ -238672,6 +238672,166 @@
           }
         }
       }
+    },
+    "Copy Resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": { "stringUnit": { "state": "translated", "value": "نسخ أمر الاستئناف" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Fortsetzen kopieren" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Copy Resume" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Copiar reanudación" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Copiar reanudación" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Copier la reprise" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Copia ripresa" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "再開コマンドをコピー" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "재개 명령 복사" } },
+        "nl": { "stringUnit": { "state": "translated", "value": "Hervatting kopiëren" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Copiar retomada" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Copiar retoma" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Скопировать возобновление" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "拷贝恢复命令" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "拷貝繼續指令" } }
+      }
+    },
+    "Dev Servers": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": { "stringUnit": { "state": "translated", "value": "خوادم التطوير" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Dev-Server" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Dev Servers" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Servidores dev" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Servidores dev" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Serveurs dev" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Server dev" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "開発サーバー" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "개발 서버" } },
+        "nl": { "stringUnit": { "state": "translated", "value": "Dev-servers" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Servidores dev" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Servidores dev" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Серверы разработки" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "开发服务器" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "開發伺服器" } }
+      }
+    },
+    "Dock Back": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": { "stringUnit": { "state": "translated", "value": "إعادة للإرساء" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Zurück andocken" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Dock Back" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Reacoplar" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Reacoplar" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Rattacher" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Riaggancia" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ノッチに戻す" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "노치로 되돌리기" } },
+        "nl": { "stringUnit": { "state": "translated", "value": "Terugplaatsen" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Acoplar de volta" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Voltar a acoplar" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Вернуть в панель" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "停靠回刘海" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "停靠回瀏海" } }
+      }
+    },
+    "Floating Lyrics": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": { "stringUnit": { "state": "translated", "value": "كلمات عائمة" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Schwebende Songtexte" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Floating Lyrics" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Letras flotantes" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Letras flotantes" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Paroles flottantes" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Testi fluttuanti" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "フローティング歌詞" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "플로팅 가사" } },
+        "nl": { "stringUnit": { "state": "translated", "value": "Zwevende songteksten" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Letras flutuantes" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Letras flutuantes" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Плавающие тексты" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "悬浮歌词" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "懸浮歌詞" } }
+      }
+    },
+    "No servers": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": { "stringUnit": { "state": "translated", "value": "لا توجد خوادم" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Keine Server" } },
+        "en": { "stringUnit": { "state": "translated", "value": "No servers" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Sin servidores" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Sin servidores" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Aucun serveur" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Nessun server" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "サーバーなし" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "서버 없음" } },
+        "nl": { "stringUnit": { "state": "translated", "value": "Geen servers" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Nenhum servidor" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Sem servidores" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Нет серверов" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "无本地服务器" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "無本機伺服器" } }
+      }
+    },
+    "Ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": { "stringUnit": { "state": "translated", "value": "جاهز" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Bereit" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Ready" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Listo" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Listo" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Prêt" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Pronto" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "完了" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "준비됨" } },
+        "nl": { "stringUnit": { "state": "translated", "value": "Gereed" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Pronto" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Pronto" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Готово" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "就绪" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "就緒" } }
+      }
+    },
+    "Shelf Basket": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": { "stringUnit": { "state": "translated", "value": "سلة الرف" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Ablagekorb" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Shelf Basket" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Cesta del estante" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Cesta del estante" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Panier d’étagère" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Cestino mensola" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "シェルフバスケット" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "선반 바구니" } },
+        "nl": { "stringUnit": { "state": "translated", "value": "Plankmand" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Cesta da prateleira" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Cesto da prateleira" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Корзина полки" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "暂存篮" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "暫存籃" } }
+      }
+    },
+    "World Clocks": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": { "stringUnit": { "state": "translated", "value": "الساعات العالمية" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Weltuhren" } },
+        "en": { "stringUnit": { "state": "translated", "value": "World Clocks" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Relojes mundiales" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Relojes mundiales" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Horloges mondiales" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Orologi mondiali" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "世界時計" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "세계 시계" } },
+        "nl": { "stringUnit": { "state": "translated", "value": "Wereldklokken" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Relógios mundiais" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Relógios mundiais" } },
+        "ru": { "stringUnit": { "state": "translated", "value": "Мировые часы" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "世界时钟" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "世界時鐘" } }
+      }
     }
   },
   "version": "1.0"
