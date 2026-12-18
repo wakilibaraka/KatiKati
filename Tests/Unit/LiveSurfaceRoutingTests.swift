@@ -202,4 +202,58 @@ final class LiveSurfaceRoutingTests: XCTestCase {
         XCTAssertEqual(flushed.items.map(\.title), ["Model Ready"])
         XCTAssertEqual(coord.buffer.entries.last?.title, "Model Ready")
     }
+
+    func testLiveHUDArbitratorPriorityCoalescingAcknowledgeAndExpiry() {
+        var bus = LiveHUDArbitrator(maxRecords: 4)
+        let t0 = Date(timeIntervalSince1970: 1_000)
+
+        let clip = LiveHUDRecord(
+            id: "clipboard|hello", priority: .clipboard, title: "Copied",
+            subtitle: "hello", icon: "doc.on.clipboard", level: nil,
+            createdAt: t0, expiresAt: t0.addingTimeInterval(3.5), requiresAcknowledgement: false
+        )
+        let vol = LiveHUDRecord(
+            id: "hud.volume", priority: .hardwareHUD, title: "Volume",
+            subtitle: nil, icon: "speaker.wave.2", level: 0.4,
+            createdAt: t0.addingTimeInterval(0.2), expiresAt: t0.addingTimeInterval(1.7), requiresAcknowledgement: false
+        )
+        let alert = LiveHUDRecord(
+            id: "ai.alert.1", priority: .criticalAlert, title: "Quota Exhausted",
+            subtitle: "Codex", icon: "exclamationmark.triangle", level: nil,
+            createdAt: t0.addingTimeInterval(0.4), expiresAt: nil, requiresAcknowledgement: true
+        )
+
+        XCTAssertEqual(bus.upsert(clip, now: t0)?.id, "clipboard|hello")
+        XCTAssertEqual(bus.upsert(vol, now: t0.addingTimeInterval(0.2))?.id, "hud.volume")
+        // Coalesce volume in place (no duplicate record).
+        let vol2 = LiveHUDRecord(
+            id: "hud.volume", priority: .hardwareHUD, title: "Volume",
+            subtitle: nil, icon: "speaker.wave.2", level: 0.8,
+            createdAt: t0.addingTimeInterval(0.3), expiresAt: t0.addingTimeInterval(1.8), requiresAcknowledgement: false
+        )
+        bus.upsert(vol2, now: t0.addingTimeInterval(0.3))
+        XCTAssertEqual(bus.records.count, 2)
+        XCTAssertEqual(bus.active?.level, 0.8)
+
+        // Critical alert displaces volume, stays across expiry until explicitly acknowledged.
+        bus.upsert(alert, now: t0.addingTimeInterval(0.4))
+        XCTAssertEqual(bus.active?.id, "ai.alert.1")
+        bus.pruneExpired(now: t0.addingTimeInterval(2.0))
+        XCTAssertEqual(bus.active?.id, "ai.alert.1")
+        XCTAssertTrue(bus.acknowledge(id: "ai.alert.1"))
+        // Volume expired at t+1.8, clipboard still alive until t+3.5!
+        XCTAssertEqual(bus.active?.id, "clipboard|hello")
+    }
+
+    func testResolvedNotchSurfaceGraphiteInkTokensAdaptToLightAndDarkPlates() {
+        let dark = NotchSurfaceAppearance(preset: .oledBlack).effectiveAppearance(isLowPowerMode: false)
+        XCTAssertFalse(dark.usesDarkInk)
+        XCTAssertEqual(dark.primaryInkOpacity, SideDeckGraphite.ink, accuracy: 0.001)
+        XCTAssertEqual(dark.secondaryInkOpacity, SideDeckGraphite.secondaryInk, accuracy: 0.001)
+        XCTAssertEqual(dark.cardFill.a, SideDeckGraphite.card, accuracy: 0.001)
+
+        let light = NotchSurfaceAppearance(preset: .snow).effectiveAppearance(isLowPowerMode: false)
+        XCTAssertTrue(light.usesDarkInk)
+        XCTAssertLessThan(light.primaryInk.r, 0.2)
+    }
 }

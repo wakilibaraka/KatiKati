@@ -156,3 +156,79 @@ struct LiveEventDeduper {
         return true
     }
 }
+
+/// Unified priority tiers across hardware HUDs, actionable alerts, notifications, and clipboard toasts.
+/// Higher raw values displace lower-priority items while keeping the displaced item alive until expiry.
+enum LiveHUDPriority: Int, Comparable, Equatable, Sendable {
+    case ambient = 10
+    case clipboard = 20
+    case notification = 30
+    case hardwareHUD = 40
+    case criticalAlert = 50
+
+    static func < (lhs: LiveHUDPriority, rhs: LiveHUDPriority) -> Bool {
+        lhs.rawValue < rhs.rawValue
+    }
+}
+
+struct LiveHUDRecord: Equatable, Sendable {
+    let id: String
+    let priority: LiveHUDPriority
+    let title: String
+    let subtitle: String?
+    let icon: String
+    let level: Double?
+    let createdAt: Date
+    let expiresAt: Date?
+    let requiresAcknowledgement: Bool
+}
+
+/// Pure, unified arbitration bus for notch HUDs and live alerts: coalesces repeats in place by `id`,
+/// keeps displaced lower-priority items underneath higher-priority ones, and supports explicit
+/// acknowledgement as well as deterministic expiry.
+struct LiveHUDArbitrator: Equatable, Sendable {
+    private(set) var records: [LiveHUDRecord] = []
+    let maxRecords: Int
+
+    init(maxRecords: Int = 8) {
+        self.maxRecords = max(1, maxRecords)
+    }
+
+    var active: LiveHUDRecord? { records.first }
+
+    /// Insert or coalesce a record in place by `id`, preserving priority ordering (newest wins ties).
+    @discardableResult
+    mutating func upsert(_ record: LiveHUDRecord, now: Date) -> LiveHUDRecord? {
+        pruneExpired(now: now)
+        records.removeAll { $0.id == record.id }
+        records.append(record)
+        records.sort {
+            if $0.priority != $1.priority { return $0.priority > $1.priority }
+            return $0.createdAt > $1.createdAt
+        }
+        if records.count > maxRecords {
+            records = Array(records.prefix(maxRecords))
+        }
+        return active
+    }
+
+    /// Explicitly dismiss an actionable or transient item by ID.
+    @discardableResult
+    mutating func acknowledge(id: String) -> Bool {
+        let before = records.count
+        records.removeAll { $0.id == id }
+        return records.count != before
+    }
+
+    /// Drop expired items while keeping unacknowledged persistent items (`expiresAt == nil`).
+    mutating func pruneExpired(now: Date) {
+        records.removeAll { record in
+            guard let expiresAt = record.expiresAt else { return false }
+            return now >= expiresAt
+        }
+    }
+
+    func nextExpirationDate(after now: Date) -> Date? {
+        records.compactMap(\.expiresAt).filter { $0 > now }.min()
+    }
+}

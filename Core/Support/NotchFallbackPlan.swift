@@ -260,6 +260,35 @@ struct ResolvedNotchSurface: Equatable, Sendable {
     /// `false` at the default: no vibrancy pass at all, so the opaque plate cannot be seen through.
     let shouldRenderBlurMaterial: Bool
     let isPowerSavingOpaque: Bool
+
+    /// Shared surface ink & card tokens aligned with `SideDeckGraphite` so inner cards, HUDs,
+    /// lyrics, and Settings previews inherit one contrast ladder on both dark and light plates.
+    var usesDarkInk: Bool { baseColor.luminance > 0.55 }
+    var primaryInkOpacity: Double { usesDarkInk ? 0.92 : SideDeckGraphite.ink }
+    var secondaryInkOpacity: Double { usesDarkInk ? 0.62 : SideDeckGraphite.secondaryInk }
+    var tertiaryInkOpacity: Double { usesDarkInk ? 0.44 : SideDeckGraphite.tertiaryInk }
+    var primaryInk: DockRGBA {
+        let v = usesDarkInk ? 0.08 : 1.0
+        return DockRGBA(r: v, g: v, b: v, a: primaryInkOpacity)
+    }
+    var secondaryInk: DockRGBA {
+        let v = usesDarkInk ? 0.08 : 1.0
+        return DockRGBA(r: v, g: v, b: v, a: secondaryInkOpacity)
+    }
+    var tertiaryInk: DockRGBA {
+        let v = usesDarkInk ? 0.08 : 1.0
+        return DockRGBA(r: v, g: v, b: v, a: tertiaryInkOpacity)
+    }
+    var cardFill: DockRGBA {
+        usesDarkInk
+            ? DockRGBA(r: 0, g: 0, b: 0, a: 0.07)
+            : DockRGBA(r: 1, g: 1, b: 1, a: SideDeckGraphite.card)
+    }
+    var cardStroke: DockRGBA {
+        usesDarkInk
+            ? DockRGBA(r: 0, g: 0, b: 0, a: 0.10)
+            : DockRGBA(r: 1, g: 1, b: 1, a: SideDeckGraphite.stroke)
+    }
 }
 
 /// The notch's stored surface look. Defaults to **fully opaque OLED black**: nothing behind the notch

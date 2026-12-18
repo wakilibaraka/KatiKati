@@ -12,7 +12,24 @@ struct NotchPreview: View {
     let isEnabled: Bool
     @State private var isExpanded = true
     @AppStorage(IslandSurfaceGlassPolicy.liquidGlassEnabledKey) private var glassEnabled = true
+    @AppStorage(NotchSurfaceAppearance.StorageKey.preset) private var surfacePreset = NotchColorPreset.oledBlack.rawValue
+    @AppStorage(NotchSurfaceAppearance.StorageKey.customHex) private var surfaceCustomHex = NotchSurfaceAppearance.defaultCustomHex
+    @AppStorage(NotchSurfaceAppearance.StorageKey.transparency) private var surfaceTransparency = NotchSurfaceAppearance.defaultTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+
+    private var resolvedSurface: ResolvedNotchSurface {
+        NotchSurfaceAppearance(
+            preset: NotchColorPreset(rawValue: surfacePreset) ?? .oledBlack,
+            customHex: surfaceCustomHex,
+            transparency: surfaceTransparency
+        ).effectiveAppearance(
+            isLowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled,
+            reduceTransparency: reduceTransparency,
+            increaseContrast: colorSchemeContrast == .increased
+        )
+    }
 
     private var size: CGSize { NotchGeometry.previewSize(for: skin, expanded: isExpanded) }
 
@@ -74,22 +91,25 @@ struct NotchPreview: View {
     }
 
     private var silhouette: some View {
-        ZStack {
+        let surface = resolvedSurface
+        let plateFill = surface.baseColor.color.opacity(surface.baseOpacity)
+        let rimStroke = surface.rimColor.color.opacity(max(surface.rimOpacity, 0.08))
+        return ZStack {
             if skin.usesLiquidGlassBackdrop {
                 let shape = dynamicIslandShape
                 if usesLiquidGlass {
                     shape.fill(.ultraThinMaterial)
-                        .overlay(shape.fill(Color.black.opacity(0.34)))
+                        .overlay(shape.fill(surface.baseColor.color.opacity(0.34)))
                 } else {
-                    shape.fill(Color.black)
+                    shape.fill(plateFill)
                 }
-                shape.stroke(Color.white.opacity(usesLiquidGlass ? 0.18 : 0.08), lineWidth: 1)
+                shape.stroke(usesLiquidGlass ? rimStroke : surface.rimColor.color.opacity(max(surface.rimOpacity, 0.08)), lineWidth: 1)
             } else if environment.route == .islandSurface || environment.route == .liquidShell {
                 NotchPreviewContinuousShape(radius: isExpanded ? 32 : 16)
-                    .fill(Color.black)
+                    .fill(plateFill)
                     .overlay(
                         NotchPreviewContinuousShape(radius: isExpanded ? 32 : 16)
-                            .stroke(Color.white.opacity(0.28), lineWidth: 1.5)
+                            .stroke(surface.rimColor.color.opacity(max(surface.rimOpacity, 0.24)), lineWidth: 1.5)
                     )
             } else {
                 // The floating-island rendering, which is what the app draws on a display without a
@@ -100,10 +120,11 @@ struct NotchPreview: View {
                     bottomCornerRadius: isExpanded ? NotchDesignSpec.openCornerRadii.bottomSquircle : NotchDesignSpec.closedCornerRadii.bottomSquircle,
                     flaringTopEars: false
                 )
-                .fill(Color.black)
+                .themedPlate(surface)
             }
             if isExpanded { placeholderPlates }
         }
+        .environment(\.colorScheme, surface.usesDarkInk ? .light : .dark)
         .opacity(isEnabled ? 1 : 0.45)
         .contentShape(Rectangle())
     }
