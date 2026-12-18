@@ -5,7 +5,7 @@ import Foundation
 /// The shelf already orders its items (pinned first, then newest). This groups that same ordered list
 /// into trays, so the tray view can show what is actually parked instead of one undifferentiated row.
 /// Classification is the file extension alone — no content sniffing, no second store, no network.
-enum ShelfTrayKind: String, CaseIterable, Sendable {
+enum ShelfTrayKind: String, CaseIterable, Codable, Sendable {
     case images
     case documents
     case archives

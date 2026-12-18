@@ -33,7 +33,7 @@ enum ShelfActions {
         Task {
             do {
                 let out = try await Task.detached(priority: .userInitiated) { try makeZip(urls: urls, name: name, in: folder) }.value
-                shelf.stash(paths: [out.path])
+                shelf.stash(paths: [out.path], applyRules: false)
             } catch {
                 logger.error("zip failed: \(String(describing: error), privacy: .public)")
                 NSSound.beep()
@@ -71,7 +71,7 @@ enum ShelfActions {
                     } else {
                         out = try await compressVideo(url, in: folder)
                     }
-                    shelf.stash(paths: [out.path])
+                    shelf.stash(paths: [out.path], applyRules: false)
                 } catch {
                     logger.error("compress failed: \(String(describing: error), privacy: .public)")
                     NSSound.beep()
@@ -90,7 +90,7 @@ enum ShelfActions {
             Task {
                 do {
                     let out = try await Task.detached(priority: .userInitiated) { try reduceImageFile(url, in: folder) }.value
-                    shelf.stash(paths: [out.path])
+                    shelf.stash(paths: [out.path], applyRules: false)
                 } catch {
                     logger.error("image reduce failed: \(String(describing: error), privacy: .public)")
                     NSSound.beep()
@@ -166,7 +166,7 @@ enum ShelfActions {
             Task {
                 do {
                     let out = try await Task.detached(priority: .userInitiated) { try reducePDFFile(url, in: folder) }.value
-                    shelf.stash(paths: [out.path])
+                    shelf.stash(paths: [out.path], applyRules: false)
                 } catch {
                     logger.error("pdf reduce failed: \(String(describing: error), privacy: .public)")
                     NSSound.beep()
@@ -222,7 +222,7 @@ enum ShelfActions {
                     let out = try await Task.detached(priority: .userInitiated) {
                         try performBackgroundRemoval(url: url)
                     }.value
-                    shelf.stash(paths: [out.path])
+                    shelf.stash(paths: [out.path], applyRules: false)
                 } catch {
                     logger.error("background removal failed: \(String(describing: error), privacy: .public)")
                     NSSound.beep()
@@ -269,7 +269,7 @@ enum ShelfActions {
                     }
                     CGImageDestinationAddImage(destIO, cg, nil)
                     guard CGImageDestinationFinalize(destIO) else { throw Failure.failed }
-                    shelf.stash(paths: [dest.path])
+                    shelf.stash(paths: [dest.path], applyRules: false)
                 } catch {
                     logger.error("image format conversion failed: \(String(describing: error), privacy: .public)")
                 }

@@ -86,3 +86,99 @@ enum ShelfWatchAdoption {
             .map { $0 }
     }
 }
+
+/// Local Smart-Shelf automation rule connecting watched folders, trays, tags, OCR, and converters
+/// without any new OS permission or background poller.
+enum ShelfRuleAction: Codable, Equatable, Hashable, Sendable {
+    case autoTag(String)
+    case pin
+    case runOCR
+    case compress
+    case convertToPNG
+}
+
+struct ShelfAutomationRule: Codable, Equatable, Identifiable, Sendable {
+    var id: UUID
+    var name: String
+    var isEnabled: Bool
+    /// When non-nil, only matches items adopted from this watched folder path.
+    var sourceFolder: String?
+    /// When non-nil, only matches items whose `ShelfTrayKind.kind(forPath:)` matches.
+    var trayKind: ShelfTrayKind?
+    /// Case-insensitive filename substring (e.g. "screenshot", "receipt").
+    var nameContains: String?
+    /// Optional minimum file size in bytes.
+    var minBytes: Int64?
+    var actions: [ShelfRuleAction]
+
+    init(
+        id: UUID = UUID(),
+        name: String,
+        isEnabled: Bool = true,
+        sourceFolder: String? = nil,
+        trayKind: ShelfTrayKind? = nil,
+        nameContains: String? = nil,
+        minBytes: Int64? = nil,
+        actions: [ShelfRuleAction]
+    ) {
+        self.id = id
+        self.name = name
+        self.isEnabled = isEnabled
+        self.sourceFolder = sourceFolder
+        self.trayKind = trayKind
+        self.nameContains = nameContains
+        self.minBytes = minBytes
+        self.actions = actions
+    }
+}
+
+enum ShelfAutomationRules {
+    static let defaultsKey = "com.katikati.shelf.automationRules"
+    static let maxRules = 16
+
+    static func load(defaults: UserDefaults = .standard) -> [ShelfAutomationRule] {
+        guard let data = defaults.data(forKey: defaultsKey),
+              let decoded = try? JSONDecoder().decode([ShelfAutomationRule].self, from: data) else { return [] }
+        return Array(decoded.prefix(maxRules))
+    }
+
+    static func save(_ rules: [ShelfAutomationRule], defaults: UserDefaults = .standard) {
+        guard let data = try? JSONEncoder().encode(Array(rules.prefix(maxRules))) else { return }
+        defaults.set(data, forKey: defaultsKey)
+    }
+}
+
+enum ShelfRuleEngine {
+    /// Returns deduplicated actions (in rule order) for one newly stashed file path.
+    static func matchingActions(
+        forPath path: String,
+        sourceFolder: String? = nil,
+        fileSize: Int64 = 0,
+        rules: [ShelfAutomationRule]
+    ) -> [ShelfRuleAction] {
+        let url = URL(fileURLWithPath: path)
+        guard !ShelfPolicy.isExampleURL(url) else { return [] }
+        let name = url.lastPathComponent
+        guard !name.isEmpty, !name.hasPrefix(".") else { return [] }
+        let kind = ShelfTrayKind.kind(forPath: path)
+        let normSource = sourceFolder.map(FilePathNormalization.normalized)
+        var seen: Set<ShelfRuleAction> = []
+        var result: [ShelfRuleAction] = []
+
+        for rule in rules where rule.isEnabled && !rule.actions.isEmpty {
+            if let expectedFolder = rule.sourceFolder {
+                guard let normSource,
+                      FilePathNormalization.normalized(expectedFolder) == normSource else { continue }
+            }
+            if let expectedKind = rule.trayKind, expectedKind != kind { continue }
+            if let needle = rule.nameContains?.trimmingCharacters(in: .whitespacesAndNewlines), !needle.isEmpty {
+                guard name.localizedCaseInsensitiveContains(needle) else { continue }
+            }
+            if let minBytes = rule.minBytes, fileSize < minBytes { continue }
+            for action in rule.actions where seen.insert(action).inserted {
+                result.append(action)
+            }
+        }
+        return result
+    }
+}

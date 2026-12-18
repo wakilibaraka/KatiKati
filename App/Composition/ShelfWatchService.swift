@@ -20,6 +20,14 @@ final class ShelfWatchService {
 
     func start(store: ShelfStore, defaults: UserDefaults = .standard) {
         self.store = store
+        store.onRuleCompress = { [weak store] url in
+            guard let store, ShelfActions.canCompress(url) else { return }
+            ShelfActions.compress([url], into: store)
+        }
+        store.onRuleConvertToPNG = { [weak store] url in
+            guard let store, ShelfActions.isImage(url), url.pathExtension.lowercased() != "png" else { return }
+            ShelfActions.convertImage([url], format: .png, into: store)
+        }
         if observer == nil {
             observer = NotificationCenter.default.addObserver(
                 forName: Self.changed, object: nil, queue: .main
@@ -53,6 +61,6 @@ final class ShelfWatchService {
             existingPaths: Set(store.items.map(\.path))
         )
         guard !fresh.isEmpty else { return }
-        store.stash(paths: fresh.map(\.path))
+        store.stash(paths: fresh.map(\.path), sourceFolder: folder.path)
     }
 }

@@ -61,7 +61,7 @@ final class ShelfStore: ObservableObject {
 
     func isPinned(_ path: String) -> Bool { item(for: path)?.isPinned ?? false }
 
-    func stash(paths: [String]) {
+    func stash(paths: [String], sourceFolder: String? = nil, applyRules: Bool = true) {
         let normalized = paths.map(Self.normalized)
         let entries: [(path: String, isOwnedCopy: Bool)]
         if storage == .copy {
@@ -75,6 +75,43 @@ final class ShelfStore: ObservableObject {
         arrival += 1
         if !items.isEmpty { defaults.set(true, forKey: Self.introSeenKey) }
         persist()
+        if applyRules {
+            runAutomationRules(for: entries.map(\.path), sourceFolder: sourceFolder)
+        }
+    }
+
+    /// App-layer hooks for automation transforms (keeps `ShelfStore` testable without `ShelfActions`).
+    var onRuleCompress: ((URL) -> Void)?
+    var onRuleConvertToPNG: ((URL) -> Void)?
+
+    private func runAutomationRules(for paths: [String], sourceFolder: String?) {
+        let rules = ShelfAutomationRules.load(defaults: defaults)
+        guard !rules.isEmpty else { return }
+        var ocrPaths: [String] = []
+        for path in paths {
+            let size = (try? FileManager.default.attributesOfItem(atPath: path)[.size] as? NSNumber)?.int64Value ?? 0
+            let actions = ShelfRuleEngine.matchingActions(forPath: path, sourceFolder: sourceFolder, fileSize: size, rules: rules)
+            guard !actions.isEmpty else { continue }
+            for action in actions {
+                switch action {
+                case .autoTag(let name):
+                    if let tag = tagLibrary.tag(named: name) ?? addTag(named: name) {
+                        setTag(tag.id, on: path, assigned: true)
+                    }
+                case .pin:
+                    if !isPinned(path) { togglePin(path) }
+                case .runOCR:
+                    ocrPaths.append(path)
+                case .compress:
+                    onRuleCompress?(URL(fileURLWithPath: path))
+                case .convertToPNG:
+                    onRuleConvertToPNG?(URL(fileURLWithPath: path))
+                }
+            }
+        }
+        if !ocrPaths.isEmpty {
+            ShelfOCRStore.shared.prepare(paths: ocrPaths)
+        }
     }
 
     /// Writes dropped text or URL snippets into `shelfFolder` and stashes the resulting `.txt` file.
@@ -153,7 +190,7 @@ final class ShelfStore: ObservableObject {
         let snippetBody = "Example · Quick Snippet\nDrag files here, shake mouse mid-drag, or click Paste to park links, screenshots, and clipboard text without cluttering Desktop."
         try? snippetBody.write(to: snippetURL, atomically: true, encoding: .utf8)
 
-        stash(paths: [snippetURL.path, noteURL.path, imgURL.path])
+        stash(paths: [snippetURL.path, noteURL.path, imgURL.path], applyRules: false)
     }
 
     private static func renderExampleMoodboardPNG() -> Data? {

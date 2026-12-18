@@ -76,4 +76,44 @@ final class ShelfWatchFoldersTests: XCTestCase {
     func testDisplayNameIsTheLastPathComponent() {
         XCTAssertEqual(ShelfWatchFolder(path: "/Users/me/Screenshots").name, "Screenshots")
     }
+
+    func testSmartShelfAutomationRulesMatchAndDedupeActions() {
+        let rules = [
+            ShelfAutomationRule(
+                name: "Screenshots OCR + Tag",
+                sourceFolder: "/Users/me/Screenshots",
+                trayKind: .images,
+                nameContains: "screenshot",
+                actions: [.autoTag("Screenshots"), .runOCR]
+            ),
+            ShelfAutomationRule(
+                name: "Large images pin + convert",
+                trayKind: .images,
+                minBytes: 1_000_000,
+                actions: [.autoTag("Screenshots"), .pin, .convertToPNG]
+            ),
+        ]
+
+        let actions = ShelfRuleEngine.matchingActions(
+            forPath: "/Users/me/Screenshots/Screenshot 2026.heic",
+            sourceFolder: "/Users/me/Screenshots",
+            fileSize: 2_000_000,
+            rules: rules
+        )
+        XCTAssertEqual(actions, [.autoTag("Screenshots"), .runOCR, .pin, .convertToPNG])
+
+        // Hidden files and mismatched folders are skipped.
+        XCTAssertTrue(ShelfRuleEngine.matchingActions(
+            forPath: "/Users/me/Screenshots/.DS_Store",
+            sourceFolder: "/Users/me/Screenshots",
+            fileSize: 2_000_000,
+            rules: rules
+        ).isEmpty)
+        XCTAssertEqual(ShelfRuleEngine.matchingActions(
+            forPath: "/Users/me/Desktop/photo.heic",
+            sourceFolder: "/Users/me/Desktop",
+            fileSize: 500,
+            rules: rules
+        ), [])
+    }
 }
