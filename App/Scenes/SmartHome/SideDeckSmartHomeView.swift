@@ -1,6 +1,310 @@
 import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
+import WebKit
+
+struct SideDeckHomeView: View {
+    let columnCount: Int
+    let isClosing: Bool
+    @State private var showsGoogleHome = true
+    @State private var hasLoadError = false
+    @State private var reloadID = UUID()
+    @Environment(\.sideDeckStyle) private var stylePreset
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+    @Environment(\.sideDeckPageTint) private var pageTint
+
+    private static let livingRoom: SmartHomePlan = {
+        var plan = SmartHomePlan.demo
+        plan.rooms = plan.rooms.filter { $0.id == "living" }
+        plan.lights = []
+        plan.acs = []
+        return plan
+    }()
+
+    var body: some View {
+        Group {
+            if stylePreset == .graphite {
+                // GR-3: both sources share one Graphite scaffold — a hero with the source switch, a reading
+                // strip, a working area and a stat column — so switching sources never changes the page shape.
+                if showsGoogleHome {
+                    googleHomePage
+                } else {
+                    SideDeckSmartHomeView(columnCount: columnCount, graphiteSource: $showsGoogleHome)
+                }
+            } else {
+                legacyBody
+            }
+        }
+        .onChange(of: showsGoogleHome) { hasLoadError = false }
+    }
+
+    // MARK: - Graphite: Google Home
+
+    private var googleHomePage: some View {
+        SideDeckPageSkeleton(
+            wide: graphiteWide,
+            workspaceMinHeight: graphiteWide ? 460 : 360,
+            hero: { homeHero },
+            strip: { homeStrip },
+            main: { googleHomeBrowser },
+            cards: [AnyView(browserActionsCard)]
+        )
+    }
+
+    private var accent: Color {
+        (pageTint ?? SideDeckAccents.graphite(.home)).color
+    }
+
+    /// GR-3: the one source switch, drawn in the hero so the page's top row always names where it lives.
+    private var sourcePicker: some View {
+        Picker("Smart Home", selection: $showsGoogleHome) {
+            Text(verbatim: "Google Home").tag(true)
+            Text("Devices").tag(false)
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .fixedSize()
+        .accessibilityIdentifier("SideDeckHomeSource")
+    }
+
+    private var homeHero: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: SideDeckTab.home.symbol)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(accent)
+                    .accessibilityHidden(true)
+                Text(verbatim: SideDeckTab.home.title)
+                    .font(SideDeckGraphite.eyebrowFont)
+                    .textCase(.uppercase).kerning(0.6)
+                    .foregroundStyle(Color.primary.opacity(0.7))
+                Spacer(minLength: 0)
+            }
+            sourcePicker
+            HStack(alignment: .center, spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: "Living Room")
+                        .font(SideDeckGraphite.heroFont(wide: graphiteWide))
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                        .accessibilityIdentifier("SideDeckHomeLivingRoom")
+                    Text(verbatim: hasLoadError ? String(localized: "Couldn't load the page.") : "Google Home")
+                        .font(SideDeckGraphite.heroDetailFont)
+                        .foregroundStyle(hasLoadError ? Color.orange : Color.secondary)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                if graphiteWide {
+                    livingRoomPlan
+                        .frame(width: 260, height: 130)
+                }
+            }
+            if !graphiteWide {
+                livingRoomPlan
+                    .frame(height: 96)
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .sideDeckCard()
+    }
+
+    private var livingRoomPlan: some View {
+        FloorPlanMiniature(plan: Self.livingRoom, devices: [], tint: .primary)
+            .accessibilityHidden(true)
+    }
+
+    private var homeStrip: some View {
+        SideDeckPageStrip {
+            SideDeckStripCell(label: Text("Smart Home"), value: Text(verbatim: "Google Home"), showsRule: false)
+            SideDeckStripCell(label: Text("Status"),
+                              value: hasLoadError ? Text("Couldn't load the page.") : Text("Live"),
+                              accent: hasLoadError ? Color.orange : nil)
+        }
+    }
+
+    /// GR-3: the web view on the one card surface, at a height the deck can scroll and the page can use.
+    private var googleHomeBrowser: some View {
+        VStack(spacing: 0) {
+            SideDeckCardHeader(Text("Browser"), symbol: "globe")
+                .padding(.horizontal, SideDeckGraphite.cardPadding)
+                .padding(.top, 12)
+                .padding(.bottom, 8)
+            if !isClosing {
+                GoogleHomeWebView(hasLoadError: $hasLoadError)
+                    .id(reloadID)
+                    .accessibilityIdentifier("SideDeckGoogleHome")
+                    .frame(height: graphiteWide ? 480 : 380)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .sideDeckCard()
+    }
+
+    /// GR-3: the stat-column card — the browser's two actions as reachable rows instead of icon-only
+    /// buttons floating over the web view.
+    private var browserActionsCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SideDeckCardHeader(Text("Browser"), symbol: "safari")
+            Text(verbatim: "home.google.com")
+                .font(SideDeckGraphite.metaFont)
+                .foregroundStyle(.secondary)
+            Button {
+                hasLoadError = false
+                reloadID = UUID()
+            } label: {
+                actionLabel(title: Text("Refresh"), symbol: "arrow.clockwise")
+            }
+            .buttonStyle(.plain)
+            Link(destination: GoogleHomeWebView.url) {
+                actionLabel(title: Text("Open in Browser"), symbol: "safari")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("SideDeckGoogleHomeBrowser")
+        }
+        .padding(SideDeckGraphite.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func actionLabel(title: Text, symbol: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol).font(.system(size: 11, weight: .semibold))
+            title.font(.system(size: 11, weight: .semibold))
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 10).padding(.vertical, 7)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.06)))
+        .contentShape(Rectangle())
+    }
+
+    // MARK: - Classic / Vivid (unchanged)
+
+    private var legacyBody: some View {
+        VStack(spacing: 10) {
+            Picker("Smart Home", selection: $showsGoogleHome) {
+                Text(verbatim: "Google Home").tag(true)
+                Text("Devices").tag(false)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .accessibilityIdentifier("SideDeckHomeSource")
+
+            if showsGoogleHome {
+                let wide = columnCount > 1
+                let layout = wide ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: 10))
+                layout {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Living Room").font(.headline)
+                            .accessibilityIdentifier("SideDeckHomeLivingRoom")
+                        FloorPlanMiniature(plan: Self.livingRoom, devices: [], tint: .primary)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(10)
+                    .frame(maxWidth: wide ? 300 : .infinity)
+                    .frame(height: wide ? 230 : 120)
+                    .sideDeckCard()
+                    VStack(spacing: 6) {
+                        HStack {
+                            if hasLoadError {
+                                Text("Couldn't load the page.").foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 0)
+                            Button {
+                                hasLoadError = false
+                                reloadID = UUID()
+                            } label: {
+                                Label("Refresh", systemImage: "arrow.clockwise").labelStyle(.iconOnly)
+                            }
+                            Link(destination: GoogleHomeWebView.url) {
+                                Label("Open in Browser", systemImage: "safari").labelStyle(.iconOnly)
+                            }
+                            .accessibilityIdentifier("SideDeckGoogleHomeBrowser")
+                        }
+                        .buttonStyle(.borderless)
+                        if !isClosing {
+                            GoogleHomeWebView(hasLoadError: $hasLoadError)
+                                .id(reloadID)
+                                .accessibilityIdentifier("SideDeckGoogleHome")
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
+                    }
+                    .padding(8)
+                    .sideDeckCard()
+                }
+            } else {
+                SideDeckSmartHomeView(columnCount: columnCount)
+            }
+        }
+    }
+}
+
+private struct GoogleHomeWebView: NSViewRepresentable {
+    static let url = URL(string: "https://home.google.com/")!
+    private static let profileID = UUID(uuidString: "139827DF-CE15-4B57-B366-29E2C4E97125")!
+    @Binding var hasLoadError: Bool
+
+    func makeCoordinator() -> Coordinator { Coordinator(hasLoadError: $hasLoadError) }
+
+    func makeNSView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = WKWebsiteDataStore(forIdentifier: Self.profileID)
+        let webView = WKWebView(frame: .zero, configuration: config)
+        webView.navigationDelegate = context.coordinator
+        webView.uiDelegate = context.coordinator
+        webView.load(URLRequest(url: Self.url))
+        return webView
+    }
+
+    func updateNSView(_ webView: WKWebView, context: Context) {}
+
+    static func dismantleNSView(_ webView: WKWebView, coordinator: Coordinator) {
+        webView.navigationDelegate = nil
+        webView.uiDelegate = nil
+        webView.stopLoading()
+    }
+
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+        @Binding private var hasLoadError: Bool
+
+        init(hasLoadError: Binding<Bool>) {
+            _hasLoadError = hasLoadError
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            hasLoadError = false
+        }
+
+        func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
+            if (error as NSError).code != NSURLErrorCancelled { hasLoadError = true }
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {
+            if (error as NSError).code != NSURLErrorCancelled { hasLoadError = true }
+        }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            hasLoadError = true
+        }
+
+        func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+            guard action.targetFrame?.isMainFrame != false else { return .allow }
+            guard let url = action.request.url, url.scheme == "https" else { return .cancel }
+            if url.host == "home.google.com" || url.host == "accounts.google.com" { return .allow }
+            if action.navigationType == .linkActivated { NSWorkspace.shared.open(url) }
+            return .cancel
+        }
+
+        func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                     for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+            if action.targetFrame == nil { webView.load(action.request) }
+            return nil
+        }
+    }
+}
 
 // HC-3 — the deck's Home page: the full home, not a glance at it.
 //
@@ -10,10 +314,14 @@ import UniformTypeIdentifiers
 
 struct SideDeckSmartHomeView: View {
     let columnCount: Int
+    /// GR-3: supplied by `SideDeckHomeView` in Graphite so the Devices hero carries the same source
+    /// switch as the Google Home hero. Nil keeps the page standalone.
+    var graphiteSource: Binding<Bool>? = nil
 
     @ObservedObject private var store = SmartHomeStore.shared
     @ObservedObject private var scheduler = SmartHomeScheduleCoordinator.shared
     @Environment(\.sideDeckStyle) private var stylePreset
+    @Environment(\.sideDeckGraphiteWide) private var graphiteWide
 
     @State private var azimuth = SmartHomePlan.demo.camera.azimuth
     @State private var elevation = SmartHomePlan.demo.camera.elevation
@@ -39,7 +347,8 @@ struct SideDeckSmartHomeView: View {
     @State private var newScheduleTime = Date()
 
     private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 12), count: max(1, columnCount))
+        let count = stylePreset == .graphite ? (graphiteWide ? 2 : 1) : max(1, columnCount)
+        return Array(repeating: GridItem(.flexible(), spacing: 12), count: count)
     }
 
     private var accent: Color {
@@ -48,18 +357,13 @@ struct SideDeckSmartHomeView: View {
     }
 
     var body: some View {
-        ScrollView(.vertical, showsIndicators: false) {
-            VStack(spacing: 12) {
-                planCard
-                scenesCard
-                roomsGrid
-                energyCard
-                providersCard
-                footer
+        Group {
+            if stylePreset == .graphite {
+                graphiteBody
+            } else {
+                legacyBody
             }
-            .frame(maxWidth: .infinity, alignment: .top)
         }
-        .frame(maxHeight: .infinity, alignment: .top)
         .onAppear {
             store.hold()
             SmartHomeOfflineNotifier.shared.start(store: store)
@@ -75,6 +379,194 @@ struct SideDeckSmartHomeView: View {
                 providerToConfigure = nil
             }
         }
+    }
+
+    // MARK: - Graphite (GR-3)
+
+    private var legacyBody: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: 12) {
+                planCard
+                scenesCard
+                roomsGrid
+                energyCard
+                providersCard
+                footer
+            }
+            .frame(maxWidth: .infinity, alignment: .top)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    /// GR-3: the Devices page on the shared Graphite scaffold — the floor plan as hero, the home's energy
+    /// as the strip, the rooms as the working area, and the controls as the stat column. Each card is
+    /// drawn once by the scaffold.
+    private var graphiteBody: some View {
+        SideDeckPageSkeleton(
+            wide: graphiteWide,
+            featuredHero: true,
+            workspaceMinHeight: 220,
+            hero: { planHero },
+            strip: { energyStrip },
+            main: { roomsGrid },
+            cards: [
+                AnyView(scenesContent
+                    .padding(SideDeckGraphite.cardPadding)
+                    .frame(maxWidth: .infinity, alignment: .leading)),
+                AnyView(energyContent
+                    .padding(SideDeckGraphite.cardPadding)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("SideDeckSmartHomeEnergy")),
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    providersContent
+                    Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1)
+                    footer
+                }
+                .padding(SideDeckGraphite.cardPadding)
+                .frame(maxWidth: .infinity, alignment: .leading))
+            ]
+        )
+    }
+
+    /// GR-3: the hero — the floor plan at hero size, with the same source switch and plan controls the
+    /// legacy card carries.
+    private var planHero: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "house.fill")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(accent)
+                    .accessibilityHidden(true)
+                Text(verbatim: store.plan.name)
+                    .font(SideDeckGraphite.eyebrowFont)
+                    .textCase(.uppercase).kerning(0.6)
+                    .foregroundStyle(Color.primary.opacity(0.7))
+                    .lineLimit(1)
+                if store.isShowingDemoDevices {
+                    Text(String(localized: "Demo"))
+                        .font(.system(size: 9, weight: .semibold))
+                        .padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Capsule().fill(accent.opacity(0.18)))
+                        .foregroundStyle(accent)
+                }
+                Spacer(minLength: 0)
+            }
+            if let graphiteSource {
+                Picker("Smart Home", selection: graphiteSource) {
+                    Text(verbatim: "Google Home").tag(true)
+                    Text("Devices").tag(false)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                .accessibilityIdentifier("SideDeckHomeSource")
+            }
+            if store.plan.levels.count > 1 {
+                Picker(String(localized: "Levels"), selection: levelSelection) {
+                    ForEach(store.plan.levels) { Text(verbatim: $0.name).tag($0.id as String?) }
+                }
+                .pickerStyle(.segmented).labelsHidden()
+                .accessibilityIdentifier("SideDeckSmartHomeLevels")
+            }
+            let devices = store.devices
+            let active = devices.filter(\.state.isOn).count
+            HStack(alignment: .center, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(verbatim: "\(active)/\(devices.count)")
+                        .font(SideDeckGraphite.heroFont(wide: graphiteWide))
+                        .monospacedDigit()
+                    Text(String(localized: "Devices"))
+                        .font(SideDeckGraphite.heroDetailFont)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                Button {
+                    Task { await store.refresh() }
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .help(Text(String(localized: "Refresh")))
+                .accessibilityIdentifier("SideDeckSmartHomeRefresh")
+                Button {
+                    isEditing = true
+                } label: {
+                    Image(systemName: "slider.horizontal.3")
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .help(Text(String(localized: "Edit Layout")))
+                .accessibilityIdentifier("SideDeckSmartHomeEdit")
+            }
+            FloorPlanCanvas(plan: store.plan.slice(level: levelSelection.wrappedValue), devices: store.devices,
+                            azimuth: $azimuth, elevation: $elevation, zoom: $zoom, pan: $pan,
+                            inkColor: .white.opacity(0.85),
+                            selectedDeviceID: nil)
+                .frame(height: graphiteWide ? 230 : 180)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color.primary.opacity(0.04))
+                )
+                .accessibilityIdentifier("SideDeckSmartHomePlan")
+            zoomControls
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .sideDeckCard()
+    }
+
+    private var zoomControls: some View {
+        HStack(spacing: 6) {
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { zoom = min(zoom + 0.2, 3.5) }
+            } label: { Image(systemName: "plus.magnifyingglass") }
+                .buttonStyle(.plain)
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) { zoom = max(zoom - 0.2, 0.5) }
+            } label: { Image(systemName: "minus.magnifyingglass") }
+                .buttonStyle(.plain)
+            Button {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    azimuth = store.plan.camera.azimuth
+                    elevation = store.plan.camera.elevation
+                    zoom = 1; pan = .zero
+                }
+            } label: { Image(systemName: "arrow.counterclockwise") }
+                .buttonStyle(.plain)
+            Spacer(minLength: 0)
+            if let statusMessage {
+                Text(verbatim: statusMessage)
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .font(.system(size: 11, weight: .semibold))
+        .foregroundStyle(.secondary)
+    }
+
+    /// GR-3: the home's energy reading as the page strip — today, the week, and the largest consumer.
+    private var energyStrip: some View {
+        let now = Date()
+        let ledger = store.energySnapshot(now: now)
+        let week = ledger.lastDays(7, endingAt: now)
+        let today = week.last ?? 0
+        let names = Dictionary(store.devices.map { ($0.planID, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let top = ledger.topDevices(1, endingAt: now).first
+        return SideDeckPageStrip {
+            SideDeckStripCell(label: Text("Today"), value: energyText(today), showsRule: false)
+            SideDeckStripCell(label: Text("Last 7 Days"), value: energyText(week.reduce(0, +)))
+            if let top {
+                SideDeckStripCell(label: Text(verbatim: names[top.id] ?? top.id), value: energyText(top.wattHours))
+            }
+        }
+    }
+
+    private func energyText(_ wattHours: Double) -> Text {
+        Text(Measurement(value: wattHours / 1000, unit: UnitEnergy.kilowattHours)
+            .formatted(.measurement(width: .abbreviated, usage: .asProvided,
+                                    numberFormatStyle: .number.precision(.fractionLength(2)))))
     }
 
     // MARK: - Plan
@@ -171,6 +663,15 @@ struct SideDeckSmartHomeView: View {
 
     /// Drawn from the ledger at render time; nothing here schedules work.
     private var energyCard: some View {
+        energyContent
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .sideDeckCard()
+            .accessibilityIdentifier("SideDeckSmartHomeEnergy")
+    }
+
+    /// GR-3: the Energy body without its surface, shared with the Graphite stat column.
+    private var energyContent: some View {
         let now = Date()
         let ledger = store.energySnapshot(now: now)
         let week = ledger.lastDays(7, endingAt: now)
@@ -178,7 +679,7 @@ struct SideDeckSmartHomeView: View {
         let peak = max(week.max() ?? 0, 1)
         let names = Dictionary(store.devices.map { ($0.planID, $0.name) }, uniquingKeysWith: { first, _ in first })
         return VStack(alignment: .leading, spacing: 8) {
-            sectionTitle(String(localized: "Energy"), symbol: "bolt.fill")
+            SideDeckCardHeader(Text("Energy"), symbol: "bolt.fill")
             if week.allSatisfy({ $0 == 0 }) {
                 Text(String(localized: "No usage recorded yet")).font(.system(size: 11)).foregroundStyle(.secondary)
             } else {
@@ -213,10 +714,6 @@ struct SideDeckSmartHomeView: View {
             Text(String(localized: "Estimated from rated wattage"))
                 .font(.system(size: 10)).foregroundStyle(.tertiary)
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .sideDeckCard()
-        .accessibilityIdentifier("SideDeckSmartHomeEnergy")
     }
 
     // MARK: - Scenes
@@ -225,8 +722,16 @@ struct SideDeckSmartHomeView: View {
     /// scene to an ellipsis. The grid keeps the names readable — four across in a wide deck, two rows of
     /// two in a narrow one — and the card spans the column instead of shrinking to its content.
     private var scenesCard: some View {
+        scenesContent
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .sideDeckCard()
+    }
+
+    /// GR-3: the Scenes body without its surface, shared with the Graphite stat column.
+    private var scenesContent: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle(String(localized: "Scenes"), symbol: "theatermasks.fill")
+            SideDeckCardHeader(Text("Scenes"), symbol: "theatermasks.fill")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 86), spacing: 8)],
                       alignment: .leading, spacing: 8) {
                 ForEach(store.plan.scenes) { scene in
@@ -248,9 +753,6 @@ struct SideDeckSmartHomeView: View {
 
             schedulesFooter
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .sideDeckCard()
     }
 
     private var schedulesFooter: some View {
@@ -508,8 +1010,16 @@ struct SideDeckSmartHomeView: View {
     // MARK: - Providers
 
     private var providersCard: some View {
+        providersContent
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .sideDeckCard()
+    }
+
+    /// GR-3: the Providers body without its surface; the Graphite column adds the plan footer under it.
+    private var providersContent: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionTitle(String(localized: "Providers"), symbol: "point.3.connected.trianglepath.dotted")
+            SideDeckCardHeader(Text("Providers"), symbol: "point.3.connected.trianglepath.dotted")
             ForEach(SmartHomeProviderID.allCases) { provider in
                 HStack(spacing: 8) {
                     Image(systemName: provider.symbol)
@@ -535,8 +1045,6 @@ struct SideDeckSmartHomeView: View {
                 }
             }
         }
-        .padding(14)
-        .sideDeckCard()
     }
 
     // MARK: - Footer
@@ -557,16 +1065,6 @@ struct SideDeckSmartHomeView: View {
         .font(.system(size: 10, weight: .medium))
         .foregroundStyle(.secondary)
         .padding(.horizontal, 4)
-    }
-
-    private func sectionTitle(_ title: String, symbol: String) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: symbol).font(.system(size: 10, weight: .semibold)).foregroundStyle(accent)
-            Text(verbatim: title)
-                .font(.system(size: 10, weight: .semibold))
-                .textCase(.uppercase)
-                .foregroundStyle(.secondary)
-        }
     }
 
     // MARK: - Plan files

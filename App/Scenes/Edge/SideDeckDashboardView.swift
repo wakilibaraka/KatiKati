@@ -35,7 +35,11 @@ struct SideDeckDashboardView: View {
                         todayCard
                         upcomingCard
                     }
-                }, cards: [AnyView(downloadsCard), AnyView(clearDiskCard), AnyView(digestCard)])
+                }, cards: [
+                    AnyView(downloadsCard(carded: false)),
+                    AnyView(clearDiskCard(carded: false)),
+                    AnyView(digestCard(carded: false))
+                ])
             } else {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 12) {
@@ -46,9 +50,9 @@ struct SideDeckDashboardView: View {
                     SideDeckEdgeControlsRow()
                 }
                 LazyVGrid(columns: columns, spacing: 12) {
-                    downloadsCard
-                    clearDiskCard
-                    digestCard
+                    downloadsCard()
+                    clearDiskCard()
+                    digestCard()
                     todayCard
                     upcomingCard
                 }
@@ -128,7 +132,7 @@ struct SideDeckDashboardView: View {
                             VStack(alignment: .trailing, spacing: 2) {
                                 // GR-2: the hero is the page's primary number, so it is allowed to be one.
                                 Text(verbatim: WeatherUnits.degrees(state.temperatureCelsius, tempUnit))
-                                    .font(.system(size: columnCount > 1 ? 52 : 40, weight: .light, design: .rounded))
+                                    .font(SideDeckGraphite.heroFont(wide: columnCount > 1))
                                     .monospacedDigit()
                                     .foregroundStyle(.primary)
                                 if let today {
@@ -270,12 +274,16 @@ struct SideDeckDashboardView: View {
 
     // MARK: - Active downloads
 
-    private var downloadsCard: some View {
+    private var metricNumberFont: Font {
+        stylePreset == .graphite ? SideDeckGraphite.metricFont : .system(size: 26, weight: .semibold, design: .rounded)
+    }
+
+    private func downloadsCard(carded: Bool = true) -> some View {
         let active = downloads.items.filter { $0.bytesDownloaded < $0.totalBytes }
-        return card(title: "Downloads", symbol: SideDeckTab.downloads.symbol, opens: .downloads) {
+        return card(title: "Downloads", symbol: SideDeckTab.downloads.symbol, opens: .downloads, carded: carded) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: DownloadItem.formatBytes(downloads.aggregateDownloadBps) + "/s")
-                    .font(.system(size: 26, weight: .semibold, design: .rounded))
+                    .font(metricNumberFont)
                 Spacer(minLength: 0)
                 Text(verbatim: "\(active.count)")
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
@@ -301,12 +309,12 @@ struct SideDeckDashboardView: View {
 
     // MARK: - ClearDisk
 
-    private var clearDiskCard: some View {
-        card(title: "Storage", symbol: SideDeckTab.storage.symbol, opens: .storage) {
+    private func clearDiskCard(carded: Bool = true) -> some View {
+        card(title: "Storage", symbol: SideDeckTab.storage.symbol, opens: .storage, carded: carded) {
             // SD-7: the ClearDisk card and the Storage page must state the same number for the same bytes,
             // so both figures here use the page's formatter (`SystemMonitorFormat.bytes`, 1000-based).
             Text(verbatim: SystemMonitorFormat.bytes(Double(freeBytes)))
-                .font(.system(size: 26, weight: .semibold, design: .rounded))
+                .font(metricNumberFont)
                 .lineLimit(1).minimumScaleFactor(0.8)
             if let reclaimableBytes {
                 HStack(spacing: 5) {
@@ -325,13 +333,13 @@ struct SideDeckDashboardView: View {
 
     // MARK: - Notification digest
 
-    private var digestCard: some View {
+    private func digestCard(carded: Bool = true) -> some View {
         let entries = mirror.historyStore.entries
         let unread = NotificationDigest.unreadCount(entries)
-        return card(title: "Notifications", symbol: SideDeckTab.notifications.symbol, opens: .notifications) {
+        return card(title: "Notifications", symbol: SideDeckTab.notifications.symbol, opens: .notifications, carded: carded) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: "\(unread)")
-                    .font(.system(size: 26, weight: .semibold, design: .rounded))
+                    .font(metricNumberFont)
                 Text("Unread")
                     .font(.system(size: 10, weight: .bold, design: .monospaced))
                     .foregroundStyle(.secondary)
@@ -376,7 +384,7 @@ struct SideDeckDashboardView: View {
             // A one-minute timeline, only while this card is on screen: an off-screen dashboard schedules nothing.
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 Text(verbatim: context.date.formatted(date: .omitted, time: .shortened))
-                    .font(.system(size: 26, weight: .semibold, design: .rounded))
+                    .font(metricNumberFont)
             }
             let state = weather.currentState
             if !state.cityName.isEmpty {
@@ -433,10 +441,23 @@ struct SideDeckDashboardView: View {
     /// The footer wording was the duplicate the live pass kept reading as a dead row, and pushing it down with a
     /// `Spacer` is what made every card half empty. Cards now hug their content (`minHeight` only), so a short
     /// card is short and a three-column deck is dense instead of sparse.
-    private func card<Content: View>(title: LocalizedStringKey, symbol: String,
-                                     opens: SideDeckTab? = nil,
-                                     @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+    @ViewBuilder
+    private func cardHeader(title: LocalizedStringKey, symbol: String, opens: SideDeckTab?) -> some View {
+        if stylePreset == .graphite {
+            let trailing: AnyView? = opens.map { tab in
+                AnyView(Button { onOpenTab(tab) } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundStyle(.tertiary)
+                        .frame(width: 18, height: 18)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(Text(verbatim: tab.title))
+                .accessibilityLabel(Text(verbatim: tab.title)))
+            }
+            SideDeckCardHeader(Text(title), symbol: symbol, trailing: trailing)
+        } else {
             HStack(spacing: 6) {
                 Image(systemName: symbol)
                     .font(.system(size: 12, weight: .bold))
@@ -459,11 +480,27 @@ struct SideDeckDashboardView: View {
                     .accessibilityLabel(Text(verbatim: opens.title))
                 }
             }
+        }
+    }
+
+    /// GR-3: `carded: false` returns the card's body for the Graphite stat column, where the skeleton draws
+    /// the one shared surface instead of stacking a card inside a card.
+    @ViewBuilder
+    private func card<Content: View>(title: LocalizedStringKey, symbol: String,
+                                     opens: SideDeckTab? = nil,
+                                     carded: Bool = true,
+                                     @ViewBuilder content: () -> Content) -> some View {
+        let body = VStack(alignment: .leading, spacing: 6) {
+            cardHeader(title: title, symbol: symbol, opens: opens)
             content()
         }
         .padding(12)
         .frame(maxWidth: .infinity, minHeight: stylePreset == .graphite ? 76 : 150, alignment: .topLeading)
-        .sideDeckCard()
+        if carded || stylePreset != .graphite {
+            body.sideDeckCard()
+        } else {
+            body
+        }
     }
 }
 

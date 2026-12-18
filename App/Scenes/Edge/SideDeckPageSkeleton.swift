@@ -15,6 +15,63 @@ extension EnvironmentValues {
     }
 }
 
+/// GR-3: one type scale for every Graphite page, so no page prints its own reading at its own size.
+/// The fonts live in the app target (Core stays SwiftUI-free); the numbers and rhythm live in
+/// `SideDeckGraphite`, so this extension only names the steps.
+extension SideDeckGraphite {
+    /// The hero's primary reading: light, rounded, large — 44 pt in a wide deck, 34 pt in the 400 pt one.
+    static func heroFont(wide: Bool) -> Font {
+        .system(size: wide ? 44 : 34, weight: .light, design: .rounded)
+    }
+    /// A stat card's reading.
+    static let metricFont = Font.system(size: 25, weight: .light, design: .rounded)
+    /// A card title or a compact label over a control.
+    static let cardTitleFont = Font.system(size: 12, weight: .semibold)
+    /// The sentence under a hero reading.
+    static let heroDetailFont = Font.system(size: 12)
+    /// Small caps over a reading (strip cells, hero eyebrow, card headers).
+    static let eyebrowFont = Font.system(size: 9, weight: .heavy, design: .monospaced)
+    /// Timestamps and metadata.
+    static let metaFont = Font.system(size: 10, design: .monospaced)
+    /// The secondary reading beside a hero number.
+    static let valueFont = Font.system(size: 13, weight: .semibold, design: .rounded)
+}
+
+/// GR-3: the one card header. A small accent glyph, a tracked small-caps title and an optional trailing
+/// control, so every stat card in Graphite starts the same way.
+struct SideDeckCardHeader: View {
+    let title: Text
+    var symbol: String? = nil
+    var trailing: AnyView? = nil
+    @Environment(\.sideDeckPageTint) private var tint
+
+    init(_ title: Text, symbol: String? = nil, trailing: AnyView? = nil) {
+        self.title = title
+        self.symbol = symbol
+        self.trailing = trailing
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(tint?.color ?? Color.secondary)
+                    .accessibilityHidden(true)
+            }
+            title
+                .font(SideDeckGraphite.eyebrowFont)
+                .textCase(.uppercase)
+                .kerning(0.6)
+                .foregroundStyle(Color.primary.opacity(0.7))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+            if let trailing { trailing }
+        }
+    }
+}
+
 /// Graphite's shared composition. Only the slot content belongs to a page.
 struct SideDeckPageSkeleton<Hero: View, Strip: View, Main: View>: View {
     let wide: Bool
@@ -27,12 +84,13 @@ struct SideDeckPageSkeleton<Hero: View, Strip: View, Main: View>: View {
 
     var body: some View {
         GeometryReader { geo in
-            let statsWidth = max(0, (geo.size.width - 12) / 3)
-            let workWidth = wide ? max(0, geo.size.width - statsWidth - 12) : geo.size.width
+            let gap = SideDeckGraphite.spacing
+            let statsWidth = max(0, (geo.size.width - gap) / 3)
+            let workWidth = wide ? max(0, geo.size.width - statsWidth - gap) : geo.size.width
             ScrollView {
                 if wide {
-                    HStack(alignment: .top, spacing: 12) {
-                        VStack(spacing: 12) {
+                    HStack(alignment: .top, spacing: gap) {
+                        VStack(spacing: gap) {
                             top(availableHeight: geo.size.height)
                             workspace
                         }
@@ -42,7 +100,7 @@ struct SideDeckPageSkeleton<Hero: View, Strip: View, Main: View>: View {
                             .environment(\.sideDeckGraphiteFlowWidth, statsWidth)
                     }
                 } else {
-                    VStack(spacing: 12) {
+                    VStack(spacing: gap) {
                         top(availableHeight: geo.size.height)
                         if featuredHero { workspace }
                         cardStack
@@ -51,6 +109,7 @@ struct SideDeckPageSkeleton<Hero: View, Strip: View, Main: View>: View {
                     .environment(\.sideDeckGraphiteFlowWidth, workWidth)
                 }
             }
+            .scrollIndicators(.hidden)
         }
     }
 
@@ -69,7 +128,7 @@ struct SideDeckPageSkeleton<Hero: View, Strip: View, Main: View>: View {
     }
 
     private var cardStack: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: SideDeckGraphite.spacing) {
             ForEach(Array(cards.enumerated()), id: \.offset) { _, card in
                 card.frame(maxWidth: .infinity, alignment: .topLeading)
                     .sideDeckCard()
@@ -91,39 +150,65 @@ struct SideDeckPageFlow<Content: View>: View {
     }
 }
 
+/// GR-3: the metric hero — an eyebrow naming the page, the primary reading in the shared hero type, and
+/// one supporting line. Every page whose hero is a number uses this, so they cannot drift apart.
 struct SideDeckGraphiteHero: View {
     let tab: SideDeckTab
     let value: Text
     var detail: Text? = nil
     @Environment(\.sideDeckPageTint) private var tint
+    @Environment(\.sideDeckGraphiteWide) private var wide
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label { Text(verbatim: tab.title) } icon: {
-                Image(systemName: tab.symbol).foregroundStyle(tint?.color ?? .secondary)
+            HStack(spacing: 6) {
+                Image(systemName: tab.symbol)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(tint?.color ?? Color.secondary)
+                    .accessibilityHidden(true)
+                Text(verbatim: tab.title)
+                    .font(SideDeckGraphite.eyebrowFont)
+                    .textCase(.uppercase)
+                    .kerning(0.6)
+                    .foregroundStyle(Color.primary.opacity(0.7))
             }
-            .font(.headline)
-            value.font(.system(size: 48, weight: .light, design: .rounded))
+            value
+                .font(SideDeckGraphite.heroFont(wide: wide))
                 .lineLimit(2).minimumScaleFactor(0.45).monospacedDigit()
-            detail?.font(.callout).foregroundStyle(.secondary).lineLimit(2)
+                .foregroundStyle(.primary)
+            if let detail {
+                detail
+                    .font(SideDeckGraphite.heroDetailFont)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
         }
         .padding(20)
-            .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 118, alignment: .leading)
         .sideDeckCard()
     }
 }
 
+/// GR-3: one stat card body. The label is the shared small-caps eyebrow and the value the shared metric
+/// type, so a metric card and a hand-built card read as one family.
 struct SideDeckGraphiteMetric: View {
     let label: Text
     let value: Text
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            label.font(.caption).foregroundStyle(.secondary)
-            value.font(.system(size: 25, weight: .light, design: .rounded))
+            label
+                .font(SideDeckGraphite.eyebrowFont)
+                .textCase(.uppercase)
+                .kerning(0.6)
+                .foregroundStyle(Color.primary.opacity(0.62))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            value
+                .font(SideDeckGraphite.metricFont)
                 .lineLimit(2).minimumScaleFactor(0.65).monospacedDigit()
         }
-        .padding(14)
+        .padding(SideDeckGraphite.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -177,6 +177,7 @@ struct SideDeckEdgeControlsRow: View {
     @State private var displayVolume: Double? = DisplayBrightness.volumeForCursorScreen()
     @State private var volumeScroll = ControlCenterScroll.State()
     @Environment(\.sideDeckPageTint) private var pageTint
+    @Environment(\.sideDeckStyle) private var preset
 
     private var accent: Color { (pageTint ?? SideDeckAccents.vivid(.dashboard)).color }
     private var isMuted: Bool { status.status.volume.isMuted }
@@ -188,7 +189,7 @@ struct SideDeckEdgeControlsRow: View {
             brightnessRow
             displayVolumeRow
         }
-        .padding(12)
+        .padding(preset == .graphite ? SideDeckGraphite.cardPadding : 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .sideDeckCard()
         .onAppear {
@@ -199,30 +200,37 @@ struct SideDeckEdgeControlsRow: View {
         .onDisappear { status.release() }
     }
 
-    private var header: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "slider.vertical.3")
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(accent)
-            Text("Edge Controls")
-                .font(.system(size: 10, weight: .heavy, design: .monospaced))
-                .foregroundStyle(.primary.opacity(0.82))
-            Spacer(minLength: 0)
-            if isMuted {
-                Text("Muted")
-                    .font(.system(size: 9, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color.red)
-                    .padding(.horizontal, 6).padding(.vertical, 1)
-                    .background(Capsule().fill(Color.red.opacity(0.16)))
+    @ViewBuilder private var header: some View {
+        let controls = AnyView(HStack(spacing: 6) {
+                if isMuted {
+                    Text("Muted")
+                        .font(.system(size: 9, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color.red)
+                        .padding(.horizontal, 6).padding(.vertical, 1)
+                        .background(Capsule().fill(Color.red.opacity(0.16)))
+                }
+                Button { status.toggleMute() } label: {
+                    Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(isMuted ? Color.red : Color.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Volume"))
+                .accessibilityIdentifier("SideDeckEdgeRowMute")
+        })
+        if preset == .graphite {
+            SideDeckCardHeader(Text("Edge Controls"), symbol: "slider.vertical.3", trailing: controls)
+        } else {
+            HStack(spacing: 6) {
+                Image(systemName: "slider.vertical.3")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(accent)
+                Text("Edge Controls")
+                    .font(.system(size: 10, weight: .heavy, design: .monospaced))
+                    .foregroundStyle(.primary.opacity(0.82))
+                Spacer(minLength: 0)
+                controls
             }
-            Button { status.toggleMute() } label: {
-                Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(isMuted ? Color.red : Color.secondary)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Volume"))
-            .accessibilityIdentifier("SideDeckEdgeRowMute")
         }
     }
 

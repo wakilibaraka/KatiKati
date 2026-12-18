@@ -29,7 +29,12 @@ struct SideDeckDownloadsPane: View {
             if stylePreset == .graphite {
                 SideDeckPageSkeleton(wide: columnCount > 1, hero: { throughputHero }, strip: { transferStrip },
                     main: { cardABrowserDownloads },
-                    cards: [AnyView(cardBTorrentIngestion), AnyView(resolverBar)])
+                    cards: [
+                        AnyView(torrentContent.padding(SideDeckGraphite.cardPadding)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)),
+                        AnyView(resolverContent.padding(SideDeckGraphite.cardPadding)
+                            .frame(maxWidth: .infinity, alignment: .leading))
+                    ])
             } else {
         let layout = columnCount > 1 ? AnyLayout(HStackLayout(alignment: .top, spacing: 12))
             : AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
@@ -66,20 +71,20 @@ struct SideDeckDownloadsPane: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: "DOWNLOADING")
-                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .font(SideDeckGraphite.eyebrowFont)
                         .foregroundStyle(.secondary)
                     Text(verbatim: DownloadItem.formatBytes(downloadService.aggregateDownloadBps) + "/s")
-                        .font(.system(size: columnCount > 1 ? 42 : 30, weight: .light, design: .rounded))
+                        .font(SideDeckGraphite.heroFont(wide: columnCount > 1))
                         .monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(verbatim: "ACTIVE")
-                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .font(SideDeckGraphite.eyebrowFont)
                         .foregroundStyle(.secondary)
                     Text(verbatim: "\(active.count)")
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .font(SideDeckGraphite.valueFont)
                         .monospacedDigit()
                 }
             }
@@ -127,6 +132,15 @@ struct SideDeckDownloadsPane: View {
     // MARK: - SD-5: media URL resolver (opt-in)
 
     private var resolverBar: some View {
+        resolverContent
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .sideDeckCard(radius: SideDeckWidgetSize.compact.radius)
+    }
+
+    /// GR-3: the resolver body without its surface, shared with the Graphite stat column.
+    private var resolverContent: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Toggle(isOn: $resolverEnabled) {
@@ -208,10 +222,6 @@ struct SideDeckDownloadsPane: View {
                 }
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .sideDeckCard(radius: SideDeckWidgetSize.compact.radius)
     }
 
     /// Plain `String` placeholders (a literal would become a localized key): the tool path is technical text.
@@ -283,10 +293,11 @@ struct SideDeckDownloadsPane: View {
         .sideDeckCard(radius: SideDeckWidgetSize.medium.radius)
     }
 
+    @ViewBuilder
     private func transferRow(_ item: DownloadItem) -> some View {
         let torrent = item.type == .torrent
         let size = SideDeckWidgetSize.compact
-        return VStack(alignment: .leading, spacing: size.spacing) {
+        let row = VStack(alignment: .leading, spacing: size.spacing) {
             HStack(spacing: 6) {
                 Image(systemName: torrent ? "bolt.fill" : fileIconName(for: item.name))
                     .foregroundStyle(.secondary)
@@ -334,37 +345,61 @@ struct SideDeckDownloadsPane: View {
         }
         .font(.caption)
         .padding(size.padding)
-        .sideDeckCard(radius: size.radius)
+        // GR-3: inside a card, a transfer row is a row — not a second card stacked on the first.
+        if stylePreset == .graphite {
+            row.background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color.primary.opacity(0.045)))
+        } else {
+            row.sideDeckCard(radius: size.radius)
+        }
     }
 
     // MARK: - Card B: Torrent & Link Ingestion Hub
 
+    /// GR-3: the Torrent Hub card in the legacy layout — the Graphite column wraps `torrentContent` itself.
     private var cardBTorrentIngestion: some View {
+        torrentContent
+            .padding(SideDeckWidgetSize.medium.padding)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .sideDeckCard(radius: SideDeckWidgetSize.medium.radius)
+    }
+
+    private var uploadBadge: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "arrow.up")
+                .font(.system(size: 9, weight: .bold))
+            Text(verbatim: DownloadItem.formatBytes(downloadService.aggregateUploadBps) + "/s")
+                .font(.system(size: 10, weight: .bold, design: .monospaced))
+        }
+        .foregroundStyle(.cyan)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 3)
+        .background(Capsule().fill(Color.cyan.opacity(0.15)))
+    }
+
+    /// GR-3: the Torrent Hub body without its surface, shared with the Graphite stat column.
+    private var torrentContent: some View {
         VStack(alignment: .leading, spacing: 8) {
             // Header: Title & Total Up Throughput
-            HStack(alignment: .center) {
-                HStack(spacing: 6) {
-                    Image(systemName: "point.3.connected.trianglepath.dotted")
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(.cyan)
-                    Text(verbatim: "TORRENT HUB")
-                        .font(.system(size: 10, weight: .heavy, design: .monospaced))
-                        .foregroundStyle(.secondary)
-                }
+            if stylePreset == .graphite {
+                SideDeckCardHeader(Text(verbatim: "Torrent Hub"),
+                                   symbol: "point.3.connected.trianglepath.dotted",
+                                   trailing: AnyView(uploadBadge))
+            } else {
+                HStack(alignment: .center) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "point.3.connected.trianglepath.dotted")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(.cyan)
+                        Text(verbatim: "TORRENT HUB")
+                            .font(.system(size: 10, weight: .heavy, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                    }
 
-                Spacer()
+                    Spacer()
 
-                // Aggregate upload speed badge
-                HStack(spacing: 4) {
-                    Image(systemName: "arrow.up")
-                        .font(.system(size: 9, weight: .bold))
-                    Text(verbatim: DownloadItem.formatBytes(downloadService.aggregateUploadBps) + "/s")
-                        .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    uploadBadge
                 }
-                .foregroundStyle(.cyan)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 3)
-                .background(Capsule().fill(Color.cyan.opacity(0.15)))
             }
 
             // Input deck for magnet / direct URL paste
@@ -403,9 +438,6 @@ struct SideDeckDownloadsPane: View {
                 LazyVStack(spacing: 6) { ForEach(torrentItems) { transferRow($0) } }
             }
         }
-        .padding(SideDeckWidgetSize.medium.padding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .sideDeckCard(radius: SideDeckWidgetSize.medium.radius)
     }
 
     // MARK: - Input Bar

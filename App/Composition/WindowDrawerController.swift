@@ -462,6 +462,7 @@ final class WindowDrawerController: ObservableObject {
     /// ⌫ and ⏎ stay out of the way while the search field is being edited; ↑/↓ always move the selection.
     func handleKey(_ event: NSEvent) -> Bool {
         if tab == .aiMissionControl, hasAIAccountSheet || event.keyCode != 53 { return false }
+        if tab == .home, event.keyCode != 53 { return false }
         let editing = panel?.firstResponder is NSTextView
         switch event.keyCode {
         case 126: moveSelection(-1); return true
@@ -889,16 +890,26 @@ private struct WindowDrawerView: View {
             // GR-1: the studio panel's header names the page and its date instead of the owner — the deck already
             // knows whose it is, and the page is the one fact a glance at the header needs.
             if stylePreset == .graphite {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: controller.tab.title)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color.white.opacity(0.95))
-                        .lineLimit(1)
-                        .accessibilityIdentifier("SideDeckGraphitePage-" + controller.tab.rawValue)
-                    Text(verbatim: Date().formatted(.dateTime.weekday(.wide).month(.wide).day()))
-                        .font(.system(size: 10))
-                        .foregroundStyle(Color.white.opacity(SideDeckGraphite.tertiaryInk))
-                        .lineLimit(1)
+                HStack(spacing: 9) {
+                    // GR-3: the page's own glyph, in the page's accent, anchors the header.
+                    Image(systemName: controller.tab.symbol)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle((pageAccent?.color ?? Color.white).opacity(0.95))
+                        .frame(width: 30, height: 30)
+                        .background(Circle().fill(Color.white.opacity(0.06)))
+                        .overlay(Circle().strokeBorder(Color.white.opacity(0.06), lineWidth: 0.75))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(verbatim: controller.tab.title)
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Color.white.opacity(0.95))
+                            .lineLimit(1)
+                            .accessibilityIdentifier("SideDeckGraphitePage-" + controller.tab.rawValue)
+                        Text(verbatim: Date().formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                            .font(.system(size: 10))
+                            .foregroundStyle(Color.white.opacity(SideDeckGraphite.tertiaryInk))
+                            .lineLimit(1)
+                    }
                 }
                 .fixedSize(horizontal: true, vertical: false)
             } else {
@@ -912,7 +923,11 @@ private struct WindowDrawerView: View {
                     .tracking(-0.01)
                     .lineLimit(1)
             }
-            searchPill.layoutPriority(1)
+            if controller.tab == .home {
+                Spacer(minLength: 0)
+            } else {
+                searchPill.layoutPriority(1)
+            }
             Button { sizePreset = sizePreset.next } label: {
                 Image(systemName: "arrow.left.and.right")
                     .font(.system(size: 12, weight: .medium))
@@ -1000,7 +1015,12 @@ private struct WindowDrawerView: View {
         }
         .padding(.horizontal, 10)
         .frame(height: 32)
-        .background(Capsule(style: .continuous).fill(Color.primary.opacity(0.05)))
+        .background(Capsule(style: .continuous).fill(Color.primary.opacity(stylePreset == .graphite ? 0.06 : 0.05)))
+        .overlay {
+            if stylePreset == .graphite {
+                Capsule(style: .continuous).strokeBorder(Color.white.opacity(0.06), lineWidth: 0.75)
+            }
+        }
     }
 
     /// SD-2 (render 2): the floating page dock — a 44 pt capsule with a white selected pill and a trailing
@@ -1063,8 +1083,10 @@ private struct WindowDrawerView: View {
         }
         .padding(.horizontal, 8)
         .frame(height: 44)
-        .background(Capsule(style: .continuous).fill(Color.primary.opacity(0.07)))
-        .overlay(Capsule(style: .continuous).strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.75))
+        .background(Capsule(style: .continuous)
+            .fill(stylePreset == .graphite ? SideDeckGraphite.color(SideDeckGraphite.card) : Color.primary.opacity(0.07)))
+        .overlay(Capsule(style: .continuous)
+            .strokeBorder(stylePreset == .graphite ? Color.white.opacity(0.07) : Color.primary.opacity(0.10), lineWidth: 0.75))
         .accessibilityElement(children: .contain)
         .animation(.spring(response: motion.selectionResponse, dampingFraction: motion.selectionDamping),
                    value: controller.tab)
@@ -1137,7 +1159,7 @@ private struct WindowDrawerView: View {
 
     @ViewBuilder private var content: some View {
         switch controller.tab {
-        case .home: SideDeckSmartHomeView(columnCount: panelColumns)
+        case .home: SideDeckHomeView(columnCount: panelColumns, isClosing: controller.isClosing)
         case .windows: if stylePreset == .graphite { graphiteWindows } else { windows }
         case .notifications: SideDeckNotificationsView(columnCount: panelColumns, controller: controller)
         case .downloads: SideDeckDownloadsPane(feed: LiveActivityFeed.shared, columnCount: panelColumns)
@@ -1224,6 +1246,17 @@ private struct WindowDrawerView: View {
             shape: RoundedRectangle(cornerRadius: 26, style: .continuous),
             tint: followDockTheme && activeDockTheme.tintsPlate ? themeTokens.styleTokens.baseTint.color : nil))
         .shadow(color: .black.opacity(stylePreset == .graphite ? 0 : 0.20), radius: 16, y: 6)
+        // GR-3: a hairline in the gap between rail and page separates the navigation column from the content.
+        .overlay(alignment: .trailing) {
+            if stylePreset == .graphite {
+                Rectangle()
+                    .fill(Color.white.opacity(0.05))
+                    .frame(width: 1)
+                    .padding(.vertical, 10)
+                    .offset(x: SideDeckMetrics.railGap / 2)
+                    .accessibilityHidden(true)
+            }
+        }
         // The selection plate's slide: value-scoped, so it is never an unscoped animation and retargets cleanly.
         .animation(.spring(response: motion.selectionResponse, dampingFraction: motion.selectionDamping),
                    value: controller.tab)
@@ -1319,7 +1352,7 @@ private struct WindowDrawerView: View {
             } else {
                 SideDeckGraphiteHero(tab: .windows, value: Text(verbatim: "0"), detail: Text("No matching windows"))
             }
-        }, strip: { windowStrip }, main: { windows.sideDeckGraphiteWorkspace() }, cards: windowStats)
+        }, strip: { windowStrip }, main: { windows }, cards: windowStats)
     }
 
     private var graphiteLayouts: some View {
@@ -1352,7 +1385,10 @@ private struct WindowDrawerView: View {
     private var windows: some View {
         VStack(spacing: 10) {
             SideDeckPageFlow {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: panelColumns),
+                // GR-3: in the Graphite two-region column the grid takes the width the page gives it, so
+                // the window cards keep the same size they have in the rest of the deck.
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10),
+                                         count: stylePreset == .graphite ? min(panelColumns, 2) : panelColumns),
                           spacing: 10) {
                     ForEach(Array(controller.filtered.enumerated()), id: \.element.id) { index, item in
                         card(item, selected: controller.windowSelection.index == index)
@@ -1361,7 +1397,7 @@ private struct WindowDrawerView: View {
             }
             if controller.filtered.isEmpty { Text("No matching windows").foregroundStyle(.secondary) }
         }
-        .padding(12)
+        .padding(stylePreset == .graphite ? 0 : 12)
     }
 
     /// Window icons to drag onto a slot in the Layouts picker above.
@@ -1395,6 +1431,7 @@ private struct WindowDrawerView: View {
                 RoundedRectangle(cornerRadius: size.radius / 2)
                     .fill(Color.primary.opacity(0.08))
                     .aspectRatio(fillsHero ? nil : 16.0 / 10.0, contentMode: .fit)
+                    .frame(height: fillsHero ? (panelColumns > 1 ? 200 : 120) : nil)
                     .overlay {
                         GeometryReader { proxy in
                             if let image = controller.thumbnails[item.id] {

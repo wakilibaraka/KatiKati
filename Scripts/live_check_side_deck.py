@@ -240,7 +240,7 @@ case "find":
         let label = text(element, kAXDescriptionAttribute)
         let title = text(element, kAXTitleAttribute)
         let identifier = text(element, kAXIdentifierAttribute)
-        let button = role == kAXButtonRole || role == kAXCheckBoxRole || role == kAXMenuButtonRole
+        let button = role == kAXButtonRole || role == kAXCheckBoxRole || role == kAXMenuButtonRole || role == kAXRadioButtonRole
         guard identifier == wanted || (button && (label == wanted || title == wanted)) else { return }
         guard let box = frame(element) else { return }
         print("\(Int(box.midX)) \(Int(box.midY))")

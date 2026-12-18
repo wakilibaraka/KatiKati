@@ -48,6 +48,15 @@ enum SideDeckGraphite {
     static let tertiaryInk: Double = 0.42
     /// A card corner: the studio panel's radius, larger than the glass preset's.
     static let radius: CGFloat = 22
+    /// GR-3: the panel's vertical shade — the studio surface reads with a little depth, lighter at the top.
+    static let panelTop: Double = 0.10
+    static let panelBottom: Double = 0.075
+    /// GR-3: the card's top-lit gradient, one step above the panel from top to bottom.
+    static let cardTop: Double = 0.16
+    static let cardBottom: Double = 0.115
+    /// GR-3: the one rhythm every Graphite page shares — gap between blocks and padding inside a card.
+    static let spacing: CGFloat = 12
+    static let cardPadding: CGFloat = 14
 
 }
 

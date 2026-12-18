@@ -1055,11 +1055,17 @@ struct SideDeckCardSurface: ViewModifier {
             let shape = RoundedRectangle(cornerRadius: SideDeckGraphite.radius, style: .continuous)
             content
                 .background(
-                    shape.fill(LinearGradient(colors: [SideDeckGraphite.color(0.155),
-                                                       SideDeckGraphite.color(0.115)],
+                    shape.fill(LinearGradient(colors: [SideDeckGraphite.color(SideDeckGraphite.cardTop),
+                                                       SideDeckGraphite.color(SideDeckGraphite.cardBottom)],
                                               startPoint: .top, endPoint: .bottom))
                 )
-                .overlay(shape.strokeBorder(Color.white.opacity(SideDeckGraphite.stroke), lineWidth: 1))
+                .overlay(
+                    shape.strokeBorder(
+                        LinearGradient(colors: [Color.white.opacity(0.14),
+                                                Color.white.opacity(SideDeckGraphite.stroke)],
+                                       startPoint: .top, endPoint: .bottom),
+                        lineWidth: 1)
+                )
         } else {
             let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
             content.background(EdgeGlassSurface(shape: shape, tint: pageTint?.color))
@@ -1101,8 +1107,8 @@ struct SideDeckStorageView: View {
                 }
             },
             cards: [
-                AnyView(itemColumn(title: "Large Files", items: scanner.files)),
-                AnyView(itemColumn(title: String(localized: "Developer & Cache"), items: scanner.dev)),
+                AnyView(graphiteItemColumn(title: Text("Large Files"), items: scanner.files)),
+                AnyView(graphiteItemColumn(title: Text("Developer & Cache"), items: scanner.dev)),
                 AnyView(actionsCard)
             ]
         )
@@ -1165,11 +1171,76 @@ struct SideDeckStorageView: View {
     /// a scrolled page (where they were the last thing and the least reachable).
     private var actionsCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 8) {
-                actions
+            SideDeckCardHeader(Text("Actions"), symbol: "wand.and.stars")
+            actionRow(Text("Review Caches"), symbol: "sparkles") { reviewCachesTapped() }
+            actionRow(cleaner.isScanningLeftovers ? Text("Scanning…") : Text("Scan App Leftovers"),
+                      symbol: "app.badge") { scanLeftovers() }
+                .disabled(cleaner.isScanningLeftovers)
+            if !scanner.hasFullDiskAccess {
+                actionRow(Text("Allow Full Disk Access"), symbol: "lock.open") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+                .help(Text("Allow Full Disk Access for the Whole Disk"))
             }
-            .font(.system(size: 10, weight: .semibold))
         }
+        .padding(SideDeckGraphite.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// GR-3: one action row of the Storage stat card — full-width so it fits the narrow column.
+    private func actionRow(_ title: Text, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: symbol)
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                title.lineLimit(1).minimumScaleFactor(0.85)
+                Spacer(minLength: 0)
+            }
+            .font(.system(size: 10.5, weight: .semibold))
+            .padding(.horizontal, 8).padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.06)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// GR-3: the stat-column version of a Storage list. The skeleton draws the card, so this body only
+    /// supplies the shared header and the rows; the legacy path keeps `itemColumn` with its own card.
+    private func graphiteItemColumn(title: Text, items: [StorageItem]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            SideDeckCardHeader(title, symbol: "internaldrive")
+            if items.isEmpty {
+                if scanner.state == .scanning {
+                    Text("Scanning…")
+                } else {
+                    Text("Nothing Large Found")
+                }
+            }
+            ForEach(items.prefix(5)) { item in
+                Button {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.path)])
+                } label: {
+                    HStack {
+                        Text(verbatim: item.name).lineLimit(1)
+                        Spacer(minLength: 4)
+                        Text(verbatim: ByteCountFormatter.string(fromByteCount: item.bytes, countStyle: .file))
+                            .foregroundStyle(.secondary).monospacedDigit()
+                    }
+                    .font(.system(size: 10))
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
+                .contextMenu { rowMenu(for: item) }
+            }
+        }
+        .font(.system(size: 10))
+        .foregroundStyle(.secondary)
+        .padding(SideDeckGraphite.cardPadding)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var capacity: some View {
@@ -1186,20 +1257,22 @@ struct SideDeckStorageView: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Used")
-                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .font(SideDeckGraphite.eyebrowFont)
+                        .textCase(.uppercase).kerning(0.6)
                         .foregroundStyle(.secondary)
                     Text(verbatim: SystemMonitorFormat.bytes(used))
-                        .font(.system(size: columnCount > 1 ? 42 : 32, weight: .light, design: .rounded))
+                        .font(SideDeckGraphite.heroFont(wide: columnCount > 1))
                         .monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("Available")
-                        .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                        .font(SideDeckGraphite.eyebrowFont)
+                        .textCase(.uppercase).kerning(0.6)
                         .foregroundStyle(.secondary)
                     Text(verbatim: SystemMonitorFormat.bytes(Double(disk.free)))
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .font(SideDeckGraphite.valueFont)
                         .monospacedDigit()
                 }
             }
@@ -1637,7 +1710,13 @@ struct SideDeckWeatherView: View {
                     else { emptyCard(state: state) }
                 }
             },
-            cards: [AnyView(weatherConditions(state, accent: accent)), AnyView(controlsCard)]
+            cards: [
+                AnyView(weatherConditions(state, accent: accent)),
+                AnyView(VStack(alignment: .leading, spacing: 10) {
+                    SideDeckCardHeader(Text("Weather"), symbol: "slider.horizontal.3")
+                    controlsContent
+                }.padding(SideDeckGraphite.cardPadding))
+            ]
         )
         .accessibilityElement(children: .contain)
             } else {
@@ -1668,15 +1747,16 @@ struct SideDeckWeatherView: View {
 
     private func weatherConditions(_ state: WeatherState, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Label("Weather", systemImage: SideDeckTab.weather.symbol).foregroundStyle(accent)
+            SideDeckCardHeader(Text("Weather"), symbol: SideDeckTab.weather.symbol)
             if let detail = state.detail {
                 Label(WeatherUnits.wind(detail.windSpeed, windUnit) + " " + WeatherUnits.compass(detail.windDirection),
                       systemImage: "wind")
+                    .foregroundStyle(.secondary)
             } else {
                 Text("Weather data unavailable").foregroundStyle(.secondary)
             }
         }
-        .padding(14)
+        .padding(SideDeckGraphite.cardPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -1936,6 +2016,14 @@ struct SideDeckWeatherView: View {
     }
 
     private var controlsCard: some View {
+        controlsContent
+            .padding(12)
+            .sideDeckCard()
+    }
+
+    /// GR-3: the controls without their own surface — the Graphite stat column wraps them in the one
+    /// shared card, so there is never a card inside a card.
+    private var controlsContent: some View {
         VStack(alignment: .leading, spacing: 8) {
             // SV-6: every weather style is reachable from the deck, not only from Settings › Widgets.
             HStack(spacing: 8) {
@@ -1974,7 +2062,6 @@ struct SideDeckWeatherView: View {
                 }.buttonStyle(.plain).font(.system(size: 10, weight: .semibold))
             }
         }
-        .padding(12).sideDeckCard()
     }
 
     private var weatherUnits: some View {
@@ -2041,6 +2128,7 @@ struct SideDeckQuickAccessView: View {
 
     @Environment(\.sideDeckStyle) private var deckStyle
     @Environment(\.sideDeckGraphiteWide) private var graphiteWide
+    @Environment(\.sideDeckPageTint) private var pageTint
 
     var body: some View {
         if deckStyle == .graphite {
@@ -2138,12 +2226,16 @@ struct SideDeckQuickAccessView: View {
     private func quickButton(title: String, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 8) {
-                Image(systemName: symbol).font(.system(size: 22, weight: .medium))
+                Image(systemName: symbol)
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(deckStyle == .graphite ? (pageTint?.color ?? .primary) : .primary)
                 Text(verbatim: title).font(.system(size: 11, weight: .semibold))
             }
             // SD-2: the Command Bar and Launcher entries fill the panel rather than sitting in two tiles.
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.07)))
+            // GR-3: in Graphite the skeleton card is the surface, so the button does not paint a second one.
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(deckStyle == .graphite ? Color.clear : Color.primary.opacity(0.07)))
         }
         .buttonStyle(.plain)
     }
@@ -2175,11 +2267,13 @@ struct SideDeckNotificationsView: View {
             wide: columnCount > 1,
             hero: { summaryHero },
             strip: { notificationStrip },
-            main: { content.sideDeckGraphiteWorkspace() },
+            main: {
+                // GR-3: the grouped rows are cards already, so only the empty states sit on one workspace card.
+                if entries.isEmpty { content.sideDeckGraphiteWorkspace() } else { rows }
+            },
             cards: [
-                AnyView(appTallyCard.padding(12)),
-                AnyView(filterStrip.padding(12)),
-                AnyView(bulkActionsCard.padding(12))
+                AnyView(appTallyCard.padding(SideDeckGraphite.cardPadding)),
+                AnyView(filterStrip.padding(SideDeckGraphite.cardPadding))
             ]
         )
             } else {
@@ -2213,7 +2307,7 @@ struct SideDeckNotificationsView: View {
                         .font(.system(size: 9, weight: .heavy, design: .monospaced))
                         .foregroundStyle(.secondary)
                     Text(verbatim: "\(unread)")
-                        .font(.system(size: columnCount > 1 ? 44 : 32, weight: .light, design: .rounded))
+                        .font(SideDeckGraphite.heroFont(wide: columnCount > 1))
                         .monospacedDigit()
                 }
                 Spacer(minLength: 0)
@@ -2266,6 +2360,7 @@ struct SideDeckNotificationsView: View {
     private var appTallyCard: some View {
         let groups = NotificationDigest.groups(entries)
         return VStack(alignment: .leading, spacing: 8) {
+            SideDeckCardHeader(Text("Notifications"), symbol: SideDeckTab.notifications.symbol)
             if groups.isEmpty {
                 Text("No Notifications Yet")
                     .font(.system(size: 11))
@@ -2283,26 +2378,6 @@ struct SideDeckNotificationsView: View {
                         .font(.system(size: 10, weight: .bold, design: .monospaced))
                         .foregroundStyle(group.unreadCount > 0 ? Color.accentColor : Color.secondary)
                 }
-            }
-        }
-    }
-
-    /// GR-2: the bulk actions, in the column instead of floating over the list.
-    private var bulkActionsCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 8) {
-                Button { mirror.markAllRead() } label: {
-                    Label("Mark All Read", systemImage: "checkmark.circle")
-                        .font(.system(size: 11))
-                }
-                .buttonStyle(.plain)
-                .disabled(mirror.historyStore.unreadCount == 0)
-                Button { mirror.clearHistoryStore() } label: {
-                    Label("Clear", systemImage: "trash")
-                        .font(.system(size: 11))
-                }
-                .buttonStyle(.plain)
-                .disabled(mirror.historyStore.entries.isEmpty)
             }
         }
     }
@@ -2349,7 +2424,7 @@ struct SideDeckNotificationsView: View {
     /// The banner Notification Center is drawing right now. It carries no app name: the accessibility tree
     /// does not name the notifying app, and this view does not guess one.
     private func liveCard(_ notification: MirroredNotification) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+        let body = VStack(alignment: .leading, spacing: 1) {
             Text(verbatim: notification.title)
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
                 .lineLimit(1)
@@ -2359,7 +2434,15 @@ struct SideDeckNotificationsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8).padding(.vertical, 5)
-        .sideDeckCard(radius: SideDeckWidgetSize.compact.radius)
+        // GR-3: inside the hero card the live banner is a row, not a card inside a card.
+        return Group {
+            if graphite {
+                body.background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(Color.primary.opacity(0.06)))
+            } else {
+                body.sideDeckCard(radius: SideDeckWidgetSize.compact.radius)
+            }
+        }
     }
 
     /// One door at a time: the grant that blocks the live banners comes before the one that blocks the
@@ -2711,7 +2794,12 @@ struct TickerPane: View {
                 }
             }, main: {
                 legacyBody.sideDeckGraphiteWorkspace()
-            }, cards: [AnyView(VStack(alignment: .leading, spacing: 8) { Text("Ticker"); badge }.padding(14).frame(maxWidth: .infinity, alignment: .leading))])
+            }, cards: [AnyView(VStack(alignment: .leading, spacing: 8) {
+                SideDeckCardHeader(Text("Ticker"), symbol: "chart.line.uptrend.xyaxis", trailing: AnyView(badge))
+                Text(verbatim: enabled ? (feed.snapshot?.fetchedAt.formatted(date: .omitted, time: .shortened) ?? String(localized: "No prices yet")) : String(localized: "No prices yet"))
+                    .font(SideDeckGraphite.metaFont)
+                    .foregroundStyle(.secondary)
+            }.padding(SideDeckGraphite.cardPadding).frame(maxWidth: .infinity, alignment: .leading))])
         } else {
             legacyBody
         }

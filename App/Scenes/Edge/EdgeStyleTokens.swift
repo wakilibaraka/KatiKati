@@ -107,9 +107,12 @@ struct SideDeckPanelSurface<S: Shape>: View {
         let tokens = EdgeStyleTokens(style: .liquidGlass, isDark: scheme == .dark, reduceTransparency: reduceTransparency)
         ZStack {
             if preset == .graphite {
-                // GR-1: the studio panel is an opaque charcoal field with one hairline. A material would let the
-                // desktop through it and the layered cards above it would stop reading as layers.
-                shape.fill(SideDeckGraphite.color(SideDeckGraphite.panel))
+                // GR-3: the studio panel is an opaque charcoal field with one hairline and a slight top-to-bottom
+                // shade, so the cards above it read as layers rather than as cut-outs.
+                shape.fill(LinearGradient(
+                    colors: [SideDeckGraphite.color(SideDeckGraphite.panelTop),
+                             SideDeckGraphite.color(SideDeckGraphite.panelBottom)],
+                    startPoint: .top, endPoint: .bottom))
             } else if reduceTransparency {
                 shape.fill(tokens.solid)
                 if let tint { shape.fill(tint.opacity(0.18)) }

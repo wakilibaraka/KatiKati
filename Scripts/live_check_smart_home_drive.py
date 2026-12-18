@@ -143,8 +143,11 @@ def main() -> int:
             return 1
         handle_point = (handle[1] + 14 // 2, handle[2] + 54 // 2)
         opened = deck.reopen_deck(binary, handle_point, args.app, pid)
-        check('deck opens on the Home page', opened and tree(pid, 'SideDeckSmartHomePlan') != '',
-              'deck frame and the Home page are on screen')
+        google_home = tree(pid, 'SideDeckGoogleHomeBrowser')
+        check('deck opens on the Home page', opened and 'SideDeckGoogleHomeBrowser' in google_home,
+              'deck frame and Google Home are on screen')
+        run(str(binary), 'focus', str(pid))
+        deck.click(binary, pid, 'Devices')
         home = tree(pid, 'SideDeckSmartHomePlan')
         lamp = 'Ceiling Light'
         check('configured home draws its accessories', lamp in home,

@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
 """Read the smart home surfaces the running app draws.
 
-The earlier version grepped for `SideDeckSmartHomeLightToggle`, an identifier nothing exposes:
-the device rows are `SideDeckSmartHomeToggle-<id>` / `SideDeckSmartHomeRoom-<room>`, so every
-assertion read "not on screen" on a page that was fully drawn. This opens the deck the way a hand
-does (hovering the resting handle) and asserts the identifiers the accessibility tree really
-carries, so a green line is a surface that was actually seen.
+Open the deck through its resting handle and read the default Google Home overview
+and the notch pages menu from the accessibility tree.
 """
 import argparse
 import pathlib
@@ -56,7 +53,7 @@ def main() -> int:
         if handle:
             point = (handle[1] + 7, handle[2] + 27)
             opened = deck.reopen_deck(binary, point, str(app), pid) is not None
-        text = deck.ax_tree(binary, pid, 'SideDeckSmartHomePlan' if opened else None, timeout=6)
+        text = deck.ax_tree(binary, pid, 'SideDeckGoogleHomeBrowser' if opened else None, timeout=6)
         deck.run(str(binary), 'glide', '896', '6')
         time.sleep(1.0)
         text += deck.ax_tree(binary, pid, 'Notch Pages', timeout=4)
@@ -65,10 +62,9 @@ def main() -> int:
             return identifier in text
 
         checks = [
-            ('SideDeck Home draws the floor plan', has('SideDeckSmartHomePlan')),
-            ('SideDeck Home offers its scenes', has('SideDeckSmartHomeScene-')),
-            ('SideDeck Home draws its device rows', has('SideDeckSmartHomeToggle-')
-             or has('SideDeckSmartHomeRoom-')),
+            ('SideDeck Home shows the living room overview', has('SideDeckHomeLivingRoom')),
+            ('SideDeck Home shows Google Home controls', has('SideDeckGoogleHomeBrowser')
+             and (has('SideDeckGoogleHome') or has('AXWebArea'))),
             ('The notch answers its pages menu', has('Notch Pages')),
         ]
         failures = 0

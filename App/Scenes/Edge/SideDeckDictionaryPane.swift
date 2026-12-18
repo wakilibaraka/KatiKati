@@ -33,7 +33,10 @@ struct SideDeckDictionaryPane: View {
                             }.buttonStyle(.plain)
                         }
                     }
-                }, main: { definitionCard }, cards: [AnyView(wordOfTheDayCard), AnyView(historyCard)])
+                }, main: { definitionCard }, cards: [
+                    AnyView(wordOfTheDayContent.padding(SideDeckGraphite.cardPadding)),
+                    AnyView(historyContent.padding(SideDeckGraphite.cardPadding))
+                ])
             } else {
                 HStack(alignment: .top, spacing: 12) {
                     definitionCard
@@ -60,7 +63,7 @@ struct SideDeckDictionaryPane: View {
                     .foregroundStyle(.secondary)
                 Text("Dictionary")
                     .font(.system(size: 10, weight: .heavy, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.secondary)
                 Spacer()
                 if model.entry != nil {
                     Button {
@@ -80,7 +83,7 @@ struct SideDeckDictionaryPane: View {
                 .onSubmit { lookUp(query) }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(Capsule().fill(Color.white.opacity(0.08)))
+                .background(Capsule().fill(Color.primary.opacity(0.08)))
 
             SideDeckPageFlow {
                 definitionBody
@@ -138,18 +141,24 @@ struct SideDeckDictionaryPane: View {
         } else {
             Text(verbatim: "Type a word and press return.")
                 .font(.system(size: 12, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.45))
+                .foregroundStyle(.secondary)
         }
     }
 
     // MARK: - Today's word
 
     private var wordOfTheDayCard: some View {
+        wordOfTheDayContent
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .sideDeckCard()
+    }
+
+    /// GR-3: the Today card without its surface — the Graphite stat column wraps it in the shared card.
+    private var wordOfTheDayContent: some View {
         let word = WordOfTheDay.word()
         return VStack(alignment: .leading, spacing: 6) {
-            Text("Today")
-                .font(.system(size: 10, weight: .heavy, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.8))
+            SideDeckCardHeader(Text("Today"), symbol: "sun.max")
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: word)
                     .font(.system(size: 22, weight: .semibold, design: .serif))
@@ -163,23 +172,26 @@ struct SideDeckDictionaryPane: View {
                 .foregroundStyle(.secondary)
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .sideDeckCard()
     }
 
     // MARK: - Recent lookups
 
     private var historyCard: some View {
+        historyContent
+            .padding(12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .sideDeckCard()
+    }
+
+    /// GR-3: the History card without its surface, shared with the Graphite stat column.
+    private var historyContent: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("History")
-                .font(.system(size: 10, weight: .heavy, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.8))
+            SideDeckCardHeader(Text("History"), symbol: "clock.arrow.circlepath")
             let words = history.matches(query)
             if words.isEmpty {
                 Text(verbatim: "No lookups yet.")
                     .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(.secondary)
             } else {
                 SideDeckPageFlow {
                     VStack(alignment: .leading, spacing: 2) {
@@ -198,9 +210,6 @@ struct SideDeckDictionaryPane: View {
                 }
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .sideDeckCard()
     }
 
     /// Open a word the page already knows: the definition, and the field it came from, focused for the next one.
