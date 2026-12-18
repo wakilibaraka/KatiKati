@@ -439,4 +439,93 @@ extension NotchLayoutSpecTests {
         XCTAssertEqual(restored.home, first)
         XCTAssertEqual(restored.dock, first)
     }
+
+    func testContextProfilesMatchAppFocusAndDisplayRole() {
+        let customID = UUID()
+        let profiles = [
+            NotchContextProfile(id: "focus", name: "Focus Deck", requiresFocusRunning: true, page: .studioHub, widgetPageID: customID),
+            NotchContextProfile(id: "lg", name: "External", isBuiltinDisplay: false, page: .home, widgetPageID: customID),
+            NotchContextProfile(id: "code", name: "Code", bundleIDs: ["com.apple.dt.Xcode"], page: .aiTracker),
+        ]
+
+        let focusRes = NotchPagingPolicy.resolveContext(
+            aiTurnActive: false, frontmostBundleID: "com.apple.dt.Xcode",
+            focusRunning: true, isBuiltinDisplay: true, profiles: profiles
+        )
+        XCTAssertEqual(focusRes.page, .studioHub)
+        XCTAssertEqual(focusRes.widgetPageID, customID)
+
+        let codeRes = NotchPagingPolicy.resolveContext(
+            aiTurnActive: false, frontmostBundleID: "com.apple.dt.Xcode",
+            focusRunning: false, isBuiltinDisplay: true, profiles: profiles
+        )
+        XCTAssertEqual(codeRes.page, .aiTracker)
+        XCTAssertNil(codeRes.widgetPageID)
+
+        let extRes = NotchPagingPolicy.resolveContext(
+            aiTurnActive: false, frontmostBundleID: nil,
+            focusRunning: false, isBuiltinDisplay: false, profiles: profiles
+        )
+        XCTAssertEqual(extRes.widgetPageID, customID)
+    }
+
+    func testStableNotchPageIDAndRosterMigration() throws {
+        let customUUID = UUID()
+        let builtinID = NotchPageID.builtin(.aiTracker)
+        let customID = NotchPageID.custom(customUUID)
+        XCTAssertEqual(NotchPageID(stableString: builtinID.stableString), builtinID)
+        XCTAssertEqual(NotchPageID(stableString: customID.stableString), customID)
+        XCTAssertEqual(NotchPageID(stableString: "\(NotchPage.shelf.rawValue)"), .builtin(.shelf))
+
+        var custom = NotchWidgetPages()
+        custom.pages = [NotchWidgetPages.Page(id: customUUID, name: "Dev", widgets: [NotchWidgetPages.id(for: .devServers)])]
+        let roster = NotchPageRoster.migrated(from: NotchPageLayout(), customPages: custom)
+        let visible = roster.visible(availableBuiltins: [.home, .aiTracker], customPages: custom)
+        XCTAssertTrue(visible.contains(.builtin(.home)))
+        XCTAssertTrue(visible.contains(.custom(customUUID)))
+    }
+
+    func testMultiTimerCapPauseResumeAndNextFireDate() throws {
+        var timers = MultiTimerStoreModel()
+        let t0 = Date(timeIntervalSince1970: 2_000)
+        let s1 = try XCTUnwrap(timers.start(label: "Tea", duration: 180, now: t0))
+        _ = try XCTUnwrap(timers.start(label: "Build", duration: 60, now: t0))
+        _ = try XCTUnwrap(timers.start(label: "Stretch", duration: 300, now: t0))
+        _ = try XCTUnwrap(timers.start(label: "Pasta", duration: 600, now: t0))
+        XCTAssertNil(timers.start(label: "Fifth", duration: 10, now: t0))
+        XCTAssertEqual(timers.nextFireDate(after: t0), t0.addingTimeInterval(60))
+
+        timers.pause(id: s1.id, now: t0.addingTimeInterval(30))
+        XCTAssertFalse(timers.slots[0].isRunning)
+        XCTAssertEqual(timers.slots[0].remaining(at: t0.addingTimeInterval(100)), 150, accuracy: 0.001)
+        timers.resume(id: s1.id, now: t0.addingTimeInterval(100))
+        XCTAssertEqual(timers.slots[0].endDate, t0.addingTimeInterval(250))
+    }
+
+    func testDevServerScannerParsesListeningDevPortsOnly() {
+        let sample = """
+        COMMAND   PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
+        node    12345 user   22u  IPv6 0x1234      0t0  TCP *:3000 (LISTEN)
+        python3 23456 user   10u  IPv4 0x2345      0t0  TCP 127.0.0.1:8000 (LISTEN)
+        ControlC  500 user   11u  IPv4 0x3456      0t0  TCP *:7000 (LISTEN)
+        node    12345 user   23u  IPv4 0x4567      0t0  TCP 127.0.0.1:3000 (LISTEN)
+        """
+        let parsed = DevServerScanner.parseLsof(sample)
+        XCTAssertEqual(parsed.count, 2)
+        XCTAssertEqual(parsed.map(\.port), [3000, 8000])
+        XCTAssertEqual(parsed.map(\.command), ["node", "python3"])
+    }
+
+    func testPresenterHandoffStackTakeoverAndDockBack() {
+        var stack = PresenterHandoffStack()
+        let notch = UUID()
+        let floating = UUID()
+        stack.present(notch)
+        XCTAssertEqual(stack.activePresenter, notch)
+        stack.present(floating, takeOver: true)
+        XCTAssertEqual(stack.activePresenter, floating)
+        XCTAssertEqual(stack.dismiss(floating), notch)
+        XCTAssertNil(stack.dismiss(notch))
+        XCTAssertTrue(stack.isEmpty)
+    }
 }

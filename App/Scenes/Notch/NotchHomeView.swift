@@ -43,8 +43,8 @@ struct NotchHomeView: View {
             Group {
                 switch model.activePage {
                 case .home:
-                    if let pages = NotchWidgetPages.decode(widgetPagesRaw), pages.home != nil {
-                        NotchWidgetPageBody(pages: pages, feed: feed, onNavigate: model.goToPage)
+                    if let pages = NotchWidgetPages.decode(widgetPagesRaw), pages.home != nil || model.contextWidgetPageID != nil {
+                        NotchWidgetPageBody(pages: pages, feed: feed, preferredPageID: model.contextWidgetPageID, onNavigate: model.goToPage)
                     } else if model.skin.usesAdaptiveDashboard {
                         adaptiveOverview
                     } else {
@@ -223,6 +223,7 @@ struct NotchWidgetPageBody: View {
     let pages: NotchWidgetPages
     @ObservedObject var feed: LiveActivityFeed
     var showsDockPages = false
+    var preferredPageID: UUID? = nil
     var onNavigate: (NotchPage) -> Void
     @State private var selectedID: UUID?
     @State private var wijetiWidgets: [String: InlineWidgetKind] = [:]
@@ -231,7 +232,7 @@ struct NotchWidgetPageBody: View {
         showsDockPages ? pages.visiblePages.filter(NotchWidgetPages.canUseInDock) : pages.visiblePages
     }
 
-    private var defaultID: UUID? { showsDockPages ? pages.dockID : pages.homeID }
+    private var defaultID: UUID? { showsDockPages ? pages.dockID : (preferredPageID ?? pages.homeID) }
 
     private var page: NotchWidgetPages.Page? {
         availablePages.first { $0.id == selectedID }

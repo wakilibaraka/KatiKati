@@ -172,12 +172,133 @@ enum NotchPagingPolicy {
         frontmostBundleID: String? = nil,
         contextualRules: [ContextualPageRule] = ContextualPagePolicy.defaults
     ) -> NotchPage {
-        if let pinned = userPinnedPage { return pinned.navigationPage }
+        resolveContext(
+            aiTurnActive: aiTurnActive,
+            userPinnedPage: userPinnedPage,
+            usesBoringHome: usesBoringHome,
+            frontmostBundleID: frontmostBundleID,
+            focusRunning: false,
+            isBuiltinDisplay: nil,
+            profiles: [],
+            contextualRules: contextualRules
+        ).page
+    }
+
+    /// Context-aware resolution combining pinned page, user/default context profiles (app + Focus +
+    /// display role), legacy `ContextualPageRule`s, and active AI turn fallback.
+    static func resolveContext(
+        aiTurnActive: Bool,
+        userPinnedPage: NotchPage? = nil,
+        usesBoringHome: Bool = false,
+        frontmostBundleID: String? = nil,
+        focusRunning: Bool = false,
+        isBuiltinDisplay: Bool? = nil,
+        profiles: [NotchContextProfile] = NotchContextProfiles.load(),
+        contextualRules: [ContextualPageRule] = ContextualPagePolicy.defaults
+    ) -> (page: NotchPage, widgetPageID: UUID?) {
+        if let pinned = userPinnedPage { return (pinned.navigationPage, nil) }
+        if let matched = NotchContextProfiles.match(
+            bundleID: frontmostBundleID,
+            focusRunning: focusRunning,
+            isBuiltinDisplay: isBuiltinDisplay,
+            profiles: profiles
+        ) {
+            return (matched.page?.navigationPage ?? .home, matched.widgetPageID)
+        }
         if let raw = frontmostBundleID.flatMap({ ContextualPagePolicy.page(for: $0, rules: contextualRules) }),
-           let page = NotchPage(rawValue: raw) { return page.navigationPage }
-        if usesBoringHome { return .home }
-        if aiTurnActive { return .aiTracker }
-        return .home
+           let page = NotchPage(rawValue: raw) { return (page.navigationPage, nil) }
+        if usesBoringHome { return (.home, nil) }
+        if aiTurnActive { return (.aiTracker, nil) }
+        return (.home, nil)
+    }
+}
+
+/// Context-aware notch profile rule: matches frontmost app, Focus timer state, and/or display role
+/// (Built-in vs external) and selects a built-in `NotchPage` and/or custom `NotchWidgetPages.Page`.
+struct NotchContextProfile: Codable, Equatable, Identifiable, Sendable {
+    let id: String
+    var name: String
+    var bundleIDs: [String]
+    var requiresFocusRunning: Bool
+    var isBuiltinDisplay: Bool?
+    var pageRawValue: Int?
+    var widgetPageID: UUID?
+    var isEnabled: Bool
+
+    var page: NotchPage? { pageRawValue.flatMap(NotchPage.init(rawValue:)) }
+
+    init(
+        id: String,
+        name: String,
+        bundleIDs: [String] = [],
+        requiresFocusRunning: Bool = false,
+        isBuiltinDisplay: Bool? = nil,
+        page: NotchPage? = nil,
+        widgetPageID: UUID? = nil,
+        isEnabled: Bool = true
+    ) {
+        self.id = id
+        self.name = name
+        self.bundleIDs = bundleIDs
+        self.requiresFocusRunning = requiresFocusRunning
+        self.isBuiltinDisplay = isBuiltinDisplay
+        self.pageRawValue = page?.rawValue
+        self.widgetPageID = widgetPageID
+        self.isEnabled = isEnabled
+    }
+}
+
+enum NotchContextProfiles {
+    static let defaultsKey = "com.katikati.notch.contextProfiles"
+    static let maxProfiles = 24
+
+    static let builtInDefaults: [NotchContextProfile] = [
+        NotchContextProfile(
+            id: "builtin.coding",
+            name: "Coding",
+            bundleIDs: ["com.apple.dt.Xcode", "com.todesktop.230313mzl4w4u92", "com.microsoft.VSCode", "com.mitchellh.ghostty", "com.googlecode.iterm2"],
+            page: .aiTracker
+        ),
+        NotchContextProfile(
+            id: "builtin.calls",
+            name: "Video Calls",
+            bundleIDs: ["us.zoom.xos", "com.apple.FaceTime", "com.microsoft.teams2"],
+            page: .teleprompter
+        ),
+    ]
+
+    static func load(_ defaults: UserDefaults = .standard) -> [NotchContextProfile] {
+        guard let data = defaults.data(forKey: defaultsKey),
+              let decoded = try? JSONDecoder().decode([NotchContextProfile].self, from: data) else {
+            return builtInDefaults
+        }
+        return Array(decoded.prefix(maxProfiles))
+    }
+
+    static func save(_ profiles: [NotchContextProfile], defaults: UserDefaults = .standard) {
+        guard let data = try? JSONEncoder().encode(Array(profiles.prefix(maxProfiles))) else { return }
+        defaults.set(data, forKey: defaultsKey)
+    }
+
+    static func match(
+        bundleID: String?,
+        focusRunning: Bool,
+        isBuiltinDisplay: Bool?,
+        profiles: [NotchContextProfile]
+    ) -> NotchContextProfile? {
+        let lowerBundle = bundleID?.lowercased()
+        for profile in profiles where profile.isEnabled {
+            if profile.requiresFocusRunning && !focusRunning { continue }
+            if let requiredBuiltin = profile.isBuiltinDisplay, isBuiltinDisplay != requiredBuiltin { continue }
+            if !profile.bundleIDs.isEmpty {
+                guard let lowerBundle,
+                      profile.bundleIDs.contains(where: { $0.lowercased() == lowerBundle }) else { continue }
+            } else if !profile.requiresFocusRunning && profile.isBuiltinDisplay == nil {
+                continue
+            }
+            return profile
+        }
+        return nil
     }
 }
 
@@ -250,7 +371,7 @@ struct NotchWidgetPages: Codable, Equatable, Sendable {
     static let catalog: [FunNotchTileKind] = [
         .nowPlaying, .mediaScrubber, .calendar, .weather, .notes, .battery, .clipboard,
         .quickActions, .systemStats, .mirror, .timer, .nextEvent, .diskSpace,
-        .wifi, .devices, .agents, .recentShelf
+        .wifi, .devices, .agents, .recentShelf, .worldClock, .devServers
     ]
     static let pageLimit = 20
     static let widgetLimit = 12
@@ -286,7 +407,7 @@ struct NotchWidgetPages: Codable, Equatable, Sendable {
 
     static func supportsDock(_ kind: FunNotchTileKind) -> Bool {
         switch kind {
-        case .nowPlaying, .mediaScrubber, .calendar, .weather, .battery, .clipboard, .systemStats, .timer, .nextEvent, .diskSpace, .wifi:
+        case .nowPlaying, .mediaScrubber, .calendar, .weather, .battery, .clipboard, .systemStats, .timer, .nextEvent, .diskSpace, .wifi, .worldClock, .devServers:
             return true
         default:
             return false
@@ -364,5 +485,186 @@ struct NotchWidgetPages: Codable, Equatable, Sendable {
         hiddenIDs.remove(id)
         if homeID == id { homeID = nil }
         if dockID == id { dockID = nil }
+    }
+}
+
+/// Phase 4.2 — Stable string page identifier unifying built-in `NotchPage` entries and custom
+/// `NotchWidgetPages.Page` entries in one roster, with lossless migration from legacy integer IDs.
+enum NotchPageID: Hashable, Codable, Sendable {
+    case builtin(NotchPage)
+    case custom(UUID)
+
+    var stableString: String {
+        switch self {
+        case .builtin(let page): return "builtin.\(page.rawValue)"
+        case .custom(let uuid): return "custom.\(uuid.uuidString)"
+        }
+    }
+
+    init?(stableString: String) {
+        if stableString.hasPrefix("builtin."),
+           let raw = Int(stableString.dropFirst("builtin.".count)),
+           let page = NotchPage(rawValue: raw) {
+            self = .builtin(page)
+        } else if stableString.hasPrefix("custom."),
+                  let uuid = UUID(uuidString: String(stableString.dropFirst("custom.".count))) {
+            self = .custom(uuid)
+        } else if let legacyRaw = Int(stableString), let page = NotchPage(rawValue: legacyRaw) {
+            self = .builtin(page)
+        } else {
+            return nil
+        }
+    }
+
+    init(from decoder: Decoder) throws {
+        let single = try decoder.singleValueContainer()
+        let raw = try single.decode(String.self)
+        guard let parsed = NotchPageID(stableString: raw) else {
+            throw DecodingError.dataCorruptedError(in: single, debugDescription: "Invalid NotchPageID: \(raw)")
+        }
+        self = parsed
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var single = encoder.singleValueContainer()
+        try single.encode(stableString)
+    }
+}
+
+/// Unified navigation roster combining built-in pages (migrated from `NotchPageLayout`) and
+/// visible custom widget pages (`NotchWidgetPages`).
+struct NotchPageRoster: Equatable, Codable, Sendable {
+    static let defaultsKey = "com.katikati.notch.pageRosterV2"
+    var order: [NotchPageID]
+    var hidden: Set<NotchPageID>
+
+    static func migrated(from legacy: NotchPageLayout, customPages: NotchWidgetPages) -> Self {
+        let builtinOrder = legacy.order.map(NotchPageID.builtin)
+        let customOrder = customPages.pages.map { NotchPageID.custom($0.id) }
+        let hiddenBuiltins = Set(legacy.hidden.map(NotchPageID.builtin))
+        let hiddenCustoms = Set(customPages.hiddenIDs.map(NotchPageID.custom))
+        return Self(order: builtinOrder + customOrder, hidden: hiddenBuiltins.union(hiddenCustoms))
+    }
+
+    func visible(availableBuiltins: [NotchPage], customPages: NotchWidgetPages) -> [NotchPageID] {
+        let allowedBuiltins = Set(availableBuiltins.map(NotchPageID.builtin))
+        let allowedCustoms = Set(customPages.visiblePages.filter { !$0.widgets.isEmpty }.map { NotchPageID.custom($0.id) })
+        let allowed = allowedBuiltins.union(allowedCustoms)
+        var seen: Set<NotchPageID> = []
+        var result: [NotchPageID] = []
+        for id in order where allowed.contains(id) && !hidden.contains(id) && seen.insert(id).inserted {
+            result.append(id)
+        }
+        for page in availableBuiltins {
+            let id = NotchPageID.builtin(page)
+            if !hidden.contains(id) && seen.insert(id).inserted { result.append(id) }
+        }
+        for page in customPages.visiblePages where !page.widgets.isEmpty {
+            let id = NotchPageID.custom(page.id)
+            if !hidden.contains(id) && seen.insert(id).inserted { result.append(id) }
+        }
+        return result.isEmpty ? availableBuiltins.map(NotchPageID.builtin) : result
+    }
+}
+
+/// Phase 4.3 — Up to four concurrent timers backed by saved end timestamps and one shared expiry
+/// calculation (zero standing per-timer schedulers).
+struct MultiTimerSlot: Codable, Equatable, Identifiable, Sendable {
+    let id: UUID
+    var label: String
+    var duration: TimeInterval
+    var endDate: Date?
+    var pausedRemaining: TimeInterval?
+
+    func remaining(at now: Date) -> TimeInterval {
+        if let endDate { return max(0, endDate.timeIntervalSince(now)) }
+        return max(0, pausedRemaining ?? duration)
+    }
+
+    var isRunning: Bool { endDate != nil }
+    func isFinished(at now: Date) -> Bool { endDate != nil && remaining(at: now) <= 0 }
+}
+
+struct MultiTimerStoreModel: Codable, Equatable, Sendable {
+    static let maxSlots = 4
+    static let defaultsKey = "com.katikati.notch.multiTimers"
+    var slots: [MultiTimerSlot] = []
+
+    @discardableResult
+    mutating func start(label: String, duration: TimeInterval, now: Date) -> MultiTimerSlot? {
+        guard duration > 0, slots.count < Self.maxSlots else { return nil }
+        let slot = MultiTimerSlot(
+            id: UUID(),
+            label: label.trimmingCharacters(in: .whitespacesAndNewlines),
+            duration: duration,
+            endDate: now.addingTimeInterval(duration),
+            pausedRemaining: nil
+        )
+        slots.append(slot)
+        return slot
+    }
+
+    mutating func pause(id: UUID, now: Date) {
+        guard let idx = slots.firstIndex(where: { $0.id == id }), slots[idx].isRunning else { return }
+        slots[idx].pausedRemaining = slots[idx].remaining(at: now)
+        slots[idx].endDate = nil
+    }
+
+    mutating func resume(id: UUID, now: Date) {
+        guard let idx = slots.firstIndex(where: { $0.id == id }), !slots[idx].isRunning else { return }
+        let rem = max(0, slots[idx].pausedRemaining ?? slots[idx].duration)
+        guard rem > 0 else { return }
+        slots[idx].endDate = now.addingTimeInterval(rem)
+        slots[idx].pausedRemaining = nil
+    }
+
+    mutating func remove(id: UUID) {
+        slots.removeAll { $0.id == id }
+    }
+
+    func nextFireDate(after now: Date) -> Date? {
+        slots.compactMap(\.endDate).filter { $0 > now }.min()
+    }
+}
+
+/// Phase 4.3 — Pure parser for `lsof -iTCP -sTCP:LISTEN -nP` so the Dev Servers widget surfaces
+/// local listening dev servers on demand without any standing background poller.
+struct DevServerProcess: Equatable, Identifiable, Sendable {
+    let pid: Int
+    let command: String
+    let port: Int
+    let host: String
+    var id: String { "\(pid):\(port)" }
+    var urlString: String { "http://localhost:\(port)" }
+}
+
+enum DevServerScanner {
+    static let knownDevCommands: Set<String> = [
+        "node", "bun", "deno", "python", "python3", "ruby", "rails", "go", "cargo",
+        "vite", "next-server", "hugo", "php", "java", "uvicorn", "gunicorn", "webpack",
+        "esbuild", "wrangler", "caddy", "nginx", "postgres", "redis-server"
+    ]
+
+    static func parseLsof(_ output: String) -> [DevServerProcess] {
+        var seen: Set<String> = []
+        var result: [DevServerProcess] = []
+        for rawLine in output.split(whereSeparator: \.isNewline).dropFirst() {
+            let parts = rawLine.split(whereSeparator: { $0 == " " || $0 == "\t" })
+            guard parts.count >= 9, let pid = Int(parts[1]) else { continue }
+            let command = String(parts[0])
+            let lowerCmd = command.lowercased()
+            guard knownDevCommands.contains(lowerCmd) || lowerCmd.hasPrefix("python") || lowerCmd.hasPrefix("node") else {
+                continue
+            }
+            // Name column is typically `*:3000` or `127.0.0.1:5173` followed by `(LISTEN)`.
+            let nameField = parts[8..<parts.count].first { $0.contains(":") } ?? ""
+            guard let colon = nameField.lastIndex(of: ":") else { continue }
+            let host = String(nameField[..<colon])
+            let portText = String(nameField[nameField.index(after: colon)...])
+            guard let port = Int(portText), (1024...65535).contains(port) else { continue }
+            let item = DevServerProcess(pid: pid, command: command, port: port, host: host)
+            if seen.insert(item.id).inserted { result.append(item) }
+        }
+        return result.sorted { $0.port < $1.port }
     }
 }

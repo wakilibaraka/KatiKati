@@ -59,6 +59,10 @@ struct FunNotchTileContent: View {
             FunNotchWiFiTile()
         case .openApp:
             FunNotchOpenAppTile(path: appPath, onChoose: onChooseApp)
+        case .worldClock:
+            FunNotchWorldClockTile()
+        case .devServers:
+            FunNotchDevServersTile()
         }
     }
 
@@ -648,6 +652,112 @@ struct FunNotchUnavailableTile: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .funNotchTile()
+    }
+}
+
+/// Phase 4.3 — World clocks tile reading `WorldClockStore.defaultsKey` with 60s cadence only while shown.
+struct FunNotchWorldClockTile: View {
+    private var zones: [TimeZone] {
+        let ids = UserDefaults.standard.stringArray(forKey: WorldClockStore.defaultsKey)
+            ?? Array(WorldClockModel.defaultIdentifiers.prefix(3))
+        return ids.prefix(3).compactMap(TimeZone.init(identifier:))
+    }
+
+    var body: some View {
+        TimelineView(.everyMinute) { context in
+            VStack(alignment: .leading, spacing: 4) {
+                FunNotchTileHeader(kind: .worldClock)
+                ForEach(zones, id: \.identifier) { zone in
+                    HStack(spacing: 4) {
+                        Text(verbatim: zone.identifier.split(separator: "/").last.map { $0.replacingOccurrences(of: "_", with: " ") } ?? zone.identifier)
+                            .font(FunNotchTheme.label(9, weight: .medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        Spacer(minLength: 2)
+                        Text(verbatim: Self.format(context.date, in: zone))
+                            .font(FunNotchTheme.label(10, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(.primary)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(FunNotchTheme.cardPadding)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .funNotchTile()
+        }
+    }
+
+    private static func format(_ date: Date, in zone: TimeZone) -> String {
+        let fmt = DateFormatter()
+        fmt.timeZone = zone
+        fmt.timeStyle = .short
+        fmt.dateStyle = .none
+        return fmt.string(from: date)
+    }
+}
+
+/// Phase 4.3 — On-demand local dev-server scanner (runs only on appear / refresh; zero idle timer).
+struct FunNotchDevServersTile: View {
+    @State private var servers: [DevServerProcess] = []
+    @State private var loaded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                FunNotchTileHeader(kind: .devServers)
+                Spacer(minLength: 2)
+                Button { Task { await refresh() } } label: {
+                    Image(systemName: "arrow.clockwise").font(.system(size: 9, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+            }
+            if servers.isEmpty {
+                Text(verbatim: loaded ? String(localized: "No servers") : String(localized: "Searching…"))
+                    .font(FunNotchTheme.label(9, weight: .medium))
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(servers.prefix(3)) { server in
+                    Button {
+                        if let url = URL(string: server.urlString) { NSWorkspace.shared.open(url) }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(verbatim: ":\(server.port)")
+                                .font(FunNotchTheme.label(9.5, weight: .bold).monospacedDigit())
+                                .foregroundStyle(.green)
+                            Text(verbatim: server.command)
+                                .font(FunNotchTheme.label(9, weight: .medium))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(FunNotchTheme.cardPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .funNotchTile()
+        .task { await refresh() }
+    }
+
+    private func refresh() async {
+        let found: [DevServerProcess] = await Task.detached(priority: .utility) {
+            let proc = Process()
+            proc.executableURL = URL(fileURLWithPath: "/usr/sbin/lsof")
+            proc.arguments = ["-iTCP", "-sTCP:LISTEN", "-nP"]
+            let pipe = Pipe()
+            proc.standardOutput = pipe
+            proc.standardError = FileHandle.nullDevice
+            guard (try? proc.run()) != nil else { return [] }
+            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            proc.waitUntilExit()
+            return DevServerScanner.parseLsof(String(decoding: data, as: UTF8.self))
+        }.value
+        servers = found
+        loaded = true
     }
 }
 

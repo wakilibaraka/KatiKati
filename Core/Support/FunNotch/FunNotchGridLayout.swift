@@ -16,6 +16,7 @@ enum FunNotchTileKind: String, CaseIterable, Codable, Sendable {
     // Compact tiles, at home in the bottom row.
     case quickActions, systemStats, battery, devices, focusStreak
     case recentShelf, clipboard, wifi, openApp, mediaScrubber, nextEvent, diskSpace
+    case worldClock, devServers
 
     var title: String {
         switch self {
@@ -38,6 +39,8 @@ enum FunNotchTileKind: String, CaseIterable, Codable, Sendable {
         case .mediaScrubber: return String(localized: "Media Scrubber")
         case .nextEvent: return String(localized: "Next Event")
         case .diskSpace: return String(localized: "Disk Space")
+        case .worldClock: return String(localized: "World Clocks")
+        case .devServers: return String(localized: "Dev Servers")
         }
     }
 
@@ -62,6 +65,8 @@ enum FunNotchTileKind: String, CaseIterable, Codable, Sendable {
         case .mediaScrubber: return "waveform"
         case .nextEvent: return "calendar.badge.clock"
         case .diskSpace: return "internaldrive"
+        case .worldClock: return "globe"
+        case .devServers: return "server.rack"
         }
     }
 

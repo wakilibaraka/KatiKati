@@ -191,3 +191,30 @@ enum NotchActionRouter {
         }
     }
 }
+
+/// Shared presenter ownership stack for Notch ↔ Floating Window tear-off & dock-back handoffs
+/// (Teleprompter Studio, Floating Lyrics, Floating Shelf Basket).
+struct PresenterHandoffStack: Equatable, Sendable {
+    private(set) var presenters: [UUID] = []
+    private(set) var activePresenter: UUID?
+
+    var isEmpty: Bool { presenters.isEmpty }
+
+    mutating func present(_ id: UUID, takeOver: Bool = false) {
+        if !presenters.contains(id) {
+            presenters.append(id)
+        }
+        if takeOver || activePresenter == nil {
+            activePresenter = id
+        }
+    }
+
+    @discardableResult
+    mutating func dismiss(_ id: UUID) -> UUID? {
+        presenters.removeAll { $0 == id }
+        if activePresenter == id {
+            activePresenter = presenters.last
+        }
+        return activePresenter
+    }
+}
