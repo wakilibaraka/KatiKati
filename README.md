@@ -4,7 +4,7 @@
 
 # KatiKati
 
-**A per-window taskbar for macOS, with an app launcher, widgets and quick settings.**
+**A native macOS workspace for managing windows, media and smart devices from the Dock, notch, screen edges and menu bar.**
 
 *katikati* is Swahili for "right in the middle".
 
@@ -23,8 +23,14 @@ English · [中文](README.zh-CN.md)
 
 ## What it is
 
-KatiKati puts a floating bar at the bottom of your Mac. Each window gets its own card, so getting back to *that one window* is a glance and a
-click instead of a search. Around the bar it adds a launcher, a page of live widgets and a set of quick switches, all in native Swift.
+KatiKati gives each window its own taskbar card. Switch between two documents in the same app, snap one beside another,
+or open SideDeck for a wider view of your windows. For a quick task, skip a track from the notch or open the full forecast
+from the Dock weather widget.
+
+The app uses Swift, SwiftUI and AppKit. KatiKati manages the workspace and Finder-backed folder boxes.
+The separate **Wijeti** app owns wallpapers, lock-screen visuals and desktop widgets.
+
+[Product overview and next priorities](PRODUCT_OVERVIEW.md) covers the current source tree. The downloadable beta may have fewer features.
 
 KatiKati is a fork of [Tungsten Edge](https://github.com/moonbai-studio/tungsten-edge) and keeps its window-tracking core; see [Credits](#credits).
 
@@ -84,15 +90,27 @@ Clipboard history is opt-in and lives in memory only — nothing is written to d
 
 The Maccy-derived behaviour is credited in [NOTICE](NOTICE).
 
-### Notch
+### Notch and Live Island
 
-On Macs with a camera housing, and as a floating island elsewhere, the notch opens into Home (housing Music and Calendar), Shelf, AI Mission Control,
-Peripherals, Studio Hub and Keep Awake pages. Teleprompter and Camera Mirror are optional pages. Downloads and Storage live in the Side Deck.
-The notch also presents live activity and notification cards. Settings > Notch controls its style, page order and **Sharp Notch Edges**.
+Use the camera housing or a floating island to check the calendar, control music, collect files on the Shelf or run a teleprompter.
+Choose from Liquid (the default), Full, Compact, Dynamic Island, FunNotch, Workspace, Lintel and Spacious.
+Music controls include 5, 10 or 15 second skips. Repeat and shuffle depend on the player.
+
+### SideDeck and Edge Bar
+
+Open SideDeck for weather, windows, notifications, downloads, storage and Smart Home. Cycle through Compact, Standard,
+Expanded and Full Screen from the header. Pin the panel to a display or let it follow focus. The Edge Bar uses the opposite edge.
+
+### Smart Home
+
+Try the simulated home before pairing devices. Use the floor plan to control lights and climate devices, run scenes or
+schedule them by time, sunrise or sunset. Energy figures are estimates. Supported connections include Home Assistant,
+Philips Hue, Homebridge and Smart Life/Tuya. Google Home opens in an embedded web view.
 
 ### Menu Bar Hub
 
-The menu bar hub consolidates configurable system metrics, quick actions and switches, calendar access, and scheduled actions in one surface.
+Access system metrics, audio, quick actions and calendar controls. KatiKati can hide and reveal menu bar items
+without installing Thaw. Managing other apps’ items requires Accessibility permission.
 
 ### Launcher
 
@@ -201,7 +219,10 @@ The **Settings window** has a sidebar (search with `⌘F`, sections with `⌘1`.
 
 ## Privacy
 
-KatiKati has no account, no analytics and no feedback form. It does not send your data anywhere. Things that touch the network or system:
+Network activity and system access depend on which features you use.
+
+- **Smart Home.** Configured providers communicate with your bridge or cloud service. The Google Home page connects to Google.
+- **Wijeti.** The apps exchange local state including display clearance and weather preferences.
 
 - **Update check.** Sparkle checks an update feed on a schedule (you can turn it off in Settings > About). The feed is hosted on GitHub Pages and has no
   releases in it yet, so the check currently finds nothing.
@@ -269,16 +290,21 @@ Every build prints one signing line. `xcodebuild test` relinks and signs the pro
 Accessibility grant: window automation then does nothing and a live check reads frames where the previous pass left them. `--check-signing` exits 3 in that case
 with the reason and the fix, and `--resign` puts the local identity back without rebuilding.
 
-Only one KatiKati may exist on the Mac. Both scripts delete every other `KatiKati.app` macOS knows about (old build folders, `/Applications`,
-Xcode DerivedData) and unregister copies in the Trash, because copies share the bundle id and fight over the Accessibility grant.
+After a local Release install, the installer checks for duplicate KatiKati and Wijeti app bundles in Applications, Downloads, and local build folders.
+It keeps the certificate-signed copies in `/Applications` and moves inactive duplicates to the Trash. A duplicate signed with a different certificate, and any running copy, is left in place and reported.
+It does not change app settings, data, or macOS permissions. The Debug workflow does not run this cleanup.
 
-**Tests** (over 4,100 XCTest cases; the same commands CI runs on every push):
+Wijeti's local installer (`Scripts/install-local.sh` in the Wijeti checkout) runs the same check after it verifies a signed replacement. It finds this checkout at `~/Desktop/KatiKati`, beside the Wijeti repository, or through `KATIKATI_REPO`. To run the check manually, use `swift Scripts/check_local_app_bundles.swift` from this checkout. Add `--dry-run` to list duplicates without moving them. Pass extra folders after the options to scan other build locations.
+
+**Tests and repository checks**
 
 ```bash
 xcodebuild test -project KatiKati.xcodeproj -scheme KatiKati \
   -derivedDataPath build/DerivedData -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
 python3 Scripts/check_localization.py     # every localized string has a value in all 12 languages
 python3 Scripts/check_debug_switches.py   # every DOCK_* environment switch is registered
+python3 Scripts/check_input_hygiene.py
+python3 Scripts/generate_settings_search.py --check
 ```
 
 **How the code is laid out** (three Xcode targets: `KatiKati`, `KatiKatiTests`, `window-lab`; four folders that only point downward):

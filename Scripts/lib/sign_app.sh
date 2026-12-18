@@ -71,6 +71,10 @@ katikati_report_signing() {
       echo "signing: ❌ no app bundle at $bundle" >&2
       return 2
       ;;
+    "(unavailable)")
+      echo "signing: cannot verify the signing authority for $bundle" >&2
+      return 3
+      ;;
     adhoc|unsigned)
       echo "signing: ❌ $authority — the Accessibility grant no longer matches this build" >&2
       echo "  An $authority signature's designated requirement is its cdhash, so a grant recorded for" >&2
@@ -86,11 +90,15 @@ katikati_report_signing() {
       return 3
       ;;
   esac
-  if [[ -n "$identity" && "$authority" != "$identity" ]]; then
+  if [[ -z "$identity" ]]; then
+    echo "signing: cannot compare the bundle with a local signing identity in this keychain" >&2
+    return 3
+  fi
+  if [[ "$authority" != "$identity" ]]; then
     echo "signing: ⚠️  signed by \"$authority\" instead of \"$identity\" — the grant follows the requirement, so it may not match" >&2
     return 3
   fi
-  echo "signing: ✅ \"$authority\" — the Accessibility grant's requirement still matches"
+  echo "signing: ✅ \"$authority\" — bundle authority matches the local signing identity"
   return 0
 }
 

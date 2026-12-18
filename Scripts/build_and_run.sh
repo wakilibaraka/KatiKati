@@ -148,7 +148,7 @@ case "$MODE" in
     # never built, and that is exactly the state that has to be impossible to leave behind unnoticed.
     identity="$(katikati_signing_identity)"
     if [[ -z "$identity" ]]; then
-      echo "signing: ❌ no KatiKati signing identity in this keychain — the test build was left ad-hoc" >&2
+      echo "signing: ❌ no KatiKati signing identity in this keychain — could not re-sign after the test attempt" >&2
       exit 3
     fi
     katikati_sign_bundle "$APP_BUNDLE" "$identity"

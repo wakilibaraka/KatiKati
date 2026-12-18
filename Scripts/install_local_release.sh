@@ -172,5 +172,10 @@ echo "==> 完成：$VER ($BUILD)"
 # 注意 --deep 校验抓不到嵌套代码签错身份（.claude/rules/auto-update.md），真正的闸门是上面的 Team ID 比对。
 codesign --verify --strict "$DEST"
 echo "    签名校验通过"
+
+# Run only after the signed replacement is installed. Launch even if cleanup needs attention.
+CLEANUP_STATUS=0
+/usr/bin/swift "$ROOT/Scripts/check_local_app_bundles.swift" || CLEANUP_STATUS=$?
 echo "==> 启动 ${DEST}…"
 open "$DEST"
+exit "$CLEANUP_STATUS"
