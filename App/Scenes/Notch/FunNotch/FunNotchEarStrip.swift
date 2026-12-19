@@ -53,6 +53,12 @@ struct FunNotchClosedView: View {
     /// HC-2b: the closed notch's smart home pill, off unless the owner asks for it. Reading the store is
     /// not holding it: no timer runs while the notch is closed.
     @ObservedObject private var smartHome = SmartHomeStore.shared
+    // NR-3b: observe the wing-claim sources so activity claims refresh on their events.
+    @ObservedObject private var restFeed = NotchRestFeed.shared
+    @ObservedObject private var agents = AgentUsageService.shared
+    @ObservedObject private var approvals = ClaudeApprovalService.shared
+    @ObservedObject private var downloads = DownloadManagerService.shared
+    @ObservedObject private var timer = ProductivityServices.shared.timer
     @AppStorage(SmartHomePillPreferences.enabledKey) private var showsClosedSmartHomePill = false
     @AppStorage(SmartHomePillPreferences.actionKey) private var closedPillActionRaw = SmartHomeClosedPillAction.togglePrimaryLight.rawValue
 
@@ -77,6 +83,33 @@ struct FunNotchClosedView: View {
                                 trailingBudget: max(0, earWidth - 6))
     }
 
+    private var closedHeight: CGFloat {
+        min(FunNotchEarPolicy.maxClosedHeight, metrics.closedSize.height)
+    }
+
+    private var closedPillAction: SmartHomeClosedPillAction {
+        SmartHomeClosedPillAction(rawValue: closedPillActionRaw) ?? .togglePrimaryLight
+    }
+
+    /// NR-3b: same geometry and claim set as the controller's FunNotch hover/click routing.
+    private var wingGeometry: NotchWingGeometry {
+        NotchWingGeometry.capsule(width: closedWidth, metrics: metrics)
+    }
+
+    private var restPlan: NotchRestPlan {
+        var claims = restFeed.anchorClaims + NotchRestClaims.current()
+        if !showsClosedSmartHomePill {
+            claims.removeAll { $0.slot == .smartHome }
+        }
+        return NotchRestArbitrator.resolve(claims: claims, geometry: wingGeometry)
+    }
+
+    /// An activity claim takes a wing; when none does, the FunNotch ear widgets keep the strip.
+    private var hasActivityWings: Bool {
+        let plan = restPlan
+        return !plan.left.isDefaultAnchor || !plan.right.isDefaultAnchor || plan.overflowCount > 0
+    }
+
     var body: some View {
         ZStack {
             let shape = NotchContinuousMaskShape(
@@ -90,27 +123,23 @@ struct FunNotchClosedView: View {
                 shape.fill(FunNotchTheme.matteBlack)
             }
 
-            if let peekTitle {
-                sneakPeek(peekTitle)
+            if hasActivityWings {
+                activityWingStrip
             } else {
                 strip
             }
-
-            if showsClosedSmartHomePill {
-                let action = SmartHomeClosedPillAction(rawValue: closedPillActionRaw) ?? .togglePrimaryLight
-                SmartHomeStatusPill(
-                    devices: smartHome.devices,
-                    actionHint: pillActionHint(action),
-                    onTap: { triggerClosedPill(action) }
-                )
-                .padding(.trailing, 12)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .accessibilityIdentifier("FunNotchSmartHomePill")
-            }
         }
-        .frame(width: closedWidth, height: min(FunNotchEarPolicy.maxClosedHeight, metrics.closedSize.height))
-        .onAppear { telemetry.retain() }
-        .onDisappear { telemetry.release() }
+        .frame(width: closedWidth, height: closedHeight)
+        .onAppear {
+            telemetry.retain()
+            restFeed.retain()
+            restFeed.refreshStorage()
+        }
+        .onDisappear {
+            restFeed.refreshStorage()
+            restFeed.release()
+            telemetry.release()
+        }
         .onChange(of: feed.nowPlayingState.title) { _, title in
             peek(title)
         }
@@ -131,6 +160,111 @@ struct FunNotchClosedView: View {
         }
         // The closed shape's flaring ears inset the body by 8 pt a side.
         .padding(.horizontal, 10)
+    }
+
+    /// NR-3b: arbitrated Left/Right wings; the Smart Home claim is a native Button (SH-4).
+    private var activityWingStrip: some View {
+        let plan = restPlan
+        let padding = NotchWingMetrics.horizontalPadding
+        let centerGap = max(0, closedWidth - padding * 2 - plan.wingBudget * 2)
+        return HStack(spacing: 0) {
+            funWing(plan.left, wing: .left)
+                .frame(width: plan.wingBudget, height: closedHeight, alignment: .leading)
+            Color.clear
+                .frame(width: centerGap, height: closedHeight)
+                .contentShape(Rectangle())
+                .onTapGesture { model.openRestZone(.center) }
+            funWing(plan.right, wing: .right)
+                .frame(width: plan.wingBudget, height: closedHeight, alignment: .trailing)
+        }
+        .padding(.horizontal, padding)
+        .frame(width: closedWidth, height: closedHeight)
+    }
+
+    @ViewBuilder
+    private func funWing(_ wingPlan: NotchWingPlan, wing: NotchWing) -> some View {
+        let highlighted = model.restHighlightedWing == wing
+        let showsPeek = peekTitle != nil && wingPlan.slot == .music && wingPlan.presentation != nil
+        HStack(spacing: NotchWingMetrics.iconSpacing) {
+            if wingPlan.slot == .smartHome, showsClosedSmartHomePill, wingPlan.presentation != nil {
+                // SH-4: native SwiftUI Button hit-testing runs the configured closed-pill action.
+                Button {
+                    triggerClosedPill(closedPillAction)
+                } label: {
+                    SmartHomeStatusPill(
+                        devices: smartHome.devices,
+                        presentation: wingPlan.presentation,
+                        tint: wingTint(for: wingPlan),
+                        actionHint: pillActionHint(closedPillAction)
+                    )
+                    .frame(maxWidth: .infinity, alignment: wing == .left ? .leading : .trailing)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("FunNotchSmartHomePill")
+            } else {
+                wingLabel(wingPlan, showsPeek: showsPeek)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        guard wingPlan.presentation != nil || wingPlan.shownOverflowBadge > 0 else { return }
+                        model.openRestZone(wing == .left ? .left : .right)
+                    }
+            }
+            if wingPlan.shownOverflowBadge > 0 {
+                Text(verbatim: "+\(wingPlan.shownOverflowBadge)")
+                    .font(.system(size: 9, weight: .bold).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 1)
+                    .background(Capsule().fill(Color.white.opacity(0.16)))
+            }
+        }
+        .padding(.horizontal, 4)
+        .foregroundStyle(wingTint(for: wingPlan))
+        .frame(maxHeight: .infinity)
+        .background(Capsule().fill(Color.white.opacity(highlighted ? 0.14 : 0)))
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: highlighted)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// NR-3b: track peek is wing-local inside the music wing, never a full-strip swap.
+    @ViewBuilder
+    private func wingLabel(_ wingPlan: NotchWingPlan, showsPeek: Bool) -> some View {
+        if showsPeek, let title = peekTitle {
+            Image(systemName: "music.note")
+                .font(.system(size: 11, weight: .semibold))
+            Text(verbatim: title)
+                .font(.system(size: NotchWingMetrics.fontSize, weight: .semibold))
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+        } else if let presentation = wingPlan.presentation {
+            Image(systemName: presentation.symbol)
+                .font(.system(size: 11, weight: .semibold))
+            if let text = presentation.text {
+                Text(verbatim: text)
+                    .font(.system(size: NotchWingMetrics.fontSize, weight: .semibold, design: .rounded).monospacedDigit())
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private func wingTint(for wingPlan: NotchWingPlan) -> Color {
+        switch wingPlan.slot {
+        case .storage:
+            guard let free = restFeed.freeBytes else { return .white }
+            switch NotchRestAnchors.storageLevel(freeBytes: free, totalBytes: restFeed.totalBytes) {
+            case .critical: return .red
+            case .warning: return .orange
+            case .normal: return .white
+            }
+        case .battery:
+            if restFeed.battery.isCharging { return .green }
+            if let level = restFeed.battery.level, level <= NotchBehavior.lowBatteryThreshold() { return .red }
+            return .white
+        default:
+            return .white
+        }
     }
 
     private func earRow(_ widgets: [FunNotchEarWidget], alignment: Alignment) -> some View {
@@ -227,22 +361,6 @@ struct FunNotchClosedView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .frame(minWidth: width, alignment: .center)
-    }
-
-    /// A track change announces itself in the ears, then leaves.
-    private func sneakPeek(_ title: String) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: "music.note")
-                .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(.white.opacity(0.8))
-            Text(verbatim: title)
-                .font(FunNotchTheme.label(10, weight: .semibold))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, 10)
-        .frame(maxWidth: .infinity)
-        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
     }
 
     private func peek(_ title: String?) {

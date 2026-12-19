@@ -477,7 +477,7 @@ final class NotchPanelController: LiveEventSink {
             let focus: NotchWingHoverResolver.Focus
             if let wings = restingWingCapsule(closed: closed) {
                 focus = restingFocus(cursor: cursor, in: wings.rect, geometry: wings.geometry)
-            } else if skin.usesIslandSurfaceEngine || skin.renderRoute == .liquidShell {
+            } else if skin.usesIslandSurfaceEngine || skin.renderRoute == .liquidShell || skin.usesFunNotchShell {
                 focus = .none
             } else {
                 focus = restingFocus(cursor: cursor, in: closed)
@@ -518,7 +518,8 @@ final class NotchPanelController: LiveEventSink {
     /// NR-3a: legacy, Liquid and Island closed shells all draw the arbitrated resting wings.
     private var usesRestingWingHover: Bool {
         if isWide { return false }
-        return skin.renderRoute == .legacy || skin.renderRoute == .liquidShell || skin.usesIslandSurfaceEngine
+        return skin.renderRoute == .legacy || skin.renderRoute == .liquidShell
+            || skin.usesIslandSurfaceEngine || skin.usesFunNotchShell
     }
 
     /// Drawn resting capsule for shells that draw their own silhouette, matching `NotchRestWingsView`'s geometry.
@@ -540,11 +541,24 @@ final class NotchPanelController: LiveEventSink {
             let rect = CGRect(x: closed.midX - width / 2, y: closed.maxY - height, width: width, height: height)
             return (rect, geometry)
         }
+        if skin.usesFunNotchShell {
+            let width = max(model.closedSize.width, metrics.closedSize.width)
+            let geometry = NotchWingGeometry.capsule(width: width, metrics: metrics)
+            let plan = NotchRestArbitrator.resolve(claims: restingClaims, geometry: geometry)
+            let hasActivity = !plan.left.isDefaultAnchor || !plan.right.isDefaultAnchor || plan.overflowCount > 0
+            guard hasActivity else { return nil }
+            return (closed, geometry)
+        }
         return nil
     }
 
     private var restingClaims: [NotchWingClaim] {
-        NotchRestFeed.shared.anchorClaims + NotchRestClaims.current()
+        var claims = NotchRestFeed.shared.anchorClaims + NotchRestClaims.current()
+        // FunNotch shows the Smart Home wing only while the closed-pill switch is on.
+        if skin.usesFunNotchShell, !UserDefaults.standard.bool(forKey: SmartHomePillPreferences.enabledKey) {
+            claims.removeAll { $0.slot == .smartHome }
+        }
+        return claims
     }
 
     private func restingFocus(cursor: CGPoint, in closed: CGRect, geometry: NotchWingGeometry? = nil) -> NotchWingHoverResolver.Focus {
@@ -605,6 +619,17 @@ final class NotchPanelController: LiveEventSink {
             geometry = .capsule(width: max(model.closedSize.width, metrics.closedSize.width), metrics: metrics)
         }
         let plan = NotchRestArbitrator.resolve(claims: restingClaims, geometry: geometry)
+        // SH-4: a dwell on the FunNotch Smart Home wing runs the configured closed-pill action.
+        if skin.usesFunNotchShell, zone != .center, plan.wing(zone == .left ? .left : .right).slot == .smartHome,
+           UserDefaults.standard.bool(forKey: SmartHomePillPreferences.enabledKey) {
+            let action = SmartHomePillPreferences.action()
+            Task { @MainActor in
+                await SmartHomeStore.shared.performClosedPillAction(action) {
+                    AppDelegate.shared?.openNotchPage(.smartHome)
+                }
+            }
+            return
+        }
         switch plan.destination(for: zone) {
         case .notchPage(let page): openPage(page)
         case .sideDeck(let tab): AppDelegate.shared?.showSideDeck(tab)

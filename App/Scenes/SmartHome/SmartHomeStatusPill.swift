@@ -1,60 +1,40 @@
 import SwiftUI
 
-// HC-2b — the quiet pill the closed notch wears when the home is doing something.
+// HC-2b / NR-3b — the quiet pill the closed notch wears when the home is doing something.
 //
-// It is empty unless the home has a lamp or an AC on, and it says one thing: how many are running and
-// what the first one is set to. No timer of its own — it reads the store, and the store is only held
-// while a smart home surface is on screen.
+// It renders the fitted `smartHome` wing presentation (already sized by `NotchRestArbitrator`),
+// so it never overflows a wing. The FunNotch closed view wraps it in a native SwiftUI Button to run
+// the configured `SmartHomeClosedPillAction` (SH-4). It starts no timer: the store is only held
+// while a smart home surface is on screen, or while the resting FunNotch strip shows the wing.
 
 struct SmartHomeStatusPill: View {
     let devices: [SmartHomeDevice]
+    let presentation: NotchWingPresentation?
     var tint: Color = .white
-    var compact = true
     var actionHint: String? = nil
-    var onTap: (() -> Void)? = nil
 
     private var active: [SmartHomeDevice] {
         devices.filter { $0.state.isOn }
     }
 
     var body: some View {
-        if active.isEmpty {
+        if active.isEmpty || presentation == nil {
             EmptyView()
-        } else if let onTap {
-            Button(action: onTap) {
-                pillContent
+        } else if let presentation {
+            HStack(spacing: NotchWingMetrics.iconSpacing) {
+                Image(systemName: presentation.symbol)
+                    .font(.system(size: 11, weight: .semibold))
+                if let text = presentation.text {
+                    Text(verbatim: text)
+                        .font(.system(size: NotchWingMetrics.fontSize, weight: .semibold, design: .rounded).monospacedDigit())
+                        .lineLimit(1)
+                }
             }
-            .buttonStyle(.plain)
-            .contentShape(Capsule())
+            .foregroundStyle(tint)
             .accessibilityElement(children: .ignore)
-            .accessibilityAddTraits(.isButton)
             .accessibilityLabel(Text(verbatim: "\(active.count)"))
             .accessibilityHint(Text(verbatim: actionHint ?? ""))
-        } else {
-            pillContent
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: "\(active.count)"))
         }
-    }
-
-    private var pillContent: some View {
-        HStack(spacing: 4) {
-            Image(systemName: active.contains { $0.kind == .airConditioner } ? "wind" : "lightbulb.fill")
-                .font(.system(size: compact ? 9 : 10, weight: .semibold))
-            if !compact {
-                Text(verbatim: "\(active.count)")
-                    .font(.system(size: 10, weight: .semibold))
-            }
-            if let summary = active.first?.state.summary(kind: active.first?.kind ?? .light) {
-                Text(verbatim: summary)
-                    .font(.system(size: compact ? 9 : 10, weight: .medium))
-                    .monospacedDigit()
-            }
-        }
-        .foregroundStyle(tint.opacity(0.92))
-        .padding(.horizontal, compact ? 5 : 7)
-        .padding(.vertical, compact ? 2 : 3)
-        .background(Capsule().fill(tint.opacity(0.12)))
     }
 }
 
