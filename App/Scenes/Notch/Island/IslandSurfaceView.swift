@@ -26,6 +26,9 @@ struct IslandSurfaceView<SuiteContent: View>: View {
     @ObservedObject var registry: IslandPresetRegistry
     var themeResolution: NotchTheme.Resolution? = nil
     var plate: ResolvedNotchSurface?
+    /// NR-3a2: resting wings drawn in the closed pill (standard + Liquid + Island coexistence).
+    var restModel: NotchModel? = nil
+    var restMetrics: NotchMetrics? = nil
     var suiteTitle: String = String(localized: "Suite")
     var activityTabTitle: String = String(localized: "Activity")
     @ViewBuilder var suiteContent: () -> SuiteContent
@@ -41,12 +44,16 @@ struct IslandSurfaceView<SuiteContent: View>: View {
         registry: IslandPresetRegistry,
         themeResolution: NotchTheme.Resolution? = nil,
         plate: ResolvedNotchSurface? = nil,
+        restModel: NotchModel? = nil,
+        restMetrics: NotchMetrics? = nil,
         @ViewBuilder suiteContent: @escaping () -> SuiteContent = { EmptyView() }
     ) {
         self.driver = driver
         self.registry = registry
         self.themeResolution = themeResolution
         self.plate = plate
+        self.restModel = restModel
+        self.restMetrics = restMetrics
         self.suiteContent = suiteContent
     }
 
@@ -167,9 +174,8 @@ struct IslandSurfaceView<SuiteContent: View>: View {
                     .frame(width: max(0, expandedPose.width), height: max(0, expandedPose.height))
                     .position(x: expandedPose.x + expandedPose.width / 2, y: expandedPose.y + expandedPose.height / 2 + pullOffset * 0.25)
                     .clipShape(Path(frame.clipPath))
-            } else if scene.presentation == .compact, let primary = scene.primary {
-                let views = registry.views(for: primary)
-                compactContentLayer(views: views, box: frame.pill)
+            } else if scene.presentation == .compact {
+                restingWingsLayer(box: frame.pill)
                     .frame(width: max(0, frame.pill.width), height: max(0, frame.pill.height))
                     .position(x: frame.pill.x + frame.pill.width / 2, y: frame.pill.y + frame.pill.height / 2 + pullOffset * 0.35)
                     .clipShape(Path(frame.clipPath))
@@ -304,6 +310,19 @@ struct IslandSurfaceView<SuiteContent: View>: View {
     }
 
     // MARK: - Slot Layouts
+
+    /// NR-3a2: the closed pill draws the arbitrated wings (same one-wing cap as the standard capsule).
+    @ViewBuilder
+    private func restingWingsLayer(box: IslandBoxPose) -> some View {
+        if let restModel, let restMetrics {
+            NotchRestWingsView(
+                model: restModel, metrics: restMetrics,
+                capsuleOverride: CGSize(width: box.width, height: box.height)
+            )
+        } else {
+            Color.clear
+        }
+    }
 
     @ViewBuilder
     private func compactContentLayer(views: IslandActivityViews, box: IslandBoxPose) -> some View {

@@ -8,6 +8,8 @@ import SwiftUI
 struct NotchRestWingsView: View {
     @ObservedObject var model: NotchModel
     let metrics: NotchMetrics
+    /// NR-3a2: shells that draw their own silhouette (Liquid, Island) pass the drawn capsule size.
+    var capsuleOverride: CGSize? = nil
     @ObservedObject private var feed = NotchRestFeed.shared
     // NR-3a: observe the activity sources so exclusivity/priority claims refresh on their events.
     @ObservedObject private var live = LiveActivityFeed.shared
@@ -19,8 +21,8 @@ struct NotchRestWingsView: View {
     @ObservedObject private var focus = ProductivityServices.shared.focus
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var capsuleWidth: CGFloat { max(model.closedSize.width, metrics.closedSize.width) }
-    private var capsuleHeight: CGFloat { model.closedSize.height }
+    private var capsuleWidth: CGFloat { capsuleOverride?.width ?? max(model.closedSize.width, metrics.closedSize.width) }
+    private var capsuleHeight: CGFloat { capsuleOverride?.height ?? model.closedSize.height }
 
     private var geometry: NotchWingGeometry {
         NotchWingGeometry.capsule(width: capsuleWidth, metrics: metrics)

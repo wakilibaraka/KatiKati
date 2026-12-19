@@ -237,7 +237,7 @@ struct NotchIslandView: View {
                 tokens: DockThemeStyleTokens.resolve(style: dockStyle, appearance: .dark)
             )
             Color.clear.overlay(alignment: .top) {
-                IslandSurfaceView(driver: bridge.driver, registry: bridge.registry, themeResolution: resolution, plate: followDockTheme && activeDockThemeStyle.tintsPlate ? nil : fixedLightInkPlate) {
+                IslandSurfaceView(driver: bridge.driver, registry: bridge.registry, themeResolution: resolution, plate: followDockTheme && activeDockThemeStyle.tintsPlate ? nil : fixedLightInkPlate, restModel: model, restMetrics: metrics) {
                     bentoSuiteView
                 }
             }

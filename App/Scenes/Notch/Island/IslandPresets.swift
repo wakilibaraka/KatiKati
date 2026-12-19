@@ -1347,6 +1347,14 @@ struct LiquidNotchShellView: View {
     @State private var showTray = false
     @StateObject private var agentHub = LiquidAgentHub.shared
     @StateObject private var sportsFeed = LiquidSportsFeed.shared
+    // NR-3a2: resting wings — observe the sources that build the wing claims.
+    @ObservedObject private var restingFeed = NotchRestFeed.shared
+    @ObservedObject private var restingAgents = AgentUsageService.shared
+    @ObservedObject private var restingApprovals = ClaudeApprovalService.shared
+    @ObservedObject private var restingDownloads = DownloadManagerService.shared
+    @ObservedObject private var restingSmartHome = SmartHomeStore.shared
+    @ObservedObject private var restingTimer = ProductivityServices.shared.timer
+    @ObservedObject private var restingFocus = ProductivityServices.shared.focus
     @AppStorage(LiquidHookInstaller.enabledKey) private var agentHooksEnabled = true
     @AppStorage(LiquidExtrasKeys.sportsEnabled) private var sportsEnabled = false
     @AppStorage(LiquidExtrasKeys.notificationsEnabled) private var notificationsEnabled = true
@@ -1362,10 +1370,25 @@ struct LiquidNotchShellView: View {
     private var mode: LiquidPresentationMode {
         if model.isExpanded { return .card }
         if hasHUD { return .hud }
-        if isPeekingEars && hasMusic { return .peek }
-        if (hasAgents || hasSports) && (feed.activity.kind != .clock || hasMusic) { return .duo }
-        if feed.activity.kind != .clock || hasMusic || hasAgents || hasSports || hasNotice { return .compact }
+        if restingHasContent { return (isPeekingEars && hasMusic) ? .peek : .compact }
         return .idle
+    }
+
+    /// NR-3a2: Liquid's closed capsule is `notchHalfWidth + 58` per side (notched) or 74 + 58 (notchless).
+    private var restingGeometry: NotchWingGeometry {
+        metrics.hasHardwareNotch
+            ? .notched(earWidth: 58, cameraKeepoutWidth: metrics.closedSize.width)
+            : .notchless(capsuleWidth: 264, centerGap: 16)
+    }
+
+    private var restingPlan: NotchRestPlan {
+        NotchRestArbitrator.resolve(claims: restingFeed.anchorClaims + NotchRestClaims.current(), geometry: restingGeometry)
+    }
+
+    private var restingHasContent: Bool {
+        let plan = restingPlan
+        return plan.left.presentation != nil || plan.right.presentation != nil
+            || plan.left.shownOverflowBadge > 0 || plan.right.shownOverflowBadge > 0
     }
 
     private var cardSize: CGSize {
@@ -1379,7 +1402,7 @@ struct LiquidNotchShellView: View {
             notchHalfWidth: Double(metrics.closedSize.width) / 2,
             notchHeight: Double(metrics.closedSize.height),
             hasHardwareNotch: metrics.hasHardwareNotch,
-            earExtent: (feed.activity.kind != .clock || hasMusic || hasAgents) ? 58 : 0,
+            earExtent: restingHasContent ? 58 : 0,
             cardSize: cardSize
         )
         if let aura = albumAuraLab {
@@ -1439,28 +1462,26 @@ struct LiquidNotchShellView: View {
 
             if !model.isExpanded && hasHUD, let hud = model.activeHUDItem {
                 LiquidHUDView(hud: hud, width: targetState.mainHalfWidth * 2, height: targetState.mainHeight)
-            } else if !model.isExpanded && hasMusic {
-                compactEarsAndPeek
-            } else if !model.isExpanded && hasAgents {
-                agentEarsRow
-            } else if !model.isExpanded && hasActivity {
-                activityEarsRow
             } else if !model.isExpanded {
-                Color.clear
-                    .frame(width: max(targetState.mainHalfWidth * 2, 180), height: max(targetState.mainHeight, 32))
-                    .contentShape(Rectangle())
-                    .onTapGesture(count: 2) {
-                        showTray = true
-                        model.requestOpen()
-                    }
-                    .onTapGesture {
-                        showTray = false
-                        model.requestOpen()
-                    }
-            }
-
-            if !model.isExpanded && hasAgents && hasMusic {
-                agentDetachedBall
+                if restingHasContent {
+                    NotchRestWingsView(
+                        model: model, metrics: metrics,
+                        capsuleOverride: CGSize(width: targetState.mainHalfWidth * 2, height: targetState.mainHeight)
+                    )
+                    .frame(width: targetState.mainHalfWidth * 2, height: targetState.mainHeight)
+                } else {
+                    Color.clear
+                        .frame(width: max(targetState.mainHalfWidth * 2, 180), height: max(targetState.mainHeight, 32))
+                        .contentShape(Rectangle())
+                        .onTapGesture(count: 2) {
+                            showTray = true
+                            model.requestOpen()
+                        }
+                        .onTapGesture {
+                            showTray = false
+                            model.requestOpen()
+                        }
+                }
             }
 
             ZStack(alignment: .top) {
