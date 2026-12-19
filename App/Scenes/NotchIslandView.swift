@@ -292,7 +292,7 @@ struct NotchIslandView: View {
             }
             Group {
                 if !expanded {
-                    if isRestingClockContent {
+                    if isRestingWingContent {
                         NotchRestWingsView(model: model, metrics: metrics).transition(Self.closedFade)
                     } else {
                         closedContent(activity).padding(.horizontal, 14).transition(Self.closedFade)
@@ -369,10 +369,10 @@ struct NotchIslandView: View {
         model.skin.usesAdaptiveDashboard && !metrics.hasHardwareNotch && !wideBar
     }
 
-    /// NR-2: the resting default state (no event, HUD, meeting, music or wide bar) draws the two wings.
-    private var isRestingClockContent: Bool {
-        model.activeHUDItem == nil && !wideBar && detectedMeetingPlatform == nil
-            && feed.activity.kind == .clock && restContent != NotchRestContent.nothing.rawValue
+    /// NR-2/NR-3a: the resting state draws the two arbitrated wings (no HUD, wide bar or explicit off).
+    /// Meeting, music, AI, downloads, smart home and timers now become wing claims instead of taking over.
+    private var isRestingWingContent: Bool {
+        model.activeHUDItem == nil && !wideBar && restContent != NotchRestContent.nothing.rawValue
     }
 
     private func closedContent(_ activity: LiveActivity) -> some View {

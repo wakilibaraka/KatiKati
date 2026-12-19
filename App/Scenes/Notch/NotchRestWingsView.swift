@@ -9,6 +9,14 @@ struct NotchRestWingsView: View {
     @ObservedObject var model: NotchModel
     let metrics: NotchMetrics
     @ObservedObject private var feed = NotchRestFeed.shared
+    // NR-3a: observe the activity sources so exclusivity/priority claims refresh on their events.
+    @ObservedObject private var live = LiveActivityFeed.shared
+    @ObservedObject private var agents = AgentUsageService.shared
+    @ObservedObject private var approvals = ClaudeApprovalService.shared
+    @ObservedObject private var downloads = DownloadManagerService.shared
+    @ObservedObject private var smartHome = SmartHomeStore.shared
+    @ObservedObject private var timer = ProductivityServices.shared.timer
+    @ObservedObject private var focus = ProductivityServices.shared.focus
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var capsuleWidth: CGFloat { max(model.closedSize.width, metrics.closedSize.width) }
@@ -19,7 +27,7 @@ struct NotchRestWingsView: View {
     }
 
     private var plan: NotchRestPlan {
-        NotchRestArbitrator.resolve(claims: feed.anchorClaims, geometry: geometry)
+        NotchRestArbitrator.resolve(claims: feed.anchorClaims + NotchRestClaims.current(), geometry: geometry)
     }
 
     var body: some View {
