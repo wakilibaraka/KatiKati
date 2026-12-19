@@ -29,6 +29,10 @@ final class NotchPanelController: LiveEventSink {
     // Hover intent: a pure state machine fed from mouse monitors (see `NotchHoverMachine`). The window is
     // never resized by hover itself, so there is no resize → tracking-area → hover feedback loop.
     private var hover = NotchHoverMachine()
+    /// NR-2: dwell/click routing for the resting wings (pure state machine, fed from the same hover poll).
+    private var restingHover = NotchWingHoverResolver()
+    private var restingDwellWork: DispatchWorkItem?
+    private var restingDwellDeadline: Date?
     private var gesture = NotchGestureSupport()
     /// 60 Hz poll of `NSEvent.mouseLocation`, alive only while the pointer is near the notch or the
     /// notch is open (the `StripPointerTracker` pattern). Resident global mouse monitors are banned by
@@ -107,6 +111,7 @@ final class NotchPanelController: LiveEventSink {
         model.openSettings = { [weak self] in self?.onOpenSettings() }
         model.requestOpen = { [weak self] in self?.openByClick() }
         model.requestShelf = { [weak self] in self?.openPage(.shelf) }
+        model.openRestZone = { [weak self] zone in self?.openRestZone(zone) }
         model.stageDraggedItems = { [weak self] in self?.stageDrop(NSPasteboard(name: .drag)) ?? false }
         syncModelSizes()
         syncDynamicIslandConfiguration()
@@ -296,6 +301,9 @@ final class NotchPanelController: LiveEventSink {
         islandBridge.stop()
         trackPill.hide(animated: false)
         batteryPill.hide(animated: false)
+        restingHover.reset()
+        cancelRestingDwell()
+        model.restHighlightedWing = nil
         if holdsDevicesFeed {
             DockDevicesFeed.shared.release()
             holdsDevicesFeed = false
@@ -461,6 +469,29 @@ final class NotchPanelController: LiveEventSink {
         hover.closeDelay = NotchBehavior.closeDelay()
         // Click mode: hovering never opens it (a click does, via `openByClick`); an open panel still closes on leave.
         let opensOnHover = NotchOpenMode.current() == .hover
+        // NR-2: the resting wings own hover while closed. Option A leaves the existing hover machine alone;
+        // Option B holds Home while a wing dwells (300 ms), highlights that wing, and deep-links on completion.
+        var hoverTrigger = inTrigger
+        restingHover.behavior = NotchWingHoverBehavior.current()
+        if opensOnHover, !hover.isOpen, usesRestingWingHover {
+            let focus = restingFocus(cursor: cursor, in: closed)
+            if restingHover.behavior == .dwellToWing {
+                if case .wing = focus { hoverTrigger = false }
+                if let zone = restingHover.hoverZone(focus: focus, now: now.timeIntervalSinceReferenceDate), zone != .center {
+                    openRestZone(zone)
+                    return
+                }
+                syncRestingHighlight()
+                scheduleRestingDwell()
+            } else {
+                restingHover.reset()
+                syncRestingHighlight()
+            }
+        } else {
+            restingHover.reset()
+            cancelRestingDwell()
+            syncRestingHighlight()
+        }
         let inKeepOpen = NotchHoverZones.keepOpen(openFrame: open).contains(cursor)
         // A drag that began inside the open panel (volume slider) keeps it open even if the cursor leaves.
         let dragging = hover.isOpen && NSEvent.pressedMouseButtons & 1 != 0
@@ -468,11 +499,71 @@ final class NotchPanelController: LiveEventSink {
         // `DOCK_NOTCH_STAY_OPEN=1` pins the panel so an expanded state can be captured live.
         let pinned = dragging || model.event != nil || model.isDropTargeted
             || aidPinnedOpen || DebugSwitch.notchStayOpen.isEnabled()
-        hover.update(inTrigger: inTrigger && opensOnHover, inKeepOpen: inKeepOpen, pinned: pinned, now: now)
+        hover.update(inTrigger: hoverTrigger && opensOnHover, inKeepOpen: inKeepOpen, pinned: pinned, now: now)
         if hover.isOpen != wasOpen { applyOpenState() }
         // Poll only while it matters: pointer near the notch, open, or a dwell/grace timer pending.
-        if !hover.isOpen, !inTrigger, hover.nextDeadline == nil { stopHoverPolling() }
+        if !hover.isOpen, !hoverTrigger, hover.nextDeadline == nil, restingHover.pendingWing == nil { stopHoverPolling() }
         scheduleTick()
+    }
+
+    // MARK: NR-2 resting wing hover/click routing
+
+    /// Only the legacy capsule draws the resting wings in NR-2; other skins keep their own hover path.
+    private var usesRestingWingHover: Bool { skin.renderRoute == .legacy && !isWide }
+
+    private func restingFocus(cursor: CGPoint, in closed: CGRect) -> NotchWingHoverResolver.Focus {
+        let zone = NotchRestHitZones.zone(
+            for: cursor, in: closed, hasHardwareNotch: metrics.hasHardwareNotch,
+            cameraKeepoutWidth: metrics.cameraKeepoutBox.width
+        )
+        switch zone {
+        case .left: return .wing(.left)
+        case .right: return .wing(.right)
+        case .center: return .center
+        case nil: return .none
+        }
+    }
+
+    private func syncRestingHighlight() {
+        let next = restingHover.highlightedWing
+        if model.restHighlightedWing != next { model.restHighlightedWing = next }
+    }
+
+    private func scheduleRestingDwell() {
+        guard restingHover.pendingWing != nil, let since = restingHover.pendingSince else {
+            cancelRestingDwell()
+            return
+        }
+        let deadline = Date(timeIntervalSinceReferenceDate: since + restingHover.dwell)
+        if restingDwellWork != nil, let scheduled = restingDwellDeadline, abs(scheduled.timeIntervalSince(deadline)) < 0.02 { return }
+        cancelRestingDwell()
+        let work = DispatchWorkItem { [weak self] in
+            self?.restingDwellWork = nil
+            self?.restingDwellDeadline = nil
+            self?.evaluateHover()
+        }
+        restingDwellWork = work
+        restingDwellDeadline = deadline
+        DispatchQueue.main.asyncAfter(deadline: .now() + max(0.01, deadline.timeIntervalSinceNow + 0.005), execute: work)
+    }
+
+    private func cancelRestingDwell() {
+        restingDwellWork?.cancel(); restingDwellWork = nil; restingDwellDeadline = nil
+    }
+
+    /// Click (any zone) or a completed hover dwell: route to the zone's destination.
+    private func openRestZone(_ zone: NotchRestZone) {
+        guard panel != nil, allowsDashboard else { return }
+        restingHover.reset()
+        cancelRestingDwell()
+        syncRestingHighlight()
+        let width = max(model.closedSize.width, metrics.closedSize.width)
+        let geometry = NotchWingGeometry.capsule(width: width, metrics: metrics)
+        let plan = NotchRestArbitrator.resolve(claims: NotchRestFeed.shared.anchorClaims, geometry: geometry)
+        switch plan.destination(for: zone) {
+        case .notchPage(let page): openPage(page)
+        case .sideDeck(let tab): AppDelegate.shared?.showSideDeck(tab)
+        }
     }
 
     /// Wake the machine at its next deadline even if the cursor stops moving (dwell to open / grace to close).

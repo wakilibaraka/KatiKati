@@ -131,6 +131,34 @@ final class NotchRestArbitratorTests: XCTestCase {
         XCTAssertNotEqual(plan.wingBudget, NotchWingGeometry.notched(earWidth: 64, cameraKeepoutWidth: 183).wingBudget)
     }
 
+    func testHitZonesSplitWingsAroundTheCutoutAndKeepCenterForHome() {
+        // Notched: cut-out centered, left and right wings either side.
+        let capsule = CGRect(x: 100, y: 900, width: 311, height: 32)
+        XCTAssertEqual(NotchRestHitZones.zone(for: CGPoint(x: 120, y: 916), in: capsule, hasHardwareNotch: true, cameraKeepoutWidth: 183), .left)
+        XCTAssertEqual(NotchRestHitZones.zone(for: CGPoint(x: 390, y: 916), in: capsule, hasHardwareNotch: true, cameraKeepoutWidth: 183), .right)
+        XCTAssertEqual(NotchRestHitZones.zone(for: CGPoint(x: 255, y: 916), in: capsule, hasHardwareNotch: true, cameraKeepoutWidth: 183), .center)
+        XCTAssertNil(NotchRestHitZones.zone(for: CGPoint(x: 50, y: 916), in: capsule, hasHardwareNotch: true, cameraKeepoutWidth: 183))
+
+        // Notchless external display: small center target so Home still has a zone.
+        let flat = CGRect(x: 0, y: 1000, width: 420, height: 28)
+        XCTAssertEqual(NotchRestHitZones.zone(for: CGPoint(x: 60, y: 1014), in: flat, hasHardwareNotch: false, cameraKeepoutWidth: 0), .left)
+        XCTAssertEqual(NotchRestHitZones.zone(for: CGPoint(x: 360, y: 1014), in: flat, hasHardwareNotch: false, cameraKeepoutWidth: 0), .right)
+        XCTAssertEqual(NotchRestHitZones.zone(for: CGPoint(x: 210, y: 1014), in: flat, hasHardwareNotch: false, cameraKeepoutWidth: 0), .center)
+        XCTAssertEqual(NotchRestHitZones.centerWidth(capsuleWidth: 420, hasHardwareNotch: false, cameraKeepoutWidth: 0), 64, accuracy: 0.01)
+    }
+
+    func testCapsuleGeometryUsesNotchedOrNotchlessRules() {
+        let notched = NotchMetrics(closedSize: CGSize(width: 185, height: 32), hasHardwareNotch: true,
+                                   cameraKeepoutBox: CGRect(x: 0, y: 0, width: 183, height: 32))
+        let g = NotchWingGeometry.capsule(width: 311, metrics: notched)
+        XCTAssertTrue(g.hasHardwareNotch)
+        XCTAssertEqual(g.wingBudget, 56, accuracy: 0.01)
+        let flat = NotchMetrics(closedSize: CGSize(width: 185, height: 24), hasHardwareNotch: false)
+        let fg = NotchWingGeometry.capsule(width: 420, metrics: flat)
+        XCTAssertFalse(fg.hasHardwareNotch)
+        XCTAssertEqual(fg.wingBudget, 194, accuracy: 0.01)
+    }
+
     func testDegenerateGeometryNeverCrashesOrOverflows() {
         let geometry = NotchWingGeometry(totalWidth: -50, centerGapWidth: .nan, hasHardwareNotch: false)
         let plan = NotchRestArbitrator.resolve(claims: [storage, battery], geometry: geometry)

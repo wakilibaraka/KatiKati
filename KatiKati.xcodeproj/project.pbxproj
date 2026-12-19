@@ -493,6 +493,7 @@
 		7B5A00000000000000000022 /* NotchRestAnchors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5A00000000000000000011 /* NotchRestAnchors.swift */; };
 		7B5A00000000000000000023 /* NotchRestFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5A00000000000000000013 /* NotchRestFeed.swift */; };
 		7B5A00000000000000000024 /* NotchRestAnchorsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5A00000000000000000012 /* NotchRestAnchorsTests.swift */; };
+		7B5A00000000000000000025 /* NotchRestWingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5A00000000000000000014 /* NotchRestWingsView.swift */; };
 		7B5000000000000000000262 /* RecentlyClosedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000261 /* RecentlyClosedStore.swift */; };
 		7B5000000000000000000252 /* RecentlyClosedListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000251 /* RecentlyClosedListTests.swift */; };
 		7B5000000000000000000242 /* RecentlyClosedList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000241 /* RecentlyClosedList.swift */; };
@@ -2107,6 +2108,7 @@
 		7B5A00000000000000000011 /* NotchRestAnchors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchRestAnchors.swift; path = Core/Support/NotchRestAnchors.swift; sourceTree = SOURCE_ROOT; };
 		7B5A00000000000000000012 /* NotchRestAnchorsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchRestAnchorsTests.swift; path = Tests/Unit/NotchRestAnchorsTests.swift; sourceTree = SOURCE_ROOT; };
 		7B5A00000000000000000013 /* NotchRestFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchRestFeed.swift; path = App/Composition/NotchRestFeed.swift; sourceTree = SOURCE_ROOT; };
+		7B5A00000000000000000014 /* NotchRestWingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchRestWingsView.swift; path = App/Scenes/Notch/NotchRestWingsView.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000261 /* RecentlyClosedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RecentlyClosedStore.swift; path = App/Composition/RecentlyClosedStore.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000251 /* RecentlyClosedListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RecentlyClosedListTests.swift; path = Tests/Unit/RecentlyClosedListTests.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000241 /* RecentlyClosedList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RecentlyClosedList.swift; path = Core/Support/RecentlyClosedList.swift; sourceTree = SOURCE_ROOT; };
@@ -4520,6 +4522,7 @@
 				7B5A00000000000000000001 /* NotchRestArbitrator.swift in Sources */,
 				7B5A00000000000000000021 /* NotchRestAnchors.swift in Sources */,
 				7B5A00000000000000000023 /* NotchRestFeed.swift in Sources */,
+				7B5A00000000000000000025 /* NotchRestWingsView.swift in Sources */,
 				7B500000000000000000010A /* NowPlayingProgress.swift in Sources */,
 				7C5000000000000000A002 /* ArtworkAccent.swift in Sources */,
 				7C5000000000000000A012 /* NowPlayingTapPolicy.swift in Sources */,

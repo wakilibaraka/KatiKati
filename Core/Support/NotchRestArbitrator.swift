@@ -76,6 +76,10 @@ enum NotchWingHoverBehavior: String, CaseIterable, Sendable {
     /// Option B (default): hover on a wing waits `dwell` seconds before deep-linking; center opens Home at once.
     case dwellToWing
     static let defaultsKey = "com.katikati.notch.wingHover"
+
+    static func current(_ d: UserDefaults = .standard) -> NotchWingHoverBehavior {
+        NotchWingHoverBehavior(rawValue: d.string(forKey: defaultsKey) ?? "") ?? .dwellToWing
+    }
 }
 
 struct NotchWingPreferences: Equatable, Sendable {
@@ -137,6 +141,38 @@ struct NotchWingGeometry: Equatable, Sendable {
     /// Notchless external display: no cut-out; left and right wings sit side by side inside the capsule.
     static func notchless(capsuleWidth: CGFloat, centerGap: CGFloat = 0) -> NotchWingGeometry {
         NotchWingGeometry(totalWidth: capsuleWidth, centerGapWidth: centerGap, hasHardwareNotch: false)
+    }
+
+    /// Geometry for the capsule actually drawn on screen (`width` = closed capsule width). Notchless capsules
+    /// keep a small center target so the cut-out Home zone still exists.
+    static func capsule(width: CGFloat, metrics: NotchMetrics) -> NotchWingGeometry {
+        let safeWidth = width.isFinite ? max(0, width) : 0
+        if metrics.hasHardwareNotch, !metrics.cameraKeepoutBox.isEmpty {
+            let cutout = min(safeWidth, metrics.cameraKeepoutBox.width)
+            return .notched(earWidth: max(0, (safeWidth - cutout) / 2), cameraKeepoutWidth: cutout)
+        }
+        return .notchless(capsuleWidth: safeWidth, centerGap: 16)
+    }
+}
+
+/// Pure hit zones for the resting capsule (same coordinate space as the point: AppKit).
+enum NotchRestHitZones {
+    /// Center width: the camera cut-out when present, else a small center target for Home.
+    static func centerWidth(capsuleWidth: CGFloat, hasHardwareNotch: Bool, cameraKeepoutWidth: CGFloat) -> CGFloat {
+        let width = capsuleWidth.isFinite ? max(0, capsuleWidth) : 0
+        if hasHardwareNotch, cameraKeepoutWidth.isFinite, cameraKeepoutWidth > 0 {
+            return min(width, cameraKeepoutWidth)
+        }
+        return min(width, min(64, width * 0.3))
+    }
+
+    static func zone(for point: CGPoint, in capsule: CGRect, hasHardwareNotch: Bool, cameraKeepoutWidth: CGFloat) -> NotchRestZone? {
+        guard capsule.width > 0, capsule.height > 0, capsule.contains(point) else { return nil }
+        let half = centerWidth(capsuleWidth: capsule.width, hasHardwareNotch: hasHardwareNotch,
+                               cameraKeepoutWidth: cameraKeepoutWidth) / 2
+        if point.x < capsule.midX - half { return .left }
+        if point.x > capsule.midX + half { return .right }
+        return .center
     }
 }
 

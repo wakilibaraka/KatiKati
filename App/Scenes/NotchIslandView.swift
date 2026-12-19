@@ -49,6 +49,8 @@ final class NotchModel: ObservableObject {
     /// Slice DN-1/DN-2: Priority-ordered queue for transient hardware HUDs and live activities.
     @Published var activityQueue = NotchActivityQueue(maxItems: 8)
     @Published var isDropTargeted = false
+    /// NR-2: the wing under the 300 ms hover dwell (subtle highlight while waiting).
+    @Published var restHighlightedWing: NotchWing?
     weak var shelfStore: ShelfStore?
     var activeHUDItem: NotchActivityItem? {
         activityQueue.items.first { $0.level != nil || $0.id.hasPrefix("clipboard|") || $0.id.hasPrefix("clipboardPaste|") }
@@ -64,6 +66,7 @@ final class NotchModel: ObservableObject {
     /// Set by the controller: open the notch now (the click-to-open mode).
     var requestOpen: () -> Void = {}
     var requestShelf: () -> Void = {}
+    var openRestZone: (NotchRestZone) -> Void = { _ in }
     var stageDraggedItems: () -> Bool = { false }
 
     func stepPage(forward: Bool) {
@@ -289,7 +292,11 @@ struct NotchIslandView: View {
             }
             Group {
                 if !expanded {
-                    closedContent(activity).padding(.horizontal, 14).transition(Self.closedFade)
+                    if isRestingClockContent {
+                        NotchRestWingsView(model: model, metrics: metrics).transition(Self.closedFade)
+                    } else {
+                        closedContent(activity).padding(.horizontal, 14).transition(Self.closedFade)
+                    }
                 } else if model.event == nil {
                     if environment.preset == .compact || model.skin.usesAdaptiveDashboard {
                         NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true,
@@ -360,6 +367,12 @@ struct NotchIslandView: View {
 
     private var compactExternalPill: Bool {
         model.skin.usesAdaptiveDashboard && !metrics.hasHardwareNotch && !wideBar
+    }
+
+    /// NR-2: the resting default state (no event, HUD, meeting, music or wide bar) draws the two wings.
+    private var isRestingClockContent: Bool {
+        model.activeHUDItem == nil && !wideBar && detectedMeetingPlatform == nil
+            && feed.activity.kind == .clock && restContent != NotchRestContent.nothing.rawValue
     }
 
     private func closedContent(_ activity: LiveActivity) -> some View {
