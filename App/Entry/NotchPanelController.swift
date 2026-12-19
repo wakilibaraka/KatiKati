@@ -265,7 +265,7 @@ final class NotchPanelController: LiveEventSink {
     }
 
     private func handleAIUsageLimits(_ limits: [AgentProvider: AgentLimits]) {
-        guard panel != nil, allowsDashboard,
+        guard let panel, allowsDashboard,
               UserDefaults.standard.object(forKey: "com.katikati.notch.aiUsageAlerts") as? Bool ?? true else {
             return
         }
@@ -278,18 +278,18 @@ final class NotchPanelController: LiveEventSink {
                 }
             }
         } else {
-            let now = Date()
-            let item = NotchActivityItem(
-                id: "ai.usage.\(top.provider.rawValue)",
-                priority: top.severity == .critical ? .critical : .notification,
-                title: "\(top.provider.displayName) \(top.usedPercent)%",
-                subtitle: top.severity == .critical ? String(localized: "Quota Critical") : String(localized: "Session Quota"),
-                icon: top.provider.symbol,
-                timeout: 4.5,
-                level: Double(top.usedPercent) / 100.0,
-                createdAt: now
+            let anchor = targetScreen().map { windowFrame(on: $0, expanded: false) } ?? panel.frame
+            RestingToastPresenter.shared.show(
+                RestingToastContent(
+                    symbol: top.provider.symbol,
+                    title: "\(top.provider.displayName) \(top.usedPercent)%",
+                    detail: top.severity == .critical ? String(localized: "Quota Critical") : String(localized: "Session Quota"),
+                    level: Double(top.usedPercent) / 100.0
+                ),
+                below: anchor,
+                displayID: displayID,
+                duration: 4.5
             )
-            model.activityQueue.enqueue(item, now: now)
         }
     }
 
@@ -301,6 +301,7 @@ final class NotchPanelController: LiveEventSink {
         islandBridge.stop()
         trackPill.hide(animated: false)
         batteryPill.hide(animated: false)
+        RestingToastPresenter.shared.hide(animated: false)
         restingHover.reset()
         cancelRestingDwell()
         model.restHighlightedWing = nil
@@ -349,33 +350,36 @@ final class NotchPanelController: LiveEventSink {
             return
         }
         let presentation = LiveEventPresentation(event)
-        let now = Date()
+        // NR-4b: every notification, clipboard toast and alert uses the one measured below-notch
+        // toast, so the resting wings stay intact and long localized copy never clips.
         let isClipboard: Bool
         switch event {
         case .clipboardCopied, .clipboardPasted: isClipboard = true
         default: isClipboard = false
         }
-        let itemID = isClipboard ? event.dedupeKey : "event.\(presentation.symbol)"
-        model.activityQueue.enqueue(
-            NotchActivityItem(
-                id: itemID,
-                priority: .notification,
-                title: presentation.headline,
-                subtitle: presentation.detail,
-                icon: presentation.symbol,
-                timeout: NotchMotionSpec.eventLifetime,
-                createdAt: now
-            ),
-            now: now
-        )
-        syncWindow()
-        scheduleHUDExpiration()
-        let anchor = targetScreen().map { windowFrame(on: $0, expanded: false) } ?? panel.frame
-        trackPill.show(below: model.isExpanded ? panel.frame : anchor) { pill in
-            AnyView(NotchEventPillView(model: pill, event: presentation) { [weak self] in
-                self?.openDetails(for: event)
-            })
+        let clipboardItem = isClipboard ? ProductivityServices.shared.clipboard.history.displayOrder.first : nil
+        let actionTitle: String?
+        if isClipboard {
+            actionTitle = clipboardItem == nil ? nil : String(localized: "Paste Plain")
+        } else {
+            actionTitle = String(localized: "Open Details")
         }
+        let action: (() -> Void)? = actionTitle == nil ? nil : { [weak self] in
+            if let clipboardItem {
+                ProductivityServices.shared.clipboard.pastePlain(clipboardItem)
+            } else {
+                self?.openDetails(for: event)
+            }
+        }
+        let anchor = targetScreen().map { windowFrame(on: $0, expanded: false) } ?? panel.frame
+        RestingToastPresenter.shared.show(
+            RestingToastContent(symbol: presentation.symbol, title: presentation.headline,
+                                detail: presentation.detail, actionTitle: actionTitle),
+            below: model.isExpanded ? panel.frame : anchor,
+            displayID: displayID,
+            duration: NotchMotionSpec.eventLifetime,
+            action: action
+        )
     }
 
     private func openDetails(for event: LiveEvent) {
@@ -933,36 +937,17 @@ final class NotchPanelController: LiveEventSink {
     }
 
     private func showHardwareHUD(id: String, icon: String, title: String, level: Double) {
-        guard panel != nil else { return }
-        if skin.usesIslandSurfaceEngine {
-            let onScrub: ((Double) -> Void)?
-            switch id {
-            case "hud.volume":
-                onScrub = { [weak self] next in _ = self?.statusService.setVolume(Float(next)) }
-            case "hud.brightness":
-                onScrub = { [weak self] next in
-                    guard let self, let screen = self.targetScreen() else { return }
-                    DisplayBrightness.shared.set(next, for: screen)
-                }
-            default:
-                onScrub = nil
-            }
-            islandBridge.showHardwareHUD(id: id, icon: icon, title: title, level: level, onScrub: onScrub)
-            return
-        }
-        let now = Date()
-        let item = NotchActivityItem(
-            id: id,
-            priority: .systemInfo,
-            title: title,
-            icon: icon,
-            timeout: 1.5,
-            level: level,
-            createdAt: now
+        guard let panel else { return }
+        // NR-4b: Volume/Brightness/Keyboard HUDs draw on the shared below-notch toast surface in
+        // every shell, never inside the resting wings.
+        let showsPercentage = UserDefaults.standard.object(forKey: NotchHUDPresentation.showPercentageKey) as? Bool ?? true
+        let anchor = targetScreen().map { windowFrame(on: $0, expanded: false) } ?? panel.frame
+        RestingToastPresenter.shared.show(
+            RestingToastContent(symbol: icon, title: title, level: level, showsPercentage: showsPercentage),
+            below: anchor,
+            displayID: displayID,
+            duration: 1.5
         )
-        model.activityQueue.enqueue(item, now: now)
-        syncWindow()
-        scheduleHUDExpiration()
     }
 
     private func scheduleHUDExpiration() {
@@ -1021,6 +1006,7 @@ final class NotchPanelController: LiveEventSink {
             if model.isSurfaceVisible { model.isSurfaceVisible = false }
             trackPill.hide(animated: false)
             batteryPill.hide(animated: false)
+            RestingToastPresenter.shared.hide(animated: false)
         } else {
             syncWindow(immediate: true)
         }

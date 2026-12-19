@@ -109,7 +109,6 @@ struct NotchIslandView: View {
     @AppStorage(NotchOpenAnimation.defaultsKey) private var openAnimation = NotchOpenAnimation.boring.rawValue
     @AppStorage(NotchSizePreset.outlineKey) private var showOutline = false
     @AppStorage(NotchSizePreset.translucentKey) private var translucent = false
-    @AppStorage(NotchHUDPresentation.showPercentageKey) private var showHUDPercentage = true
     @AppStorage(NotchMusicGlow.defaultsKey) private var glowStyle = NotchMusicGlow.default.rawValue
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -372,13 +371,10 @@ struct NotchIslandView: View {
     /// NR-2/NR-3a: the resting state draws the two arbitrated wings (no HUD, wide bar or explicit off).
     /// Meeting, music, AI, downloads, smart home and timers now become wing claims instead of taking over.
     private var isRestingWingContent: Bool {
-        model.activeHUDItem == nil && !wideBar && restContent != NotchRestContent.nothing.rawValue
+        !wideBar && restContent != NotchRestContent.nothing.rawValue
     }
 
     private func closedContent(_ activity: LiveActivity) -> some View {
-        if let hud = model.activeHUDItem {
-            return AnyView(inlineHUDContent(hud))
-        }
         if wideBar { return AnyView(NotchWideBarView(width: model.closedSize.width, height: model.closedSize.height)) }
         if let platform = detectedMeetingPlatform {
             return AnyView(
@@ -418,102 +414,6 @@ struct NotchIslandView: View {
             )
         }
         return AnyView(activityContent(activity))
-    }
-
-    @ViewBuilder
-    private func inlineHUDContent(_ hud: NotchActivityItem) -> some View {
-        if hud.id.hasPrefix("clipboard|") || hud.id.hasPrefix("clipboardPaste|")
-            || hud.icon == "doc.on.clipboard" || hud.icon == "doc.on.clipboard.fill" || hud.icon == "link.badge.plus" {
-            clipboardToastContent(hud)
-        } else {
-            let level = hud.level ?? 0
-            let tint: Color = hud.id == "hud.brightness" ? .yellow : (hud.id == "hud.keyboard" ? .orange : (level <= 0 ? .secondary : .cyan))
-            HStack(spacing: 6) {
-                HStack(spacing: 4) {
-                    Image(systemName: hud.icon)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(tint)
-                    if !metrics.hasHardwareNotch {
-                        Text(verbatim: hud.title)
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.9))
-                            .lineLimit(1)
-                    }
-                }
-                .frame(width: metrics.hasHardwareNotch ? NotchGeometry.sneakSide - 14 : nil, alignment: .leading)
-
-                if !compactExternalPill {
-                    Spacer(minLength: metrics.hasHardwareNotch ? max(0, metrics.closedSize.width - 8) : 8)
-                }
-
-                HStack(spacing: 5) {
-                    GeometryReader { proxy in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.18))
-                            Capsule().fill(tint)
-                                .frame(width: max(4, proxy.size.width * level))
-                        }
-                    }
-                    .frame(width: 28, height: 4)
-                    if showHUDPercentage {
-                        Text(level, format: .percent.precision(.fractionLength(0)))
-                            .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
-                            .foregroundStyle(.white.opacity(0.85))
-                            .lineLimit(1)
-                    }
-                }
-                .frame(width: NotchGeometry.sneakSide - 6, alignment: .trailing)
-            }
-            .frame(maxHeight: metrics.closedSize.height)
-        }
-    }
-
-    private func clipboardToastContent(_ hud: NotchActivityItem) -> some View {
-        HStack(spacing: 6) {
-            HStack(spacing: 4) {
-                if let appIcon = NSWorkspace.shared.frontmostApplication?.icon {
-                    Image(nsImage: appIcon)
-                        .resizable()
-                        .frame(width: 15, height: 15)
-                        .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
-                } else {
-                    Image(systemName: hud.icon)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.cyan)
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: hud.title)
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.92))
-                        .lineLimit(1)
-                    if let glimpse = hud.subtitle, !glimpse.isEmpty {
-                        Text(verbatim: glimpse)
-                            .font(.system(size: 9, weight: .regular))
-                            .foregroundStyle(.white.opacity(0.68))
-                            .lineLimit(1)
-                    }
-                }
-            }
-            .frame(width: metrics.hasHardwareNotch ? NotchGeometry.sneakSide - 10 : nil, alignment: .leading)
-
-            Spacer(minLength: metrics.hasHardwareNotch ? max(0, metrics.closedSize.width - 8) : 8)
-
-            if let latest = ProductivityServices.shared.clipboard.history.displayOrder.first {
-                Button {
-                    ProductivityServices.shared.clipboard.pastePlain(latest)
-                } label: {
-                    Text("Paste Plain")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Capsule().fill(Color.white.opacity(0.18)))
-                }
-                .buttonStyle(.plain)
-                .frame(width: NotchGeometry.sneakSide - 8, alignment: .trailing)
-            }
-        }
-        .frame(maxHeight: metrics.closedSize.height)
     }
 
     private func activityContent(_ activity: LiveActivity) -> some View {

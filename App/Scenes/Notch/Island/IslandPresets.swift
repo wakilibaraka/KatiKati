@@ -1361,11 +1361,9 @@ struct LiquidNotchShellView: View {
     private var nowPlaying: NowPlayingState { feed.nowPlayingState }
     private var hasMusic: Bool { !(nowPlaying.title ?? "").isEmpty || feed.activity.kind == .music }
     private var hasSports: Bool { sportsEnabled && sportsFeed.liveScore != nil }
-    private var hasHUD: Bool { model.activeHUDItem != nil }
-
     private var mode: LiquidPresentationMode {
         if model.isExpanded { return .card }
-        if hasHUD { return .hud }
+        // NR-4b: HUDs and clipboard toasts live on the below-notch toast, never over the resting wings.
         if restingHasContent { return .compact }
         return .idle
     }
@@ -1455,9 +1453,7 @@ struct LiquidNotchShellView: View {
             )
             .allowsHitTesting(false)
 
-            if !model.isExpanded && hasHUD, let hud = model.activeHUDItem {
-                LiquidHUDView(hud: hud, width: targetState.mainHalfWidth * 2, height: targetState.mainHeight)
-            } else if !model.isExpanded {
+            if !model.isExpanded {
                 if restingHasContent {
                     NotchRestWingsView(
                         model: model, metrics: metrics,
