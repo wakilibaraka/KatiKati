@@ -270,10 +270,10 @@
     "semantic_hash": "8d81eb7722d8d11084c0de55a16e60e5"
   },
   "App/Composition/LiveEventCenter.swift": {
-    "mtime": 1795988620.5209932,
-    "seen": 1796236617.6516511,
-    "ast_hash": "94280109884c2a38fd94f233e5d842da",
-    "semantic_hash": "94280109884c2a38fd94f233e5d842da"
+    "mtime": 1797717547.284229,
+    "seen": 1797718583.053101,
+    "ast_hash": "9dd9c3b0d8d23c5a8bba8f2d9533ad50",
+    "semantic_hash": ""
   },
   "App/Composition/LiveEventPresentation.swift": {
     "mtime": 1795513664.483123,
@@ -534,9 +534,9 @@
     "semantic_hash": "2df84f954829fa620b6c623e814b102a"
   },
   "App/Entry/NotchPanelController.swift": {
-    "mtime": 1797714588.127517,
-    "seen": 1797714702.810208,
-    "ast_hash": "3deb4751aa86ada89c6b991c42d80b7a",
+    "mtime": 1797717654.5540493,
+    "seen": 1797718583.053279,
+    "ast_hash": "04ef37e6c5d703d85bc8dc4951dabf12",
     "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+ChipPanel.swift": {
@@ -624,9 +624,9 @@
     "semantic_hash": "db8d7fba4af55beca2278a7683b428b9"
   },
   "App/Entry/ShortcutToastPresenter.swift": {
-    "mtime": 1796202097.700745,
-    "seen": 1796236617.65186,
-    "ast_hash": "f35443ce51a8a11971694f6b56f35cad",
+    "mtime": 1797717503.1842506,
+    "seen": 1797718583.053306,
+    "ast_hash": "c0c6cf66d36f8a35df629fc4c1a8ec9a",
     "semantic_hash": ""
   },
   "App/Entry/StackPopupSnapshotProbe.swift": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/NotchIslandView.swift": {
-    "mtime": 1797713607.4209425,
-    "seen": 1797713807.540077,
-    "ast_hash": "ac584ae7a1c01c32de47334fcc27e718",
+    "mtime": 1797717576.1997476,
+    "seen": 1797718583.0536408,
+    "ast_hash": "68d491b483a9f69835b7392114345300",
     "semantic_hash": ""
   },
   "App/Scenes/NotchPreview.swift": {
@@ -7307,9 +7307,9 @@
     "semantic_hash": "db531b38b01dcda74054c5ec31be9333"
   },
   "App/Scenes/Notch/Island/IslandPresets.swift": {
-    "mtime": 1797714179.8582475,
-    "seen": 1797714348.513189,
-    "ast_hash": "8abf45bfe810196fa1ba2f28f5ce757f",
+    "mtime": 1797717576.7804732,
+    "seen": 1797718583.053587,
+    "ast_hash": "407ee88db0fd5e36e114c13d0d0e039c",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/Island/IslandPrimitives.swift": {
@@ -12110,6 +12110,30 @@
     "mtime": 1797713053.454865,
     "seen": 1797713472.347297,
     "ast_hash": "f85c51dff8afdbf1a64e17a6607e1ece",
+    "semantic_hash": ""
+  },
+  "App/Scenes/Notch/RestingToastPresenter.swift": {
+    "mtime": 1797717819.6095293,
+    "seen": 1797718583.053636,
+    "ast_hash": "39dd1b9de94bd9fdb105093b69323959",
+    "semantic_hash": ""
+  },
+  "App/Scenes/Notch/RestingToastView.swift": {
+    "mtime": 1797717424.5146656,
+    "seen": 1797718583.053639,
+    "ast_hash": "f66f2d64cfe9394de08fadcdf2b40991",
+    "semantic_hash": ""
+  },
+  "Core/Support/RestingToastLayout.swift": {
+    "mtime": 1797718298.4976447,
+    "seen": 1797718583.054529,
+    "ast_hash": "5593db1bfca780c2e33685df3bd5cb62",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/RestingToastLayoutTests.swift": {
+    "mtime": 1797718299.665658,
+    "seen": 1797718583.055396,
+    "ast_hash": "243e58412c9ffe416a5bc0fcebd84510",
     "semantic_hash": ""
   }
 }
