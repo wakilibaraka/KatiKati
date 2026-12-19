@@ -87,7 +87,7 @@ final class IslandSurfaceDriver: ObservableObject {
         )
         let initialMetrics = defaultTopology.islandMetrics(nonNotchBehavior: .compactPill, touchEnabled: false)
         let initialSnapshot = resolvedStore.snapshot
-        let initialScene = deriveIslandScene(initialSnapshot)
+        let initialScene = Self.restingScene(deriveIslandScene(initialSnapshot))
         let initialTarget = IslandChoreography.shapeTarget(
             kind: initialScene.presentation,
             measure: .empty,
@@ -186,10 +186,23 @@ final class IslandSurfaceDriver: ObservableObject {
         return reduceMotion ? .reduced : .spring
     }
 
+    /// NR-3a gap fix: the closed Island shell never splits into a detached bubble; two activities share the
+    /// resting wings. The snapshot keeps its activities so expanded pages still list them.
+    static func restingScene(_ scene: IslandScene) -> IslandScene {
+        guard scene.presentation == .minimal else { return scene }
+        return IslandScene(
+            presentation: .compact,
+            contentKey: "wings:\(scene.contentKey)",
+            label: scene.label,
+            primary: scene.primary,
+            detached: scene.detached
+        )
+    }
+
     private func handleStoreSnapshot(_ nextSnapshot: IslandSnapshot) {
         let prevSnapshot = snapshot
         snapshot = nextSnapshot
-        let nextScene = deriveIslandScene(nextSnapshot)
+        let nextScene = Self.restingScene(deriveIslandScene(nextSnapshot))
         scene = nextScene
         let t = nextSnapshot.changedAtMs / 1000.0
 

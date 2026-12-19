@@ -179,19 +179,12 @@ struct IslandSurfaceView<SuiteContent: View>: View {
                     .frame(width: max(0, frame.pill.width), height: max(0, frame.pill.height))
                     .position(x: frame.pill.x + frame.pill.width / 2, y: frame.pill.y + frame.pill.height / 2 + pullOffset * 0.35)
                     .clipShape(Path(frame.clipPath))
-            } else if isSplit, let primary = scene.primary, let detached = scene.detached {
-                let primaryViews = registry.views(for: primary)
-                let detachedViews = registry.views(for: detached)
-                splitAttachedLayer(views: primaryViews, box: frame.pill)
+            } else if isSplit {
+                // NR-3a gap fix: split/minimal is no longer a detached-bubble takeover; the pill draws the wing plan.
+                restingWingsLayer(box: frame.pill)
                     .frame(width: max(0, frame.pill.width), height: max(0, frame.pill.height))
                     .position(x: frame.pill.x + frame.pill.width / 2, y: frame.pill.y + frame.pill.height / 2 + pullOffset * 0.35)
                     .clipShape(Path(frame.clipPath))
-
-                splitDetachedLayer(views: detachedViews, bubble: frame.bubble)
-                    .frame(width: max(0, frame.bubble.width), height: max(0, frame.bubble.height))
-                    .position(x: frame.bubble.x + frame.bubble.width / 2, y: frame.bubble.y + frame.bubble.height / 2 + pullOffset * 0.35)
-                    .clipShape(Path(frame.bubbleClipPath))
-                    .gesture(bubbleInteractionGesture)
             } else if scene.presentation == .idle, driver.isWideBar {
                 NotchWideBarView(width: max(0, frame.pill.width), height: max(0, frame.pill.height))
                     .position(x: frame.pill.x + frame.pill.width / 2, y: frame.pill.y + frame.pill.height / 2 + pullOffset * 0.35)

@@ -1336,7 +1336,6 @@ struct LiquidNotchShellView: View {
     let metrics: NotchMetrics
     var plate: ResolvedNotchSurface? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isPeekingEars = false
     @State private var showLyrics = false
     @State private var lyricsCache: [String: LiquidLyrics] = [:]
     @State private var lyricsMissKeys: Set<String> = []
@@ -1361,24 +1360,20 @@ struct LiquidNotchShellView: View {
 
     private var nowPlaying: NowPlayingState { feed.nowPlayingState }
     private var hasMusic: Bool { !(nowPlaying.title ?? "").isEmpty || feed.activity.kind == .music }
-    private var hasAgents: Bool { agentHooksEnabled && !agentHub.sessions.isEmpty }
     private var hasSports: Bool { sportsEnabled && sportsFeed.liveScore != nil }
-    private var hasNotice: Bool { notificationsEnabled && model.event != nil }
     private var hasHUD: Bool { model.activeHUDItem != nil }
-    private var hasActivity: Bool { feed.activity.kind != .clock && feed.activity.kind != .music }
 
     private var mode: LiquidPresentationMode {
         if model.isExpanded { return .card }
         if hasHUD { return .hud }
-        if restingHasContent { return (isPeekingEars && hasMusic) ? .peek : .compact }
+        if restingHasContent { return .compact }
         return .idle
     }
 
     /// NR-3a2: Liquid's closed capsule is `notchHalfWidth + 58` per side (notched) or 74 + 58 (notchless).
     private var restingGeometry: NotchWingGeometry {
-        metrics.hasHardwareNotch
-            ? .notched(earWidth: 58, cameraKeepoutWidth: metrics.closedSize.width)
-            : .notchless(capsuleWidth: 264, centerGap: 16)
+        let width = (metrics.hasHardwareNotch ? metrics.closedSize.width : 148) + 116
+        return .capsule(width: width, metrics: metrics)
     }
 
     private var restingPlan: NotchRestPlan {
@@ -1528,97 +1523,6 @@ struct LiquidNotchShellView: View {
             cachedArtworkImage = decoded.cgImage.map { NSImage(cgImage: $0, size: decoded.size) }
             cachedAlbumAuraLab = decoded.auraLab
         }
-    }
-
-    private var activityEarsRow: some View {
-        let earWidth = targetState.mainHalfWidth * 2
-        return HStack {
-            Image(systemName: LiveIslandStyle.symbolName(for: feed.activity.kind))
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.white)
-            Spacer()
-            Text(verbatim: LiveIslandStyle.valueString(for: feed.activity) ?? "")
-                .font(.system(size: 11, weight: .medium, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.85))
-                .lineLimit(1)
-        }
-        .padding(.horizontal, 12)
-        .frame(width: earWidth, height: targetState.mainHeight)
-        .contentShape(Rectangle())
-        .onTapGesture(count: 2) {
-            showTray = true
-            model.requestOpen()
-        }
-        .onTapGesture {
-            showTray = false
-            model.requestOpen()
-        }
-    }
-
-    private var agentEarsRow: some View {
-        let earWidth = targetState.mainHalfWidth * 2
-        let pending = agentHub.pendingApproval
-        return HStack {
-            Image(systemName: pending?.session.provider == .codex ? "hexagon" : "asterisk")
-                .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(pending?.session.provider == .codex ? .white : Color(red: 0.85, green: 0.47, blue: 0.34))
-            Spacer()
-            Text(verbatim: pending != nil ? "Allow?" : "\(agentHub.sessions.count)")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(pending != nil ? .orange : .white.opacity(0.8))
-        }
-        .padding(.horizontal, 12)
-        .frame(width: earWidth, height: targetState.mainHeight)
-        .contentShape(Rectangle())
-        .onTapGesture { model.requestOpen() }
-    }
-
-    private var agentDetachedBall: some View {
-        let pending = agentHub.pendingApproval
-        return Button { model.requestOpen() } label: {
-            Image(systemName: pending?.session.provider == .codex ? "hexagon" : "asterisk")
-                .font(.system(size: 11, weight: .bold))
-                .foregroundStyle(pending != nil ? .orange : .white)
-                .frame(width: max(24, targetState.dropRadius * 2), height: max(24, targetState.dropRadius * 2))
-        }
-        .buttonStyle(.plain)
-        .offset(x: targetState.dropX, y: max(0, targetState.dropY - targetState.dropRadius))
-    }
-
-    private var compactEarsAndPeek: some View {
-        let earWidth = targetState.mainHalfWidth * 2
-        return VStack(spacing: 2) {
-            HStack {
-                IslandTileArtwork(image: artworkImage, systemImage: "music.note", accent: .pink, size: 20, radius: 6)
-                Spacer()
-                IslandLevelMeter(bars: 4, color: .pink, height: 13, barWidth: 2.4, gap: 1.8, active: nowPlaying.isPlaying && !model.isExpanded)
-            }
-            .padding(.horizontal, 10)
-            .frame(width: earWidth, height: targetState.mainHeight - (isPeekingEars ? 12 : 0))
-
-            if isPeekingEars {
-                HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: nowPlaying.title ?? "")
-                            .font(.system(size: 11.5, weight: .semibold)).foregroundStyle(.white).lineLimit(1)
-                        Text(verbatim: nowPlaying.artist ?? "")
-                            .font(.system(size: 10, weight: .medium)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
-                    }
-                    Spacer()
-                    HStack(spacing: 6) {
-                        Button { feed.previousTrack() } label: { Image(systemName: "backward.fill").font(.system(size: 10)) }
-                        Button { feed.togglePlayPause() } label: { Image(systemName: nowPlaying.isPlaying ? "pause.fill" : "play.fill").font(.system(size: 11)) }
-                        Button { feed.nextTrack() } label: { Image(systemName: "forward.fill").font(.system(size: 10)) }
-                    }
-                    .buttonStyle(.plain).foregroundStyle(.white)
-                }
-                .padding(.horizontal, 12)
-                .frame(width: earWidth, height: 22)
-            }
-        }
-        .contentShape(Rectangle())
-        .onHover { isPeekingEars = $0 }
-        .onTapGesture { model.requestOpen() }
     }
 
     @ViewBuilder

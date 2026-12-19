@@ -474,7 +474,14 @@ final class NotchPanelController: LiveEventSink {
         var hoverTrigger = inTrigger
         restingHover.behavior = NotchWingHoverBehavior.current()
         if opensOnHover, !hover.isOpen, usesRestingWingHover {
-            let focus = restingFocus(cursor: cursor, in: closed)
+            let focus: NotchWingHoverResolver.Focus
+            if let wings = restingWingCapsule(closed: closed) {
+                focus = restingFocus(cursor: cursor, in: wings.rect, geometry: wings.geometry)
+            } else if skin.usesIslandSurfaceEngine || skin.renderRoute == .liquidShell {
+                focus = .none
+            } else {
+                focus = restingFocus(cursor: cursor, in: closed)
+            }
             if restingHover.behavior == .dwellToWing {
                 if case .wing = focus { hoverTrigger = false }
                 if let zone = restingHover.hoverZone(focus: focus, now: now.timeIntervalSinceReferenceDate), zone != .center {
@@ -508,13 +515,43 @@ final class NotchPanelController: LiveEventSink {
 
     // MARK: NR-2 resting wing hover/click routing
 
-    /// Only the legacy capsule draws the resting wings in NR-2; other skins keep their own hover path.
-    private var usesRestingWingHover: Bool { skin.renderRoute == .legacy && !isWide }
+    /// NR-3a: legacy, Liquid and Island closed shells all draw the arbitrated resting wings.
+    private var usesRestingWingHover: Bool {
+        if isWide { return false }
+        return skin.renderRoute == .legacy || skin.renderRoute == .liquidShell || skin.usesIslandSurfaceEngine
+    }
 
-    private func restingFocus(cursor: CGPoint, in closed: CGRect) -> NotchWingHoverResolver.Focus {
+    /// Drawn resting capsule for shells that draw their own silhouette, matching `NotchRestWingsView`'s geometry.
+    private func restingWingCapsule(closed: CGRect) -> (rect: CGRect, geometry: NotchWingGeometry)? {
+        if skin.usesIslandSurfaceEngine {
+            let presentation = islandBridge.driver.scene.presentation
+            guard presentation == .compact || presentation == .minimal,
+                  islandBridge.driver.frame.pill.width > 1 else { return nil }
+            return (closed, .capsule(width: max(closed.width, metrics.closedSize.width), metrics: metrics))
+        }
+        if skin.renderRoute == .liquidShell {
+            let width = (metrics.hasHardwareNotch ? metrics.closedSize.width : 148) + 116
+            let height = metrics.hasHardwareNotch ? metrics.closedSize.height : 28
+            let geometry = NotchWingGeometry.capsule(width: width, metrics: metrics)
+            let plan = NotchRestArbitrator.resolve(claims: restingClaims, geometry: geometry)
+            let visible = plan.left.presentation != nil || plan.right.presentation != nil
+                || plan.left.shownOverflowBadge > 0 || plan.right.shownOverflowBadge > 0
+            guard visible else { return nil }
+            let rect = CGRect(x: closed.midX - width / 2, y: closed.maxY - height, width: width, height: height)
+            return (rect, geometry)
+        }
+        return nil
+    }
+
+    private var restingClaims: [NotchWingClaim] {
+        NotchRestFeed.shared.anchorClaims + NotchRestClaims.current()
+    }
+
+    private func restingFocus(cursor: CGPoint, in closed: CGRect, geometry: NotchWingGeometry? = nil) -> NotchWingHoverResolver.Focus {
+        let g = geometry ?? NotchWingGeometry.capsule(width: max(model.closedSize.width, metrics.closedSize.width), metrics: metrics)
         let zone = NotchRestHitZones.zone(
-            for: cursor, in: closed, hasHardwareNotch: metrics.hasHardwareNotch,
-            cameraKeepoutWidth: metrics.cameraKeepoutBox.width
+            for: cursor, in: closed, hasHardwareNotch: g.hasHardwareNotch,
+            cameraKeepoutWidth: g.centerGapWidth
         )
         switch zone {
         case .left: return .wing(.left)
@@ -557,9 +594,17 @@ final class NotchPanelController: LiveEventSink {
         restingHover.reset()
         cancelRestingDwell()
         syncRestingHighlight()
-        let width = max(model.closedSize.width, metrics.closedSize.width)
-        let geometry = NotchWingGeometry.capsule(width: width, metrics: metrics)
-        let plan = NotchRestArbitrator.resolve(claims: NotchRestFeed.shared.anchorClaims, geometry: geometry)
+        let geometry: NotchWingGeometry
+        if skin.usesIslandSurfaceEngine {
+            let width = max(islandBridge.driver.frame.pill.width, metrics.closedSize.width)
+            geometry = .capsule(width: width, metrics: metrics)
+        } else if skin.renderRoute == .liquidShell {
+            let width = (metrics.hasHardwareNotch ? metrics.closedSize.width : 148) + 116
+            geometry = .capsule(width: width, metrics: metrics)
+        } else {
+            geometry = .capsule(width: max(model.closedSize.width, metrics.closedSize.width), metrics: metrics)
+        }
+        let plan = NotchRestArbitrator.resolve(claims: restingClaims, geometry: geometry)
         switch plan.destination(for: zone) {
         case .notchPage(let page): openPage(page)
         case .sideDeck(let tab): AppDelegate.shared?.showSideDeck(tab)
