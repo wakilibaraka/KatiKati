@@ -238832,6 +238832,118 @@
         "zh-Hans": { "stringUnit": { "state": "translated", "value": "世界时钟" } },
         "zh-Hant": { "stringUnit": { "state": "translated", "value": "世界時鐘" } }
       }
+    },
+    "Notch Wings": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notch Wings" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "刘海两翼" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "瀏海兩翼" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ノッチウィング" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Notch-Flügel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ailes du notch" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Aletas del notch" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Aletas del notch" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Asas do notch" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Asas do notch" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Alette del notch" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "노치 윙" } }
+      }
+    },
+    "Left Wing Anchor": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Left Wing Anchor" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "左翼固定项" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "左翼固定項" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "左ウィングのアンカー" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Anker linker Flügel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ancre de l'aile gauche" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ancla del ala izquierda" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Ancla del ala izquierda" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Âncora da asa esquerda" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Âncora da asa esquerda" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Ancoraggio ala sinistra" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "왼쪽 윙 앵커" } }
+      }
+    },
+    "Right Wing Anchor": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Right Wing Anchor" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "右翼固定项" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "右翼固定項" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "右ウィングのアンカー" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Anker rechter Flügel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ancre de l'aile droite" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Ancla del ala derecha" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Ancla del ala derecha" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Âncora da asa direita" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Âncora da asa direita" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Ancoraggio ala destra" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "오른쪽 윙 앵커" } }
+      }
+    },
+    "Allow Two Activities": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow Two Activities" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "允许两个活动" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "允許兩個活動" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "2 つのアクティビティを許可" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Zwei Aktivitäten zulassen" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Autoriser deux activités" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Permitir dos actividades" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Permitir dos actividades" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Permitir duas atividades" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Permitir duas atividades" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Consenti due attività" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "활동 두 개 허용" } }
+      }
+    },
+    "Wing Hover": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Wing Hover" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "两翼悬停" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "兩翼懸停" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ウィングのホバー" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Flügel-Hover" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Survol des ailes" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Pasar por encima del ala" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Pasar el cursor sobre el ala" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Passar o cursor sobre a asa" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Passar o cursor sobre a asa" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Passaggio del cursore sull'ala" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "윙 호버" } }
+      }
+    },
+    "Open Home on Hover": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open Home on Hover" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "悬停时打开主页" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "懸停時開啟首頁" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ホバーでホームを開く" } },
+        "de": { "stringUnit": { "state": "translated", "value": "Beim Überfahren Home öffnen" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Ouvrir Accueil au survol" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Abrir Inicio al pasar el cursor" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Abrir Inicio al pasar el cursor" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Abrir Início ao passar o cursor" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Abrir Início ao passar o cursor" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Apri Home al passaggio del cursore" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "호버 시 홈 열기" } }
+      }
+    },
+    "Dwell 300 ms to Wing": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Dwell 300 ms to Wing" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "停留 300 毫秒打开对应两翼" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "停留 300 毫秒開啟對應兩翼" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "300 ms 静止でウィングを開く" } },
+        "de": { "stringUnit": { "state": "translated", "value": "300 ms verweilen zum Flügel" } },
+        "fr": { "stringUnit": { "state": "translated", "value": "Rester 300 ms pour l'aile" } },
+        "es": { "stringUnit": { "state": "translated", "value": "Mantener 300 ms para el ala" } },
+        "es-419": { "stringUnit": { "state": "translated", "value": "Mantener 300 ms para el ala" } },
+        "pt-BR": { "stringUnit": { "state": "translated", "value": "Permanecer 300 ms para a asa" } },
+        "pt-PT": { "stringUnit": { "state": "translated", "value": "Permanecer 300 ms para a asa" } },
+        "it": { "stringUnit": { "state": "translated", "value": "Restare 300 ms per l'ala" } },
+        "ko": { "stringUnit": { "state": "translated", "value": "300ms 머무르면 윙 열기" } }
+      }
     }
   },
   "version": "1.0"
