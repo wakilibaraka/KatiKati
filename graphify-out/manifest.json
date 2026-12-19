@@ -534,9 +534,9 @@
     "semantic_hash": "2df84f954829fa620b6c623e814b102a"
   },
   "App/Entry/NotchPanelController.swift": {
-    "mtime": 1797600359.28237,
-    "seen": 1797600999.732641,
-    "ast_hash": "4bc3445d0a1a79158fa7d7dea5446c71",
+    "mtime": 1797712344.6784236,
+    "seen": 1797712581.490109,
+    "ast_hash": "d8151f3961903e851390712b409a76fc",
     "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+ChipPanel.swift": {
@@ -1032,9 +1032,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/NotchIslandView.swift": {
-    "mtime": 1797599886.8528512,
-    "seen": 1797600999.732787,
-    "ast_hash": "b0fcdf929edac69503dba47bc9e1b2e1",
+    "mtime": 1797712305.4927104,
+    "seen": 1797712581.4902499,
+    "ast_hash": "8dc2cbbf847a35e91beb2af5ec9a64f2",
     "semantic_hash": ""
   },
   "App/Scenes/NotchPreview.swift": {
@@ -12053,21 +12053,45 @@
     "semantic_hash": ""
   },
   "Core/Support/NotchRestArbitrator.swift": {
-    "mtime": 1797711624.5978303,
-    "seen": 1797711730.2824209,
-    "ast_hash": "45ab296eba4dec0c6242c33bba6b261c",
+    "mtime": 1797712302.9708965,
+    "seen": 1797712581.490499,
+    "ast_hash": "32ce18179edade4d30dac594caab3418",
     "semantic_hash": ""
   },
   "Tests/Unit/NotchRestArbitratorTests.swift": {
-    "mtime": 1797711625.7725277,
-    "seen": 1797711730.282822,
-    "ast_hash": "9c171c43e844830c7963a9349cbcf8a3",
+    "mtime": 1797712346.4075112,
+    "seen": 1797712581.491026,
+    "ast_hash": "8d4a1c0523d4c0f8f20e335a5ac85fd9",
     "semantic_hash": ""
   },
   "Docs/Plans/NOTCH_REST_OVERHAUL_PLAN.md": {
     "mtime": 1797710900.0956135,
     "seen": 1797711730.283257,
     "ast_hash": "55c0d06758edbff4253ca42d6e686165",
+    "semantic_hash": ""
+  },
+  "App/Composition/NotchRestFeed.swift": {
+    "mtime": 1797712237.094152,
+    "seen": 1797712581.49005,
+    "ast_hash": "835936a0319217f9ee60154db01693e5",
+    "semantic_hash": ""
+  },
+  "App/Scenes/Notch/NotchRestWingsView.swift": {
+    "mtime": 1797712304.5735075,
+    "seen": 1797712581.4902442,
+    "ast_hash": "e521ffa5f8046382533f54feec602cc6",
+    "semantic_hash": ""
+  },
+  "Core/Support/NotchRestAnchors.swift": {
+    "mtime": 1797712044.444683,
+    "seen": 1797712581.490498,
+    "ast_hash": "97fe759d813d39082b2ce69a79ab0e9e",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/NotchRestAnchorsTests.swift": {
+    "mtime": 1797712235.8137054,
+    "seen": 1797712581.491025,
+    "ast_hash": "372950b78eb7cb6a1807f94ca5aff875",
     "semantic_hash": ""
   }
 }
