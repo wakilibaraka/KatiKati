@@ -156,14 +156,12 @@ final class LiveEventCenter {
 
 // MARK: - The toast
 
-/// A small capsule near the bottom of the active screen: click-through, non-activating, gone after a
-/// couple of seconds — the same shape as `ShortcutToastPresenter`, so the two feel like one family.
+/// NR-4b: app notification toasts now use the one measured below-notch toast surface
+/// (`RestingToastPresenter`), so long localized copy wraps within the screen safe area instead of
+/// being forced onto one line or widened without a cap.
 @MainActor
 final class LiveEventToastPresenter {
     static let shared = LiveEventToastPresenter()
-
-    private var panel: NSPanel?
-    private var hideWork: DispatchWorkItem?
 
     func show(_ event: LiveEvent) {
         let presentation = LiveEventPresentation(event)
@@ -171,64 +169,10 @@ final class LiveEventToastPresenter {
     }
 
     func show(icon: String, headline: String, detail: String?) {
-        let screen = NSScreen.screens.first(where: { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) }) ?? NSScreen.main
-        guard let screen else { return }
-        let host = NSHostingView(rootView: LiveEventToastView(symbol: icon, headline: headline, detail: detail))
-        let size = host.fittingSize
-        let panel = self.panel ?? {
-            let p = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-            p.level = .statusBar
-            p.isOpaque = false
-            p.backgroundColor = .clear
-            p.hasShadow = false
-            p.ignoresMouseEvents = true
-            p.isReleasedWhenClosed = false
-            p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
-            return p
-        }()
-        self.panel = panel
-        panel.contentView = host
-        let f = screen.visibleFrame
-        panel.setFrame(NSRect(x: f.midX - size.width / 2, y: f.minY + f.height * 0.16, width: size.width, height: size.height), display: true)
-        panel.alphaValue = 1
-        panel.orderFrontRegardless()
-        hideWork?.cancel()
-        let work = DispatchWorkItem { [weak panel] in
-            NSAnimationContext.runAnimationGroup({ $0.duration = 0.25; panel?.animator().alphaValue = 0 }, completionHandler: { panel?.orderOut(nil) })
-        }
-        hideWork = work
         // A beat longer than the shortcut toast: these carry a headline plus a reading.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.6, execute: work)
-    }
-}
-
-private struct LiveEventToastView: View {
-    let symbol: String
-    let headline: String
-    let detail: String?
-
-    var body: some View {
-        HStack(spacing: 9) {
-            Image(systemName: symbol)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.9))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: headline)
-                    .font(.system(size: 13, weight: .semibold))
-                    .lineLimit(1)
-                if let detail, !detail.isEmpty {
-                    Text(verbatim: detail)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.white.opacity(0.75))
-                        .lineLimit(1)
-                }
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .foregroundStyle(.white)
-        .background(Capsule().fill(Color.black.opacity(0.8)))
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
-        .padding(12)
+        RestingToastPresenter.shared.show(
+            RestingToastContent(symbol: icon, title: headline, detail: detail),
+            duration: 2.6
+        )
     }
 }
