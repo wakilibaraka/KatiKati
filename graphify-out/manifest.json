@@ -12051,5 +12051,23 @@
     "seen": 1797600999.733249,
     "ast_hash": "b845f054123972f17fc24d7fc7b3df39",
     "semantic_hash": ""
+  },
+  "Core/Support/NotchRestArbitrator.swift": {
+    "mtime": 1797711624.5978303,
+    "seen": 1797711730.2824209,
+    "ast_hash": "45ab296eba4dec0c6242c33bba6b261c",
+    "semantic_hash": ""
+  },
+  "Tests/Unit/NotchRestArbitratorTests.swift": {
+    "mtime": 1797711625.7725277,
+    "seen": 1797711730.282822,
+    "ast_hash": "9c171c43e844830c7963a9349cbcf8a3",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NOTCH_REST_OVERHAUL_PLAN.md": {
+    "mtime": 1797710900.0956135,
+    "seen": 1797711730.283257,
+    "ast_hash": "55c0d06758edbff4253ca42d6e686165",
+    "semantic_hash": ""
   }
 }
