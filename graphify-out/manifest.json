@@ -534,9 +534,9 @@
     "semantic_hash": "2df84f954829fa620b6c623e814b102a"
   },
   "App/Entry/NotchPanelController.swift": {
-    "mtime": 1797712344.6784236,
-    "seen": 1797712581.490109,
-    "ast_hash": "d8151f3961903e851390712b409a76fc",
+    "mtime": 1797714109.3614407,
+    "seen": 1797714348.512865,
+    "ast_hash": "fe4f322f6baacba2b850cc8905a09af0",
     "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+ChipPanel.swift": {
@@ -7307,9 +7307,9 @@
     "semantic_hash": "db531b38b01dcda74054c5ec31be9333"
   },
   "App/Scenes/Notch/Island/IslandPresets.swift": {
-    "mtime": 1797713606.174617,
-    "seen": 1797713807.5400152,
-    "ast_hash": "c5fc430085c2c7bc34f01fddc9e7aa69",
+    "mtime": 1797714179.8582475,
+    "seen": 1797714348.513189,
+    "ast_hash": "8abf45bfe810196fa1ba2f28f5ce757f",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/Island/IslandPrimitives.swift": {
@@ -7319,15 +7319,15 @@
     "semantic_hash": "f0151786b1faf093974aa162a9ad4124"
   },
   "App/Scenes/Notch/Island/IslandSurfaceDriver.swift": {
-    "mtime": 1795721517.666636,
-    "seen": 1796236617.652158,
-    "ast_hash": "9c16172ded573f913e8a944bd6d9b6b7",
-    "semantic_hash": "9c16172ded573f913e8a944bd6d9b6b7"
+    "mtime": 1797714113.1805315,
+    "seen": 1797714348.513193,
+    "ast_hash": "e48340ad58820f0a0b9de9409f163a9d",
+    "semantic_hash": ""
   },
   "App/Scenes/Notch/Island/IslandSurfaceView.swift": {
-    "mtime": 1797713606.7759552,
-    "seen": 1797713807.540023,
-    "ast_hash": "1dfea857b1c140272b7fddccc9ac274e",
+    "mtime": 1797714111.815221,
+    "seen": 1797714348.513195,
+    "ast_hash": "d818d7e675cc10a4424916d7aa001143",
     "semantic_hash": ""
   },
   "Core/Support/Island/IslandChoreography.swift": {
