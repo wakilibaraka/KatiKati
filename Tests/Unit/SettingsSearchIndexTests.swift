@@ -65,4 +65,11 @@ final class SettingsSearchIndexTests: XCTestCase {
         XCTAssertEqual(SettingsSearchIndex.results(for: "Closed-Notch Pill").first?.tab, .smartHome)
         XCTAssertTrue(SettingsSearchIndex.results(for: "Skip Step").contains { $0.tab == .notch })
     }
+
+    func testRestingWingControlsAreIndexedOnTheNotchPage() {
+        for row in ["Notch Wings", "Left Wing Anchor", "Right Wing Anchor", "Allow Two Activities",
+                    "Wing Hover", "Open Home on Hover", "Dwell 300 ms to Wing"] {
+            XCTAssertTrue(SettingsSearchIndex.results(for: row).contains { $0.tab == .notch }, row)
+        }
+    }
 }

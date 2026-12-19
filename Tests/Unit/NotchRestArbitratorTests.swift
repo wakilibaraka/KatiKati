@@ -24,6 +24,33 @@ final class NotchRestArbitratorTests: XCTestCase {
         XCTAssertTrue(plan.satisfiesOneWingCap)
     }
 
+    func testStoredWingPreferencesRoundTripAndSanitise() {
+        let name = "NotchRestPreferencesTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        let initial = NotchWingPreferences.current(defaults)
+        XCTAssertEqual(initial.leftAnchor, .storage)
+        XCTAssertEqual(initial.rightAnchor, .battery)
+        XCTAssertTrue(initial.allowsCoexistence)
+        XCTAssertEqual(initial.hoverBehavior, .dwellToWing)
+
+        defaults.set("battery", forKey: NotchWingPreferences.leftAnchorKey)
+        defaults.set("storage", forKey: NotchWingPreferences.rightAnchorKey)
+        defaults.set(false, forKey: NotchWingPreferences.coexistenceKey)
+        defaults.set("openHome", forKey: NotchWingHoverBehavior.defaultsKey)
+        let stored = NotchWingPreferences.current(defaults)
+        XCTAssertEqual(stored.leftAnchor, .battery)
+        XCTAssertEqual(stored.rightAnchor, .storage)
+        XCTAssertFalse(stored.allowsCoexistence)
+        XCTAssertEqual(stored.hoverBehavior, .openHome)
+
+        defaults.set("music", forKey: NotchWingPreferences.leftAnchorKey)
+        defaults.set("music", forKey: NotchWingPreferences.rightAnchorKey)
+        let sanitised = NotchWingPreferences.current(defaults)
+        XCTAssertEqual(sanitised.leftAnchor, .storage)
+        XCTAssertEqual(sanitised.rightAnchor, .battery)
+    }
+
     func testSwappedAnchorsAndInvalidAnchorSanitising() {
         let swapped = NotchWingPreferences(leftAnchor: .battery, rightAnchor: .storage)
         let plan = NotchRestArbitrator.resolve(claims: [storage, battery], geometry: notchedGeometry(), preferences: swapped)

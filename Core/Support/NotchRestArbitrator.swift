@@ -104,6 +104,24 @@ struct NotchWingPreferences: Equatable, Sendable {
     }
 
     func anchor(for wing: NotchWing) -> NotchRestSlot { wing == .left ? leftAnchor : rightAnchor }
+
+    // NR-5: stored wing preferences, read by the resting views and the Settings card.
+    static let leftAnchorKey = "com.katikati.notch.rest.leftAnchor"
+    static let rightAnchorKey = "com.katikati.notch.rest.rightAnchor"
+    static let coexistenceKey = "com.katikati.notch.rest.coexistence"
+
+    /// Persisted preferences. Unknown slots and duplicate anchors fall back to Storage left / Battery right.
+    static func current(_ defaults: UserDefaults = .standard) -> NotchWingPreferences {
+        let left = NotchRestSlot(rawValue: defaults.string(forKey: leftAnchorKey) ?? "") ?? .storage
+        let right = NotchRestSlot(rawValue: defaults.string(forKey: rightAnchorKey) ?? "") ?? .battery
+        let coexistence = defaults.object(forKey: coexistenceKey) as? Bool ?? true
+        return NotchWingPreferences(
+            leftAnchor: left,
+            rightAnchor: right,
+            allowsCoexistence: coexistence,
+            hoverBehavior: NotchWingHoverBehavior.current(defaults)
+        )
+    }
 }
 
 /// Pure width numbers for a resting wing. `wingBudget` must be at least the icon width to show anything.

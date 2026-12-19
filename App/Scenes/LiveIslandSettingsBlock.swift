@@ -157,6 +157,7 @@ struct LiveIslandSettingsBlock: View {
 
         if activeDesign != .off {
             NotchBehaviorCard()
+            NotchWingsCard()
             NotchPagesCard(store: store)
             DisclosureGroup {
                 VStack(spacing: 12) {
@@ -820,6 +821,71 @@ private struct NotchBehaviorCard: View {
             Text(verbatim: hint).font(.caption).foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
+    }
+}
+
+/// NR-5: resting-wing preferences — default anchors, coexistence and hover behavior. Every control writes the
+/// same keys `NotchWingPreferences.current()` reads, so the resting wings update live.
+private struct NotchWingsCard: View {
+    @AppStorage(NotchWingPreferences.leftAnchorKey) private var leftRaw = NotchRestSlot.storage.rawValue
+    @AppStorage(NotchWingPreferences.rightAnchorKey) private var rightRaw = NotchRestSlot.battery.rawValue
+    @AppStorage(NotchWingPreferences.coexistenceKey) private var coexistence = true
+    @AppStorage(NotchWingHoverBehavior.defaultsKey) private var hoverRaw = NotchWingHoverBehavior.dwellToWing.rawValue
+
+    private var preferences: NotchWingPreferences {
+        NotchWingPreferences(
+            leftAnchor: NotchRestSlot(rawValue: leftRaw) ?? .storage,
+            rightAnchor: NotchRestSlot(rawValue: rightRaw) ?? .battery,
+            allowsCoexistence: coexistence,
+            hoverBehavior: NotchWingHoverBehavior(rawValue: hoverRaw) ?? .dwellToWing
+        )
+    }
+
+    var body: some View {
+        let prefs = preferences
+        SettingsCard(Text("Notch Wings"), appearance: .quiet) {
+            SettingsPickerRow(
+                Text("Left Wing Anchor"),
+                selection: Binding(get: { prefs.leftAnchor }, set: { setAnchor($0, left: true) })
+            ) {
+                Text("Storage").tag(NotchRestSlot.storage)
+                Text("Battery").tag(NotchRestSlot.battery)
+            }
+            SettingsDivider()
+            SettingsPickerRow(
+                Text("Right Wing Anchor"),
+                selection: Binding(get: { prefs.rightAnchor }, set: { setAnchor($0, left: false) })
+            ) {
+                Text("Storage").tag(NotchRestSlot.storage)
+                Text("Battery").tag(NotchRestSlot.battery)
+            }
+            SettingsDivider()
+            SettingsToggleRow(Text("Allow Two Activities"), isOn: $coexistence)
+            SettingsDivider()
+            SettingsPickerRow(
+                Text("Wing Hover"),
+                selection: Binding(get: { prefs.hoverBehavior }, set: { hoverRaw = $0.rawValue })
+            ) {
+                Text("Open Home on Hover").tag(NotchWingHoverBehavior.openHome)
+                Text("Dwell 300 ms to Wing").tag(NotchWingHoverBehavior.dwellToWing)
+            }
+        }
+    }
+
+    /// Picking the anchor already used on the other side swaps the two instead of leaving a duplicate.
+    private func setAnchor(_ slot: NotchRestSlot, left: Bool) {
+        let prefs = preferences
+        if left {
+            if slot == prefs.rightAnchor {
+                rightRaw = (slot == .storage ? NotchRestSlot.battery : .storage).rawValue
+            }
+            leftRaw = slot.rawValue
+        } else {
+            if slot == prefs.leftAnchor {
+                leftRaw = (slot == .storage ? NotchRestSlot.battery : .storage).rawValue
+            }
+            rightRaw = slot.rawValue
+        }
     }
 }
 

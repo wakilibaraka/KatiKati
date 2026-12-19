@@ -1375,7 +1375,7 @@ struct LiquidNotchShellView: View {
     }
 
     private var restingPlan: NotchRestPlan {
-        NotchRestArbitrator.resolve(claims: restingFeed.anchorClaims + NotchRestClaims.current(), geometry: restingGeometry)
+        NotchRestArbitrator.resolve(claims: restingFeed.anchorClaims + NotchRestClaims.current(), geometry: restingGeometry, preferences: .current())
     }
 
     private var restingHasContent: Bool {

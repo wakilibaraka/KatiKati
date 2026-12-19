@@ -61,6 +61,9 @@ struct FunNotchClosedView: View {
     @ObservedObject private var timer = ProductivityServices.shared.timer
     @AppStorage(SmartHomePillPreferences.enabledKey) private var showsClosedSmartHomePill = false
     @AppStorage(SmartHomePillPreferences.actionKey) private var closedPillActionRaw = SmartHomeClosedPillAction.togglePrimaryLight.rawValue
+    @AppStorage(NotchWingPreferences.leftAnchorKey) private var leftAnchorRaw = NotchRestSlot.storage.rawValue
+    @AppStorage(NotchWingPreferences.rightAnchorKey) private var rightAnchorRaw = NotchRestSlot.battery.rawValue
+    @AppStorage(NotchWingPreferences.coexistenceKey) private var coexistence = true
 
     /// The width the panel actually gives us: the controller widens the closed
     /// capsule for this preset (`NotchGeometry.funNotchClosedSize`), so `model`'s
@@ -101,7 +104,12 @@ struct FunNotchClosedView: View {
         if !showsClosedSmartHomePill {
             claims.removeAll { $0.slot == .smartHome }
         }
-        return NotchRestArbitrator.resolve(claims: claims, geometry: wingGeometry)
+        let preferences = NotchWingPreferences(
+            leftAnchor: NotchRestSlot(rawValue: leftAnchorRaw) ?? .storage,
+            rightAnchor: NotchRestSlot(rawValue: rightAnchorRaw) ?? .battery,
+            allowsCoexistence: coexistence
+        )
+        return NotchRestArbitrator.resolve(claims: claims, geometry: wingGeometry, preferences: preferences)
     }
 
     /// An activity claim takes a wing; when none does, the FunNotch ear widgets keep the strip.

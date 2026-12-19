@@ -19,6 +19,9 @@ struct NotchRestWingsView: View {
     @ObservedObject private var smartHome = SmartHomeStore.shared
     @ObservedObject private var timer = ProductivityServices.shared.timer
     @ObservedObject private var focus = ProductivityServices.shared.focus
+    @AppStorage(NotchWingPreferences.leftAnchorKey) private var leftAnchorRaw = NotchRestSlot.storage.rawValue
+    @AppStorage(NotchWingPreferences.rightAnchorKey) private var rightAnchorRaw = NotchRestSlot.battery.rawValue
+    @AppStorage(NotchWingPreferences.coexistenceKey) private var coexistence = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var capsuleWidth: CGFloat { capsuleOverride?.width ?? max(model.closedSize.width, metrics.closedSize.width) }
@@ -28,8 +31,16 @@ struct NotchRestWingsView: View {
         NotchWingGeometry.capsule(width: capsuleWidth, metrics: metrics)
     }
 
+    private var preferences: NotchWingPreferences {
+        NotchWingPreferences(
+            leftAnchor: NotchRestSlot(rawValue: leftAnchorRaw) ?? .storage,
+            rightAnchor: NotchRestSlot(rawValue: rightAnchorRaw) ?? .battery,
+            allowsCoexistence: coexistence
+        )
+    }
+
     private var plan: NotchRestPlan {
-        NotchRestArbitrator.resolve(claims: feed.anchorClaims + NotchRestClaims.current(), geometry: geometry)
+        NotchRestArbitrator.resolve(claims: feed.anchorClaims + NotchRestClaims.current(), geometry: geometry, preferences: preferences)
     }
 
     var body: some View {

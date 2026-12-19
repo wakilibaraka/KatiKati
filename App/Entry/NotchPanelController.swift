@@ -538,7 +538,7 @@ final class NotchPanelController: LiveEventSink {
             let width = (metrics.hasHardwareNotch ? metrics.closedSize.width : 148) + 116
             let height = metrics.hasHardwareNotch ? metrics.closedSize.height : 28
             let geometry = NotchWingGeometry.capsule(width: width, metrics: metrics)
-            let plan = NotchRestArbitrator.resolve(claims: restingClaims, geometry: geometry)
+            let plan = NotchRestArbitrator.resolve(claims: restingClaims, geometry: geometry, preferences: .current())
             let visible = plan.left.presentation != nil || plan.right.presentation != nil
                 || plan.left.shownOverflowBadge > 0 || plan.right.shownOverflowBadge > 0
             guard visible else { return nil }
@@ -548,7 +548,7 @@ final class NotchPanelController: LiveEventSink {
         if skin.usesFunNotchShell {
             let width = max(model.closedSize.width, metrics.closedSize.width)
             let geometry = NotchWingGeometry.capsule(width: width, metrics: metrics)
-            let plan = NotchRestArbitrator.resolve(claims: restingClaims, geometry: geometry)
+            let plan = NotchRestArbitrator.resolve(claims: restingClaims, geometry: geometry, preferences: .current())
             let hasActivity = !plan.left.isDefaultAnchor || !plan.right.isDefaultAnchor || plan.overflowCount > 0
             guard hasActivity else { return nil }
             return (closed, geometry)
@@ -622,7 +622,7 @@ final class NotchPanelController: LiveEventSink {
         } else {
             geometry = .capsule(width: max(model.closedSize.width, metrics.closedSize.width), metrics: metrics)
         }
-        let plan = NotchRestArbitrator.resolve(claims: restingClaims, geometry: geometry)
+        let plan = NotchRestArbitrator.resolve(claims: restingClaims, geometry: geometry, preferences: .current())
         // SH-4: a dwell on the FunNotch Smart Home wing runs the configured closed-pill action.
         if skin.usesFunNotchShell, zone != .center, plan.wing(zone == .left ? .left : .right).slot == .smartHome,
            UserDefaults.standard.bool(forKey: SmartHomePillPreferences.enabledKey) {
