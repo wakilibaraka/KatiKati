@@ -500,6 +500,10 @@
 		7B5A00000000000000000045 /* RestingToastLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5A00000000000000000034 /* RestingToastLayout.swift */; };
 		7B5A00000000000000000046 /* RestingToastLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5A00000000000000000034 /* RestingToastLayout.swift */; };
 		7B5A00000000000000000047 /* RestingToastLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5A00000000000000000035 /* RestingToastLayoutTests.swift */; };
+		7B5A00000000000000000048 /* RestingToastView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5A00000000000000000036 /* RestingToastView.swift */; };
+		7B5A00000000000000000049 /* RestingToastPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5A00000000000000000037 /* RestingToastPresenter.swift */; };
+		7B5A0000000000000000004A /* RestingToastView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5A00000000000000000036 /* RestingToastView.swift */; };
+		7B5A0000000000000000004B /* RestingToastPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5A00000000000000000037 /* RestingToastPresenter.swift */; };
 		7B5A00000000000000000025 /* NotchRestWingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5A00000000000000000014 /* NotchRestWingsView.swift */; };
 		7B5000000000000000000262 /* RecentlyClosedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000261 /* RecentlyClosedStore.swift */; };
 		7B5000000000000000000252 /* RecentlyClosedListTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B5000000000000000000251 /* RecentlyClosedListTests.swift */; };
@@ -2120,6 +2124,8 @@
 		7B5A00000000000000000033 /* NotchRestClaimBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchRestClaimBuilderTests.swift; path = Tests/Unit/NotchRestClaimBuilderTests.swift; sourceTree = SOURCE_ROOT; };
 		7B5A00000000000000000034 /* RestingToastLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RestingToastLayout.swift; path = Core/Support/RestingToastLayout.swift; sourceTree = SOURCE_ROOT; };
 		7B5A00000000000000000035 /* RestingToastLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RestingToastLayoutTests.swift; path = Tests/Unit/RestingToastLayoutTests.swift; sourceTree = SOURCE_ROOT; };
+		7B5A00000000000000000036 /* RestingToastView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RestingToastView.swift; path = App/Scenes/Notch/RestingToastView.swift; sourceTree = SOURCE_ROOT; };
+		7B5A00000000000000000037 /* RestingToastPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RestingToastPresenter.swift; path = App/Scenes/Notch/RestingToastPresenter.swift; sourceTree = SOURCE_ROOT; };
 		7B5A00000000000000000014 /* NotchRestWingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NotchRestWingsView.swift; path = App/Scenes/Notch/NotchRestWingsView.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000261 /* RecentlyClosedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RecentlyClosedStore.swift; path = App/Composition/RecentlyClosedStore.swift; sourceTree = SOURCE_ROOT; };
 		7B5000000000000000000251 /* RecentlyClosedListTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RecentlyClosedListTests.swift; path = Tests/Unit/RecentlyClosedListTests.swift; sourceTree = SOURCE_ROOT; };
@@ -4537,6 +4543,8 @@
 				7B5A00000000000000000041 /* NotchRestClaims.swift in Sources */,
 				7B5A00000000000000000043 /* NotchRestActivityClaims.swift in Sources */,
 				7B5A00000000000000000045 /* RestingToastLayout.swift in Sources */,
+				7B5A00000000000000000048 /* RestingToastView.swift in Sources */,
+				7B5A00000000000000000049 /* RestingToastPresenter.swift in Sources */,
 				7B5A00000000000000000025 /* NotchRestWingsView.swift in Sources */,
 				7B500000000000000000010A /* NowPlayingProgress.swift in Sources */,
 				7C5000000000000000A002 /* ArtworkAccent.swift in Sources */,
@@ -5282,6 +5290,8 @@
 				7B5A00000000000000000044 /* NotchRestClaimBuilderTests.swift in Sources */,
 				7B5A00000000000000000046 /* RestingToastLayout.swift in Sources */,
 				7B5A00000000000000000047 /* RestingToastLayoutTests.swift in Sources */,
+				7B5A0000000000000000004A /* RestingToastView.swift in Sources */,
+				7B5A0000000000000000004B /* RestingToastPresenter.swift in Sources */,
 				7B5A00000000000000000024 /* NotchRestAnchorsTests.swift in Sources */,
 				7B5000000000000000000252 /* RecentlyClosedListTests.swift in Sources */,
 				B17E57000000000000000004 /* ColorFormatTests.swift in Sources */,
