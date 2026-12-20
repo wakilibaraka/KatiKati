@@ -85,6 +85,7 @@ The three TextEdit frames are the previous session's two-half layout plus the pa
 | AT-7 | snApp core: placement, density, size cards, expanded catalog | `Core/Support/WindowSnap.swift` | done |
 | AT-8 | snApp UI: labelled adaptive grid, placement math, settings rows | `App/Entry/SnapPickerController.swift`, `App/Scenes/BehaviourSettingsBlock.swift` | done |
 | AT-9 | live tuning on the LG + full gates | — | done 2026-11-27 (§6), cold-launch gap fixed 2026-11-28 (`2775cd6d`), launch reshuffle fixed 2026-11-29 (§8) |
+| F-1 | follow-up pass: profile cleanup, reset/copy controls, snApp grid, app zone memory, `diagnose` | `TilingPolicy.swift`, `TilingEngine.swift`, `SettingsTilingPane.swift`, `WindowSnap.swift`, `SnapPickerController.swift`, `WorkspaceControlServer.swift` | done 2026-12-19 (§13) |
 
 ## 5. Verification contract
 
@@ -177,12 +178,21 @@ Verification (single built-in display, tiling on, 15 layer-0 windows):
 
 ## 9. What remains
 
-- `live_check_input_hygiene.py` (the live gate) cannot run here: PyObjC Quartz is not installed. The
-  static gate `check_input_hygiene.py` passes.
 - The notchless island hide path of AT-4 is unit-tested only (no external display connected).
 - The LG-only parts of AT-9 (external profile geometry, five-window cap spill) were verified on
   2026-11-27 and cannot be re-run on the current single-display setup.
 - The slice table is complete: AT-1 … AT-9 are done, and the launch reshuffle in §8 is fixed.
+
+Two-display live checklist (run it when the LG is connected again; no display-mode change needed):
+
+1. `Scripts/katikati diagnose` — one line per display: role, preset, profile on/off, gaps, ratio,
+   cap, overflow, tiled and spilled counts.
+2. AT-4 notchless hide: add `@media=hideIsland` to the workspace rules, play a fullscreen video on
+   the LG, check the island hides, exit full screen, check it returns.
+3. AT-9 geometry and spill: turn on Manage Displays Separately (or Apply Power-User Dual-Display
+   Preset), tile 1–4 windows on the LG, then 5 windows; the fifth must sit centred, four stay tiled.
+4. `python3 Scripts/live_check_input_hygiene.py` — needs PyObjC Quartz (`python3 -m pip install
+   --user pyobjc-framework-Quartz`, installed 2026-12-19).
 
 ## 10. Green button maximizes in the current Space (2026-11-29)
 
@@ -193,7 +203,13 @@ runs its own `.headInsertEventTap` on a dedicated thread: each click is hit-test
 `AXUIElementCopyElementAtPosition`, a click on `AXFullScreenButton` is swallowed, and the window is
 filled to the screen's work area (menu bar to Dock) through `WindowSnapService.place`; a second click
 restores, Option-click stays native full screen. `GreenButtonZoom` holds the pure decisions (subrole,
-Option modifier, 88 % coverage, fallback 65 % centred frame); `GreenButtonZoomTests` covers them.
+Option modifier, frame-match fill test, memory-first toggle, fallback 65 % centred frame);
+`GreenButtonZoomTests` covers them. The toggle is memory-first (`GreenButtonZoom.action` and
+`toggle`): a remembered frame leads and the window restores to it. Geometry decides only when no
+frame is remembered. The fill test is a frame match (`GreenButtonZoom.isFilled`): each edge of the
+window frame must be within `filledTolerance = 8` pt of the work area edge. It is not a coverage
+percentage. A window that covers 96 % of the work area (Terminal at 56,46 1654×1009 against the
+0,38 1710×1026 area) is not filled.
 
 ## 11. Green button maximizer, default ON (2026-11-30, MX-1–MX-4)
 
@@ -210,7 +226,7 @@ The new implementation follows Vorssaint's `WindowMaximizer` without porting its
 its 60 Hz animation timers:
 
 - **Press-time hit test (MX-1/MX-2).** `GreenButtonHitTest` is pure: the pure `isGreenPress(location:buttonFrame:flags:)` (8 pt tolerance, no age, modifier clicks rejected) and the traffic-light band (`GreenButtonHitTest.isInZoomArea`, dx 42…104, dy −6…46) gate the expensive AX work. `GreenButtonZoomTapThread` checks the on-screen window list for that band first, then `AXUIElementCopyElementAtPosition` → window → `AXZoomButton`, then `AXFullScreenButton`; the press is swallowed and the action runs on `mouseUp` inside tolerance.
-- **Frames per `CGWindowID` (MX-2).** `GreenButtonZoomTap` remembers the original *and* the applied maximized frame, re-reads the window while the resize settles, and restores from the applied frame; if the app refuses the AX frame the app's own green button is pressed through `AXUIElementPerformAction(kAXPressAction)`.
+- **Frames per `CGWindowID` (MX-2).** `GreenButtonZoomTap` remembers the original *and* the applied maximized frame, re-reads the window while the resize settles, and restores from the applied frame; if the app refuses the AX frame the app's own green button is pressed through `AXUIElementPerformAction(kAXPressAction)`. The toggle is memory-first: a remembered frame leads and geometry only decides when none is remembered. The fill test is a frame match with an 8 pt tolerance (`GreenButtonZoom.filledTolerance`), not a coverage percentage (§10).
 - **One tap.** `TaskbarScreenOrchestrator.reconcileFullscreenIntentMonitor` no longer starts the monitor for maximize, and `setGreenButtonCaching(false)` keeps its cache path idle, so maximize owns exactly one `.defaultTap` on its own thread; `GreenButtonZoomTap.cache(_:)` survives only as a no-op for the frozen monitor's call sites.
 - **Modifiers, logging (MX-2 follow-up).** A press carrying ⌘⌃⇧ is handed to macOS untouched; ⌥ presses the window's own `AXFullScreenButton` on a background queue, so ⌥-click really enters native full screen (macOS by itself would only zoom) without the full-screen animation blocking the tap for a second. Every press logs `hit` → `act` → `settled` with both frames, and any callback that takes longer than 20 ms logs its own duration, which is the number to trust when `CGGetEventTapList` reports multi-second "latencies" inflated by sleep/wake event ages.
 - **Exclusions and Stage Manager (MX-1/MX-3).** `GreenButtonExceptions` sanitizes and matches bundle IDs (`com.katikati.greenButton.keepFullscreenBundleIDs`), and `StageManagerReserve.adjustedFrame` ports the 75 pt fallback / 8 pt gap / 80 pt minimum-width inset math; `WindowSnapService.workArea` applies it whenever `com.katikati.greenButton.reserveStageManager` is on, reading `com.apple.WindowManager` and `com.apple.dock` behind a 0.25 s cache, so snaps and tiles clear the strip too.
@@ -243,3 +259,40 @@ nothing on screen.
   global when management is off, migrates a name-keyed profile and clamps, materialises the role
   default when nothing is stored, main-ratio edit lands and clamps, ratio edit stays global when off.
   The six tests failed first with `type 'DisplayProfiles' has no member 'applying'`.
+
+## 13. Follow-up pass (2026-12-19)
+
+- **Cold-launch retile (item 1).** Already fixed in `2775cd6d`: `TilingEngine.start` takes
+  `initialSnapshot` from `runtime.snapshot`, and `AppDelegate` passes it, so existing windows are
+  tiled at launch without waiting for the next window event. Verified live on this build: the
+  launch log shows `startup retile windows=…` when the snapshot is non-empty.
+- **Two-display live checks (item 2).** Still blocked: no external display is connected. §9 now holds
+  the exact two-display checklist to run when the LG reconnects.
+- **Live hygiene gate (item 3).** `pyobjc-framework-Quartz` 11.1 is now installed for the system
+  Python 3.9, so `Scripts/live_check_input_hygiene.py` can run on this machine.
+- **Visible, editable profiles (item 4).** The Tiling page shows which display its gap and
+  main-window-size sliders edit when multi-display management is on. Each display row under
+  Displays has **Reset to Default** and **Copy to All Displays**. `copyProfile(from:)` keeps each
+  target's role and name; the solver stays per display in the existing preset picker.
+- **UUID-churn cleanup (item 5).** `DisplayTilingProfile` records the `displayName` it was saved
+  for. `DisplayProfiles.reconciled(displays:profiles:)` runs when management is turned on: it moves
+  a churned panel's tuned values onto the current key, removes the stale old-UUID and name keys, and
+  keeps profiles whose display is not connected (a display that is just unplugged).
+- **snApp drag preview (item 6).** Already present: `SnapDragMonitor` (setting **Snap windows by
+  dragging to an edge**) shows the target zone while a window drags, and the picker opened by a
+  shake shows its hover ghost. No new monitor was added.
+- **Remember the last zone per app (item 7).** `SnapZoneMemory` stores the picked zone under
+  `com.katikati.snapPicker.lastZone.<bundleID>`. On open the picker preselects the frontmost app's
+  last zone, so Return repeats it; an unknown app or a zone no card offers opens with nothing picked.
+- **3×3 grid card (item 8).** Nine new `SnapPosition` cases (the three-thirds grid) and an eleventh
+  snApp card, **Grid**. The corner cells are ⅓ of the screen. Titles reuse existing catalog strings;
+  no new localization keys were added.
+- **`diagnose` control command (item 9).** `Scripts/katikati diagnose` prints one line per display:
+  UUID, role, name, preset, profile on/off, gaps, ratio, cap, overflow, tiled and spilled counts.
+- **Doc drift (item 10).** §10 was updated to the frame-match fill test and memory-first toggle; §11
+  now records the same and the slice table has the F-1 row.
+- **Side items (item 11).** `Docs/HANDOVER.md` records SideDeck RS-1 … RS-6 as complete and says
+  RS-7 … RS-9 are not defined. No work is pending there; no worktree exists for it on this machine.
+
+Still unverified live: the LG-only checks in §9 (no external display) and the GUI clicks on the new
+Displays buttons (not looked at on screen by this pass).
