@@ -12065,9 +12065,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/NOTCH_REST_OVERHAUL_PLAN.md": {
-    "mtime": 1797710900.0956135,
-    "seen": 1797711730.283257,
-    "ast_hash": "55c0d06758edbff4253ca42d6e686165",
+    "mtime": 1797728377.8010435,
+    "seen": 1797728441.611616,
+    "ast_hash": "9bc884a1cdb42dbcd8cb80886a00b02c",
     "semantic_hash": ""
   },
   "App/Composition/NotchRestFeed.swift": {
@@ -12164,6 +12164,42 @@
     "mtime": 1797721724.2579033,
     "seen": 1797726968.148152,
     "ast_hash": "a78aa2b4b350482680caacdf1a4ba300",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NR-5/observations.md": {
+    "mtime": 1797728363.6095595,
+    "seen": 1797728441.611625,
+    "ast_hash": "0d61c8e71e0b942eb0c18a26f53d0c64",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NR-5/07-toast-clipboard-external.png": {
+    "mtime": 1797728333.9334562,
+    "seen": 1797728441.612153,
+    "ast_hash": "ae1d06c209a278852d7eb8f988ddcd3a",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NR-5/08-toast-long-german-external.png": {
+    "mtime": 1797728333.9369566,
+    "seen": 1797728441.612155,
+    "ast_hash": "44402eb3486adace7edefa2081bc8e43",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NR-5/09-toast-long-russian-external.png": {
+    "mtime": 1797728333.9404576,
+    "seen": 1797728441.6121569,
+    "ast_hash": "d2cd39cf2239c20f1cfe383b8fd57f85",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NR-5/10-toast-hover-pause-external.png": {
+    "mtime": 1797728333.945574,
+    "seen": 1797728441.612158,
+    "ast_hash": "c6b408d2c065a28d5c8077b049f178f4",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NR-5/11-toast-shortcut-builtin.png": {
+    "mtime": 1797728333.949416,
+    "seen": 1797728441.612159,
+    "ast_hash": "1307d304e62461e8d8d532d46393e929",
     "semantic_hash": ""
   }
 }
