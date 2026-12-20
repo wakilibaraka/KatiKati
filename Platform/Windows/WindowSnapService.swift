@@ -79,6 +79,21 @@ enum WindowSnapService {
     }
 
     @discardableResult
+    static func releaseFocusedWindow() -> Outcome {
+        guard AXIsProcessTrusted() else { return .needsAccessibility }
+        guard let app = NSWorkspace.shared.frontmostApplication,
+              app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return .noWindow }
+        let appElement = AXUIElementCreateApplication(app.processIdentifier)
+        var windowRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(appElement, kAXFocusedWindowAttribute as CFString, &windowRef) == .success,
+              let windowRef, CFGetTypeID(windowRef) == AXUIElementGetTypeID() else { return .noWindow }
+        let window = windowRef as! AXUIElement
+        guard let cgID = AXWindowReader.cgWindowID(for: window) else { return .noWindow }
+        TilingEngine.shared.releaseWindow(cgWindowID: cgID)
+        return .moved
+    }
+
+    @discardableResult
     static func apply(_ position: SnapPosition) -> Outcome {
         guard AXIsProcessTrusted() else { return .needsAccessibility }
         guard let app = NSWorkspace.shared.frontmostApplication,
