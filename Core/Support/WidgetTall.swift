@@ -120,11 +120,26 @@ struct CountdownTimerModel: Equatable {
     private(set) var isFinished = false
 
     var progress: Double { total == 0 ? 0 : 1 - Double(remaining) / Double(total) }
+    var isIdleAtFullDuration: Bool { !isRunning && !isFinished && remaining == total }
+    var presetPillLabel: String {
+        total > 0 && total % 60 == 0 ? "\(total / 60)m" : Self.label(total)
+    }
 
     /// Sets a new duration (stops the timer). Clamped to 0…99:59.
     mutating func set(seconds: Int) {
         total = Swift.min(Swift.max(seconds, 0), Self.maxSeconds)
         remaining = total; isRunning = false; isFinished = false
+    }
+
+    /// Steps to the next preset duration (or wraps back to the first), stopping the timer.
+    mutating func cyclePreset() {
+        if let idx = Self.presets.firstIndex(of: total) {
+            set(seconds: Self.presets[(idx + 1) % Self.presets.count])
+        } else if let next = Self.presets.first(where: { $0 > total }) {
+            set(seconds: next)
+        } else {
+            set(seconds: Self.presets[0])
+        }
     }
 
     /// ±adjust while idle changes the duration; while running it shifts the remaining time.

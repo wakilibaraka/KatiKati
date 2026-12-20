@@ -1314,10 +1314,10 @@
     "semantic_hash": "625bee841bcbd9a3984b3baa539a7e4c"
   },
   "App/Scenes/WidgetExtraTiles.swift": {
-    "mtime": 1795803893.4851618,
-    "seen": 1796236617.652357,
-    "ast_hash": "ec5a0c607a58a740746b56cd66eb700a",
-    "semantic_hash": "ec5a0c607a58a740746b56cd66eb700a"
+    "mtime": 1797766113.388912,
+    "seen": 1797767207.823684,
+    "ast_hash": "d0f7ee63cd7809c1a5c2aca6d4803cfa",
+    "semantic_hash": ""
   },
   "App/Scenes/WidgetLookSettingsBlock.swift": {
     "mtime": 1797416123.060296,
@@ -2508,10 +2508,10 @@
     "semantic_hash": "0d8debf2e7d56f7dd7b0e7c2f52f79c4"
   },
   "Core/Support/WidgetTall.swift": {
-    "mtime": 1791999130.7470887,
-    "seen": 1796236617.65307,
-    "ast_hash": "82a9d7cf700cea438cbd3393ec2cc58d",
-    "semantic_hash": "82a9d7cf700cea438cbd3393ec2cc58d"
+    "mtime": 1797766113.2874613,
+    "seen": 1797767207.824244,
+    "ast_hash": "665fa832b3c51abc9fafc5c72724f5fb",
+    "semantic_hash": ""
   },
   "Core/Support/WindowChipGrouping.swift": {
     "mtime": 1795620533.902309,
@@ -4309,10 +4309,10 @@
     "semantic_hash": "08c72b4f830b1cc211e451672b47eb6a"
   },
   "Tests/Unit/WidgetTallTests.swift": {
-    "mtime": 1791999130.95495,
-    "seen": 1796236617.6541681,
-    "ast_hash": "bc6cffbed1fb46dfe118205e046bc006",
-    "semantic_hash": "bc6cffbed1fb46dfe118205e046bc006"
+    "mtime": 1797766113.4183648,
+    "seen": 1797767207.825015,
+    "ast_hash": "25be3480727ac19a47864b99f7fb974f",
+    "semantic_hash": ""
   },
   "Tests/Unit/WindowChipGroupingTests.swift": {
     "mtime": 1795621182.6905737,
@@ -6365,9 +6365,9 @@
     "semantic_hash": "ac2da0c3819c713c02dbafb83761eb93"
   },
   "LANES.md": {
-    "mtime": 1796516862.014992,
-    "seen": 1796516898.095946,
-    "ast_hash": "eb526bb10060fd5dd102222cb7fa81e7",
+    "mtime": 1797766132.7354412,
+    "seen": 1797767207.8257642,
+    "ast_hash": "222204222b230261382a966cc8854fe8",
     "semantic_hash": ""
   },
   "App/Scenes/AudioRecorderTile.swift": {
@@ -6383,9 +6383,9 @@
     "semantic_hash": "1decd86821e6f17b066149e588979b84"
   },
   "App/Scenes/ExpandedMediaCardView.swift": {
-    "mtime": 1797419900.4548094,
-    "seen": 1797421584.1165252,
-    "ast_hash": "9c55878a983d6df2ae96e4bb9114efdf",
+    "mtime": 1797766127.1767313,
+    "seen": 1797767207.8234649,
+    "ast_hash": "aaba9bfaf85294357f1f34d1480ab48d",
     "semantic_hash": ""
   },
   "App/Scenes/NowPlayingPopup.swift": {

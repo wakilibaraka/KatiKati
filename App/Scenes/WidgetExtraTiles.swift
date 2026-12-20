@@ -14,6 +14,7 @@ final class CountdownTimerController: ObservableObject {
     func toggle() { model.toggle(); sync() }
     func reset() { model.reset(); sync() }
     func set(seconds: Int) { model.set(seconds: seconds); sync() }
+    func cyclePreset() { model.cyclePreset(); sync() }
     func adjust(by seconds: Int) { model.adjust(by: seconds); sync() }
 
     private func sync() {

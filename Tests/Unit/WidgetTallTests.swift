@@ -84,6 +84,47 @@ final class WidgetTallTests: XCTestCase {
         t.tick(); XCTAssertEqual(CountdownTimerModel.label(t.remaining), "02:29")
     }
 
+    func testCountdownCyclePresetAndIdleState() {
+        var t = CountdownTimerModel()
+        XCTAssertTrue(t.isIdleAtFullDuration)
+        XCTAssertEqual(t.presetPillLabel, "5m")
+
+        t.toggle()
+        XCTAssertFalse(t.isIdleAtFullDuration)
+        t.tick()
+        t.toggle() // paused mid-countdown
+        XCTAssertFalse(t.isIdleAtFullDuration)
+        t.reset()
+        XCTAssertTrue(t.isIdleAtFullDuration)
+
+        t.set(seconds: 1); t.toggle(); XCTAssertTrue(t.tick())
+        XCTAssertFalse(t.isIdleAtFullDuration)
+        t.reset()
+        XCTAssertTrue(t.isIdleAtFullDuration)
+
+        t.set(seconds: 300)
+        t.cyclePreset(); XCTAssertEqual(t.total, 600)
+        t.cyclePreset(); XCTAssertEqual(t.total, 900)
+        t.cyclePreset(); XCTAssertEqual(t.total, 1800)
+        t.cyclePreset(); XCTAssertEqual(t.total, 60)
+        t.cyclePreset(); XCTAssertEqual(t.total, 300)
+
+        t.set(seconds: 120); t.toggle(); t.tick()
+        t.cyclePreset()
+        XCTAssertEqual(t.total, 300)
+        XCTAssertEqual(t.remaining, 300)
+        XCTAssertFalse(t.isRunning)
+
+        t.set(seconds: 2400)
+        t.cyclePreset()
+        XCTAssertEqual(t.total, 60)
+
+        t.set(seconds: 90)
+        XCTAssertEqual(t.presetPillLabel, "01:30")
+        t.set(seconds: 0)
+        XCTAssertEqual(t.presetPillLabel, "00:00")
+    }
+
     func testStopwatchAccumulatesAcrossPausesAndLaps() {
         let t0 = Date(timeIntervalSince1970: 1000)
         var s = StopwatchModel()

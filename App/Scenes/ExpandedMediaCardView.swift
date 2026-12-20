@@ -21,7 +21,7 @@ struct ExpandedMediaCardView: View {
     var stateOverride: NowPlayingState?
     @Environment(\.dockPopoverEdge) private var popoverEdge
     @ObservedObject private var feed = LiveActivityFeed.shared
-    @StateObject private var systemStatus = SystemStatusService()
+    @ObservedObject private var countdownTimer = ProductivityServices.shared.timer
     @ObservedObject private var focus = ProductivityServices.shared.focus
     @ObservedObject private var alarmStore = ProductivityServices.shared.alarms
     @ObservedObject private var quickToggles = QuickToggleEngine.shared
@@ -35,6 +35,7 @@ struct ExpandedMediaCardView: View {
     @AppStorage(NotchSkipStep.defaultsKey) private var skipStepRaw = NotchSkipStep.defaultValue.rawValue
     @State private var scrollDirection: Int = 1
     @State private var showPopup = false
+    @State private var showTimerPopover = false
     @State private var armingAlarm = false
     @State private var alarmDraft = Date()
     @Environment(\.widgetSize) private var widgetSize
@@ -78,7 +79,7 @@ struct ExpandedMediaCardView: View {
                             removal: .move(edge: scrollDirection >= 0 ? .top : .bottom).combined(with: .opacity)
                         ))
                 } else if currentPage == 1 {
-                    volumePageView
+                    timerPageView
                         .transition(.asymmetric(
                             insertion: .move(edge: scrollDirection >= 0 ? .bottom : .top).combined(with: .opacity),
                             removal: .move(edge: scrollDirection >= 0 ? .top : .bottom).combined(with: .opacity)
@@ -149,11 +150,8 @@ struct ExpandedMediaCardView: View {
                 }
             }
         }
-        // The volume page reads and writes the real output device through `SystemStatusService`, which
-        // binds its CoreAudio listeners on `acquire()`: without this the page showed a default level and
-        // every drag was a no-op (Phase 43).
-        .onAppear { feed.retain(); systemStatus.acquire() }
-        .onDisappear { feed.release(); systemStatus.release() }
+        .onAppear { feed.retain() }
+        .onDisappear { feed.release() }
         .popover(isPresented: $showPopup, arrowEdge: popoverEdge) {
             NowPlayingPopup(
                 state: state,
@@ -410,90 +408,213 @@ private struct NowPlayingHoverCard: View {
             : NotchTransportControl.forward.title(step: step)
     }
 
-    // MARK: - Page 1: Volume & Audio Destination
+    // MARK: - Page 1: Countdown Timer
 
-    private var volumePageView: some View {
-        let vol = systemStatus.status.volume
+    private var timerPageView: some View {
+        let model = countdownTimer.model
+        let timerCyan = Color(red: 0.28, green: 0.78, blue: 1.0)
+        let timerRed = Color(red: 1.0, green: 0.36, blue: 0.34)
+        let accent = model.isFinished ? timerRed : timerCyan
+        let activeOrDone = model.isRunning || model.isFinished
+        let progress = model.isFinished ? 1.0 : model.progress
+
         return HStack(spacing: 8) {
-            // Audio destination icon
-            AudioOutputMenu {
+            HStack(spacing: 8) {
+                // Progress-ring squircle
                 ZStack {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Color.white.opacity(0.10))
+                        .fill(accent.opacity(activeOrDone ? 0.16 : 0.10))
                         .frame(width: 32, height: 32)
                         .overlay(
                             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .stroke(Color.white.opacity(0.18), lineWidth: 1)
+                                .stroke(accent.opacity(activeOrDone ? 0.36 : 0.22), lineWidth: 1)
                         )
-                    Image(systemName: "airplayaudio")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color(red: 0.38, green: 0.68, blue: 1.0))
-                }
-            }
 
-            // Volume level slider & device label
-            VStack(alignment: .leading, spacing: 2) {
-                HStack {
-                    Text("Volume")
-                        .font(.system(size: 10.5, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                    Spacer()
-                    Text(vol.isMuted ? "Muted" : "\(vol.percent)%")
-                        .font(.system(size: 9.5, weight: .semibold, design: .rounded).monospacedDigit())
-                        .foregroundStyle(Color.white.opacity(0.75))
-                }
-
-                // Interactive volume slider
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule()
-                            .fill(Color.white.opacity(0.18))
-                            .frame(height: 4)
-                        Capsule()
-                            .fill(
-                                LinearGradient(
-                                    colors: [Color(red: 0.38, green: 0.68, blue: 1.0),
-                                             Color(red: 0.58, green: 0.45, blue: 0.95)],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .frame(width: max(3, geo.size.width * CGFloat(vol.isMuted ? 0 : vol.level)), height: 4)
-                    }
-                    .contentShape(Rectangle())
-                    .gesture(
-                        DragGesture(minimumDistance: 0)
-                            .onChanged { val in
-                                let fraction = Float(min(max(val.location.x / geo.size.width, 0.0), 1.0))
-                                systemStatus.setVolume(fraction)
-                            }
-                    )
-                }
-                .frame(height: 6)
-            }
-            .frame(minWidth: 55, maxWidth: .infinity, alignment: .leading)
-
-            // Quick Mute / Unmute
-            Button(action: {
-                let current = systemStatus.status.volume.level
-                if current > 0 {
-                    systemStatus.setVolume(0)
-                } else {
-                    systemStatus.setVolume(0.5)
-                }
-            }) {
-                ZStack {
                     Circle()
-                        .fill(Color.white.opacity(0.20))
+                        .stroke(Color.white.opacity(0.14), lineWidth: 2)
                         .frame(width: 22, height: 22)
-                    Image(systemName: vol.symbolName)
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.white)
+
+                    Circle()
+                        .trim(from: 0, to: progress)
+                        .stroke(accent, style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                        .frame(width: 22, height: 22)
+                        .rotationEffect(.degrees(-90))
+
+                    Image(systemName: model.isFinished ? "bell.fill" : "timer")
+                        .font(.system(size: 9.5, weight: .bold))
+                        .foregroundStyle(accent)
+                }
+
+                // Readout, status & mini progress bar
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 4) {
+                        Text("Timer")
+                            .font(.system(size: 10.5, weight: .bold, design: .rounded))
+                            .foregroundStyle(activeOrDone ? accent : .white)
+                            .lineLimit(1)
+
+                        Circle()
+                            .fill(activeOrDone ? accent : Color.white.opacity(0.25))
+                            .frame(width: 4.5, height: 4.5)
+                    }
+
+                    HStack(spacing: 4) {
+                        Text(verbatim: CountdownTimerModel.label(model.remaining))
+                            .font(.system(size: 11, weight: .bold, design: .rounded).monospacedDigit())
+                            .foregroundStyle(.white)
+
+                        Text(verbatim: "•")
+                            .font(.system(size: 9, weight: .medium, design: .rounded))
+                            .foregroundStyle(Color.white.opacity(0.45))
+
+                        timerStatusLabel(model: model, accent: accent)
+                            .font(.system(size: 9, weight: .medium, design: .rounded))
+                            .lineLimit(1)
+                    }
+
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule()
+                                .fill(Color.white.opacity(0.15))
+                                .frame(height: 3)
+
+                            if model.isFinished || model.progress > 0 {
+                                Capsule()
+                                    .fill(accent)
+                                    .frame(width: max(3, geo.size.width * CGFloat(progress)), height: 3)
+                            }
+                        }
+                    }
+                    .frame(height: 3)
+                }
+                .frame(minWidth: 55, maxWidth: .infinity, alignment: .leading)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { showTimerPopover.toggle() }
+            .popover(isPresented: $showTimerPopover, arrowEdge: popoverEdge) {
+                timerPopover(model: model, accent: accent)
+            }
+
+            // Preset cycle / Reset + Play/Pause controls
+            HStack(spacing: 5) {
+                if model.isIdleAtFullDuration {
+                    Button(action: { countdownTimer.cyclePreset() }) {
+                        Text(verbatim: model.presetPillLabel)
+                            .font(.system(size: 9.5, weight: .bold, design: .rounded))
+                            .foregroundStyle(Color.white.opacity(0.85))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2.5)
+                            .background(
+                                Capsule()
+                                    .fill(Color.white.opacity(0.12))
+                            )
+                            .overlay(
+                                Capsule()
+                                    .stroke(Color.white.opacity(0.18), lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Button(action: { countdownTimer.reset() }) {
+                        Image(systemName: "arrow.counterclockwise")
+                            .font(.system(size: 9.5, weight: .semibold))
+                            .foregroundStyle(Color.white.opacity(0.80))
+                            .frame(width: 18, height: 18)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text("Reset"))
+                }
+
+                Button(action: { countdownTimer.toggle() }) {
+                    ZStack {
+                        Circle()
+                            .fill(accent.opacity(activeOrDone ? 0.30 : 0.20))
+                            .frame(width: 22, height: 22)
+                        Image(systemName: model.isRunning ? "pause.fill" : "play.fill")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.white)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(model.isRunning ? "Pause" : "Start"))
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func timerStatusLabel(model: CountdownTimerModel, accent: Color) -> some View {
+        if model.isFinished {
+            Text("Done").foregroundStyle(accent)
+        } else if model.isRunning {
+            Text("Active").foregroundStyle(accent)
+        } else if !model.isIdleAtFullDuration {
+            Text("Paused").foregroundStyle(Color.white.opacity(0.65))
+        } else {
+            Text("Ready").foregroundStyle(Color.white.opacity(0.60))
+        }
+    }
+
+    private func timerPopover(model: CountdownTimerModel, accent: Color) -> some View {
+        VStack(spacing: 10) {
+            HStack {
+                Text("Timer")
+                    .font(.system(size: 12, weight: .semibold))
+                Spacer()
+                Text(verbatim: CountdownTimerModel.label(model.remaining))
+                    .font(.system(size: 14, weight: .bold, design: .rounded).monospacedDigit())
+            }
+
+            HStack(spacing: 4) {
+                ForEach(CountdownTimerModel.presets, id: \.self) { seconds in
+                    Button {
+                        countdownTimer.set(seconds: seconds)
+                    } label: {
+                        Text(verbatim: "\(seconds / 60)m")
+                            .font(.system(size: 10, weight: .bold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 3)
+                            .background(
+                                Capsule()
+                                    .fill(model.total == seconds ? accent.opacity(0.25) : Color.primary.opacity(0.10))
+                            )
+                    }
+                    .buttonStyle(.plain)
                 }
             }
-            .buttonStyle(.plain)
+
+            HStack(spacing: 14) {
+                Button { countdownTimer.adjust(by: -60) } label: {
+                    Image(systemName: "minus.circle")
+                        .font(.system(size: 15, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+
+                Button { countdownTimer.toggle() } label: {
+                    Image(systemName: model.isRunning ? "pause.circle.fill" : "play.circle.fill")
+                        .font(.system(size: 24))
+                        .foregroundStyle(accent)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(model.isRunning ? "Pause" : "Start"))
+
+                Button { countdownTimer.adjust(by: 60) } label: {
+                    Image(systemName: "plus.circle")
+                        .font(.system(size: 15, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+
+                Button { countdownTimer.reset() } label: {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 14, weight: .semibold))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Reset"))
+            }
+            .foregroundStyle(.secondary)
         }
+        .padding(12)
+        .frame(width: 210)
     }
 
     // MARK: - Page 2: Pomodoro Focus
