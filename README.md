@@ -61,6 +61,12 @@ KatiKati is a fork of [Tungsten Edge](https://github.com/moonbai-studio/tungsten
 - **Auto-hide.** Always visible by default; it can also hide and wake from the bottom edge. `⌥⇧⌘D` toggles it.
 - **Blink-free full screen.** The bar steps out of the way before a native full-screen transition (see [Privacy](#privacy)).
 
+### Window snapping
+
+The Window Layouts picker can follow the pointer or open as a full-screen overlay. Use the arrow keys to select a zone and Return to apply it. The numbered cards also have direct shortcuts from `1` through `9` and `0`.
+
+See the [Loop-parity plan](Docs/Plans/HYBRID_REMEDIATION_AND_WISHLIST_PLAN.md#loop-parity-live-evidence-2026-11-30) for the original picker captures and window-stash checks.
+
 ### Mission Control (experimental)
 
 - **Experimental, and honest about it.** Detection relies on undocumented WindowServer behaviour; multi-display overlays and Stage Manager filtering are supported (`0.18.0 beta 3`), and keyboard navigation, type-to-filter and the border overlay are off by default. [Why experimental](Docs/MissionControlResearch.md).
@@ -318,7 +324,7 @@ python3 Scripts/generate_settings_search.py --check
 
 **Releases.** The Xcode project signs with a local certificate on purpose. Developer ID signing, notarization and packaging happen in
 `Scripts/package_release.sh` on the maintainer's machine. Beta builds can be produced unsigned with a Release `xcodebuild` and `hdiutil`, as the
-beta release did.
+beta release did. For every published binary, make the complete corresponding source available alongside the download. Build from the exact published source tag and link that tag’s source archive from the release notes. Include the build scripts and any required source absent from the archive, and verify that the app bundle includes `LICENSE` and `NOTICE`, including for unsigned betas.
 
 **Contributing.** Open an issue first for anything beyond a small fix. English is the source language; a new user-facing string needs a value in all 12
 localizations (`Scripts/check_localization.py` fails otherwise). In-code comments are largely in Chinese, inherited from the upstream project; if a

@@ -311,3 +311,10 @@ boring.notch — https://github.com/TheBoredTeam/boring.notch
 ## Third-Party Data Endpoints (Privacy / Non-Affiliation)
 - **LRCLIB** (`https://lrclib.net`): Optional synced-lyrics lookup for the currently playing track (`Core/Support/LRCLIBClient.swift`); sends only track/artist/album/duration metadata when lyrics are requested. KatiKati is not affiliated with LRCLIB.
 - **ESPN public scoreboard endpoints**: Optional sports live-activity lookup when enabled (`Platform/Notch/SportsScoreService.swift`); KatiKati is not affiliated with ESPN.
+
+## Loop
+
+- Repository: https://github.com/MrKai77/Loop
+- Copyright (C) 2026 Kai Azim
+- License: GNU General Public License v3.0 (GPL-3.0)
+- Description: Adapted window snap geometry, resize and move increments, frame history, window stash, and automation command handling.

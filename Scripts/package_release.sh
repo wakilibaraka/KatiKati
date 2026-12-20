@@ -7,6 +7,7 @@ PROJECT="$ROOT/KatiKati.xcodeproj"
 SCHEME="KatiKati"
 ENTITLEMENTS="$ROOT/Resources/KatiKati.entitlements"
 LICENSE_FILE="$ROOT/LICENSE"
+NOTICE_FILE="$ROOT/NOTICE"
 
 APP_NAME="KatiKati"
 VOL_NAME="KatiKati"
@@ -257,7 +258,9 @@ verify_app() {
     || die "app executable carries coverage instrumentation or a symbol table"
   cmp -s "$LICENSE_FILE" "$app/Contents/Resources/LICENSE" || die "app bundle is missing the exact GPL license text"
 
-  printf '    signed app: archs=%s, GPL license present\n' "$archs"
+  cmp -s "$NOTICE_FILE" "$app/Contents/Resources/NOTICE" || die "app bundle is missing the exact third-party notices"
+
+  printf '    signed app: archs=%s, GPL license and notices present\n' "$archs"
 }
 
 verify_app_gatekeeper() {
@@ -293,6 +296,7 @@ done
 [[ -f "$PROJECT/project.pbxproj" ]] || die "Xcode project not found: $PROJECT"
 [[ -f "$ENTITLEMENTS" ]] || die "entitlements file not found: $ENTITLEMENTS"
 [[ -f "$LICENSE_FILE" ]] || die "GPL license file not found: $LICENSE_FILE"
+[[ -f "$NOTICE_FILE" ]] || die "third-party notices not found: $NOTICE_FILE"
 plutil -lint "$ENTITLEMENTS" >/dev/null || die "invalid entitlements plist: $ENTITLEMENTS"
 if [[ "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.automation.apple-events' "$ENTITLEMENTS" 2>/dev/null || true)" != "true" ]]; then
   die "entitlements must enable com.apple.security.automation.apple-events"
@@ -380,10 +384,6 @@ BUILT_APP="$PRODUCTS/$FULL_PRODUCT_NAME"
 [[ -d "$BUILT_APP" ]] || die "built app not found: $BUILT_APP"
 APP="$STAGE/$APP_NAME.app"
 ditto "$BUILT_APP" "$APP"
-
-# GPL-3.0 requires the license text to accompany the binary. It must be added
-# before signing because modifying a signed bundle invalidates its signature.
-cp "$LICENSE_FILE" "$APP/Contents/Resources/LICENSE"
 
 # Strip the staged copy only; the DerivedData original and its dSYM stay untouched.
 echo "==> Stripping the main executable"
