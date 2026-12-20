@@ -104,7 +104,7 @@ Window Stash was exercised against two disposable TextEdit windows, not the user
 
 The 10-card snApp picker was captured in both placements. The follow-pointer plate is 454×286 pt with 4 + 4 + 2 cards; the full-screen plate centres the same natural-width grid as one group. Both show all ten labels without clipping:
 
-Locale scope is **12**, not 15. `KatiKati.xcodeproj/project.pbxproj` lists exactly `en`, `zh-Hans`, `zh-Hant`, `ja`, `de`, `fr`, `es`, `es-419`, `pt-BR`, `pt-PT`, `it` and `ko` in `knownRegions`; `AppLanguageOption` offers the same twelve and maps no other language; and `Resources/InfoPlist.xcstrings` carries those twelve. All 2,888 `Localizable.xcstrings` keys are complete in those twelve. The catalog also contains partial `ar` (193/2,888), `ru` (185/2,888) and `nl` (184/2,888) blocks, and Xcode emits fragmentary `ar.lproj`/`ru.lproj`/`nl.lproj` from them, but those languages are absent from `knownRegions`, the language picker and `InfoPlist.xcstrings`; they are abandoned partial translations, not supported locales, so the checker correctly enforces twelve.
+The project declares 12 supported locales in `knownRegions`, `AppLanguageOption` and `Resources/InfoPlist.xcstrings`. The December follow-up removed incomplete Arabic, Russian and Dutch entries from `Resources/Localizable.xcstrings` after Foundation selected those fragmentary localizations in the installed bundle when they were preferred. The localization checker continues to enforce all 12 supported locales.
 
 ![Follow-pointer 10-card snApp picker](../screenshots/loop-parity/snap-picker-follow-pointer.png)
 
