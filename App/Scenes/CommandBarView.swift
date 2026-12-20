@@ -553,12 +553,6 @@ struct CommandBarView: View {
                     Text(verbatim: entry.subtitle).font(.system(size: 11)).foregroundColor(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
-            case .tileFloat:
-                Text("Float").font(.system(size: 13, weight: .medium))
-                Spacer(minLength: 0)
-            case .tileRetile:
-                Text("Re-tile Moved Windows").font(.system(size: 13, weight: .medium))
-                Spacer(minLength: 0)
             }
             HStack(spacing: 6) {
                 Text(verbatim: badgeTitle(for: badge))
@@ -643,10 +637,6 @@ struct CommandBarView: View {
         case .palette(let entry):
             Image(systemName: entry.kind == .shelf ? "doc" : (entry.kind == .page ? "rectangle.3.group" : "gearshape"))
                 .font(.system(size: 15, weight: .semibold)).frame(width: 24, height: 24)
-        case .tileFloat:
-            Image(systemName: "rectangle.badge.minus").font(.system(size: 15, weight: .semibold)).frame(width: 24, height: 24)
-        case .tileRetile:
-            Image(systemName: "rectangle.grid.2x2").font(.system(size: 15, weight: .semibold)).frame(width: 24, height: 24)
         }
     }
 }

@@ -421,12 +421,6 @@ final class CommandBarPanelController {
                 default: break
                 }
             }
-        case .tileFloat:
-            dismiss()
-            TilingEngine.shared.releaseFocusedWindow()
-        case .tileRetile:
-            dismiss()
-            TilingEngine.shared.retileAll()
         }
     }
 

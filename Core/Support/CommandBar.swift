@@ -80,8 +80,6 @@ enum CommandBarResult: Equatable, Sendable, Identifiable {
     case askAI(String)
     /// A settings page, notch page or shelf item from the unified index.
     case palette(PaletteEntry)
-    case tileFloat
-    case tileRetile
 
     var id: String {
         switch self {
@@ -98,10 +96,6 @@ enum CommandBarResult: Equatable, Sendable, Identifiable {
             return "fallback:ai:\(term)"
         case .palette(let entry):
             return "palette:\(entry.id)"
-        case .tileFloat:
-            return "tile:float"
-        case .tileRetile:
-            return "tile:retile"
         case .app(let app):
             return "app:\(app.bundleID):\(app.path)"
         case .quit(let ref):
@@ -165,8 +159,6 @@ enum CommandBarResult: Equatable, Sendable, Identifiable {
             case .shelf: return "Shelf"
             case .action: return "Action"
             }
-        case .tileFloat: return "Tiling"
-        case .tileRetile: return "Tiling"
         }
     }
 }
@@ -478,12 +470,6 @@ enum CommandBarResults {
         case .math, .web:
             return LauncherAnswers.answers(for: routed).map(CommandBarResult.answer)
         case .apps(let term):
-            if term.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) == "tile float" {
-                return [.tileFloat]
-            }
-            if term.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) == "tile retile" {
-                return [.tileRetile]
-            }
             if term.lowercased() == "trash" { return [.trash(.open), .trash(.empty)] }
             var rows = UnifiedPalette.search(paletteEntries, query: term).prefix(6).map(CommandBarResult.palette)
             rows += appRows(term, apps: apps.filter(learning.visible), usage: usage, running: running, custom: custom, quicklinks: quicklinks, generate: generate)
@@ -755,8 +741,6 @@ enum CommandBarSectionStore {
             return CommandBarResultMetadata(section: .commands, badge: .command)
         case .palette:
             return CommandBarResultMetadata(section: .suggestions, badge: .command)
-        case .tileFloat, .tileRetile:
-            return CommandBarResultMetadata(section: .commands, badge: .command)
         }
     }
 
