@@ -72,4 +72,13 @@ final class SettingsSearchIndexTests: XCTestCase {
             XCTAssertTrue(SettingsSearchIndex.results(for: row).contains { $0.tab == .notch }, row)
         }
     }
+
+    func testContextProfilesAndShelfAutomationAreIndexed() {
+        for row in ["Context Profiles", "Add Profile", "Requires Focus", "App Bundle IDs"] {
+            XCTAssertTrue(SettingsSearchIndex.results(for: row).contains { $0.tab == .notch }, row)
+        }
+        for row in ["Automation Rules", "Add Rule", "Name Contains", "Run OCR", "Convert to PNG"] {
+            XCTAssertTrue(SettingsSearchIndex.results(for: row).contains { $0.tab == .shelf }, row)
+        }
+    }
 }

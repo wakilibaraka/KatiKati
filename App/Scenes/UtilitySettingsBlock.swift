@@ -462,6 +462,7 @@ struct ShelfSettingsBlock: View {
                 SettingsDivider()
                 SettingsRow(Text("New files in these folders appear on the Shelf.")) { EmptyView() }
             }
+            ShelfAutomationRulesCard()
             SettingsCard(Text("How to Use Shelf & File Tray")) {
                 HStack(alignment: .top, spacing: 10) {
                     howToTile(
@@ -547,6 +548,151 @@ struct ShelfSettingsBlock: View {
         alert.addButton(withTitle: String(localized: "Cancel"))
         NSApp.activate(ignoringOtherApps: true)
         if alert.runModal() == .alertFirstButtonReturn { AppDelegate.shared?.shelfStore.clear() }
+    }
+}
+
+/// Settings editor for local Smart-Shelf automation rules: each enabled rule matches new files from
+/// watched folders and applies its actions. Saves to the same defaults key `ShelfAutomationRules.load()` reads.
+private struct ShelfAutomationRulesCard: View {
+    @State private var rules = ShelfAutomationRules.load()
+
+    var body: some View {
+        SettingsCard(Text("Automation Rules"), note: Text("Apply actions to new files from watched folders."), appearance: .quiet) {
+            if rules.isEmpty {
+                SettingsRow(Text("No automation rules")) { EmptyView() }
+                SettingsDivider()
+            }
+            ForEach(rules.indices, id: \.self) { index in
+                ruleEditor(index)
+                SettingsDivider()
+            }
+            SettingsRow(Text("Automation Rules")) {
+                Button("Add Rule") { addRule() }
+                    .buttonStyle(SettingsGelButtonStyle())
+                    .controlSize(.small)
+                    .disabled(rules.count >= ShelfAutomationRules.maxRules)
+            }
+        }
+        .onChange(of: rules) { _, next in ShelfAutomationRules.save(next) }
+    }
+
+    @ViewBuilder
+    private func ruleEditor(_ index: Int) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Toggle(isOn: $rules[index].isEnabled) { Text(verbatim: rules[index].name) }
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .labelsHidden()
+                    .accessibilityLabel(Text(verbatim: rules[index].name))
+                TextField("Name", text: $rules[index].name)
+                    .textFieldStyle(.roundedBorder)
+                    .controlSize(.small)
+                Button("Delete", role: .destructive) { rules.remove(at: index) }
+                    .buttonStyle(SettingsGelButtonStyle())
+                    .controlSize(.small)
+            }
+            HStack(spacing: 10) {
+                Picker("Tray", selection: Binding(
+                    get: { index < rules.count ? rules[index].trayKind : nil },
+                    set: { next in if index < rules.count { rules[index].trayKind = next } }
+                )) {
+                    Text("Any Type").tag(ShelfTrayKind?.none)
+                    ForEach(ShelfTrayKind.allCases, id: \.self) { kind in
+                        trayTitle(kind).tag(Optional(kind))
+                    }
+                }
+                .labelsHidden().pickerStyle(.menu).fixedSize()
+                TextField("Name Contains", text: Binding(
+                    get: { index < rules.count ? rules[index].nameContains ?? "" : "" },
+                    set: { raw in
+                        guard index < rules.count else { return }
+                        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                        rules[index].nameContains = trimmed.isEmpty ? nil : trimmed
+                    }
+                ))
+                .textFieldStyle(.roundedBorder)
+                .controlSize(.small)
+                TextField("Minimum Size (MB)", text: minSizeBinding(index))
+                    .textFieldStyle(.roundedBorder)
+                    .controlSize(.small)
+                    .frame(width: 120)
+            }
+            HStack(spacing: 12) {
+                TextField("Tag", text: tagBinding(index))
+                    .textFieldStyle(.roundedBorder)
+                    .controlSize(.small)
+                    .frame(width: 120)
+                actionToggle(.pin, Text("Pin"), index)
+                actionToggle(.runOCR, Text("Run OCR"), index)
+                actionToggle(.compress, Text("Compress"), index)
+                actionToggle(.convertToPNG, Text("Convert to PNG"), index)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func trayTitle(_ kind: ShelfTrayKind) -> Text {
+        switch kind {
+        case .images: return Text("Images")
+        case .documents: return Text("Documents")
+        case .archives: return Text("Archives")
+        case .media: return Text("Media")
+        case .other: return Text("Other")
+        }
+    }
+
+    private func actionToggle(_ action: ShelfRuleAction, _ title: Text, _ index: Int) -> some View {
+        Toggle(isOn: Binding(
+            get: { index < rules.count && rules[index].actions.contains(action) },
+            set: { on in
+                guard index < rules.count else { return }
+                if on {
+                    if !rules[index].actions.contains(action) { rules[index].actions.append(action) }
+                } else {
+                    rules[index].actions.removeAll { $0 == action }
+                }
+            }
+        )) { title }
+        .toggleStyle(.switch)
+        .controlSize(.small)
+    }
+
+    private func tagBinding(_ index: Int) -> Binding<String> {
+        Binding(
+            get: {
+                guard index < rules.count else { return "" }
+                for action in rules[index].actions {
+                    if case .autoTag(let value) = action { return value }
+                }
+                return ""
+            },
+            set: { raw in
+                guard index < rules.count else { return }
+                let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                rules[index].actions.removeAll { if case .autoTag = $0 { return true } else { return false } }
+                if !trimmed.isEmpty { rules[index].actions.append(.autoTag(trimmed)) }
+            }
+        )
+    }
+
+    private func minSizeBinding(_ index: Int) -> Binding<String> {
+        Binding(
+            get: {
+                guard index < rules.count, let bytes = rules[index].minBytes else { return "" }
+                return String(bytes / 1_048_576)
+            },
+            set: { raw in
+                guard index < rules.count else { return }
+                let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                rules[index].minBytes = Int64(trimmed).flatMap { $0 > 0 ? $0 * 1_048_576 : nil }
+            }
+        )
+    }
+
+    private func addRule() {
+        guard rules.count < ShelfAutomationRules.maxRules else { return }
+        rules.append(ShelfAutomationRule(name: String(localized: "New Rule"), actions: []))
     }
 }
 

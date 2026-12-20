@@ -158,6 +158,7 @@ struct LiveIslandSettingsBlock: View {
         if activeDesign != .off {
             NotchBehaviorCard()
             NotchWingsCard()
+            NotchContextProfilesCard()
             NotchPagesCard(store: store)
             DisclosureGroup {
                 VStack(spacing: 12) {
@@ -886,6 +887,127 @@ private struct NotchWingsCard: View {
             }
             rightRaw = slot.rawValue
         }
+    }
+}
+
+/// Settings editor for the context-aware notch profiles: each enabled row opens its page when the
+/// frontmost app, Focus, or display role matches. Writes the same defaults key
+/// `NotchContextProfiles.load()` reads, so the next open uses the edited list.
+private struct NotchContextProfilesCard: View {
+    private enum DisplayScope: String, CaseIterable, Hashable { case any, builtin, external }
+
+    @State private var profiles = NotchContextProfiles.load()
+
+    private static let selectablePages: [NotchPage] = [
+        .home, .aiTracker, .teleprompter, .studioHub, .shelf, .calendar, .peripherals, .keepAwake, .smartHome
+    ]
+
+    var body: some View {
+        SettingsCard(Text("Context Profiles"), note: Text("Opens a page when an app, Focus or display matches."), appearance: .quiet) {
+            ForEach(profiles.indices, id: \.self) { index in
+                profileEditor(index)
+                SettingsDivider()
+            }
+            SettingsRow(Text("Context Profiles")) {
+                Button("Add Profile") { addProfile() }
+                    .buttonStyle(SettingsGelButtonStyle())
+                    .controlSize(.small)
+                    .disabled(profiles.count >= NotchContextProfiles.maxProfiles)
+            }
+        }
+        .onChange(of: profiles) { _, next in NotchContextProfiles.save(next) }
+    }
+
+    @ViewBuilder
+    private func profileEditor(_ index: Int) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Toggle(isOn: $profiles[index].isEnabled) { Text(verbatim: profiles[index].name) }
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .labelsHidden()
+                    .accessibilityLabel(Text(verbatim: profiles[index].name))
+                TextField("Name", text: $profiles[index].name)
+                    .textFieldStyle(.roundedBorder)
+                    .controlSize(.small)
+                Button("Delete", role: .destructive) { profiles.remove(at: index) }
+                    .buttonStyle(SettingsGelButtonStyle())
+                    .controlSize(.small)
+            }
+            HStack(spacing: 10) {
+                Picker("Page", selection: pageBinding(index)) {
+                    Text("None").tag(NotchPage?.none)
+                    ForEach(Self.selectablePages) { page in
+                        Text(verbatim: page.title).tag(Optional(page))
+                    }
+                }
+                .labelsHidden().pickerStyle(.menu).fixedSize()
+                Picker("Display", selection: displayBinding(index)) {
+                    Text("Any Display").tag(DisplayScope.any)
+                    Text("Built-in Display").tag(DisplayScope.builtin)
+                    Text("External Display").tag(DisplayScope.external)
+                }
+                .labelsHidden().pickerStyle(.menu).fixedSize()
+                Toggle("Requires Focus", isOn: $profiles[index].requiresFocusRunning)
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+            }
+            TextField("App Bundle IDs", text: bundleBinding(index))
+                .textFieldStyle(.roundedBorder)
+                .controlSize(.small)
+        }
+        .padding(.vertical, 2)
+    }
+
+    private func pageBinding(_ index: Int) -> Binding<NotchPage?> {
+        Binding(
+            get: { index < profiles.count ? profiles[index].page : nil },
+            set: { next in if index < profiles.count { profiles[index].pageRawValue = next?.rawValue } }
+        )
+    }
+
+    private func displayBinding(_ index: Int) -> Binding<DisplayScope> {
+        Binding(
+            get: {
+                guard index < profiles.count else { return .any }
+                switch profiles[index].isBuiltinDisplay {
+                case true: return .builtin
+                case false: return .external
+                case nil: return .any
+                }
+            },
+            set: { scope in
+                guard index < profiles.count else { return }
+                switch scope {
+                case .any: profiles[index].isBuiltinDisplay = nil
+                case .builtin: profiles[index].isBuiltinDisplay = true
+                case .external: profiles[index].isBuiltinDisplay = false
+                }
+            }
+        )
+    }
+
+    private func bundleBinding(_ index: Int) -> Binding<String> {
+        Binding(
+            get: { index < profiles.count ? profiles[index].bundleIDs.joined(separator: ", ") : "" },
+            set: { raw in
+                guard index < profiles.count else { return }
+                profiles[index].bundleIDs = raw
+                    .split(whereSeparator: { $0 == "," || $0.isWhitespace })
+                    .map(String.init)
+                    .filter { !$0.isEmpty }
+            }
+        )
+    }
+
+    private func addProfile() {
+        guard profiles.count < NotchContextProfiles.maxProfiles else { return }
+        let page: NotchPage = NotchPagingPolicy.storedPinnedPage() ?? .home
+        profiles.append(NotchContextProfile(
+            id: UUID().uuidString,
+            name: String(localized: "New Profile"),
+            page: page
+        ))
     }
 }
 
