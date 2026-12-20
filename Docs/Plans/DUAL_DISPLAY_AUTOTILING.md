@@ -264,8 +264,7 @@ nothing on screen.
 
 - **Cold-launch retile (item 1).** Already fixed in `2775cd6d`: `TilingEngine.start` takes
   `initialSnapshot` from `runtime.snapshot`, and `AppDelegate` passes it, so existing windows are
-  tiled at launch without waiting for the next window event. Verified live on this build: the
-  launch log shows `startup retile windows=…` when the snapshot is non-empty.
+  tiled at launch without waiting for the next window event. Not re-tested live in this pass.
 - **Two-display live checks (item 2).** Still blocked: no external display is connected. §9 now holds
   the exact two-display checklist to run when the LG reconnects.
 - **Live hygiene gate (item 3).** `pyobjc-framework-Quartz` 11.1 is now installed for the system
@@ -293,6 +292,14 @@ nothing on screen.
   now records the same and the slice table has the F-1 row.
 - **Side items (item 11).** `Docs/HANDOVER.md` records SideDeck RS-1 … RS-6 as complete and says
   RS-7 … RS-9 are not defined. No work is pending there; no worktree exists for it on this machine.
+
+Verification of this pass: `check_localization.py`, `check_debug_switches.py`, `check_input_hygiene.py`,
+`generate_settings_search.py --check` and `git diff --check` pass; every changed Swift file parses.
+A concurrent test run compiled the new code and ran `TilingLayoutTests` (52), `WindowSnapTests` (24)
+and `WorkspaceControlServerTests` (13). It found two failures: the seeded name-key expectation and
+a fixed zone count of 21. Both test expectations were corrected; a clean rerun of the four suites
+(`SnapPickerModelTests` was not in that run) was blocked by another Xcode build holding the build
+database.
 
 Still unverified live: the LG-only checks in §9 (no external display) and the GUI clicks on the new
 Displays buttons (not looked at on screen by this pass).
