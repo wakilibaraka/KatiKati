@@ -18,10 +18,95 @@ final class SnapPickerModelTests: XCTestCase {
         XCTAssertEqual(model.selectedZone, .rightHalf)
         model.move(by: 100)
         XCTAssertEqual(model.selected, SnapLayoutCatalog.presets.count - 1)
-        XCTAssertEqual(model.selectedZone, .maximize)
+        XCTAssertEqual(model.selectedZone, SnapLayoutCatalog.presets.last?.areas.last?.zone)
         model.move(by: -100)
         XCTAssertEqual(model.selected, 0)
         XCTAssertEqual(model.selectedZone, .leftHalf)
+    }
+
+    func testAllTenCardsHaveWorkingNumberKeys() {
+        let model = SnapPickerModel()
+        var picked: [SnapPosition] = []
+        model.onPick = { picked.append($0) }
+        let numberKeyCodes: [UInt16] = [18, 19, 20, 21, 23, 22, 26, 28, 25, 29]
+        for (index, keyCode) in numberKeyCodes.enumerated() {
+            XCTAssertTrue(model.handle(keyCode: keyCode))
+            XCTAssertEqual(model.selected, index)
+        }
+        XCTAssertEqual(picked, Array(model.presets.prefix(10)).compactMap { $0.areas.first?.zone })
+        XCTAssertEqual(picked.last, .maximize)
+    }
+
+    func testRememberedZoneIsPreselectedOnTheNextOpen() {
+        let suite = "SnapZoneMemoryTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        XCTAssertNil(SnapZoneMemory.zone(forBundleID: "com.example.Editor", defaults: defaults))
+        SnapZoneMemory.remember(.focus, forBundleID: "com.example.Editor", defaults: defaults)
+        XCTAssertEqual(SnapZoneMemory.zone(forBundleID: "com.example.Editor", defaults: defaults), .focus)
+        XCTAssertNil(SnapZoneMemory.zone(forBundleID: "com.example.Other", defaults: defaults))
+        XCTAssertNil(SnapZoneMemory.zone(forBundleID: nil, defaults: defaults))
+        XCTAssertNil(SnapZoneMemory.zone(forBundleID: "   ", defaults: defaults))
+
+        let memory = SnapZoneMemory.zone(forBundleID: "com.example.Editor", defaults: defaults)
+        let model = SnapPickerModel()
+        model.reset(remembered: memory)
+        XCTAssertEqual(model.selectedZone, .focus)
+        XCTAssertNotNil(model.selected)
+        var picked: [SnapPosition] = []
+        model.onPick = { picked.append($0) }
+        XCTAssertTrue(model.handle(keyCode: 36))
+        XCTAssertEqual(picked, [.focus], "Return repeats the remembered zone")
+    }
+
+    func testRememberedZoneUnknownToTheCatalogIsIgnored() {
+        let model = SnapPickerModel()
+        model.reset(remembered: .leftHalf)
+        XCTAssertEqual(model.selectedZone, .leftHalf)
+        model.reset()
+        XCTAssertNil(model.selectedZone)
+        XCTAssertNil(model.selected)
+    }
+
+    func testPickerAndCommandBarFramesCanBeUndoneThroughAutomation() throws {
+        let workArea = CGRect(x: 0, y: 0, width: 1200, height: 900)
+        let initial = CGRect(x: 100, y: 200, width: 600, height: 400)
+        let window = 1
+        var history = WindowFrameHistory()
+        history.record(window: window, frame: initial)
+
+        let picker = SnapPickerModel()
+        picker.onPick = { zone in history.record(window: window, frame: zone.frame(in: workArea)) }
+        XCTAssertTrue(picker.handle(keyCode: 21))
+        let snapped = try XCTUnwrap(history.currentFrame(for: window))
+        XCTAssertEqual(snapped, CGRect(x: 0, y: 600, width: 1200, height: 300))
+
+        let macro = try XCTUnwrap(BarMacro.matching("shrinkleft").first)
+        let increment = try XCTUnwrap(macro.geometryIncrement)
+        let resized = increment.frame(from: snapped, in: workArea)
+        XCTAssertEqual(resized, CGRect(x: 20, y: 600, width: 1180, height: 300))
+        history.record(window: window, frame: resized)
+
+        // Exercise the real socket parser and dispatcher without moving a user's window.
+        let previousDispatcher = ShortcutDispatcher.perform
+        defer { ShortcutDispatcher.perform = previousDispatcher }
+        var restored: CGRect?
+        ShortcutDispatcher.perform = { action in
+            switch action {
+            case .snapUndo: restored = history.undo(window: window)
+            case .snapRestoreInitial: restored = history.initialFrame(for: window)
+            default: XCTFail("Unexpected window action: \(action)")
+            }
+        }
+        let engine = TilingEngine.shared
+        for (command, frame) in [("run snap-undo", snapped), ("run snap-restore-initial", initial)] {
+            guard case .command(let action) = WorkspaceControlServer.parse(command) else {
+                return XCTFail("Invalid automation command: \(command)")
+            }
+            XCTAssertTrue(engine.perform(action).hasPrefix("ok run "))
+            XCTAssertEqual(restored, frame)
+        }
     }
 
     func testPickDismissesBeforeApplyingAnyChosenZone() {
@@ -59,9 +144,12 @@ final class SnapPickerModelTests: XCTestCase {
         model.moveByRow(1)                      // card 5 has two shapes; area 3 falls back to the first
         XCTAssertEqual(model.selected, 5)
         XCTAssertEqual(model.selectedZone, .topTwoThirds)
-        model.moveByRow(1)                      // 5 + 4 is past the last card: clamped
+        model.moveByRow(1)                      // card 5 + 4 reaches Full Screen
         XCTAssertEqual(model.selected, 9)
         XCTAssertEqual(model.selectedZone, .maximize)
+        model.moveByRow(1)                      // the next row would be beyond the grid
+        XCTAssertEqual(model.selected, SnapLayoutCatalog.presets.count - 1)
+        XCTAssertEqual(model.selectedZone, SnapLayoutCatalog.presets.last?.areas.first?.zone)
     }
 }
 
@@ -125,7 +213,7 @@ final class WindowSnapTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(u.minX, 0); XCTAssertGreaterThanOrEqual(u.minY, 0)
             XCTAssertLessThanOrEqual(u.maxX, 1.000001); XCTAssertLessThanOrEqual(u.maxY, 1.000001)
         }
-        XCTAssertEqual(SnapPosition.allCases.count, 21, "AT-7's focus size plus the Loop-parity vertical thirds")
+        XCTAssertEqual(SnapPosition.allCases.count, 30, "AT-7's focus size, the Loop-parity vertical thirds and the 3×3 grid")
     }
 
     func testSnapZonePlannerResolvesEdgesAndCornersOnly() {
@@ -533,7 +621,7 @@ extension WindowSnapTests {
         let everyZone = SnapLayoutCatalog.presets.flatMap(\.zones)
         XCTAssertTrue(everyZone.contains(.topHalf), "AT-7 added the vertical pair")
         XCTAssertTrue(everyZone.contains(.bottomHalf))
-        XCTAssertEqual(SnapLayoutCatalog.presets.count, 10, "ten cards, three rows of four")
+        XCTAssertEqual(SnapLayoutCatalog.presets.count, 11, "eleven cards, three rows of four")
     }
 
     func testSnapCatalogCoversPickerZonesWithoutRepeatingOne() {
@@ -544,8 +632,11 @@ extension WindowSnapTests {
                                         .leftTwoThirds, .rightTwoThirds, .maximize,
                                         .topThird, .middleThird, .bottomThird,
                                         .topTwoThirds, .bottomTwoThirds,
-                                        .topHalf, .bottomHalf, .center, .focus])
-        XCTAssertEqual(everyZone.count, 21)
+                                        .topHalf, .bottomHalf, .center, .focus,
+                                        .topLeftThird, .topCenter, .topRightThird,
+                                        .middleLeft, .middleCenter, .middleRight,
+                                        .bottomLeftThird, .bottomCenter, .bottomRightThird])
+        XCTAssertEqual(everyZone.count, 30)
     }
 
     func testSnapCatalogSchematicStaysInsideTheCard() {
@@ -585,6 +676,22 @@ extension WindowSnapTests {
                        "the drawing is the ⅔ frame each track applies, mirrored")
         XCTAssertEqual(card.areas.map(\.showsTrack), [true, true])
         XCTAssertNil(SnapLayoutCatalog.preset(id: "no-such-card"))
+    }
+
+    func testSnapCatalogGridCardCoversTheNineEqualCells() throws {
+        let card = try XCTUnwrap(SnapLayoutCatalog.preset(id: "grid3x3"))
+        XCTAssertEqual(card.zones.count, 9)
+        XCTAssertEqual(card.areas.map(\.unit), [
+            CGRect(x: 0, y: 2.0 / 3.0, width: 1.0 / 3.0, height: 1.0 / 3.0),
+            CGRect(x: 1.0 / 3.0, y: 2.0 / 3.0, width: 1.0 / 3.0, height: 1.0 / 3.0),
+            CGRect(x: 2.0 / 3.0, y: 2.0 / 3.0, width: 1.0 / 3.0, height: 1.0 / 3.0),
+            CGRect(x: 0, y: 1.0 / 3.0, width: 1.0 / 3.0, height: 1.0 / 3.0),
+            CGRect(x: 1.0 / 3.0, y: 1.0 / 3.0, width: 1.0 / 3.0, height: 1.0 / 3.0),
+            CGRect(x: 2.0 / 3.0, y: 1.0 / 3.0, width: 1.0 / 3.0, height: 1.0 / 3.0),
+            CGRect(x: 0, y: 0, width: 1.0 / 3.0, height: 1.0 / 3.0),
+            CGRect(x: 1.0 / 3.0, y: 0, width: 1.0 / 3.0, height: 1.0 / 3.0),
+            CGRect(x: 2.0 / 3.0, y: 0, width: 1.0 / 3.0, height: 1.0 / 3.0),
+        ])
     }
 
     private func feedGate(_ gate: inout SnapShakeGate, _ xs: [Double],
@@ -674,9 +781,9 @@ final class SnapPickerGeometryTests: XCTestCase {
     }
 
     func testDensityChangesCardSizeButNotTheColumnCount() {
-        XCTAssertEqual(SnapGridDensity.compact.cardSize, CGSize(width: 82, height: 62))
-        XCTAssertEqual(SnapGridDensity.regular.cardSize, CGSize(width: 100, height: 72))
-        XCTAssertEqual(SnapGridDensity.large.cardSize, CGSize(width: 126, height: 88))
+        XCTAssertEqual(SnapGridDensity.compact.cardSize, CGSize(width: 104, height: 62))
+        XCTAssertEqual(SnapGridDensity.regular.cardSize, CGSize(width: 128, height: 72))
+        XCTAssertEqual(SnapGridDensity.large.cardSize, CGSize(width: 144, height: 88))
         XCTAssertEqual(Set(SnapGridDensity.allCases.map(\.columns)), [4])
         XCTAssertLessThan(SnapGridDensity.compact.spacing, SnapGridDensity.large.spacing)
     }
@@ -700,7 +807,6 @@ final class SnapPickerGeometryTests: XCTestCase {
     /// badge ate 18 of the 68 pt caption row. Every title must fit the measure the card gives it at
     /// every density, so this measures the real font instead of trusting the layout.
     func testEveryCatalogTitleFitsItsCaptionMeasure() {
-        XCTAssertEqual(SnapLayoutCatalog.presets.count, 10)
         for density in SnapGridDensity.allCases {
             for preset in SnapLayoutCatalog.presets {
                 let title = SnapLayoutCatalog.titleKey(for: preset)
@@ -729,11 +835,12 @@ final class SnapPickerGeometryTests: XCTestCase {
             let grid = density.gridSize(cardCount: 8)
             XCTAssertEqual(grid.width, 4 * density.cardSize.width + 3 * density.spacing)
             XCTAssertEqual(grid.height, 2 * density.cardSize.height + density.spacing)
-            // Ten cards fill three rows; the panel grows by exactly one row plus its gutter.
-            let tall = density.gridSize(cardCount: 10)
+            // The production catalog fills three rows, one more row and gutter than eight cards.
+            let cardCount = SnapLayoutCatalog.presets.count
+            let tall = density.gridSize(cardCount: cardCount)
             XCTAssertEqual(tall.height, 3 * density.cardSize.height + 2 * density.spacing)
             XCTAssertEqual(tall.width, grid.width)
-            let panel = density.panelSize(cardCount: 10)
+            let panel = density.panelSize(cardCount: cardCount)
             XCTAssertEqual(panel.width, tall.width + density.padding * 2)
             XCTAssertEqual(panel.height, tall.height + density.padding * 2
                            + SnapPanelHeader.height + SnapPanelHeader.gap)
@@ -759,11 +866,10 @@ final class SnapPickerGeometryTests: XCTestCase {
         }
     }
 
-    func testCatalogHasTenLabelledCards() {
-        XCTAssertEqual(SnapLayoutCatalog.presets.count, 10)
-        XCTAssertEqual(Set(SnapLayoutCatalog.presets.map(\.id)).count, 10)
+    func testCatalogHasUniqueLabelledCards() {
+        XCTAssertEqual(Set(SnapLayoutCatalog.presets.map(\.id)).count, SnapLayoutCatalog.presets.count)
         XCTAssertEqual(SnapLayoutCatalog.presets.first?.id, "halves")
-        XCTAssertEqual(SnapLayoutCatalog.presets.last?.id, "maximize")
+        XCTAssertEqual(SnapLayoutCatalog.presets[9].id, "maximize")
         for preset in SnapLayoutCatalog.presets {
             XCTAssertFalse(SnapLayoutCatalog.titleKey(for: preset).isEmpty)
         }

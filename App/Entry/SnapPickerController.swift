@@ -32,14 +32,24 @@ final class SnapPickerModel: ObservableObject {
 
     /// Digit key codes, 1…9 and 0, in order (AT-7 added the vertical pair and the named sizes, the
     /// Loop-parity rows took the catalog past eight cards).
-    private static let digitCodes: [UInt16] = [18, 19, 20, 21, 23, 22, 26, 28, 25, 29]
+    fileprivate static let digitCodes: [UInt16] = [18, 19, 20, 21, 23, 22, 26, 28, 25, 29]
 
     /// A fresh open starts with nothing picked, so Return cannot fire a stale card.
-    func reset() {
+    func reset(remembered: SnapPosition? = nil) {
         selected = nil
         selectedZone = nil
         selectedAreaIndex = nil
         hover(nil)
+        if let remembered { selectRemembered(remembered) }
+    }
+
+    /// Preselects the zone the frontmost app was last snapped to. A zone that no card offers is
+    /// ignored, so the picker still opens with nothing picked.
+    func selectRemembered(_ zone: SnapPosition) {
+        guard let index = allAreas.firstIndex(where: { $0.zone == zone }) else { return }
+        selectedAreaIndex = index
+        selected = allAreas[index].presetIndex
+        selectedZone = zone
     }
 
     func move(by step: Int) {
@@ -145,13 +155,19 @@ final class SnapPickerController: NSObject, NSWindowDelegate {
     /// AT-7: a click-through ghost of the target frame, so a card is a picture of the result rather
     /// than a guess. Removed whenever the picker closes.
     private var ghostPanel: NSPanel?
+    /// The app whose focused window the picker will snap; its last zone is preselected.
+    private var targetBundleID: String?
 
     private override init() {
         super.init()
         model.onDismiss = { [weak self] in self?.dismiss() }
         // The picker applies through the same service the dock and the hot keys use, so a zone means the
-        // same frame however it was chosen.
-        model.onPick = { zone in WindowSnapService.apply(zone) }
+        // same frame however it was chosen. The zone is also remembered for the frontmost app.
+        model.onPick = { [weak self] zone in
+            guard let self else { return }
+            SnapZoneMemory.remember(zone, forBundleID: self.targetBundleID)
+            WindowSnapService.apply(zone)
+        }
         model.onHover = { [weak self] zone in self?.showGhost(zone) }
     }
 
@@ -163,7 +179,8 @@ final class SnapPickerController: NSObject, NSWindowDelegate {
     /// matches its neighbour; the socket and shake entries use the default `.auto`.
     func present(anchor: CGRect? = nil, themeStyle: DockThemeStyle = .auto) {
         let panel = ensurePanel()
-        model.reset()
+        targetBundleID = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        model.reset(remembered: SnapZoneMemory.zone(forBundleID: targetBundleID))
 
         let pointer = NSEvent.mouseLocation
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(anchor?.origin ?? pointer) })
@@ -379,10 +396,10 @@ struct SnapPickerView: View {
     }
 
     private func card(_ index: Int, _ preset: SnapLayoutPreset) -> some View {
-        let ownsSelection = model.selectedZone.map { preset.zones.contains($0) } ?? false
+        let ownsSelection = model.selected == index
         let isHovered = preset.zones.contains { $0 == model.hoveredZone }
         return VStack(alignment: .leading, spacing: density.captionGap) {
-            stage(of: preset)
+            stage(of: preset, selected: ownsSelection)
                 .frame(width: density.previewSize.width, height: density.previewSize.height)
             caption(index, preset, highlighted: ownsSelection)
                 .frame(width: density.previewSize.width, height: density.captionHeight)
@@ -411,16 +428,18 @@ struct SnapPickerView: View {
                 // title already fits the measure this frame hands it.
                 .minimumScaleFactor(0.9)
                 .frame(width: density.captionLabelWidth, alignment: .leading)
-            number(index, highlighted: highlighted)
+            if SnapPickerModel.digitCodes.indices.contains(index) {
+                number(index, highlighted: highlighted)
+            }
         }
-        .frame(width: density.previewSize.width, height: density.captionHeight)
+        .frame(width: density.previewSize.width, height: density.captionHeight, alignment: .leading)
     }
 
-    /// The 1–8 affordance. A keycap badge where the row has room; at compact the same figure without
+    /// The 1–9 and 0 key hints. A keycap badge where the row has room; at compact the same figure without
     /// the badge, so the title keeps its full measure and nothing has to be cut off.
     @ViewBuilder private func number(_ index: Int, highlighted: Bool) -> some View {
         if density.captionShowsKeycapBadge {
-            Text(verbatim: "\(index + 1)")
+            Text(verbatim: "\((index + 1) % 10)")
                 .font(.system(size: density.captionNumberFontSize, weight: .semibold, design: .rounded))
                 .foregroundStyle(highlighted ? Color.white : ink.opacity(0.55))
                 .frame(width: density.captionNumberWidth, height: SnapPanelHeader.keycapSize)
@@ -429,7 +448,7 @@ struct SnapPickerView: View {
                 .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .strokeBorder(highlighted ? accent : ink.opacity(0.08), lineWidth: 1))
         } else {
-            Text(verbatim: "\(index + 1)")
+            Text(verbatim: "\((index + 1) % 10)")
                 .font(.system(size: density.captionNumberFontSize, weight: .semibold, design: .rounded))
                 .foregroundStyle(highlighted ? accent : ink.opacity(0.45))
                 .frame(width: density.captionNumberWidth, height: density.captionHeight,
@@ -439,11 +458,11 @@ struct SnapPickerView: View {
 
     /// The quiet well the schematic sits in. Its size comes from `previewSize`, so the caption below
     /// it can never be pushed outside the card.
-    private func stage(of preset: SnapLayoutPreset) -> some View {
+    private func stage(of preset: SnapLayoutPreset, selected: Bool) -> some View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
                 ForEach(Array(preset.areas.enumerated()), id: \.offset) { _, area in
-                    shape(area, in: geo.size)
+                    shape(area, in: geo.size, selected: selected && model.selectedZone == area.zone)
                 }
             }
         }
@@ -457,11 +476,10 @@ struct SnapPickerView: View {
     /// Draws each selectable area inside the stage as its own button so every half, quarter, third,
     /// ⅔ band and maximize zone is individually clickable and keyboard-selectable. Hover lights the
     /// shape; the card rim only brightens enough to say "this card is under the pointer".
-    private func shape(_ area: SnapLayoutPreset.Area, in size: CGSize) -> some View {
+    private func shape(_ area: SnapLayoutPreset.Area, in size: CGSize, selected isSelected: Bool) -> some View {
         let cell = SnapStageRect.cell(unit: area.unit, in: size)
         let track = SnapStageRect.shapeRect(unit: area.unit, in: size, inset: SnapPanelHeader.shapeInset)
         let band = SnapStageRect.shapeRect(unit: area.displayUnit, in: size, inset: SnapPanelHeader.shapeInset)
-        let isSelected = model.selectedZone == area.zone
         let isHovered = model.hoveredZone == area.zone
         let active = isSelected || isHovered
         let bandFrame = CGRect(x: band.minX - cell.minX, y: band.minY - cell.minY,
@@ -493,6 +511,7 @@ struct SnapPickerView: View {
             else if model.hoveredZone == area.zone { model.hover(nil) }
         }
         .accessibilityLabel(Text(area.zone.localizedTitle))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .offset(x: cell.minX, y: cell.minY)
     }
 }

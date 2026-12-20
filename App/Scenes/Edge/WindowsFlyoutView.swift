@@ -189,6 +189,15 @@ struct WindowsFlyoutView: View {
         case .center: return Text("Center")
         case .focus: return Text("Focus")
         case .maximize: return Text("Maximize")
+        case .topLeftThird: return Text("Top Left")
+        case .topCenter: return Text("Top Center")
+        case .topRightThird: return Text("Top Right")
+        case .middleLeft: return Text("Middle Left")
+        case .middleCenter: return Text("Center")
+        case .middleRight: return Text("Middle Right")
+        case .bottomLeftThird: return Text("Bottom Left")
+        case .bottomCenter: return Text("Bottom Center")
+        case .bottomRightThird: return Text("Bottom Right")
         }
     }
 }

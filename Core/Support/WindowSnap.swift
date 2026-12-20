@@ -19,6 +19,11 @@ enum SnapPosition: String, CaseIterable, Codable, Sendable {
     /// AT-7: a readable focus window — half the width, 70% of the height, centred. `center` is the
     /// wider "comfortable" size; this is the one for writing beside a reference.
     case focus
+    /// Follow-up: the nine cells of a 3×3 grid. Corners are ⅓ of the screen, not the half-size
+    /// corners of `topLeft` … `bottomRight`.
+    case topLeftThird, topCenter, topRightThird
+    case middleLeft, middleCenter, middleRight
+    case bottomLeftThird, bottomCenter, bottomRightThird
 
     var unit: CGRect {
         let t = 1.0 / 3
@@ -44,6 +49,15 @@ enum SnapPosition: String, CaseIterable, Codable, Sendable {
         case .center: return CGRect(x: 0.125, y: 0.1, width: 0.75, height: 0.8)
         case .focus: return CGRect(x: 0.25, y: 0.15, width: 0.5, height: 0.7)
         case .maximize: return CGRect(x: 0, y: 0, width: 1, height: 1)
+        case .topLeftThird: return CGRect(x: 0, y: 2 * t, width: t, height: t)
+        case .topCenter: return CGRect(x: t, y: 2 * t, width: t, height: t)
+        case .topRightThird: return CGRect(x: 2 * t, y: 2 * t, width: t, height: t)
+        case .middleLeft: return CGRect(x: 0, y: t, width: t, height: t)
+        case .middleCenter: return CGRect(x: t, y: t, width: t, height: t)
+        case .middleRight: return CGRect(x: 2 * t, y: t, width: t, height: t)
+        case .bottomLeftThird: return CGRect(x: 0, y: 0, width: t, height: t)
+        case .bottomCenter: return CGRect(x: t, y: 0, width: t, height: t)
+        case .bottomRightThird: return CGRect(x: 2 * t, y: 0, width: t, height: t)
         }
     }
 }
@@ -98,6 +112,15 @@ extension SnapPosition {
         case .center: return String(localized: "Center")
         case .focus: return String(localized: "Focus")
         case .maximize: return String(localized: "Maximize")
+        case .topLeftThird: return String(localized: "Top Left")
+        case .topCenter: return String(localized: "Top Center")
+        case .topRightThird: return String(localized: "Top Right")
+        case .middleLeft: return String(localized: "Middle Left")
+        case .middleCenter: return String(localized: "Center")
+        case .middleRight: return String(localized: "Middle Right")
+        case .bottomLeftThird: return String(localized: "Bottom Left")
+        case .bottomCenter: return String(localized: "Bottom Center")
+        case .bottomRightThird: return String(localized: "Bottom Right")
         }
     }
 
@@ -734,9 +757,9 @@ enum SnapGridDensity: String, CaseIterable, Codable, Sendable, Identifiable {
 
     var cardSize: CGSize {
         switch self {
-        case .compact: return CGSize(width: 82, height: 62)
-        case .regular: return CGSize(width: 100, height: 72)
-        case .large: return CGSize(width: 126, height: 88)
+        case .compact: return CGSize(width: 104, height: 62)
+        case .regular: return CGSize(width: 128, height: 72)
+        case .large: return CGSize(width: 144, height: 88)
         }
     }
 
@@ -756,7 +779,7 @@ enum SnapGridDensity: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
-    /// Eight cards, two rows: four columns at every density.
+    /// Four columns at every density.
     var columns: Int { SnapPanelHeader.columns }
 
     /// The card's own inset, the caption band and the gap above it. Together with
@@ -766,9 +789,7 @@ enum SnapGridDensity: String, CaseIterable, Codable, Sendable, Identifiable {
     var captionHeight: CGFloat { 12 }
     var captionGap: CGFloat { 5 }
 
-    /// Caption typography: one size per density, chosen so the longest title in the catalog fits the
-    /// label's own measure instead of ellipsizing. Compact is the only density that has to step down,
-    /// because an 82 pt card cannot hold a full title and a 14 pt keycap side by side.
+    /// Compact uses a smaller font so translated titles fit without a second line.
     var captionFontSize: CGFloat {
         switch self {
         case .compact: return 9
@@ -778,9 +799,7 @@ enum SnapGridDensity: String, CaseIterable, Codable, Sendable, Identifiable {
 
     var captionTracking: CGFloat { 0.1 }
 
-    /// The shortcut digit beside the caption. Regular and large have room for the keycap badge;
-    /// compact does not — the badge would leave the label 50 pt and clip "Comfortable" — so it draws
-    /// the figure alone and hands the rest of the row back to the title.
+    /// Compact gives more of the caption row to the title by drawing the digit without a badge.
     var captionShowsKeycapBadge: Bool { self != .compact }
 
     var captionNumberWidth: CGFloat { captionShowsKeycapBadge ? SnapPanelHeader.keycapSize : 5 }
@@ -994,6 +1013,18 @@ enum SnapLayoutCatalog {
         SnapLayoutPreset(id: "maximize", areas: [
             SnapLayoutPreset.Area(zone: .maximize),
         ]),
+        // Follow-up: the nine equal cells of a 3×3 grid, reachable by hover, click and the arrow keys.
+        SnapLayoutPreset(id: "grid3x3", areas: [
+            SnapLayoutPreset.Area(zone: .topLeftThird),
+            SnapLayoutPreset.Area(zone: .topCenter),
+            SnapLayoutPreset.Area(zone: .topRightThird),
+            SnapLayoutPreset.Area(zone: .middleLeft),
+            SnapLayoutPreset.Area(zone: .middleCenter),
+            SnapLayoutPreset.Area(zone: .middleRight),
+            SnapLayoutPreset.Area(zone: .bottomLeftThird),
+            SnapLayoutPreset.Area(zone: .bottomCenter),
+            SnapLayoutPreset.Area(zone: .bottomRightThird),
+        ]),
     ]
 
     /// The caption under a card. Drawn from the first shape's zone, except the shaped cards where
@@ -1010,6 +1041,7 @@ enum SnapLayoutCatalog {
         case "comfortable": return String(localized: "Comfortable")
         case "focus": return String(localized: "Focus")
         case "maximize": return String(localized: "Full Screen")
+        case "grid3x3": return String(localized: "Grid")
         default: return String(localized: "Halves")
         }
     }
@@ -1022,6 +1054,29 @@ enum SnapLayoutCatalog {
     /// a click there as "dismiss" instead of guessing.
     static func area(at point: CGPoint, in preset: SnapLayoutPreset) -> SnapLayoutPreset.Area? {
         preset.areas.first { $0.unit.contains(point) }
+    }
+}
+
+/// Follow-up: the zone each app was last snapped to. The next time the picker opens for that app,
+/// the same zone is already selected, so Return repeats it. Pure apart from the injected defaults.
+enum SnapZoneMemory {
+    static let keyPrefix = "com.katikati.snapPicker.lastZone."
+
+    static func key(forBundleID bundleID: String?) -> String? {
+        guard let trimmed = bundleID?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !trimmed.isEmpty else { return nil }
+        return keyPrefix + trimmed
+    }
+
+    static func zone(forBundleID bundleID: String?, defaults: UserDefaults = .standard) -> SnapPosition? {
+        guard let key = key(forBundleID: bundleID),
+              let raw = defaults.string(forKey: key) else { return nil }
+        return SnapPosition(rawValue: raw)
+    }
+
+    static func remember(_ zone: SnapPosition, forBundleID bundleID: String?, defaults: UserDefaults = .standard) {
+        guard let key = key(forBundleID: bundleID) else { return }
+        defaults.set(zone.rawValue, forKey: key)
     }
 }
 
