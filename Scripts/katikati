@@ -17,6 +17,7 @@ usage() {
 Usage: katikati <command> [arguments]
 
   status                 workspaces, tiling and the focused display
+  diagnose               one line per display: role, preset, profile, cap, spill
   switch <1-10|A-Z>      switch a display to a workspace
   move <1-10|A-Z>        send the focused window to a workspace
   layout <preset>        apply a tiling layout preset

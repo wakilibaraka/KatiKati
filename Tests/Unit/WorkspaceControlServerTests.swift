@@ -32,6 +32,16 @@ final class WorkspaceControlServerTests: XCTestCase {
     }
 
     @MainActor
+    func testDiagnoseRoundTripOverTheSocket() async throws {
+        let harness = try ControlHarness()
+        defer { harness.stop() }
+
+        let reply = try await harness.send("diagnose")
+        XCTAssertEqual(reply, "ok diagnose=stub")
+        XCTAssertEqual(harness.target.commands, [.diagnose])
+    }
+
+    @MainActor
     func testUnknownVerbIsRejectedWithoutReachingTheTarget() async throws {
         let harness = try ControlHarness()
         defer { harness.stop() }
@@ -327,6 +337,7 @@ private final class SpyControlTarget: WorkspaceControlTarget {
         commands.append(command)
         switch command {
         case .status: return statusReply
+        case .diagnose: return "ok diagnose=stub"
         case .switchTo(let workspace): return "ok switch \(workspace.token)"
         case .moveTo(let workspace): return "ok move \(workspace.token)"
         case .layout(let preset): return "ok layout \(preset.rawValue)"

@@ -12,6 +12,8 @@ enum WorkspaceControlParse {
 /// One parsed control-socket command (W-10).
 enum WorkspaceControlCommand: Equatable, Sendable {
     case status
+    /// Follow-up: one line per display with the tiling diagnosis a script or a bug report needs.
+    case diagnose
     case switchTo(WorkspaceID)
     case moveTo(WorkspaceID)
     case layout(TilingLayoutPreset)
@@ -238,6 +240,9 @@ final class WorkspaceControlServer: @unchecked Sendable {
         case "status":
             return .command(.status)
 
+        case "diagnose":
+            return .command(.diagnose)
+
         case "switch", "move":
             guard parts.count > 1, let workspace = WorkspaceID(token: parts[1]) else {
                 return .error("error expected a workspace 1-10 or A-Z")
@@ -277,7 +282,7 @@ final class WorkspaceControlServer: @unchecked Sendable {
             }
 
         default:
-            return .error("error unknown command (status, switch, move, layout, pause, resume, retile, snap, run, list)")
+            return .error("error unknown command (status, diagnose, switch, move, layout, pause, resume, retile, snap, run, list)")
         }
     }
 }
@@ -306,6 +311,29 @@ extension TilingEngine: WorkspaceControlTarget {
             }
             if multiDisplayEnabled { reply += " profile=on" }
             return reply
+
+        case .diagnose:
+            let screens = NSScreen.screens
+            guard !screens.isEmpty else { return "ok no displays" }
+            let parts = screens.map { screen -> String in
+                let key = screenKey(for: screen)
+                let name = screen.localizedName.replacingOccurrences(of: " ", with: "_")
+                let role = displayRole(for: screen).rawValue
+                var text = "display=\(key) role=\(role) name=\(name) preset=\(preset(for: screen).rawValue)"
+                if let profile = profile(for: screen) {
+                    let cap = profile.maxWindowsPerSpace.map(String.init) ?? "none"
+                    text += " profile=on gaps=\(Int(profile.gaps.inner))/\(Int(profile.gaps.outer))"
+                    text += " ratio=\(String(format: "%.2f", profile.mainRatio)) cap=\(cap)"
+                    text += " overflow=\(profile.overflow.rawValue)"
+                } else {
+                    text += " profile=off gaps=\(Int(gaps.inner))/\(Int(gaps.outer))"
+                    text += " ratio=\(String(format: "%.2f", options.mainRatio))"
+                }
+                let tiled = trees[key]?.allWindowIDs.count ?? 0
+                let spilled = spilledWindows[key]?.count ?? 0
+                return text + " tiled=\(tiled) spilled=\(spilled)"
+            }
+            return "ok " + parts.joined(separator: " | ")
 
         case .switchTo(let workspace):
             guard workspacesEnabled else { return "error workspaces are off" }
