@@ -6,6 +6,15 @@ final class WindowStashPlanTests: XCTestCase {
     private let area = CGRect(x: 0, y: 0, width: 1000, height: 800)
     private let frame = CGRect(x: 100, y: 150, width: 400, height: 300)
 
+    func testRecoveryUsesCurrentWorkAreaAfterDisplayRemoval() throws {
+        let external = CGRect(x: 1000, y: 0, width: 1200, height: 900)
+        let saved = CGRect(x: 1700, y: 500, width: 400, height: 300)
+        XCTAssertEqual(WindowStashPlan.recoveryArea(for: saved, in: [area, external]), external)
+        let remaining = try XCTUnwrap(WindowStashPlan.recoveryArea(for: saved, in: [area]))
+        XCTAssertEqual(WindowFit.fitted(saved, into: remaining), CGRect(x: 600, y: 500, width: 400, height: 300))
+        XCTAssertNil(WindowStashPlan.recoveryArea(for: saved, in: []))
+    }
+
     func testLeftPlanLeavesASliverOnTheLeftEdge() {
         let plan = WindowStashPlan.plan(for: frame, in: area, edge: .left)
         XCTAssertEqual(plan?.edge, .left)

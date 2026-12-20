@@ -1192,6 +1192,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         drainPendingAutomationURLs()
     }
 
+    func applicationDidChangeScreenParameters(_ notification: Notification) {
+        WindowStashService.shared.restoreAll()
+    }
+
     func applicationDidBecomeActive(_ notification: Notification) {
         // 用户从系统设置切回来时立刻复检，不用等下一次轮询。
         guard normalLaunchStarted else { return }

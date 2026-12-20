@@ -51,6 +51,11 @@ struct WindowStashPlan: Equatable, Sendable {
         return WindowStashPlan(edge: chosen, revealedFrame: revealed, stashedFrame: stashed, revealZone: zone)
     }
 
+    static func recoveryArea(for frame: CGRect, in workAreas: [CGRect]) -> CGRect? {
+        let centre = CGPoint(x: frame.midX, y: frame.midY)
+        return workAreas.first { $0.contains(centre) } ?? workAreas.first
+    }
+
     /// The side whose edge the window is nearer. This is the edge the user would drag it toward.
     static func closestEdge(to frame: CGRect, in workArea: CGRect) -> WindowStashEdge {
         let leftDistance = abs(frame.minX - workArea.minX)

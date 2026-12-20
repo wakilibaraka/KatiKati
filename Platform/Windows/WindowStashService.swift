@@ -48,10 +48,6 @@ final class StashStore {
         guard let data = try? encoder.encode(records) else { return }
         defaults.set(data, forKey: Self.defaultsKey)
     }
-
-    func clear() {
-        defaults.removeObject(forKey: Self.defaultsKey)
-    }
 }
 
 /// Pending restash checks, one per revealed window. Extracted from `WindowStashService` so a test can
@@ -168,17 +164,7 @@ final class WindowStashService {
         // Without Accessibility nothing can be moved; keep the records for the next launch instead
         // of clearing them and leaving the window parked off-screen.
         guard AXIsProcessTrusted() else { return }
-        for record in store.records {
-            if let window = element(pid: record.pid, windowID: record.windowID) {
-                WindowSnapService.place(window,
-                                        quartzFrame: quartz(record.revealedFrame),
-                                        within: nil)
-            }
-        }
-        records.removeAll()
-        revealedKeys.removeAll()
-        store.clear()
-        removeMonitor()
+        restoreAll()
     }
 
     // MARK: - Reveal and restash
@@ -256,7 +242,10 @@ final class WindowStashService {
         guard AXIsProcessTrusted() else { return }
         guard let record = records[key] else { return }
         if let window = element(pid: record.pid, windowID: record.windowID) {
-            WindowSnapService.place(window, quartzFrame: quartz(record.revealedFrame), within: nil)
+            let areas = NSScreen.screens.map { WindowSnapService.workArea(of: $0) }
+            guard let area = WindowStashPlan.recoveryArea(for: record.revealedFrame, in: areas) else { return }
+            let target = WindowFit.fitted(record.revealedFrame, into: area)
+            WindowSnapService.place(window, quartzFrame: quartz(target), within: quartz(area))
         }
         forget(key: key)
     }
