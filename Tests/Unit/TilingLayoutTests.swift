@@ -590,7 +590,53 @@ final class TilingLayoutTests: XCTestCase {
             displays: [("fresh-uuid", "LG HDR 4K", .external)],
             profiles: ["LG HDR 4K": tuned]
         )
-        XCTAssertEqual(seeded["fresh-uuid"], tuned)
+        XCTAssertEqual(seeded["fresh-uuid"]?.maxWindowsPerSpace, 5)
+        XCTAssertEqual(seeded["fresh-uuid"]?.gaps, tuned.gaps)
+        XCTAssertEqual(seeded["fresh-uuid"]?.displayName, "LG HDR 4K")
+        XCTAssertNil(seeded["LG HDR 4K"], "the name key moves onto the UUID key")
+    }
+
+    /// The LG came back with a new EDID UUID: the profile saved for the panel has to follow it, and
+    /// the entry the old UUID left behind must not pile up.
+    func testReconcileDropsTheStaleUUIDLeftByUUIDChurn() {
+        var old = externalProfile
+        old.displayName = "LG HDR 4K"
+        old.maxWindowsPerSpace = 3
+        let newKey = "new-lg-uuid"
+        var stale = old
+        stale.displayName = "LG HDR 4K"
+        // The panel reports a new UUID; its profile was saved under the old one. The old entry
+        // carries the display name, so reconcile can tell it belongs to the same panel.
+        let reconciled = DisplayProfiles.reconciled(
+            displays: [(newKey, "LG HDR 4K", .external)],
+            profiles: ["old-lg-uuid": stale, "builtin-uuid": builtinProfile]
+        )
+        XCTAssertNil(reconciled["old-lg-uuid"], "the churned UUID entry is removed")
+        XCTAssertEqual(reconciled[newKey]?.maxWindowsPerSpace, 3, "the tuned values move to the new UUID")
+        XCTAssertEqual(reconciled[newKey]?.displayName, "LG HDR 4K")
+        XCTAssertEqual(reconciled["builtin-uuid"], builtinProfile, "a profile without a matching display stays")
+    }
+
+    func testReconcileKeepsAProfileForADisconnectedDisplay() {
+        var unplugged = externalProfile
+        unplugged.displayName = "Office Monitor"
+        let reconciled = DisplayProfiles.reconciled(
+            displays: [("builtin-uuid", "Built-in Retina Display", .builtin)],
+            profiles: ["office-uuid": unplugged]
+        )
+        XCTAssertEqual(reconciled["office-uuid"]?.displayName, "Office Monitor")
+    }
+
+    func testReconcileMigratesALegacyNameKey() {
+        var named = externalProfile
+        named.maxWindowsPerSpace = 5
+        let reconciled = DisplayProfiles.reconciled(
+            displays: [("lg-uuid", "LG HDR 4K", .external)],
+            profiles: ["LG HDR 4K": named]
+        )
+        XCTAssertNil(reconciled["LG HDR 4K"])
+        XCTAssertEqual(reconciled["lg-uuid"]?.maxWindowsPerSpace, 5)
+        XCTAssertEqual(reconciled["lg-uuid"]?.displayName, "LG HDR 4K")
     }
 
     // MARK: - AT-2 completion: the Tiling page's gap and ratio controls are profile-aware
@@ -643,6 +689,7 @@ final class TilingLayoutTests: XCTestCase {
         )
         var expected = DisplayTilingProfile.powerUser(role: .builtin)
         expected.gaps = TilingGaps(inner: 2, outer: 4)
+        expected.displayName = "Built-in Retina Display"
         XCTAssertEqual(updated?["builtin-uuid"], expected)
     }
 

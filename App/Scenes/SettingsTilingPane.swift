@@ -156,6 +156,11 @@ struct SettingsTilingPane: View {
                         )
                     )
                 }
+                if engine.multiDisplayEnabled {
+                    SettingsDivider()
+                    let targetName = engine.activeScreen()?.localizedName ?? String(localized: "this display")
+                    SettingsNote(Text(verbatim: String(format: String(localized: "Gaps and main window size apply to %@. Change display or edit each display under Displays."), targetName)))
+                }
                 SettingsDivider()
                 SettingsSliderRow(
                     Text("Inner Gap"),
@@ -417,6 +422,19 @@ struct SettingsTilingPane: View {
                         engine.setProfile(next, for: screen)
                     }
                 )
+            }
+            HStack(spacing: 8) {
+                Button { engine.resetProfile(for: screen) } label: {
+                    Text("Reset to Default")
+                        .font(.caption)
+                }
+                .buttonStyle(.bordered)
+                Button { engine.copyProfile(from: screen) } label: {
+                    Text("Copy to All Displays")
+                        .font(.caption)
+                }
+                .buttonStyle(.bordered)
+                .disabled(NSScreen.screens.count < 2)
             }
         }
         .padding(.vertical, 5)

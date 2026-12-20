@@ -631,10 +631,10 @@ final class TilingEngine: ObservableObject {
         multiDisplayEnabled = on
         UserDefaults.standard.set(on, forKey: DisplayProfiles.enabledKey)
         if on {
-            displayProfiles = DisplayProfiles.seeded(
-                displays: NSScreen.screens.map { (screenKey(for: $0), $0.localizedName, displayRole(for: $0)) },
-                profiles: displayProfiles
-            )
+            let displays = NSScreen.screens.map {
+                (screenKey(for: $0), $0.localizedName, displayRole(for: $0))
+            }
+            displayProfiles = DisplayProfiles.reconciled(displays: displays, profiles: displayProfiles)
             DisplayProfiles.save(displayProfiles)
             // Seed the layout too, but only where the display has no explicit choice yet, so a
             // display the user already tuned is never overwritten.
@@ -647,8 +647,29 @@ final class TilingEngine: ObservableObject {
     }
 
     func setProfile(_ profile: DisplayTilingProfile, for screen: NSScreen) {
-        displayProfiles[screenKey(for: screen)] = profile.clamped()
+        var next = profile.clamped()
+        next.displayName = screen.localizedName
+        displayProfiles[screenKey(for: screen)] = next
         displayProfiles.removeValue(forKey: screen.localizedName)
+        DisplayProfiles.save(displayProfiles)
+        if isEnabled { reapplyLayout() }
+    }
+
+    /// Puts one display back on the Power-User preset for its role.
+    func resetProfile(for screen: NSScreen) {
+        setProfile(.powerUser(role: displayRole(for: screen), name: screen.localizedName), for: screen)
+    }
+
+    /// Copies one display's profile to every other connected display.
+    func copyProfile(from screen: NSScreen) {
+        let source = profile(for: screen) ?? .powerUser(role: displayRole(for: screen))
+        for other in NSScreen.screens {
+            var next = source.clamped()
+            next.role = displayRole(for: other)
+            next.displayName = other.localizedName
+            displayProfiles[screenKey(for: other)] = next
+            displayProfiles.removeValue(forKey: other.localizedName)
+        }
         DisplayProfiles.save(displayProfiles)
         if isEnabled { reapplyLayout() }
     }
@@ -657,7 +678,7 @@ final class TilingEngine: ObservableObject {
     func applyPowerUserDualDisplayPreset() {
         for screen in NSScreen.screens {
             let key = screenKey(for: screen)
-            displayProfiles[key] = .powerUser(role: displayRole(for: screen))
+            displayProfiles[key] = .powerUser(role: displayRole(for: screen), name: screen.localizedName)
             displayProfiles.removeValue(forKey: screen.localizedName)
             displayPresets[key] = .mainStack
         }

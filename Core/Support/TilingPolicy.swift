@@ -115,6 +115,9 @@ struct DisplayTilingProfile: Codable, Equatable, Sendable {
     var overflow: DisplayOverflowPolicy
     /// Hide the floating island while a watching app is fullscreen, on a display without a notch.
     var hideIslandForMedia: Bool
+    /// The display name this profile was last saved for. The LG has reported two EDID UUIDs on this
+    /// machine; this lets a reconcile spot the stale UUID entry that the same panel left behind.
+    var displayName: String?
 
     static let maxWindowRange: ClosedRange<Int> = 1...12
 
@@ -124,7 +127,8 @@ struct DisplayTilingProfile: Codable, Equatable, Sendable {
         mainRatio: CGFloat,
         maxWindowsPerSpace: Int?,
         overflow: DisplayOverflowPolicy = .floatCentered,
-        hideIslandForMedia: Bool = false
+        hideIslandForMedia: Bool = false,
+        displayName: String? = nil
     ) {
         self.role = role
         self.gaps = gaps
@@ -132,6 +136,7 @@ struct DisplayTilingProfile: Codable, Equatable, Sendable {
         self.maxWindowsPerSpace = maxWindowsPerSpace
         self.overflow = overflow
         self.hideIslandForMedia = hideIslandForMedia
+        self.displayName = displayName
     }
 
     /// Clamps hand-edited values into the ranges the sliders and steppers offer.
@@ -148,16 +153,18 @@ struct DisplayTilingProfile: Codable, Equatable, Sendable {
 
     /// The Power-User Dual-Display preset. It composes the existing Main + Stack solver; it is not a
     /// new layout type, so a live A/B can still swap the preset without new localisations.
-    static func powerUser(role: DisplayRole) -> DisplayTilingProfile {
+    static func powerUser(role: DisplayRole, name: String? = nil) -> DisplayTilingProfile {
         switch role {
         case .external:
             return DisplayTilingProfile(role: role, gaps: TilingGaps(inner: 8, outer: 10),
                                         mainRatio: 0.58, maxWindowsPerSpace: 4,
-                                        overflow: .floatCentered, hideIslandForMedia: true)
+                                        overflow: .floatCentered, hideIslandForMedia: true,
+                                        displayName: name)
         case .builtin:
             return DisplayTilingProfile(role: role, gaps: TilingGaps(inner: 6, outer: 8),
                                         mainRatio: 0.55, maxWindowsPerSpace: 2,
-                                        overflow: .floatCentered, hideIslandForMedia: false)
+                                        overflow: .floatCentered, hideIslandForMedia: false,
+                                        displayName: name)
         }
     }
 }
@@ -217,10 +224,37 @@ enum DisplayProfiles {
         guard multiDisplayEnabled else { return nil }
         var next = profiles
         var edited = resolve(key: key, name: name, role: role, profiles: profiles)
+        edited.displayName = name
         if let gaps { edited.gaps = gaps }
         if let mainRatio { edited.mainRatio = mainRatio }
         next[key] = edited.clamped()
         next.removeValue(forKey: name)
+        return next
+    }
+
+    /// Removes entries a display left behind when it came back with a new EDID UUID. A saved
+    /// profile that names a connected display but sits under a different key is the old UUID for
+    /// that panel (or an old name key), so it goes. A profile that names no connected display is
+    /// kept: that display is probably just unplugged.
+    static func reconciled(
+        displays: [(key: String, name: String, role: DisplayRole)],
+        profiles: [String: DisplayTilingProfile]
+    ) -> [String: DisplayTilingProfile] {
+        var next = profiles
+        for display in displays {
+            let nameKeyed = next[display.name]
+            let churned = next.first {
+                $0.key != display.key && $0.value.displayName == display.name
+            }?.value
+            var resolved = next[display.key] ?? churned ?? nameKeyed
+                ?? .powerUser(role: display.role)
+            resolved.displayName = display.name
+            next[display.key] = resolved.clamped()
+            let leftovers = next.keys.filter { key in
+                key != display.key && (key == display.name || next[key]?.displayName == display.name)
+            }
+            for key in leftovers { next.removeValue(forKey: key) }
+        }
         return next
     }
 
@@ -232,8 +266,13 @@ enum DisplayProfiles {
     ) -> [String: DisplayTilingProfile] {
         var next = profiles
         for display in displays where next[display.key] == nil {
-            if let byName = next[display.name] { next[display.key] = byName; continue }
-            next[display.key] = .powerUser(role: display.role)
+            if var byName = next[display.name] {
+                byName.displayName = display.name
+                next[display.key] = byName
+                if display.name != display.key { next.removeValue(forKey: display.name) }
+                continue
+            }
+            next[display.key] = .powerUser(role: display.role, name: display.name)
         }
         return next
     }
