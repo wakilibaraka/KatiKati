@@ -272,3 +272,18 @@ localized strings to all 12 locales in `Resources/Localizable.xcstrings`.
 - Add a livecheck script that captures every resting state: default Storage+Battery, Zoom+Battery, AI+Battery,
   Zoom+AI, Music+Battery, long-text notification toast (de/en/ru).
 - Final message must report which live states were actually observed and which were not.
+
+#### NR-5 receipts (2026-12-20)
+
+- Commits: `a17f3280` (Settings/search), `7e0875b6` (12-locale catalog), `332b46ca` (graph rebuild).
+- Gates: `generate_settings_search.py --check` 0; `check_localization.py` 0; `check_debug_switches.py` 0;
+  `check_input_hygiene.py` 0; `Scripts/build_and_run.sh --test` 0 (4753 tests, 2 skipped, 0 failures);
+  `check_availability_warnings.py` 0; `Scripts/build_and_run.sh --check-signing` 0.
+- Evidence: `Docs/Plans/NotchPresetEvidence/live/NR-5/` with `observations.md` for environment, captures and
+  limitations.
+- Observed: resting wings `01`–`05`; live Settings switch to FunNotch; clipboard toast with `Paste Plain`
+  button; long German/Russian wrapping at the 3-line cap; hover pause past 3 s; center-click dismiss;
+  built-in shortcut confirmation below the notch.
+- Not observed: active FunNotch Smart Home pill on/off toggle (scene trigger showed no active claim);
+  `Open Details` toast; click on the `Paste Plain` action button. Clipboard/event toasts rendered on the
+  external LG display; only the shortcut confirmation was captured on built-in.
