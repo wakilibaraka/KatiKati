@@ -534,9 +534,9 @@
     "semantic_hash": "2df84f954829fa620b6c623e814b102a"
   },
   "App/Entry/NotchPanelController.swift": {
-    "mtime": 1797825505.5724835,
-    "seen": 1797825527.233561,
-    "ast_hash": "84bc4ae7290946f88cfe05fdac746970",
+    "mtime": 1797827319.7615519,
+    "seen": 1797827348.0808609,
+    "ast_hash": "27cc7d94cca3813676f078012f66a054",
     "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+ChipPanel.swift": {
@@ -2034,9 +2034,9 @@
     "semantic_hash": ""
   },
   "Core/Support/NotchGeometry.swift": {
-    "mtime": 1797825505.5761967,
-    "seen": 1797825527.2339258,
-    "ast_hash": "aefff81465f654bf86f8b7d1722ab342",
+    "mtime": 1797827313.1069343,
+    "seen": 1797827348.081245,
+    "ast_hash": "c7fe08357d66c159296282764dbfe8df",
     "semantic_hash": ""
   },
   "Core/Support/NotchGestureSupport.swift": {
@@ -2052,9 +2052,9 @@
     "semantic_hash": "3817b66fd05a2fad87454a140a3f6974"
   },
   "Core/Support/NotchLayoutSpec.swift": {
-    "mtime": 1797825478.1585352,
-    "seen": 1797825527.233928,
-    "ast_hash": "0d7d9871d97b6923ea604fd05a9644ba",
+    "mtime": 1797827317.0634782,
+    "seen": 1797827348.081247,
+    "ast_hash": "09c792bfee1e379745e1004e70d9f95f",
     "semantic_hash": ""
   },
   "Core/Support/NotchMotionSpec.swift": {
@@ -3805,9 +3805,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/NotchGeometryTests.swift": {
-    "mtime": 1797825505.5767686,
-    "seen": 1797825527.234316,
-    "ast_hash": "bf32887af24a7d5c7483750d082b7c4e",
+    "mtime": 1797827323.2436168,
+    "seen": 1797827348.0816698,
+    "ast_hash": "d7f91b5e3ae2e7c392052e9c776f2ea2",
     "semantic_hash": ""
   },
   "Tests/Unit/NotchGestureTests.swift": {
@@ -7307,9 +7307,9 @@
     "semantic_hash": "db531b38b01dcda74054c5ec31be9333"
   },
   "App/Scenes/Notch/Island/IslandPresets.swift": {
-    "mtime": 1797825505.5728753,
-    "seen": 1797825527.233678,
-    "ast_hash": "bdd928d37593a0141dd03bfa4aee0dfc",
+    "mtime": 1797827318.3514836,
+    "seen": 1797827348.080983,
+    "ast_hash": "9b79cf530aefc6eddbce1f953c7a3010",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/Island/IslandPrimitives.swift": {
@@ -12053,9 +12053,9 @@
     "semantic_hash": ""
   },
   "Core/Support/NotchRestArbitrator.swift": {
-    "mtime": 1797825505.5763733,
-    "seen": 1797825527.233932,
-    "ast_hash": "69d189133193ec05d41e0d85a91e9b16",
+    "mtime": 1797827316.030206,
+    "seen": 1797827348.081252,
+    "ast_hash": "fe7eea9840532d7489c4677d75a9c1a9",
     "semantic_hash": ""
   },
   "Tests/Unit/NotchRestArbitratorTests.swift": {
@@ -12101,15 +12101,15 @@
     "semantic_hash": ""
   },
   "Core/Support/NotchRestClaims.swift": {
-    "mtime": 1797713050.1566336,
-    "seen": 1797713472.346289,
-    "ast_hash": "61bdbb3112006ddcbbdeab76d4a657d2",
+    "mtime": 1797827321.1816792,
+    "seen": 1797827348.081253,
+    "ast_hash": "d1878d9f10c2301adc3fb3cf7feee4f1",
     "semantic_hash": ""
   },
   "Tests/Unit/NotchRestClaimBuilderTests.swift": {
-    "mtime": 1797713053.454865,
-    "seen": 1797713472.347297,
-    "ast_hash": "f85c51dff8afdbf1a64e17a6607e1ece",
+    "mtime": 1797826597.261306,
+    "seen": 1797827030.978774,
+    "ast_hash": "6aed081b645dbf7db642cb7ea632b897",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/RestingToastPresenter.swift": {
