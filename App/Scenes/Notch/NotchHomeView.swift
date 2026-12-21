@@ -380,7 +380,7 @@ struct NotchPeripheralsPageView: View {
     var body: some View {
         HStack(spacing: NotchDesignSpec.cardSpacing) {
             heroCard
-                .frame(width: 178)
+                .frame(width: 196)
                 .frame(maxHeight: .infinity)
                 .notchCard()
 
