@@ -82,7 +82,7 @@ final class TeleprompterTextCanvas: NSView {
         let glyph = layoutManager.glyphIndexForCharacter(at: index)
         var glyphRange = NSRange()
         let rect = layoutManager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &glyphRange)
-        return (rect.midY, layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil))
+        return (Double(rect.midY), layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil))
     }
 
     override func draw(_ dirtyRect: NSRect) {
