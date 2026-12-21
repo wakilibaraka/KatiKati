@@ -67,6 +67,18 @@ final class NotchGeometryTests: XCTestCase {
         XCTAssertEqual(NotchGeometry.closedCapsuleSize(m, showsActivity: true).width, 185 + NotchGeometry.sneakSide * 2)
     }
 
+    func testLiquidRestingSizeCoversNotchedAndFloatingCapsules() {
+        let notched = NotchMetrics(closedSize: CGSize(width: 224, height: 54), hasHardwareNotch: true)
+        XCTAssertEqual(NotchGeometry.liquidRestingSize(notched, showsActivity: false), CGSize(width: 224, height: 54))
+        XCTAssertEqual(NotchGeometry.liquidRestingSize(notched, showsActivity: true), CGSize(width: 352, height: 54))
+        XCTAssertEqual(NotchWingGeometry.liquidResting(metrics: notched).wingBudget, 56, accuracy: 0.01)
+
+        let flat = NotchMetrics(closedSize: CGSize(width: 185, height: 24), hasHardwareNotch: false)
+        XCTAssertEqual(NotchGeometry.liquidRestingSize(flat, showsActivity: false), NotchGeometry.liquidBaseSize)
+        XCTAssertEqual(NotchGeometry.liquidRestingSize(flat, showsActivity: true),
+                       CGSize(width: 148 + NotchGeometry.sneakSide * 2, height: 28))
+    }
+
     func testStageSizeShrinksLiquidAndDynamicIslandWhenClosed() {
         let notched = NotchMetrics(closedSize: CGSize(width: 185, height: 38), hasHardwareNotch: true)
         let flat = NotchMetrics(closedSize: CGSize(width: 185, height: 24), hasHardwareNotch: false)

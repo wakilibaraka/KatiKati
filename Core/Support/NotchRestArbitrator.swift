@@ -161,6 +161,11 @@ struct NotchWingGeometry: Equatable, Sendable {
         NotchWingGeometry(totalWidth: capsuleWidth, centerGapWidth: centerGap, hasHardwareNotch: false)
     }
 
+    /// Liquid's resting capsule with both activity ears. Same formula as the drawn shell and hover hit box.
+    static func liquidResting(metrics: NotchMetrics) -> NotchWingGeometry {
+        .capsule(width: NotchGeometry.liquidRestingSize(metrics, showsActivity: true).width, metrics: metrics)
+    }
+
     /// Geometry for the capsule actually drawn on screen (`width` = closed capsule width). Notchless capsules
     /// keep a small center target so the cut-out Home zone still exists.
     static func capsule(width: CGFloat, metrics: NotchMetrics) -> NotchWingGeometry {

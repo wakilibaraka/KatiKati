@@ -784,11 +784,11 @@ enum LiquidShapeTargets {
         notchHeight: Double,
         hasHardwareNotch: Bool,
         idleHover: Bool = false,
-        earExtent: Double = 64,
+        earExtent: Double = Double(NotchGeometry.sneakSide),
         cardSize: CGSize = NotchGeometry.liquidOpenSize
     ) -> LiquidShapeState {
-        let baseHalf = hasHardwareNotch ? notchHalfWidth : 74.0
-        let baseHeight = hasHardwareNotch ? notchHeight : 28.0
+        let baseHalf = hasHardwareNotch ? notchHalfWidth : Double(NotchGeometry.liquidBaseSize.width) / 2
+        let baseHeight = hasHardwareNotch ? notchHeight : Double(NotchGeometry.liquidBaseSize.height)
         let bezelK = hasHardwareNotch ? 6.0 : 0.0
         var s = LiquidShapeState(
             mainHalfWidth: baseHalf,

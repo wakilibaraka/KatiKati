@@ -535,14 +535,13 @@ final class NotchPanelController: LiveEventSink {
             return (closed, .capsule(width: max(closed.width, metrics.closedSize.width), metrics: metrics))
         }
         if skin.renderRoute == .liquidShell {
-            let width = (metrics.hasHardwareNotch ? metrics.closedSize.width : 148) + 128
-            let height = metrics.hasHardwareNotch ? metrics.closedSize.height : 28
-            let geometry = NotchWingGeometry.capsule(width: width, metrics: metrics)
+            let size = NotchGeometry.liquidRestingSize(metrics, showsActivity: true)
+            let geometry = NotchWingGeometry.liquidResting(metrics: metrics)
             let plan = NotchRestArbitrator.resolve(claims: restingClaims, geometry: geometry, preferences: .current())
             let visible = plan.left.presentation != nil || plan.right.presentation != nil
                 || plan.left.shownOverflowBadge > 0 || plan.right.shownOverflowBadge > 0
             guard visible else { return nil }
-            let rect = CGRect(x: closed.midX - width / 2, y: closed.maxY - height, width: width, height: height)
+            let rect = CGRect(x: closed.midX - size.width / 2, y: closed.maxY - size.height, width: size.width, height: size.height)
             return (rect, geometry)
         }
         if skin.usesFunNotchShell {
@@ -617,8 +616,7 @@ final class NotchPanelController: LiveEventSink {
             let width = max(islandBridge.driver.frame.pill.width, metrics.closedSize.width)
             geometry = .capsule(width: width, metrics: metrics)
         } else if skin.renderRoute == .liquidShell {
-            let width = (metrics.hasHardwareNotch ? metrics.closedSize.width : 148) + 116
-            geometry = .capsule(width: width, metrics: metrics)
+            geometry = .liquidResting(metrics: metrics)
         } else {
             geometry = .capsule(width: max(model.closedSize.width, metrics.closedSize.width), metrics: metrics)
         }

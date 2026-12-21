@@ -125,6 +125,36 @@ final class NotchRestClaimBuilderTests: XCTestCase {
         XCTAssertTrue(result.satisfiesOneWingCap)
     }
 
+    func testNarrowWingKeepsLabelsForLongMusicAndUnknownDownload() {
+        var facts = NotchRestActivityFacts()
+        facts.musicTitle = "Kirk Franklin - Love Theory (cover) [Q8BOSBu1eLI]"
+        facts.downloadName = "NR6-Release-Build-2026.zip"
+        let result = plan(facts, geometry: notchedGeometry)
+        XCTAssertEqual(result.left.slot, .music)
+        XCTAssertEqual(result.right.slot, .downloads)
+        XCTAssertEqual(result.left.presentation?.text, "Kirk")
+        XCTAssertEqual(result.right.presentation?.text, "NR6")
+        XCTAssertLessThanOrEqual(result.left.usedWidth, notchedGeometry.wingBudget)
+        XCTAssertLessThanOrEqual(result.right.usedWidth, notchedGeometry.wingBudget)
+    }
+
+    func testNarrowWingKeepsLabelsForCallAndAIProviders() {
+        for platform in MeetingCallPlatform.allCases {
+            var facts = NotchRestActivityFacts()
+            facts.callPlatform = platform
+            let result = plan(facts, geometry: notchedGeometry)
+            XCTAssertNotNil(result.left.presentation?.text, "missing call label for \(platform)")
+            XCTAssertLessThanOrEqual(result.left.usedWidth, notchedGeometry.wingBudget)
+        }
+        for name in ["Claude", "Codex", "OpenCode", "GitHub Copilot"] {
+            var facts = NotchRestActivityFacts()
+            facts.aiActiveName = name
+            let result = plan(facts, geometry: notchedGeometry)
+            XCTAssertNotNil(result.left.presentation?.text, "missing AI label for \(name)")
+            XCTAssertLessThanOrEqual(result.left.usedWidth, notchedGeometry.wingBudget)
+        }
+    }
+
     func testTimerTextFormatting() {
         XCTAssertEqual(NotchRestClaimBuilder.timerText(seconds: 0), "0:00")
         XCTAssertEqual(NotchRestClaimBuilder.timerText(seconds: 59), "0:59")

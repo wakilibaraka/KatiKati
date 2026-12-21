@@ -115,6 +115,15 @@ enum NotchGeometry {
         CGSize(width: metrics.closedSize.width + (showsActivity ? sneakSide * 2 : 0), height: metrics.closedSize.height)
     }
 
+    /// Liquid's base capsule before activity ears: hardware cut-out on a notched display, or the floating pill.
+    static let liquidBaseSize = CGSize(width: 148, height: 28)
+
+    /// One source for Liquid's resting capsule size: drawing, hover hit box and click routing must match.
+    static func liquidRestingSize(_ metrics: NotchMetrics, showsActivity: Bool) -> CGSize {
+        let base = metrics.hasHardwareNotch ? metrics.closedSize : liquidBaseSize
+        return CGSize(width: base.width + (showsActivity ? sneakSide * 2 : 0), height: base.height)
+    }
+
     /// Backing `NSPanel` size for any skin: full stage while expanded, compact (`<= 60 pt` tall) while closed
     /// so a `CAMetalLayer` or non-activating panel never sits over app toolbars below the menu bar.
     static func stageSize(
@@ -131,12 +140,11 @@ enum NotchGeometry {
             if isExpanded {
                 return CGSize(width: max(600, openSize.width + 160), height: openSize.height + 80)
             }
-            let baseWidth = metrics.hasHardwareNotch ? metrics.closedSize.width : 148
-            let baseHeight = metrics.hasHardwareNotch ? metrics.closedSize.height : 28
+            let base = Self.liquidRestingSize(metrics, showsActivity: false)
             let width = isWide
                 ? openSize.width
-                : (hasCompactActivity ? max(closedSize.width, baseWidth + 140) : baseWidth + 12)
-            let height = min(60, baseHeight + (hasCompactActivity ? 16 : 6))
+                : (hasCompactActivity ? max(closedSize.width, base.width + 140) : base.width + 12)
+            let height = min(60, base.height + (hasCompactActivity ? 16 : 6))
             return CGSize(width: width, height: height)
         case .dynamicIsland:
             if isExpanded {

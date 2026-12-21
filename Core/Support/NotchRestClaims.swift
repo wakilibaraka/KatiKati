@@ -26,30 +26,48 @@ enum NotchRestClaimBuilder {
         return String(format: "%d:%02d", s / 60, s % 60)
     }
 
+    /// Short label that fits one narrow wing (56 pt budget: icon + spacing + 6 characters).
+    static func compactLabel(_ raw: String) -> String? {
+        let cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleaned.isEmpty else { return nil }
+        if cleaned.count <= 6 { return cleaned }
+        let separators = CharacterSet(charactersIn: "-–—|｜:：,，([（【")
+        let lead = cleaned.components(separatedBy: separators)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .first { !$0.isEmpty } ?? cleaned
+        let firstWord = lead.split(whereSeparator: { $0.isWhitespace }).first.map(String.init) ?? lead
+        if (3...6).contains(firstWord.count) { return firstWord }
+        if (3...6).contains(lead.count) { return lead }
+        let prefix = String(lead.prefix(5)).trimmingCharacters(in: .whitespaces)
+        return prefix.isEmpty ? nil : prefix + "…"
+    }
+
     /// One claim per active activity. Storage and Battery anchors are added by the caller.
     static func claims(from facts: NotchRestActivityFacts) -> [NotchWingClaim] {
         var out: [NotchWingClaim] = []
 
         if let platform = facts.callPlatform {
             out.append(NotchWingClaim(slot: .call, symbol: platform.sfSymbol,
-                                      text: platform.displayName))
+                                      text: platform.displayName,
+                                      compactText: compactLabel(platform.displayName)))
         }
 
         if facts.approvalPending {
             out.append(NotchWingClaim(slot: .ai, symbol: "brain.head.profile", text: "AI", compactText: "AI"))
         } else if let name = facts.aiActiveName, !name.isEmpty {
-            out.append(NotchWingClaim(slot: .ai, symbol: facts.aiSymbol ?? "sparkles", text: name))
+            out.append(NotchWingClaim(slot: .ai, symbol: facts.aiSymbol ?? "sparkles", text: name,
+                                      compactText: compactLabel(name)))
         }
 
         if let title = facts.musicTitle, !title.isEmpty {
-            let short = facts.musicArtist.flatMap { $0.isEmpty ? nil : $0 }
-            out.append(NotchWingClaim(slot: .music, symbol: "music.note", text: title, compactText: short))
+            out.append(NotchWingClaim(slot: .music, symbol: "music.note", text: title,
+                                      compactText: compactLabel(facts.musicArtist ?? "") ?? compactLabel(title)))
         }
 
         if let name = facts.downloadName, !name.isEmpty {
-            let compact = facts.downloadProgress.map { Int((min(1, max(0, $0)) * 100).rounded()) }.map { "\($0)%" }
+            let percent = facts.downloadProgress.map { Int((min(1, max(0, $0)) * 100).rounded()) }.map { "\($0)%" }
             out.append(NotchWingClaim(slot: .downloads, symbol: "arrow.down.circle.fill",
-                                      text: name, compactText: compact))
+                                      text: name, compactText: percent ?? compactLabel(name)))
         }
 
         if facts.smartHomeOnCount > 0 {
