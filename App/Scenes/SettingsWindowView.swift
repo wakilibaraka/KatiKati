@@ -1113,6 +1113,10 @@ private struct MenuBarHubSettingsBlock: View {
     @AppStorage(MenuBarHubPrefs.semanticAlertsKey) private var semanticAlerts = false
     @AppStorage(MenuBarHubPrefs.compactReadoutKey) private var compactReadout = false
     @AppStorage(MenuBarHubPrefs.bluetoothInRingKey) private var bluetoothInRing = true
+    @AppStorage(MenuBarHubPrefs.primaryMetricKey) private var primaryMetricRaw = StatusTrioPrimaryMetric.battery.rawValue
+    @AppStorage(MenuBarHubPrefs.indicatorKey(.left)) private var leftIndicatorRaw = StatusTrioIndicatorPosition.left.defaultMetric.rawValue
+    @AppStorage(MenuBarHubPrefs.indicatorKey(.right)) private var rightIndicatorRaw = StatusTrioIndicatorPosition.right.defaultMetric.rawValue
+    @AppStorage(MenuBarHubPrefs.indicatorKey(.bottom)) private var bottomIndicatorRaw = StatusTrioIndicatorPosition.bottom.defaultMetric.rawValue
     @AppStorage(HubActionSlotID.defaultsKey) private var boxGridRaw = HubActionSlotID.serialize(HubActionSlotID.defaultSlots)
     @AppStorage(MenuBarHubTab.visibleTabsKey) private var visibleTabsRaw = MenuBarHubTab.serialize(MenuBarHubTab.allCases)
     @AppStorage(MenuBarRightClickConfig.defaultsKey) private var rightClickRaw = MenuBarRightClickConfig.serialize(MenuBarRightClickConfig.defaultTokens)
@@ -1139,6 +1143,35 @@ private struct MenuBarHubSettingsBlock: View {
                 Text("Light").tag(StatusTrioStrokeWeight.light.rawValue)
                 Text("Regular").tag(StatusTrioStrokeWeight.regular.rawValue)
                 Text("Bold").tag(StatusTrioStrokeWeight.bold.rawValue)
+            }
+            SettingsDivider()
+            SettingsPickerRow(Text("Center"), selection: $primaryMetricRaw) {
+                ForEach(StatusTrioPrimaryMetric.allCases) { metric in
+                    Text(verbatim: metric.title).tag(metric.rawValue)
+                }
+            }
+            SettingsDivider()
+            SettingsRowPair(
+                left: {
+                    SettingsPickerRow(Text("Left"), selection: $leftIndicatorRaw) {
+                        ForEach(StatusTrioIndicatorMetric.allCases) { metric in
+                            Text(verbatim: metric.title).tag(metric.rawValue)
+                        }
+                    }
+                },
+                right: {
+                    SettingsPickerRow(Text("Right"), selection: $rightIndicatorRaw) {
+                        ForEach(StatusTrioIndicatorMetric.allCases) { metric in
+                            Text(verbatim: metric.title).tag(metric.rawValue)
+                        }
+                    }
+                }
+            )
+            SettingsDivider()
+            SettingsPickerRow(Text("Bottom"), selection: $bottomIndicatorRaw) {
+                ForEach(StatusTrioIndicatorMetric.allCases) { metric in
+                    Text(verbatim: metric.title).tag(metric.rawValue)
+                }
             }
             SettingsDivider()
             SettingsRowPair(

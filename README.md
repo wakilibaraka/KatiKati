@@ -118,6 +118,10 @@ Philips Hue, Homebridge and Smart Life/Tuya. Google Home opens in an embedded we
 Access system metrics, audio, quick actions and calendar controls. KatiKati can hide and reveal menu bar items
 without installing Thaw. Managing other apps’ items requires Accessibility permission.
 
+The Status Trio icon shows a live readout and matching ring, with Battery selected by default. Choose Battery,
+Memory, CPU or Volume for the centre; configure the left, right and bottom dots independently for Volume, Memory,
+CPU, Network or Off in the Menu Bar Icon settings.
+
 ### Launcher
 
 <img src="assets/screenshots/launcher.png" alt="The launcher: a Most Used row, a Recently Installed row and every app in one grid" width="100%" />
