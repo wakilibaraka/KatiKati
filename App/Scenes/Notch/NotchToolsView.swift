@@ -714,6 +714,14 @@ struct NotchFocusCard: View {
         }
     }
 
+    private var phaseSymbol: String {
+        switch focus.model.phase {
+        case .focus: return "bolt.fill"
+        case .shortBreak: return "cup.and.saucer.fill"
+        case .longBreak: return "moon.fill"
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
@@ -721,13 +729,14 @@ struct NotchFocusCard: View {
                     .foregroundStyle(.white.opacity(0.6))
                 Text("Focus").font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.6))
-                Spacer(minLength: 0)
-                Text(verbatim: phaseLabel)
-                    .font(.system(size: 7.5, weight: .heavy, design: .rounded))
-                    .foregroundStyle(focus.model.isRunning ? .orange : .white.opacity(0.65))
-                    .padding(.horizontal, 4).padding(.vertical, 2)
                     .lineLimit(1)
+                Spacer(minLength: 0)
+                Image(systemName: phaseSymbol)
+                    .font(.system(size: 8, weight: .bold))
+                    .foregroundStyle(focus.model.isRunning ? .orange : .white.opacity(0.65))
+                    .frame(width: 18, height: 16)
                     .background(Capsule().fill((focus.model.isRunning ? Color.orange : Color.white).opacity(0.16)))
+                    .accessibilityLabel(Text(verbatim: phaseLabel))
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: NotchLayoutSpec.clockText(Double(focus.model.remaining)))
@@ -857,12 +866,10 @@ struct NotchSystemCard: View {
             HStack(spacing: 5) {
                 Image(systemName: "gauge.medium").font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.6))
-                ViewThatFits(in: .horizontal) {
-                    Text("System").font(.system(size: 11, weight: .semibold))
-                    Text(verbatim: "Stats").font(.system(size: 11, weight: .semibold))
-                }
-                .foregroundStyle(.white.opacity(0.6))
-                .lineLimit(1)
+                Text("System").font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                 Spacer(minLength: 0)
                 if let wx = WeatherPanelHost.service?.currentState,
                    wx.cityName != WeatherState.empty.cityName,

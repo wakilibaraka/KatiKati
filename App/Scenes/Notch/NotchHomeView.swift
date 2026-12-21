@@ -385,9 +385,8 @@ struct NotchPeripheralsPageView: View {
                 .notchCard()
 
             peripheralsListCard
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .notchCard()
-                .frame(maxHeight: .infinity, alignment: .top)
         }
         .onAppear {
             telemetry.retain()
@@ -426,7 +425,7 @@ struct NotchPeripheralsPageView: View {
                 .accessibilityLabel(Text("Refresh"))
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(verbatim: overview.macPercent.map { "\($0)%" } ?? "AC")
                     .font(.system(size: 25, weight: .bold, design: .rounded).monospacedDigit())
                     .foregroundStyle(.white)
@@ -441,6 +440,8 @@ struct NotchPeripheralsPageView: View {
                         .foregroundStyle(.white.opacity(0.60))
                 }
             }
+            .fixedSize(horizontal: true, vertical: false)
+            .transaction { $0.animation = nil }
 
             miniBar(fraction: Double(overview.macPercent ?? 100) / 100.0, tint: macTint)
 
@@ -467,6 +468,8 @@ struct NotchPeripheralsPageView: View {
                         Text(verbatim: activeAudio?.name ?? String(localized: "Audio Output"))
                             .font(.system(size: 10, weight: .medium, design: .rounded))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                            .layoutPriority(1)
                     }
                     .foregroundStyle(.white.opacity(0.88))
                     .padding(.horizontal, 8)
