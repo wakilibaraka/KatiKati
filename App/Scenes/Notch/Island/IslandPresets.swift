@@ -1505,7 +1505,9 @@ struct LiquidNotchShellView: View {
         .onAppear {
             agentHub.setEnabled(agentHooksEnabled)
             sportsFeed.setEnabled(sportsEnabled)
+            restingFeed.retain()
         }
+        .onDisappear { restingFeed.release() }
         .onChange(of: agentHooksEnabled) { _, enabled in agentHub.setEnabled(enabled) }
         .onChange(of: sportsEnabled) { _, enabled in sportsFeed.setEnabled(enabled) }
         .onChange(of: model.isExpanded) { _, expanded in
