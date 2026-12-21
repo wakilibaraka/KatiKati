@@ -2052,9 +2052,9 @@
     "semantic_hash": "3817b66fd05a2fad87454a140a3f6974"
   },
   "Core/Support/NotchLayoutSpec.swift": {
-    "mtime": 1797817997.6453907,
-    "seen": 1797819258.728419,
-    "ast_hash": "6c52d1eef34f4fde1dc944296e022867",
+    "mtime": 1797825038.229512,
+    "seen": 1797825198.8044171,
+    "ast_hash": "0d7d9871d97b6923ea604fd05a9644ba",
     "semantic_hash": ""
   },
   "Core/Support/NotchMotionSpec.swift": {
