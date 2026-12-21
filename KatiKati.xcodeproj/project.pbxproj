@@ -1012,6 +1012,7 @@
 		A000000000000000000019D5 /* LauncherMembershipItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A000000000000000000019D3 /* LauncherMembershipItem.swift */; };
 		A00000000000000000001F10 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000F10 /* Localizable.xcstrings */; };
 		A00000000000000000001F11 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000F11 /* InfoPlist.xcstrings */; };
+		A00000000000000000001F19 /* ServicesMenu.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000F19 /* ServicesMenu.xcstrings */; };
 		A00000000000000000001F13 /* NOTICE in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000F13 /* NOTICE */; };
 		A00000000000000000001F12 /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000F12 /* LICENSE */; };
 		ED000000000000000000090B /* SettingsSearchContent.json in Resources */ = {isa = PBXBuildFile; fileRef = ED000000000000000000090A /* SettingsSearchContent.json */; };
@@ -2484,6 +2485,7 @@
 		A00000000000000000000F04 /* FinderAppleEventMatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderAppleEventMatcherTests.swift; sourceTree = "<group>"; };
 		A00000000000000000000F10 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		A00000000000000000000F11 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		A00000000000000000000F19 /* ServicesMenu.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = ServicesMenu.xcstrings; sourceTree = "<group>"; };
 		A00000000000000000000F13 /* NOTICE */ = {isa = PBXFileReference; lastKnownFileType = text; path = NOTICE; sourceTree = SOURCE_ROOT; };
 		A00000000000000000000F12 /* LICENSE */ = {isa = PBXFileReference; lastKnownFileType = text; path = LICENSE; sourceTree = SOURCE_ROOT; };
 		ED000000000000000000090A /* SettingsSearchContent.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = SettingsSearchContent.json; sourceTree = "<group>"; };
@@ -3116,6 +3118,7 @@
 				A00000000000000000000016 /* Resources/Info.plist */,
 				A00000000000000000000F10 /* Localizable.xcstrings */,
 				A00000000000000000000F11 /* InfoPlist.xcstrings */,
+				A00000000000000000000F19 /* ServicesMenu.xcstrings */,
 				A00000000000000000000F13 /* NOTICE */,
 				A00000000000000000000F12 /* LICENSE */,
 				ED000000000000000000090A /* SettingsSearchContent.json */,
@@ -3935,6 +3938,7 @@
 				A1C0A1C0A1C0000000000002 /* AppIcon.icon in Resources */,
 				A00000000000000000001F10 /* Localizable.xcstrings in Resources */,
 				A00000000000000000001F11 /* InfoPlist.xcstrings in Resources */,
+				A00000000000000000001F19 /* ServicesMenu.xcstrings in Resources */,
 				A00000000000000000001F13 /* NOTICE in Resources */,
 				A00000000000000000001F12 /* LICENSE in Resources */,
 				ED000000000000000000090B /* SettingsSearchContent.json in Resources */,

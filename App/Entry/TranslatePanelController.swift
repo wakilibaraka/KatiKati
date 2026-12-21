@@ -119,3 +119,65 @@ final class TranslatePanelController {
         outsideMonitor = nil
     }
 }
+
+
+/// Dedicated, on-demand window for the Dock tool and Services provider.
+/// Closing tears down the hosted translator (including its speech and translation task).
+@MainActor
+final class TranslationToolPanelController: NSObject, NSWindowDelegate {
+    private var panel: NSPanel?
+
+    func toggle() {
+        if let panel, panel.isVisible {
+            panel.close()
+        } else {
+            show()
+        }
+    }
+
+    func show(text: String = "") {
+        if let panel { panel.close() }
+        let window = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 400, height: 480),
+                             styleMask: [.titled, .closable, .resizable, .utilityWindow],
+                             backing: .buffered, defer: false)
+        window.title = String(localized: "Translation")
+        window.isReleasedWhenClosed = false
+        window.hidesOnDeactivate = false
+        window.delegate = self
+        window.contentViewController = NSHostingController(rootView: TranslationFloatingView(
+            initialText: text,
+            onPin: { [weak window] pinned in
+                window?.isFloatingPanel = pinned
+                window?.level = pinned ? .floating : .normal
+            }
+        ))
+        window.minSize = NSSize(width: 340, height: 300)
+        panel = window
+        window.center()
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        guard let closing = notification.object as? NSPanel, closing === panel else { return }
+        closing.contentViewController = nil
+        panel = nil
+    }
+}
+
+private struct TranslationFloatingView: View {
+    let initialText: String
+    let onPin: (Bool) -> Void
+    @State private var pinned = false
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Toggle("Pin on Top", isOn: $pinned)
+                .onChange(of: pinned) { _, value in onPin(value) }
+            ScrollView {
+                TranslationToolView(initialText: initialText, autoSubmit: !initialText.isEmpty)
+            }
+        }
+        .padding(14)
+    }
+}

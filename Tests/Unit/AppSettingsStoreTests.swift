@@ -2164,7 +2164,7 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertEqual(layout.visibleItems.last, .controlCenter)
         XCTAssertEqual(layout.items.first { $0.item == .clipboard }?.isHidden, true)
         XCTAssertEqual(layout.items.map(\.item).filter { $0.utilityKind != nil },
-                       [.trash, .drawer, .screenshots, .clipboard, .dictionary, .terminal, .downloads])
+                       [.trash, .drawer, .screenshots, .clipboard, .dictionary, .terminal, .downloads, .translate])
         XCTAssertNotNil(defaults.data(forKey: DockSlotLayout.defaultsKey), "the migration is written once")
         XCTAssertNotNil(defaults.data(forKey: DockUtilitiesConfig.defaultsKey), "the legacy key stays for a downgrade")
 
@@ -2205,9 +2205,9 @@ final class AppSettingsStoreTests: XCTestCase {
         store.setWidgetVisible(true, for: .system)
         XCTAssertTrue(store.dockSectionOrder.contains(.system),
                       "a widget without a slot still renders where the user put it")
-        XCTAssertEqual(store.dockVisibleUtilityCount, 4, "DP-1 + DO-2: four visible island utilities (drawer folded into launcher)")
+        XCTAssertEqual(store.dockVisibleUtilityCount, 5, "five visible island utilities (drawer folded into launcher)")
         store.setDockSlotItem(.trash, hidden: true)
-        XCTAssertEqual(store.dockVisibleUtilityCount, 3, "the rail counts island slots, not the legacy config")
+        XCTAssertEqual(store.dockVisibleUtilityCount, 4, "the rail counts island slots, not the legacy config")
     }
 
     // MARK: Modular Dock capsule (slice MD-3b / DO-2)
@@ -2295,7 +2295,7 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertEqual(store.dockSlotLayout.trailingCapsule, .controlCenter)
         XCTAssertEqual(store.dockSlotLayout.visibleItems, [
             .launcher, .weather, .backgroundApps, .music, .shelf,
-            .screenshots, .clipboard, .dictionary, .terminal, .downloads,
+            .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads,
             .trash, .clockCalendar
         ])
         XCTAssertEqual(store.backgroundActivityIconMode, .grid3x3)

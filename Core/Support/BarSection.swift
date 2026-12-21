@@ -257,6 +257,7 @@ enum DockUtilityKind: String, CaseIterable, Identifiable, Codable, Sendable {
     case screenshots
     case clipboard
     case dictionary
+    case translate
     case terminal
     case downloads
     case trash
@@ -277,6 +278,7 @@ enum DockUtilityKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .screenshots: return String(localized: "Screenshots")
         case .clipboard: return String(localized: "Clipboard")
         case .dictionary: return String(localized: "Dictionary")
+        case .translate: return String(localized: "Translate")
         case .terminal: return String(localized: "Terminal")
         case .downloads: return String(localized: "Downloads")
         case .trash: return String(localized: "Trash")
@@ -289,6 +291,7 @@ enum DockUtilityKind: String, CaseIterable, Identifiable, Codable, Sendable {
         case .screenshots: return "viewfinder"
         case .clipboard: return "doc.on.clipboard"
         case .dictionary: return "text.book.closed"
+        case .translate: return "translate"
         case .terminal: return "terminal"
         case .downloads: return "arrow.down.circle"
         case .trash: return "trash"
@@ -391,7 +394,7 @@ struct DockUtilitiesConfig: Codable, Equatable, Sendable {
     var dismissalBehavior: UtilityDismissalBehavior
 
     static let defaultOrder: [DockUtilityKind] = [
-        .drawer, .screenshots, .clipboard, .dictionary, .terminal, .downloads, .trash
+        .drawer, .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads, .trash
     ]
 
     init(
@@ -504,6 +507,7 @@ enum DockSlotItem: String, CaseIterable, Codable, Identifiable, Sendable {
     case screenshots
     case clipboard
     case dictionary
+    case translate
     case terminal
     case downloads
     case trash
@@ -526,6 +530,7 @@ enum DockSlotItem: String, CaseIterable, Codable, Identifiable, Sendable {
         case .screenshots: return .screenshots
         case .clipboard: return .clipboard
         case .dictionary: return .dictionary
+        case .translate: return .translate
         case .terminal: return .terminal
         case .downloads: return .downloads
         case .trash: return .trash
@@ -540,7 +545,7 @@ enum DockSlotItem: String, CaseIterable, Codable, Identifiable, Sendable {
         switch self {
         case .weather: return .weather
         case .launcher: return .launcher
-        case .drawer, .screenshots, .clipboard, .downloads, .trash: return .utilities
+        case .drawer, .screenshots, .clipboard, .translate, .downloads, .trash: return .utilities
         case .music: return .media
         case .clockCalendar: return .clock
         case .dictionary: return .dictionary
@@ -571,6 +576,7 @@ enum DockSlotItem: String, CaseIterable, Codable, Identifiable, Sendable {
         case .screenshots: return String(localized: "Screenshots")
         case .clipboard: return String(localized: "Clipboard")
         case .dictionary: return String(localized: "Dictionary")
+        case .translate: return String(localized: "Translate")
         case .terminal: return String(localized: "Terminal")
         case .downloads: return String(localized: "Downloads")
         case .trash: return String(localized: "Trash")
@@ -585,7 +591,7 @@ enum DockSlotItem: String, CaseIterable, Codable, Identifiable, Sendable {
         case .weather, .drawer, .launcher: return .leading
         case .music: return .ridesWithApps
         case .shelf, .backgroundApps, .clockCalendar, .controlCenter, .screenshots,
-             .clipboard, .dictionary, .terminal, .downloads, .trash, .aiTracking: return .trailing
+             .clipboard, .dictionary, .translate, .terminal, .downloads, .trash, .aiTracking: return .trailing
         }
     }
 }
@@ -624,7 +630,7 @@ struct DockSlotLayout: Codable, Equatable, Sendable {
     /// Strip order for every slot, `controlCenter` last so repair can restore it.
     static let defaultPresetOrder: [DockSlotItem] = [
         .launcher, .weather, .backgroundApps, .music, .shelf,
-        .screenshots, .clipboard, .dictionary, .terminal, .downloads,
+        .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads,
         .trash, .clockCalendar, .drawer, .aiTracking, .controlCenter,
     ]
 
@@ -1082,6 +1088,7 @@ extension DockSlotLayout {
         case .screenshots: return .screenshots
         case .clipboard: return .clipboard
         case .dictionary: return .dictionary
+        case .translate: return .translate
         case .terminal: return .terminal
         case .downloads: return .downloads
         case .trash: return .trash

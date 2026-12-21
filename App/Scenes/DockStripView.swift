@@ -2136,6 +2136,7 @@ extension DockStripView {
                         }
                     },
                     onDictionary: { runtime.onToggleDictionary?(utilityAnchorScreenRect(id: "utility-dictionary")) },
+                    onTranslate: { runtime.onToggleTranslate?() },
                     onTerminal: { runtime.onToggleTerminal?(utilityAnchorScreenRect(id: "utility-terminal")) },
                     trashTile: { AnyView(trashChip(hovered: false)) }
                 )
@@ -2330,6 +2331,7 @@ extension DockStripView {
                     }
                 },
                 onDictionary: { runtime.onToggleDictionary?(utilityAnchorScreenRect(id: "utility-dictionary")) },
+                onTranslate: { runtime.onToggleTranslate?() },
                 onTerminal: { runtime.onToggleTerminal?(utilityAnchorScreenRect(id: "utility-terminal")) },
                 trashTile: { AnyView(trashChip(hovered: false)) }
             )
@@ -2602,6 +2604,7 @@ private struct DockUtilitiesClusterView: View {
     let onRemoveFolder: (String) -> Void
     let onUnpinnedDownloadsTap: (String) -> Void
     let onDictionary: () -> Void
+    let onTranslate: () -> Void
     let onTerminal: () -> Void
     let trashTile: () -> AnyView
 
@@ -2653,6 +2656,24 @@ private struct DockUtilitiesClusterView: View {
                     DockUtilityMenuBuilder.menu(for: .clipboard, store: settingsStore, onOpen: onClipboardTap)
                 }
                 .reportStripChipFrame(id: "utility-clipboard", zone: .section)
+        case .translate:
+            Button {
+                onTranslate()
+            } label: {
+                Image(systemName: kind.symbolName)
+                    .font(.system(size: 19 * dockScale, weight: .medium))
+                    .frame(width: 36.5 * dockScale, height: 36.5 * dockScale)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(Text("Translate"))
+            .accessibilityLabel(Text("Translate"))
+            .floatingContextMenu {
+                DockUtilityMenuBuilder.menu(for: .translate, store: settingsStore) {
+                    onTranslate()
+                }
+            }
+            .reportStripChipFrame(id: "utility-translate", zone: .section)
         case .dictionary:
             Group {
                 if isRail {

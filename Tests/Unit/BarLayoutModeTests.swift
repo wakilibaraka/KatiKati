@@ -145,7 +145,7 @@ final class BarLayoutModeTests: XCTestCase {
     func testDockUtilitiesConfigModularityAndDeduplication() throws {
         var cfg = DockUtilitiesConfig.default
         XCTAssertEqual(cfg.visibleUtilities.map(\.rawValue),
-                       ["drawer", "screenshots", "clipboard", "dictionary", "terminal", "downloads", "trash"])
+                       ["drawer", "screenshots", "clipboard", "dictionary", "translate", "terminal", "downloads", "trash"])
         XCTAssertEqual(cfg.suppressedAppBundleIDs(), ["com.apple.Dictionary", "com.apple.Terminal"])
 
         cfg = cfg.moving(.screenshots, by: -1)

@@ -247,6 +247,12 @@ extension SettingsLayoutPane {
                 }
                 .settingsFindable(Text(entry.item.title))
             }
+            SettingsDivider()
+            SettingsRow(Text("Translate with KatiKati")) {
+                Text("Select text, then choose Translate with KatiKati in Services.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             // Slice B: the system Dock's pinned apps, adopted into the bar's kept list.
             if let importDockPins {
                 SettingsDivider()

@@ -92,6 +92,7 @@ final class AppRuntime: ObservableObject {
     var onToggleDrawer: (() -> Void)?
     var onToggleLauncher: (() -> Void)?
     var onToggleDictionary: ((CGRect?) -> Void)?
+    var onToggleTranslate: (() -> Void)?
     var onToggleTerminal: ((CGRect?) -> Void)?
     /// Phase 16l: the right-FAB (widgets section) opens the Control Center.
     var onToggleControlCenter: (() -> Void)?

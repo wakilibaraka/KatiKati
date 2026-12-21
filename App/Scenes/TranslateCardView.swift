@@ -254,6 +254,7 @@ struct TranslationToolView: View {
     }
 
     let compact: Bool
+    let autoSubmit: Bool
     @State private var text: String
     @State private var source: String?
     @State private var target: String?
@@ -263,8 +264,9 @@ struct TranslationToolView: View {
     @State private var speech = AVSpeechSynthesizer()
     @AppStorage("com.katikati.translation.history") private var historyData = Data()
 
-    init(compact: Bool = false, initialText: String = "") {
+    init(compact: Bool = false, initialText: String = "", autoSubmit: Bool = false) {
         self.compact = compact
+        self.autoSubmit = autoSubmit
         _text = State(initialValue: initialText)
     }
 
@@ -363,6 +365,9 @@ struct TranslationToolView: View {
                     .buttonStyle(.plain)
                 }
             }
+        }
+        .onAppear {
+            if autoSubmit, input.isValid, submitted == nil { submitted = input }
         }
         .onChange(of: input) { _, _ in clearResult() }
         .onDisappear {
