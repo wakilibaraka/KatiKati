@@ -7307,9 +7307,9 @@
     "semantic_hash": "db531b38b01dcda74054c5ec31be9333"
   },
   "App/Scenes/Notch/Island/IslandPresets.swift": {
-    "mtime": 1797820856.3107598,
-    "seen": 1797821432.1094651,
-    "ast_hash": "b7027e45e7e93526274f038c0fb41116",
+    "mtime": 1797822422.374523,
+    "seen": 1797823450.741371,
+    "ast_hash": "bdd928d37593a0141dd03bfa4aee0dfc",
     "semantic_hash": ""
   },
   "App/Scenes/Notch/Island/IslandPrimitives.swift": {
@@ -12200,6 +12200,66 @@
     "mtime": 1797728333.949416,
     "seen": 1797728441.612159,
     "ast_hash": "1307d304e62461e8d8d532d46393e929",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NP/observations.md": {
+    "mtime": 1797821543.4161801,
+    "seen": 1797823450.78212,
+    "ast_hash": "9d1973d91ac1e955ff1045190f5bf396",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NP/ai.png": {
+    "mtime": 1797821544.3786514,
+    "seen": 1797823450.7835321,
+    "ast_hash": "b6d8eb7ac9542cff8bebadd4bc378b19",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NP/close-transition-montage.png": {
+    "mtime": 1797821544.3939023,
+    "seen": 1797823450.783535,
+    "ast_hash": "6f57e1099ebe4df9a0e38b42d0d8e902",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NP/home.png": {
+    "mtime": 1797821544.368638,
+    "seen": 1797823450.7835379,
+    "ast_hash": "7ca3b2ddb5ceed7931ae8b0251484583",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NP/keep-awake.png": {
+    "mtime": 1797821544.3885062,
+    "seen": 1797823450.783541,
+    "ast_hash": "c9490c8fa84a4c4b2d8b4b61a47f05f6",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NP/peripherals.png": {
+    "mtime": 1797821544.3816857,
+    "seen": 1797823450.783755,
+    "ast_hash": "abcbddbd1bfeed4a823a69a3cafdf967",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NP/rest.png": {
+    "mtime": 1797821544.391065,
+    "seen": 1797823450.7837691,
+    "ast_hash": "242bb8898303ddc330abed6287fc3706",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NP/shelf.png": {
+    "mtime": 1797821544.3753855,
+    "seen": 1797823450.7837708,
+    "ast_hash": "c65f21bf0804670d1bd96297ea5ff1bd",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NP/smart-home.png": {
+    "mtime": 1797821544.372201,
+    "seen": 1797823450.783774,
+    "ast_hash": "7c1b8c61f6932af2e1e615de8f7b779d",
+    "semantic_hash": ""
+  },
+  "Docs/Plans/NotchPresetEvidence/live/NP/tools.png": {
+    "mtime": 1797821544.385599,
+    "seen": 1797823450.783776,
+    "ast_hash": "ae9ac79989c87a6acbfc2ebc90128264",
     "semantic_hash": ""
   }
 }
