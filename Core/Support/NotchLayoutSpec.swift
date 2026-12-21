@@ -413,7 +413,11 @@ enum NotchPageChrome {
         closedWidth: CGFloat,
         horizontalInset: CGFloat
     ) -> CGFloat {
-        let usable = max(0, openWidth - 2 * horizontalInset)
+        // Hardware notch keeps the wider ear inset so tabs clear the physical cutout even with the default.
+        let inset = hasHardwareNotch
+            ? max(horizontalInset, NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading)
+            : horizontalInset
+        let usable = max(0, openWidth - 2 * inset)
         guard hasHardwareNotch else {
             let reservedRight = gearWidth + rightClusterSpacing + mirrorTabWidth + 8
             return max(0, usable - reservedRight)
