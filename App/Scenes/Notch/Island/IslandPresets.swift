@@ -1261,6 +1261,7 @@ final class LiquidMetalNSView: NSView {
             if styleChanged { drawCurrent() }
             return
         }
+        let droppingCard = target.cardHalfWidth < 0.5 && targetState.cardHalfWidth > 0.5
         targetState = target
         if reduceMotion {
             currentState = target
@@ -1274,6 +1275,17 @@ final class LiquidMetalNSView: NSView {
             return
         }
         for i in springs.indices { springs[i].1.target = target[keyPath: springs[i].0] }
+        if droppingCard {
+            let cardKeys: [WritableKeyPath<LiquidShapeState, Double>] = [
+                \.cardHalfWidth, \.cardTop, \.cardHeight, \.cardRadius
+            ]
+            for i in springs.indices where cardKeys.contains(springs[i].0) {
+                springs[i].1.value = target[keyPath: springs[i].0]
+                springs[i].1.target = target[keyPath: springs[i].0]
+                springs[i].1.velocity = 0
+                currentState[keyPath: springs[i].0] = springs[i].1.value
+            }
+        }
         if link?.isPaused == true {
             lastTimestamp = nil
             link?.isPaused = false
