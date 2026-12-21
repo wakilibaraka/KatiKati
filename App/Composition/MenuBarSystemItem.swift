@@ -423,13 +423,11 @@ enum StatusTrioIconRenderer {
         if let cached = cache[key] { return cached }
         if cache.count >= 12 { cache.removeAll(keepingCapacity: true) }
 
-        // 20 pt inside the menu bar's fixed 22 pt working area: a 16 pt circular glyph matches
-        // system weight, and 18 was reading smaller than Wi-Fi/battery next to it.
-        let iconSide: CGFloat = 20
-        let font = NSFont.monospacedDigitSystemFont(ofSize: 11.5, weight: .medium)
-        let primaryInk: NSColor = key.semanticColor
-            ? (key.isDarkMenuBar ? NSColor.white.withAlphaComponent(0.92) : NSColor.black.withAlphaComponent(0.88))
-            : .black
+        let iconSide: CGFloat = 24
+        let primaryInk: NSColor = key.isDarkMenuBar
+            ? NSColor.white.withAlphaComponent(0.92)
+            : NSColor.black.withAlphaComponent(0.88)
+        let font = NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .semibold)
         let readoutAttrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: primaryInk]
         let readoutSize = key.readoutText.map { ($0 as NSString).size(withAttributes: readoutAttrs) } ?? .zero
         let totalWidth = iconSide + (key.readoutText == nil ? 0 : 3 + ceil(readoutSize.width))
@@ -437,125 +435,109 @@ enum StatusTrioIconRenderer {
         let rendered = NSImage(size: NSSize(width: totalWidth, height: iconSide), flipped: false) { _ in
             NSGraphicsContext.current?.shouldAntialias = true
             let center = NSPoint(x: iconSide / 2, y: iconSide / 2)
-            let radius: CGFloat = 8.0
+            let radius: CGFloat = 8.5
             let lineWidth = CGFloat(key.stroke.lineWidth)
 
-            drawBatteryArc(key: key, center: center, radius: radius, lineWidth: lineWidth, ink: primaryInk)
-            drawCenterLink(key.link, center: center, stroke: lineWidth, ink: primaryInk)
-            drawVolumeDots(key: key, center: center, radius: radius, dotSize: lineWidth + 1.0, ink: primaryInk)
+            drawPrimaryRing(key: key, center: center, radius: radius, lineWidth: lineWidth, ink: primaryInk)
+            drawIndicator(metric: key.leftIndicatorMetric, level: key.leftIndicatorLevel,
+                          at: NSPoint(x: 1.8, y: center.y), key: key, ink: primaryInk)
+            drawIndicator(metric: key.rightIndicatorMetric, level: key.rightIndicatorLevel,
+                          at: NSPoint(x: iconSide - 1.8, y: center.y), key: key, ink: primaryInk)
+            drawIndicator(metric: key.bottomIndicatorMetric, level: key.bottomIndicatorLevel,
+                          at: NSPoint(x: center.x, y: 1.5), key: key, ink: primaryInk)
+            drawPrimaryReadout(key.primaryReadout, center: center, ink: primaryInk)
+            if key.primaryMetric == .battery && key.isCharging {
+                drawChargingBolt(center: center, radius: radius, ink: primaryInk)
+            }
 
             if let text = key.readoutText {
+                let font = NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .medium)
+                let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: primaryInk]
+                let size = (text as NSString).size(withAttributes: attrs)
                 let origin = NSPoint(
                     x: iconSide + 3,
                     y: (iconSide / 2 + font.descender - font.capHeight / 2).rounded(.toNearestOrAwayFromZero)
                 )
-                (text as NSString).draw(at: origin, withAttributes: readoutAttrs)
+                (text as NSString).draw(at: NSPoint(x: origin.x, y: origin.y + (readoutSize.height - size.height) / 2),
+                                        withAttributes: attrs)
             }
             if key.hasUpdateDot {
                 drawUpdateDot(iconSide: iconSide, semanticColor: key.semanticColor, ink: primaryInk)
             }
             return true
         }
-        rendered.isTemplate = !key.semanticColor
+        rendered.isTemplate = !(key.semanticColor || (key.primaryMetric == .battery && key.isCharging))
         rendered.accessibilityDescription = accessibilityLabel(for: key)
         cache[key] = rendered
         return rendered
     }
 
-    private static func drawBatteryArc(
+    private static func drawPrimaryRing(
         key: StatusTrioRenderKey, center: NSPoint, radius: CGFloat, lineWidth: CGFloat, ink: NSColor
     ) {
         let track = NSBezierPath()
         track.lineWidth = lineWidth
         track.lineCapStyle = .round
-        track.appendArc(withCenter: center, radius: radius, startAngle: 150, endAngle: 30, clockwise: true)
+        track.appendArc(withCenter: center, radius: radius, startAngle: 140, endAngle: 40, clockwise: false)
         ink.withAlphaComponent(0.32).setStroke()
         track.stroke()
 
-        let fraction = key.batteryBucket.map { Double($0) / 20.0 } ?? 1.0
+        let fraction = key.primaryBucket.map { Double($0) / 20.0 } ?? 0
         guard fraction > 0 else { return }
-        let endAngle = 150 - 120 * fraction
+        let endAngle = 140 + 260 * fraction
         let fill = NSBezierPath()
         fill.lineWidth = lineWidth
         fill.lineCapStyle = .round
-        fill.appendArc(withCenter: center, radius: radius, startAngle: 150, endAngle: endAngle, clockwise: true)
-        batteryColor(key: key, ink: ink).setStroke()
+        fill.appendArc(withCenter: center, radius: radius, startAngle: 140, endAngle: endAngle, clockwise: false)
+        primaryColor(key: key, ink: ink).setStroke()
         fill.stroke()
-
-        if key.isCharging {
-            let rad = endAngle * .pi / 180
-            let tip = NSPoint(x: center.x + cos(rad) * radius, y: center.y + sin(rad) * radius)
-            let dot = NSRect(x: tip.x - 1.3, y: tip.y - 1.3, width: 2.6, height: 2.6)
-            (key.semanticColor ? NSColor.systemGreen : ink).setFill()
-            NSBezierPath(ovalIn: dot).fill()
-        }
     }
 
-    private static func drawCenterLink(_ link: NetworkLinkKind, center: NSPoint, stroke: CGFloat, ink: NSColor) {
-        switch link {
-        case .wifi(let steps):
-            let dotR: CGFloat = 0.85
-            ink.withAlphaComponent(steps > 0 ? 1 : 0.35).setFill()
-            NSBezierPath(ovalIn: NSRect(x: center.x - dotR, y: center.y - 2.3 - dotR, width: dotR * 2, height: dotR * 2)).fill()
-            for idx in 1...3 {
-                let arc = NSBezierPath()
-                arc.lineWidth = max(0.95, stroke * 0.72)
-                arc.lineCapStyle = .round
-                arc.appendArc(withCenter: NSPoint(x: center.x, y: center.y - 2.3),
-                              radius: CGFloat(idx) * 1.8, startAngle: 48, endAngle: 132, clockwise: false)
-                ink.withAlphaComponent(idx <= steps ? 1 : 0.25).setStroke()
-                arc.stroke()
-            }
-        case .ethernet:
-            let bar = NSBezierPath(roundedRect: NSRect(x: center.x - 3.2, y: center.y - 1.5, width: 6.4, height: 3.0),
-                                   xRadius: 0.9, yRadius: 0.9)
-            bar.lineWidth = max(0.95, stroke * 0.7)
-            ink.setStroke()
-            bar.stroke()
-        case .hotspot:
-            for dx in [-1.6, 1.6] as [CGFloat] {
-                let ring = NSBezierPath(ovalIn: NSRect(x: center.x + dx - 1.9, y: center.y - 1.9, width: 3.8, height: 3.8))
-                ring.lineWidth = max(0.95, stroke * 0.7)
-                ink.setStroke()
-                ring.stroke()
-            }
-        case .bluetoothAudio:
-            let glyph = NSImage(systemSymbolName: "airpodspro", accessibilityDescription: nil)
-            glyph?.isTemplate = true
-            glyph?.draw(in: NSRect(x: center.x - 3.8, y: center.y - 3.2, width: 7.6, height: 6.4))
-        case .offline:
-            ink.withAlphaComponent(0.35).setFill()
-            NSBezierPath(ovalIn: NSRect(x: center.x - 1.4, y: center.y - 1.4, width: 2.8, height: 2.8)).fill()
-            let slash = NSBezierPath()
-            slash.lineWidth = max(1.0, stroke * 0.72)
-            slash.lineCapStyle = .round
-            slash.move(to: NSPoint(x: center.x - 3.1, y: center.y - 2.6))
-            slash.line(to: NSPoint(x: center.x + 3.1, y: center.y + 2.6))
-            ink.withAlphaComponent(0.85).setStroke()
-            slash.stroke()
+    private static func drawPrimaryReadout(_ text: String, center: NSPoint, ink: NSColor) {
+        var size: CGFloat = 9
+        var font = NSFont.monospacedDigitSystemFont(ofSize: size, weight: .semibold)
+        while size > 6.5, (text as NSString).size(withAttributes: [.font: font]).width > 13 {
+            size -= 0.5
+            font = NSFont.monospacedDigitSystemFont(ofSize: size, weight: .semibold)
         }
+        let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: ink]
+        let textSize = (text as NSString).size(withAttributes: attrs)
+        let origin = NSPoint(
+            x: (center.x - textSize.width / 2).rounded(.toNearestOrAwayFromZero),
+            y: (center.y + font.descender - font.capHeight / 2).rounded(.toNearestOrAwayFromZero)
+        )
+        (text as NSString).draw(at: origin, withAttributes: attrs)
     }
 
-    private static func drawVolumeDots(
-        key: StatusTrioRenderKey, center: NSPoint, radius: CGFloat, dotSize: CGFloat, ink: NSColor
+    private static func drawChargingBolt(center: NSPoint, radius: CGFloat, ink: NSColor) {
+        let configuration = NSImage.SymbolConfiguration(pointSize: 5.5, weight: .bold)
+            .applying(.init(hierarchicalColor: ink))
+        let bolt = NSImage(systemSymbolName: "bolt.fill", accessibilityDescription: nil)?
+            .withSymbolConfiguration(configuration)
+        bolt?.draw(in: NSRect(x: center.x - 2.6, y: center.y + radius - 1.8, width: 5.2, height: 5.2))
+    }
+
+    private static func drawIndicator(
+        metric: StatusTrioIndicatorMetric,
+        level: Int?,
+        at point: NSPoint,
+        key: StatusTrioRenderKey,
+        ink: NSColor
     ) {
-        let angles: [CGFloat] = [236, 270, 304]
-        for (idx, deg) in angles.enumerated() {
-            let rad = deg * .pi / 180
-            let pt = NSPoint(x: center.x + cos(rad) * radius, y: center.y + sin(rad) * radius)
-            let active = !key.isMuted && idx < key.volumeDots
-            ink.withAlphaComponent(active ? 1.0 : 0.32).setFill()
-            NSBezierPath(ovalIn: NSRect(x: pt.x - dotSize / 2, y: pt.y - dotSize / 2, width: dotSize, height: dotSize)).fill()
+        guard metric != .off else { return }
+        let alpha: CGFloat = [0.28, 0.48, 0.72, 1][min(3, max(0, level ?? 0))]
+        let color: NSColor
+        if key.semanticColor, let level {
+            switch level {
+            case 3: color = .systemRed
+            case 2: color = .systemYellow
+            default: color = .systemGreen
+            }
+        } else {
+            color = ink.withAlphaComponent(level == nil ? 0.28 : alpha)
         }
-        if key.isMuted {
-            let slash = NSBezierPath()
-            slash.lineWidth = max(1.0, CGFloat(key.stroke.lineWidth) * 0.72)
-            slash.lineCapStyle = .round
-            slash.move(to: NSPoint(x: center.x - 4.2, y: center.y - radius - 1.2))
-            slash.line(to: NSPoint(x: center.x + 4.2, y: center.y - radius + 1.2))
-            ink.withAlphaComponent(0.9).setStroke()
-            slash.stroke()
-        }
+        color.setFill()
+        NSBezierPath(ovalIn: NSRect(x: point.x - 1.2, y: point.y - 1.2, width: 2.4, height: 2.4)).fill()
     }
 
     private static func drawUpdateDot(iconSide: CGFloat, semanticColor: Bool, ink: NSColor) {
@@ -572,15 +554,22 @@ enum StatusTrioIconRenderer {
         NSBezierPath(ovalIn: dot).fill()
     }
 
-    private static func batteryColor(key: StatusTrioRenderKey, ink: NSColor) -> NSColor {
+    private static func primaryColor(key: StatusTrioRenderKey, ink: NSColor) -> NSColor {
+        if key.primaryMetric == .battery && key.isCharging { return .systemGreen }
         guard key.semanticColor else { return ink }
-        if key.isCharging { return .systemGreen }
-        if key.isLowBattery { return .systemRed }
+        if key.primaryMetric == .battery && key.isLowBattery { return .systemRed }
+        if let bucket = key.primaryBucket {
+            if bucket >= 18 { return .systemRed }
+            if bucket >= 14 { return .systemYellow }
+            return .systemGreen
+        }
         return ink
     }
 
     private static func accessibilityLabel(for key: StatusTrioRenderKey) -> String {
-        key.hasUpdateDot ? String(localized: "KatiKati — update available") : "KatiKati"
+        let reading = key.primaryReadout == "–" ? "" : " \(key.primaryReadout)%"
+        let update = key.hasUpdateDot ? String(localized: " — update available") : ""
+        return "\(key.primaryMetric.title)\(reading)\(update)"
     }
 }
 
@@ -588,7 +577,9 @@ enum StatusTrioIconRenderer {
 @MainActor
 final class MenuBarStatusCoordinator {
     private let statusService = SystemStatusService()
+    private let systemMonitor = SystemMonitorController.shared
     private var statusSink: AnyCancellable?
+    private var systemMonitorSink: AnyCancellable?
     private var defaultsObserver: NSObjectProtocol?
     var onIconChanged: () -> Void = {}
 
@@ -628,6 +619,12 @@ final class MenuBarStatusCoordinator {
             semanticColor: defaults.bool(forKey: MenuBarHubPrefs.semanticAlertsKey),
             showCompactReadout: defaults.bool(forKey: MenuBarHubPrefs.compactReadoutKey),
             showBluetoothAudio: showBT,
+            primaryMetric: MenuBarHubPrefs.primaryMetric(defaults),
+            leftIndicatorMetric: MenuBarHubPrefs.indicatorMetric(.left, defaults: defaults),
+            rightIndicatorMetric: MenuBarHubPrefs.indicatorMetric(.right, defaults: defaults),
+            bottomIndicatorMetric: MenuBarHubPrefs.indicatorMetric(.bottom, defaults: defaults),
+            cpuUsage: systemMonitor.snapshot.cpu,
+            memoryUsage: systemMonitor.snapshot.memory.fraction,
             isDarkMenuBar: isDark,
             hasUpdateDot: hasUpdateDot
         )
@@ -642,6 +639,14 @@ final class MenuBarStatusCoordinator {
         } else if !wantsRing, statusSink != nil {
             statusSink = nil
             statusService.release()
+        }
+        let wantsSystemMonitor = wantsRing && MenuBarHubPrefs.needsSystemMonitor()
+        if wantsSystemMonitor, systemMonitorSink == nil {
+            systemMonitor.acquire()
+            systemMonitorSink = systemMonitor.$snapshot.sink { [weak self] _ in self?.onIconChanged() }
+        } else if !wantsSystemMonitor, systemMonitorSink != nil {
+            systemMonitorSink = nil
+            systemMonitor.release()
         }
     }
 }

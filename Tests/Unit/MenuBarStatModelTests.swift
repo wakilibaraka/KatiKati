@@ -119,7 +119,8 @@ final class MenuBarStatModelTests: XCTestCase {
         )
         let k1 = StatusTrioRenderKey(status: s1, stroke: .regular, semanticColor: false, showCompactReadout: false, isDarkMenuBar: true, hasUpdateDot: false)
         let k2 = StatusTrioRenderKey(status: s2, stroke: .regular, semanticColor: false, showCompactReadout: false, isDarkMenuBar: true, hasUpdateDot: false)
-        XCTAssertEqual(k1, k2, "5% battery buckets and 3-step volume dots avoid redundant menu bar redraws")
+        XCTAssertNotEqual(k1, k2, "the center readout changes with the battery percentage")
+        XCTAssertEqual(k1.primaryBucket, k2.primaryBucket, "the ring changes only in 5% buckets")
         XCTAssertEqual(k1.volumeDots, 2)
 
         XCTAssertEqual(HubActionSlotID.slots(defaults), [.keepAwake, .darkMode, .captureOCR, .notchToggle])
@@ -135,6 +136,47 @@ final class MenuBarStatModelTests: XCTestCase {
         XCTAssertEqual(MenuBarRightClickConfig.toggleTokens(defaults), ["darkMode", "muteOutput"])
         defaults.set("", forKey: MenuBarRightClickConfig.defaultsKey)
         XCTAssertEqual(MenuBarRightClickConfig.toggleTokens(defaults), [])
+    }
+
+    func testStatusTrioMetricDefaultsAndValues() {
+        let defaults = cleanDefaults()
+        XCTAssertEqual(MenuBarHubPrefs.primaryMetric(defaults), .battery)
+        XCTAssertEqual(MenuBarHubPrefs.indicatorMetric(.left, defaults: defaults), .volume)
+        XCTAssertEqual(MenuBarHubPrefs.indicatorMetric(.right, defaults: defaults), .memory)
+        XCTAssertEqual(MenuBarHubPrefs.indicatorMetric(.bottom, defaults: defaults), .cpu)
+        XCTAssertTrue(MenuBarHubPrefs.needsSystemMonitor(defaults))
+
+        for position in StatusTrioIndicatorPosition.allCases {
+            defaults.set(StatusTrioIndicatorMetric.off.rawValue, forKey: MenuBarHubPrefs.indicatorKey(position))
+        }
+        XCTAssertFalse(MenuBarHubPrefs.needsSystemMonitor(defaults))
+        defaults.set(StatusTrioPrimaryMetric.cpu.rawValue, forKey: MenuBarHubPrefs.primaryMetricKey)
+        XCTAssertTrue(MenuBarHubPrefs.needsSystemMonitor(defaults))
+
+        let status = SystemStatus(
+            battery: BatteryStatus(level: 33, isCharging: true, isPluggedIn: true),
+            wifi: WiFiStatus(isPoweredOn: true, ssid: "Office", rssi: -60),
+            volume: VolumeStatus(level: 0.55, isMuted: false)
+        )
+        let key = StatusTrioRenderKey(
+            status: status,
+            stroke: .regular,
+            semanticColor: false,
+            showCompactReadout: false,
+            primaryMetric: .battery,
+            leftIndicatorMetric: .volume,
+            rightIndicatorMetric: .memory,
+            bottomIndicatorMetric: .cpu,
+            cpuUsage: 0.91,
+            memoryUsage: 0.63,
+            isDarkMenuBar: true,
+            hasUpdateDot: false
+        )
+        XCTAssertEqual(key.primaryReadout, "33")
+        XCTAssertEqual(key.primaryBucket, 7)
+        XCTAssertEqual(key.leftIndicatorLevel, 2)
+        XCTAssertEqual(key.rightIndicatorLevel, 2)
+        XCTAssertEqual(key.bottomIndicatorLevel, 3)
     }
 }
 

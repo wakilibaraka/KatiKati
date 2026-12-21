@@ -246,6 +246,127 @@ enum MenuBarHubPrefs {
     static let semanticAlertsKey = "com.katikati.menuBar.statusTrio.semanticAlerts"
     static let compactReadoutKey = "com.katikati.menuBar.statusTrio.compactReadout"
     static let bluetoothInRingKey = "com.katikati.menuBar.statusTrio.bluetoothInRing"
+    static let primaryMetricKey = "com.katikati.menuBar.statusTrio.primaryMetric"
+
+    static func indicatorKey(_ position: StatusTrioIndicatorPosition) -> String {
+        "com.katikati.menuBar.statusTrio.\(position.rawValue)Indicator"
+    }
+
+    static func primaryMetric(_ defaults: UserDefaults = .standard) -> StatusTrioPrimaryMetric {
+        defaults.string(forKey: primaryMetricKey).flatMap(StatusTrioPrimaryMetric.init(rawValue:)) ?? .battery
+    }
+
+    static func indicatorMetric(
+        _ position: StatusTrioIndicatorPosition,
+        defaults: UserDefaults = .standard
+    ) -> StatusTrioIndicatorMetric {
+        defaults.string(forKey: indicatorKey(position))
+            .flatMap(StatusTrioIndicatorMetric.init(rawValue:)) ?? position.defaultMetric
+    }
+
+    static func needsSystemMonitor(_ defaults: UserDefaults = .standard) -> Bool {
+        let metrics = [primaryMetric(defaults).monitorMetric] + StatusTrioIndicatorPosition.allCases.map {
+            indicatorMetric($0, defaults: defaults).monitorMetric
+        }
+        return metrics.contains(true)
+    }
+}
+
+enum StatusTrioPrimaryMetric: String, CaseIterable, Identifiable, Sendable {
+    case battery, memory, cpu, volume
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .battery: return String(localized: "Battery")
+        case .memory: return String(localized: "Memory")
+        case .cpu: return String(localized: "CPU")
+        case .volume: return String(localized: "Volume")
+        }
+    }
+
+    fileprivate var monitorMetric: Bool { self == .cpu || self == .memory }
+
+    func fraction(status: SystemStatus, cpu: Double, memory: Double) -> Double? {
+        switch self {
+        case .battery: return status.battery.level.map { Double($0) / 100 }
+        case .memory: return Self.clamp(memory)
+        case .cpu: return Self.clamp(cpu)
+        case .volume: return status.volume.isMuted ? 0 : Double(status.volume.level)
+        }
+    }
+
+    func readout(status: SystemStatus, cpu: Double, memory: Double) -> String {
+        guard let fraction = fraction(status: status, cpu: cpu, memory: memory) else { return "–" }
+        return "\(Int((fraction * 100).rounded()))"
+    }
+
+    private static func clamp(_ value: Double) -> Double? {
+        guard value.isFinite else { return nil }
+        return min(1, max(0, value))
+    }
+}
+
+enum StatusTrioIndicatorPosition: String, CaseIterable, Identifiable, Sendable {
+    case left, right, bottom
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .left: return String(localized: "Left")
+        case .right: return String(localized: "Right")
+        case .bottom: return String(localized: "Bottom")
+        }
+    }
+
+    var defaultMetric: StatusTrioIndicatorMetric {
+        switch self {
+        case .left: return .volume
+        case .right: return .memory
+        case .bottom: return .cpu
+        }
+    }
+}
+
+enum StatusTrioIndicatorMetric: String, CaseIterable, Identifiable, Sendable {
+    case off, volume, memory, cpu, network
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .off: return String(localized: "Off")
+        case .volume: return String(localized: "Volume")
+        case .memory: return String(localized: "Memory")
+        case .cpu: return String(localized: "CPU")
+        case .network: return String(localized: "Network")
+        }
+    }
+
+    fileprivate var monitorMetric: Bool { self == .cpu || self == .memory }
+
+    func fraction(status: SystemStatus, cpu: Double, memory: Double, showBluetoothAudio: Bool) -> Double? {
+        switch self {
+        case .off: return nil
+        case .volume: return status.volume.isMuted ? 0 : Double(status.volume.level)
+        case .memory: return memory.isFinite ? min(1, max(0, memory)) : nil
+        case .cpu: return cpu.isFinite ? min(1, max(0, cpu)) : nil
+        case .network:
+            switch status.activeLink(showBluetoothAudio: showBluetoothAudio) {
+            case .wifi(let steps): return Double(steps) / 3
+            case .ethernet, .hotspot, .bluetoothAudio: return 1
+            case .offline: return 0
+            }
+        }
+    }
+
+    func level(status: SystemStatus, cpu: Double, memory: Double, showBluetoothAudio: Bool) -> Int? {
+        guard let fraction = fraction(status: status, cpu: cpu, memory: memory,
+                                      showBluetoothAudio: showBluetoothAudio) else { return nil }
+        return Int((fraction * 3).rounded())
+    }
 }
 
 struct StatusTrioRenderKey: Equatable, Hashable, Sendable {
@@ -260,6 +381,15 @@ struct StatusTrioRenderKey: Equatable, Hashable, Sendable {
     let isDarkMenuBar: Bool
     let hasUpdateDot: Bool
     let readoutText: String?
+    let primaryMetric: StatusTrioPrimaryMetric
+    let primaryReadout: String
+    let primaryBucket: Int?
+    let leftIndicatorMetric: StatusTrioIndicatorMetric
+    let leftIndicatorLevel: Int?
+    let rightIndicatorMetric: StatusTrioIndicatorMetric
+    let rightIndicatorLevel: Int?
+    let bottomIndicatorMetric: StatusTrioIndicatorMetric
+    let bottomIndicatorLevel: Int?
 
     init(
         status: SystemStatus,
@@ -267,6 +397,12 @@ struct StatusTrioRenderKey: Equatable, Hashable, Sendable {
         semanticColor: Bool,
         showCompactReadout: Bool,
         showBluetoothAudio: Bool = true,
+        primaryMetric: StatusTrioPrimaryMetric = .battery,
+        leftIndicatorMetric: StatusTrioIndicatorMetric = .volume,
+        rightIndicatorMetric: StatusTrioIndicatorMetric = .memory,
+        bottomIndicatorMetric: StatusTrioIndicatorMetric = .cpu,
+        cpuUsage: Double = 0,
+        memoryUsage: Double = 0,
         isDarkMenuBar: Bool,
         hasUpdateDot: Bool
     ) {
@@ -280,7 +416,22 @@ struct StatusTrioRenderKey: Equatable, Hashable, Sendable {
         self.semanticColor = semanticColor
         self.isDarkMenuBar = isDarkMenuBar
         self.hasUpdateDot = hasUpdateDot
-        self.readoutText = showCompactReadout ? Self.compactReadoutText(for: status) : nil
+        self.primaryMetric = primaryMetric
+        self.primaryReadout = primaryMetric.readout(status: status, cpu: cpuUsage, memory: memoryUsage)
+        self.primaryBucket = primaryMetric.fraction(status: status, cpu: cpuUsage, memory: memoryUsage)
+            .map { Int(($0 * 20).rounded()) }
+        self.leftIndicatorMetric = leftIndicatorMetric
+        self.leftIndicatorLevel = leftIndicatorMetric.level(
+            status: status, cpu: cpuUsage, memory: memoryUsage, showBluetoothAudio: showBluetoothAudio)
+        self.rightIndicatorMetric = rightIndicatorMetric
+        self.rightIndicatorLevel = rightIndicatorMetric.level(
+            status: status, cpu: cpuUsage, memory: memoryUsage, showBluetoothAudio: showBluetoothAudio)
+        self.bottomIndicatorMetric = bottomIndicatorMetric
+        self.bottomIndicatorLevel = bottomIndicatorMetric.level(
+            status: status, cpu: cpuUsage, memory: memoryUsage, showBluetoothAudio: showBluetoothAudio)
+        self.readoutText = showCompactReadout
+            ? Self.compactReadoutText(for: primaryMetric, status: status, cpu: cpuUsage, memory: memoryUsage)
+            : nil
     }
 
     static func volumeDotCount(for volume: VolumeStatus) -> Int {
@@ -290,9 +441,14 @@ struct StatusTrioRenderKey: Equatable, Hashable, Sendable {
         return 3
     }
 
-    static func compactReadoutText(for status: SystemStatus) -> String {
-        if let level = status.battery.level { return "\(level)%" }
-        return "\(status.volume.percent)%"
+    static func compactReadoutText(
+        for metric: StatusTrioPrimaryMetric,
+        status: SystemStatus,
+        cpu: Double,
+        memory: Double
+    ) -> String? {
+        guard let fraction = metric.fraction(status: status, cpu: cpu, memory: memory) else { return nil }
+        return "\(Int((fraction * 100).rounded()))%"
     }
 }
 
