@@ -747,6 +747,11 @@ enum DockUtilityMenuBuilder {
             MenuChrome.action(String(localized: "Hide"), symbol: "eye.slash", in: menu) {
                 store.setDockUtilityVisible(.clipboard, false)
             }
+        case .translate:
+            MenuChrome.action(String(localized: "Translate"), symbol: "translate", in: menu) { onOpen() }
+            MenuChrome.action(String(localized: "Hide"), symbol: "eye.slash", in: menu) {
+                store.setDockUtilityVisible(.translate, false)
+            }
         case .dictionary:
             MenuChrome.action(String(localized: "Open Dictionary"), symbol: "text.book.closed", in: menu) { onOpen() }
             MenuChrome.action(String(localized: "Hide"), symbol: "eye.slash", in: menu) {
@@ -777,6 +782,7 @@ enum DockUtilityMenuBuilder {
         case .screenshots: return String(localized: "Screenshots")
         case .clipboard: return String(localized: "Clipboard")
         case .dictionary: return String(localized: "Dictionary")
+        case .translate: return String(localized: "Translate")
         case .terminal: return String(localized: "Terminal")
         case .downloads: return String(localized: "Downloads")
         case .drawer: return String(localized: "Drawer")

@@ -515,9 +515,9 @@ enum SideDeckRailLayout {
     static let reachPages: [SideDeckTab] = [.windows]
 
     /// The pages the rail carries, in the order it has always carried them. `.markets` is deliberately absent:
-    /// it opens from the dashboard, and the deck's live check counts the rail's seventeen buttons by name.
+    /// it opens from the dashboard, and the deck's live check counts the rail's eighteen buttons by name.
     /// HC-3 puts Home first: the home is the destination the deck opens on.
-    static let pages: [SideDeckTab] = [.home, .aiMissionControl, .notifications, .downloads, .dictionary,
+    static let pages: [SideDeckTab] = [.home, .aiMissionControl, .notifications, .downloads, .dictionary, .translation,
                                        .dashboard, .storage, .weather, .quickAccess]
     /// The pocket tools.
     static let tools: [SideDeckTab] = [.layouts, .emoji, .clipboard, .tendedero, .scratchpad]

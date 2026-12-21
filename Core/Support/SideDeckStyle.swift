@@ -152,6 +152,7 @@ extension SideDeckAccents {
         case .storage: return SideDeckRGB(0.62, 0.58, 1.00)
         case .weather: return SideDeckRGB(0.45, 0.70, 1.00)
         case .dictionary: return SideDeckRGB(0.55, 0.78, 1.00)
+        case .translation: return SideDeckRGB(0.54, 0.89, 0.72)
         case .aiMissionControl: return SideDeckRGB(0.72, 0.52, 1.00)
         case .quickAccess: return SideDeckRGB(1.00, 0.62, 0.36)
         case .layouts: return SideDeckRGB(0.45, 0.75, 0.98)
@@ -186,6 +187,7 @@ enum SideDeckAccents {
         case .storage: return SideDeckRGB(0.46, 0.42, 0.92)        // indigo
         case .weather: return SideDeckRGB(0.97, 0.68, 0.28)        // amber
         case .dictionary: return SideDeckRGB(0.42, 0.72, 0.98)     // sky
+        case .translation: return SideDeckRGB(0.16, 0.72, 0.44)
         case .aiMissionControl: return SideDeckRGB(0.72, 0.42, 0.98)
         case .quickAccess: return SideDeckRGB(0.98, 0.55, 0.32)    // ember
         case .layouts: return SideDeckRGB(0.35, 0.72, 0.95)

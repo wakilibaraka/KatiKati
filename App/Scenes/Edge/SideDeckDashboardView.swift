@@ -38,7 +38,8 @@ struct SideDeckDashboardView: View {
                 }, cards: [
                     AnyView(downloadsCard(carded: false)),
                     AnyView(clearDiskCard(carded: false)),
-                    AnyView(digestCard(carded: false))
+                    AnyView(digestCard(carded: false)),
+                    AnyView(translationCard(carded: false))
                 ])
             } else {
         ScrollView(.vertical, showsIndicators: false) {
@@ -53,6 +54,7 @@ struct SideDeckDashboardView: View {
                     downloadsCard()
                     clearDiskCard()
                     digestCard()
+                    translationCard()
                     todayCard
                     upcomingCard
                 }
@@ -72,6 +74,13 @@ struct SideDeckDashboardView: View {
         .onDisappear {
             downloads.release()
             calendar.release()
+        }
+    }
+
+    private func translationCard(carded: Bool = true) -> some View {
+        card(title: "Translation", symbol: SideDeckTab.translation.symbol,
+             opens: .translation, carded: carded) {
+            TranslationToolView(compact: true)
         }
     }
 

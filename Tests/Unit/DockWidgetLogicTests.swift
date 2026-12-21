@@ -370,7 +370,7 @@ final class SideDeckLogicTests: XCTestCase {
     func testNotificationsTabSitsRightAfterWindows() {
         // HC-3 put `.home` at the head of the rail; `windows` keeps its place immediately before it.
         XCTAssertEqual(SideDeckTab.allCases.map(\.rawValue),
-                       ["home", "windows", "notifications", "downloads", "dictionary", "storage", "weather", "quickAccess", "aiMissionControl", "layouts", "emoji", "clipboard", "tendedero", "scratchpad", "markets", "dashboard"])
+                       ["home", "windows", "notifications", "downloads", "dictionary", "translation", "storage", "weather", "quickAccess", "aiMissionControl", "layouts", "emoji", "clipboard", "tendedero", "scratchpad", "markets", "dashboard"])
         XCTAssertEqual(SideDeckTab.notifications.symbol, "bell.fill")
         XCTAssertEqual(SideDeckTab.notifications.title, "Notifications")
     }
@@ -722,14 +722,14 @@ final class ModularDockCoreTests: XCTestCase {
         let preset = DockSlotLayout.default
         XCTAssertEqual(preset.items.map(\.item), [
             .launcher, .weather, .backgroundApps, .music, .shelf,
-            .screenshots, .clipboard, .dictionary, .terminal, .downloads,
+            .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads,
             .trash, .clockCalendar, .drawer, .aiTracking
         ])
         XCTAssertEqual(preset.trailingCapsule, .controlCenter)
         XCTAssertEqual(preset.items.filter(\.isHidden).map(\.item), [.drawer, .aiTracking],
                        "drawer is folded into launcher and AI starts hidden")
         XCTAssertEqual(Set(preset.items.map(\.item) + [.controlCenter]).count, DockSlotItem.allCases.count,
-                       "the preset covers all 15 slots once")
+                       "the preset covers all 16 slots once")
         XCTAssertTrue(DockModularityValidator.isModular(preset))
         XCTAssertEqual(DockModularityValidator.validate(preset), preset, "a valid layout is untouched")
     }
@@ -769,7 +769,7 @@ final class ModularDockCoreTests: XCTestCase {
             DockSlotEntry(item: .weather, isHidden: false),
         ]
         let repaired = DockModularityValidator.validate(DockSlotLayout(items: entries))
-        XCTAssertEqual(repaired.items.count, DockSlotItem.allCases.count, "no capsule, so all 15 live on the strip")
+        XCTAssertEqual(repaired.items.count, DockSlotItem.allCases.count, "no capsule, so all 16 live on the strip")
         XCTAssertEqual(repaired.items.first { $0.item == .terminal }?.isHidden, true)
         XCTAssertEqual(repaired.items.first { $0.item == .weather }?.isHidden, false)
         XCTAssertEqual(repaired.items.first?.item, .launcher, "restored items keep preset order")
@@ -793,7 +793,7 @@ final class ModularDockCoreTests: XCTestCase {
 
         let windows = DockModularityValidator.clusters(for: preset, mode: .windows)
         XCTAssertEqual(windows.count, 1)
-        XCTAssertEqual(windows[0].items.count, 12, "hidden drawer and AI are not cluster members")
+        XCTAssertEqual(windows[0].items.count, 13, "hidden drawer and AI are not cluster members")
 
         let split3 = DockModularityValidator.clusters(for: preset, mode: .split3)
         XCTAssertEqual(split3.count, 3)
@@ -808,7 +808,7 @@ final class ModularDockCoreTests: XCTestCase {
         XCTAssertEqual(split4[2].items, [.music])
 
         let split5 = DockModularityValidator.clusters(for: preset, mode: .split5)
-        XCTAssertEqual(split5.count, 12, "2 leading + apps + 9 trailing")
+        XCTAssertEqual(split5.count, 13, "2 leading + apps + 10 trailing")
         XCTAssertEqual(split5.map(\.index), Array(0..<split5.count))
     }
 
@@ -930,7 +930,7 @@ final class ModularDockCoreTests: XCTestCase {
         XCTAssertEqual(Array(layout.visibleItems.prefix(2)), [.music, .launcher],
                        "the user's section order leads")
         XCTAssertEqual(layout.items.map(\.item).filter { $0.utilityKind != nil },
-                       [.trash, .drawer, .screenshots, .clipboard, .dictionary, .terminal, .downloads],
+                       [.trash, .drawer, .screenshots, .clipboard, .dictionary, .terminal, .downloads, .translate],
                        "the utilities cluster keeps its stored order")
         XCTAssertEqual(layout.trailingCapsule, .controlCenter)
         XCTAssertTrue(DockModularityValidator.isModular(layout))
@@ -964,7 +964,7 @@ final class ModularDockCoreTests: XCTestCase {
 
         XCTAssertEqual(layout.items.map(\.item).filter { !promoted.contains($0) },
                        [.terminal, .music, .trash, .drawer, .screenshots, .clipboard,
-                        .dictionary, .downloads, .clockCalendar, .weather, .aiTracking],
+                        .dictionary, .downloads, .translate, .clockCalendar, .weather, .aiTracking],
                        "no user-ordered slot is displaced, deduped or reordered")
         XCTAssertEqual(layout.items.first { $0.item == .shelf }?.isHidden, true, "a hidden Shelf stays hidden")
         XCTAssertEqual(layout.items.first { $0.item == .backgroundApps }?.isHidden, false)
@@ -1065,9 +1065,9 @@ final class ModularDockCoreTests: XCTestCase {
     }
 
     func testUtilitiesRailLengthCountsOnlyVisibleUtilitySlots() {
-        // DP-1 + DO-2: the island owns four visible utilities by default (drawer starts hidden).
+        // DP-1 + DO-2: the island owns five visible utilities by default (drawer starts hidden).
         XCTAssertEqual(DockSlotLayout.default.utilitiesRailLength,
-                       BarSection.utilitiesRailLength(visibleCount: 4), accuracy: 0.001)
+                       BarSection.utilitiesRailLength(visibleCount: 5), accuracy: 0.001)
         let twoHidden = DockSlotLayout(
             items: DockSlotLayout.default.items.map { entry in
                 [.screenshots, .trash].contains(entry.item)
@@ -1075,14 +1075,14 @@ final class ModularDockCoreTests: XCTestCase {
             },
             trailingCapsule: .controlCenter)
         XCTAssertEqual(twoHidden.utilitiesRailLength,
-                       BarSection.utilitiesRailLength(visibleCount: 2), accuracy: 0.001)
+                       BarSection.utilitiesRailLength(visibleCount: 3), accuracy: 0.001)
     }
 
     /// Slice DP-1: each module is drawn by exactly one renderer, so no preset can put two glyphs
     /// for Dictionary or Terminal on the bar.
     func testModulesAreOwnedByExactlyOneRenderer() {
         XCTAssertEqual(DockSlotItem.allCases.filter(\.islandUtility),
-                       [.drawer, .screenshots, .clipboard, .downloads, .trash])
+                       [.drawer, .screenshots, .clipboard, .translate, .downloads, .trash])
         XCTAssertFalse(DockSlotItem.dictionary.islandUtility)
         XCTAssertFalse(DockSlotItem.terminal.islandUtility)
 

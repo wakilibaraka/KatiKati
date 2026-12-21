@@ -328,6 +328,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) lazy var radialDialPanel = RadialDialPanelController.shared
     /// Phase 23: the define/translate card for the current selection.
     private lazy var translatePanel = TranslatePanelController()
+    private lazy var translationTool = TranslationToolPanelController()
+
+    @objc func translateSelection(_ pasteboard: NSPasteboard, userData: String?,
+                                  error: AutoreleasingUnsafeMutablePointer<NSString?>) {
+        guard let text = pasteboard.string(forType: .string),
+              TranslationInput(text: text).isValid else {
+            error.pointee = String(localized: "Unavailable") as NSString
+            return
+        }
+        translationTool.show(text: text)
+    }
     private lazy var dictionaryPanel = DictionaryPanelController()
     var terminalHasForegroundJob: Bool { terminalPanel.hasForegroundJob }
     private lazy var terminalPanel = TerminalPanelController()
@@ -850,6 +861,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func startNormalLaunch() {
         normalLaunchStarted = true
+        NSApp.servicesProvider = self
+        NSUpdateDynamicServices()
         let defaults = UserDefaults.standard
         defaults.set(launchToken, forKey: Self.launchMarker)
         observeInputSafety()
@@ -1861,6 +1874,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         terminalPanel.utilityConfigProvider = { [weak self] in self?.settingsStore.dockUtilities ?? .default }
         terminalPanel.stripPlacementProvider = { [weak self] in self?.settingsStore.stripPlacement(forDisplay: nil) ?? .bottom }
         terminalPanel.usesLiquidGlassProvider = { [weak coordinator] in coordinator?.units().first?.coordinator.usesLiquidGlass ?? false }
+        runtime.onToggleTranslate = { [weak self] in self?.translationTool.toggle() }
         runtime.onToggleDictionary = { [weak self] anchor in
             self?.dictionaryPanel.toggle(anchorRect: anchor ?? self?.liveUtilityAnchorRect("utility-dictionary"))
         }
@@ -2562,6 +2576,7 @@ extension AppDelegate: PermissionEffectHandler {
         runtime.onToggleDrawer = nil
         runtime.onToggleLauncher = nil
         runtime.onToggleDictionary = nil
+        runtime.onToggleTranslate = nil
         runtime.onToggleTerminal = nil
         runtime.onToggleControlCenter = nil
         runtime.onToggleKeepAwake = nil

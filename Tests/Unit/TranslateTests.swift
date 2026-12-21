@@ -126,3 +126,44 @@ final class DropClipPolicyTests: XCTestCase {
         XCTAssertTrue(urlActions.contains(.copy))
     }
 }
+
+final class TranslationRunTests: XCTestCase {
+    func testInputHandlesParagraphsIndependentlyOfDictionaryLookup() {
+        let input = TranslationInput(text: "  Read https://example.com.\nBonjour à tous.  ", target: "it")
+        XCTAssertTrue(input.isValid)
+        XCTAssertEqual(input.text, "Read https://example.com.\nBonjour à tous.")
+        XCTAssertEqual(input.target, "it")
+        XCTAssertFalse(TranslationInput(text: "   ").isValid)
+        XCTAssertFalse(TranslationInput(text: String(repeating: "a", count: 10_001)).isValid)
+    }
+
+    func testExplicitSourceOverridesDetection() {
+        XCTAssertEqual(TranslationInput(text: "Hello", source: "en").detectedSource, "en")
+    }
+
+    func testLatestRequestWins() {
+        var run = TranslationRun()
+        let old = run.begin()
+        let current = run.begin()
+        XCTAssertFalse(run.finish(old, with: .result("stale")))
+        XCTAssertEqual(run.phase, .loading)
+        XCTAssertTrue(run.finish(current, with: .result("fresh")))
+        XCTAssertEqual(run.phase, .result("fresh"))
+    }
+
+    func testCancellationRejectsLateFailure() {
+        var run = TranslationRun()
+        let id = run.begin()
+        run.cancel()
+        XCTAssertFalse(run.finish(id, with: .failed))
+        XCTAssertEqual(run.phase, .idle)
+    }
+
+    func testRetryClearsFailure() {
+        var run = TranslationRun()
+        let id = run.begin()
+        XCTAssertTrue(run.finish(id, with: .failed))
+        _ = run.begin()
+        XCTAssertEqual(run.phase, .loading)
+    }
+}
