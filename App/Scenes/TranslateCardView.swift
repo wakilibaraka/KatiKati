@@ -114,7 +114,11 @@ private struct TranslationSessionView: View {
         Group {
             switch run.phase {
             case .idle:
-                if !input.isValid { Text("Unavailable") }
+                if input.isValid {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Text("Unavailable")
+                }
             case .loading:
                 ProgressView().controlSize(.small)
             case .result(let output):

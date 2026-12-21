@@ -152,6 +152,8 @@ final class TranslationToolPanelController: NSObject, NSWindowDelegate {
             }
         ))
         window.minSize = NSSize(width: 340, height: 300)
+        // Assigning contentViewController shrinks the panel to the hosting view's fitting size.
+        window.setContentSize(NSSize(width: 400, height: 480))
         panel = window
         window.center()
         NSApp.activate()
