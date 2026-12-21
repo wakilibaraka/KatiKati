@@ -31,7 +31,7 @@ struct NotchMusicPanel: View {
     var compact = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var artworkSize: CGFloat { compact ? 82 : NotchLayoutSpec.albumArtSize }
+    private var artworkSize: CGFloat { NotchLayoutSpec.albumArtSize }
     private var skipStep: NotchSkipStep { .resolved(skipStepRaw) }
     private var playerVariant: PlayerVariant { .stored(playerVariantRaw) }
 
@@ -139,7 +139,7 @@ struct NotchMusicPanel: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-        .frame(height: compact ? 104 : NotchLayoutSpec.albumArtSize)
+        .frame(minHeight: compact ? 104 : NotchLayoutSpec.albumArtSize, maxHeight: .infinity, alignment: .topLeading)
         .foregroundStyle(.white)
         .onAppear {
             refreshQueueIfNeeded(state)
@@ -155,22 +155,25 @@ struct NotchMusicPanel: View {
             }
         }
         .background {
-            if !isIdle, playerVariant == .coverShelf, let data = state.artworkData, let image = NSImage(data: data) {
-                // Cover Shelf: the real cover sits behind the whole card, blurred so text stays legible.
-                Image(nsImage: image).resizable().scaledToFill()
-                    .blur(radius: 22).opacity(0.45)
-                    .allowsHitTesting(false).clipped()
-            }
-            if !isIdle {
-                // Artwork wash: the accent fades out left to right behind the card.
-                LinearGradient(
-                    colors: [accent(state).opacity(compact ? 0.38 : 0.30), .clear],
-                    startPoint: compact ? .topLeading : .leading,
-                    endPoint: compact ? .bottomTrailing : .trailing
-                )
-                    .padding(-10).blur(radius: 14).allowsHitTesting(false)
+            let cardShape = RoundedRectangle(cornerRadius: NotchDesignSpec.cardCornerRadius, style: .continuous)
+            ZStack {
+                if !isIdle, playerVariant == .coverShelf, let data = state.artworkData, let image = NSImage(data: data) {
+                    Image(nsImage: image).resizable().scaledToFill()
+                        .blur(radius: 22).opacity(0.45)
+                        .allowsHitTesting(false)
+                }
+                if !isIdle {
+                    LinearGradient(
+                        colors: [accent(state).opacity(compact ? 0.34 : 0.28), accent(state).opacity(0.08), .clear],
+                        startPoint: compact ? .topLeading : .leading,
+                        endPoint: compact ? .bottomTrailing : .trailing
+                    )
+                    .allowsHitTesting(false)
                     .animation(.easeInOut(duration: 0.6), value: state.artworkData?.count)
+                }
             }
+            .padding(-NotchDesignSpec.cardPadding)
+            .clipShape(cardShape)
         }
     }
 
@@ -301,7 +304,15 @@ struct NotchMusicPanel: View {
     }
 
     private func transport(_ state: NowPlayingState) -> some View {
-        HStack(spacing: compact ? 10 : 14) {
+        ViewThatFits(in: .horizontal) {
+            transportRow(state: state, spacing: compact ? 10 : 14)
+            transportRow(state: state, spacing: 5)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func transportRow(state: NowPlayingState, spacing: CGFloat) -> some View {
+        HStack(spacing: spacing) {
             // Always available: Spotify, browsers and other players often report no mode at all.
             // An unreported mode reads as off, and the tap still sends the shuffle command.
             if MediaTransportControls.showsModes(isIdle: isIdle) {
@@ -355,7 +366,7 @@ struct NotchMusicPanel: View {
             }
         }
         .buttonStyle(.plain)
-        .frame(maxWidth: .infinity)
+        .fixedSize(horizontal: true, vertical: false)
     }
 
     /// Moves the position by whole skip steps, clamped inside the track.

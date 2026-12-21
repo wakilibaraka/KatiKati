@@ -25,7 +25,7 @@ struct NotchAIPageView: View {
         TimelineView(.periodic(from: .now, by: showsCountdown ? 1 : 60)) { context in
             let snapshot = usage.snapshot
             let rows = accounts.accounts(local: snapshot, at: context.date)
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: compact ? 5 : 7) {
                 Picker("AI Usage", selection: $section) {
                     ForEach(Section.allCases, id: \.self) { item in
                         item.title.tag(item)
@@ -33,8 +33,9 @@ struct NotchAIPageView: View {
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
+                .controlSize(.small)
                 ScrollView(.vertical) {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 7) {
                         switch section {
                         case .activity: activity(snapshot, rows: rows, now: context.date)
                         case .limits: limits(rows, now: context.date)
@@ -47,7 +48,8 @@ struct NotchAIPageView: View {
                 .id(section)
             }
             .font(.caption)
-            .padding(compact ? 6 : 10)
+            .padding(compact ? 8 : 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .foregroundStyle(.white)
             .notchCard()
         }
@@ -77,7 +79,15 @@ struct NotchAIPageView: View {
             }
             let visible = turns.filter { provider == nil || $0.provider == provider }
             if visible.isEmpty {
-                Text("No recent activity").foregroundStyle(.secondary)
+                VStack(spacing: 5) {
+                    Spacer(minLength: 0)
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(.white.opacity(0.32))
+                    Text("No recent activity").foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                }
+                .frame(maxWidth: .infinity, minHeight: compact ? 48 : 64, alignment: .center)
             }
             ForEach(visible, id: \.providerScopedID) { turn in
                 VStack(alignment: .leading, spacing: 2) {
