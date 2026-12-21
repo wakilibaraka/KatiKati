@@ -1,4 +1,6 @@
 import SwiftUI
+import AppKit
+import AVFoundation
 #if canImport(Translation)
 import Translation
 #endif
@@ -61,11 +63,12 @@ struct TranslationSection: View {
 
 struct TranslationTargetPicker: View {
     @Binding var target: String?
+    var title: String = String(localized: "Language")
 
     var body: some View {
         #if canImport(Translation)
         if #available(macOS 15.0, *) {
-            SupportedTranslationPicker(target: $target)
+            SupportedTranslationPicker(target: $target, title: title)
         }
         #endif
     }
@@ -75,17 +78,18 @@ struct TranslationTargetPicker: View {
 @available(macOS 15.0, *)
 private struct SupportedTranslationPicker: View {
     @Binding var target: String?
+    let title: String
     @Environment(\.locale) private var locale
     @State private var languages: [String] = []
 
     var body: some View {
-        Picker("Language", selection: $target) {
+        Picker(selection: $target) {
             Text("Automatic").tag(nil as String?)
             ForEach(languages, id: \.self) { code in
                 Text(verbatim: locale.localizedString(forIdentifier: code) ?? code)
                     .tag(Optional(code))
             }
-        }
+        } label: { Text(verbatim: title) }
         .task {
             let supported = await LanguageAvailability().supportedLanguages
             guard !Task.isCancelled else { return }
@@ -236,5 +240,140 @@ struct SelectionPillContainerView: View {
                     .transition(.asymmetric(insertion: .scale(scale: 0.95).combined(with: .opacity), removal: .opacity))
             }
         }
+    }
+}
+
+/// Shared standalone translator for the dashboard, page and floating panel.
+struct TranslationToolView: View {
+    private struct Recent: Codable, Identifiable {
+        var id = UUID()
+        let text: String
+        let result: String
+        let source: String
+        let target: String
+    }
+
+    let compact: Bool
+    @State private var text: String
+    @State private var source: String?
+    @State private var target: String?
+    @State private var submitted: TranslationInput?
+    @State private var submissionID = UUID()
+    @State private var latest: Recent?
+    @State private var speech = AVSpeechSynthesizer()
+    @AppStorage("com.katikati.translation.history") private var historyData = Data()
+
+    init(compact: Bool = false, initialText: String = "") {
+        self.compact = compact
+        _text = State(initialValue: initialText)
+    }
+
+    private var input: TranslationInput {
+        TranslationInput(text: text, source: source, target: target)
+    }
+
+    private var history: [Recent] {
+        (try? JSONDecoder().decode([Recent].self, from: historyData)) ?? []
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TranslationTargetPicker(target: $source, title: String(localized: "Source language"))
+            TranslationTargetPicker(target: $target, title: String(localized: "Target language"))
+            if compact {
+                TextField("Text", text: $text, axis: .vertical).lineLimit(2...4)
+            } else {
+                Text("Text").font(.caption).foregroundStyle(.secondary)
+                TextEditor(text: $text)
+                    .frame(minHeight: 100, maxHeight: 200)
+                    .accessibilityLabel(Text("Text"))
+            }
+            HStack {
+                Button("Translate") {
+                    submissionID = UUID()
+                    latest = nil
+                    submitted = input
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(!input.isValid)
+                Button {
+                    guard let latest else { return }
+                    speech.stopSpeaking(at: .immediate)
+                    text = latest.result
+                    source = latest.target
+                    target = latest.source
+                    clearResult()
+                } label: {
+                    Image(systemName: "arrow.left.arrow.right")
+                }
+                .help(Text("Swap languages"))
+                .disabled(latest == nil)
+            }
+            if let submitted, submitted == input {
+                let id = submissionID
+                TranslationSection(text: submitted.text, source: submitted.source, target: submitted.target) {
+                    result, sourceCode, targetCode in
+                    guard submissionID == id, self.submitted == input else { return }
+                    let item = Recent(text: submitted.text, result: result, source: sourceCode, target: targetCode)
+                    latest = item
+                    let items = [item] + history.filter {
+                        $0.text != item.text || $0.source != item.source || $0.target != item.target
+                    }
+                    if let data = try? JSONEncoder().encode(Array(items.prefix(10))) {
+                        historyData = data
+                    }
+                }
+                .id(id)
+            }
+            if let latest {
+                HStack {
+                    Button("Copy") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(latest.result, forType: .string)
+                    }
+                    Button("Read Aloud") {
+                        speech.stopSpeaking(at: .immediate)
+                        let utterance = AVSpeechUtterance(string: latest.result)
+                        utterance.voice = AVSpeechSynthesisVoice(language: latest.target)
+                        speech.speak(utterance)
+                    }
+                    Button("Stop") { speech.stopSpeaking(at: .immediate) }
+                }
+                .buttonStyle(.borderless)
+            }
+            if !compact, !history.isEmpty {
+                Divider()
+                HStack {
+                    Text("Recent").font(.headline)
+                    Spacer()
+                    Button("Clear History") { historyData = Data() }
+                }
+                ForEach(history) { item in
+                    Button {
+                        text = item.text
+                        source = item.source
+                        target = item.target
+                        clearResult()
+                    } label: {
+                        VStack(alignment: .leading) {
+                            Text(verbatim: item.text).lineLimit(1)
+                            Text(verbatim: item.result).lineLimit(1).foregroundStyle(.secondary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .onChange(of: input) { _, _ in clearResult() }
+        .onDisappear {
+            clearResult()
+            speech.stopSpeaking(at: .immediate)
+        }
+    }
+
+    private func clearResult() {
+        submitted = nil
+        latest = nil
+        speech.stopSpeaking(at: .immediate)
     }
 }

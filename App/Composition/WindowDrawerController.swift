@@ -986,19 +986,24 @@ private struct WindowDrawerView: View {
     /// The translucent search pill: one field for every tab, its placeholder the pure tab helper.
     private var searchPill: some View {
         HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .frame(width: 24)
-            TextField(controller.tab.searchPlaceholder, text: $controller.query)
-                .textFieldStyle(.plain)
-                .focused($searchFocused)
-            if !controller.query.isEmpty {
-                Button { controller.query = "" } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+            if controller.tab == .translation {
+                Text("Translation").font(.system(size: 12, weight: .semibold))
+                Spacer()
+            } else {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 24)
+                TextField(controller.tab.searchPlaceholder, text: $controller.query)
+                    .textFieldStyle(.plain)
+                    .focused($searchFocused)
+                if !controller.query.isEmpty {
+                    Button { controller.query = "" } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help(Text("Clear"))
                 }
-                .buttonStyle(.plain)
-                .help(Text("Clear"))
             }
             Menu {
                 ForEach(WidgetTextScale.allCases, id: \.self) { scale in
@@ -1113,16 +1118,21 @@ private struct WindowDrawerView: View {
     /// the list under it actually filters.
     private var searchBar: some View {
         HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass").font(.system(size: 12)).foregroundStyle(.secondary)
-            TextField(controller.tab.searchPlaceholder, text: $controller.query)
-                .textFieldStyle(.plain)
-                .focused($searchFocused)
-            if !controller.query.isEmpty {
-                Button { controller.query = "" } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+            if controller.tab == .translation {
+                Text("Translation").font(.system(size: 12, weight: .semibold))
+                Spacer()
+            } else {
+                Image(systemName: "magnifyingglass").font(.system(size: 12)).foregroundStyle(.secondary)
+                TextField(controller.tab.searchPlaceholder, text: $controller.query)
+                    .textFieldStyle(.plain)
+                    .focused($searchFocused)
+                if !controller.query.isEmpty {
+                    Button { controller.query = "" } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help(Text("Clear"))
                 }
-                .buttonStyle(.plain)
-                .help(Text("Clear"))
             }
             // OW-1: fold the stack into one line, and pick the label step the strip draws at.
             Button { densityRaw = density.toggled.rawValue } label: {
@@ -1164,6 +1174,7 @@ private struct WindowDrawerView: View {
         case .notifications: SideDeckNotificationsView(columnCount: panelColumns, controller: controller)
         case .downloads: SideDeckDownloadsPane(feed: LiveActivityFeed.shared, columnCount: panelColumns)
         case .dictionary: SideDeckDictionaryPane(query: $controller.query)
+        case .translation: ScrollView { TranslationToolView().padding(12) }
         case .dashboard:
             // SV-10: one controls surface. Where the strip is drawn, the dashboard row is not.
             SideDeckDashboardView(columnCount: panelColumns, showsEdgeControls: stylePreset == .graphite ? edgeControlsEnabled : !showsEdgeStrip) {

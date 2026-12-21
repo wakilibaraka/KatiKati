@@ -395,6 +395,7 @@ enum SideDeckTab: String, CaseIterable, Identifiable, Sendable {
     case downloads
     /// SD-6: the EasyDict page.
     case dictionary
+    case translation
     case storage
     case weather
     case quickAccess
@@ -419,6 +420,7 @@ enum SideDeckTab: String, CaseIterable, Identifiable, Sendable {
         case .notifications: return String(localized: "Notifications")
         case .downloads: return String(localized: "Downloads")
         case .dictionary: return String(localized: "Dictionary")
+        case .translation: return String(localized: "Translation")
         case .storage: return String(localized: "Storage")
         case .weather: return String(localized: "Weather")
         case .quickAccess: return String(localized: "Quick Access")
@@ -440,6 +442,7 @@ enum SideDeckTab: String, CaseIterable, Identifiable, Sendable {
         case .notifications: return "bell.fill"
         case .downloads: return "arrow.down.circle.fill"
         case .dictionary: return "character.book.closed"
+        case .translation: return "translate"
         case .storage: return "internaldrive.fill"
         case .weather: return "cloud.sun.fill"
         case .quickAccess: return "bolt.fill"
@@ -467,6 +470,7 @@ enum SideDeckSearch {
         case .notifications: return String(localized: "Search notifications")
         case .downloads: return String(localized: "Search downloads")
         case .dictionary: return String(localized: "Look up a word")
+        case .translation: return String(localized: "Text")
         case .storage: return String(localized: "Search storage")
         case .weather: return String(localized: "Search weather")
         case .quickAccess: return String(localized: "Search quick access")

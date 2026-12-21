@@ -370,7 +370,7 @@ final class SideDeckLogicTests: XCTestCase {
     func testNotificationsTabSitsRightAfterWindows() {
         // HC-3 put `.home` at the head of the rail; `windows` keeps its place immediately before it.
         XCTAssertEqual(SideDeckTab.allCases.map(\.rawValue),
-                       ["home", "windows", "notifications", "downloads", "dictionary", "storage", "weather", "quickAccess", "aiMissionControl", "layouts", "emoji", "clipboard", "tendedero", "scratchpad", "markets", "dashboard"])
+                       ["home", "windows", "notifications", "downloads", "dictionary", "translation", "storage", "weather", "quickAccess", "aiMissionControl", "layouts", "emoji", "clipboard", "tendedero", "scratchpad", "markets", "dashboard"])
         XCTAssertEqual(SideDeckTab.notifications.symbol, "bell.fill")
         XCTAssertEqual(SideDeckTab.notifications.title, "Notifications")
     }

@@ -267,18 +267,19 @@ final class SideDeckConfigTests: XCTestCase {
 
     /// The rail keeps the destinations it has always drawn, in the runs the redesign gives them — so “grouped”
     /// never quietly means “fewer”.
-    func testTheRailKeepsItsSeventeenDestinationsInThreeGroups() {
+    func testTheRailKeepsItsEighteenDestinationsInThreeGroups() {
         let reach = SideDeckRailLayout.tabs(in: .reach)
         let pages = SideDeckRailLayout.tabs(in: .pages)
         let tools = SideDeckRailLayout.tabs(in: .tools)
         XCTAssertEqual(reach, [.windows], "Windows is the one page in the reach run")
-        XCTAssertEqual(pages.count, 9, "HC-3 added Home to the pages run")
+        XCTAssertEqual(pages.count, 10, "Translation has its own rail page")
         XCTAssertEqual(tools.count, 5)
         XCTAssertEqual(SideDeckRailLayout.itemCount(in: .reach), 3, "Search and Apps are commands, not pages")
-        XCTAssertEqual(SideDeckRailLayout.groupedItemCount, 17, "the deck live check counts seventeen by name")
+        XCTAssertEqual(SideDeckRailLayout.groupedItemCount, 18, "the rail contains the independent Translation page")
 
         let all = reach + pages + tools
         XCTAssertEqual(Set(all).count, all.count, "no destination is drawn twice")
+        XCTAssertTrue(pages.contains(.translation))
         XCTAssertFalse(all.contains(.markets), "Markets opens from the dashboard, not the rail")
         XCTAssertEqual(Set(all).union([.markets]).count, SideDeckTab.allCases.count,
                        "every page the deck owns stays reachable from the rail or the dashboard")
@@ -326,7 +327,7 @@ final class SideDeckConfigTests: XCTestCase {
                        3 * SideDeckRailLayout.itemHeight + 2 * SideDeckRailLayout.itemSpacing)
         XCTAssertEqual(SideDeckRailLayout.runHeight(itemCount: 0), 0)
         XCTAssertEqual(SideDeckRailLayout.groupedHeight,
-                       SideDeckRailLayout.runHeight(itemCount: 3) + SideDeckRailLayout.runHeight(itemCount: 9)
+                       SideDeckRailLayout.runHeight(itemCount: 3) + SideDeckRailLayout.runHeight(itemCount: 10)
                        + SideDeckRailLayout.runHeight(itemCount: 5)
                        + 2 * (SideDeckRailLayout.hairlineHeight + 2 * SideDeckRailLayout.groupSpacing),
                        accuracy: 0.001)
