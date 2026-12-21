@@ -50,7 +50,7 @@ struct FunNotchDialView: View {
             return AnyView(HStack(spacing: 10) {
                 face(at: now)
                 VStack(alignment: .leading, spacing: 6) {
-                    FunNotchTileHeader(kind: .timer, trailing: session.mode.title)
+                    FunNotchTileHeader(kind: .timer, trailing: session.mode == .stopwatch ? String(localized: "Lap") : nil)
                     controls(at: now)
                     Spacer(minLength: 0)
                 }

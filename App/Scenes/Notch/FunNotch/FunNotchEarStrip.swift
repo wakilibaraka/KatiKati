@@ -73,10 +73,11 @@ struct FunNotchClosedView: View {
     }
 
     private var earWidth: CGFloat {
-        guard metrics.hasHardwareNotch, !metrics.cameraKeepoutBox.isEmpty else {
+        let cutout = metrics.hardwareCutoutWidth
+        guard metrics.hasHardwareNotch, cutout > 0 else {
             return max(0, (closedWidth - 24) / 2)
         }
-        return max(0, (closedWidth - metrics.cameraKeepoutBox.width) / 2)
+        return max(0, (closedWidth - cutout) / 2)
     }
 
     private var plan: FunNotchEarPlan {
@@ -160,7 +161,7 @@ struct FunNotchClosedView: View {
                 .frame(width: earWidth, alignment: .leading)
             if metrics.hasHardwareNotch {
                 Color.clear
-                    .frame(width: metrics.cameraKeepoutBox.width)
+                    .frame(width: metrics.hardwareCutoutWidth > 0 ? metrics.hardwareCutoutWidth : metrics.closedSize.width)
                     .accessibilityHidden(true)
             }
             earRow(plan.trailing, alignment: .trailing)

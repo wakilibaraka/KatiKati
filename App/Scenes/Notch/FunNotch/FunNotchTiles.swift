@@ -267,6 +267,11 @@ struct FunNotchPageTile: View {
             VStack(alignment: .leading, spacing: 3) {
                 FunNotchTileHeader(kind: kind)
                 Spacer(minLength: 0)
+                Image(systemName: page.symbol)
+                    .font(.system(size: 20, weight: .light))
+                    .foregroundStyle(.white.opacity(0.24))
+                    .frame(maxWidth: .infinity, alignment: .center)
+                Spacer(minLength: 0)
                 HStack(spacing: 3) {
                     Text(verbatim: String(localized: "Open"))
                         .font(FunNotchTheme.label(10, weight: .semibold))
@@ -387,10 +392,19 @@ struct FunNotchNextEventTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             FunNotchTileHeader(kind: .nextEvent, trailing: next.map { $0.start.formatted(date: .omitted, time: .shortened) })
-            Text(verbatim: next?.title ?? "—")
-                .font(FunNotchTheme.label(10, weight: .semibold))
-                .foregroundStyle(.white.opacity(next == nil ? 0.4 : 0.92))
-                .lineLimit(2)
+            if let next {
+                Text(verbatim: next.title)
+                    .font(FunNotchTheme.label(10, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.92))
+                    .lineLimit(2)
+            } else {
+                Text(verbatim: Date().formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+                    .font(FunNotchTheme.label(10, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.75))
+                Text(verbatim: String(localized: "Clear schedule"))
+                    .font(FunNotchTheme.label(9, weight: .regular))
+                    .foregroundStyle(.white.opacity(0.45))
+            }
             Spacer(minLength: 0)
         }
         .padding(FunNotchTheme.cardPadding)

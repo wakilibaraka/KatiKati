@@ -18,6 +18,12 @@ enum FunNotchSnapshotProbe {
     static func runIfRequested() {
         guard let folder = DebugSwitch.funNotchSnapshot.value(), !folder.isEmpty else { return }
         let url = URL(fileURLWithPath: folder, isDirectory: true)
+        if folder.hasSuffix("preset-audit") {
+            let lines = capturePresetAudit(to: url)
+            print("FunNotchSnapshotProbe: preset audit wrote \(lines.count) lines to \(url.path)")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { exit(0) }
+            return
+        }
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         directory = url
         log("begin")
@@ -306,5 +312,217 @@ enum ExpandedMediaCardProbe {
         try? report.joined(separator: "\n").write(to: directory.appendingPathComponent("report.txt"),
                                                   atomically: true, encoding: .utf8)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { NSApp.terminate(nil) }
+    }
+}
+
+extension FunNotchSnapshotProbe {
+    /// Audit helper for live/offscreen pixel + geometry inspection of all 8 notch presets and all pages.
+    @discardableResult
+    static func capturePresetAudit(to url: URL) -> [String] {
+        try? FileManager.default.removeItem(at: url)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+
+        var lines: [String] = []
+        let builtinMetrics = NotchGeometry.metrics(
+            screenWidth: 1710, safeAreaTop: 37.5, auxLeftWidth: 751, auxRightWidth: 751, menuBarHeight: 38
+        )
+        let extMetricsBar24 = NotchGeometry.metrics(
+            screenWidth: 2304, safeAreaTop: 0, auxLeftWidth: nil, auxRightWidth: nil, menuBarHeight: 24
+        )
+        let defaults = UserDefaults.standard
+        let savedPreset = defaults.string(forKey: NotchSizePreset.defaultsKey)
+        let savedCustom = defaults.object(forKey: NotchSizePreset.customScaleKey)
+        defer {
+            if let savedPreset { defaults.set(savedPreset, forKey: NotchSizePreset.defaultsKey) } else { defaults.removeObject(forKey: NotchSizePreset.defaultsKey) }
+            if let savedCustom { defaults.set(savedCustom, forKey: NotchSizePreset.customScaleKey) } else { defaults.removeObject(forKey: NotchSizePreset.customScaleKey) }
+        }
+
+        lines.append("=== HARDWARE METRICS ===")
+        lines.append("Built-in: closedSize=\(builtinMetrics.closedSize) physicalCutoutWidth=208.0 keepout=\(builtinMetrics.cameraKeepoutBox)")
+        lines.append("External (bar=24): closedSize=\(extMetricsBar24.closedSize)")
+
+        func snap<V: View>(_ view: V, size: CGSize, name: String, cutoutW: CGFloat? = nil, cutoutH: CGFloat = 37.5) {
+            let host = NSHostingView(rootView: AnyView(view.frame(width: size.width, height: size.height)))
+            host.frame = NSRect(origin: .zero, size: size)
+            let win = NSWindow(
+                contentRect: NSRect(x: -30_000, y: -30_000, width: max(1, size.width), height: max(1, size.height)),
+                styleMask: .borderless, backing: .buffered, defer: false
+            )
+            win.isOpaque = false
+            win.backgroundColor = .clear
+            win.contentView = host
+            win.orderFrontRegardless()
+            host.layoutSubtreeIfNeeded()
+            RunLoop.current.run(until: Date().addingTimeInterval(0.08))
+            host.layoutSubtreeIfNeeded()
+            host.displayIfNeeded()
+            let fit = host.fittingSize
+
+            let scale: CGFloat = 2
+            let pw = max(1, Int((size.width * scale).rounded()))
+            let ph = max(1, Int((size.height * scale).rounded()))
+            if let rep = NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: pw, pixelsHigh: ph,
+                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+            ) {
+                rep.size = size
+                host.cacheDisplay(in: NSRect(origin: .zero, size: size), to: rep)
+
+                var cutoutPixels = 0
+                var minPX = Int.max
+                var maxPX = -1
+                if let cw = cutoutW, cw > 0 {
+                    let x0 = max(0, Int(((size.width - cw) / 2.0 * scale).rounded()) + 2)
+                    let x1 = min(pw - 1, Int(((size.width + cw) / 2.0 * scale).rounded()) - 2)
+                    let yMax = min(ph - 1, Int((cutoutH * scale).rounded()))
+                    for py in 0..<yMax {
+                        for px in x0..<x1 {
+                            if let c = rep.colorAt(x: px, y: py) {
+                                let luma = 0.2126 * c.redComponent + 0.7152 * c.greenComponent + 0.0722 * c.blueComponent
+                                if luma > 0.14 && c.alphaComponent > 0.2 {
+                                    cutoutPixels += 1
+                                    minPX = min(minPX, px)
+                                    maxPX = max(maxPX, px)
+                                }
+                            }
+                        }
+                    }
+                    if let ctx = NSGraphicsContext(bitmapImageRep: rep) {
+                        NSGraphicsContext.saveGraphicsState()
+                        NSGraphicsContext.current = ctx
+                        NSColor(calibratedRed: 1, green: 0.15, blue: 0.2, alpha: 0.26).setFill()
+                        NSRect(x: (size.width - cw) / 2.0, y: size.height - cutoutH, width: cw, height: cutoutH).fill()
+                        NSColor(calibratedRed: 1, green: 0.35, blue: 0.35, alpha: 0.85).setStroke()
+                        let border = NSBezierPath(rect: NSRect(x: (size.width - cw) / 2.0 + 0.5, y: size.height - cutoutH + 0.5, width: cw - 1, height: cutoutH - 1))
+                        border.lineWidth = 1
+                        border.stroke()
+                        NSGraphicsContext.restoreGraphicsState()
+                    }
+                }
+                if let data = rep.representation(using: .png, properties: [:]) {
+                    try? data.write(to: url.appendingPathComponent("\(name).png"))
+                }
+                let overflowW = fit.width > size.width + 1
+                let overflowH = fit.height > size.height + 1
+                let cutoutInfo = cutoutW != nil
+                    ? " cutoutHit=\(cutoutPixels)" + (cutoutPixels > 0 ? " [x:\(Int(Double(minPX)/Double(scale)))..\(Int(Double(maxPX)/Double(scale)))]" : "")
+                    : ""
+                lines.append("\(name) | frame=\(Int(size.width))x\(Int(size.height)) fit=\(Int(fit.width.rounded()))x\(Int(fit.height.rounded()))\(overflowW || overflowH ? " OVERFLOW" : "")\(cutoutInfo)")
+            }
+            win.contentView = nil
+            win.orderOut(nil)
+        }
+
+        func makeIslandModel(skin: LiveIslandSkin, metrics: NotchMetrics, closedSize: CGSize, openSize: CGSize, stageSize: CGSize, isBuiltin: Bool, isOpen: Bool, bentoSuite: Bool) -> NotchModel {
+            let m = NotchModel()
+            m.skin = skin
+            m.isOpen = isOpen
+            m.closedSize = closedSize
+            m.openSize = openSize
+            if skin == .dynamicIsland {
+                let bridge = IslandLiveBridge()
+                bridge.start()
+                let topo = IslandDisplayTopology.resolve(
+                    screenWidth: metrics.hasHardwareNotch ? 1710 : 2304,
+                    screenHeight: metrics.hasHardwareNotch ? 1112 : 1296,
+                    safeAreaTop: metrics.hasHardwareNotch ? 37.5 : 0,
+                    auxLeftWidth: metrics.hasHardwareNotch ? 751 : nil,
+                    auxRightWidth: metrics.hasHardwareNotch ? 751 : nil,
+                    menuBarHeight: metrics.hasHardwareNotch ? 38 : 24,
+                    isBuiltinDisplay: isBuiltin,
+                    isOLED: false,
+                    supportsMultiTouch: false
+                )
+                bridge.driver.stageWidth = Double(stageSize.width)
+                bridge.driver.applySkinAndSize(skin: skin, openSize: openSize, isWide: false)
+                bridge.driver.reduceMotion = true
+                if isOpen {
+                    bridge.driver.store.start(IslandActivitySpec(id: "audit.music", label: "Audit Track", priority: 10))
+                    bridge.driver.store.expand("audit.music")
+                }
+                RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+                if isOpen {
+                    bridge.driver.isShowingBentoSuite = bentoSuite
+                }
+                bridge.driver.updateDisplayTopology(topo, touchEnabled: false, nonNotchBehavior: .compactPill)
+                bridge.driver.snapForSnapshot()
+                m.islandBridge = bridge
+            }
+            return m
+        }
+
+        lines.append("\n=== PRESETS ===")
+        for skin in LiveIslandSkin.allCases {
+            for (scaleName, preset) in [("1.0x", NotchSizePreset.standard), ("0.85x", NotchSizePreset.compact)] {
+                defaults.set(preset.rawValue, forKey: NotchSizePreset.defaultsKey)
+                let base = NotchGeometry.openSize(for: skin)
+                var scaled = CGSize(width: base.width * NotchSizePreset.current(), height: base.height * NotchSizePreset.current())
+                if skin.usesFunNotchShell || skin.usesAdaptiveDashboard {
+                    scaled.height = max(scaled.height, base.height)
+                }
+                let openSize = NotchLayoutSpec.fit(scaled, screenWidth: 1710, closedWidth: builtinMetrics.closedSize.width)
+                let closedSize = skin == .funNotch
+                    ? NotchGeometry.funNotchClosedSize(metrics: builtinMetrics)
+                    : NotchGeometry.closedCapsuleSize(builtinMetrics, showsActivity: true)
+
+                if scaleName == "1.0x" {
+                    let cs = NotchGeometry.stageSize(for: skin, isExpanded: false, isWide: false, metrics: builtinMetrics, closedSize: closedSize, openSize: openSize)
+                    let cm = makeIslandModel(skin: skin, metrics: builtinMetrics, closedSize: closedSize, openSize: openSize, stageSize: cs, isBuiltin: true, isOpen: false, bentoSuite: false)
+                    snap(NotchIslandView(model: cm, metrics: builtinMetrics, theme: .auto),
+                         size: cs, name: "preset-\(skin.rawValue)-builtin-closed", cutoutW: 208)
+                }
+                let os = NotchGeometry.stageSize(for: skin, isExpanded: true, isWide: false, metrics: builtinMetrics, closedSize: closedSize, openSize: openSize)
+                let om = makeIslandModel(skin: skin, metrics: builtinMetrics, closedSize: closedSize, openSize: openSize, stageSize: os, isBuiltin: true, isOpen: true, bentoSuite: true)
+                snap(NotchIslandView(model: om, metrics: builtinMetrics, theme: .auto),
+                     size: os, name: "preset-\(skin.rawValue)-builtin-open-\(scaleName)", cutoutW: 208)
+                if skin == .dynamicIsland && scaleName == "1.0x" {
+                    let am = makeIslandModel(skin: skin, metrics: builtinMetrics, closedSize: closedSize, openSize: openSize, stageSize: os, isBuiltin: true, isOpen: true, bentoSuite: false)
+                    snap(NotchIslandView(model: am, metrics: builtinMetrics, theme: .auto),
+                         size: os, name: "preset-dynamicIsland-builtin-activity", cutoutW: 208)
+                }
+            }
+
+            defaults.set(NotchSizePreset.standard.rawValue, forKey: NotchSizePreset.defaultsKey)
+            let base = NotchGeometry.openSize(for: skin)
+            let extOpen = NotchLayoutSpec.fit(base, screenWidth: 2304, closedWidth: extMetricsBar24.closedSize.width)
+            let es = NotchGeometry.stageSize(for: skin, isExpanded: true, isWide: false, metrics: extMetricsBar24, closedSize: extMetricsBar24.closedSize, openSize: extOpen)
+            let em = makeIslandModel(skin: skin, metrics: extMetricsBar24, closedSize: extMetricsBar24.closedSize, openSize: extOpen, stageSize: es, isBuiltin: false, isOpen: true, bentoSuite: true)
+            snap(NotchIslandView(model: em, metrics: extMetricsBar24, theme: .auto),
+                 size: es, name: "preset-\(skin.rawValue)-ext-open")
+
+            if skin == .boring || skin == .spacious {
+                let wm = makeIslandModel(skin: skin, metrics: extMetricsBar24, closedSize: CGSize(width: extOpen.width, height: extMetricsBar24.closedSize.height), openSize: extOpen, stageSize: CGSize(width: extOpen.width, height: extMetricsBar24.closedSize.height), isBuiltin: false, isOpen: false, bentoSuite: false)
+                snap(NotchIslandView(model: wm, metrics: extMetricsBar24, theme: .auto, wideBar: true),
+                     size: wm.closedSize, name: "preset-\(skin.rawValue)-ext-widebar")
+            }
+        }
+
+        lines.append("\n=== PAGES ===")
+        defaults.set(NotchSizePreset.standard.rawValue, forKey: NotchSizePreset.defaultsKey)
+        let pages: [NotchPage] = [.home, .smartHome, .shelf, .aiTracker, .peripherals, .studioHub, .teleprompter, .cameraMirror, .keepAwake, .audioDeck, .calendar]
+        let belowNotchMetrics = NotchMetrics(closedSize: CGSize(width: 120, height: 26), hasHardwareNotch: false)
+        let sizes: [(String, LiveIslandSkin, CGSize, NotchHomeLayout, NotchMetrics)] = [
+            ("full-640", .boring, CGSize(width: 640, height: 190), .full, builtinMetrics),
+            ("compact-480", .classic, CGSize(width: 480, height: 190), .compact, builtinMetrics),
+            ("liquid-500", .liquid, CGSize(width: 500, height: 184), .compact, belowNotchMetrics)
+        ]
+        for (label, skin, openSz, layout, mtr) in sizes {
+            for page in pages {
+                let m = NotchModel()
+                m.skin = skin
+                m.isOpen = true
+                m.activePage = page
+                m.closedSize = mtr.closedSize
+                m.openSize = openSz
+                snap(ZStack {
+                    Color.black
+                    NotchHomeView(model: m, feed: LiveActivityFeed.shared, metrics: mtr, calendarEnabled: true, layout: layout)
+                }, size: openSz, name: "page-\(label)-\(page)", cutoutW: mtr.hasHardwareNotch ? 208 : nil)
+            }
+        }
+
+        try? lines.joined(separator: "\n").write(to: url.appendingPathComponent("audit.txt"), atomically: true, encoding: .utf8)
+        return lines
     }
 }
