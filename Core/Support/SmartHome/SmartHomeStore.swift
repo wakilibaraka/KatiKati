@@ -40,7 +40,7 @@ final class SmartHomeStore: ObservableObject {
 
     @Published private(set) var plan: SmartHomePlan
     @Published private(set) var devices: [SmartHomeDevice] = [] {
-        didSet { recordEnergy() }
+        didSet { if !isInitializing { recordEnergy() } }
     }
     @Published private(set) var connections: [SmartHomeProviderID: SmartHomeConnectionState] = [:]
     /// The scene most recently applied, so the deck can show which one the home is in.
@@ -61,6 +61,7 @@ final class SmartHomeStore: ObservableObject {
     private var realDevices: [SmartHomeDevice] = []
     private var holders = 0
     private var pollTask: Task<Void, Never>?
+    private var isInitializing = true
 
     init(planStore: SmartHomePlanStore = SmartHomePlanStore(),
          providers: [SmartHomeProvider]? = nil,
@@ -87,6 +88,7 @@ final class SmartHomeStore: ObservableObject {
         self.connections = [.simulated: .simulated]
         (self.providers[.simulated] as? SimulatedProvider)?.seed(plan: loaded)
         self.devices = loaded.demoDevices
+        self.isInitializing = false
     }
 
     // MARK: - Energy

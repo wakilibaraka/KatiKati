@@ -179,7 +179,7 @@ final class NotchRestArbitratorTests: XCTestCase {
                                    cameraKeepoutBox: CGRect(x: 0, y: 0, width: 183, height: 32))
         let g = NotchWingGeometry.capsule(width: 311, metrics: notched)
         XCTAssertTrue(g.hasHardwareNotch)
-        XCTAssertEqual(g.wingBudget, 56, accuracy: 0.01)
+        XCTAssertEqual(g.wingBudget, 55, accuracy: 0.01)
         let flat = NotchMetrics(closedSize: CGSize(width: 185, height: 24), hasHardwareNotch: false)
         let fg = NotchWingGeometry.capsule(width: 420, metrics: flat)
         XCTAssertFalse(fg.hasHardwareNotch)

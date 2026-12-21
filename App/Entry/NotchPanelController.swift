@@ -932,7 +932,10 @@ final class NotchPanelController: LiveEventSink {
                 : NotchGeometry.closedCapsuleSize(metrics, showsActivity: showsActivity)
         }
         if skin.usesAdaptiveDashboard, !metrics.hasHardwareNotch, isWide || design == .attached, let screen {
-            model.closedSize.height = min(model.closedSize.height, max(0, screen.frame.maxY - screen.visibleFrame.maxY))
+            let bar = max(0, screen.frame.maxY - screen.visibleFrame.maxY)
+            if bar > 0 {
+                model.closedSize.height = min(model.closedSize.height, bar)
+            }
         }
     }
 
@@ -1425,7 +1428,12 @@ final class NotchPanelCoordinator: LiveEventSink {
         observers.removeAll()
         if on {
             let names: [Notification.Name] = [NSApplication.didChangeScreenParametersNotification, UserDefaults.didChangeNotification]
-            names.forEach { name in NotificationCenter.default.publisher(for: name).sink { [weak self] _ in self?.reconcile() }.store(in: &observers) }
+            names.forEach { name in
+                NotificationCenter.default.publisher(for: name)
+                    .receive(on: DispatchQueue.main)
+                    .sink { [weak self] _ in self?.reconcile() }
+                    .store(in: &observers)
+            }
         }
         reconcile()
     }

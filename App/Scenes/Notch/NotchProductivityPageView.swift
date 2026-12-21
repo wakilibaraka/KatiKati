@@ -27,7 +27,7 @@ struct NotchProductivityPageView: View {
                 .frame(width: compact ? NotchCompactHome.calendarDateWidth : 232)
             agendaCard
         }
-        .frame(maxHeight: agenda.events.isEmpty ? 108 : .infinity, alignment: .top)
+        .frame(maxHeight: .infinity, alignment: .top)
         .onAppear {
             // Events only: the notch's pages are built before the user opens one, so this `onAppear`
             // fires at launch and must not become a Reminders prompt.
@@ -111,7 +111,7 @@ struct NotchProductivityPageView: View {
                 Circle().fill(todayAccent).frame(width: 18, height: 18)
                 Image(systemName: "calendar").font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
             }
-            Text(verbatim: agenda.selectedDate.formatted(.dateTime.month(.wide).year()).uppercased())
+            Text(verbatim: agenda.selectedDate.formatted(.dateTime.month(compact ? .abbreviated : .wide).year()).uppercased())
                 .font(.system(size: 10, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
                 .lineLimit(1)

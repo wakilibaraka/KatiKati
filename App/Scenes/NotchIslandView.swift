@@ -246,8 +246,30 @@ struct NotchIslandView: View {
     }
 
     private var bentoSuiteView: some View {
-        NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true)
+        scaledFullNotchHomeView
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    @ViewBuilder
+    private var scaledFullNotchHomeView: some View {
+        let full = NotchGeometry.openSize
+        let scale = model.openSize.width / full.width
+        let scaledMetrics: NotchMetrics = (metrics.hasHardwareNotch && scale > 0.1 && scale < 0.99)
+            ? NotchMetrics(
+                closedSize: CGSize(width: metrics.closedSize.width / scale, height: metrics.closedSize.height / scale),
+                hasHardwareNotch: true,
+                cameraKeepoutBox: CGRect(
+                    x: metrics.cameraKeepoutBox.minX / scale,
+                    y: 0,
+                    width: metrics.cameraKeepoutBox.width / scale,
+                    height: metrics.cameraKeepoutBox.height / scale
+                )
+            )
+            : metrics
+        NotchHomeView(model: model, feed: feed, metrics: scaledMetrics, calendarEnabled: true)
+            .frame(width: full.width, height: full.height, alignment: .top)
+            .scaleEffect(scale, anchor: .top)
+            .frame(width: full.width * scale, height: full.height * scale, alignment: .top)
     }
 
     @ViewBuilder
@@ -288,6 +310,9 @@ struct NotchIslandView: View {
             }
             if showOutline {
                 maskShape.stroke(Color.white.opacity(0.18), lineWidth: 1)
+            } else if !metrics.hasHardwareNotch {
+                // Subtle hairline rim on external floating surfaces so OLED-black pills stay crisp over dark desktops.
+                maskShape.stroke(Color.white.opacity(0.11), lineWidth: 0.75)
             }
             Group {
                 if !expanded {
@@ -302,12 +327,7 @@ struct NotchIslandView: View {
                                       layout: environment.preset == .compact || model.openSize.width < NotchCompactHome.calendarColumnMinimumWidth ? .compact : .full)
                             .transition(reveal)
                     } else {
-                        let full = NotchGeometry.openSize
-                        let scale = model.openSize.width / full.width
-                        NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true)
-                            .frame(width: full.width, height: full.height, alignment: .top)
-                            .scaleEffect(scale, anchor: .top)
-                            .frame(width: full.width * scale, height: full.height * scale, alignment: .top)
+                        scaledFullNotchHomeView
                             .transition(reveal)
                     }
                 } else {

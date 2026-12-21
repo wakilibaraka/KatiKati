@@ -15,19 +15,19 @@ struct NotchDockChips: View {
                 earView(left)
                     .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(.white)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .frame(width: compact ? nil : NotchGeometry.sneakSide - 14, alignment: .leading)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(width: compact ? nil : NotchGeometry.sneakSide - 16, alignment: .leading)
                     .accessibilityElement(children: .combine)
             } else {
                 Color.clear.frame(width: 0)
             }
-            if !compact { Spacer(minLength: metrics.closedSize.width - 8) }
+            if !compact { Spacer(minLength: max(metrics.closedSize.width, metrics.hardwareCutoutWidth) + 4) }
             if let right = pair.right {
                 earView(right)
                     .font(.system(size: 10, weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(.white)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .frame(width: compact ? nil : NotchGeometry.sneakSide - 14, alignment: .trailing)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(width: compact ? nil : NotchGeometry.sneakSide - 16, alignment: .trailing)
                     .accessibilityElement(children: .combine)
             }
         }

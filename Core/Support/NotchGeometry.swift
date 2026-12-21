@@ -17,6 +17,12 @@ struct NotchMetrics: Equatable {
     /// Hardware camera & sensor keepout area within the closed notch coordinates.
     var cameraKeepoutBox: CGRect
 
+    /// Full physical cutout width (`closedSize.width` when hardware notch present, else `0`).
+    /// Prevents header items and resting wings from sitting behind the widened bezel cutout.
+    var hardwareCutoutWidth: CGFloat {
+        hasHardwareNotch ? max(cameraKeepoutBox.width, closedSize.width) : 0
+    }
+
     init(closedSize: CGSize, hasHardwareNotch: Bool, cameraKeepoutBox: CGRect = .zero) {
         self.closedSize = closedSize
         self.hasHardwareNotch = hasHardwareNotch
@@ -53,10 +59,11 @@ enum NotchGeometry {
     /// The closed FunNotch capsule: the cutout plus one ear budget each side, or
     /// the plain capsule on a display without a notch.
     static func funNotchClosedSize(metrics: NotchMetrics) -> CGSize {
-        guard metrics.hasHardwareNotch, !metrics.cameraKeepoutBox.isEmpty else {
+        let cutout = metrics.hardwareCutoutWidth
+        guard metrics.hasHardwareNotch, cutout > 0 else {
             return CGSize(width: metrics.closedSize.width + 24, height: metrics.closedSize.height)
         }
-        return CGSize(width: metrics.cameraKeepoutBox.width + 2 * funNotchEarBudget,
+        return CGSize(width: cutout + 2 * funNotchEarBudget,
                       height: metrics.closedSize.height)
     }
 
@@ -176,7 +183,7 @@ enum NotchGeometry {
         ), screenWidth: screenBounds.width, closedWidth: closedSize.width)
         if skin.usesAdaptiveDashboard, !metrics.hasHardwareNotch {
             let bar = min(screenBounds.height, max(0, menuBarHeight))
-            let usesMenuStrip = isWide || attached
+            let usesMenuStrip = (isWide || attached) && bar > 0
             let inset = usesMenuStrip ? 0 : min(screenBounds.height, bar + 8)
             let bottom = max(screenBounds.minY, visibleBottom ?? screenBounds.minY)
             let isRestingInMenuStrip = usesMenuStrip && !isExpanded

@@ -26,6 +26,18 @@ struct NotchWideBarView: View {
             } else if preset.usesTelemetry {
                 NotchDockChips(metrics: NotchMetrics(closedSize: CGSize(width: width, height: height), hasHardwareNotch: false),
                                compact: true)
+            } else {
+                TimelineView(.everyMinute) { ctx in
+                    HStack(spacing: 5) {
+                        Text(verbatim: ctx.date.formatted(.dateTime.weekday(.abbreviated).day()))
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.55))
+                        Text(verbatim: ctx.date.formatted(date: .omitted, time: .shortened))
+                            .font(.system(size: 11, weight: .semibold, design: .rounded).monospacedDigit())
+                            .foregroundStyle(.white.opacity(0.9))
+                    }
+                }
+                .lineLimit(1).fixedSize()
             }
             if items.contains(.timer) { WideBarTimer() }
             Spacer(minLength: 0)
@@ -52,8 +64,12 @@ struct NotchWideBarView: View {
                 NotchBatteryChip(level: level, battery: power.status.battery)
             }
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 12)
         .frame(width: width, height: height)
+        .overlay(
+            Capsule(style: .continuous)
+                .strokeBorder(Color.white.opacity(0.10), lineWidth: 0.75)
+        )
         .onAppear { power.acquire() }
         .onDisappear { power.release() }
     }

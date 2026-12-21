@@ -163,6 +163,7 @@ struct NotchMusicPanel: View {
                         .allowsHitTesting(false)
                 }
                 if !isIdle {
+                    // Fill the full outer card bounds and fade out before all edges so the wash never leaves a hard rectangular seam.
                     LinearGradient(
                         colors: [accent(state).opacity(compact ? 0.34 : 0.28), accent(state).opacity(0.08), .clear],
                         startPoint: compact ? .topLeading : .leading,

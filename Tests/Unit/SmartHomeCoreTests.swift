@@ -573,6 +573,32 @@ final class SmartHomeCoreTests: XCTestCase {
     }
 
     @MainActor
+    func testInitDoesNotWriteEnergyDefaultsOrPostSyncNotification() throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("SmartHomeInitNoWrite.\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let suite = "SmartHomeInitNoWrite.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        var notificationCount = 0
+        let token = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification,
+            object: defaults,
+            queue: nil
+        ) { _ in notificationCount += 1 }
+        defer { NotificationCenter.default.removeObserver(token) }
+
+        _ = SmartHomeStore(
+            planStore: SmartHomePlanStore(directory: dir),
+            providers: [SimulatedProvider(plan: .demo)],
+            energyDefaults: defaults
+        )
+        XCTAssertNil(defaults.data(forKey: SmartHomeStore.energyDefaultsKey))
+        XCTAssertEqual(notificationCount, 0)
+    }
+
+    @MainActor
     func testScheduleCoordinatorUsesInjectedSunTimes() throws {
         let suite = "SmartHomeSolarTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

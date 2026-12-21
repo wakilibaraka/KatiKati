@@ -10,10 +10,10 @@ struct NotchCalendarPanel: View {
 
     var body: some View {
         let date = calendar.selectedDate
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: date.formatted(.dateTime.month(.abbreviated))).font(.system(size: 18, weight: .bold, design: .rounded))
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(verbatim: date.formatted(.dateTime.month(.abbreviated))).font(.system(size: 16, weight: .bold, design: .rounded))
                     Text(verbatim: date.formatted(.dateTime.year())).font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
                 }
                 Spacer()

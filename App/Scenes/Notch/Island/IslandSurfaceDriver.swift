@@ -177,6 +177,11 @@ final class IslandSurfaceDriver: ObservableObject {
         measure = nextMeasure
     }
 
+    func snapForSnapshot() {
+        retargetCurrent(instant: true)
+        stopDisplayLink()
+    }
+
     private func currentTimeSeconds() -> Double {
         clock.nowMs() / 1000.0
     }

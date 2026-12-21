@@ -536,4 +536,23 @@ extension NotchLayoutSpecTests {
         XCTAssertNil(stack.dismiss(notch))
         XCTAssertTrue(stack.isEmpty)
     }
+
+    func testHardwareCutoutWidthReservesFullBezelNotJustInnerCameraBox() {
+        let m = NotchGeometry.metrics(
+            screenWidth: 1710, safeAreaTop: 37.5, auxLeftWidth: 751, auxRightWidth: 751, menuBarHeight: 38
+        )
+        XCTAssertEqual(m.hardwareCutoutWidth, 212)
+        let wg = NotchWingGeometry.capsule(width: 340, metrics: m)
+        XCTAssertEqual(wg.centerGapWidth, 212)
+        XCTAssertEqual(wg.wingBudget, 56, accuracy: 0.01)
+        let usable640 = 640 - 2 * (NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading)
+        let resolvedTab = NotchPageChrome.resolvedTabWidth(
+            openWidth: 640, hasHardwareNotch: true, cameraKeepoutWidth: m.hardwareCutoutWidth,
+            closedWidth: m.closedSize.width, leftPageCount: 7
+        )
+        XCTAssertNotNil(resolvedTab)
+        let tabsW = NotchPageChrome.pageIconsWidth(leftCount: 7, tabWidth: resolvedTab ?? 26)
+        XCTAssertLessThanOrEqual(tabsW, (usable640 - m.hardwareCutoutWidth) / 2,
+                                 "Left header tabs must stay clear of the 212 pt physical Mac notch")
+    }
 }

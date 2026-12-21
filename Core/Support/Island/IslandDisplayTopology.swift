@@ -169,6 +169,7 @@ public struct IslandDisplayTopology: Equatable, Sendable {
                 expandedMaxHeight: 194.0
             )
             metrics.expanded.top = 0.0
+            metrics.expanded.padding.top = max(metrics.expanded.padding.top, height + 8.0)
             metrics.expanded.radius = 28.0
             metrics.contentClip.radius = 22.0
             return metrics

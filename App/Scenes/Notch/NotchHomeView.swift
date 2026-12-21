@@ -41,6 +41,7 @@ struct NotchHomeView: View {
                 NotchHeaderView(model: model, metrics: metrics,
                                 openWidth: resolvedOpenWidth,
                                 horizontalInset: horizontalInset)
+                    .fixedSize(horizontal: false, vertical: true)
                     .zIndex(1)
             }
 
@@ -72,12 +73,12 @@ struct NotchHomeView: View {
                 case .teleprompter:
                     NotchTeleprompterPageView { model.collapse() }
                 case .cameraMirror:
-                    NotchMirrorPageView()
+                    NotchMirrorPageView(compact: layout == .compact)
                 case .studioHub:
                     NotchToolsView(isDropTargeted: model.isDropTargeted,
                                    openWidth: openWidthOverride ?? (layout == .compact ? model.openSize.width : NotchGeometry.openSize.width))
                 case .keepAwake:
-                    NotchKeepAwakePageView()
+                    NotchKeepAwakePageView(compact: layout == .compact)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -88,6 +89,7 @@ struct NotchHomeView: View {
         // Inset by flaring top ear radius and horizontal grid padding
         .padding(.horizontal, horizontalInset)
         .padding(.bottom, NotchDesignSpec.gridPadding.bottom)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     @ViewBuilder
@@ -352,6 +354,7 @@ struct NotchCardSurface: ViewModifier {
                     .overlay(shape.strokeBorder(Color.white.opacity(strokeOpacity),
                                                 lineWidth: NotchDesignSpec.cardStrokeWidth))
             )
+            .clipShape(shape)
     }
 }
 

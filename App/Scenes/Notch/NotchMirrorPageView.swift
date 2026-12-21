@@ -10,6 +10,7 @@ struct NotchMirrorPageView: View {
     @ObservedObject private var mirror = CameraMirrorService.shared
     @ObservedObject private var toggles = QuickToggleEngine.shared
     @ObservedObject private var agenda = ProductivityServices.shared.calendar
+    var compact = false
     /// The running-app census behind the call-platform chip. Read off the render pass: LaunchServices
     /// answers slowly enough to hold the page swap while it does.
     @State private var runningBundleIDs: [String] = []
@@ -21,9 +22,11 @@ struct NotchMirrorPageView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
             MeetingControlsCard(mirror: mirror, cameraName: currentName)
-                .frame(width: 174)
-            meetingCheckInCard
-                .frame(width: 148)
+                .frame(width: compact ? 168 : 174)
+            if !compact {
+                meetingCheckInCard
+                    .frame(width: 148)
+            }
         }
         .onAppear {
             // Only the cheap part runs before the first frame: `mirror.start()` hands the camera to its

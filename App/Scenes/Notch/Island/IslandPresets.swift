@@ -1404,6 +1404,9 @@ struct LiquidNotchShellView: View {
         if showTray || agentHub.pendingApproval != nil || (model.event != nil && notificationsEnabled) {
             return model.openSize
         }
+        if model.activePage == .audioDeck && hasMusic {
+            return model.openSize
+        }
         // Liquid's expanded stage is 600 pt wide; the page card uses that width with 6 pt side air.
         return CGSize(width: max(model.openSize.width, 588), height: max(model.openSize.height, 184))
     }
@@ -1590,14 +1593,17 @@ struct LiquidNotchShellView: View {
                 onNext: { feed.nextTrack() },
                 onSeek: { feed.seek(to: $0) }
             )
-            .overlay(alignment: .topTrailing) {
+            .overlay(alignment: .bottomLeading) {
                 Button { model.goToPage(.home) } label: {
                     Image(systemName: "square.grid.2x2")
-                        .frame(width: 28, height: 28)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.75))
+                        .frame(width: 24, height: 24)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Notch Pages"))
-                .padding(6)
+                .padding(.leading, 44)
+                .padding(.bottom, 13)
             }
         } else {
             let belowNotchMetrics = NotchMetrics(closedSize: CGSize(width: 120, height: 26), hasHardwareNotch: false)

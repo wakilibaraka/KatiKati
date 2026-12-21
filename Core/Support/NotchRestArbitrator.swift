@@ -165,8 +165,9 @@ struct NotchWingGeometry: Equatable, Sendable {
     /// keep a small center target so the cut-out Home zone still exists.
     static func capsule(width: CGFloat, metrics: NotchMetrics) -> NotchWingGeometry {
         let safeWidth = width.isFinite ? max(0, width) : 0
-        if metrics.hasHardwareNotch, !metrics.cameraKeepoutBox.isEmpty {
-            let cutout = min(safeWidth, metrics.cameraKeepoutBox.width)
+        let cutoutWidth = metrics.hardwareCutoutWidth
+        if metrics.hasHardwareNotch, cutoutWidth > 0 {
+            let cutout = min(safeWidth, cutoutWidth)
             return .notched(earWidth: max(0, (safeWidth - cutout) / 2), cameraKeepoutWidth: cutout)
         }
         return .notchless(capsuleWidth: safeWidth, centerGap: 16)

@@ -34,7 +34,7 @@ struct NotchHeaderView: View {
         NotchPageChrome.resolvedTabWidth(
             openWidth: openWidth,
             hasHardwareNotch: metrics.hasHardwareNotch,
-            cameraKeepoutWidth: metrics.cameraKeepoutBox.width,
+            cameraKeepoutWidth: metrics.hardwareCutoutWidth,
             closedWidth: metrics.closedSize.width,
             leftPageCount: leftPages.count,
             hasMirrorTab: pages.contains(.cameraMirror),
@@ -48,7 +48,7 @@ struct NotchHeaderView: View {
         NotchPageChrome.showsFullRightCluster(
             openWidth: openWidth,
             hasHardwareNotch: metrics.hasHardwareNotch,
-            cameraKeepoutWidth: metrics.cameraKeepoutBox.width,
+            cameraKeepoutWidth: metrics.hardwareCutoutWidth,
             closedWidth: metrics.closedSize.width,
             leftPageCount: leftPages.count,
             hasMirrorTab: pages.contains(.cameraMirror),
@@ -65,8 +65,8 @@ struct NotchHeaderView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if metrics.hasHardwareNotch {
-                Color.clear.frame(width: !metrics.cameraKeepoutBox.isEmpty
-                                  ? metrics.cameraKeepoutBox.width : metrics.closedSize.width)
+                Color.clear.frame(width: metrics.hardwareCutoutWidth > 0
+                                  ? metrics.hardwareCutoutWidth : metrics.closedSize.width)
                     .accessibilityHidden(true)
             }
             HStack(spacing: 6) {

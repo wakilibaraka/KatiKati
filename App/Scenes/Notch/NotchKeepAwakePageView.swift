@@ -4,6 +4,7 @@ import SwiftUI
 // Reads and drives `KeepAwakeService`; the old media-card timer and the hotkey go through the same service.
 
 struct NotchKeepAwakePageView: View {
+    var compact = false
     @ObservedObject private var service = KeepAwakeService.shared
     @AppStorage("com.katikati.stayawake.preset") private var presetRaw: Int = 30
     @State private var lidNeedsAdmin = false
@@ -12,7 +13,7 @@ struct NotchKeepAwakePageView: View {
 
     var body: some View {
         HStack(spacing: NotchDesignSpec.cardSpacing) {
-            hero.frame(width: 190)
+            hero.frame(width: compact ? 148 : 190)
             VStack(spacing: 4) {
                 chips
                 lidRow
@@ -128,8 +129,12 @@ struct NotchKeepAwakePageView: View {
     private var floorRow: some View {
         HStack(spacing: 6) {
             Image(systemName: "battery.25percent").font(.system(size: 11)).foregroundStyle(.white.opacity(0.6))
-            Text("Allow sleep below")
-                .font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
+            ViewThatFits(in: .horizontal) {
+                Text("Allow sleep below")
+                Text(verbatim: "Sleep below")
+            }
+            .font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
+            .lineLimit(1)
             Spacer(minLength: 4)
             Stepper(value: $service.floorPercent, in: 5...80, step: 5) { Text(verbatim: "Battery floor") }
                 .labelsHidden()

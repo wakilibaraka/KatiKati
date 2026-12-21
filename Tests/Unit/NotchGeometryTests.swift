@@ -189,8 +189,13 @@ final class NotchGeometryTests: XCTestCase {
                     screenBounds: bounds, topInset: 0, menuBarHeight: barHeight,
                     hasCompactActivity: false, attached: !wide
                 )
-                XCTAssertEqual(resting.maxY, bounds.maxY)
-                XCTAssertEqual(resting.minY, bounds.maxY - barHeight)
+                if barHeight > 0 {
+                    XCTAssertEqual(resting.maxY, bounds.maxY)
+                    XCTAssertEqual(resting.minY, bounds.maxY - barHeight)
+                } else {
+                    XCTAssertEqual(resting.maxY, bounds.maxY - 8)
+                    XCTAssertEqual(resting.height, metrics.closedSize.height)
+                }
             }
         }
     }

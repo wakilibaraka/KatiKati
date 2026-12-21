@@ -129,7 +129,7 @@ struct IslandSurfaceView<SuiteContent: View>: View {
         }
         if driver.isShowingBentoSuite && driver.scene.presentation == .expanded {
             let pad = driver.metrics.expanded.padding
-            let suiteTargetHeight = max(132.0, Double(driver.preferredExpandedSize.height) - pad.top - pad.bottom)
+            let suiteTargetHeight = max(80.0, Double(driver.preferredExpandedSize.height) - pad.top - pad.bottom)
             combined.expandedHeight = max(combined.expandedHeight, suiteTargetHeight)
         }
         return combined
@@ -171,7 +171,7 @@ struct IslandSurfaceView<SuiteContent: View>: View {
             if isExpanded, let primary = scene.primary {
                 let views = registry.views(for: primary)
                 expandedContentLayer(views: views, frame: frame)
-                    .frame(width: max(0, expandedPose.width), height: max(0, expandedPose.height))
+                    .frame(width: max(0, expandedPose.width), height: max(0, expandedPose.height), alignment: .top)
                     .position(x: expandedPose.x + expandedPose.width / 2, y: expandedPose.y + expandedPose.height / 2 + pullOffset * 0.25)
                     .clipShape(Path(frame.clipPath))
             } else if scene.presentation == .compact {
