@@ -12203,21 +12203,15 @@
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/live/NP/observations.md": {
-    "mtime": 1797821543.4161801,
-    "seen": 1797823450.78212,
-    "ast_hash": "9d1973d91ac1e955ff1045190f5bf396",
+    "mtime": 1797823849.1455247,
+    "seen": 1797823895.687882,
+    "ast_hash": "462eb9b38ee39d988a4a799cfccde496",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/live/NP/ai.png": {
     "mtime": 1797821544.3786514,
     "seen": 1797823450.7835321,
     "ast_hash": "b6d8eb7ac9542cff8bebadd4bc378b19",
-    "semantic_hash": ""
-  },
-  "Docs/Plans/NotchPresetEvidence/live/NP/close-transition-montage.png": {
-    "mtime": 1797821544.3939023,
-    "seen": 1797823450.783535,
-    "ast_hash": "6f57e1099ebe4df9a0e38b42d0d8e902",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/live/NP/home.png": {
@@ -12239,9 +12233,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/live/NP/rest.png": {
-    "mtime": 1797821544.391065,
-    "seen": 1797823450.7837691,
-    "ast_hash": "242bb8898303ddc330abed6287fc3706",
+    "mtime": 1797823852.239891,
+    "seen": 1797823895.68874,
+    "ast_hash": "ae3d0607c386f8b976569a5b7e7645fe",
     "semantic_hash": ""
   },
   "Docs/Plans/NotchPresetEvidence/live/NP/shelf.png": {
