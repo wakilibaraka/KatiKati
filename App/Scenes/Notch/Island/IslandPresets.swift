@@ -1301,7 +1301,8 @@ final class LiquidMetalNSView: NSView {
         guard bounds.width > 1, bounds.height > 1 else { return }
         let scale = Double(window?.backingScaleFactor ?? 2)
         let cardGap = max(0, currentState.cardTop - currentState.mainHeight)
-        let cardNeck = (currentState.cardHalfWidth > 1 && cardGap < 14) ? max(0, 18 - cardGap) : 0
+        let neckStrength = min(1, max(0, (currentState.cardHeight - 36) / 80))
+        let cardNeck = (currentState.cardHalfWidth > 1 && cardGap < 14) ? max(0, 18 - cardGap) * neckStrength : 0
         let uniforms = LiquidShapeUniforms(
             state: currentState,
             viewSize: SIMD2(Double(bounds.width), Double(bounds.height)),
@@ -1344,6 +1345,8 @@ struct LiquidNotchShellView: View {
     @State private var cachedArtworkImage: NSImage?
     @State private var cachedAlbumAuraLab: SIMD3<Double>?
     @State private var showTray = false
+    @State private var collapseSettled = true
+    @State private var collapseToken = 0
     @StateObject private var agentHub = LiquidAgentHub.shared
     @StateObject private var sportsFeed = LiquidSportsFeed.shared
     // NR-3a2: resting wings — observe the sources that build the wing claims.
@@ -1386,7 +1389,11 @@ struct LiquidNotchShellView: View {
 
     private var cardSize: CGSize {
         if showLyrics { return CGSize(width: 480, height: 220) }
-        return model.openSize
+        if showTray || agentHub.pendingApproval != nil || (model.event != nil && notificationsEnabled) {
+            return model.openSize
+        }
+        // Liquid's expanded stage is 600 pt wide; the page card uses that width with 6 pt side air.
+        return CGSize(width: max(model.openSize.width, 588), height: max(model.openSize.height, 184))
     }
 
     private var targetState: LiquidShapeState {
@@ -1453,7 +1460,7 @@ struct LiquidNotchShellView: View {
             )
             .allowsHitTesting(false)
 
-            if !model.isExpanded {
+            if !model.isExpanded && collapseSettled {
                 if restingHasContent {
                     NotchRestWingsView(
                         model: model, metrics: metrics,
@@ -1475,19 +1482,24 @@ struct LiquidNotchShellView: View {
                 }
             }
 
+            if model.isExpanded {
+                // Appears with the expanded state: the dark plate never trails the page content.
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(Color.black)
+                    .frame(width: cardSize.width, height: cardSize.height)
+                    .padding(.top, targetState.cardTop)
+                    .allowsHitTesting(false)
+            }
             ZStack(alignment: .top) {
                 if model.isExpanded {
                     expandedContent
                         .frame(width: cardSize.width, height: cardSize.height)
                         .padding(.top, targetState.cardTop)
                         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                        .transition(.asymmetric(
-                            insertion: .opacity.animation(.easeOut(duration: 0.16).delay(reduceMotion ? 0 : 0.07)),
-                            removal: .opacity.animation(.easeOut(duration: 0.10))
-                        ))
+                        .transition(.opacity.animation(.easeOut(duration: 0.14)))
                 }
             }
-            .animation(.easeOut(duration: 0.16), value: model.isExpanded)
+            .animation(.easeOut(duration: 0.14), value: model.isExpanded)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onAppear {
@@ -1497,7 +1509,16 @@ struct LiquidNotchShellView: View {
         .onChange(of: agentHooksEnabled) { _, enabled in agentHub.setEnabled(enabled) }
         .onChange(of: sportsEnabled) { _, enabled in sportsFeed.setEnabled(enabled) }
         .onChange(of: model.isExpanded) { _, expanded in
-            if !expanded {
+            collapseToken &+= 1
+            let token = collapseToken
+            if expanded {
+                collapseSettled = false
+            } else {
+                collapseSettled = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                    guard self.collapseToken == token else { return }
+                    self.collapseSettled = true
+                }
                 showLyrics = false
                 showTray = false
             }
@@ -1534,7 +1555,9 @@ struct LiquidNotchShellView: View {
                 agentHub.resolvePending(decisionJSON)
             }
         } else if model.activePage != .audioDeck {
-            NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true)
+            let belowNotchMetrics = NotchMetrics(closedSize: CGSize(width: 120, height: 26), hasHardwareNotch: false)
+            NotchHomeView(model: model, feed: feed, metrics: belowNotchMetrics, calendarEnabled: true,
+                          layout: .compact, openWidthOverride: cardSize.width)
         } else if hasMusic && showLyrics {
             LiquidSyncedLyricsView(
                 nowPlaying: nowPlaying,
@@ -1563,7 +1586,9 @@ struct LiquidNotchShellView: View {
                 .padding(6)
             }
         } else {
-            NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true)
+            let belowNotchMetrics = NotchMetrics(closedSize: CGSize(width: 120, height: 26), hasHardwareNotch: false)
+            NotchHomeView(model: model, feed: feed, metrics: belowNotchMetrics, calendarEnabled: true,
+                          layout: .compact, openWidthOverride: cardSize.width)
         }
     }
 

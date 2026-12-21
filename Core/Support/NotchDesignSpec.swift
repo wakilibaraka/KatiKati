@@ -32,6 +32,8 @@ struct NotchDesignSpec: Equatable, Sendable {
 
     // MARK: - Bento Grid Tokens
     static let gridPadding = (top: CGFloat(8), leading: CGFloat(16), bottom: CGFloat(16), trailing: CGFloat(16))
+    /// Horizontal breathing room between the open shell edge and its page content.
+    static let openSidePadding: CGFloat = 14
     static let cardSpacing: CGFloat = 12
     static let cardPadding: CGFloat = 14
     static let cardCornerRadius: CGFloat = 18

@@ -10,7 +10,7 @@ struct NotchHeaderView: View {
     @ObservedObject var model: NotchModel
     let metrics: NotchMetrics
     var openWidth: CGFloat = NotchLayoutSpec.openSize.width
-    var horizontalInset: CGFloat = NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading
+    var horizontalInset: CGFloat = NotchDesignSpec.openSidePadding
     @StateObject private var power = SystemStatusService()
     @AppStorage(TeleprompterModel.enabledKey) private var teleprompterPage = false
     @AppStorage(CameraMirrorService.enabledKey) private var cameraMirrorPage = true

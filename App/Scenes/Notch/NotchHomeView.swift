@@ -15,6 +15,8 @@ struct NotchHomeView: View {
     /// Plan 1.5: `.compact` keeps native type in the compact preset's own window instead of scaling the
     /// 640 pt home down to 75 %.
     var layout: NotchHomeLayout = .full
+    /// The width the page actually renders in (Liquid pages float wider than `model.openSize`).
+    var openWidthOverride: CGFloat? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(NotchWidgetPages.defaultsKey) private var widgetPagesRaw = ""
     static let forward = AnyTransition.asymmetric(
@@ -25,17 +27,19 @@ struct NotchHomeView: View {
         removal: .move(edge: .trailing).combined(with: .opacity))
 
     private var horizontalInset: CGFloat {
-        model.skin.usesAdaptiveDashboard && !metrics.hasHardwareNotch
-            ? NotchLayoutSpec.openPadding
-            : NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading
+        metrics.hasHardwareNotch
+            ? NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading
+            : NotchDesignSpec.openSidePadding
     }
+
+    private var resolvedOpenWidth: CGFloat { openWidthOverride ?? model.openSize.width }
 
     var body: some View {
         VStack(spacing: 0) {
             // 59d: the battery card hangs out of the header, so the header must draw above the page.
             if showsHeader {
                 NotchHeaderView(model: model, metrics: metrics,
-                                openWidth: model.openSize.width,
+                                openWidth: resolvedOpenWidth,
                                 horizontalInset: horizontalInset)
                     .zIndex(1)
             }
@@ -71,7 +75,7 @@ struct NotchHomeView: View {
                     NotchMirrorPageView()
                 case .studioHub:
                     NotchToolsView(isDropTargeted: model.isDropTargeted,
-                                   openWidth: layout == .compact ? model.openSize.width : NotchGeometry.openSize.width)
+                                   openWidth: openWidthOverride ?? (layout == .compact ? model.openSize.width : NotchGeometry.openSize.width))
                 case .keepAwake:
                     NotchKeepAwakePageView()
                 }
@@ -191,7 +195,7 @@ struct NotchHomeView: View {
 
     private var overview: some View {
         let native = layout == .compact
-        let showsCalendar = calendarEnabled && (!native || NotchCompactHome.showsCalendar(openWidth: model.openSize.width))
+        let showsCalendar = calendarEnabled && (!native || NotchCompactHome.showsCalendar(openWidth: resolvedOpenWidth))
         return HStack(alignment: .top, spacing: native
                       ? NotchCompactHome.nativeSpacing
                       : NotchLayoutSpec.homeSpacing) {

@@ -429,7 +429,7 @@ enum NotchPageChrome {
         closedWidth: CGFloat,
         leftPageCount: Int,
         hasMirrorTab: Bool = true,
-        horizontalInset: CGFloat = NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading
+        horizontalInset: CGFloat = NotchDesignSpec.openSidePadding
     ) -> CGFloat? {
         let leftBudget = availableLeftClusterWidth(
             openWidth: openWidth,
@@ -452,7 +452,7 @@ enum NotchPageChrome {
         closedWidth: CGFloat,
         leftPageCount: Int,
         hasMirrorTab: Bool = true,
-        horizontalInset: CGFloat = NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading
+        horizontalInset: CGFloat = NotchDesignSpec.openSidePadding
     ) -> Bool {
         resolvedTabWidth(
             openWidth: openWidth,
@@ -472,7 +472,7 @@ enum NotchPageChrome {
         closedWidth: CGFloat,
         leftPageCount: Int,
         hasMirrorTab: Bool = true,
-        horizontalInset: CGFloat = NotchDesignSpec.openCornerRadii.topFlaring + NotchDesignSpec.gridPadding.leading
+        horizontalInset: CGFloat = NotchDesignSpec.openSidePadding
     ) -> Bool {
         let mirrorAllowance = hasMirrorTab ? mirrorTabWidth + rightClusterSpacing : 0
         let neededRight = rightClusterWidth + mirrorAllowance
@@ -630,7 +630,7 @@ struct LiquidShapeState: Equatable, Sendable {
                     cardX: drawnCenterOffset,
                     mainX: pillCenterOffset,
                     kBezel: 6.0,
-                    glowIntensity: auraLab != nil ? 0.42 : 0.0
+                    glowIntensity: 0.0
                 )
             } else {
                 state = LiquidShapeState(
@@ -639,7 +639,7 @@ struct LiquidShapeState: Equatable, Sendable {
                     mainRadius: max(8, frame.drawn.radius),
                     mainX: drawnCenterOffset,
                     kBezel: 6.0,
-                    glowIntensity: auraLab != nil ? 0.35 : 0.0
+                    glowIntensity: 0.0
                 )
             }
         } else {
@@ -656,7 +656,7 @@ struct LiquidShapeState: Equatable, Sendable {
                 cardX: drawnCenterOffset,
                 mainX: 0,
                 kBezel: 0.0,
-                glowIntensity: auraLab != nil ? 0.38 : 0.0
+                glowIntensity: 0.0
             )
         }
 
@@ -803,14 +803,14 @@ enum LiquidShapeTargets {
             s.mainHalfWidth = baseHalf + earExtent
             s.mainHeight = mode == .peek ? baseHeight + 10 : baseHeight
             s.mainRadius = min(14, s.mainHeight / 2)
-            s.glowIntensity = 0.35
+            s.glowIntensity = 0.0
         case .duo, .split:
             s.mainHalfWidth = baseHalf + earExtent
             s.mainRadius = min(14, baseHeight / 2)
             s.dropRadius = min(14, baseHeight / 2 - 2)
             s.dropX = s.mainHalfWidth + 10 + s.dropRadius
             s.dropY = baseHeight / 2
-            s.glowIntensity = 0.35
+            s.glowIntensity = 0.0
         case .card:
             s.mainHalfWidth = baseHalf + 18
             s.mainRadius = 10
@@ -818,7 +818,7 @@ enum LiquidShapeTargets {
             s.cardTop = baseHeight + (hasHardwareNotch ? 8 : 10)
             s.cardHeight = Double(cardSize.height)
             s.cardRadius = 24
-            s.glowIntensity = 0.45
+            s.glowIntensity = 0.0
         }
         return s
     }

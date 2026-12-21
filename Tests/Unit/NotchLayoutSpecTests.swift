@@ -317,6 +317,14 @@ final class NotchLayoutSpecTests: XCTestCase {
         XCTAssertTrue(singleRowHeight.bottomTiles.isEmpty)
     }
 
+    func testOpenPagesShareOneFourteenPointSidePadding() {
+        XCTAssertEqual(NotchDesignSpec.openSidePadding, 14)
+        XCTAssertEqual(NotchPageChrome.availableLeftClusterWidth(
+            openWidth: 640, hasHardwareNotch: false, cameraKeepoutWidth: 0,
+            closedWidth: 185, horizontalInset: NotchDesignSpec.openSidePadding
+        ), 552)
+    }
+
     func testHeaderPageIconsFitByMeasuredWidth() {
         for width in [CGFloat(640), 660, 720, 820] {
             XCTAssertTrue(

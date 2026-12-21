@@ -258,7 +258,7 @@ final class IslandEngineTests: XCTestCase {
         )
         XCTAssertEqual(liquidNotch.kBezel, 6.0)
         XCTAssertGreaterThan(liquidNotch.mainHalfWidth, 80)
-        XCTAssertEqual(liquidNotch.glowIntensity, 0.35)
+        XCTAssertEqual(liquidNotch.glowIntensity, 0.0)
 
         let externalTopo = IslandDisplayTopology.resolve(
             screenWidth: 2560, screenHeight: 1440, safeAreaTop: 0,
