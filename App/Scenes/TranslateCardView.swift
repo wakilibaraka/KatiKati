@@ -8,6 +8,7 @@ import Translation
 struct TranslateCardView: View {
     let request: TranslateRequest
     let dictionary: DictionaryCardModel?
+    @State private var target: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -23,7 +24,8 @@ struct TranslateCardView: View {
                 Text("No definition found").font(.system(size: 12)).foregroundColor(.secondary)
             }
             Divider().opacity(0.3)
-            TranslationSection(text: request.text)
+            TranslationTargetPicker(target: $target)
+            TranslationSection(text: request.text, target: target)
         }
         .padding(14)
         .frame(width: 320, alignment: .leading)
@@ -32,29 +34,152 @@ struct TranslateCardView: View {
     }
 }
 
-/// The offline Apple translation half, driven by `.translationTask`.
-/// Internal so the deck's dictionary page reuses this exact offline translation, not a second copy.
+/// Shared translation rendering. A new input gets its own view lifetime, so an
+/// old SwiftUI translation task cannot publish into the current request.
 struct TranslationSection: View {
     let text: String
-    @State private var output: String?
-    @State private var failed = false
-    @State private var configuration: TranslationSession.Configuration?
+    var source: String? = nil
+    var target: String? = nil
+    var onResult: (String, String, String) -> Void = { _, _, _ in }
 
     var body: some View {
+        let input = TranslationInput(text: text, source: source, target: target)
         Group {
-            if let output, !output.isEmpty {
-                Text(verbatim: output).font(.system(size: 13)).fixedSize(horizontal: false, vertical: true)
-            } else if !failed {
-                ProgressView().controlSize(.small)
+            #if canImport(Translation)
+            if #available(macOS 15.0, *) {
+                TranslationSessionView(input: input, onResult: onResult).id(input)
+            } else {
+                Text("Unavailable on this macOS")
             }
+            #else
+            Text("Unavailable on this macOS")
+            #endif
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .onAppear { if configuration == nil { configuration = TranslationSession.Configuration(source: nil, target: nil) } }
-        .translationTask(configuration) { session in
-            do { output = try await session.translate(text).targetText } catch { failed = true }
+    }
+}
+
+struct TranslationTargetPicker: View {
+    @Binding var target: String?
+
+    var body: some View {
+        #if canImport(Translation)
+        if #available(macOS 15.0, *) {
+            SupportedTranslationPicker(target: $target)
+        }
+        #endif
+    }
+}
+
+#if canImport(Translation)
+@available(macOS 15.0, *)
+private struct SupportedTranslationPicker: View {
+    @Binding var target: String?
+    @Environment(\.locale) private var locale
+    @State private var languages: [String] = []
+
+    var body: some View {
+        Picker("Language", selection: $target) {
+            Text("Automatic").tag(nil as String?)
+            ForEach(languages, id: \.self) { code in
+                Text(verbatim: locale.localizedString(forIdentifier: code) ?? code)
+                    .tag(Optional(code))
+            }
+        }
+        .task {
+            let supported = await LanguageAvailability().supportedLanguages
+            guard !Task.isCancelled else { return }
+            languages = Array(Set(supported.map(\.minimalIdentifier))).sorted {
+                let lhs = locale.localizedString(forIdentifier: $0) ?? $0
+                let rhs = locale.localizedString(forIdentifier: $1) ?? $1
+                return lhs.localizedCompare(rhs) == .orderedAscending
+            }
         }
     }
 }
+
+@available(macOS 15.0, *)
+private struct TranslationSessionView: View {
+    let input: TranslationInput
+    let onResult: (String, String, String) -> Void
+    @State private var run = TranslationRun()
+    @State private var configuration: TranslationSession.Configuration?
+    @State private var active = false
+
+    var body: some View {
+        Group {
+            switch run.phase {
+            case .idle:
+                if !input.isValid { Text("Unavailable") }
+            case .loading:
+                ProgressView().controlSize(.small)
+            case .result(let output):
+                Text(verbatim: output).font(.system(size: 13))
+                    .fixedSize(horizontal: false, vertical: true)
+            case .failed, .unsupported:
+                HStack {
+                    if run.phase == .unsupported {
+                        Text("Unavailable")
+                    } else {
+                        Text("Failed")
+                    }
+                    Button("Retry") { start() }
+                }
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+            }
+        }
+        .onAppear {
+            active = true
+            start()
+        }
+        .onDisappear {
+            active = false
+            run.cancel()
+            configuration = nil
+        }
+        .translationTask(configuration) { session in
+            guard active, !Task.isCancelled else { return }
+            let id = run.begin()
+            do {
+                if let source = input.detectedSource, let target = input.target {
+                    let status = await LanguageAvailability().status(
+                        from: Locale.Language(identifier: source),
+                        to: Locale.Language(identifier: target)
+                    )
+                    guard !Task.isCancelled, active else { return }
+                    if status == .unsupported {
+                        run.finish(id, with: .unsupported)
+                        return
+                    }
+                }
+                let response = try await session.translate(input.text)
+                guard !Task.isCancelled, active else { return }
+                if run.finish(id, with: .result(response.targetText)) {
+                    onResult(response.targetText, response.sourceLanguage.minimalIdentifier,
+                             response.targetLanguage.minimalIdentifier)
+                }
+            } catch {
+                guard !Task.isCancelled, active else { return }
+                run.finish(id, with: .failed)
+            }
+        }
+    }
+
+    private func start() {
+        guard input.isValid else { return }
+        run.cancel()
+        if configuration != nil {
+            configuration?.invalidate()
+        } else {
+            configuration = TranslationSession.Configuration(
+                source: input.detectedSource.map { Locale.Language(identifier: $0) },
+                target: input.target.map { Locale.Language(identifier: $0) }
+            )
+        }
+    }
+}
+#endif
 
 /// Floating selection action pill (Slice 2.2).
 struct SelectionActionPillView: View {

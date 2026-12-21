@@ -34,7 +34,7 @@ struct TranslateRequest: Equatable, Sendable {
         return true
     }
 
-    private static func language(of text: String) -> String? {
+    static func language(of text: String) -> String? {
         #if canImport(NaturalLanguage)
         let recognizer = NLLanguageRecognizer()
         recognizer.processString(text)
@@ -42,6 +42,57 @@ struct TranslateRequest: Equatable, Sendable {
         #else
         return nil
         #endif
+    }
+}
+
+/// A submitted translation, independent of dictionary lookup and selection heuristics.
+struct TranslationInput: Hashable, Sendable {
+    let text: String
+    let source: String?
+    let target: String?
+
+    init(text: String, source: String? = nil, target: String? = nil) {
+        self.text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.source = source
+        self.target = target
+    }
+
+    var isValid: Bool {
+        text.count <= 10_000 && text.contains(where: \.isLetter)
+    }
+
+    var detectedSource: String? {
+        source ?? TranslateRequest.language(of: text)
+    }
+}
+
+/// A task may complete after a new request, cancellation or dismissal.
+struct TranslationRun {
+    enum Phase: Equatable {
+        case idle, loading, result(String), failed, unsupported
+    }
+
+    private(set) var phase: Phase = .idle
+    private var activeID: UUID?
+
+    mutating func begin() -> UUID {
+        let id = UUID()
+        activeID = id
+        phase = .loading
+        return id
+    }
+
+    @discardableResult
+    mutating func finish(_ id: UUID, with phase: Phase) -> Bool {
+        guard activeID == id else { return false }
+        activeID = nil
+        self.phase = phase
+        return true
+    }
+
+    mutating func cancel() {
+        activeID = nil
+        phase = .idle
     }
 }
 
