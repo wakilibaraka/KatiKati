@@ -1371,9 +1371,9 @@ struct LiquidNotchShellView: View {
         return .idle
     }
 
-    /// NR-3a2: Liquid's closed capsule is `notchHalfWidth + 58` per side (notched) or 74 + 58 (notchless).
+    /// NR-3a2: Liquid's closed capsule is `notchHalfWidth + 64` per side (notched) or 74 + 64 (notchless).
     private var restingGeometry: NotchWingGeometry {
-        let width = (metrics.hasHardwareNotch ? metrics.closedSize.width : 148) + 116
+        let width = (metrics.hasHardwareNotch ? metrics.closedSize.width : 148) + 128
         return .capsule(width: width, metrics: metrics)
     }
 
@@ -1402,7 +1402,7 @@ struct LiquidNotchShellView: View {
             notchHalfWidth: Double(metrics.closedSize.width) / 2,
             notchHeight: Double(metrics.closedSize.height),
             hasHardwareNotch: metrics.hasHardwareNotch,
-            earExtent: restingHasContent ? 58 : 0,
+            earExtent: restingHasContent ? 64 : 0,
             cardSize: cardSize
         )
         if let aura = albumAuraLab {

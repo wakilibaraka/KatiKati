@@ -535,7 +535,7 @@ final class NotchPanelController: LiveEventSink {
             return (closed, .capsule(width: max(closed.width, metrics.closedSize.width), metrics: metrics))
         }
         if skin.renderRoute == .liquidShell {
-            let width = (metrics.hasHardwareNotch ? metrics.closedSize.width : 148) + 116
+            let width = (metrics.hasHardwareNotch ? metrics.closedSize.width : 148) + 128
             let height = metrics.hasHardwareNotch ? metrics.closedSize.height : 28
             let geometry = NotchWingGeometry.capsule(width: width, metrics: metrics)
             let plan = NotchRestArbitrator.resolve(claims: restingClaims, geometry: geometry, preferences: .current())

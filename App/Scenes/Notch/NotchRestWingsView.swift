@@ -85,6 +85,7 @@ struct NotchRestWingsView: View {
                         .font(.system(size: NotchWingMetrics.fontSize, weight: .semibold, design: .rounded).monospacedDigit())
                         .foregroundStyle(tint)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
             }
             if wingPlan.shownOverflowBadge > 0 {
@@ -96,7 +97,6 @@ struct NotchRestWingsView: View {
                     .background(Capsule().fill(Color.white.opacity(0.16)))
             }
         }
-        .padding(.horizontal, 4)
         .frame(maxHeight: .infinity)
         .background(Capsule().fill(Color.white.opacity(highlighted ? 0.14 : 0)))
         .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: highlighted)
