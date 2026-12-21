@@ -72,6 +72,7 @@ struct NotchAIPageView: View {
                     }
                 }
                 .labelsHidden()
+                .controlSize(.small)
                 .fixedSize()
             }
             if !approvals.requests.isEmpty {
