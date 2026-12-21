@@ -568,7 +568,7 @@ enum StatusTrioIconRenderer {
 
     private static func accessibilityLabel(for key: StatusTrioRenderKey) -> String {
         let reading = key.primaryReadout == "–" ? "" : " \(key.primaryReadout)%"
-        let update = key.hasUpdateDot ? String(localized: " — update available") : ""
+        let update = key.hasUpdateDot ? ", \(String(localized: "KatiKati — update available"))" : ""
         return "\(key.primaryMetric.title)\(reading)\(update)"
     }
 }
