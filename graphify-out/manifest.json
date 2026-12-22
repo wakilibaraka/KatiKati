@@ -480,8 +480,8 @@
     "semantic_hash": "dcb9c43c0c92742dc048b08938bf49b9"
   },
   "App/Entry/AppDelegate.swift": {
-    "mtime": 1797905417.6329386,
-    "seen": 1797906332.668276,
+    "mtime": 1797906415.6878982,
+    "seen": 1797906432.741663,
     "ast_hash": "83d649d42d3c105a5fd49608a636cee5",
     "semantic_hash": ""
   },
@@ -1128,8 +1128,8 @@
     "semantic_hash": "4b08dad97f8275aa40ccdd949b61a325"
   },
   "App/Scenes/SettingsLayoutPane.swift": {
-    "mtime": 1797905416.881309,
-    "seen": 1797906332.668452,
+    "mtime": 1797906415.688137,
+    "seen": 1797906432.7418492,
     "ast_hash": "22a9c9ab84ecbacc60fecd7417ac1256",
     "semantic_hash": ""
   },
@@ -1248,8 +1248,8 @@
     "semantic_hash": ""
   },
   "App/Scenes/TranslateCardView.swift": {
-    "mtime": 1797905418.4637878,
-    "seen": 1797906332.6684768,
+    "mtime": 1797906415.6882987,
+    "seen": 1797906432.741874,
     "ast_hash": "faaec620e201d8d9985ecffd4cda7334",
     "semantic_hash": ""
   },
@@ -2238,8 +2238,8 @@
     "semantic_hash": "5dbcbf6d7d5751f32dba56cf8aa4602d"
   },
   "Core/Support/Shortcuts.swift": {
-    "mtime": 1797905416.2565966,
-    "seen": 1797906332.668719,
+    "mtime": 1797906415.6886353,
+    "seen": 1797906432.742102,
     "ast_hash": "b4310c97d5b4b7d219c8f8c5c56d0743",
     "semantic_hash": ""
   },
@@ -2682,8 +2682,8 @@
     "semantic_hash": "a9c9136d536aea15749dd1a610a0730d"
   },
   "Platform/Capture/CaptureController.swift": {
-    "mtime": 1797905192.7896242,
-    "seen": 1797906332.66882,
+    "mtime": 1797906415.6900928,
+    "seen": 1797906432.742207,
     "ast_hash": "9c196e5d90101e9d111044a1e420f89f",
     "semantic_hash": ""
   },
@@ -4043,12 +4043,6 @@
     "seen": 1796236617.654033,
     "ast_hash": "f1eff661f2afe9a33a028a91fac58b0b",
     "semantic_hash": "f1eff661f2afe9a33a028a91fac58b0b"
-  },
-  "Tests/Unit/ShortcutsTests.swift": {
-    "mtime": 1797905419.6139278,
-    "seen": 1797906332.669143,
-    "ast_hash": "bfaefd68d4a28ef4e619c69a46a0eec5",
-    "semantic_hash": ""
   },
   "Tests/Unit/SkyPaletteTests.swift": {
     "mtime": 1797393312.7055793,
@@ -9653,8 +9647,8 @@
     "semantic_hash": ""
   },
   "Resources/SettingsSearchContent.json": {
-    "mtime": 1797905427.8919613,
-    "seen": 1797906332.668891,
+    "mtime": 1797906415.6963785,
+    "seen": 1797906432.742269,
     "ast_hash": "f9fc2f7948965384937b65ebdd851c72",
     "semantic_hash": ""
   },
@@ -12263,21 +12257,27 @@
     "semantic_hash": ""
   },
   "App/Composition/ScreenOCRService.swift": {
-    "mtime": 1797905191.8177586,
-    "seen": 1797906332.668242,
+    "mtime": 1797906415.687339,
+    "seen": 1797906432.741628,
     "ast_hash": "f220383cfc2263cd92166467a55ffb3d",
     "semantic_hash": ""
   },
+  "Tests/Unit/ScreenOCRTests.swift": {
+    "mtime": 1797906415.6965005,
+    "seen": 1797906432.742495,
+    "ast_hash": "979ffcc258ba98c730b82e65d61a23d4",
+    "semantic_hash": ""
+  },
   "Core/Support/ScreenOCRText.swift": {
-    "mtime": 1797904938.2208524,
-    "seen": 1797906332.668705,
+    "mtime": 1797906415.6884315,
+    "seen": 1797906451.241004,
     "ast_hash": "b507954cff575f6ba06cd6de25831174",
     "semantic_hash": ""
   },
-  "Tests/Unit/ScreenOCRTests.swift": {
-    "mtime": 1797905193.6316864,
-    "seen": 1797906332.669127,
-    "ast_hash": "979ffcc258ba98c730b82e65d61a23d4",
+  "Tests/Unit/ShortcutsTests.swift": {
+    "mtime": 1797906415.6967156,
+    "seen": 1797906451.24141,
+    "ast_hash": "bfaefd68d4a28ef4e619c69a46a0eec5",
     "semantic_hash": ""
   }
 }
