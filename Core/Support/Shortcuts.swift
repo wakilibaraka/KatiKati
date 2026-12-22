@@ -58,6 +58,8 @@ enum ShortcutAction: String, CaseIterable, Sendable {
     case captureArea, captureWindow
     /// 53g: save the clipboard image into the front Finder window as a `.png`. Default `.off` — user assigns.
     case pasteImageToFinder
+    /// TR-4: capture a screen region, OCR it, and open Translate with the text submitted. Default `.off`.
+    case screenshotOCRTranslate
     /// Space switching with a transition (ported from Spacewalk). Default `.off` — the system's own
     /// ⌃← / ⌃→ keep working until the user binds these.
     case spaceNext, spacePrevious
@@ -157,6 +159,7 @@ enum ShortcutAction: String, CaseIterable, Sendable {
         case .captureArea: return 42
         case .captureWindow: return 103
         case .pasteImageToFinder: return 43
+        case .screenshotOCRTranslate: return 130
         case .spaceNext: return 44
         case .spacePrevious: return 45
         case .windowSwitcher: return 46   // 47 is the switcher's reverse key, not an action
@@ -274,7 +277,8 @@ enum ShortcutAction: String, CaseIterable, Sendable {
         // Phase 31 radial dial: ⌃⌥R by default for main dial, sub-page shortcuts off by default
         case .radialDial: return .key(ShortcutKey(keyCode: 15, modifiers: ShortcutKey.control | ShortcutKey.option))
         case .radialDialSnap, .radialDialTools: return .off
-        case .notchPageNext, .notchPagePrevious, .captureArea, .captureWindow, .pasteImageToFinder: return .off
+        case .notchPageNext, .notchPagePrevious, .captureArea, .captureWindow, .pasteImageToFinder,
+             .screenshotOCRTranslate: return .off
         case .spaceNext, .spacePrevious, .peek, .openDictionary, .toggleTerminal, .dictate, .dockFocus,
              .desktopQuickReveal, .desktopToggleHidden,
              .smartHomeSceneCozy, .smartHomeSceneMovie, .smartHomeSceneNight, .smartHomeAllOff: return .off

@@ -277,6 +277,7 @@ struct SettingsLayoutPane: View {
         case .captureArea: return String(localized: "Capture Area")
         case .captureWindow: return String(localized: "Capture Window")
         case .pasteImageToFinder: return String(localized: "Paste Image Into Finder")
+        case .screenshotOCRTranslate: return String(localized: "Screenshot OCR Translate")
         case .spaceNext: return String(localized: "Next Space")
         case .spacePrevious: return String(localized: "Previous Space")
         case .windowSwitcher: return String(localized: "Window Switcher")

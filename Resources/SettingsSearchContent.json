@@ -652,6 +652,7 @@
     {"label": "Capture Area"},
     {"label": "Capture Window"},
     {"label": "Paste Image Into Finder"},
+    {"label": "Screenshot OCR Translate"},
     {"label": "Next Space"},
     {"label": "Previous Space"},
     {"label": "Window Switcher"},

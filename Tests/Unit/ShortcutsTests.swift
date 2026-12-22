@@ -565,6 +565,13 @@ final class ShortcutCheatSheetTests: XCTestCase {
         XCTAssertNil(policy.cancelWindow(at: 2.0), "menu tracking suspends all shortcut monitors")
     }
 
+    func testScreenshotOCRTranslateShortcutDefaultsOffInTools() {
+        XCTAssertEqual(ShortcutAction.screenshotOCRTranslate.defaultTrigger, .off)
+        XCTAssertEqual(ShortcutAction.screenshotOCRTranslate.category, .tools)
+        let ids = ShortcutAction.allCases.map(\.hotKeyID)
+        XCTAssertEqual(Set(ids).count, ids.count)
+    }
+
     func testSmartHomeSceneShortcutsAreOffByDefaultAndUnique() {
         let smartHomeActions: [ShortcutAction] = [
             .smartHomeSceneCozy, .smartHomeSceneMovie, .smartHomeSceneNight, .smartHomeAllOff
