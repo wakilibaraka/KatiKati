@@ -339,6 +339,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         translationTool.show(text: text)
     }
+
+    /// TR-4: on-demand OCR from the Screenshot OCR Translate shortcut. Esc stays silent;
+    /// empty text and missing Screen Recording permission use the below-notch resting toast.
+    private func runScreenshotOCRTranslate() {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let outcome = await ScreenOCRService.shared.capture()
+            switch outcome {
+            case .text(let text): self.translationTool.show(text: text)
+            case .cancelled: break
+            case .noText, .permissionDenied: ScreenOCRToast.show(outcome)
+            }
+        }
+    }
     private lazy var dictionaryPanel = DictionaryPanelController()
     var terminalHasForegroundJob: Bool { terminalPanel.hasForegroundJob }
     private lazy var terminalPanel = TerminalPanelController()
@@ -647,6 +661,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .launcher: self.launcherPanel.toggle()
         case .commandBar: self.commandBarPanel.toggle()
         case .translate: self.translatePanel.toggleSelection()
+        case .screenshotOCRTranslate: self.runScreenshotOCRTranslate()
         // One cheat sheet, one entry point: the shortcut opens the same overlay the
         // Commands settings card and the notch's Tools button open.
         case .showCheatSheet: ShortcutCheatSheetService.shared.toggle(pinned: true)

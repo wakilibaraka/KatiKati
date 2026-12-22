@@ -1517,6 +1517,10 @@
 		ED00000000000000000000DB /* CaptureRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED00000000000000000000DA /* CaptureRulesTests.swift */; };
 		ED00000000000000000000DD /* CaptureController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED00000000000000000000DC /* CaptureController.swift */; };
 		ED00000000000000000000DF /* CaptureRecognitionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED00000000000000000000DE /* CaptureRecognitionTests.swift */; };
+		F9A000000000000000000002 /* ScreenOCRText.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A000000000000000000001 /* ScreenOCRText.swift */; };
+		F9A000000000000000000003 /* ScreenOCRText.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A000000000000000000001 /* ScreenOCRText.swift */; };
+		F9A000000000000000000005 /* ScreenOCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A000000000000000000004 /* ScreenOCRService.swift */; };
+		F9A000000000000000000007 /* ScreenOCRTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A000000000000000000006 /* ScreenOCRTests.swift */; };
 		ED00000000000000000000E1 /* SystemMonitorMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED00000000000000000000E0 /* SystemMonitorMath.swift */; };
 		ED00000000000000000000E2 /* SystemMonitorMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED00000000000000000000E0 /* SystemMonitorMath.swift */; };
 		ED00000000000000000000E4 /* SystemMonitorSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED00000000000000000000E3 /* SystemMonitorSampler.swift */; };
@@ -2836,6 +2840,9 @@
 		ED00000000000000000000DA /* CaptureRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CaptureRulesTests.swift; path = Tests/Unit/CaptureRulesTests.swift; sourceTree = SOURCE_ROOT; };
 		ED00000000000000000000DC /* CaptureController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CaptureController.swift; path = Platform/Capture/CaptureController.swift; sourceTree = SOURCE_ROOT; };
 		ED00000000000000000000DE /* CaptureRecognitionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CaptureRecognitionTests.swift; path = Tests/Unit/CaptureRecognitionTests.swift; sourceTree = SOURCE_ROOT; };
+		F9A000000000000000000001 /* ScreenOCRText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ScreenOCRText.swift; path = Core/Support/ScreenOCRText.swift; sourceTree = SOURCE_ROOT; };
+		F9A000000000000000000004 /* ScreenOCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ScreenOCRService.swift; path = App/Composition/ScreenOCRService.swift; sourceTree = SOURCE_ROOT; };
+		F9A000000000000000000006 /* ScreenOCRTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ScreenOCRTests.swift; path = Tests/Unit/ScreenOCRTests.swift; sourceTree = SOURCE_ROOT; };
 		ED00000000000000000000E0 /* SystemMonitorMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SystemMonitorMath.swift; path = Core/Support/SystemMonitorMath.swift; sourceTree = SOURCE_ROOT; };
 		ED00000000000000000000E3 /* SystemMonitorSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SystemMonitorSampler.swift; path = Platform/SystemMonitor/SystemMonitorSampler.swift; sourceTree = SOURCE_ROOT; };
 		25CBE0B832BA102D60470DEE /* AppMemorySampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppMemorySampler.swift; path = Platform/SystemMonitor/AppMemorySampler.swift; sourceTree = SOURCE_ROOT; };
@@ -4456,6 +4463,8 @@
 				ED00000000000000000000E7 /* SystemMonitorController.swift in Sources */,
 				ED00000000000000000000E9 /* SystemMonitorFlyoutView.swift in Sources */,
 				ED00000000000000000000D4 /* CaptureRules.swift in Sources */,
+				F9A000000000000000000002 /* ScreenOCRText.swift in Sources */,
+				F9A000000000000000000005 /* ScreenOCRService.swift in Sources */,
 				ED00000000000000000000D7 /* CaptureController.swift in Sources */,
 				ED00000000000000000000D9 /* CaptureResultView.swift in Sources */,
 				ED00000000000000000000CB /* ClipboardHistory.swift in Sources */,
@@ -5195,6 +5204,8 @@
 				5D000000000000000000A081 /* NotchEdgeStyleTests.swift in Sources */,
 				ED00000000000000000000DD /* CaptureController.swift in Sources */,
 				ED00000000000000000000DF /* CaptureRecognitionTests.swift in Sources */,
+				F9A000000000000000000003 /* ScreenOCRText.swift in Sources */,
+				F9A000000000000000000007 /* ScreenOCRTests.swift in Sources */,
 				ED00000000000000000000D5 /* CaptureRules.swift in Sources */,
 				ED00000000000000000000DB /* CaptureRulesTests.swift in Sources */,
 				ED00000000000000000000CC /* ClipboardHistory.swift in Sources */,

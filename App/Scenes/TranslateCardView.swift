@@ -265,6 +265,9 @@ struct TranslationToolView: View {
     @State private var submitted: TranslationInput?
     @State private var submissionID = UUID()
     @State private var latest: Recent?
+    @State private var scanning = false
+    @State private var scanTask: Task<Void, Never>?
+    @State private var pendingScan: TranslationInput?
     @State private var speech = AVSpeechSynthesizer()
     @AppStorage("com.katikati.translation.history") private var historyData = Data()
 
@@ -296,12 +299,22 @@ struct TranslationToolView: View {
             }
             HStack {
                 Button("Translate") {
-                    submissionID = UUID()
-                    latest = nil
-                    submitted = input
+                    submit(input)
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(!input.isValid)
+                Button {
+                    startScan()
+                } label: {
+                    if scanning {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Image(systemName: "text.viewfinder")
+                    }
+                }
+                .help(Text("Scan Screen"))
+                .accessibilityLabel(Text("Scan Screen"))
+                .disabled(scanning)
                 Button {
                     guard let latest else { return }
                     speech.stopSpeaking(at: .immediate)
@@ -373,10 +386,51 @@ struct TranslationToolView: View {
         .onAppear {
             if autoSubmit, input.isValid, submitted == nil { submitted = input }
         }
-        .onChange(of: input) { _, _ in clearResult() }
+        .onChange(of: input) { _, newValue in
+            if let pending = pendingScan, pending == newValue {
+                pendingScan = nil
+                submit(newValue)
+            } else {
+                clearResult()
+            }
+        }
         .onDisappear {
+            scanTask?.cancel()
+            scanTask = nil
+            scanning = false
             clearResult()
             speech.stopSpeaking(at: .immediate)
+        }
+    }
+
+    private func submit(_ value: TranslationInput) {
+        guard value.isValid else { return }
+        submissionID = UUID()
+        latest = nil
+        submitted = value
+    }
+
+    private func startScan() {
+        scanTask?.cancel()
+        scanning = true
+        scanTask = Task { @MainActor in
+            let outcome = await ScreenOCRService.shared.capture()
+            scanning = false
+            guard !Task.isCancelled else { return }
+            switch outcome {
+            case .text(let output):
+                let next = TranslationInput(text: output, source: source, target: target)
+                guard next.isValid else {
+                    ScreenOCRToast.show(.noText)
+                    return
+                }
+                pendingScan = next
+                text = output
+            case .cancelled:
+                break
+            case .noText, .permissionDenied:
+                ScreenOCRToast.show(outcome)
+            }
         }
     }
 

@@ -48,6 +48,26 @@ final class CaptureController: ObservableObject {
         state = .idle
     }
 
+    /// TR-4: runs the same interactive selector for Screenshot OCR Translate, leaving the chosen
+    /// region in `file`. Cancellation (Esc) or a failed launch returns false and leaves no file.
+    static func captureInteractiveRegion(to file: URL) async -> Bool {
+        guard !InputSuspension.shared.isSuspended else { return false }
+        let generation = InputSuspension.shared.generation
+        let captured = await withTaskCancellationHandler(operation: {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+                let started = run(["-i", "-x", "-t", "png", file.path]) { succeeded in
+                    continuation.resume(returning: succeeded
+                        && InputSuspension.shared.permits(generation)
+                        && FileManager.default.fileExists(atPath: file.path))
+                }
+                if !started { continuation.resume(returning: false) }
+            }
+        }, onCancel: {
+            Task { @MainActor in cancelInteractiveCapture() }
+        })
+        return captured && !Task.isCancelled
+    }
+
     static func captureAreaToClipboard() { _ = run(["-i", "-c"]) }
     static func captureWindowToClipboard() { _ = run(["-i", "-w", "-c"]) }
 
