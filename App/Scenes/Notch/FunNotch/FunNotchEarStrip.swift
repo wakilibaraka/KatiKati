@@ -196,8 +196,10 @@ struct FunNotchClosedView: View {
         let showsPeek = peekTitle != nil && wingPlan.slot == .music && wingPlan.presentation != nil
         HStack(spacing: NotchWingMetrics.iconSpacing) {
             if wingPlan.slot == .smartHome, showsClosedSmartHomePill, wingPlan.presentation != nil {
-                // SH-4: native SwiftUI Button hit-testing runs the configured closed-pill action.
+                // SH-4: native SwiftUI Button hit-testing; cancel the controller's pending hover
+                // dwell first so one click can never run the configured action a second time.
                 Button {
+                    model.cancelRestingHover()
                     triggerClosedPill(closedPillAction)
                 } label: {
                     SmartHomeStatusPill(

@@ -1093,12 +1093,11 @@ struct DockResourceMarks: View {
         Color.clear.frame(width: size, height: size)
             .overlay(alignment: .bottomLeading) {
                 if reading?.highCPU == true {
-                    // A spin, not a redraw: `TimelineView(.animation)` re-ran this chip's body fifteen
-                    // times a second for as long as one app sat over the CPU mark. A repeating rotation
-                    // is animated by the render server, so the body runs once.
-                    SpinningFanMark()
+                    // Static mark: a repeating rotation kept the dock chip redrawing while the badge
+                    // was visible, so a hot neighbour app burned idle CPU the whole time.
+                    Image(systemName: "fan.fill")
                         .modifier(DockResourceBadge(size: size, tint: .orange))
-                    .accessibilityLabel("High CPU use")
+                        .accessibilityLabel("High CPU use")
                 }
             }
             .overlay(alignment: .topLeading) {
@@ -1120,19 +1119,6 @@ struct DockResourceMarks: View {
             .allowsHitTesting(false)
             .onAppear { feed.retain() }
             .onDisappear { feed.release() }
-    }
-}
-
-/// A fan that spins without redrawing: the render server runs the repeating rotation, so a hot
-/// neighbour app no longer costs this app a SwiftUI body per frame.
-private struct SpinningFanMark: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var spinning = false
-    var body: some View {
-        Image(systemName: "fan.fill")
-            .rotationEffect(.degrees(spinning ? 360 : 0))
-            .animation(reduceMotion ? nil : .linear(duration: 1.6).repeatForever(autoreverses: false), value: spinning)
-            .onAppear { spinning = true }
     }
 }
 

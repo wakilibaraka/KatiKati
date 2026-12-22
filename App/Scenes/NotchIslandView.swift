@@ -67,6 +67,8 @@ final class NotchModel: ObservableObject {
     var requestOpen: () -> Void = {}
     var requestShelf: () -> Void = {}
     var openRestZone: (NotchRestZone) -> Void = { _ in }
+    /// Set by the controller: a native control handled a wing click, so drop any pending hover dwell.
+    var cancelRestingHover: () -> Void = {}
     var stageDraggedItems: () -> Bool = { false }
 
     func stepPage(forward: Bool) {

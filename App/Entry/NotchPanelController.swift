@@ -112,6 +112,12 @@ final class NotchPanelController: LiveEventSink {
         model.requestOpen = { [weak self] in self?.openByClick() }
         model.requestShelf = { [weak self] in self?.openPage(.shelf) }
         model.openRestZone = { [weak self] zone in self?.openRestZone(zone) }
+        model.cancelRestingHover = { [weak self] in
+            guard let self else { return }
+            self.restingHover.reset()
+            self.cancelRestingDwell()
+            self.syncRestingHighlight()
+        }
         model.stageDraggedItems = { [weak self] in self?.stageDrop(NSPasteboard(name: .drag)) ?? false }
         syncModelSizes()
         syncDynamicIslandConfiguration()
