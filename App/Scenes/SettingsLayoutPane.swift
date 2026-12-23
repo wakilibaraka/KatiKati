@@ -52,6 +52,9 @@ struct SettingsLayoutPane: View {
     /// `ControlCenterPanelController.sideKey` — that file is app-target-only, and this pane also
     /// compiles into the test target.
     @AppStorage("com.katikati.controlcenter.side") var controlCenterSideRaw = EdgeSide.right.rawValue
+    /// The same stored pair the panel reads, so the Widgets editor follows panel edits and presets.
+    @AppStorage(ControlCenterPreset.storageKey) var controlCenterPresetRaw = ControlCenterPreset.default.rawValue
+    @AppStorage(ControlCenterLayoutCodec.storageKey) var controlCenterLayoutRaw = ""
     @AppStorage("com.katikati.dial.enabled") var dialEnabled: Bool = true
     @AppStorage("com.katikati.dial.theme") var dialThemeRaw: String = RadialDialTheme.lilacGlass.rawValue
     @AppStorage("com.katikati.dial.mouseTrigger") var dialMouseTriggerRaw: String = RadialMouseTrigger.off.rawValue

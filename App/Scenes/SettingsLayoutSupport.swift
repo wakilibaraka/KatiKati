@@ -53,6 +53,29 @@ extension QuickToggleID {
     }
 }
 
+extension ControlCenterTileID {
+    /// Literal `Text` per section so the localization checker sees every key; a standalone
+    /// toggle tile reuses the toggle catalogue's own localized title.
+    var title: Text {
+        switch self {
+        case .section(let section):
+            switch section {
+            case .header: return Text("Header")
+            case .peripherals: return Text("System & Peripherals")
+            case .connectivity: return Text("Wi-Fi & Connectivity")
+            case .nowPlaying: return Text("Now Playing")
+            case .quickSettings: return Text("Quick Settings")
+            case .network: return Text("Network")
+            case .sliders: return Text("Sliders")
+            case .utilities: return Text("Utilities")
+            case .account: return Text("Manage accounts")
+            }
+        case .toggle(let toggle):
+            return toggle.title
+        }
+    }
+}
+
 /// Records one key combination (at least one of ⌃ ⌥ ⇧ ⌘). A local key monitor lives only while recording.
 struct ShortcutRecorderButton: View {
     let onRecord: (ShortcutKey) -> Void

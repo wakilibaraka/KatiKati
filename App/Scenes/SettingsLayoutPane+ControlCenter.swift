@@ -64,22 +64,130 @@ extension SettingsLayoutPane {
             }
     }
 
+    @ViewBuilder
     private var controlCenterTiles: some View {
-            SettingsCard(Text("Widgets")) {
-                SettingsGrid(TileKind.controlCenterDefault, id: \.self) { kind in
-                    SettingsCheckboxRow(controlCenterWidgetTitle(kind), isOn: Binding(
-                        get: { store.controlCenterWidgets.contains(kind) },
-                        set: { store.setControlCenterWidget(kind, enabled: $0) }
-                    ))
-                }
-                Text("Quick Settings").font(.subheadline).padding(.top, 6)
-                SettingsGrid(QuickToggleID.defaultOrder, id: \.self) { id in
-                    SettingsCheckboxRow(id.title, isOn: Binding(
-                        get: { store.controlCenterToggles.contains(id) },
-                        set: { store.setControlCenterToggle(id, enabled: $0) }
-                    ))
-                }
+        SettingsCard(Text("Widgets")) {
+            SettingsGrid(TileKind.controlCenterDefault, id: \.self) { kind in
+                SettingsCheckboxRow(controlCenterWidgetTitle(kind), isOn: Binding(
+                    get: { store.controlCenterWidgets.contains(kind) },
+                    set: { store.setControlCenterWidget(kind, enabled: $0) }
+                ))
             }
+            SettingsDivider()
+            Text("Quick Settings").font(.subheadline).padding(.top, 6)
+            SettingsGrid(QuickToggleID.defaultOrder, id: \.self) { id in
+                SettingsCheckboxRow(id.title, isOn: Binding(
+                    get: { store.controlCenterToggles.contains(id) },
+                    set: { store.setControlCenterToggle(id, enabled: $0) }
+                ))
+            }
+            SettingsDivider()
+            Text("Order").font(.subheadline).padding(.top, 6)
+            SettingsGrid(store.controlCenterToggles, id: \.self) { id in
+                quickToggleOrderCell(id)
+            }
+        }
+
+        SettingsCard(Text("Layout")) {
+            SettingsGrid(ControlCenterSection.allCases, id: \.self) { section in
+                let tile = ControlCenterTileID.section(section)
+                SettingsCheckboxRow(tile.title, isOn: Binding(
+                    get: { controlCenterLayoutSpec.tiles.contains { $0.id == tile } },
+                    set: { updateControlCenterLayout(controlCenterLayoutSpec.setting(tile, included: $0)) }
+                ))
+            }
+            SettingsDivider()
+            Text("Order").font(.subheadline).padding(.top, 6)
+            SettingsGrid(controlCenterLayoutSpec.tiles.map(\.id), id: \.self) { tile in
+                layoutOrderCell(tile)
+            }
+        }
+
+        SettingsCard(Text("Dock Items")) {
+            SettingsGrid(controlCenterDockItems, id: \.self) { item in
+                SettingsCheckboxRow(dockVisibilityLabel(item), isOn: Binding(
+                    get: { !(store.dockSlotLayout.items.first { $0.item == item }?.isHidden ?? true) },
+                    set: { store.setDockSlotItem(item, hidden: !$0) }
+                ))
+            }
+        }
+    }
+
+    /// Reads the same stored preset/layout pair as the panel, so preset changes and panel edits
+    /// are reflected the next time this editor is visible.
+    private var controlCenterLayoutSpec: ControlCenterLayoutSpec {
+        let preset = ControlCenterPreset.parse(controlCenterPresetRaw)
+        if preset == .custom,
+           let stored = ControlCenterLayoutCodec.decode(controlCenterLayoutRaw),
+           stored.preset == .custom {
+            return stored
+        }
+        return .preset(preset == .custom ? .classic : preset)
+    }
+
+    private func updateControlCenterLayout(_ next: ControlCenterLayoutSpec?) {
+        guard let next else { return }
+        ControlCenterLayoutCodec.store(next)
+    }
+
+    private func layoutOrderCell(_ tile: ControlCenterTileID) -> some View {
+        let spec = controlCenterLayoutSpec
+        let index = spec.tiles.firstIndex { $0.id == tile } ?? 0
+        let label = tile.title
+        return HStack(spacing: 4) {
+            label.font(.system(size: 11)).lineLimit(1)
+            Spacer(minLength: 2)
+            orderButton(symbol: "chevron.up", label: Text("Move Earlier") + Text(verbatim: " ") + label,
+                        disabled: index == 0) {
+                updateControlCenterLayout(spec.moving(tile, by: -1))
+            }
+            orderButton(symbol: "chevron.down", label: Text("Move Later") + Text(verbatim: " ") + label,
+                        disabled: index == spec.tiles.count - 1) {
+                updateControlCenterLayout(spec.moving(tile, by: 1))
+            }
+        }
+        .padding(.vertical, SettingsMetrics.gridRowVerticalPadding)
+    }
+
+    private func quickToggleOrderCell(_ id: QuickToggleID) -> some View {
+        let order = store.controlCenterToggles
+        let index = order.firstIndex(of: id) ?? 0
+        let label = id.title
+        return HStack(spacing: 4) {
+            label.font(.system(size: 11)).lineLimit(1)
+            Spacer(minLength: 2)
+            orderButton(symbol: "chevron.up", label: Text("Move Earlier") + Text(verbatim: " ") + label,
+                        disabled: index == 0) {
+                store.moveControlCenterToggle(id, by: -1)
+            }
+            orderButton(symbol: "chevron.down", label: Text("Move Later") + Text(verbatim: " ") + label,
+                        disabled: index == order.count - 1) {
+                store.moveControlCenterToggle(id, by: 1)
+            }
+        }
+        .padding(.vertical, SettingsMetrics.gridRowVerticalPadding)
+    }
+
+    private func orderButton(symbol: String, label: Text, disabled: Bool,
+                             action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .frame(width: 20, height: 20)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .disabled(disabled)
+        .accessibilityLabel(label)
+        .help(label)
+    }
+
+    /// Dock visibility stays owned by `dockSlotLayout`; these rows only write through its setter.
+    private var controlCenterDockItems: [DockSlotItem] {
+        [.backgroundApps, .drawer, .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads, .trash]
+    }
+
+    private func dockVisibilityLabel(_ item: DockSlotItem) -> Text {
+        Text(verbatim: "\(String(localized: "Dock")) · \(item.title)")
     }
 
     @ViewBuilder

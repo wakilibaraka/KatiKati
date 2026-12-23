@@ -53,6 +53,18 @@ enum QuickToggleID: String, CaseIterable, Sendable {
 
     static func serialize(_ ids: [QuickToggleID]) -> String { ids.map(\.rawValue).joined(separator: ",") }
 
+    /// Add or remove one toggle without discarding the user's stored order. A newly included
+    /// toggle lands at its catalogue position among the current items.
+    static func setting(_ id: QuickToggleID, included: Bool, in current: [QuickToggleID]) -> [QuickToggleID] {
+        var next = current.filter { $0 != id }
+        guard included else { return next }
+        let catalog = defaultOrder
+        let rank = catalog.firstIndex(of: id) ?? catalog.endIndex
+        let at = next.firstIndex { (catalog.firstIndex(of: $0) ?? Int.max) > rank } ?? next.endIndex
+        next.insert(id, at: at)
+        return next
+    }
+
     /// Computes the target input volume and updated `micPrevious` when toggling `.muteMic`.
     static func resolvedMicTransition(
         turningMuteOn: Bool,

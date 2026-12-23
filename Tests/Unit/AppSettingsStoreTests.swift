@@ -300,6 +300,28 @@ final class AppSettingsStoreTests: XCTestCase {
     }
 
     @MainActor
+    func testControlCenterToggleOrderPersistsAndInclusionKeepsCustomOrder() {
+        let defaults = makeDefaults()
+        let store = AppSettingsStore(defaults: defaults)
+        store.moveControlCenterToggle(.darkMode, by: 1)
+        XCTAssertEqual(Array(store.controlCenterToggles.prefix(2)), [.keepAwake, .darkMode])
+        store.moveControlCenterToggle(.darkMode, by: -10)
+        XCTAssertEqual(store.controlCenterToggles.first, .darkMode)
+        store.moveControlCenterToggle(.darkMode, by: 1)
+
+        store.setControlCenterToggle(.wifi, enabled: false)
+        XCTAssertFalse(store.controlCenterToggles.contains(.wifi))
+        XCTAssertEqual(Array(store.controlCenterToggles.prefix(2)), [.keepAwake, .darkMode])
+        XCTAssertEqual(AppSettingsStore(defaults: defaults).controlCenterToggles, store.controlCenterToggles)
+
+        store.setControlCenterToggle(.wifi, enabled: true)
+        XCTAssertEqual(Set(store.controlCenterToggles), Set(QuickToggleID.defaultOrder))
+        XCTAssertEqual(Array(store.controlCenterToggles.prefix(2)), [.keepAwake, .darkMode],
+                       "re-including a toggle must not clear the custom order")
+        XCTAssertEqual(AppSettingsStore(defaults: defaults).controlCenterToggles, store.controlCenterToggles)
+    }
+
+    @MainActor
     func testControlCenterWidgetsDefaultThreeAndTolerateGarbage() {
         let defaults = makeDefaults()
         let store = AppSettingsStore(defaults: defaults)

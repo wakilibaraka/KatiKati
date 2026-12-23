@@ -440,6 +440,8 @@
     {"label": "Anchor", "section": "placement"},
     {"label": "Animation", "section": "placement"},
     {"label": "Widgets", "section": "widgets"},
+    {"label": "Layout", "section": "widgets"},
+    {"label": "Dock Items", "section": "widgets"},
     {"label": "Finish", "section": "placement"},
     {"label": "Home", "section": "placement"},
     {"label": "Single Battery", "section": "placement", "captions": ["Keeps the battery reading in the header pill and hides the duplicate This Mac row."]},

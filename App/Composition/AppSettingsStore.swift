@@ -1068,10 +1068,20 @@ final class AppSettingsStore: ObservableObject {
     func setControlCenterToggle(_ id: QuickToggleID, enabled: Bool) {
         var next = controlCenterToggles.filter { $0 != id }
         if enabled {
-            // Keep catalog order so toggling never reshuffles the grid.
-            next = QuickToggleID.defaultOrder.filter { $0 == id || next.contains($0) }
+            next = QuickToggleID.setting(id, included: true, in: controlCenterToggles)
         }
         guard next != controlCenterToggles else { return }
+        controlCenterToggles = next
+        defaults.set(QuickToggleID.serialize(next), forKey: Keys.controlCenterToggles)
+    }
+
+    func moveControlCenterToggle(_ id: QuickToggleID, by delta: Int) {
+        guard delta != 0, let from = controlCenterToggles.firstIndex(of: id) else { return }
+        let to = min(max(0, from + delta), controlCenterToggles.count - 1)
+        guard to != from else { return }
+        var next = controlCenterToggles
+        let item = next.remove(at: from)
+        next.insert(item, at: to)
         controlCenterToggles = next
         defaults.set(QuickToggleID.serialize(next), forKey: Keys.controlCenterToggles)
     }
