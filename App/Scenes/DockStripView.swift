@@ -1788,6 +1788,7 @@ struct DockStripView: View {
                 railTile: isRail,
                 hoverStyle: hoverStyle,
                 isHovered: hovered,
+                visibleSize: 36.5,
                 onTap: { popChipTapped() },
                 onAddFolder: onAddFolder
             )
