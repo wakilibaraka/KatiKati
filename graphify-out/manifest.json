@@ -876,10 +876,10 @@
     "semantic_hash": "e2769f52545a56f791f62a5e0c894c85"
   },
   "App/Scenes/Edge/StatusTrioView.swift": {
-    "mtime": 1796046867.0821946,
-    "seen": 1796236617.652081,
-    "ast_hash": "68570909bfd3a12d2f92a572dd6fe025",
-    "semantic_hash": "68570909bfd3a12d2f92a572dd6fe025"
+    "mtime": 1798050996.6264627,
+    "seen": 1798051085.400299,
+    "ast_hash": "8d749eb816122d6e3efe6fb9abc31fb7",
+    "semantic_hash": ""
   },
   "App/Scenes/Edge/SystemMonitorFlyoutView.swift": {
     "mtime": 1795444613.7322726,
@@ -1638,10 +1638,10 @@
     "semantic_hash": "3303919dc1af4fbbd8415d39cae3c7c8"
   },
   "Core/Support/ControlCenterLayout.swift": {
-    "mtime": 1796046867.072469,
-    "seen": 1796236617.652509,
-    "ast_hash": "30b59640e8b5137fcc276c0e27cf1a0d",
-    "semantic_hash": "30b59640e8b5137fcc276c0e27cf1a0d"
+    "mtime": 1798050964.8668714,
+    "seen": 1798051085.4005098,
+    "ast_hash": "9a92db20ca8819d7c9c5d9d7e7eeaef6",
+    "semantic_hash": ""
   },
   "Core/Support/CustomCommands.swift": {
     "mtime": 1795551458.8731601,
@@ -6617,10 +6617,10 @@
     "semantic_hash": "79e2bf277d20e1fd717ce28793f578f1"
   },
   "Tests/Unit/ControlCenterScrollTests.swift": {
-    "mtime": 1795619227.4243598,
-    "seen": 1796236617.653492,
-    "ast_hash": "5eec834eb3d34a9b63438df41975ac3a",
-    "semantic_hash": "5eec834eb3d34a9b63438df41975ac3a"
+    "mtime": 1798050940.738513,
+    "seen": 1798051085.40094,
+    "ast_hash": "4e78808d9ba2674994e5f8be40bf30ee",
+    "semantic_hash": ""
   },
   "Tests/Unit/LauncherPresentationTests.swift": {
     "mtime": 1795478882.0756028,
