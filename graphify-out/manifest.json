@@ -24,9 +24,9 @@
     "semantic_hash": "a49c7dad8c8049606ab7a8192ddf6fd2"
   },
   "App/Composition/AppSettingsStore.swift": {
-    "mtime": 1798046177.9418447,
-    "seen": 1798046210.710516,
-    "ast_hash": "89fa9fb38acd899d14e8ea55654ff33b",
+    "mtime": 1798046956.776806,
+    "seen": 1798046991.699925,
+    "ast_hash": "b7a4524389497504e410ebfc42ab0db8",
     "semantic_hash": ""
   },
   "App/Composition/AutoHideToggleMenuModel.swift": {
@@ -2310,9 +2310,9 @@
     "semantic_hash": "fc8e8614eb1f458dca9dc2c1119a9c1b"
   },
   "Core/Support/StripPlacement.swift": {
-    "mtime": 1797387968.355606,
-    "seen": 1797387993.564503,
-    "ast_hash": "8f58693409d04a4c8ddbdc11ae9d7fa6",
+    "mtime": 1798046956.776973,
+    "seen": 1798046991.700813,
+    "ast_hash": "253b6c955d560ea495ebf111e8b49f20",
     "semantic_hash": ""
   },
   "Core/Support/StripPointerBox.swift": {
@@ -4111,9 +4111,9 @@
     "semantic_hash": "47925ddc2c3390a045b8a7f5be216151"
   },
   "Tests/Unit/StripPlacementTests.swift": {
-    "mtime": 1798046153.7106082,
-    "seen": 1798046210.7124,
-    "ast_hash": "54b4207db59376a8989bbececbc2a860",
+    "mtime": 1798046917.030473,
+    "seen": 1798046941.4313102,
+    "ast_hash": "a0012e6bd832d2e13661a07b020d6ef2",
     "semantic_hash": ""
   },
   "Tests/Unit/StripPointerBoxTests.swift": {
@@ -6761,9 +6761,9 @@
     "semantic_hash": "13c557883324eba76d95779a6b802ecf"
   },
   "Tests/Unit/DockWidgetLogicTests.swift": {
-    "mtime": 1798046103.980755,
-    "seen": 1798046127.4780312,
-    "ast_hash": "1bb43058367ba8de0eb2ea9206e04791",
+    "mtime": 1798046917.02984,
+    "seen": 1798046941.4311512,
+    "ast_hash": "e06e312e3b9a6d9a8b6da3ba5126c0a7",
     "semantic_hash": ""
   },
   "App/Composition/SpaceTransitionController.swift": {
