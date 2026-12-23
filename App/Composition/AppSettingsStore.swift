@@ -924,9 +924,10 @@ final class AppSettingsStore: ObservableObject {
             dockSlotLayout,
             alreadyMigrated: defaults.bool(forKey: DockSlotLayoutV2Default.migrationKey)
         )
-        if v2Adjusted != dockSlotLayout {
-            dockSlotLayout = v2Adjusted
-            defaults.set(v2Adjusted.encoded(), forKey: DockSlotLayout.defaultsKey)
+        let currentPreset = v2Adjusted == DockSlotLayoutV2Default.previousPreset ? .default : v2Adjusted
+        if currentPreset != dockSlotLayout {
+            dockSlotLayout = currentPreset
+            defaults.set(currentPreset.encoded(), forKey: DockSlotLayout.defaultsKey)
         }
         if !defaults.bool(forKey: DockSlotLayoutV2Default.migrationKey) {
             defaults.set(true, forKey: DockSlotLayoutV2Default.migrationKey)
@@ -1803,10 +1804,8 @@ final class AppSettingsStore: ObservableObject {
     /// slot model for six sections, and did nothing for the remaining six.
     func setBarSection(_ section: BarSection, visible: Bool) {
         if section == .utilities {
-            // The Utilities island is several slots (drawer / screenshots / clipboard / downloads /
-            // trash). Off hides them all; on restores the set a fresh dock shows, so a Drawer the
-            // owner keeps hidden does not reappear just because the group came back.
-            for item in DockSlotItem.allCases where item.islandUtility {
+            // The Drawer has its own visibility setting.
+            for item in DockSlotItem.allCases where item.islandUtility && item != .drawer {
                 setDockSlotItem(item, hidden: !visible || DockSlotLayout.defaultHidden.contains(item))
             }
         } else if let slot = DockSlotItem.allCases.first(where: { $0.section == section }) {
@@ -2237,6 +2236,12 @@ final class AppSettingsStore: ObservableObject {
         guard dockSlotLayout != repaired else { return }
         dockSlotLayout = repaired
         defaults.set(repaired.encoded(), forKey: DockSlotLayout.defaultsKey)
+        mirrorSlotVisibilityIntoLegacyKeys()
+    }
+
+    func resetDockSlotLayout() {
+        setDockSlotLayout(.default)
+        setTrailingCapsule(.controlCenter)
     }
 
     /// Move one slot by `delta` positions, clamped. The capsule is not in `items`, so it never moves.
@@ -2254,6 +2259,7 @@ final class AppSettingsStore: ObservableObject {
 
     /// Hide or show one slot without moving it (I2).
     func setDockSlotItem(_ item: DockSlotItem, hidden: Bool) {
+        guard item != .apps else { return }
         // DP-2: a user's own AI switch is an explicit choice, so the one-time default-off never
         // overrides it on a later launch.
         if item == .aiTracking {
@@ -2266,7 +2272,6 @@ final class AppSettingsStore: ObservableObject {
             trailingCapsule: dockSlotLayout.trailingCapsule,
             groupAdjacentUtilities: dockSlotLayout.groupAdjacentUtilities
         ))
-        mirrorSlotVisibilityIntoLegacyKeys()
     }
 
     /// The four legacy visibility keys predate the slot model and still feed pre-slot callers (the

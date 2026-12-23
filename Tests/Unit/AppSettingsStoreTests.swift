@@ -2263,7 +2263,7 @@ final class AppSettingsStoreTests: XCTestCase {
         let defaults = makeDefaults()
         let store = AppSettingsStore(defaults: defaults)
         XCTAssertTrue(store.showsTrashSlot)
-        XCTAssertFalse(store.showsDrawerSlot, "DO-2: standalone drawer starts hidden by default")
+        XCTAssertTrue(store.showsDrawerSlot, "Drawer is visible by default")
 
         store.setDockSlotItem(.trash, hidden: true)
         XCTAssertFalse(store.showsTrashSlot, "the slot row hides the Trash chip")
@@ -2341,6 +2341,19 @@ final class AppSettingsStoreTests: XCTestCase {
 
     // MARK: Modular Dock settings (slice MD-4)
 
+    func testResetRestoresVisibleDrawerWithoutOverwritingCustomLayoutOnLaunch() {
+        let defaults = makeDefaults()
+        let store = AppSettingsStore(defaults: defaults)
+        store.setDockSlotItem(.drawer, hidden: true)
+        store.moveDockSlotItem(.shelf, by: 2)
+        let reopened = AppSettingsStore(defaults: defaults)
+        XCTAssertEqual(reopened.dockSlotLayout, store.dockSlotLayout)
+        XCTAssertFalse(reopened.showsDrawerSlot)
+        reopened.resetDockSlotLayout()
+        XCTAssertEqual(reopened.dockSlotLayout, .default)
+        XCTAssertTrue(reopened.showDrawer)
+    }
+
     func testMovingASlotReordersAndPersistsWithoutLosingHiddenSlots() {
         let defaults = makeDefaults()
         defaults.set(true, forKey: "com.katikati.dock.controlCentreTrailing")
@@ -2349,9 +2362,9 @@ final class AppSettingsStoreTests: XCTestCase {
         let before = store.dockSlotLayout.items.map(\.item)
         let shelfIndex = before.firstIndex(of: .shelf)!
 
-        store.moveDockSlotItem(.shelf, by: -1)
+        store.moveDockSlotItem(.shelf, by: shelfIndex == 0 ? 1 : -1)
         let after = store.dockSlotLayout.items.map(\.item)
-        XCTAssertEqual(after[shelfIndex - 1], .shelf, "a hidden slot still moves")
+        XCTAssertEqual(after[shelfIndex == 0 ? 1 : shelfIndex - 1], .shelf, "a hidden slot still moves")
         XCTAssertEqual(Set(after), Set(before), "nothing is lost")
         XCTAssertEqual(store.dockSlotLayout.items.first { $0.item == .shelf }?.isHidden, true)
         XCTAssertEqual(AppSettingsStore(defaults: defaults).dockSlotLayout.items.map(\.item), after)

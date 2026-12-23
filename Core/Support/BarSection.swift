@@ -567,7 +567,7 @@ enum DockSlotItem: String, CaseIterable, Codable, Identifiable, Sendable {
     /// Settings label. Every name but `Control Centre` already existed as a localized key.
     var title: String {
         switch self {
-        case .apps: return String(localized: "Apps")
+        case .apps: return String(localized: "App Icons")
         case .weather: return String(localized: "Weather")
         case .launcher: return String(localized: "Launcher")
         case .drawer: return String(localized: "Drawer")
@@ -630,14 +630,13 @@ struct DockSlotLayout: Codable, Equatable, Sendable {
         self.groupAdjacentUtilities = groupAdjacentUtilities
     }
 
-    /// Strip order for every slot, `controlCenter` last so repair can restore it.
     static let defaultPresetOrder: [DockSlotItem] = [
-        .launcher, .weather, .apps, .backgroundApps, .music, .shelf,
-        .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads,
-        .trash, .clockCalendar, .drawer, .aiTracking, .controlCenter,
+        .weather, .shelf, .apps, .drawer, .music,
+        .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads, .trash,
+        .launcher, .backgroundApps, .clockCalendar, .aiTracking, .controlCenter,
     ]
 
-    static let defaultHidden: Set<DockSlotItem> = [.drawer, .aiTracking]
+    static let defaultHidden: Set<DockSlotItem> = [.launcher, .backgroundApps, .clockCalendar, .aiTracking]
 
     static let `default` = DockSlotLayout(
         items: defaultPresetOrder.filter { $0 != .controlCenter }.map {
@@ -804,7 +803,7 @@ enum DockModularityValidator {
             seen.insert(.apps)
         }
         for item in DockSlotLayout.defaultPresetOrder where !seen.contains(item) {
-            let entry = DockSlotEntry(item: item, isHidden: DockSlotLayout.defaultHidden.contains(item))
+            let entry = DockSlotEntry(item: item, isHidden: item == .drawer || DockSlotLayout.defaultHidden.contains(item))
             kept.insert(entry, at: insertionIndex(for: item, in: kept))
             seen.insert(item)
         }
@@ -1019,6 +1018,15 @@ enum DockSlotLayoutV2Default {
         .screenshots, .clipboard, .dictionary, .terminal, .downloads, .trash, .aiTracking,
     ]
 
+    static let previousPreset = DockSlotLayout(
+        items: [
+            DockSlotItem.launcher, .weather, .apps, .backgroundApps, .music, .shelf,
+            .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads,
+            .trash, .clockCalendar, .drawer, .aiTracking,
+        ].map { DockSlotEntry(item: $0, isHidden: $0 == .drawer || $0 == .aiTracking) },
+        trailingCapsule: .controlCenter
+    )
+
     static func applying(_ layout: DockSlotLayout, alreadyMigrated: Bool) -> DockSlotLayout {
         guard !alreadyMigrated,
               layout.trailingCapsule == .controlCenter,
@@ -1026,7 +1034,7 @@ enum DockSlotLayoutV2Default {
             return layout
         }
         let hiddenMap = Dictionary(layout.items.map { ($0.item, $0.isHidden) }, uniquingKeysWith: { first, _ in first })
-        let nextItems = DockSlotLayout.default.items.map { entry in
+        let nextItems = previousPreset.items.map { entry in
             DockSlotEntry(item: entry.item, isHidden: entry.item == .drawer ? true : (hiddenMap[entry.item] ?? entry.isHidden))
         }
         return DockSlotLayout(items: nextItems,
@@ -1112,7 +1120,7 @@ extension DockSlotLayout {
     /// Inserts a promoted block after its last preset predecessor already placed by the user so
     /// user-reordered leading sections stay at the front of the strip.
     private static func migrationInsertionIndex(for item: DockSlotItem, in items: [DockSlotEntry]) -> Int {
-        let preset = DockSlotLayout.defaultPresetOrder
+        let preset = DockSlotLayoutV2Default.previousPreset.items.map(\.item) + [.controlCenter]
         guard let target = preset.firstIndex(of: item) else { return items.count }
         let predecessors = Set(preset[..<target])
         if let lastPred = items.lastIndex(where: { predecessors.contains($0.item) }) {

@@ -720,16 +720,12 @@ final class ModularDockCoreTests: XCTestCase {
 
     func testDefaultPresetIsCompleteAndModular() {
         let preset = DockSlotLayout.default
-        XCTAssertEqual(preset.items.map(\.item), [
-            .launcher, .weather, .apps, .backgroundApps, .music, .shelf,
-            .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads,
-            .trash, .clockCalendar, .drawer, .aiTracking
+        XCTAssertEqual(preset.visibleItems, [
+            .weather, .shelf, .apps, .drawer, .music,
+            .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads, .trash,
         ])
         XCTAssertEqual(preset.trailingCapsule, .controlCenter)
-        XCTAssertEqual(preset.items.filter(\.isHidden).map(\.item), [.drawer, .aiTracking],
-                       "drawer is folded into launcher and AI starts hidden")
-        XCTAssertEqual(Set(preset.items.map(\.item) + [.controlCenter]).count, DockSlotItem.allCases.count,
-                       "the preset covers all 16 slots once")
+        XCTAssertEqual(Set(preset.items.map(\.item) + [.controlCenter]).count, DockSlotItem.allCases.count)
         XCTAssertTrue(DockModularityValidator.isModular(preset))
         XCTAssertEqual(DockModularityValidator.validate(preset), preset, "a valid layout is untouched")
     }
@@ -806,7 +802,7 @@ final class ModularDockCoreTests: XCTestCase {
         XCTAssertEqual(repaired.items.count, DockSlotItem.allCases.count, "no capsule, so all 16 live on the strip")
         XCTAssertEqual(repaired.items.first { $0.item == .terminal }?.isHidden, true)
         XCTAssertEqual(repaired.items.first { $0.item == .weather }?.isHidden, false)
-        XCTAssertEqual(repaired.items.first?.item, .launcher, "restored items keep preset order")
+        XCTAssertEqual(repaired.items.first?.item, .weather, "restored items keep preset order")
         XCTAssertEqual(repaired.items.last?.item, .controlCenter, "a layout with no capsule shows Control Center")
         XCTAssertTrue(DockModularityValidator.isModular(repaired))
     }
@@ -817,13 +813,13 @@ final class ModularDockCoreTests: XCTestCase {
             let sections = DockModularityValidator.derivedSections(for: .default, mode: mode)
             XCTAssertEqual(sections.filter { $0 == .apps }.count, 1, "\(mode)")
         }
-        XCTAssertEqual(Array(DockModularityValidator.derivedSections(for: .default).prefix(5)),
-                       [.launcher, .weather, .apps, .media, .utilities])
+        XCTAssertEqual(Array(DockModularityValidator.derivedSections(for: .default).prefix(4)),
+                       [.weather, .utilities, .apps, .media])
         XCTAssertEqual(DockModularityValidator.derivedSections(for: .default).filter { $0 == .apps }.count, 1)
     }
 
     func testSplitModesMirrorTheSectionAnchorShapes() {
-        let preset = DockSlotLayout.default
+        let preset = DockSlotLayoutV2Default.previousPreset
 
         let windows = DockModularityValidator.clusters(for: preset, mode: .windows)
         XCTAssertEqual(windows.count, 1)
@@ -847,7 +843,7 @@ final class ModularDockCoreTests: XCTestCase {
     }
 
     func testSplit4DetachesMusicAndSplit3DoesNot() {
-        let preset = DockSlotLayout.default
+        let preset = DockSlotLayoutV2Default.previousPreset
         XCTAssertEqual(DockModularityValidator.clusters(for: preset, mode: .split3)[1].items, [.music])
         XCTAssertEqual(DockModularityValidator.clusters(for: preset, mode: .split4)[2].items, [.music])
 
@@ -1100,10 +1096,10 @@ final class ModularDockCoreTests: XCTestCase {
 
     func testUtilitiesRailLengthCountsOnlyVisibleUtilitySlots() {
         // DP-1 + DO-2: the island owns five visible utilities by default (drawer starts hidden).
-        XCTAssertEqual(DockSlotLayout.default.utilitiesRailLength,
+        XCTAssertEqual(DockSlotLayoutV2Default.previousPreset.utilitiesRailLength,
                        BarSection.utilitiesRailLength(visibleCount: 5), accuracy: 0.001)
         let twoHidden = DockSlotLayout(
-            items: DockSlotLayout.default.items.map { entry in
+            items: DockSlotLayoutV2Default.previousPreset.items.map { entry in
                 [.screenshots, .trash].contains(entry.item)
                     ? DockSlotEntry(item: entry.item, isHidden: true) : entry
             },
@@ -1195,7 +1191,7 @@ final class ModularDockCoreTests: XCTestCase {
         }
         let v1 = DockSlotLayout(items: v1Entries, trailingCapsule: .controlCenter)
         let upgraded = DockSlotLayoutV2Default.applying(v1, alreadyMigrated: false)
-        XCTAssertEqual(upgraded, DockSlotLayout.default)
+        XCTAssertEqual(upgraded, DockSlotLayoutV2Default.previousPreset)
         XCTAssertEqual(DockSlotLayoutV2Default.applying(v1, alreadyMigrated: true), v1)
 
         var customEntries = v1Entries
