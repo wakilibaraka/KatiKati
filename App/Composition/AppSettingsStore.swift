@@ -536,8 +536,10 @@ final class AppSettingsStore: ObservableObject {
         showShelf = defaults.object(forKey: Keys.showShelf) as? Bool ?? true
         nowPlayingTheme = NowPlayingTheme(rawValue: defaults.string(forKey: Keys.nowPlayingTheme) ?? "") ?? .auto
         nowPlayingTapPreset = NowPlayingTapPreset(rawValue: defaults.string(forKey: Keys.nowPlayingTapAction) ?? "") ?? .default
-        showTrash = defaults.object(forKey: Keys.showTrash) as? Bool ?? true
-        showDrawer = defaults.bool(forKey: Keys.showDrawer)
+        let legacyTrashVisible = defaults.object(forKey: Keys.showTrash) as? Bool ?? true
+        let legacyDrawerVisible = defaults.bool(forKey: Keys.showDrawer)
+        showTrash = legacyTrashVisible
+        showDrawer = legacyDrawerVisible
         showBackgroundApps = defaults.object(forKey: Keys.showBackgroundApps) as? Bool ?? true
         controlCentreTrailing = defaults.bool(forKey: Keys.controlCentreTrailing)
         dockIslandEnabled = defaults.bool(forKey: Keys.dockIslandEnabled)
@@ -702,8 +704,8 @@ final class AppSettingsStore: ObservableObject {
                 let showDict = defaults.bool(forKey: Keys.showDictionaryChip)
                 let showTerm = defaults.bool(forKey: Keys.showTerminalChip)
                 dockUtilities = DockUtilitiesConfig()
-                    .setting(.drawer, visible: showDrawer)
-                    .setting(.trash, visible: showTrash)
+                    .setting(.drawer, visible: legacyDrawerVisible)
+                    .setting(.trash, visible: legacyTrashVisible)
                     .setting(.dictionary, visible: showDict)
                     .setting(.terminal, visible: showTerm)
             }
@@ -717,8 +719,8 @@ final class AppSettingsStore: ObservableObject {
             let hadDict = storedWidgetLayout.instance(for: .dictionary).isVisible
             let hadTerm = storedWidgetLayout.instance(for: .terminal).isVisible
             dockUtilities = (DockUtilitiesConfig.decode(defaults.data(forKey: DockUtilitiesConfig.defaultsKey)) ?? .default)
-                .setting(.drawer, visible: showDrawer)
-                .setting(.trash, visible: showTrash)
+                .setting(.drawer, visible: legacyDrawerVisible)
+                .setting(.trash, visible: legacyTrashVisible)
                 .setting(.dictionary, visible: hadDict)
                 .setting(.terminal, visible: hadTerm)
             storedWidgetLayout = storedWidgetLayout
