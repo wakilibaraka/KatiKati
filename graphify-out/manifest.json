@@ -12279,5 +12279,11 @@
     "seen": 1797906451.24141,
     "ast_hash": "bfaefd68d4a28ef4e619c69a46a0eec5",
     "semantic_hash": ""
+  },
+  "Docs/Plans/MODULAR_UI_OVERHAUL_PLAN.md": {
+    "mtime": 1798045624.8423347,
+    "seen": 1798045644.4482281,
+    "ast_hash": "a0f1793a324652490a2feb6c9278f93e",
+    "semantic_hash": ""
   }
 }
