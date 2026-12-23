@@ -24,9 +24,9 @@
     "semantic_hash": "a49c7dad8c8049606ab7a8192ddf6fd2"
   },
   "App/Composition/AppSettingsStore.swift": {
-    "mtime": 1797393209.0590787,
-    "seen": 1797395080.797247,
-    "ast_hash": "38bc39c8b6dc9507bd5f5a5834bd1e4c",
+    "mtime": 1798046177.9418447,
+    "seen": 1798046210.710516,
+    "ast_hash": "89fa9fb38acd899d14e8ea55654ff33b",
     "semantic_hash": ""
   },
   "App/Composition/AutoHideToggleMenuModel.swift": {
@@ -318,9 +318,9 @@
     "semantic_hash": "d5842f87fe1464c2dcf78cab2c91d3c9"
   },
   "App/Composition/PanelGeometry.swift": {
-    "mtime": 1797387968.3415422,
-    "seen": 1797387993.563981,
-    "ast_hash": "5b23f3e29a01b17a7508bd5341bd5a67",
+    "mtime": 1798046153.709949,
+    "seen": 1798046210.7106402,
+    "ast_hash": "98564367585e4ec7ea74080bd3ae6c2d",
     "semantic_hash": ""
   },
   "App/Composition/PanelVisibilityState.swift": {
@@ -558,10 +558,10 @@
     "semantic_hash": "75925d1ffa50c159efe2c3b191e2ff34"
   },
   "App/Entry/PanelCoordinator+Layout.swift": {
-    "mtime": 1795429151.308464,
-    "seen": 1796236617.651832,
-    "ast_hash": "796558b48271e85fac00e5cb75163ee4",
-    "semantic_hash": "796558b48271e85fac00e5cb75163ee4"
+    "mtime": 1798045981.335783,
+    "seen": 1798046032.880922,
+    "ast_hash": "73f569c0ec426d2fb306a45d35f72413",
+    "semantic_hash": ""
   },
   "App/Entry/PanelCoordinator+PanelSetup.swift": {
     "mtime": 1795979561.3281498,
@@ -642,9 +642,9 @@
     "semantic_hash": ""
   },
   "App/Entry/TaskbarScreenOrchestrator.swift": {
-    "mtime": 1797388746.672109,
-    "seen": 1797390021.786826,
-    "ast_hash": "3dcb8d420a1b353c2f36cfbb736638bd",
+    "mtime": 1798045775.1510222,
+    "seen": 1798046032.8809369,
+    "ast_hash": "a39c4f192fbdab74a8cf82d4f663f731",
     "semantic_hash": ""
   },
   "App/Entry/TeleprompterWindowController.swift": {
@@ -762,16 +762,16 @@
     "semantic_hash": "fc48dadad24d28f2fb075863b2cef750"
   },
   "App/Scenes/DockStripView+Hover.swift": {
-    "mtime": 1795584532.7336996,
-    "seen": 1796236617.651978,
-    "ast_hash": "fb66febd5438a86f29766f7b10ef59f0",
-    "semantic_hash": "fb66febd5438a86f29766f7b10ef59f0"
+    "mtime": 1798045747.2131736,
+    "seen": 1798046032.880975,
+    "ast_hash": "99e95edfa11c3d3df4533737720fcce1",
+    "semantic_hash": ""
   },
   "App/Scenes/DockStripView+Projection.swift": {
-    "mtime": 1795738506.3935244,
-    "seen": 1796236617.65198,
-    "ast_hash": "ab9c5ea1e1ca30f68f6dbdb2e43e6162",
-    "semantic_hash": "ab9c5ea1e1ca30f68f6dbdb2e43e6162"
+    "mtime": 1798045747.2117896,
+    "seen": 1798046032.880976,
+    "ast_hash": "e08bb94890a7fc8e980b39ec183de7d9",
+    "semantic_hash": ""
   },
   "App/Scenes/DockStripView+Trash.swift": {
     "mtime": 1792272301.6695008,
@@ -780,9 +780,9 @@
     "semantic_hash": "bf3e7dcc03668d92636b8a7792d5b48e"
   },
   "App/Scenes/DockStripView.swift": {
-    "mtime": 1797896370.4925911,
-    "seen": 1797896389.558084,
-    "ast_hash": "394050d2bcad5064020015c3c011848b",
+    "mtime": 1798045747.2147794,
+    "seen": 1798046032.8809779,
+    "ast_hash": "68a6bfac0bd51e2e562202f5be69d45f",
     "semantic_hash": ""
   },
   "App/Scenes/DockTheme.swift": {
@@ -1122,10 +1122,10 @@
     "semantic_hash": ""
   },
   "App/Scenes/SettingsCard.swift": {
-    "mtime": 1796048461.9199429,
-    "seen": 1796236617.652252,
-    "ast_hash": "4b08dad97f8275aa40ccdd949b61a325",
-    "semantic_hash": "4b08dad97f8275aa40ccdd949b61a325"
+    "mtime": 1798045895.3058054,
+    "seen": 1798046032.881102,
+    "ast_hash": "230f772b4957a7d69016e2b27d397f1f",
+    "semantic_hash": ""
   },
   "App/Scenes/SettingsLayoutPane.swift": {
     "mtime": 1797906415.688137,
@@ -1224,10 +1224,10 @@
     "semantic_hash": "94713de488217fc971f96a6a079da442"
   },
   "App/Scenes/StripProjection.swift": {
-    "mtime": 1795427819.6147819,
-    "seen": 1796236617.652305,
-    "ast_hash": "748788e0a4bd31bbf7e575f5fa61211b",
-    "semantic_hash": "748788e0a4bd31bbf7e575f5fa61211b"
+    "mtime": 1798045747.2109544,
+    "seen": 1798046032.881133,
+    "ast_hash": "a7e892640cab482edddbf1bf4f6772c1",
+    "semantic_hash": ""
   },
   "App/Scenes/StripResizeGrip.swift": {
     "mtime": 1793767996.0979464,
@@ -1524,9 +1524,9 @@
     "semantic_hash": "b4d31ca4fe2da8b2b9fabb00c4038857"
   },
   "Core/Support/BarSection.swift": {
-    "mtime": 1797896370.5215695,
-    "seen": 1797896389.558312,
-    "ast_hash": "44dfb62ed85549520fec7e5f8fba00c8",
+    "mtime": 1798046054.4348204,
+    "seen": 1798046127.477173,
+    "ast_hash": "0cc9d3ade5b7e432b005d9ccd04e9297",
     "semantic_hash": ""
   },
   "Core/Support/BluetoothDevices.swift": {
@@ -1884,16 +1884,16 @@
     "semantic_hash": "ff5c4bbb981f04283e0cde0f931b7fa8"
   },
   "Core/Support/IslandLayoutSolver.swift": {
-    "mtime": 1795477525.3974447,
-    "seen": 1796236617.652729,
-    "ast_hash": "165c54a16fa6d90b0f777a10a74d20c5",
-    "semantic_hash": "165c54a16fa6d90b0f777a10a74d20c5"
+    "mtime": 1798046153.7089584,
+    "seen": 1798046210.71135,
+    "ast_hash": "12ca39254990d850ddbf3f1fde159394",
+    "semantic_hash": ""
   },
   "Core/Support/IslandSlotSet.swift": {
-    "mtime": 1792085595.504157,
-    "seen": 1796236617.652731,
-    "ast_hash": "404da9ec110c1e60f2a8212e29c24679",
-    "semantic_hash": "404da9ec110c1e60f2a8212e29c24679"
+    "mtime": 1798045775.148312,
+    "seen": 1798046032.881309,
+    "ast_hash": "643625e25f43a5eceea92bf6961fa8e2",
+    "semantic_hash": ""
   },
   "Core/Support/KeyGuard.swift": {
     "mtime": 1795780712.4747043,
@@ -1962,10 +1962,10 @@
     "semantic_hash": "552581ac0e16359abfe3563e0b0aa5b3"
   },
   "Core/Support/LayoutThumbnailModel.swift": {
-    "mtime": 1795027421.5821483,
-    "seen": 1796236617.6527622,
-    "ast_hash": "cab5c2e78dd1095f7aaba642b74c4911",
-    "semantic_hash": "cab5c2e78dd1095f7aaba642b74c4911"
+    "mtime": 1798045947.4131067,
+    "seen": 1798046032.881322,
+    "ast_hash": "ee4f9caa1b38d829d19e88e91368172d",
+    "semantic_hash": ""
   },
   "Core/Support/LiveActivityPolicy.swift": {
     "mtime": 1792038729.1932607,
@@ -3157,9 +3157,9 @@
     "semantic_hash": "cfb4a02ceacf5bc4f9a0e99c50585e9f"
   },
   "Tests/Unit/AppSettingsStoreTests.swift": {
-    "mtime": 1797896370.6138496,
-    "seen": 1797896389.558787,
-    "ast_hash": "20e7bdaedad67ad7f1a13dfa67f61822",
+    "mtime": 1798046103.9804368,
+    "seen": 1798046127.47794,
+    "ast_hash": "182fc76914b435506a3aeee70e0e0e3c",
     "semantic_hash": ""
   },
   "Tests/Unit/AppTrackerDisplayAttributionTests.swift": {
@@ -4111,9 +4111,9 @@
     "semantic_hash": "47925ddc2c3390a045b8a7f5be216151"
   },
   "Tests/Unit/StripPlacementTests.swift": {
-    "mtime": 1797896370.6491404,
-    "seen": 1797896389.559036,
-    "ast_hash": "7390177a8bad9cbb5e118d83fd8bb861",
+    "mtime": 1798046153.7106082,
+    "seen": 1798046210.7124,
+    "ast_hash": "54b4207db59376a8989bbececbc2a860",
     "semantic_hash": ""
   },
   "Tests/Unit/StripPointerBoxTests.swift": {
@@ -4559,10 +4559,10 @@
     "semantic_hash": ""
   },
   "App/Scenes/LayoutModePickers.swift": {
-    "mtime": 1795191704.2853463,
-    "seen": 1796236617.65212,
-    "ast_hash": "31c8cdcd85b7749fd8c786c647600365",
-    "semantic_hash": "31c8cdcd85b7749fd8c786c647600365"
+    "mtime": 1798045947.413515,
+    "seen": 1798046032.8810382,
+    "ast_hash": "7b56fd80e96ad4dc72f31ac6ecab5c2b",
+    "semantic_hash": ""
   },
   "App/Scenes/Notch/NotchDockChips.swift": {
     "mtime": 1797825505.5738626,
@@ -4631,9 +4631,9 @@
     "semantic_hash": "fce2828b1fbd7a218d2760b6fd844acb"
   },
   "App/Scenes/SettingsLayoutPane+Widgets.swift": {
-    "mtime": 1797896370.5067675,
-    "seen": 1797896389.558219,
-    "ast_hash": "0603b5872ba6d465e05839a299efb007",
+    "mtime": 1798045883.0460527,
+    "seen": 1798046032.8811069,
+    "ast_hash": "3995b589115871cb3f8a306f3f1c7d59",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsLayoutSupport.swift": {
@@ -6761,9 +6761,9 @@
     "semantic_hash": "13c557883324eba76d95779a6b802ecf"
   },
   "Tests/Unit/DockWidgetLogicTests.swift": {
-    "mtime": 1797896370.6344283,
-    "seen": 1797896389.558849,
-    "ast_hash": "d095d569b059b4a474300b81045d39f3",
+    "mtime": 1798046103.980755,
+    "seen": 1798046127.4780312,
+    "ast_hash": "1bb43058367ba8de0eb2ea9206e04791",
     "semantic_hash": ""
   },
   "App/Composition/SpaceTransitionController.swift": {
@@ -9647,9 +9647,9 @@
     "semantic_hash": ""
   },
   "Resources/SettingsSearchContent.json": {
-    "mtime": 1797906415.6963785,
-    "seen": 1797906432.742269,
-    "ast_hash": "f9fc2f7948965384937b65ebdd851c72",
+    "mtime": 1798045918.483592,
+    "seen": 1798046032.8816068,
+    "ast_hash": "226f49b94c44873a17780ba3d7e819da",
     "semantic_hash": ""
   },
   "Scripts/generate_settings_search.py": {
@@ -12281,9 +12281,9 @@
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_UI_OVERHAUL_PLAN.md": {
-    "mtime": 1798045624.8423347,
-    "seen": 1798045644.4482281,
-    "ast_hash": "a0f1793a324652490a2feb6c9278f93e",
+    "mtime": 1798046081.9725277,
+    "seen": 1798046127.479499,
+    "ast_hash": "b9060bafb2eb86112770fea835ece57d",
     "semantic_hash": ""
   }
 }
