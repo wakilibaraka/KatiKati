@@ -384,10 +384,10 @@
     "semantic_hash": ""
   },
   "App/Composition/ShortcutService.swift": {
-    "mtime": 1795807555.2248604,
-    "seen": 1796236617.651691,
-    "ast_hash": "44d13013b2af6b4416f3483a3cfdc79d",
-    "semantic_hash": "44d13013b2af6b4416f3483a3cfdc79d"
+    "mtime": 1798048341.6013336,
+    "seen": 1798048714.23999,
+    "ast_hash": "488ae39d69693ced1f951f3f12272940",
+    "semantic_hash": ""
   },
   "App/Composition/SparkleUpdateService.swift": {
     "mtime": 1791999130.8033164,
@@ -480,9 +480,9 @@
     "semantic_hash": "dcb9c43c0c92742dc048b08938bf49b9"
   },
   "App/Entry/AppDelegate.swift": {
-    "mtime": 1797906415.6878982,
-    "seen": 1797906432.741663,
-    "ast_hash": "83d649d42d3c105a5fd49608a636cee5",
+    "mtime": 1798048390.6205902,
+    "seen": 1798048714.240017,
+    "ast_hash": "8a3bf1bfc77c289d14e84825e3a6f9d7",
     "semantic_hash": ""
   },
   "App/Entry/ChipPanelController.swift": {
@@ -2238,9 +2238,9 @@
     "semantic_hash": "5dbcbf6d7d5751f32dba56cf8aa4602d"
   },
   "Core/Support/Shortcuts.swift": {
-    "mtime": 1797906415.6886353,
-    "seen": 1797906432.742102,
-    "ast_hash": "b4310c97d5b4b7d219c8f8c5c56d0743",
+    "mtime": 1798048298.451743,
+    "seen": 1798048714.240454,
+    "ast_hash": "3fbd178e14c6f7e949743ef06a7c3149",
     "semantic_hash": ""
   },
   "Core/Support/SkyPalette.swift": {
@@ -4625,10 +4625,10 @@
     "semantic_hash": "032078ec0645ead293510cf911b65852"
   },
   "App/Scenes/SettingsLayoutPane+Shortcuts.swift": {
-    "mtime": 1796047952.3418272,
-    "seen": 1796236617.652261,
-    "ast_hash": "fce2828b1fbd7a218d2760b6fd844acb",
-    "semantic_hash": "fce2828b1fbd7a218d2760b6fd844acb"
+    "mtime": 1798048390.0612307,
+    "seen": 1798048714.240194,
+    "ast_hash": "e5f7ebb4b22d712f890b301a427b540b",
+    "semantic_hash": ""
   },
   "App/Scenes/SettingsLayoutPane+Widgets.swift": {
     "mtime": 1798045883.0460527,
@@ -12275,9 +12275,9 @@
     "semantic_hash": ""
   },
   "Tests/Unit/ShortcutsTests.swift": {
-    "mtime": 1797906415.6967156,
-    "seen": 1797906451.24141,
-    "ast_hash": "bfaefd68d4a28ef4e619c69a46a0eec5",
+    "mtime": 1798048528.7947516,
+    "seen": 1798048714.240866,
+    "ast_hash": "bd7afc4d644afba6ec010c0c15011637",
     "semantic_hash": ""
   },
   "Docs/Plans/MODULAR_UI_OVERHAUL_PLAN.md": {
