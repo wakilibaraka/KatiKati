@@ -92,6 +92,8 @@
     {"label": "Detached Capsule", "section": "items"},
     {"label": "Background & Activity Icon", "section": "items"},
     {"label": "Mid-Dock Utilities", "section": "items"},
+    {"label": "Restore", "section": "items"},
+    {"label": "Reset Dock Layout", "section": "items"},
     {"label": "Translate with KatiKati", "section": "items"},
     {"label": "Import from Dock", "section": "items"},
     {"label": "Utility Popups", "section": "items"},
