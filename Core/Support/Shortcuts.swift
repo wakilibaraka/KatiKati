@@ -247,7 +247,7 @@ enum ShortcutAction: String, CaseIterable, Sendable {
 
     var defaultTrigger: ShortcutTrigger {
         switch self {
-        case .launcher: return .chord(.optionShiftSpace)
+        case .launcher: return .doubleTap(.leftCommand)
         case .pinboard: return .chord(.controlOptionSpace)
         case .commandBar: return .chord(.optionSpace)
         case .showCheatSheet: return .off
@@ -477,6 +477,7 @@ enum ShortcutChord: String, CaseIterable, Sendable {
 /// A modifier that fires on a quick double tap, left or right side.
 enum ShortcutTapKey: String, CaseIterable, Sendable {
     case leftCommand, rightCommand, leftControl, rightControl, leftOption, rightOption
+    case leftShift, rightShift
     /// fn / Globe. Arrives only as a `flagsChanged` event, so it rides the same detector as the modifiers.
     case fn
 
@@ -489,6 +490,8 @@ enum ShortcutTapKey: String, CaseIterable, Sendable {
         case .rightControl: return 62
         case .leftOption: return 58
         case .rightOption: return 61
+        case .leftShift: return 56
+        case .rightShift: return 60
         }
     }
 
@@ -497,16 +500,44 @@ enum ShortcutTapKey: String, CaseIterable, Sendable {
         case .leftCommand, .rightCommand: return "⌘"
         case .leftControl, .rightControl: return "⌃"
         case .leftOption, .rightOption: return "⌥"
+        case .leftShift, .rightShift: return "⇧"
         case .fn: return "fn"
         }
     }
 
-    var isRight: Bool { self == .rightCommand || self == .rightControl || self == .rightOption }
+    var isRight: Bool { self == .rightCommand || self == .rightControl || self == .rightOption || self == .rightShift }
 
     init?(keyCode: UInt16) {
         guard let k = Self.allCases.first(where: { $0.keyCode == keyCode }) else { return nil }
         self = k
     }
+}
+
+/// The held qualifier for a single Command tap. An unqualified single Command is never offered.
+enum ShortcutQualifier: String, CaseIterable, Sendable {
+    case option, control, shift
+
+    var glyph: String {
+        switch self {
+        case .option: return "⌥"
+        case .control: return "⌃"
+        case .shift: return "⇧"
+        }
+    }
+
+    static func of(_ key: ShortcutTapKey) -> ShortcutQualifier? {
+        switch key {
+        case .leftOption, .rightOption: return .option
+        case .leftControl, .rightControl: return .control
+        case .leftShift, .rightShift: return .shift
+        default: return nil
+        }
+    }
+}
+
+struct QualifiedShortcutTap: Hashable, Sendable {
+    let key: ShortcutTapKey
+    let qualifier: ShortcutQualifier
 }
 
 /// Phase 9d: any key with at least one of ⌃ ⌥ ⇧ ⌘ (not only Space chords). `modifiers` is a bit set so
@@ -590,6 +621,8 @@ enum ShortcutTrigger: Equatable, Hashable, Sendable {
     case off
     case chord(ShortcutChord)
     case doubleTap(ShortcutTapKey)
+    /// Hold one qualifier and tap Command once. Command must release before the qualifier.
+    case qualifiedTap(ShortcutTapKey, ShortcutQualifier)
     /// Phase 9d: ⌃⌥⇧⌘-style combination on any key.
     case key(ShortcutKey)
     /// Phase 9e: Hyper (Caps Lock → ⌃⌥⇧⌘) + a key. Fired by the Hyperkey service, never by Carbon.
@@ -602,6 +635,7 @@ enum ShortcutTrigger: Equatable, Hashable, Sendable {
         case .off: return "off"
         case .chord(let c): return "chord:\(c.rawValue)"
         case .doubleTap(let k): return "tap:\(k.rawValue)"
+        case .qualifiedTap(let k, let q): return "qualified:\(k.rawValue):\(q.rawValue)"
         case .key(let k): return "key:\(k.modifiers):\(k.keyCode)"
         case .hyper(let code): return "hyper:\(code)"
         case .hold(let k): return "hold:\(k.rawValue)"
@@ -617,6 +651,12 @@ enum ShortcutTrigger: Equatable, Hashable, Sendable {
         if parts[0] == "chord", let c = ShortcutChord(rawValue: parts[1]) { return .chord(c) }
         if parts[0] == "hold", let k = ShortcutTapKey(rawValue: parts[1]) { return .hold(k) }
         if parts[0] == "tap", let k = ShortcutTapKey(rawValue: parts[1]) { return .doubleTap(k) }
+        if parts[0] == "qualified" {
+            let tail = parts[1].split(separator: ":").map(String.init)
+            if tail.count == 2, let k = ShortcutTapKey(rawValue: tail[0]),
+               k == .leftCommand || k == .rightCommand,
+               let q = ShortcutQualifier(rawValue: tail[1]) { return .qualifiedTap(k, q) }
+        }
         if parts[0] == "hyper", let code = UInt16(parts[1]), ShortcutKeyNames.name(for: code) != nil { return .hyper(code) }
         if parts[0] == "key" {
             let nums = parts[1].split(separator: ":").compactMap { UInt16($0) }
@@ -643,7 +683,7 @@ extension ShortcutTrigger {
             if c.usesShift { mods |= ShortcutKey.shift }
             if c.usesCommand { mods |= ShortcutKey.command }
             return ShortcutKey(keyCode: 49, modifiers: mods)
-        case .doubleTap, .hyper, .hold: return ShortcutAction.windowSwitcher.defaultTrigger.switcherKey
+        case .doubleTap, .qualifiedTap, .hyper, .hold: return ShortcutAction.windowSwitcher.defaultTrigger.switcherKey
         }
     }
 }
@@ -665,6 +705,7 @@ extension ShortcutTrigger {
         case .off: return nil
         case .chord(let c): return c.glyphs
         case .doubleTap(let k): return k == .fn ? "fn fn" : "\(k.glyph)\(k.glyph)"
+        case .qualifiedTap(let k, let q): return "\(q.glyph) + \(k.glyph)"
         case .hold(let k): return "hold " + k.glyph
         case .key(let k): return k.glyphs
         case .hyper(let code): return "✦" + (ShortcutKeyNames.name(for: code) ?? "?")
@@ -677,6 +718,14 @@ extension ShortcutTrigger {
         switch self {
         case .off, .doubleTap, .hold:
             return []
+        case .qualifiedTap(_, let qualifier):
+            var mods: KeyModifiers = [.command]
+            switch qualifier {
+            case .option: mods.insert(.option)
+            case .control: mods.insert(.control)
+            case .shift: mods.insert(.shift)
+            }
+            return mods
         case .chord(let chord):
             var mods: KeyModifiers = []
             if chord.usesControl { mods.insert(.control) }
@@ -742,32 +791,78 @@ enum ShortcutValidator {
 
 /// Recognises a quick double tap of one modifier key: both taps short, nothing else pressed in between.
 /// Pure so the timing rules are tested; the Platform layer feeds it `flagsChanged` / `keyDown` events.
+enum ModifierTapMatch: Equatable, Sendable {
+    case none
+    case doubleTap(ShortcutTapKey)
+    case qualifiedTap(ShortcutTapKey, ShortcutQualifier)
+}
+
 struct ModifierDoubleTapDetector {
     var window: TimeInterval = 0.35
     var maxHold: TimeInterval = 0.30
+    private static let commandKeys: Set<ShortcutTapKey> = [.leftCommand, .rightCommand]
     private var downKey: ShortcutTapKey?
     private var downTime: TimeInterval = 0
     private var lastTapEnd: [ShortcutTapKey: TimeInterval] = [:]
+    private var heldKeys: Set<ShortcutTapKey> = []
+    private var qualifiedCandidate: (key: ShortcutTapKey, qualifier: ShortcutQualifier)?
+    private var nonModifierKeyHeld = false
 
     /// A modifier changed. `isDown` is its new state. Returns the key once its second tap completes.
     mutating func modifierChanged(keyCode: UInt16, isDown: Bool, time: TimeInterval) -> ShortcutTapKey? {
-        guard let key = ShortcutTapKey(keyCode: keyCode) else { reset(); return nil }
-        if isDown {
-            if downKey != nil { reset() }
-            downKey = key
-            downTime = time
-            return nil
-        }
-        guard downKey == key else { reset(); return nil }
-        downKey = nil
-        guard time - downTime <= maxHold else { lastTapEnd[key] = nil; return nil }
-        if let prev = lastTapEnd[key], time - prev <= window {
-            lastTapEnd[key] = nil
-            return key
-        }
-        lastTapEnd[key] = time
+        if case let .doubleTap(key) = processModifier(keyCode: keyCode, isDown: isDown, time: time) { return key }
         return nil
     }
+
+    /// Ordered flags/key stream entry: classifies a clean modifier tap as double-tap or qualified tap.
+    mutating func processModifier(keyCode: UInt16, isDown: Bool, time: TimeInterval) -> ModifierTapMatch {
+        guard let key = ShortcutTapKey(keyCode: keyCode) else { reset(); return .none }
+        if isDown { heldKeys.insert(key) } else { heldKeys.remove(key) }
+        guard !nonModifierKeyHeld else { clearCandidates(); return .none }
+        if isDown {
+            let others = heldKeys.subtracting([key])
+            if others.isEmpty {
+                downKey = key
+                downTime = time
+                qualifiedCandidate = nil
+            } else if Self.commandKeys.contains(key), others.count == 1,
+                      let other = others.first, let qualifier = ShortcutQualifier.of(other) {
+                downKey = key
+                downTime = time
+                qualifiedCandidate = (key, qualifier)
+                lastTapEnd.removeAll()
+            } else {
+                clearCandidates()
+            }
+            return .none
+        }
+        guard downKey == key else { clearCandidates(); return .none }
+        downKey = nil
+        let clean = time - downTime <= maxHold
+        if let candidate = qualifiedCandidate {
+            qualifiedCandidate = nil
+            guard clean, candidate.key == key,
+                  heldKeys.contains(where: { ShortcutQualifier.of($0) == candidate.qualifier }) else {
+                return .none
+            }
+            return .qualifiedTap(key, candidate.qualifier)
+        }
+        guard clean else { lastTapEnd[key] = nil; return .none }
+        if let prev = lastTapEnd[key], time - prev <= window {
+            lastTapEnd[key] = nil
+            return .doubleTap(key)
+        }
+        lastTapEnd[key] = time
+        return .none
+    }
+
+    /// An ordinary key press cancels any gesture, including one where the key was already down.
+    mutating func keyDown() {
+        nonModifierKeyHeld = true
+        clearCandidates()
+    }
+
+    mutating func keyUp() { nonModifierKeyHeld = false }
 
     /// Any pointer press or drag breaks the sequence (slice MD-5). `⌘`+click and `⌘`+drag are chords,
     /// not taps: without this the release ending a drag could pair with the next tap and fire.
@@ -786,8 +881,14 @@ struct ModifierDoubleTapDetector {
 
     /// Any non-modifier key (or a modifier combination) breaks the sequence.
     mutating func reset() {
+        clearCandidates()
+        heldKeys.removeAll()
+    }
+
+    private mutating func clearCandidates() {
         downKey = nil
         lastTapEnd.removeAll()
+        qualifiedCandidate = nil
     }
 }
 
@@ -1080,6 +1181,8 @@ struct MiniKeyboardState: Equatable, Sendable {
             return MiniKeyboardState(litModifiers: ["✦"], mainKey: ShortcutKeyNames.name(for: code), pulses: false)
         case .doubleTap(let tap):
             return MiniKeyboardState(litModifiers: [], mainKey: tap.glyph, pulses: true)
+        case .qualifiedTap(let tap, let qualifier):
+            return MiniKeyboardState(litModifiers: [qualifier.glyph], mainKey: tap.glyph, pulses: false)
         case .hold(let tap):
             return MiniKeyboardState(litModifiers: [], mainKey: tap.glyph, pulses: true)
         }

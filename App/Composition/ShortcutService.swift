@@ -11,7 +11,9 @@ final class ShortcutService {
     var onAction: (ShortcutAction) -> Void = { _ in }
     private var hotKeys: [ShortcutAction: GlobalHotKeyMonitor] = [:]
     private var tapActions: [ShortcutTapKey: [ShortcutAction]] = [:]
+    private var qualifiedActions: [QualifiedShortcutTap: [ShortcutAction]] = [:]
     private var holdActions: [ShortcutTapKey: [ShortcutAction]] = [:]
+    private static let bindingsMonitorMask: NSEvent.EventTypeMask = [.flagsChanged, .keyDown, .keyUp]
     private var holdTimer: Timer?
     private var activeHoldKey: ShortcutTapKey?
     private var policy = ShortcutMonitorPolicy()
@@ -32,6 +34,7 @@ final class ShortcutService {
         hotKeys = [:]
         removeEventMonitors()
         tapActions = [:]
+        qualifiedActions = [:]
         holdActions = [:]
         cancelHold()
         policy.detector.reset()
@@ -46,6 +49,8 @@ final class ShortcutService {
                 }
             case .doubleTap(let key):
                 tapActions[key, default: []].append(action)
+            case .qualifiedTap(let key, let qualifier):
+                qualifiedActions[QualifiedShortcutTap(key: key, qualifier: qualifier), default: []].append(action)
             case .key(let key):
                 let monitor = GlobalHotKeyMonitor(shortcut: Self.shortcut(for: action, key: key)) { [weak self] in self?.onAction(action) }
                 if monitor.start() == .registered { hotKeys[action] = monitor } else {
@@ -72,10 +77,10 @@ final class ShortcutService {
             }
         }
         ShortcutRegistrationState.shared.failures = failed
-        policy.hasBindings = !tapActions.isEmpty || !holdActions.isEmpty
+        policy.hasBindings = !tapActions.isEmpty || !qualifiedActions.isEmpty || !holdActions.isEmpty
         if policy.hasBindings {
             installMenuObservers()
-            if policy.wantsFlagsMonitor { flagsMonitors = installMonitorPair(matching: [.flagsChanged]) }
+            if policy.wantsFlagsMonitor { flagsMonitors = installMonitorPair(matching: Self.bindingsMonitorMask) }
         }
     }
 
@@ -110,13 +115,17 @@ final class ShortcutService {
                                     signature: 0x5467_4567, id: action.hotKeyID)
     }
 
+    /// Both monitors call back on the main thread. Handle the event inline so a keyDown cannot be
+    /// reordered behind the flagsChanged that opened the tap window.
     private func installMonitorPair(matching mask: NSEvent.EventTypeMask) -> (Any?, Any?) {
         let global = NSEvent.addGlobalMonitorForEvents(matching: mask) { [weak self] event in
             let kind = event.type, code = event.keyCode, flags = event.modifierFlags, time = event.timestamp
-            Task { @MainActor in self?.handle(kind: kind, keyCode: code, flags: flags, time: time) }
+            MainActor.assumeIsolated { self?.handle(kind: kind, keyCode: code, flags: flags, time: time) }
         }
         let local = NSEvent.addLocalMonitorForEvents(matching: mask) { [weak self] event in
-            self?.handle(kind: event.type, keyCode: event.keyCode, flags: event.modifierFlags, time: event.timestamp)
+            MainActor.assumeIsolated {
+                self?.handle(kind: event.type, keyCode: event.keyCode, flags: event.modifierFlags, time: event.timestamp)
+            }
             return event
         }
         return (global, local)
@@ -138,12 +147,12 @@ final class ShortcutService {
         guard menuObservers.isEmpty else { return }
         menuObservers = [(NSMenu.didBeginTrackingNotification, true), (NSMenu.didEndTrackingNotification, false)].map { name, tracking in
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                Task { @MainActor in
+                MainActor.assumeIsolated {
                     guard let self else { return }
                     self.policy.isMenuTracking = tracking
                     if tracking { self.policy.detector.reset(); self.cancelHold(); self.removeEventMonitors() }
                     else if self.policy.wantsFlagsMonitor, self.flagsMonitors.global == nil {
-                        self.flagsMonitors = self.installMonitorPair(matching: [.flagsChanged])
+                        self.flagsMonitors = self.installMonitorPair(matching: Self.bindingsMonitorMask)
                     }
                 }
             }
@@ -155,11 +164,11 @@ final class ShortcutService {
         policy.isHolding = holdTimer != nil || activeHoldKey != nil
         guard let window = policy.cancelWindow(at: time) else { removeMonitorPair(&cancelMonitors); return }
         if cancelMonitors.global == nil {
-            cancelMonitors = installMonitorPair(matching: [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged])
+            cancelMonitors = installMonitorPair(matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .leftMouseDragged, .rightMouseDragged, .otherMouseDragged])
         }
         guard window.isFinite else { return }
         let work = DispatchWorkItem { [weak self] in
-            Task { @MainActor [weak self] in
+            MainActor.assumeIsolated {
                 guard let self else { return }
                 self.cancelDisarmWork = nil; self.policy.detector.reset(); self.removeMonitorPair(&self.cancelMonitors)
             }
@@ -171,24 +180,42 @@ final class ShortcutService {
     private func handle(kind: NSEvent.EventType, keyCode: UInt16, flags: NSEvent.ModifierFlags, time: TimeInterval) {
         defer { syncCancelMonitors(at: time) }
         guard policy.wantsFlagsMonitor else { return }
-        guard kind == .flagsChanged else { policy.detector.pointerActivity(); cancelHold(); return }
+        switch kind {
+        case .keyDown:
+            policy.detector.keyDown()
+            cancelHold()
+            return
+        case .keyUp:
+            policy.detector.keyUp()
+            return
+        case .flagsChanged:
+            break
+        default:
+            policy.detector.pointerActivity()
+            cancelHold()
+            return
+        }
         guard let key = ShortcutTapKey(keyCode: keyCode) else { policy.detector.reset(); cancelHold(); return }
         let family: NSEvent.ModifierFlags = {
             switch key {
             case .leftCommand, .rightCommand: return .command
             case .leftControl, .rightControl: return .control
             case .leftOption, .rightOption: return .option
+            case .leftShift, .rightShift: return .shift
             case .fn: return .function
             }
         }()
         let active = flags.intersection([.command, .control, .option, .shift, .function])
         let isDown = active.contains(family)
-        // A chord such as ⌘⇧ is neither a tap nor a hold.
-        if isDown, active != family { policy.detector.reset(); cancelHold(); return }
-        if isDown, holdActions[key] != nil { startHold(key) } else { cancelHold() }
-        guard let fired = policy.detector.modifierChanged(keyCode: keyCode, isDown: isDown, time: time),
-              let actions = tapActions[fired] else { return }
-        actions.forEach(onAction)
+        if isDown, active == family, holdActions[key] != nil { startHold(key) } else { cancelHold() }
+        switch policy.detector.processModifier(keyCode: keyCode, isDown: isDown, time: time) {
+        case .none:
+            break
+        case .doubleTap(let fired):
+            tapActions[fired]?.forEach(onAction)
+        case .qualifiedTap(let fired, let qualifier):
+            qualifiedActions[QualifiedShortcutTap(key: fired, qualifier: qualifier)]?.forEach(onAction)
+        }
     }
 
     private func startHold(_ key: ShortcutTapKey) {

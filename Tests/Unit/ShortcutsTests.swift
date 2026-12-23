@@ -135,6 +135,74 @@ final class ShortcutsTests: XCTestCase {
         XCTAssertNil(tap(&d, 55, at: 0, hold: 0.4), "holding ⌘ is a hold, not a tap")
         XCTAssertNil(tap(&d, 55, at: 0.5))
     }
+
+    // MARK: MOD-3 · ordered key cancellation and qualified single tap
+
+    func testFastCommandCopyPasteAndTabCancelTheTapWindow() {
+        for key in [UInt16(8), 9, 48] {
+            var d = ModifierDoubleTapDetector()
+            XCTAssertNil(tap(&d, 55, at: 0))
+            _ = d.processModifier(keyCode: 55, isDown: true, time: 0.10)
+            d.keyDown()
+            XCTAssertEqual(d.processModifier(keyCode: 55, isDown: false, time: 0.14), .none)
+            d.keyUp()
+
+            var held = ModifierDoubleTapDetector()
+            held.keyDown()
+            _ = held.processModifier(keyCode: 55, isDown: true, time: 1.0)
+            XCTAssertEqual(held.processModifier(keyCode: 55, isDown: false, time: 1.04), .none)
+            held.keyUp()
+            XCTAssertNil(tap(&d, 55, at: 0.20), "key \(key) also cleared the earlier first tap")
+            XCTAssertEqual(tap(&d, 55, at: 0.30), .leftCommand, "a clean pair after the break still fires")
+        }
+    }
+
+    func testQualifiedSingleTapFiresOnlyOnCleanCommandRelease() {
+        var d = ModifierDoubleTapDetector()
+        XCTAssertEqual(d.processModifier(keyCode: 58, isDown: true, time: 0), .none)
+        XCTAssertEqual(d.processModifier(keyCode: 55, isDown: true, time: 0.05), .none)
+        XCTAssertEqual(d.processModifier(keyCode: 55, isDown: false, time: 0.09), .qualifiedTap(.leftCommand, .option))
+        XCTAssertEqual(d.processModifier(keyCode: 58, isDown: false, time: 0.12), .none)
+
+        var cancelled = ModifierDoubleTapDetector()
+        _ = cancelled.processModifier(keyCode: 58, isDown: true, time: 0)
+        _ = cancelled.processModifier(keyCode: 55, isDown: true, time: 0.05)
+        cancelled.keyDown()
+        XCTAssertEqual(cancelled.processModifier(keyCode: 55, isDown: false, time: 0.09), .none)
+        cancelled.keyUp()
+
+        var earlyRelease = ModifierDoubleTapDetector()
+        _ = earlyRelease.processModifier(keyCode: 58, isDown: true, time: 0)
+        _ = earlyRelease.processModifier(keyCode: 55, isDown: true, time: 0.05)
+        XCTAssertEqual(earlyRelease.processModifier(keyCode: 58, isDown: false, time: 0.07), .none)
+        XCTAssertEqual(earlyRelease.processModifier(keyCode: 55, isDown: false, time: 0.09), .none)
+
+        var mixed = ModifierDoubleTapDetector()
+        _ = mixed.processModifier(keyCode: 55, isDown: true, time: 0)
+        _ = mixed.processModifier(keyCode: 54, isDown: true, time: 0.05)
+        XCTAssertEqual(mixed.processModifier(keyCode: 54, isDown: false, time: 0.09), .none)
+    }
+
+    func testDoubleTapRejectsMixedCommandSides() {
+        var d = ModifierDoubleTapDetector()
+        XCTAssertNil(tap(&d, 55, at: 0))
+        XCTAssertNil(tap(&d, 54, at: 0.15), "left then right Command is not one gesture")
+    }
+
+    func testQualifiedTapEncodingAndLauncherDefault() {
+        for key in [ShortcutTapKey.leftCommand, .rightCommand] {
+            for qualifier in ShortcutQualifier.allCases {
+                let trigger = ShortcutTrigger.qualifiedTap(key, qualifier)
+                XCTAssertEqual(ShortcutTrigger.parse(trigger.serialized), trigger)
+            }
+        }
+        XCTAssertEqual(ShortcutTrigger.qualifiedTap(.leftCommand, .option).displayGlyphs, "⌥ + ⌘")
+        XCTAssertNil(ShortcutTrigger.parse("qualified:leftControl:option"), "only Command taps qualify")
+        XCTAssertNil(ShortcutTrigger.parse("qualified:leftCommand:command"))
+        XCTAssertEqual(ShortcutAction.launcher.defaultTrigger, .doubleTap(.leftCommand))
+        XCTAssertEqual(ShortcutConflicts.duplicated([.launcher: .qualifiedTap(.leftCommand, .option),
+                                                      .weather: .qualifiedTap(.leftCommand, .option)]), [.launcher, .weather])
+    }
 }
 
 // MARK: - Phase 9d / 9e
@@ -235,6 +303,20 @@ final class ShortcutOverhaulTests: XCTestCase {
         XCTAssertEqual(ShortcutValidator.check(.key(ShortcutKey(keyCode: 0, modifiers: 0)), for: .weather, among: [:]),
                        .reject("Add a modifier (⌃ ⌥ ⇧ ⌘) to a plain key."))
         XCTAssertEqual(ShortcutValidator.check(.key(ShortcutKey(keyCode: 122, modifiers: 0)), for: .weather, among: [:]), .ok)
+    }
+
+    @MainActor
+    func testLauncherShortcutPreferencePersistsAcrossStoreReloads() {
+        let suite = "katikati.launcher.tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = AppSettingsStore(defaults: defaults)
+        XCTAssertEqual(store.shortcutBindings[.launcher], .doubleTap(.leftCommand), "fresh installs use left ⌘ double-tap")
+        store.setShortcut(.launcher, .qualifiedTap(.rightCommand, .control))
+        XCTAssertEqual(defaults.string(forKey: "com.katikati.shortcut.launcher"), "qualified:rightCommand:control")
+        XCTAssertEqual(AppSettingsStore(defaults: defaults).shortcutBindings[.launcher], .qualifiedTap(.rightCommand, .control))
+        store.setShortcut(.launcher, .chord(.optionShiftSpace))
+        XCTAssertEqual(AppSettingsStore(defaults: defaults).shortcutBindings[.launcher], .chord(.optionShiftSpace))
     }
 
     func testDrawerHasItsOwnIdAndDefault() {

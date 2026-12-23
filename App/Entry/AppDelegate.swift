@@ -1557,7 +1557,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             onSetLauncherDoubleTap: { [weak self] (on: Bool) in
                 self?.settingsStore.setShortcut(
                     .launcher,
-                    on ? .doubleTap(.leftCommand) : ShortcutAction.launcher.defaultTrigger)
+                    on ? .doubleTap(.leftCommand) : .chord(.optionShiftSpace))
             },
             clipboardToastEnabled: ClipboardToastDefaults.isEnabled(),
             onSetClipboardToast: { on in UserDefaults.standard.set(on, forKey: ClipboardMonitor.notchToastKey) },

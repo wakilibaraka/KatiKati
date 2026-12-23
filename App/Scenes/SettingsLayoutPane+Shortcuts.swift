@@ -1669,6 +1669,13 @@ struct ShortcutActionControls: View {
                     (Text("Double-tap") + Text(verbatim: key == .fn ? " fn" : " \(key.glyph) (\(key.isRight ? "R" : "L"))")).tag(ShortcutTrigger.doubleTap(key))
                 }
                 Divider()
+                ForEach([ShortcutTapKey.leftCommand, .rightCommand], id: \.self) { key in
+                    ForEach(ShortcutQualifier.allCases, id: \.self) { qualifier in
+                        (Text("Single-tap") + Text(verbatim: " \(qualifier.glyph) + \(key.glyph) (\(key.isRight ? "R" : "L"))"))
+                            .tag(ShortcutTrigger.qualifiedTap(key, qualifier))
+                    }
+                }
+                Divider()
                 ForEach(ShortcutTapKey.allCases, id: \.self) { key in
                     (Text("Hold") + Text(verbatim: key == .fn ? " fn" : " \(key.glyph) (\(key.isRight ? "R" : "L"))")).tag(ShortcutTrigger.hold(key))
                 }
