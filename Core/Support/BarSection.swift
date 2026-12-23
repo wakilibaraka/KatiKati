@@ -763,6 +763,23 @@ struct DockSlotCluster: Equatable, Sendable, Identifiable {
     var id: Int { index }
 }
 
+/// A rendered group of adjacent utility tiles or one independently positioned dock item.
+enum DockRenderBlock: Equatable {
+    case section(BarSection)
+    case shelf
+    case drawer
+    case backgroundApps
+    case utilities([DockUtilityKind])
+
+    var geometrySections: [BarSection] {
+        switch self {
+        case .section(let section): return [section]
+        case .shelf, .drawer, .backgroundApps: return [.dictionary]
+        case .utilities(let kinds): return Array(repeating: .dictionary, count: kinds.count)
+        }
+    }
+}
+
 /// Pure, total, non-throwing repair and derivation.
 enum DockModularityValidator {
     /// Duplicates collapse (first occurrence wins), the capsule wins over a strip copy, an
@@ -871,6 +888,57 @@ enum DockModularityValidator {
             result.insert(extra, at: at)
         }
         return result
+    }
+
+    static func renderIslands(for layout: DockSlotLayout, mode: BarLayoutMode,
+                              legacyOrder: [BarSection]) -> [[DockRenderBlock]] {
+        var blocks: [DockRenderBlock] = []
+        for item in layout.visibleItems {
+            switch item {
+            case .shelf: blocks.append(.shelf)
+            case .drawer: blocks.append(.drawer)
+            case .backgroundApps: blocks.append(.backgroundApps)
+            case .controlCenter: blocks.append(.section(.widgets))
+            default:
+                if let kind = item.utilityKind {
+                    if layout.groupAdjacentUtilities, case .utilities(let previous) = blocks.last {
+                        blocks[blocks.count - 1] = .utilities(previous + [kind])
+                    } else {
+                        blocks.append(.utilities([kind]))
+                    }
+                } else if let section = item.section {
+                    blocks.append(.section(section))
+                }
+            }
+        }
+
+        let slotBacked = Set(DockSlotItem.allCases.compactMap(\.section))
+        for (index, section) in legacyOrder.enumerated() where !slotBacked.contains(section) && !section.isRetired {
+            if section == .widgets && layout.orderedItems.contains(.controlCenter) { continue }
+            let anchor = legacyOrder[..<index].reversed().lazy.compactMap { previous in
+                blocks.lastIndex(of: .section(previous))
+            }.first
+            blocks.insert(.section(section), at: anchor.map { $0 + 1 } ?? blocks.count)
+        }
+
+        guard mode.isSplit, let apps = blocks.firstIndex(of: .section(.apps)) else { return [blocks] }
+        let leading = Array(blocks[..<apps])
+        let trailing = Array(blocks.dropFirst(apps + 1))
+        let music = trailing.firstIndex(of: .section(.media))
+        let appsBlock: [DockRenderBlock] = [.section(.apps)]
+        let before = mode == .split5 ? leading.map { [$0] } : [leading]
+        guard let music,
+              trailing[..<music].allSatisfy({ $0 == .drawer }) else {
+            return (before + [appsBlock] + (mode == .split5 ? trailing.map { [$0] } : [trailing]))
+                .filter { !$0.isEmpty }
+        }
+        let throughMusic = Array(trailing[...music])
+        let afterMusic = Array(trailing.dropFirst(music + 1))
+        if mode == .split4 {
+            return (before + [appsBlock + trailing[..<music], [.section(.media)], afterMusic]).filter { !$0.isEmpty }
+        }
+        return (before + [appsBlock + throughMusic] + (mode == .split5 ? afterMusic.map { [$0] } : [afterMusic]))
+            .filter { !$0.isEmpty }
     }
 
     static func insertionIndex(for item: DockSlotItem, in items: [DockSlotEntry]) -> Int {

@@ -748,6 +748,26 @@ final class ModularDockCoreTests: XCTestCase {
         XCTAssertEqual(DockModularityValidator.validate(hiddenApps), repaired)
     }
 
+    func testOrderedRenderPreservesAppAndUtilityMovesAcrossAllModes() {
+        let items: [DockSlotItem] = [.screenshots, .shelf, .apps, .drawer, .music, .clipboard, .terminal]
+        let required = items.map { DockSlotEntry(item: $0, isHidden: false) }
+        let expected: [DockRenderBlock] = [
+            .utilities([.screenshots]), .shelf, .section(.apps), .drawer,
+            .section(.media), .utilities([.clipboard, .terminal]),
+        ]
+        for mode in BarLayoutMode.allCases {
+            let layout = DockSlotLayout(items: required)
+            let islands = DockModularityValidator.renderIslands(for: layout, mode: mode, legacyOrder: [])
+            XCTAssertEqual(islands.flatMap { $0 }, expected)
+            XCTAssertEqual(islands.filter { $0.contains(.section(.apps)) }.count, 1)
+        }
+        let ungrouped = DockSlotLayout(items: required, groupAdjacentUtilities: false)
+        XCTAssertEqual(
+            DockModularityValidator.renderIslands(for: ungrouped, mode: .windows, legacyOrder: [])[0].suffix(2),
+            [.utilities([.clipboard]), .utilities([.terminal])]
+        )
+    }
+
     func testDuplicateItemsCollapseKeepingTheFirstOccurrence() {
         let entries = [
             DockSlotEntry(item: .weather, isHidden: false),
