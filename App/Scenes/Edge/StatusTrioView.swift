@@ -485,6 +485,9 @@ struct ControlCenterView: View {
     @State private var dragging: ControlCenterTileID?
     /// The layout the last drop produced, so the cards move now instead of on the next open.
     @State private var editedLayout: ControlCenterLayoutSpec?
+    /// Heights of every packed row except the independent grid row. The grid takes the leftover
+    /// height on a tall panel; a Short display scrolls the whole panel instead of clipping.
+    @State private var fixedRowsHeight: CGFloat = 0
 
     var onSettings: () -> Void = {}
     var onLauncher: () -> Void = {}
@@ -530,19 +533,29 @@ struct ControlCenterView: View {
     private var quickActions: [QuickToggleID] { order.filter { !connectivity.contains($0) } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Metrics.sectionGap) {
-            ForEach(Array(packedSections.enumerated()), id: \.offset) { _, row in
-                HStack(alignment: .top, spacing: Metrics.sectionGap) {
-                    ForEach(row.tiles, id: \.id) { tile in
-                        packedTile(tile).frame(maxWidth: .infinity)
+        GeometryReader { proxy in
+            let rows = packedSections
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: Metrics.sectionGap) {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                        HStack(alignment: .top, spacing: Metrics.sectionGap) {
+                            ForEach(row.tiles, id: \.id) { tile in
+                                packedTile(tile, panelHeight: proxy.size.height, rowCount: rows.count)
+                                    .frame(maxWidth: .infinity)
+                            }
+                        }
+                        .background(rowHeightReader(containsGrid: row.tiles.contains { $0.id == .section(.quickSettings) }))
                     }
                 }
+                .padding(Metrics.padding)
+                .frame(maxWidth: .infinity, alignment: .top)
             }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(width: proxy.size.width, height: proxy.size.height)
         }
-        .padding(Metrics.padding)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(plateWash)
         .overlay(plateRim)
+        .onPreferenceChange(ControlCenterFixedHeightKey.self) { fixedRowsHeight = $0 }
         .onAppear { engine.refresh(); status.acquire() }
         .onDisappear { status.release() }
         .task {
@@ -560,29 +573,19 @@ struct ControlCenterView: View {
 
     // MARK: - Preset layout
 
-    private var storedPreset: ControlCenterPreset {
-        ControlCenterPreset.parse(UserDefaults.standard.string(forKey: ControlCenterPreset.storageKey))
-    }
-
     /// A Custom layout only wins when it decodes; otherwise the preset renders, so a truncated
     /// preferences value can never empty the panel.
     private var layoutSpec: ControlCenterLayoutSpec {
-        let preset = storedPreset
         // An edit made in this open wins over what was read at open, so the drop is visible at once.
         if let editedLayout { return editedLayout }
-        if preset == .custom,
-           let stored = ControlCenterLayoutCodec.decode(UserDefaults.standard.string(forKey: ControlCenterLayoutCodec.storageKey)),
-           stored.preset == .custom {
-            return stored
-        }
-        return .preset(preset == .custom ? .classic : preset)
+        return ControlCenterLayoutCodec.load()
     }
 
     /// `CC-4`: a card is a drag source only in edit mode, so a normal click never starts a drag.
     @ViewBuilder
-    private func packedTile(_ tile: ControlCenterTileSpec) -> some View {
+    private func packedTile(_ tile: ControlCenterTileSpec, panelHeight: CGFloat, rowCount: Int) -> some View {
         if editing {
-            sectionView(tile.id)
+            sectionView(tile.id, panelHeight: panelHeight, rowCount: rowCount)
                 .opacity(dragging == tile.id ? 0.4 : 1)
                 .onDrag {
                     dragging = tile.id
@@ -591,7 +594,17 @@ struct ControlCenterView: View {
                 .onDrop(of: [.utf8PlainText], delegate: ControlCenterDropDelegate(
                     target: tile.id, dragging: $dragging, move: performMove))
         } else {
-            sectionView(tile.id)
+            sectionView(tile.id, panelHeight: panelHeight, rowCount: rowCount)
+        }
+    }
+
+    /// Only fixed rows report their height; the grid row is the flexible remainder.
+    @ViewBuilder
+    private func rowHeightReader(containsGrid: Bool) -> some View {
+        if !containsGrid {
+            GeometryReader { proxy in
+                Color.clear.preference(key: ControlCenterFixedHeightKey.self, value: proxy.size.height)
+            }
         }
     }
 
@@ -612,7 +625,10 @@ struct ControlCenterView: View {
     private var packedSections: [ControlCenterPackedRow] {
         let columns = ControlCenterPacker.columns(width: panelWidth)
         let tiles = layoutSpec.tiles.map { tile -> ControlCenterTileSpec in
-            tile.size == .standard
+            if tile.id == .section(.quickSettings) {
+                return ControlCenterTileSpec(id: tile.id, size: .hero)
+            }
+            return tile.size == .standard
                 ? ControlCenterTileSpec(id: tile.id, size: .wide)
                 : ControlCenterTileSpec(id: tile.id, size: .hero)
         }
@@ -640,7 +656,7 @@ struct ControlCenterView: View {
     }
 
     @ViewBuilder
-    private func sectionView(_ id: ControlCenterTileID) -> some View {
+    private func sectionView(_ id: ControlCenterTileID, panelHeight: CGFloat, rowCount: Int) -> some View {
         switch id {
         case .section(let section):
             switch section {
@@ -653,14 +669,9 @@ struct ControlCenterView: View {
                     ForEach(connectivity, id: \.self) { id in connectivityCard(id) }
                 }
             case .nowPlaying:
-                // The switch grid rides with now-playing, so Classic keeps its pre-preset order
-                // (now-playing, grid, network) and the grid survives dedupe hiding the card.
-                VStack(alignment: .leading, spacing: Metrics.sectionGap) {
-                    if !hidesNowPlaying { nowPlayingCard }
-                    switchGrid
-                }
+                if !hidesNowPlaying { nowPlayingCard }
             case .quickSettings:
-                EmptyView()
+                switchGrid(panelHeight: panelHeight, rowCount: rowCount)
             case .network:
                 if widgetTiles.contains(.network) { card(padding: 9, label: Text("Network")) { ControlCenterNetworkRow() } }
             case .sliders:
@@ -670,8 +681,8 @@ struct ControlCenterView: View {
             case .account:
                 card(padding: 8, label: Text("Manage accounts")) { ControlCenterAccountRow() }
             }
-        case .toggle:
-            EmptyView()
+        case .toggle(let toggle):
+            cell(toggle)
         }
     }
 
@@ -1126,28 +1137,28 @@ struct ControlCenterView: View {
 
     // MARK: - Switch grid
 
-    /// The grid is the panel's spring: it takes whatever height the fixed sections leave (the panel
-    /// fills the space between the menu bar and the dock) and its rows sit centred in it. When that
-    /// height cannot hold four rows at four per row, the grid goes five per row instead — that is the
-    /// 4→5 step, measured here rather than guessed from the screen size.
-    private var switchGrid: some View {
-        GeometryReader { proxy in
-            let rowsFit = max(1, Int(proxy.size.height / Metrics.gridPitch))
+    /// The grid is the panel's spring: it takes whatever height the fixed sections leave on a tall
+    /// panel and its rows sit centred in it. When that height cannot hold four rows at four per
+    /// row, it goes five per row instead; if the panel is still too short, the ScrollView scrolls.
+    @ViewBuilder
+    private func switchGrid(panelHeight: CGFloat, rowCount: Int) -> some View {
+        if !quickActions.isEmpty {
+            let gaps = CGFloat(max(0, rowCount - 1)) * Metrics.sectionGap
+            let leftover = panelHeight - Metrics.padding * 2 - gaps - fixedRowsHeight
+            let rowsFit = max(1, Int(max(0, leftover) / Metrics.gridPitch))
             let columns = ControlCenterGrid.columns(count: quickActions.count, rowsFit: rowsFit)
+            let gridRows = ControlCenterGrid.rows(count: quickActions.count, columns: columns)
+            let needed = CGFloat(gridRows) * Metrics.gridPitch
+            let height = max(needed, leftover)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: columns),
                       alignment: .center,
                       spacing: Metrics.gridGap) {
                 ForEach(quickActions, id: \.self) { id in cell(id) }
             }
-            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
+            .frame(maxWidth: .infinity)
+            .frame(height: max(0, height), alignment: .center)
+            .animation(.easeOut(duration: 0.18), value: quickActions.count)
         }
-        .frame(minHeight: gridMinHeight, maxHeight: .infinity)
-        .animation(.easeOut(duration: 0.18), value: quickActions.count)
-    }
-
-    /// Never collapse to nothing on a short screen: the grid keeps the height four rows need.
-    private var gridMinHeight: CGFloat {
-        CGFloat(ControlCenterGrid.rows(count: quickActions.count, columns: ControlCenterGrid.baseColumns)) * Metrics.gridPitch
     }
 
     /// The grid's 18 pt mark, with the rune where a symbol does not exist.
@@ -1491,6 +1502,13 @@ private struct ControlCenterAccountRow: View {
 }
 
 // MARK: - Control Centre cards: VoiceOver grouping and edit-mode drag
+
+/// Sum of the fixed packed-row heights. The grid row is excluded, so the grid can take the
+/// leftover panel height without creating a layout loop.
+private struct ControlCenterFixedHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat { 0 }
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value += nextValue() }
+}
 
 /// `CC-4`/VoiceOver: a card is one named group whose controls stay individually reachable. The label
 /// is optional so a card without a name is still a group, just an unnamed one.
