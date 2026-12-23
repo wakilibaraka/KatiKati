@@ -74,7 +74,7 @@ final class StripPlacementTests: XCTestCase {
         // of those 40 pt tiles.
         let cluster = BarSection.utilities.railTileLength(barHeight: 54)
         XCTAssertEqual(cluster, BarSection.utilitiesRailLength(visibleCount: 5),
-                       "the fresh cluster is five visible slots (drawer folded into launcher)")
+                       "the compatibility section keeps its five-tile default")
         XCTAssertLessThanOrEqual(cluster, 54 * 4, "five 40 pt tiles fit a rail's usable run")
     }
 

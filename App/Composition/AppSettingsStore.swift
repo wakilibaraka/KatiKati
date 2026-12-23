@@ -424,6 +424,7 @@ final class AppSettingsStore: ObservableObject {
             delayKey: Keys.edgeAutoHideDelay
         )
         Self.forceNewLayoutDefaults(defaults: defaults)
+        // Leave these keys unregistered so absent values cannot override the modular preset.
         let explicitLegacySlotOverrides: [(DockSlotItem, Bool)] = [
             (.shelf, Keys.showShelf),
             (.trash, Keys.showTrash),
@@ -442,10 +443,6 @@ final class AppSettingsStore: ObservableObject {
         defaults.register(defaults: [
             Keys.launchAtLogin: false,
             Keys.drawerPlacement: DrawerPlacement.right.rawValue,
-            Keys.showShelf: true,
-            Keys.showTrash: true,
-            Keys.showDrawer: false,
-            Keys.showBackgroundApps: true,
             Keys.showDictionaryChip: true,
             Keys.showTerminalChip: true,
             Keys.controlCentreTrailing: true,
@@ -536,12 +533,12 @@ final class AppSettingsStore: ObservableObject {
 
         launchAtLogin = defaults.bool(forKey: Keys.launchAtLogin)
         drawerPlacement = DrawerPlacement(rawValue: defaults.string(forKey: Keys.drawerPlacement) ?? "") ?? .right
-        showShelf = defaults.bool(forKey: Keys.showShelf)
+        showShelf = defaults.object(forKey: Keys.showShelf) as? Bool ?? true
         nowPlayingTheme = NowPlayingTheme(rawValue: defaults.string(forKey: Keys.nowPlayingTheme) ?? "") ?? .auto
         nowPlayingTapPreset = NowPlayingTapPreset(rawValue: defaults.string(forKey: Keys.nowPlayingTapAction) ?? "") ?? .default
-        showTrash = defaults.bool(forKey: Keys.showTrash)
+        showTrash = defaults.object(forKey: Keys.showTrash) as? Bool ?? true
         showDrawer = defaults.bool(forKey: Keys.showDrawer)
-        showBackgroundApps = defaults.bool(forKey: Keys.showBackgroundApps)
+        showBackgroundApps = defaults.object(forKey: Keys.showBackgroundApps) as? Bool ?? true
         controlCentreTrailing = defaults.bool(forKey: Keys.controlCentreTrailing)
         dockIslandEnabled = defaults.bool(forKey: Keys.dockIslandEnabled)
         notchIslandEnabled = defaults.bool(forKey: Keys.notchIslandEnabled)
@@ -705,8 +702,8 @@ final class AppSettingsStore: ObservableObject {
                 let showDict = defaults.bool(forKey: Keys.showDictionaryChip)
                 let showTerm = defaults.bool(forKey: Keys.showTerminalChip)
                 dockUtilities = DockUtilitiesConfig()
-                    .setting(.drawer, visible: defaults.bool(forKey: Keys.showDrawer))
-                    .setting(.trash, visible: defaults.bool(forKey: Keys.showTrash))
+                    .setting(.drawer, visible: showDrawer)
+                    .setting(.trash, visible: showTrash)
                     .setting(.dictionary, visible: showDict)
                     .setting(.terminal, visible: showTerm)
             }
@@ -720,8 +717,8 @@ final class AppSettingsStore: ObservableObject {
             let hadDict = storedWidgetLayout.instance(for: .dictionary).isVisible
             let hadTerm = storedWidgetLayout.instance(for: .terminal).isVisible
             dockUtilities = (DockUtilitiesConfig.decode(defaults.data(forKey: DockUtilitiesConfig.defaultsKey)) ?? .default)
-                .setting(.drawer, visible: defaults.bool(forKey: Keys.showDrawer))
-                .setting(.trash, visible: defaults.bool(forKey: Keys.showTrash))
+                .setting(.drawer, visible: showDrawer)
+                .setting(.trash, visible: showTrash)
                 .setting(.dictionary, visible: hadDict)
                 .setting(.terminal, visible: hadTerm)
             storedWidgetLayout = storedWidgetLayout

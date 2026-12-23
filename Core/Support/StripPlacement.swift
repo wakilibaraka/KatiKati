@@ -122,7 +122,7 @@ extension BarSection {
     ///   are their own rail tiles since DP-1). Callers that know the user's layout pass the real count.
     func railTileLength(
         barHeight: CGFloat,
-        visibleUtilityCount: Int = DockSlotLayout.default.visibleItems.filter(\.islandUtility).count
+        visibleUtilityCount: Int = DockSlotLayoutV2Default.previousPreset.visibleItems.filter(\.islandUtility).count
     ) -> CGFloat {
         switch self {
         case .utilities: return Self.utilitiesRailLength(visibleCount: visibleUtilityCount)

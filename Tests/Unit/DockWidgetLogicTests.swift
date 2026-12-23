@@ -991,7 +991,7 @@ final class ModularDockCoreTests: XCTestCase {
         let layout = DockSlotLayout.migrating(utilities: legacyUtilities(),
                                               sectionOrder: order,
                                               shelfVisible: false)
-        let promoted: Set<DockSlotItem> = [.launcher, .shelf, .backgroundApps, .controlCenter]
+        let promoted: Set<DockSlotItem> = [.apps, .launcher, .shelf, .backgroundApps, .controlCenter]
 
         XCTAssertEqual(layout.items.map(\.item).filter { !promoted.contains($0) },
                        [.terminal, .music, .trash, .drawer, .screenshots, .clipboard,
