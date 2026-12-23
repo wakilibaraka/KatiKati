@@ -86,7 +86,7 @@ extension DockStripView {
                 : String(localized: "Shelf — drag files here to park them")
         case let .pinnedFolder(path):
             return FileManager.default.displayName(atPath: path)
-        case .divider, .externalDropGhost, .sectionPlaceholder:
+        case .divider, .externalDropGhost, .sectionPlaceholder, .utilityRun:
             // 空档本来就不上报悬停帧，走不到这儿；写死 nil 是第二道闸。
             return nil
         }

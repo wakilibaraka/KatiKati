@@ -20,23 +20,11 @@ extension DockStripView {
     /// A 路线) while the pinned messaging zone keeps its own `MessagingAppStore` order —
     /// the two zones never cross (拖动分区内进行).
     func makeProjection() -> StripProjection {
-        // Slice MD-3a: the persisted slot layout owns the order; `dockSectionOrder` merges back the
-        // sections the slot model has none for, so the switch cannot drop an enabled widget.
-        let sections = BarSection.islands(for: settingsStore.barLayoutMode,
-                                          order: settingsStore.dockSectionOrder)
-        let rawHostedSections = islandSlot < sections.count ? sections[islandSlot] : [.apps]
-        let hostedSections = settingsStore.dockSlotLayout.trailingCapsule == .controlCenter
-            ? rawHostedSections.filter { $0 != .widgets }
-            : rawHostedSections
+        let islands = settingsStore.dockRenderIslands
+        let blocks = islands.indices.contains(islandSlot) ? islands[islandSlot] : []
 
-        guard hostedSections.contains(.apps) else {
-            var placeholderEntries: [StripEntry] = []
-            for (index, section) in hostedSections.enumerated() {
-                if index > 0, section == .clock, hostedSections[index - 1].isUtilityToolTile {
-                    placeholderEntries.append(.divider(id: "section-divider-clock"))
-                }
-                placeholderEntries.append(.sectionPlaceholder(section: section))
-            }
+        guard blocks.contains(.section(.apps)) else {
+            let placeholderEntries = Self.entries(for: blocks, apps: [])
             return StripProjection(
                 snapshotItems: [],
                 snapshotBundleIDs: [],
@@ -277,26 +265,12 @@ extension DockStripView {
             if p.source == .folder { return StripEntry.pinnedFolder(path: p.id).id }
             return Self.stripEntryID(for: p)
         }()
-        // The shelf is the last cell of the pinned-app (messaging) zone and shares its divider.
-        // Folders sit at the bar's tail in one zone with the Trash, as on the native Dock: no
-        // divider between them.
-        // Slice MD-3b: the Shelf cell is the `shelf` slot, not a separate boolean.
-        let headEntries = messaging + (settingsStore.showsShelfSlot ? [StripEntry.shelf] : [])
-        // The drawer pop heads the tail zone: left of the pinned folders (Downloads) and the Trash.
-        // Slice DI-1: the Dictionary / Terminal tail chips retired. They drew the same two tools the
-        // `BarSection` modules already draw (and the modules are the ones Settings can order), so the
-        // bar carried each tool twice before an app icon was even considered.
-        let hasUtilitiesSection = settingsStore.dockSectionOrder.contains(.utilities)
-        let customFoldersOnly = pinnedEntries.filter { entry in
+        let downloadsIsHosted = settingsStore.dockSlotLayout.orderedItems.contains(.downloads)
+        let customFolders = pinnedEntries.filter { entry in
             guard case let .pinnedFolder(path) = entry else { return true }
-            return !hasUtilitiesSection || !DockStripView.isDownloadsFolder(path)
+            return !downloadsIsHosted || !Self.isDownloadsFolder(path)
         }
-        let tailEntries: [StripEntry] = hasUtilitiesSection
-            ? customFoldersOnly
-            : (settingsStore.showsDrawerSlot ? [StripEntry.pop] : [])
-                + customFoldersOnly
-                + (settingsStore.showsTrashSlot ? [StripEntry.trash] : [])
-        var zones = [headEntries, liveWithGhost, tailEntries]
+        var zones = [messaging, liveWithGhost, customFolders]
             .map { zone in zone.filter { $0.id != collapsedEntryID } }
             .filter { !$0.isEmpty }
         var appsEntries: [StripEntry] = []
@@ -313,32 +287,7 @@ extension DockStripView {
             enabled: appGroupStore.isEnabled
         ).map { StripEntry.appGroup(id: $0.id) }
         appsEntries += appGroupEntries
-        let showInDockBackgroundApps = settingsStore.showsBackgroundAppsSlot
-            && settingsStore.dockSlotLayout.trailingCapsule != .backgroundApps
-        if showInDockBackgroundApps {
-            appsEntries.append(.backgroundApps)
-        }
-        var finalEntries: [StripEntry] = []
-        for (index, section) in hostedSections.enumerated() {
-            if section == .apps {
-                if !finalEntries.isEmpty {
-                    finalEntries.append(.divider(id: "layout-divider-pre-apps"))
-                }
-                finalEntries += appsEntries
-            } else {
-                if !finalEntries.isEmpty {
-                    let prev = hostedSections[index - 1]
-                    // Add a flex divider when transitioning from apps to the right widget cluster,
-                    // and a tight non-flex hairline divider between utility/tool tiles and Clock.
-                    if prev == .apps {
-                        finalEntries.append(.divider(id: "layout-divider-\(section.rawValue)"))
-                    } else if section == .clock && prev.isUtilityToolTile {
-                        finalEntries.append(.divider(id: "section-divider-clock"))
-                    }
-                }
-                finalEntries.append(.sectionPlaceholder(section: section))
-            }
-        }
+        let finalEntries = Self.entries(for: blocks, apps: appsEntries)
         let messagingIDs = messaging.compactMap { entry -> String? in
             guard case let .messagingApp(bundleID, _) = entry else { return nil }
             return bundleID
@@ -458,4 +407,29 @@ extension DockStripView {
             }
         }, uniquingKeysWith: { first, _ in first })
     }
+    private static func entries(for blocks: [DockRenderBlock], apps: [StripEntry]) -> [StripEntry] {
+        var entries: [StripEntry] = []
+        for (index, block) in blocks.enumerated() {
+            if index > 0, !entries.isEmpty {
+                let previous = blocks[index - 1]
+                if block == .section(.apps), !apps.isEmpty {
+                    entries.append(.divider(id: "layout-divider-pre-apps"))
+                } else if previous == .section(.apps), !apps.isEmpty {
+                    entries.append(.divider(id: "layout-divider-post-apps"))
+                } else if block == .section(.clock), case .utilities = previous {
+                    entries.append(.divider(id: "section-divider-clock"))
+                }
+            }
+            switch block {
+            case .section(.apps): entries += apps
+            case .section(let section): entries.append(.sectionPlaceholder(section: section))
+            case .shelf: entries.append(.shelf)
+            case .drawer: entries.append(.pop)
+            case .backgroundApps: entries.append(.backgroundApps)
+            case .utilities(let kinds): entries.append(.utilityRun(kinds))
+            }
+        }
+        return entries
+    }
+
 }

@@ -42,6 +42,7 @@ enum StripEntry: Identifiable, Hashable {
     case externalDropGhost(key: String)
     /// Placeholder entry for non-apps island slots (weather, tray, clock) per HYBRID_PLAN.md.
     case sectionPlaceholder(section: BarSection)
+    case utilityRun([DockUtilityKind])
 
     var id: String {
         switch self {
@@ -59,6 +60,7 @@ enum StripEntry: Identifiable, Hashable {
         case let .divider(id): return id
         case let .externalDropGhost(key): return "extghost-\(key)"
         case let .sectionPlaceholder(section): return section.placeholderEntryID
+        case let .utilityRun(kinds): return "utility-run-" + kinds.map(\.rawValue).joined(separator: "-")
         }
     }
 }
@@ -178,7 +180,7 @@ struct StripLayoutKey: Equatable {
             form = .launcher    // fixed-size separator, no animation form change
         case .externalDropGhost:
             form = .launcher    // 一张卡的宽度，和保留占位同形
-        case .sectionPlaceholder:
+        case .sectionPlaceholder, .utilityRun:
             form = .launcher
         }
     }

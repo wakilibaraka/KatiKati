@@ -2223,6 +2223,10 @@ final class AppSettingsStore: ObservableObject {
 
     /// The section order the strip and every island solve read: the slot layout owns what it can,
     /// and widgets it has no slot for keep their user position (slice MD-3a).
+    var dockRenderIslands: [[DockRenderBlock]] {
+        DockModularityValidator.renderIslands(for: dockSlotLayout, mode: barLayoutMode, legacyOrder: widgetOrder)
+    }
+
     var dockSectionOrder: [BarSection] {
         DockModularityValidator.renderOrder(for: dockSlotLayout, mode: barLayoutMode, legacyOrder: widgetOrder)
     }

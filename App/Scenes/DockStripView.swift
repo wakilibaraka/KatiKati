@@ -837,7 +837,7 @@ struct DockStripView: View {
             }
         case let .keptApp(bid):
             launcherTap(bid, hasRealWindow: false)   // 保留占位只在没有真窗口时存在
-        case .pinnedFolder, .shelf, .pop, .appGroup, .backgroundApps, .trash, .divider, .externalDropGhost, .sectionPlaceholder:
+        case .pinnedFolder, .shelf, .pop, .appGroup, .backgroundApps, .trash, .divider, .externalDropGhost, .sectionPlaceholder, .utilityRun:
             return   // 空档不可拖，也就不会有飞行中的载荷指向它
         }
     }
@@ -952,7 +952,7 @@ struct DockStripView: View {
                 : nil
             return DragCarrierGeometry.pickUpPose(chipHeight: height, pressedScale: nil,
                                                   hoverScale: hoverScale)
-        case .shelf, .pop, .appGroup, .backgroundApps, .trash, .divider, .externalDropGhost, .sectionPlaceholder:
+        case .shelf, .pop, .appGroup, .backgroundApps, .trash, .divider, .externalDropGhost, .sectionPlaceholder, .utilityRun:
             return .resting
         }
     }
@@ -1214,6 +1214,9 @@ struct DockStripView: View {
             case .divider:
                 dividerCount += 1
                 fixedWidth += (1 / s) + 4
+            case let .utilityRun(kinds):
+                fixedWidth += CGFloat(kinds.count) * BarSection.railTileSize
+                    + CGFloat(max(0, kinds.count - 1)) * settingsStore.dockSpacingConfig.iconSpacing
             case let .sectionPlaceholder(section):
                 let baseW = fitted.width(for: section)
                 fixedWidth += (section == .media && mediaPreset.isCard)
@@ -1455,7 +1458,7 @@ struct DockStripView: View {
                                            value: StripChipFrames(id: "pop", zone: .pop,
                                                                   frame: geo.frame(in: .named("strip"))))
                 })
-        case .appGroup, .backgroundApps, .divider, .sectionPlaceholder:
+        case .appGroup, .backgroundApps, .divider, .sectionPlaceholder, .utilityRun:
             stripEntryView(entry, projection: projection, compression: compression)
         case .externalDropGhost:
             // 让位空档：**刻意不经 `stripEntryView`**。那个函数是悬停帧的唯一上报口，
@@ -1637,6 +1640,8 @@ struct DockStripView: View {
                      pulseNonce: chipPulseNonces[item.id] ?? 0,
                      badgeText: windowBadge,
                      slotHidden: projection.draggingID == item.id)
+        case let .utilityRun(kinds):
+            utilityCluster(kinds, iconSpacing: solved.iconSpacing)
         case let .sectionPlaceholder(section):
             // Fixed-order, settings-only widths (Phase 4U decision 3): no on-dock
             // resize handles — width is the stored `widgetWidths` override or this
@@ -1768,7 +1773,7 @@ struct DockStripView: View {
                            animatedEntryIDs: $animatedEntryIDs)
         case .trash:
             HStack(spacing: 6) {
-                if showDockClipboardTile && !settingsStore.dockSectionOrder.contains(.utilities) {
+                if showDockClipboardTile && !settingsStore.dockSlotLayout.visibleItems.contains(.clipboard) {
                     DockClipboardMicroTile()
                 }
                 trashChip(hovered: hovered)
@@ -2165,7 +2170,7 @@ extension DockStripView {
             case .window, .messagingApp, .keptApp, .pinnedFolder, .shelf, .pop, .appGroup,
                  .backgroundApps, .trash, .externalDropGhost:
                 return count + 1
-            case .divider, .sectionPlaceholder:
+            case .divider, .sectionPlaceholder, .utilityRun:
                 return count
             }
         }
