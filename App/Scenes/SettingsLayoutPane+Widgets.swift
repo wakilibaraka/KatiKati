@@ -165,7 +165,8 @@ extension SettingsLayoutPane {
                     mode: store.barLayoutMode,
                     visibleOrder: store.widgetLayout.visibleOrder,
                     wings: store.dockWings,
-                    placement: store.stripPlacementMap.global
+                    placement: store.stripPlacementMap.global,
+                    dockIslands: store.dockRenderIslands
                 )
                 SettingsDivider()
             }
@@ -207,45 +208,43 @@ extension SettingsLayoutPane {
                     )) }
                 )
             )
-            let slotEntries = store.dockSlotLayout.items.filter { $0.item != .drawer }
+            let slotEntries = store.dockSlotLayout.items
             ForEach(Array(slotEntries.enumerated()), id: \.element.item) { index, entry in
                 SettingsDivider()
                 HStack(spacing: SettingsMetrics.controlSpacing) {
                     Text(entry.item.title)
                     Spacer(minLength: SettingsMetrics.controlSpacing)
-                    Toggle(isOn: Binding(
-                        get: { !(store.dockSlotLayout.items.first { $0.item == entry.item }?.isHidden ?? false) },
-                        set: { store.setDockSlotItem(entry.item, hidden: !$0) }
-                    )) {
-                        EmptyView()
+                    if entry.item != .apps {
+                        Toggle(isOn: Binding(
+                            get: { !(store.dockSlotLayout.items.first { $0.item == entry.item }?.isHidden ?? false) },
+                            set: { store.setDockSlotItem(entry.item, hidden: !$0) }
+                        )) { EmptyView() }
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .accessibilityLabel(Text(entry.item.title))
                     }
-                    .labelsHidden()
-                    .toggleStyle(.switch)
-                    .accessibilityLabel(Text(entry.item.title))
                     Button {
-                        let items = store.dockSlotLayout.items
-                        if let raw = items.firstIndex(where: { $0.item == entry.item }),
-                           let target = items[..<raw].lastIndex(where: { $0.item != .drawer }) {
-                            store.moveDockSlotItem(entry.item, by: target - raw)
-                        }
+                        store.moveDockSlotItem(entry.item, by: -1)
                     } label: {
                         Image(systemName: "chevron.up")
                     }
                     .buttonStyle(.borderless)
+                    .accessibilityLabel(Text("Move Earlier"))
                     .disabled(index == 0)
                     Button {
-                        let items = store.dockSlotLayout.items
-                        if let raw = items.firstIndex(where: { $0.item == entry.item }),
-                           let target = items.indices.dropFirst(raw + 1).first(where: { items[$0].item != .drawer }) {
-                            store.moveDockSlotItem(entry.item, by: target - raw)
-                        }
+                        store.moveDockSlotItem(entry.item, by: 1)
                     } label: {
                         Image(systemName: "chevron.down")
                     }
                     .buttonStyle(.borderless)
+                    .accessibilityLabel(Text("Move Later"))
                     .disabled(index == slotEntries.count - 1)
                 }
                 .settingsFindable(Text(entry.item.title))
+            }
+            SettingsDivider()
+            SettingsRow(Text("Restore")) {
+                Button("Reset Dock Layout") { store.resetDockSlotLayout() }
             }
             SettingsDivider()
             SettingsRow(Text("Translate with KatiKati")) {

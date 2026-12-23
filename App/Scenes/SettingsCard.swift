@@ -961,9 +961,10 @@ struct DockLivePreviewStrip: View {
     let visibleOrder: [BarSection]
     let wings: DockWingsConfiguration
     var placement: StripPlacement = .bottom
+    var dockIslands: [[DockRenderBlock]]? = nil
 
     var body: some View {
-        let islands = BarSection.islands(for: mode, order: visibleOrder)
+        let islands = dockIslands ?? BarSection.islands(for: mode, order: visibleOrder).map { $0.map(DockRenderBlock.section) }
         ZStack {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(LinearGradient(colors: [Color(red: 0.22, green: 0.28, blue: 0.52).opacity(0.65), Color(red: 0.42, green: 0.28, blue: 0.55).opacity(0.65)],
@@ -980,8 +981,8 @@ struct DockLivePreviewStrip: View {
                     if wings.left.preset.isAssigned { wingPill(wings.left.preset) }
                     ForEach(Array(islands.enumerated()), id: \.offset) { _, group in
                         HStack(spacing: 4) {
-                            ForEach(group, id: \.self) { section in
-                                sectionGlyph(section)
+                            ForEach(Array(group.enumerated()), id: \.offset) { _, block in
+                                blockGlyph(block)
                             }
                         }
                         .padding(.horizontal, 6)
@@ -994,7 +995,7 @@ struct DockLivePreviewStrip: View {
                 .padding(.horizontal, 8)
             }
         }
-        .animation(.spring(response: 0.28, dampingFraction: 0.82), value: visibleOrder)
+        .animation(.spring(response: 0.28, dampingFraction: 0.82), value: islands)
         .animation(.spring(response: 0.28, dampingFraction: 0.82), value: wings)
         .animation(.spring(response: 0.28, dampingFraction: 0.82), value: mode)
         .animation(.spring(response: 0.28, dampingFraction: 0.82), value: placement)
@@ -1004,7 +1005,7 @@ struct DockLivePreviewStrip: View {
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(.white.opacity(0.18), lineWidth: 0.75))
     }
 
-    private func verticalRailMiniature(islands: [[BarSection]]) -> some View {
+    private func verticalRailMiniature(islands: [[DockRenderBlock]]) -> some View {
         HStack(spacing: 3) {
             if wings.left.preset.isAssigned { wingPill(wings.left.preset) }
             VStack(spacing: 2) {
@@ -1012,7 +1013,7 @@ struct DockLivePreviewStrip: View {
                     RoundedRectangle(cornerRadius: 3, style: .continuous)
                         .fill(.ultraThinMaterial)
                         .overlay(RoundedRectangle(cornerRadius: 3, style: .continuous).stroke(.white.opacity(0.25), lineWidth: 0.5))
-                        .frame(width: 14, height: max(4, group.contains(.apps) ? 14 : 6))
+                        .frame(width: 14, height: max(4, group.contains(.section(.apps)) ? 14 : 6))
                 }
             }
             .padding(3)
@@ -1028,6 +1029,27 @@ struct DockLivePreviewStrip: View {
             .frame(width: 24, height: 22)
             .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.black.opacity(0.45)))
             .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(.white.opacity(0.22), lineWidth: 0.75))
+    }
+
+    @ViewBuilder
+    private func blockGlyph(_ block: DockRenderBlock) -> some View {
+        switch block {
+        case .section(let section): sectionGlyph(section)
+        case .shelf: miniatureIcon("tray.and.arrow.down")
+        case .drawer: miniatureIcon(DockUtilityKind.drawer.symbolName)
+        case .backgroundApps: miniatureIcon("rectangle.on.rectangle")
+        case .utilities(let kinds):
+            HStack(spacing: 2) {
+                ForEach(kinds) { miniatureIcon($0.symbolName) }
+            }
+        }
+    }
+
+    private func miniatureIcon(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 9, weight: .semibold))
+            .foregroundStyle(.white.opacity(0.92))
+            .frame(width: 14, height: 16)
     }
 
     @ViewBuilder
