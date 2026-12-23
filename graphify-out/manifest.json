@@ -24,9 +24,9 @@
     "semantic_hash": "a49c7dad8c8049606ab7a8192ddf6fd2"
   },
   "App/Composition/AppSettingsStore.swift": {
-    "mtime": 1798046956.776806,
-    "seen": 1798046991.699925,
-    "ast_hash": "b7a4524389497504e410ebfc42ab0db8",
+    "mtime": 1798051427.9937904,
+    "seen": 1798051862.047936,
+    "ast_hash": "8608ce6705fbbe8911de1d7a7c6f356d",
     "semantic_hash": ""
   },
   "App/Composition/AutoHideToggleMenuModel.swift": {
@@ -1128,9 +1128,9 @@
     "semantic_hash": ""
   },
   "App/Scenes/SettingsLayoutPane.swift": {
-    "mtime": 1797906415.688137,
-    "seen": 1797906432.7418492,
-    "ast_hash": "22a9c9ab84ecbacc60fecd7417ac1256",
+    "mtime": 1798051488.2248795,
+    "seen": 1798051862.048527,
+    "ast_hash": "fdddd74c9dc8ed91b87221e07eaded61",
     "semantic_hash": ""
   },
   "App/Scenes/SettingsTab.swift": {
@@ -2154,10 +2154,10 @@
     "semantic_hash": "13cb7dda2ac3d23d89a2ad6ba0e5d910"
   },
   "Core/Support/QuickToggles.swift": {
-    "mtime": 1795551691.356605,
-    "seen": 1796236617.652887,
-    "ast_hash": "716fc1347d7e1cee8424e4a3a68a2ade",
-    "semantic_hash": "716fc1347d7e1cee8424e4a3a68a2ade"
+    "mtime": 1798051427.112334,
+    "seen": 1798051862.049471,
+    "ast_hash": "4ac5484bba85d6e4e40ee6c02b4c11d7",
+    "semantic_hash": ""
   },
   "Core/Support/RadialDialGeometry.swift": {
     "mtime": 1794917298.7456903,
@@ -3157,9 +3157,9 @@
     "semantic_hash": "cfb4a02ceacf5bc4f9a0e99c50585e9f"
   },
   "Tests/Unit/AppSettingsStoreTests.swift": {
-    "mtime": 1798046103.9804368,
-    "seen": 1798046127.47794,
-    "ast_hash": "182fc76914b435506a3aeee70e0e0e3c",
+    "mtime": 1798051491.7917354,
+    "seen": 1798051862.0501928,
+    "ast_hash": "3ee00faa04602397648b02220643d9a8",
     "semantic_hash": ""
   },
   "Tests/Unit/AppTrackerDisplayAttributionTests.swift": {
@@ -4607,10 +4607,10 @@
     "semantic_hash": "5d34d03d996058818b65c8bfbef70613"
   },
   "App/Scenes/SettingsLayoutPane+ControlCenter.swift": {
-    "mtime": 1796047922.2866976,
-    "seen": 1796236617.652256,
-    "ast_hash": "8bb52712a4e3c5635fa52169ccaa0232",
-    "semantic_hash": "8bb52712a4e3c5635fa52169ccaa0232"
+    "mtime": 1798051490.861955,
+    "seen": 1798051862.048519,
+    "ast_hash": "ae1847badafcd84e7f86d71bed176fd0",
+    "semantic_hash": ""
   },
   "App/Scenes/SettingsLayoutPane+EdgeBars.swift": {
     "mtime": 1796235150.8884954,
@@ -4637,10 +4637,10 @@
     "semantic_hash": ""
   },
   "App/Scenes/SettingsLayoutSupport.swift": {
-    "mtime": 1795552289.349679,
-    "seen": 1796236617.652267,
-    "ast_hash": "5fa58c543ed6c7db4b502ac44c33302d",
-    "semantic_hash": "5fa58c543ed6c7db4b502ac44c33302d"
+    "mtime": 1798051428.7746217,
+    "seen": 1798051862.048528,
+    "ast_hash": "7bf223d3b9e3fb5887422d8f861d962f",
+    "semantic_hash": ""
   },
   "Core/Support/NotchBehavior.swift": {
     "mtime": 1796938537.6195111,
@@ -9647,9 +9647,9 @@
     "semantic_hash": ""
   },
   "Resources/SettingsSearchContent.json": {
-    "mtime": 1798045918.483592,
-    "seen": 1798046032.8816068,
-    "ast_hash": "226f49b94c44873a17780ba3d7e819da",
+    "mtime": 1798051523.9549665,
+    "seen": 1798051862.050068,
+    "ast_hash": "8c27b076bbe850a92fcec0334bc96e6c",
     "semantic_hash": ""
   },
   "Scripts/generate_settings_search.py": {
