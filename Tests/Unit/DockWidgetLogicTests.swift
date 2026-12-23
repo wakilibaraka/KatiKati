@@ -814,7 +814,7 @@ final class ModularDockCoreTests: XCTestCase {
             XCTAssertEqual(sections.filter { $0 == .apps }.count, 1, "\(mode)")
         }
         XCTAssertEqual(Array(DockModularityValidator.derivedSections(for: .default).prefix(4)),
-                       [.weather, .utilities, .apps, .media])
+                       [.weather, .apps, .utilities, .media])
         XCTAssertEqual(DockModularityValidator.derivedSections(for: .default).filter { $0 == .apps }.count, 1)
     }
 

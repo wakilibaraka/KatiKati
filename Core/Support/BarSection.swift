@@ -845,23 +845,11 @@ enum DockModularityValidator {
         return result
     }
 
-    /// `BarSection` order this layout produces, with the structural apps island inserted once.
+    /// Legacy section consumers omit blocks without a BarSection and collapse utility runs.
     static func derivedSections(for layout: DockSlotLayout,
                                 mode: BarLayoutMode = .windows) -> [BarSection] {
-        var result: [BarSection] = []
-        for cluster in clusters(for: layout, mode: mode) {
-            // Inside a mixed island the apps chips sit after the leading slots, not at its head.
-            var emittedApps = false
-            for item in cluster.items {
-                if cluster.containsApps, !emittedApps, item.clusterAffinity != .leading {
-                    result.append(.apps)
-                    emittedApps = true
-                }
-                if let section = item.section { result.append(section) }
-            }
-            if cluster.containsApps, !emittedApps { result.append(.apps) }
-        }
-        return result
+        let sections = layout.visibleItems.compactMap(\.section)
+        return sections.contains(.apps) ? sections : [.apps] + sections
     }
 
     /// The strip's render order (slice MD-3a): the slot layout owns every section it has a slot for,
