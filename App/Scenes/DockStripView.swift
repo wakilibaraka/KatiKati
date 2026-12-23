@@ -2102,44 +2102,7 @@ extension DockStripView {
             RailAITile().nativeScaled(dockScale)
         case .utilities, .launcher, .widgets, .apps:
             if section == .utilities {
-                DockUtilitiesClusterView(
-                    isRail: true,
-                    dockScale: dockScale,
-                    popStore: popStore,
-                    pinnedFolderStore: pinnedFolderStore,
-                    folderCoverStore: folderCoverStore,
-                    hoverStyle: hoverStyle,
-                    settingsStore: settingsStore,
-                    externalDropTarget: externalDropTarget,
-                    isOverStashZone: dragController.isOverStashZone,
-                    onPopTap: { popChipTapped() },
-                    onScreenshotsTap: {
-                        if let anchor = utilityAnchorScreenRect(id: "utility-screenshots") {
-                            onScreenshotsPopupToggle(anchor)
-                        }
-                    },
-                    onClipboardTap: {
-                        if let anchor = utilityAnchorScreenRect(id: "utility-clipboard") {
-                            onClipboardPopupToggle(anchor)
-                        }
-                    },
-                    onAddFolder: onAddFolder,
-                    onFolderTap: { folderPrimaryTap($0) },
-                    onFolderPreview: { folderShowPreview($0) },
-                    onFolderOpenFinder: { openFolderInFinder($0) },
-                    onRemoveFolder: { removePinnedFolder($0) },
-                    onUnpinnedDownloadsTap: { path in
-                        if let anchor = utilityAnchorScreenRect(id: "utility-downloads") {
-                            onFolderPopupToggle(path, anchor)
-                        } else {
-                            openFolderInFinder(path)
-                        }
-                    },
-                    onDictionary: { runtime.onToggleDictionary?(utilityAnchorScreenRect(id: "utility-dictionary")) },
-                    onTranslate: { runtime.onToggleTranslate?() },
-                    onTerminal: { runtime.onToggleTerminal?(utilityAnchorScreenRect(id: "utility-terminal")) },
-                    trashTile: { AnyView(trashChip(hovered: false)) }
-                )
+                utilityCluster(legacyUtilities, iconSpacing: settingsStore.dockSpacingConfig.iconSpacing)
             } else {
                 widgetChip(section, size: .small)
             }
@@ -2296,48 +2259,57 @@ extension DockStripView {
                 widgetControls
             }
         case .utilities:
-            DockUtilitiesClusterView(
-                isRail: false,
-                dockScale: dockScale,
-                iconSpacing: iconSpacing,
-                popStore: popStore,
-                pinnedFolderStore: pinnedFolderStore,
-                folderCoverStore: folderCoverStore,
-                hoverStyle: hoverStyle,
-                settingsStore: settingsStore,
-                externalDropTarget: externalDropTarget,
-                isOverStashZone: dragController.isOverStashZone,
-                onPopTap: { popChipTapped() },
-                onScreenshotsTap: {
-                    if let anchor = utilityAnchorScreenRect(id: "utility-screenshots") {
-                        onScreenshotsPopupToggle(anchor)
-                    }
-                },
-                onClipboardTap: {
-                    if let anchor = utilityAnchorScreenRect(id: "utility-clipboard") {
-                        onClipboardPopupToggle(anchor)
-                    }
-                },
-                onAddFolder: onAddFolder,
-                onFolderTap: { folderPrimaryTap($0) },
-                onFolderPreview: { folderShowPreview($0) },
-                onFolderOpenFinder: { openFolderInFinder($0) },
-                onRemoveFolder: { removePinnedFolder($0) },
-                onUnpinnedDownloadsTap: { path in
-                    if let anchor = utilityAnchorScreenRect(id: "utility-downloads") {
-                        onFolderPopupToggle(path, anchor)
-                    } else {
-                        openFolderInFinder(path)
-                    }
-                },
-                onDictionary: { runtime.onToggleDictionary?(utilityAnchorScreenRect(id: "utility-dictionary")) },
-                onTranslate: { runtime.onToggleTranslate?() },
-                onTerminal: { runtime.onToggleTerminal?(utilityAnchorScreenRect(id: "utility-terminal")) },
-                trashTile: { AnyView(trashChip(hovered: false)) }
-            )
+            utilityCluster(legacyUtilities, iconSpacing: iconSpacing)
         case .apps:
             EmptyView()
         }
+    }
+
+    private var legacyUtilities: [DockUtilityKind] {
+        settingsStore.dockSlotLayout.visibleItems.filter(\.islandUtility).compactMap(\.utilityKind)
+    }
+
+    private func utilityCluster(_ kinds: [DockUtilityKind], iconSpacing: CGFloat) -> some View {
+        DockUtilitiesClusterView(
+            isRail: isRail,
+            dockScale: dockScale,
+            items: kinds,
+            iconSpacing: iconSpacing,
+            popStore: popStore,
+            pinnedFolderStore: pinnedFolderStore,
+            folderCoverStore: folderCoverStore,
+            hoverStyle: hoverStyle,
+            settingsStore: settingsStore,
+            externalDropTarget: externalDropTarget,
+            isOverStashZone: dragController.isOverStashZone,
+            onPopTap: { popChipTapped() },
+            onScreenshotsTap: {
+                if let anchor = utilityAnchorScreenRect(id: "utility-screenshots") {
+                    onScreenshotsPopupToggle(anchor)
+                }
+            },
+            onClipboardTap: {
+                if let anchor = utilityAnchorScreenRect(id: "utility-clipboard") {
+                    onClipboardPopupToggle(anchor)
+                }
+            },
+            onAddFolder: onAddFolder,
+            onFolderTap: { folderPrimaryTap($0) },
+            onFolderPreview: { folderShowPreview($0) },
+            onFolderOpenFinder: { openFolderInFinder($0) },
+            onRemoveFolder: { removePinnedFolder($0) },
+            onUnpinnedDownloadsTap: { path in
+                if let anchor = utilityAnchorScreenRect(id: "utility-downloads") {
+                    onFolderPopupToggle(path, anchor)
+                } else {
+                    openFolderInFinder(path)
+                }
+            },
+            onDictionary: { runtime.onToggleDictionary?(utilityAnchorScreenRect(id: "utility-dictionary")) },
+            onTranslate: { runtime.onToggleTranslate?() },
+            onTerminal: { runtime.onToggleTerminal?(utilityAnchorScreenRect(id: "utility-terminal")) },
+            trashTile: { AnyView(trashChip(hovered: false)) }
+        )
     }
 
     func utilityAnchorScreenRect(id: String) -> CGRect? {
@@ -2586,6 +2558,7 @@ final class DockFocusKeyView: NSView {
 private struct DockUtilitiesClusterView: View {
     let isRail: Bool
     let dockScale: CGFloat
+    let items: [DockUtilityKind]
     var iconSpacing: CGFloat = DockSpacingConfig.default.iconSpacing
     @ObservedObject var popStore: PopStore
     @ObservedObject var pinnedFolderStore: PinnedFolderStore
@@ -2609,14 +2582,6 @@ private struct DockUtilitiesClusterView: View {
     let trashTile: () -> AnyView
 
     var body: some View {
-        // Slice MD-3a follow-up (2026-11-20): the island drew the legacy utilities config, so a
-        // utility slot hidden in Settings (Trash, Drawer, Clipboard…) kept its chip. The slot layout
-        // is the one order and the one hidden flag now; `dockUtilities.order` only feeds migration.
-        // Slice DP-1: only the utilities this island owns. Dictionary and Terminal have a
-        // `BarSection` of their own, so drawing them here too put two glyphs per tool on the bar.
-        let items = settingsStore.dockSlotLayout.visibleItems
-            .filter(\.islandUtility)
-            .compactMap(\.utilityKind)
         if isRail {
             VStack(spacing: ChipPillMetrics.chipSpacing * dockScale) {
                 ForEach(items) { utilityView(for: $0) }
