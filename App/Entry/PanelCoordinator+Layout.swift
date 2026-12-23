@@ -194,16 +194,18 @@ extension PanelCoordinator {
         .sink { [weak self] _, _ in
             DispatchQueue.main.async { [weak self] in self?.relayout(animated: true) }
         }
-        controlCentreTrailingSubscription = Publishers.CombineLatest(
-            settingsStore.$controlCentreTrailing,
-            settingsStore.$dockSlotLayout
-        )
-        .removeDuplicates { $0 == $1 }
-        .dropFirst()
-        .receive(on: DispatchQueue.main)
-        .sink { [weak self] _ in
-            DispatchQueue.main.async { [weak self] in self?.relayout(animated: true) }
-        }
+        controlCentreTrailingSubscription = settingsStore.$dockSlotLayout
+            .removeDuplicates()
+            .scan((previous: settingsStore.dockSlotLayout, current: settingsStore.dockSlotLayout)) { pair, current in
+                (pair.current, current)
+            }
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] pair in
+                guard let self else { return }
+                self.closeMovedDockPopup(previous: pair.previous, current: pair.current)
+                self.relayout(animated: true)
+            }
         dockWingsSubscription = settingsStore.$dockWings
             .removeDuplicates()
             .dropFirst()
@@ -349,6 +351,28 @@ extension PanelCoordinator {
 
     /// Bar target frame: computes island frame using IslandLayoutSolver across all layout modes.
     /// `contentWidth` is the measured main-axis length (the height on a side rail).
+    private func closeMovedDockPopup(previous: DockSlotLayout, current: DockSlotLayout) {
+        let block: DockRenderBlock
+        switch openPopupContent {
+        case .shelf:
+            if (previous.trailingCapsule == .shelf) != (current.trailingCapsule == .shelf) {
+                closeFolderPopup()
+                return
+            }
+            block = .shelf
+        case .pop: block = .drawer
+        default: return
+        }
+        func position(in layout: DockSlotLayout) -> Int? {
+            let islands = DockModularityValidator.renderIslands(
+                for: layout, mode: settingsStore.barLayoutMode, legacyOrder: settingsStore.widgetOrder
+            )
+            guard islands.indices.contains(islandSlot) else { return nil }
+            return islands[islandSlot].firstIndex(of: block)
+        }
+        if position(in: previous) != position(in: current) { closeFolderPopup() }
+    }
+
     private var dockGeometryIslands: [[BarSection]] {
         settingsStore.dockRenderIslands.map { $0.flatMap(\.geometrySections) }
     }
