@@ -97,7 +97,8 @@ enum IslandLayoutSolver {
         contentInset: CGFloat = IslandChrome.contentInset,
         enforceMinimumWidgetWidths: Bool = true,
         dockIslands: [[DockRenderBlock]]? = nil,
-        dockIconSpacing: CGFloat = DockSpacingConfig.default.iconSpacing
+        dockIconSpacing: CGFloat = DockSpacingConfig.default.iconSpacing,
+        fixedCapsuleOwnerSlot: Int? = nil
     ) -> IslandLayout {
         let effectiveGap = max(0.5, gap)
         let effectiveMargin = max(0, margin)
@@ -154,7 +155,9 @@ enum IslandLayoutSolver {
                         + CGFloat(max(0, kinds.count - 1)) * spacing
                 }
             }
-            return (content + 2 * contentInset + CGFloat(max(0, blocks.count - 1)) * spacing) * chromeScale
+            let trailingClearance = enforceMinimumWidgetWidths ? StripScrollAnchor.barTrailingClearance : 0
+            return (content + 2 * contentInset + trailingClearance
+                + CGFloat(max(0, blocks.count - 1)) * spacing) * chromeScale
         }
 
         func appsWidth(_ count: Int) -> CGFloat {
@@ -228,7 +231,8 @@ enum IslandLayoutSolver {
             // subtraction from the frame, never a claim that the chips got narrower.
             let intrinsicWidths = islandSections.enumerated().map { index, sections in
                 if sections.contains(.apps) { return CGFloat.zero }
-                return dockIslands.map { modularIslandWidth($0[index]) } ?? fixedIslandWidth(sections)
+                let width = dockIslands.map { modularIslandWidth($0[index]) } ?? fixedIslandWidth(sections)
+                return width + (index == fixedCapsuleOwnerSlot ? appsTrailingClearance : 0)
             }
             var fixedWidths = intrinsicWidths
             let span = max(0, screenWidth - 2 * effectiveMargin)

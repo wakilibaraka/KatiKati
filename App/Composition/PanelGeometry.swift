@@ -555,7 +555,8 @@ enum PanelGeometry {
                 appsTrailingClearance: capsuleSpace,
                 contentInset: contentInset,
                 enforceMinimumWidgetWidths: enforceMinimumWidgetWidths,
-                dockIslands: dockIslands, dockIconSpacing: dockIconSpacing
+                dockIslands: dockIslands, dockIconSpacing: dockIconSpacing,
+                fixedCapsuleOwnerSlot: dockIslands == nil ? nil : capsuleOwnerSlot
             )
             guard slot < layout.islands.count else {
                 return dockTargetFrame(contentWidth: contentWidth, on: screen, placement: placement, metrics: metrics)

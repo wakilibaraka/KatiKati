@@ -161,4 +161,19 @@ final class StripPlacementTests: XCTestCase {
         XCTAssertFalse(StripScrollAnchor.pinsToTrailing(isRail: true))
         XCTAssertGreaterThan(StripScrollAnchor.barTrailingClearance, 0)
     }
+    func testSplitDockReservesCapsuleSpaceWithoutClippingTrailingUtilityTiles() throws {
+        let islands = DockModularityValidator.renderIslands(for: .default, mode: .split3, legacyOrder: [])
+        let slot = try XCTUnwrap(islands.indices.last)
+        let frame = PanelGeometry.islandTargetFrame(
+            slot: slot, contentWidth: 0, mode: .split3,
+            on: PanelScreenGeometry(frame: CGRect(x: 0, y: 0, width: 1440, height: 900),
+                                    visibleFrame: CGRect(x: 0, y: 0, width: 1440, height: 875)),
+            capsuleOwnerSlot: slot, dockIslands: islands
+        )
+        let metrics = PanelLayoutMetrics.tungstenEdge
+        let expected = 7 * BarSection.railTileSize + 6 * DockSpacingConfig.default.iconSpacing
+            + 2 * IslandChrome.contentInset + StripScrollAnchor.barTrailingClearance
+        XCTAssertEqual(frame.width - 2 * metrics.shadowPadding, expected, accuracy: 0.01)
+    }
+
 }
