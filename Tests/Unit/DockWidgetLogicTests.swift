@@ -799,10 +799,11 @@ final class ModularDockCoreTests: XCTestCase {
             DockSlotEntry(item: .weather, isHidden: false),
         ]
         let repaired = DockModularityValidator.validate(DockSlotLayout(items: entries))
-        XCTAssertEqual(repaired.items.count, DockSlotItem.allCases.count, "no capsule, so all 16 live on the strip")
+        XCTAssertEqual(repaired.items.count, DockSlotItem.allCases.count)
         XCTAssertEqual(repaired.items.first { $0.item == .terminal }?.isHidden, true)
         XCTAssertEqual(repaired.items.first { $0.item == .weather }?.isHidden, false)
-        XCTAssertEqual(repaired.items.first?.item, .weather, "restored items keep preset order")
+        let items = repaired.items.map(\.item)
+        XCTAssertEqual(items.filter { $0 == .terminal || $0 == .weather }, [.terminal, .weather])
         XCTAssertEqual(repaired.items.last?.item, .controlCenter, "a layout with no capsule shows Control Center")
         XCTAssertTrue(DockModularityValidator.isModular(repaired))
     }

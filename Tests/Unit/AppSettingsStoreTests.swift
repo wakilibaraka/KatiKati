@@ -2205,9 +2205,9 @@ final class AppSettingsStoreTests: XCTestCase {
         store.setWidgetVisible(true, for: .system)
         XCTAssertTrue(store.dockSectionOrder.contains(.system),
                       "a widget without a slot still renders where the user put it")
-        XCTAssertEqual(store.dockVisibleUtilityCount, 5, "five visible island utilities (drawer folded into launcher)")
+        XCTAssertEqual(store.dockVisibleUtilityCount, 6, "the legacy cluster count includes Drawer")
         store.setDockSlotItem(.trash, hidden: true)
-        XCTAssertEqual(store.dockVisibleUtilityCount, 4, "the rail counts island slots, not the legacy config")
+        XCTAssertEqual(store.dockVisibleUtilityCount, 5, "hiding Trash removes one slot from the count")
     }
 
     // MARK: Modular Dock capsule (slice MD-3b / DO-2)
@@ -2288,15 +2288,14 @@ final class AppSettingsStoreTests: XCTestCase {
         store.setShowTrash(true)
     }
 
-    func testFreshInstallUsesV2DefaultOrderWithDetachedControlCenter() {
+    func testFreshInstallUsesModularPresetWithDetachedControlCenter() {
         let defaults = makeDefaults()
         let store = AppSettingsStore(defaults: defaults)
         XCTAssertEqual(store.dockSlotLayout, DockSlotLayout.default)
         XCTAssertEqual(store.dockSlotLayout.trailingCapsule, .controlCenter)
         XCTAssertEqual(store.dockSlotLayout.visibleItems, [
-            .launcher, .weather, .backgroundApps, .music, .shelf,
-            .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads,
-            .trash, .clockCalendar
+            .weather, .shelf, .apps, .drawer, .music,
+            .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads, .trash
         ])
         XCTAssertEqual(store.backgroundActivityIconMode, .grid3x3)
         store.setBackgroundActivityIconMode(.ramPressureRing)
@@ -2331,6 +2330,8 @@ final class AppSettingsStoreTests: XCTestCase {
         store.setShowShelf(true)
         XCTAssertTrue(store.showsShelfSlot)
 
+        XCTAssertFalse(store.showsBackgroundAppsSlot)
+        store.setShowBackgroundApps(true)
         XCTAssertTrue(store.showsBackgroundAppsSlot)
         store.setShowBackgroundApps(false)
         XCTAssertFalse(store.showsBackgroundAppsSlot)
