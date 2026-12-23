@@ -54,11 +54,12 @@ enum IslandSlotSet {
     static func desiredSlots(
         placement: TaskbarScreenPlacement,
         connectedKeys: [String],
-        mode: BarLayoutMode
+        mode: BarLayoutMode,
+        slotCount: Int? = nil
     ) -> [SlotKey] {
         let displayKeys = TaskbarDisplaySet.desiredUnitKeys(placement: placement, connectedKeys: connectedKeys)
         return displayKeys.flatMap { display in
-            (0..<max(1, mode.slotCount)).map { slot in
+            (0..<max(1, slotCount ?? mode.slotCount)).map { slot in
                 SlotKey(display: display, slot: slot)
             }
         }

@@ -349,8 +349,13 @@ extension PanelCoordinator {
 
     /// Bar target frame: computes island frame using IslandLayoutSolver across all layout modes.
     /// `contentWidth` is the measured main-axis length (the height on a side rail).
+    private var dockGeometryIslands: [[BarSection]] {
+        settingsStore.dockRenderIslands.map { $0.flatMap(\.geometrySections) }
+    }
+
     func dockTargetFrame(contentWidth: CGFloat, on screen: NSScreen) -> NSRect {
         let placement = stripPlacement
+        let sections = dockGeometryIslands
         guard placement.isVertical else {
             return PanelGeometry.islandTargetFrame(
                 slot: islandSlot,
@@ -365,13 +370,13 @@ extension PanelCoordinator {
                 widgetLayout: settingsStore.widgetLayout,
                 controlCentreTrailing: false,
                 capsuleOwnerSlot: BackgroundAppsAnchor.hostSlot(
-                    islands: BarSection.islands(for: settingsStore.barLayoutMode,
-                                                order: settingsStore.dockSectionOrder),
+                    islands: sections,
                     isRail: false
                 ),
                 // Dock II wings are separate panels outside the plate: the bar has to reserve their
                 // room up front, or a full dock leaves them zero width and they resolve to hidden.
-                wingConfig: resolvedWingConfig(on: screen)
+                wingConfig: resolvedWingConfig(on: screen),
+                sectionIslands: sections
             )
         }
         return PanelGeometry.stripTargetFrame(
@@ -387,7 +392,8 @@ extension PanelCoordinator {
             widgetLayout: settingsStore.widgetLayout,
             controlCentreTrailing: false,
             wingConfig: resolvedWingConfig(on: screen),
-            visibleUtilityCount: settingsStore.dockVisibleUtilityCount
+            visibleUtilityCount: settingsStore.dockVisibleUtilityCount,
+            sectionIslands: sections
         )
     }
 
@@ -395,16 +401,14 @@ extension PanelCoordinator {
     var isCapsuleOwner: Bool {
         // Slice DO-3: capsule stays active whenever any eligible slot is hosted there.
         guard settingsStore.dockSlotLayout.trailingCapsule != nil else { return false }
-        let sections = BarSection.islands(for: settingsStore.barLayoutMode,
-                                          order: settingsStore.dockSectionOrder)
+        let sections = dockGeometryIslands
         guard islandSlot < sections.count else { return islandSlot == 0 }
         return BackgroundAppsAnchor.hostSlot(islands: sections, isRail: stripPlacement.isVertical) == islandSlot
     }
 
     /// Whether this coordinator unit owns the Dock II Left/Right Wing panels & Floating Widget Stack.
     var isWingOwner: Bool {
-        let sections = BarSection.islands(for: settingsStore.barLayoutMode,
-                                          order: settingsStore.dockSectionOrder)
+        let sections = dockGeometryIslands
         guard islandSlot < sections.count else { return islandSlot == 0 }
         return sections[islandSlot].contains(.apps)
     }

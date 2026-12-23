@@ -446,7 +446,8 @@ enum PanelGeometry {
         controlCentreTrailing: Bool = false,
         enforceMinimumWidgetWidths: Bool = true,
         capsuleOwnerSlot: Int? = nil,
-        wingConfig: DockWingsConfiguration = .default
+        wingConfig: DockWingsConfiguration = .default,
+        sectionIslands: [[BarSection]]? = nil
     ) -> CGRect {
         switch mode {
         case .windows:
@@ -552,7 +553,8 @@ enum PanelGeometry {
                 screenMinY: screen.frame.minY,
                 appsTrailingClearance: capsuleSpace,
                 contentInset: contentInset,
-                enforceMinimumWidgetWidths: enforceMinimumWidgetWidths
+                enforceMinimumWidgetWidths: enforceMinimumWidgetWidths,
+                sectionIslands: sectionIslands
             )
             guard slot < layout.islands.count else {
                 return dockTargetFrame(contentWidth: contentWidth, on: screen, placement: placement, metrics: metrics)
@@ -704,13 +706,14 @@ enum PanelGeometry {
         widgetLayout: WidgetLayout? = nil,
         controlCentreTrailing: Bool = false,
         wingConfig: DockWingsConfiguration = .default,
-        visibleUtilityCount: Int? = nil
+        visibleUtilityCount: Int? = nil,
+        sectionIslands: [[BarSection]]? = nil
     ) -> CGRect {
         guard stripPlacement.isVertical else {
             return islandTargetFrame(slot: slot, contentWidth: contentLength, mode: mode, on: screen,
                                      placement: .right, metrics: metrics, centeredWidth: centeredWidth,
                                      gap: gap, margin: margin, widgetLayout: widgetLayout,
-                                     controlCentreTrailing: controlCentreTrailing)
+                                     controlCentreTrailing: controlCentreTrailing, sectionIslands: sectionIslands)
         }
         let wingPlan = railWingPlan(config: wingConfig, on: screen, metrics: metrics, margin: margin)
         let virtual = railVirtualScreen(on: screen, placement: stripPlacement,
@@ -735,7 +738,7 @@ enum PanelGeometry {
                                        gap: gap, margin: margin, widgetLayout: layout,
                                        tileStride: railPlan.pitch,
                                        contentInset: IslandChrome.railContentInset,
-                                       enforceMinimumWidgetWidths: false)
+                                       enforceMinimumWidgetWidths: false, sectionIslands: sectionIslands)
         let mapped = railWindowFrame(solved, on: screen, placement: stripPlacement, metrics: metrics, topReserve: wingPlan.topReserve)
         // DP-5: the rail's plate is `tile + 2·inset`, not the bar's height. The virtual solve runs on
         // the bar's metrics (they carry the chip scale), so only the cross-axis size is rewritten here,

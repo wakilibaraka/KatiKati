@@ -213,8 +213,9 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
                 )
                 self.reconcileHoverMouseMonitors()
             }
-        barLayoutModeSubscription = settingsStore.$barLayoutMode
-            .removeDuplicates()
+        barLayoutModeSubscription = Publishers.CombineLatest3(
+            settingsStore.$barLayoutMode, settingsStore.$dockSlotLayout, settingsStore.$widgetLayout
+        )
             .dropFirst()
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
@@ -354,7 +355,8 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
         let desired = IslandSlotSet.desiredSlots(
             placement: settingsStore.taskbarScreenPlacement,
             connectedKeys: connectedKeys,
-            mode: mode
+            mode: mode,
+            slotCount: settingsStore.dockRenderIslands.count
         )
         let current = units.map(\.slotKey)
         guard desired != current else { return }

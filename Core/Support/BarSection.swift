@@ -535,7 +535,7 @@ enum DockSlotItem: String, CaseIterable, Codable, Identifiable, Sendable {
         case .terminal: return .terminal
         case .downloads: return .downloads
         case .trash: return .trash
-        case .weather, .launcher, .shelf, .backgroundApps, .music, .clockCalendar,
+        case .apps, .weather, .launcher, .shelf, .backgroundApps, .music, .clockCalendar,
              .controlCenter, .aiTracking: return nil
         }
     }

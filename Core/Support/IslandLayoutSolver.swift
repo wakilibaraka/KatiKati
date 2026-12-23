@@ -95,12 +95,13 @@ enum IslandLayoutSolver {
         screenMinY: CGFloat = 0,
         appsTrailingClearance: CGFloat = 0,
         contentInset: CGFloat = IslandChrome.contentInset,
-        enforceMinimumWidgetWidths: Bool = true
+        enforceMinimumWidgetWidths: Bool = true,
+        sectionIslands: [[BarSection]]? = nil
     ) -> IslandLayout {
         let effectiveGap = max(0.5, gap)
         let effectiveMargin = max(0, margin)
         let y = screenMinY + bottomMargin
-        let islandSections = BarSection.islands(for: mode, order: widgetOrder)
+        let islandSections = sectionIslands ?? BarSection.islands(for: mode, order: widgetOrder)
         let chromeScale = IslandChrome.scale(barHeight: barHeight)
 
         func width(for section: BarSection) -> CGFloat {
