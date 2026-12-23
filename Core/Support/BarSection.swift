@@ -496,6 +496,7 @@ struct DockUtilitiesConfig: Codable, Equatable, Sendable {
 /// `apps` is deliberately absent — the apps island is structural (running-app chips), so `.apps`
 /// uniqueness is asserted on the derived section order instead of being a duplicable slot.
 enum DockSlotItem: String, CaseIterable, Codable, Identifiable, Sendable {
+    case apps
     case weather
     case launcher
     case drawer
@@ -543,6 +544,7 @@ enum DockSlotItem: String, CaseIterable, Codable, Identifiable, Sendable {
     /// strip-level blocks — `BarSection` has no case for them, so they map to nil.
     var section: BarSection? {
         switch self {
+        case .apps: return .apps
         case .weather: return .weather
         case .launcher: return .launcher
         case .drawer, .screenshots, .clipboard, .translate, .downloads, .trash: return .utilities
@@ -565,6 +567,7 @@ enum DockSlotItem: String, CaseIterable, Codable, Identifiable, Sendable {
     /// Settings label. Every name but `Control Centre` already existed as a localized key.
     var title: String {
         switch self {
+        case .apps: return String(localized: "Apps")
         case .weather: return String(localized: "Weather")
         case .launcher: return String(localized: "Launcher")
         case .drawer: return String(localized: "Drawer")
@@ -589,7 +592,7 @@ enum DockSlotItem: String, CaseIterable, Codable, Identifiable, Sendable {
     var clusterAffinity: DockSlotClusterAffinity {
         switch self {
         case .weather, .drawer, .launcher: return .leading
-        case .music: return .ridesWithApps
+        case .apps, .music: return .ridesWithApps
         case .shelf, .backgroundApps, .clockCalendar, .controlCenter, .screenshots,
              .clipboard, .dictionary, .translate, .terminal, .downloads, .trash, .aiTracking: return .trailing
         }
@@ -629,7 +632,7 @@ struct DockSlotLayout: Codable, Equatable, Sendable {
 
     /// Strip order for every slot, `controlCenter` last so repair can restore it.
     static let defaultPresetOrder: [DockSlotItem] = [
-        .launcher, .weather, .backgroundApps, .music, .shelf,
+        .launcher, .weather, .apps, .backgroundApps, .music, .shelf,
         .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads,
         .trash, .clockCalendar, .drawer, .aiTracking, .controlCenter,
     ]
@@ -676,7 +679,7 @@ struct DockSlotLayout: Codable, Equatable, Sendable {
     func applying(visibleSections: Set<BarSection>) -> DockSlotLayout {
         var copy = self
         copy.items = items.map { entry in
-            guard let section = entry.item.section, section != .utilities else { return entry }
+            guard entry.item != .apps, let section = entry.item.section, section != .utilities else { return entry }
             var updated = entry
             updated.isHidden = !visibleSections.contains(section)
             return updated
@@ -774,10 +777,15 @@ enum DockModularityValidator {
         for entry in layout.items {
             if let capsule, entry.item == capsule { continue }
             guard seen.insert(entry.item).inserted else { continue }
-            kept.append(entry)
+            kept.append(entry.item == .apps ? DockSlotEntry(item: .apps, isHidden: false) : entry)
         }
         if let capsule { seen.insert(capsule) }
 
+        if !seen.contains(.apps) {
+            let at = kept.firstIndex { $0.item.clusterAffinity != .leading } ?? kept.endIndex
+            kept.insert(DockSlotEntry(item: .apps, isHidden: false), at: at)
+            seen.insert(.apps)
+        }
         for item in DockSlotLayout.defaultPresetOrder where !seen.contains(item) {
             let entry = DockSlotEntry(item: item, isHidden: DockSlotLayout.defaultHidden.contains(item))
             kept.insert(entry, at: insertionIndex(for: item, in: kept))
@@ -798,7 +806,7 @@ enum DockModularityValidator {
 
     /// Island shapes matching `BarSection.rawIslands` (L158–190).
     static func clusters(for layout: DockSlotLayout, mode: BarLayoutMode) -> [DockSlotCluster] {
-        let visible = layout.visibleItems
+        let visible = layout.visibleItems.filter { $0 != .apps }
         let leading = visible.filter { $0.clusterAffinity == .leading }
         let rides = visible.filter { $0.clusterAffinity == .ridesWithApps }
         let trailing = visible.filter { $0.clusterAffinity == .trailing }
@@ -946,7 +954,7 @@ enum DockSlotLayoutV2Default {
     static func applying(_ layout: DockSlotLayout, alreadyMigrated: Bool) -> DockSlotLayout {
         guard !alreadyMigrated,
               layout.trailingCapsule == .controlCenter,
-              layout.items.map(\.item) == legacyV1Order else {
+              layout.items.map(\.item).filter { $0 != .apps } == legacyV1Order else {
             return layout
         }
         let hiddenMap = Dictionary(layout.items.map { ($0.item, $0.isHidden) }, uniquingKeysWith: { first, _ in first })
@@ -1070,6 +1078,7 @@ extension DockSlotLayout {
     /// The slots a legacy section hosted, in the order that section painted them.
     private static func slots(for section: BarSection, utilities: DockUtilitiesConfig) -> [DockSlotItem] {
         switch section {
+        case .apps: return [.apps]
         case .weather: return [.weather]
         case .launcher: return [.launcher]
         case .media: return [.music]
@@ -1078,7 +1087,7 @@ extension DockSlotLayout {
         case .dictionary: return [.dictionary]
         case .terminal: return [.terminal]
         case .ai: return [.aiTracking]
-        case .apps, .system, .devices, .drives, .widgets: return []
+        case .system, .devices, .drives, .widgets: return []
         }
     }
 

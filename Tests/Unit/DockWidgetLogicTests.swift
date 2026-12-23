@@ -721,7 +721,7 @@ final class ModularDockCoreTests: XCTestCase {
     func testDefaultPresetIsCompleteAndModular() {
         let preset = DockSlotLayout.default
         XCTAssertEqual(preset.items.map(\.item), [
-            .launcher, .weather, .backgroundApps, .music, .shelf,
+            .launcher, .weather, .apps, .backgroundApps, .music, .shelf,
             .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads,
             .trash, .clockCalendar, .drawer, .aiTracking
         ])
@@ -732,6 +732,20 @@ final class ModularDockCoreTests: XCTestCase {
                        "the preset covers all 16 slots once")
         XCTAssertTrue(DockModularityValidator.isModular(preset))
         XCTAssertEqual(DockModularityValidator.validate(preset), preset, "a valid layout is untouched")
+    }
+
+    func testLegacyLayoutRepairsAppsAtItsPreviousBoundaryAndKeepsItVisible() {
+        let old = DockSlotLayout(items: [
+            .init(item: .weather, isHidden: false),
+            .init(item: .music, isHidden: false),
+            .init(item: .shelf, isHidden: true),
+        ])
+        let repaired = DockModularityValidator.validate(old)
+        XCTAssertLessThan(repaired.items.firstIndex { $0.item == .apps }!,
+                          repaired.items.firstIndex { $0.item == .music }!)
+        var hiddenApps = repaired
+        hiddenApps.items[hiddenApps.items.firstIndex { $0.item == .apps }!].isHidden = true
+        XCTAssertEqual(DockModularityValidator.validate(hiddenApps), repaired)
     }
 
     func testDuplicateItemsCollapseKeepingTheFirstOccurrence() {
