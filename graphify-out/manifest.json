@@ -780,9 +780,9 @@
     "semantic_hash": "bf3e7dcc03668d92636b8a7792d5b48e"
   },
   "App/Scenes/DockStripView.swift": {
-    "mtime": 1798045747.2147794,
-    "seen": 1798046032.8809779,
-    "ast_hash": "68a6bfac0bd51e2e562202f5be69d45f",
+    "mtime": 1798046727.2631478,
+    "seen": 1798046765.6540742,
+    "ast_hash": "0f943c4677e015d46aa701f339b307f4",
     "semantic_hash": ""
   },
   "App/Scenes/DockTheme.swift": {
