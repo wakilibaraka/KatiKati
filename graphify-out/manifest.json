@@ -876,9 +876,9 @@
     "semantic_hash": "e2769f52545a56f791f62a5e0c894c85"
   },
   "App/Scenes/Edge/StatusTrioView.swift": {
-    "mtime": 1798050996.6264627,
-    "seen": 1798051085.400299,
-    "ast_hash": "8d749eb816122d6e3efe6fb9abc31fb7",
+    "mtime": 1798051143.786231,
+    "seen": 1798051359.3363929,
+    "ast_hash": "3e17f12171ef79b5ddcc5eff35f6dcda",
     "semantic_hash": ""
   },
   "App/Scenes/Edge/SystemMonitorFlyoutView.swift": {
