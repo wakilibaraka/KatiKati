@@ -355,7 +355,8 @@ extension PanelCoordinator {
 
     func dockTargetFrame(contentWidth: CGFloat, on screen: NSScreen) -> NSRect {
         let placement = stripPlacement
-        let sections = dockGeometryIslands
+        let islands = settingsStore.dockRenderIslands
+        let sections = islands.map { $0.flatMap(\.geometrySections) }
         guard placement.isVertical else {
             return PanelGeometry.islandTargetFrame(
                 slot: islandSlot,
@@ -376,7 +377,8 @@ extension PanelCoordinator {
                 // Dock II wings are separate panels outside the plate: the bar has to reserve their
                 // room up front, or a full dock leaves them zero width and they resolve to hidden.
                 wingConfig: resolvedWingConfig(on: screen),
-                sectionIslands: sections
+                dockIslands: islands,
+                dockIconSpacing: settingsStore.dockSpacingConfig.iconSpacing
             )
         }
         return PanelGeometry.stripTargetFrame(
@@ -393,7 +395,7 @@ extension PanelCoordinator {
             controlCentreTrailing: false,
             wingConfig: resolvedWingConfig(on: screen),
             visibleUtilityCount: settingsStore.dockVisibleUtilityCount,
-            sectionIslands: sections
+            dockIslands: islands
         )
     }
 

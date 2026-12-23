@@ -96,12 +96,14 @@ enum IslandLayoutSolver {
         appsTrailingClearance: CGFloat = 0,
         contentInset: CGFloat = IslandChrome.contentInset,
         enforceMinimumWidgetWidths: Bool = true,
-        sectionIslands: [[BarSection]]? = nil
+        dockIslands: [[DockRenderBlock]]? = nil,
+        dockIconSpacing: CGFloat = DockSpacingConfig.default.iconSpacing
     ) -> IslandLayout {
         let effectiveGap = max(0.5, gap)
         let effectiveMargin = max(0, margin)
         let y = screenMinY + bottomMargin
-        let islandSections = sectionIslands ?? BarSection.islands(for: mode, order: widgetOrder)
+        let islandSections = dockIslands?.map { $0.flatMap(\.geometrySections) }
+            ?? BarSection.islands(for: mode, order: widgetOrder)
         let chromeScale = IslandChrome.scale(barHeight: barHeight)
 
         func width(for section: BarSection) -> CGFloat {
@@ -139,6 +141,20 @@ enum IslandLayoutSolver {
             let (total, count) = sectionsWidth(sections)
             return IslandChrome.fixedIslandWidth(contentWidth: total, sectionCount: count,
                                                  scale: chromeScale, inset: contentInset)
+        }
+
+        func modularIslandWidth(_ blocks: [DockRenderBlock]) -> CGFloat {
+            let spacing = enforceMinimumWidgetWidths ? dockIconSpacing : IslandChrome.railChipSpacing
+            let content = blocks.reduce(CGFloat.zero) { total, block in
+                switch block {
+                case .section(let section): return total + width(for: section)
+                case .shelf, .drawer, .backgroundApps: return total + BarSection.railTileSize
+                case .utilities(let kinds):
+                    return total + CGFloat(kinds.count) * BarSection.railTileSize
+                        + CGFloat(max(0, kinds.count - 1)) * spacing
+                }
+            }
+            return (content + 2 * contentInset + CGFloat(max(0, blocks.count - 1)) * spacing) * chromeScale
         }
 
         func appsWidth(_ count: Int) -> CGFloat {
@@ -210,7 +226,10 @@ enum IslandLayoutSolver {
             // islands proportionally (their content scrolls inside). Islands never overlap.
             // DP-4: the width each island needs, kept beside the width it gets. Shrinking is a
             // subtraction from the frame, never a claim that the chips got narrower.
-            let intrinsicWidths = islandSections.map { $0.contains(.apps) ? 0 : fixedIslandWidth($0) }
+            let intrinsicWidths = islandSections.enumerated().map { index, sections in
+                if sections.contains(.apps) { return CGFloat.zero }
+                return dockIslands.map { modularIslandWidth($0[index]) } ?? fixedIslandWidth(sections)
+            }
             var fixedWidths = intrinsicWidths
             let span = max(0, screenWidth - 2 * effectiveMargin)
             let gapCount = CGFloat(max(0, islandSections.count - 1))

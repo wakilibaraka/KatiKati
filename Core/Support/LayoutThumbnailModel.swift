@@ -25,6 +25,8 @@ enum LayoutThumbnailModel {
         var widgetWidths: [BarSection: CGFloat] = [:]
         /// Visible widget order (hidden widgets dropped) — the preview follows Settings › Widgets.
         var widgetOrder: [BarSection] = BarSection.defaultOrder
+        var dockLayout: DockSlotLayout? = nil
+        var dockIconSpacing: CGFloat = DockSpacingConfig.default.iconSpacing
         /// Phase 18h: which edge the strip sits on.
         var placement: StripPlacement = .bottom
         /// Representative app count: enough to show the apps island's weight, few enough
@@ -92,7 +94,11 @@ enum LayoutThumbnailModel {
             centeredWidth: inputs.centeredWidth,
             // A rail card previews the rail's own ends (Phase 42), or the card and the bar disagree.
             contentInset: placement.isVertical ? IslandChrome.railContentInset : IslandChrome.contentInset,
-            enforceMinimumWidgetWidths: !placement.isVertical
+            enforceMinimumWidgetWidths: !placement.isVertical,
+            dockIslands: inputs.dockLayout.map {
+                DockModularityValidator.renderIslands(for: $0, mode: mode, legacyOrder: inputs.widgetOrder)
+            },
+            dockIconSpacing: inputs.dockIconSpacing
         )
         let capsuleSpace = Self.capsuleSpace(barHeight: inputs.barHeight)
         var capsule: CGRect?

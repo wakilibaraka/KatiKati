@@ -773,8 +773,7 @@ enum DockRenderBlock: Equatable {
     var geometrySections: [BarSection] {
         switch self {
         case .section(let section): return [section]
-        case .shelf, .drawer, .backgroundApps: return [.dictionary]
-        case .utilities(let kinds): return Array(repeating: .dictionary, count: kinds.count)
+        case .shelf, .drawer, .backgroundApps, .utilities: return [.utilities]
         }
     }
 }

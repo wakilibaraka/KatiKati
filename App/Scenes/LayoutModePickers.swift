@@ -207,6 +207,7 @@ struct DockStylePicker: View {
         copy.placement = style.placement
         if let id = style.widgetPresetID, let preset = WidgetPresets.builtIns.first(where: { $0.id == id }) {
             copy.widgetOrder = preset.layout.visibleOrder
+            copy.dockLayout = copy.dockLayout?.applying(visibleSections: Set(copy.widgetOrder))
         }
         return copy
     }
@@ -288,8 +289,9 @@ extension AppSettingsStore {
         inputs.placement = stripPlacementMap.global
         let fitted = fittedWidgetLayout(screenWidth: LayoutThumbnailModel.referenceScreen.width)
         inputs.widgetWidths = fitted.solverWidths()
-        // Slice MD-3a: the thumbnail follows the same section order the bar renders.
-        inputs.widgetOrder = dockSectionOrder
+        inputs.widgetOrder = widgetOrder
+        inputs.dockLayout = dockSlotLayout
+        inputs.dockIconSpacing = dockSpacingConfig.iconSpacing
         return inputs
     }
 }
