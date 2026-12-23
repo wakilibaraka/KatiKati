@@ -268,16 +268,10 @@ final class AppSettingsStore: ObservableObject {
     /// drawer capsule moves one slot in. Off: the capsule keeps the trailing end (pre-2026-10-21).
     @Published private(set) var controlCentreTrailing: Bool
 
-    /// What the two panels actually do: the swap needs `widgets` to be the last visible section —
-    /// with anything after it there is no trailing end for the disc to take — and the drawer on the
-    /// right, where the capsule's slot is.
+    /// The detached disc owns the right edge on the single-panel layouts.
     var controlCentreAtTrailingEnd: Bool {
-        // Slice MD-3b: the capsule membership is the layout's, with the legacy switch kept in the
-        // guard so an existing install does not move its disc the moment this ships.
         guard controlCentreTrailing, dockSlotLayout.trailingCapsule == .controlCenter,
-              drawerPlacement == .right, dockSectionOrder.last == .widgets else { return false }
-        // shortcut: a split bar's capsule came back blank once it moved into the Widgets island's plate
-        // (2026-10-22), so the swap stays on the one-plate bars until that is understood.
+              drawerPlacement == .right else { return false }
         return barLayoutMode == .centered || barLayoutMode == .windows
     }
     /// Phase 18: which edge the strip sits on, globally and per display (default bottom).
