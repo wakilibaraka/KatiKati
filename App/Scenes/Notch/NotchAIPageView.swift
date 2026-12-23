@@ -54,6 +54,7 @@ struct NotchAIPageView: View {
             .notchCard()
         }
         .onAppear { usage.startMonitoring() }
+        .onDisappear { usage.stopMonitoring() }
         .task(id: section) {
             if section == .limits { await accounts.refresh(automatic: true) }
         }

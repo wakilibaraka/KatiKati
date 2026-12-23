@@ -336,6 +336,7 @@ struct AIDockChip: View {
         .onTapGesture { showPopover.toggle() }
         .popover(isPresented: $showPopover, arrowEdge: edge) { AIDockPopoverView() }
         .onAppear { usage.startMonitoring() }
+        .onDisappear { usage.stopMonitoring() }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("AI Usage"))
         .accessibilityValue(Text(headline.map { AIQuotaText.summary($0) } ?? state.title))
@@ -368,6 +369,7 @@ struct RailAITile: View {
         .onTapGesture { showPopover.toggle() }
         .popover(isPresented: $showPopover, arrowEdge: edge) { AIDockPopoverView() }
         .onAppear { usage.startMonitoring() }
+        .onDisappear { usage.stopMonitoring() }
         .accessibilityLabel(Text("AI Usage"))
         .accessibilityValue(Text(headline.map { AIQuotaText.summary($0) } ?? state.title))
         .accessibilityAddTraits(.isButton)

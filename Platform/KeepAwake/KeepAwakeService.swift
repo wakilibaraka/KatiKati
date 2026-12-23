@@ -31,7 +31,7 @@ final class KeepAwakeService: ObservableObject {
     @Published private(set) var agents: [KeepAwakeAgentRow] = []
     @Published private(set) var batteryPercent: Int?
     @Published private(set) var onBattery = false
-    @Published var agentsEnabled: Bool { didSet { UserDefaults.standard.set(agentsEnabled, forKey: Key.agents); evaluate() } }
+    @Published var agentsEnabled: Bool { didSet { UserDefaults.standard.set(agentsEnabled, forKey: Key.agents); evaluate(); syncAgentDemand() } }
     @Published var lidClosedEnabled: Bool { didSet { UserDefaults.standard.set(lidClosedEnabled, forKey: Key.lid); evaluate() } }
     @Published var floorPercent: Int { didSet { UserDefaults.standard.set(floorPercent, forKey: Key.floor); evaluate() } }
 
@@ -68,7 +68,7 @@ final class KeepAwakeService: ObservableObject {
     /// Starts the 10-second poll. Safe to call twice.
     func start() {
         guard timer == nil else { return }
-        AgentUsageService.shared.startMonitoring()
+        syncAgentDemand()
         lidQueue.async {
             LidSleepGuard.revertLeftover()
             let installed = LidSleepGuard.isInstalled()
@@ -96,8 +96,15 @@ final class KeepAwakeService: ObservableObject {
         return true
     }
 
+    /// The agent log tracker is shared; keep its demand only while agent detection is on.
+    private func syncAgentDemand() {
+        if agentsEnabled { AgentUsageService.shared.startMonitoring() }
+        else { AgentUsageService.shared.stopMonitoring() }
+    }
+
     /// Releases everything (quit): the assertion dies with the process anyway, this keeps the state honest.
     func shutdown() async {
+        if agentsEnabled { AgentUsageService.shared.stopMonitoring() }
         timer?.invalidate(); timer = nil
         apply(nil)
         lidGeneration &+= 1

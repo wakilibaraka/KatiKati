@@ -80,6 +80,7 @@ struct AIUsageEdgeTile: View {
             .accessibilityValue(Text(verbatim: summary))
             .help(Text(verbatim: summary))
             .onAppear { usage.startMonitoring() }
+            .onDisappear { usage.stopMonitoring() }
     }
 }
 
@@ -167,9 +168,12 @@ struct SideDeckAIMissionControlView: View {
             AIUsageAccountSheet(accounts: accounts, startWithCredit: startWithCredit)
         }
         .onChange(of: managingAccounts) { _, visible in onAccountSheetChange(visible) }
-        .onDisappear { onAccountSheetChange(false) }
+        .onAppear { usage.startMonitoring() }
+        .onDisappear {
+            usage.stopMonitoring()
+            onAccountSheetChange(false)
+        }
         .task {
-            usage.startMonitoring()
             await accounts.refresh(automatic: true)
         }
     }

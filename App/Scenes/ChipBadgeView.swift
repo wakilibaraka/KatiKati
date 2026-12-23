@@ -463,6 +463,9 @@ struct AILiveIconOverlay: View {
                 }) { reveal += 1 }
             }
         }
+        .onDisappear {
+            if launchBundleID != nil, config.kind == .claude || config.kind == .codex { usage.stopMonitoring() }
+        }
         .onChange(of: isHovered) { _, hovered in
             if hovered, !isTurnActive { reveal += 1 }
         }

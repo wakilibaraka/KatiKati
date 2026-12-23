@@ -5,6 +5,49 @@ import XCTest
 
 final class AgentUsageTests: XCTestCase {
 
+    func testStandaloneAISlotStartsHiddenInTheFreshPreset() {
+        XCTAssertFalse(DockSlotLayout.default.visibleItems.contains(.aiTracking))
+        XCTAssertEqual(DockSlotLayout.default.items.first { $0.item == .aiTracking }?.isHidden, true)
+    }
+
+    @MainActor
+    func testAgentUsageStaysIdleWithoutDemandAndStopsCleanlyOnFinalRelease() throws {
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let hook = ClaudeHookConfig.logURL(home: home)
+        try FileManager.default.createDirectory(at: hook.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data().write(to: hook)
+        defer { try? FileManager.default.removeItem(at: home) }
+
+        let service = AgentUsageService(home: home)
+        XCTAssertFalse(service.isMonitoring, "creating the service does no work")
+        XCTAssertEqual(service.monitoringDemand, 0)
+        XCTAssertEqual(service.watcherCount, 0)
+        XCTAssertFalse(service.hasPendingWork)
+        service.stopMonitoring()
+        XCTAssertEqual(service.monitoringDemand, 0, "an unmatched stop changes nothing")
+
+        service.startMonitoring()
+        XCTAssertTrue(service.isMonitoring)
+        XCTAssertEqual(service.monitoringDemand, 1)
+        XCTAssertGreaterThanOrEqual(service.watcherCount, 1, "the visible consumer attaches the hook log watcher")
+        service.startMonitoring()
+        XCTAssertEqual(service.monitoringDemand, 2)
+        XCTAssertTrue(service.isMonitoring)
+
+        service.stopMonitoring()
+        XCTAssertTrue(service.isMonitoring, "one consumer still needs the data")
+        service.stopMonitoring()
+        XCTAssertFalse(service.isMonitoring)
+        XCTAssertEqual(service.monitoringDemand, 0)
+        XCTAssertEqual(service.watcherCount, 0, "the final release closes every watcher")
+        XCTAssertFalse(service.hasPendingWork)
+
+        service.startMonitoring()
+        XCTAssertTrue(service.isMonitoring, "re-enabling starts again")
+        service.stopMonitoring()
+        XCTAssertFalse(service.isMonitoring)
+    }
+
     func testAIQuotaPrefersFreshGlobalWindowAndOrdersFutureResets() {
         let now = Date(timeIntervalSince1970: 1000)
         let limits = AgentLimits(provider: .claude, windows: [

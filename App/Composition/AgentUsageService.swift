@@ -108,24 +108,38 @@ final class AgentUsageService: ObservableObject {
     @Published public private(set) var activeProfile: LoadoutProfile = .allOn
 
     private let backgroundQueue = DispatchQueue(label: "com.katikati.agent-usage", qos: .utility)
+    private let home: URL
     private var fileWatchers: [DispatchSourceFileSystemObject] = []
     private var watchedPaths: Set<String> = []
-    private var isMonitoring = false
+    private(set) var isMonitoring = false
+    private(set) var monitoringDemand = 0
+    private var generation: UInt64 = 0
     private var activeTurnWork: DispatchWorkItem?
 
-    private init() {
+    var watcherCount: Int { fileWatchers.count }
+    var hasPendingWork: Bool { activeTurnWork != nil }
+
+    /// No work at creation: the first visible consumer starts scanning and watchers.
+    init(home: URL = FileManager.default.homeDirectoryForCurrentUser) {
+        self.home = home
+    }
+
+    func startMonitoring() {
+        monitoringDemand += 1
+        guard monitoringDemand == 1 else { return }
+        generation &+= 1
+        isMonitoring = true
+        setupFileWatchers()
         refreshAsync()
         refreshLoadout()
     }
 
-    func startMonitoring() {
-        guard !isMonitoring else { return }
-        isMonitoring = true
-        setupFileWatchers()
-    }
-
     func stopMonitoring() {
+        guard monitoringDemand > 0 else { return }
+        monitoringDemand -= 1
+        guard monitoringDemand == 0 else { return }
         isMonitoring = false
+        generation &+= 1
         fileWatchers.forEach { $0.cancel() }
         fileWatchers.removeAll()
         watchedPaths.removeAll()
@@ -135,8 +149,10 @@ final class AgentUsageService: ObservableObject {
 
     /// Refresh snapshot asynchronously from local disk logs.
     func refreshAsync() {
+        let root = home
+        let token = generation
         backgroundQueue.async { [weak self] in
-            let home = FileManager.default.homeDirectoryForCurrentUser
+            let home = root
             let calendar = Calendar.current
             let now = Date()
             var newSnapshot = AgentUsageSnapshot()
@@ -403,13 +419,13 @@ final class AgentUsageService: ObservableObject {
             newSnapshot.activeTurn = newSnapshot.recentTurns.first(where: { $0.isActive })
 
             DispatchQueue.main.async { [weak self] in
-                self?.snapshot = newSnapshot
+                guard let self, self.generation == token else { return }
+                self.snapshot = newSnapshot
             }
         }
     }
 
     private func setupFileWatchers() {
-        let home = FileManager.default.homeDirectoryForCurrentUser
         let pathsToWatch = [
             home.appendingPathComponent("Library/Application Support/Claude/plan-usage-history.json").path,
             home.appendingPathComponent(".claude/projects").path,
@@ -425,7 +441,8 @@ final class AgentUsageService: ObservableObject {
     /// 52c — the hook log only exists after the first hooked turn, so the installer calls this once the
     /// hook is on; the launch pass above covers every later start.
     func watchHookLog() {
-        addWatcher(ClaudeHookConfig.logURL().path)
+        guard isMonitoring else { return }
+        addWatcher(ClaudeHookConfig.logURL(home: home).path)
     }
 
     private func addWatcher(_ path: String) {
@@ -446,11 +463,14 @@ final class AgentUsageService: ObservableObject {
     }
 
     private func scheduleCoalescedRefresh() {
+        guard isMonitoring else { return }
         activeTurnWork?.cancel()
         let work = DispatchWorkItem { [weak self] in
             Task { @MainActor in
-                self?.refreshAsync()
-                self?.refreshLoadout()
+                guard let self, self.isMonitoring else { return }
+                self.activeTurnWork = nil
+                self.refreshAsync()
+                self.refreshLoadout()
             }
         }
         activeTurnWork = work
@@ -460,8 +480,10 @@ final class AgentUsageService: ObservableObject {
     // MARK: - Universal Loadout Discovery & Toggling
 
     func refreshLoadout() {
+        let token = generation
+        let root = home
         backgroundQueue.async { [weak self] in
-            let home = FileManager.default.homeDirectoryForCurrentUser
+            let home = root
             var found: [LoadoutItem] = []
             let jsonConfigs: [(AIProviderKind, String)] = [
                 (.claudeCode, ".claude.json"),
@@ -498,7 +520,8 @@ final class AgentUsageService: ObservableObject {
             let deduped = Dictionary(found.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }).values
                 .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
             DispatchQueue.main.async { [weak self] in
-                self?.loadoutItems = Array(deduped)
+                guard let self, self.generation == token else { return }
+                self.loadoutItems = Array(deduped)
             }
         }
     }

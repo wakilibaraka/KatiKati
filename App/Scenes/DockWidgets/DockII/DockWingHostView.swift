@@ -690,6 +690,7 @@ struct DockAIWingWidgetView: View {
         .onTapGesture { showPopover.toggle() }
         .popover(isPresented: $showPopover, arrowEdge: edge) { AIDockPopoverView() }
         .onAppear { usage.startMonitoring() }
+        .onDisappear { usage.stopMonitoring() }
         .accessibilityElement(children: .combine).accessibilityLabel(Text("AI")).accessibilityAddTraits(.isButton)
     }
 }
