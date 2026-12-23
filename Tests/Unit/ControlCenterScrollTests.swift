@@ -242,7 +242,7 @@ final class ControlCenterLayoutTests: XCTestCase {
         XCTAssertEqual(decoded, spec)
         XCTAssertNil(ControlCenterLayoutCodec.decode(nil))
         XCTAssertNil(ControlCenterLayoutCodec.decode("v1|modular|modular|"))
-        XCTAssertNil(ControlCenterLayoutCodec.decode("v2|modular|modular|section.header:hero"))
+        XCTAssertNil(ControlCenterLayoutCodec.decode("v0|modular|modular|section.header:hero"))
         let tolerant = ControlCenterLayoutCodec.decode("v1|bento|bento|section.header:hero,bogus.x:wide,section.network:wide")
         XCTAssertEqual(tolerant?.tiles.map(\.id), [.section(.header), .section(.quickSettings), .section(.network)])
         XCTAssertEqual(tolerant?.tiles.last?.size, .wide)
@@ -260,6 +260,18 @@ final class ControlCenterLayoutTests: XCTestCase {
         XCTAssertEqual(decoded.preset, .custom)
         XCTAssertEqual(decoded.basedOn, .bento)
         XCTAssertEqual(ControlCenterLayoutCodec.decode(ControlCenterLayoutCodec.encode(decoded)), decoded)
+    }
+
+    /// Once the grid has its own tile, excluding it in Settings must persist. A v2 layout keeps an
+    /// explicit exclusion, while the v1 legacy path still repairs old profiles.
+    func testNewLayoutCanExcludeTheGridAndRoundTrips() {
+        let withoutGrid = ControlCenterLayoutSpec(
+            preset: .custom, basedOn: .classic,
+            tiles: [.init(id: .section(.header), size: .hero), .init(id: .section(.network), size: .hero)])
+        let encoded = ControlCenterLayoutCodec.encode(withoutGrid)
+        XCTAssertTrue(encoded.hasPrefix("v2|"))
+        XCTAssertEqual(ControlCenterLayoutCodec.decode(encoded), withoutGrid)
+        XCTAssertNil(ControlCenterLayoutCodec.decode("v1|modular|modular|"))
     }
 
     func testQuickSettingsMigrationRepairsDuplicatesOnce() {

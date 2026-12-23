@@ -465,7 +465,10 @@ enum ControlCenterDedupe {
 /// preset the profile already had, so a half-written preferences file can never empty the panel.
 enum ControlCenterLayoutCodec {
     static let storageKey = "com.katikati.controlcenter.layout.v1"
-    private static let prefix = "v1"
+    /// v2 layouts are written after the grid became independent, so an explicit exclusion stays
+    /// excluded. Only v1 (the old format that kept the grid inside Now Playing) gets the migration.
+    private static let prefix = "v2"
+    private static let legacyPrefix = "v1"
 
     static func encode(_ spec: ControlCenterLayoutSpec) -> String {
         let tiles = spec.tiles.map { "\($0.id.token):\($0.size.rawValue)" }.joined(separator: ",")
@@ -475,7 +478,7 @@ enum ControlCenterLayoutCodec {
     static func decode(_ raw: String?) -> ControlCenterLayoutSpec? {
         guard let raw else { return nil }
         let parts = raw.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
-        guard parts.count == 4, parts[0] == prefix else { return nil }
+        guard parts.count == 4, parts[0] == prefix || parts[0] == legacyPrefix else { return nil }
         let preset = ControlCenterPreset(rawValue: parts[1]) ?? .custom
         let basedOn = ControlCenterPreset(rawValue: parts[2]) ?? .classic
         var seen = Set<ControlCenterTileID>()
@@ -486,8 +489,8 @@ enum ControlCenterLayoutCodec {
             return ControlCenterTileSpec(id: id, size: size)
         }
         guard !tiles.isEmpty else { return nil }
-        return ControlCenterLayoutSpec(preset: preset, basedOn: basedOn, tiles: tiles)
-            .insertingQuickSettingsIfMissing()
+        let spec = ControlCenterLayoutSpec(preset: preset, basedOn: basedOn, tiles: tiles)
+        return parts[0] == legacyPrefix ? spec.insertingQuickSettingsIfMissing() : spec
     }
 
     /// The one read every Control Center host and Settings editor shares. Custom only wins when
