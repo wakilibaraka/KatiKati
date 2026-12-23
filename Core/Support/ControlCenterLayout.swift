@@ -115,7 +115,7 @@ enum ControlCenterPreset: String, CaseIterable, Sendable {
 
 /// A named block of the panel. Sections are what presets arrange; toggles are what the user adds.
 enum ControlCenterSection: String, CaseIterable, Sendable {
-    case header, peripherals, connectivity, nowPlaying, network, sliders, utilities, account
+    case header, peripherals, connectivity, nowPlaying, quickSettings, network, sliders, utilities, account
 }
 
 /// Four sizes, four columns at medium width. `hero` always takes the full row; `wide` takes two.
@@ -183,6 +183,7 @@ extension ControlCenterLayoutSpec {
                 .init(id: .section(.connectivity), size: .hero),
                 .init(id: .section(.network)),
                 .init(id: .section(.nowPlaying), size: .wide),
+                .init(id: .section(.quickSettings), size: .hero),
                 .init(id: .section(.sliders), size: .wide),
                 .init(id: .section(.utilities)),
                 .init(id: .section(.account)),
@@ -198,6 +199,7 @@ extension ControlCenterLayoutSpec {
                 .init(id: .section(.utilities)),
                 .init(id: .section(.account)),
                 .init(id: .section(.nowPlaying), size: .hero),
+                .init(id: .section(.quickSettings), size: .hero),
             ])
         }
     }
@@ -208,11 +210,67 @@ extension ControlCenterLayoutSpec {
         .init(id: .section(.peripherals), size: .hero),
         .init(id: .section(.connectivity), size: .hero),
         .init(id: .section(.nowPlaying), size: .hero),
+        .init(id: .section(.quickSettings), size: .hero),
         .init(id: .section(.network), size: .hero),
         .init(id: .section(.sliders), size: .hero),
         .init(id: .section(.utilities), size: .hero),
         .init(id: .section(.account), size: .hero),
     ]
+
+    static let quickSettingsTile = ControlCenterTileSpec(id: .section(.quickSettings), size: .hero)
+
+    /// Old custom layouts kept the switch grid inside Now Playing. Give it its own tile once,
+    /// next to that former Music section while keeping every other tile and its size in place.
+    func insertingQuickSettingsIfMissing() -> ControlCenterLayoutSpec {
+        let gridID = ControlCenterTileID.section(.quickSettings)
+        guard !tiles.contains(where: { $0.id == gridID }) else { return self }
+        var next = self
+        if let music = next.tiles.firstIndex(where: { $0.id == .section(.nowPlaying) }) {
+            next.tiles.insert(Self.quickSettingsTile, at: music + 1)
+        } else if let network = next.tiles.firstIndex(where: { $0.id == .section(.network) }) {
+            next.tiles.insert(Self.quickSettingsTile, at: network)
+        } else {
+            next.tiles.append(Self.quickSettingsTile)
+        }
+        return next
+    }
+
+    /// One keyboard/button move. `delta` is clamped and a no-op returns nil; every jump writes
+    /// the layout as Custom while remembering the preset it started from.
+    func moving(_ moving: ControlCenterTileID, by delta: Int) -> ControlCenterLayoutSpec? {
+        guard delta != 0, let from = tiles.firstIndex(where: { $0.id == moving }) else { return nil }
+        let to = min(max(0, from + delta), tiles.count - 1)
+        guard to != from else { return nil }
+        var next = self
+        let tile = next.tiles.remove(at: from)
+        next.tiles.insert(tile, at: to)
+        next.basedOn = preset == .custom ? basedOn : preset
+        next.preset = .custom
+        return next
+    }
+
+    /// Add or remove a section tile from the Settings editor. Removing the last tile is refused
+    /// because an empty layout has no codec representation.
+    func setting(_ tile: ControlCenterTileID, included: Bool) -> ControlCenterLayoutSpec? {
+        let present = tiles.contains { $0.id == tile }
+        guard present != included else { return nil }
+        var next = self
+        if included {
+            let spec = tile == .section(.quickSettings)
+                ? Self.quickSettingsTile
+                : ControlCenterTileSpec(id: tile, size: .hero)
+            let order = ControlCenterLayoutSpec.classicTiles.map(\.id)
+            let rank = order.firstIndex(of: tile) ?? order.endIndex
+            let at = next.tiles.firstIndex { (order.firstIndex(of: $0.id) ?? Int.max) > rank } ?? next.tiles.endIndex
+            next.tiles.insert(spec, at: at)
+        } else {
+            guard next.tiles.count > 1 else { return nil }
+            next.tiles.removeAll { $0.id == tile }
+        }
+        next.basedOn = preset == .custom ? basedOn : preset
+        next.preset = .custom
+        return next
+    }
 }
 
 extension ControlCenterLayoutSpec {
@@ -429,6 +487,19 @@ enum ControlCenterLayoutCodec {
         }
         guard !tiles.isEmpty else { return nil }
         return ControlCenterLayoutSpec(preset: preset, basedOn: basedOn, tiles: tiles)
+            .insertingQuickSettingsIfMissing()
+    }
+
+    /// The one read every Control Center host and Settings editor shares. Custom only wins when
+    /// it decodes, so a truncated preference never empties the panel.
+    static func load(_ defaults: UserDefaults = .standard) -> ControlCenterLayoutSpec {
+        let preset = ControlCenterPreset.parse(defaults.string(forKey: ControlCenterPreset.storageKey))
+        if preset == .custom,
+           let stored = decode(defaults.string(forKey: storageKey)),
+           stored.preset == .custom {
+            return stored
+        }
+        return .preset(preset == .custom ? .classic : preset)
     }
 
     /// One write for one edit: the layout and the preset that selects it, so a crash between the two

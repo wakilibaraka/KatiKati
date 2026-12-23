@@ -84,7 +84,7 @@ final class ControlCenterLayoutTests: XCTestCase {
         XCTAssertEqual(classic.preset, .classic)
         XCTAssertEqual(classic.tiles.map(\.id), [
             .section(.header), .section(.peripherals), .section(.connectivity),
-            .section(.nowPlaying), .section(.network), .section(.sliders),
+            .section(.nowPlaying), .section(.quickSettings), .section(.network), .section(.sliders),
             .section(.utilities), .section(.account),
         ])
         // Classic parity: every section is full width, so packing at four columns stacks them exactly
@@ -244,8 +244,63 @@ final class ControlCenterLayoutTests: XCTestCase {
         XCTAssertNil(ControlCenterLayoutCodec.decode("v1|modular|modular|"))
         XCTAssertNil(ControlCenterLayoutCodec.decode("v2|modular|modular|section.header:hero"))
         let tolerant = ControlCenterLayoutCodec.decode("v1|bento|bento|section.header:hero,bogus.x:wide,section.network:wide")
-        XCTAssertEqual(tolerant?.tiles.map(\.id), [.section(.header), .section(.network)])
+        XCTAssertEqual(tolerant?.tiles.map(\.id), [.section(.header), .section(.quickSettings), .section(.network)])
         XCTAssertEqual(tolerant?.tiles.last?.size, .wide)
+    }
+
+    func testOldCustomLayoutMigratesTheGridNextToMusic() {
+        let raw = "v1|custom|bento|section.header:hero,section.nowPlaying:wide,section.peripherals:hero,section.network:wide"
+        guard let decoded = ControlCenterLayoutCodec.decode(raw) else { return XCTFail("old custom layout did not decode") }
+        XCTAssertEqual(decoded.tiles.map(\.id), [
+            .section(.header), .section(.nowPlaying), .section(.quickSettings),
+            .section(.peripherals), .section(.network),
+        ])
+        XCTAssertEqual(decoded.tiles.first { $0.id == .section(.quickSettings) }?.size, .hero)
+        XCTAssertEqual(decoded.tiles.first { $0.id == .section(.nowPlaying) }?.size, .wide)
+        XCTAssertEqual(decoded.preset, .custom)
+        XCTAssertEqual(decoded.basedOn, .bento)
+        XCTAssertEqual(ControlCenterLayoutCodec.decode(ControlCenterLayoutCodec.encode(decoded)), decoded)
+    }
+
+    func testQuickSettingsMigrationRepairsDuplicatesOnce() {
+        let raw = "v1|custom|classic|section.nowPlaying:hero,section.quickSettings:wide,section.quickSettings:hero,section.network:wide"
+        guard let decoded = ControlCenterLayoutCodec.decode(raw) else { return XCTFail("layout did not decode") }
+        XCTAssertEqual(decoded.tiles.map(\.id), [.section(.nowPlaying), .section(.quickSettings), .section(.network)])
+        XCTAssertEqual(decoded.tiles.filter { $0.id == .section(.quickSettings) }.count, 1)
+        XCTAssertEqual(decoded.tiles.first { $0.id == .section(.quickSettings) }?.size, .wide)
+    }
+
+    func testPackerKeepsTheGridIndependent() {
+        let tiles: [ControlCenterTileSpec] = [
+            .init(id: .section(.nowPlaying), size: .wide),
+            .init(id: .section(.quickSettings), size: .hero),
+            .init(id: .section(.network), size: .wide),
+        ]
+        let rows = ControlCenterPacker.rows(tiles, columns: 4)
+        XCTAssertEqual(rows.map { $0.tiles.map(\.id) }, [
+            [.section(.nowPlaying)], [.section(.quickSettings)], [.section(.network)],
+        ])
+        XCTAssertEqual(rows.map(\.columnsUsed), [2, 4, 2])
+        let single = ControlCenterPacker.rows(ControlCenterLayoutSpec.preset(.classic).tiles, columns: 1)
+        XCTAssertEqual(single.count, ControlCenterLayoutSpec.preset(.classic).tiles.count)
+    }
+
+    func testSettingsReorderAndInclusionArePureCustomEdits() {
+        let start = ControlCenterLayoutSpec.preset(.classic)
+        guard let moved = start.moving(.section(.quickSettings), by: -1) else { return XCTFail("move refused") }
+        XCTAssertEqual(moved.preset, .custom)
+        XCTAssertEqual(moved.basedOn, .classic)
+        guard let gridIndex = moved.tiles.firstIndex(where: { $0.id == .section(.quickSettings) }),
+              let nowPlayingIndex = moved.tiles.firstIndex(where: { $0.id == .section(.nowPlaying) }) else {
+            return XCTFail("tiles disappeared")
+        }
+        XCTAssertEqual(gridIndex + 1, nowPlayingIndex)
+        guard let removed = start.setting(.section(.quickSettings), included: false) else { return XCTFail("remove refused") }
+        XCTAssertFalse(removed.tiles.contains { $0.id == .section(.quickSettings) })
+        guard let restored = removed.setting(.section(.quickSettings), included: true) else { return XCTFail("restore refused") }
+        XCTAssertTrue(restored.tiles.contains { $0.id == .section(.quickSettings) })
+        let onlyHeader = ControlCenterLayoutSpec(preset: .custom, basedOn: .classic, tiles: [.init(id: .section(.header), size: .hero)])
+        XCTAssertNil(onlyHeader.setting(.section(.header), included: false), "the last tile cannot be removed")
     }
 
     func testTileTokensRoundTripAndUnknownTokensDrop() {

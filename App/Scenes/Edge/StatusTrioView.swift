@@ -659,6 +659,8 @@ struct ControlCenterView: View {
                     if !hidesNowPlaying { nowPlayingCard }
                     switchGrid
                 }
+            case .quickSettings:
+                EmptyView()
             case .network:
                 if widgetTiles.contains(.network) { card(padding: 9, label: Text("Network")) { ControlCenterNetworkRow() } }
             case .sliders:
