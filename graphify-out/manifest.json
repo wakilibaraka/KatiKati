@@ -2688,9 +2688,9 @@
     "semantic_hash": ""
   },
   "Platform/Clipboard/ClipboardMonitor.swift": {
-    "mtime": 1796986142.157185,
-    "seen": 1796986292.696625,
-    "ast_hash": "97dbb09a84f1ef66ab8c053edb6e0f62",
+    "mtime": 1798079410.4141295,
+    "seen": 1798079683.464405,
+    "ast_hash": "574d69054760d3413298c393f345769d",
     "semantic_hash": ""
   },
   "Platform/CoreGraphics/CoreGraphicsSource.swift": {
@@ -3271,10 +3271,10 @@
     "semantic_hash": "4dce96370bef93d769de0f2f7b5a184e"
   },
   "Tests/Unit/ClipboardHistoryTests.swift": {
-    "mtime": 1795772841.970881,
-    "seen": 1796236617.653485,
-    "ast_hash": "525140ba68ee77e0e1a8ecda8aaf0530",
-    "semantic_hash": "525140ba68ee77e0e1a8ecda8aaf0530"
+    "mtime": 1798079424.0970566,
+    "seen": 1798079683.4645288,
+    "ast_hash": "b35ffbe95a0308ec760d626ff2ad6ff9",
+    "semantic_hash": ""
   },
   "Tests/Unit/ClipboardPlusTests.swift": {
     "mtime": 1795513725.249672,
