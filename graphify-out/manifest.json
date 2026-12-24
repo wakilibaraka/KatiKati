@@ -1524,9 +1524,9 @@
     "semantic_hash": "b4d31ca4fe2da8b2b9fabb00c4038857"
   },
   "Core/Support/BarSection.swift": {
-    "mtime": 1798046054.4348204,
-    "seen": 1798046127.477173,
-    "ast_hash": "0cc9d3ade5b7e432b005d9ccd04e9297",
+    "mtime": 1798075787.3558187,
+    "seen": 1798078091.412116,
+    "ast_hash": "089569272c7e694e0ad4ef5e6d9fb43e",
     "semantic_hash": ""
   },
   "Core/Support/BluetoothDevices.swift": {
