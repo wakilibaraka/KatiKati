@@ -28,6 +28,7 @@ final class ClipboardMonitor: ObservableObject {
     private static let syntheticKeyTag: Int64 = 0x4B41544931
     private let defaults: UserDefaults
     private let pasteboard: NSPasteboard
+    private let secureInputCheck: () -> Bool
     private var lastChange: Int
     private var timer: Timer?
     /// MC-1/MC-3: one-shot "ignore the next copy" latch, set from the Clipboard page.
@@ -36,9 +37,10 @@ final class ClipboardMonitor: ObservableObject {
     private var lastCopyWasBlocked = false
     private var rawChangeObservers: [UUID: @MainActor () -> Void] = [:]
 
-    init(defaults: UserDefaults = .standard, pasteboard: NSPasteboard = .general) {
+    init(defaults: UserDefaults = .standard, pasteboard: NSPasteboard = .general, secureInputCheck: @escaping () -> Bool = IsSecureEventInputEnabled) {
         self.defaults = defaults
         self.pasteboard = pasteboard
+        self.secureInputCheck = secureInputCheck
         lastChange = pasteboard.changeCount
         isRecording = defaults.bool(forKey: Self.enabledKey)
         linkCleanerEnabled = defaults.bool(forKey: Self.linkCleanerKey)
@@ -97,7 +99,7 @@ final class ClipboardMonitor: ObservableObject {
 
     /// Invoked on global ⌘V detection (Input Monitoring): plays subtle paste sound & notifies toast if enabled.
     func handleExternalPaste() {
-        guard !IsSecureEventInputEnabled() else { return }
+        guard !secureInputCheck() else { return }
         let changeCount = pasteboard.changeCount
         if changeCount == lastChange, lastCopyWasBlocked { return }
         let types = (pasteboard.types ?? []).map(\.rawValue)

@@ -103,7 +103,7 @@ final class ClipboardMonitorPrivacyTests: XCTestCase {
         defaults.set("secret-token", forKey: ClipboardMonitor.ignorePatternsKey)
 
         let pasteboard = NSPasteboard(name: .init("com.katikati.test.pb.\(UUID().uuidString)"))
-        let monitor = ClipboardMonitor(defaults: defaults, pasteboard: pasteboard)
+        let monitor = ClipboardMonitor(defaults: defaults, pasteboard: pasteboard, secureInputCheck: { false })
         var pasted: [String] = []
         monitor.onPasted = { pasted.append($0) }
 
