@@ -873,6 +873,12 @@ enum DockModularityValidator {
             let at = anchor.flatMap { result.lastIndex(of: $0) }.map { $0 + 1 } ?? result.count
             result.insert(extra, at: at)
         }
+        // The Drawer is its own element, not the utilities cluster: when every island utility is
+        // hidden, `.utilities` must leave the order even if the Drawer slot is still visible.
+        let hasUtilitiesCluster = layout.visibleItems.contains { $0.islandUtility && $0 != .drawer }
+        if !hasUtilitiesCluster {
+            result.removeAll { $0 == .utilities }
+        }
         return result
     }
 
