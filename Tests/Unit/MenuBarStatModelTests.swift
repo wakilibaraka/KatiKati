@@ -349,3 +349,53 @@ final class StatusTrioIconSceneTests: XCTestCase {
         XCTAssertEqual(scene.side, 36, accuracy: 0.01)
     }
 }
+
+final class StatusTrioIconSceneRegionTests: XCTestCase {
+    private func makeKey(size: Double, charging: Bool = false, lpm: Bool = false, muted: Bool = false) -> StatusTrioRenderKey {
+        var status = SystemStatus(
+            battery: BatteryStatus(level: 40, isCharging: charging, isPluggedIn: charging),
+            wifi: WiFiStatus(isPoweredOn: true, ssid: "Office", rssi: -60),
+            volume: VolumeStatus(level: 0.5, isMuted: muted)
+        )
+        status.battery.facts.isLowPowerMode = lpm
+        let key = StatusTrioRenderKey(status: status, stroke: .regular, semanticColor: false,
+                                     showCompactReadout: false, isDarkMenuBar: true, hasUpdateDot: false,
+                                     iconSize: size)
+        return key
+    }
+
+    func testTopMarkerRegions() {
+        let charging = StatusTrioIconScene(key: makeKey(size: 24, charging: true))
+        XCTAssertEqual(charging.topMarker, .charging)
+        let lpm = StatusTrioIconScene(key: makeKey(size: 24, lpm: true))
+        XCTAssertEqual(lpm.topMarker, .lowPowerMode)
+        let normal = StatusTrioIconScene(key: makeKey(size: 24))
+        XCTAssertEqual(normal.topMarker, .battery)
+    }
+
+    func testFooterContentRegions() {
+        let scene = StatusTrioIconScene(key: makeKey(size: 24))
+        // volume level 0.5 -> 2 dots
+        if case .volumeDots(let n) = scene.footerContent {
+            XCTAssertGreaterThan(n, 0)
+        } else {
+            XCTFail("expected volume dots")
+        }
+    }
+
+    func testGeometryAcrossSizes() {
+        for size in [16.0, 20.0, 24.0, 28.0, 32.0, 36.0] {
+            let scene = StatusTrioIconScene(key: makeKey(size: size))
+            XCTAssertEqual(scene.side, CGFloat(size), accuracy: 0.01)
+            XCTAssertEqual(scene.radius, CGFloat(size) * 0.35, accuracy: 0.01)
+            XCTAssertGreaterThan(scene.lineWidth, 0)
+            XCTAssertGreaterThan(scene.center.x, 0)
+        }
+    }
+
+    func testSceneEqualityDiffersBySize() {
+        let a = StatusTrioIconScene(key: makeKey(size: 20))
+        let b = StatusTrioIconScene(key: makeKey(size: 24))
+        XCTAssertNotEqual(a, b)
+    }
+}

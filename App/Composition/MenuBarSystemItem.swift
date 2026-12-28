@@ -517,8 +517,9 @@ enum StatusTrioIconRenderer {
     static func image(for key: StatusTrioRenderKey) -> NSImage {
         if let cached = cache[key] { return cached }
         if cache.count >= 24 { cache.removeAll(keepingCapacity: true) }
+        let scene = StatusTrioIconScene(key: key)
         let rendered = render(key: key, side: CGFloat(key.iconSize), background: nil, includeTrailingReadout: true)
-        rendered.isTemplate = !(key.semanticColor || (key.primaryMetric == .battery && key.isCharging))
+        rendered.isTemplate = !(scene.semanticColor || (scene.primaryMetric == .battery && scene.isCharging))
         if cache.count >= 24 { cache.removeAll(keepingCapacity: true) }
         cache[key] = rendered
         return rendered
@@ -526,8 +527,9 @@ enum StatusTrioIconRenderer {
 
     /// Fixed-size Dock preview/chip renderer. The Dock never follows the menu-bar size slider.
     static func dockImage(for key: StatusTrioRenderKey, isDark: Bool) -> NSImage {
+        let scene = StatusTrioIconScene(key: key)
         let background: NSColor = {
-            let effective = key.dockBackground == .follow ? (isDark ? StatusTrioDockBackground.dark : StatusTrioDockBackground.light) : key.dockBackground
+            let effective = scene.dockBackground == .follow ? (isDark ? StatusTrioDockBackground.dark : StatusTrioDockBackground.light) : scene.dockBackground
             switch effective {
             case .dark: return NSColor.black.withAlphaComponent(0.72)
             case .light: return NSColor.white.withAlphaComponent(0.84)
@@ -544,12 +546,12 @@ enum StatusTrioIconRenderer {
     ) -> NSImage {
         let scene = StatusTrioIconScene(key: key, side: side)
         let side = scene.side
-        let primaryInk: NSColor = key.isDarkMenuBar
+        let primaryInk: NSColor = scene.isDarkMenuBar
             ? NSColor.white.withAlphaComponent(0.92)
             : NSColor.black.withAlphaComponent(0.88)
         let font = NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .semibold)
         let readoutAttrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: primaryInk]
-        let trailing = includeTrailingReadout ? key.readoutText : nil
+        let trailing = includeTrailingReadout ? scene.readoutText : nil
         let readoutSize = trailing.map { ($0 as NSString).size(withAttributes: readoutAttrs) } ?? .zero
         let totalWidth = side + (trailing == nil ? 0 : 3 + ceil(readoutSize.width))
 
@@ -557,24 +559,24 @@ enum StatusTrioIconRenderer {
             NSGraphicsContext.current?.shouldAntialias = true
             let center = NSPoint(x: side / 2, y: side / 2)
             let radius = side * 0.35
-            let lineWidth = max(1.0, side / 24 * CGFloat(key.stroke.lineWidth))
+            let lineWidth = max(1.0, side / 24 * CGFloat(scene.stroke.lineWidth))
 
             if let background {
-                drawTileBackground(background, shape: key.ringShape, side: side, ink: primaryInk)
+                drawTileBackground(background, shape: scene.ringShape, side: side, ink: primaryInk)
             }
-            drawPrimaryRing(key: key, center: center, radius: radius, lineWidth: lineWidth, ink: primaryInk)
-            drawTopMarker(key: key, center: center, radius: radius, side: side, ink: primaryInk)
-            drawCenterGlyph(key: key, center: center, side: side, ink: primaryInk)
-            drawFooterVolume(key: key, center: center, radius: radius, side: side, ink: primaryInk)
-            if key.leftIndicatorMetric != .off {
-                drawIndicator(metric: key.leftIndicatorMetric, level: key.leftIndicatorLevel,
-                              at: NSPoint(x: side * 0.14, y: center.y), key: key, ink: primaryInk)
+            drawPrimaryRing(scene: scene, center: center, radius: radius, lineWidth: lineWidth, ink: primaryInk)
+            drawTopMarker(scene: scene, center: center, radius: radius, side: side, ink: primaryInk)
+            drawCenterGlyph(scene: scene, center: center, side: side, ink: primaryInk)
+            drawFooterVolume(scene: scene, center: center, radius: radius, side: side, ink: primaryInk)
+            if scene.leftIndicatorMetric != .off {
+                drawIndicator(metric: scene.leftIndicatorMetric, level: scene.leftIndicatorLevel,
+                              at: NSPoint(x: side * 0.14, y: center.y), scene: scene, ink: primaryInk)
             }
-            if key.rightIndicatorMetric != .off {
-                drawIndicator(metric: key.rightIndicatorMetric, level: key.rightIndicatorLevel,
-                              at: NSPoint(x: side * 0.86, y: center.y), key: key, ink: primaryInk)
+            if scene.rightIndicatorMetric != .off {
+                drawIndicator(metric: scene.rightIndicatorMetric, level: scene.rightIndicatorLevel,
+                              at: NSPoint(x: side * 0.86, y: center.y), scene: scene, ink: primaryInk)
             }
-            if key.primaryMetric == .battery && key.isCharging {
+            if scene.primaryMetric == .battery && scene.isCharging {
                 drawChargingBolt(center: center, radius: radius, side: side, ink: primaryInk)
             }
             if let text = trailing {
@@ -588,8 +590,8 @@ enum StatusTrioIconRenderer {
                 (text as NSString).draw(at: NSPoint(x: origin.x, y: origin.y + (readoutSize.height - size.height) / 2),
                                         withAttributes: attrs)
             }
-            if key.hasUpdateDot {
-                drawUpdateDot(iconSide: side, semanticColor: key.semanticColor, ink: primaryInk)
+            if scene.hasUpdateDot {
+                drawUpdateDot(iconSide: side, semanticColor: scene.semanticColor, ink: primaryInk)
             }
             return true
         }
@@ -614,12 +616,12 @@ enum StatusTrioIconRenderer {
     }
 
     private static func drawPrimaryRing(
-        key: StatusTrioRenderKey, center: NSPoint, radius: CGFloat, lineWidth: CGFloat, ink: NSColor
+        scene: StatusTrioIconScene, center: NSPoint, radius: CGFloat, lineWidth: CGFloat, ink: NSColor
     ) {
-        let fraction = key.primaryBucket.map { Double($0) / 20.0 } ?? 0
-        if key.ringShape != .circle {
+        let fraction = scene.primaryBucket.map { Double($0) / 20.0 } ?? 0
+        if scene.ringShape != .circle {
             let rect = NSRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
-            let track: NSBezierPath = key.ringShape == .roundedSquare
+            let track: NSBezierPath = scene.ringShape == .roundedSquare
                 ? NSBezierPath(roundedRect: rect, xRadius: radius * 0.28, yRadius: radius * 0.28)
                 : NSBezierPath(rect: rect)
             track.lineWidth = lineWidth
@@ -630,7 +632,7 @@ enum StatusTrioIconRenderer {
         track.lineWidth = lineWidth
         track.lineCapStyle = .round
         track.appendArc(withCenter: center, radius: radius, startAngle: 140, endAngle: 40, clockwise: false)
-        if key.ringShape == .circle {
+        if scene.ringShape == .circle {
             ink.withAlphaComponent(0.32).setStroke()
             track.stroke()
         }
@@ -640,18 +642,18 @@ enum StatusTrioIconRenderer {
         fill.lineWidth = lineWidth
         fill.lineCapStyle = .round
         fill.appendArc(withCenter: center, radius: radius, startAngle: 140, endAngle: endAngle, clockwise: false)
-        primaryColor(key: key, ink: ink).setStroke()
+        primaryColor(scene: scene, ink: ink).setStroke()
         fill.stroke()
     }
 
     private static func drawTopMarker(
-        key: StatusTrioRenderKey, center: NSPoint, radius: CGFloat, side: CGFloat, ink: NSColor
+        scene: StatusTrioIconScene, center: NSPoint, radius: CGFloat, side: CGFloat, ink: NSColor
     ) {
         let marker: String?
-        if key.primaryMetric == .battery {
-            marker = key.primaryReadout == "–" ? nil : "\(key.primaryReadout)%"
+        if scene.primaryMetric == .battery {
+            marker = scene.primaryReadout == "–" ? nil : "\(scene.primaryReadout)%"
         } else {
-            marker = key.batteryBucket.map { "\(min(100, $0 * 5))%" }
+            marker = scene.batteryBucket.map { "\(min(100, $0 * 5))%" }
         }
         guard let marker else { return }
         let fontSize = max(5.0, side * 0.19)
@@ -660,17 +662,17 @@ enum StatusTrioIconRenderer {
         let size = (marker as NSString).size(withAttributes: attrs)
         let point = NSPoint(x: (center.x - size.width / 2).rounded(), y: center.y + radius - fontSize * 0.25)
         (marker as NSString).draw(at: point, withAttributes: attrs)
-        if key.isLowPowerMode {
+        if scene.isLowPowerMode {
             let badge = "L" as NSString
             let badgeAttrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: max(4.5, fontSize * 0.8), weight: .bold), .foregroundColor: ink]
             badge.draw(at: NSPoint(x: center.x + radius * 0.55, y: center.y + radius * 0.55), withAttributes: badgeAttrs)
         }
     }
 
-    private static func drawCenterGlyph(key: StatusTrioRenderKey, center: NSPoint, side: CGFloat, ink: NSColor) {
+    private static func drawCenterGlyph(scene: StatusTrioIconScene, center: NSPoint, side: CGFloat, ink: NSColor) {
         let symbol: String?
-        if key.primaryMetric == .battery {
-            switch key.link {
+        if scene.primaryMetric == .battery {
+            switch scene.link {
             case .wifi: symbol = "wifi"
             case .ethernet: symbol = "cable.connector"
             case .hotspot: symbol = "personalhotspot"
@@ -691,20 +693,20 @@ enum StatusTrioIconRenderer {
                 return
             }
         }
-        drawPrimaryReadout(key.primaryReadout, center: center, side: side, ink: ink)
+        drawPrimaryReadout(scene.primaryReadout, center: center, side: side, ink: ink)
     }
 
-    private static func drawFooterVolume(key: StatusTrioRenderKey, center: NSPoint, radius: CGFloat, side: CGFloat, ink: NSColor) {
+    private static func drawFooterVolume(scene: StatusTrioIconScene, center: NSPoint, radius: CGFloat, side: CGFloat, ink: NSColor) {
         let count = 3
-        let active = min(count, max(0, key.volumeDots))
+        let active = min(count, max(0, scene.volumeDots))
         let diameter = max(1.6, side * 0.075)
         let gap = diameter * 1.75
         let baseY = center.y - radius + side * 0.02
         let startX = center.x - gap * CGFloat(count - 1) / 2
-        let activeColor: NSColor = (key.semanticColor && key.link == .bluetoothAudio) ? .systemBlue : ink
+        let activeColor: NSColor = (scene.semanticColor && scene.link == .bluetoothAudio) ? .systemBlue : ink
         for index in 0..<count {
             let color: NSColor
-            if index < active && !key.isMuted {
+            if index < active && !scene.isMuted {
                 color = activeColor.withAlphaComponent(0.95)
             } else {
                 color = ink.withAlphaComponent(0.26)
@@ -746,13 +748,13 @@ enum StatusTrioIconRenderer {
         metric: StatusTrioIndicatorMetric,
         level: Int?,
         at point: NSPoint,
-        key: StatusTrioRenderKey,
+        scene: StatusTrioIconScene,
         ink: NSColor
     ) {
         guard metric != .off else { return }
         let alpha: CGFloat = [0.28, 0.48, 0.72, 1][min(3, max(0, level ?? 0))]
         let color: NSColor
-        if key.semanticColor, let level {
+        if scene.semanticColor, let level {
             switch level {
             case 3: color = .systemRed
             case 2: color = .systemYellow
@@ -779,11 +781,11 @@ enum StatusTrioIconRenderer {
         NSBezierPath(ovalIn: dot).fill()
     }
 
-    private static func primaryColor(key: StatusTrioRenderKey, ink: NSColor) -> NSColor {
-        if key.primaryMetric == .battery && key.isCharging { return .systemGreen }
-        guard key.semanticColor else { return ink }
-        if key.primaryMetric == .battery && key.isLowBattery { return .systemRed }
-        if let bucket = key.primaryBucket {
+    private static func primaryColor(scene: StatusTrioIconScene, ink: NSColor) -> NSColor {
+        if scene.primaryMetric == .battery && scene.isCharging { return .systemGreen }
+        guard scene.semanticColor else { return ink }
+        if scene.primaryMetric == .battery && scene.isLowBattery { return .systemRed }
+        if let bucket = scene.primaryBucket {
             if bucket >= 18 { return .systemRed }
             if bucket >= 14 { return .systemYellow }
             return .systemGreen
