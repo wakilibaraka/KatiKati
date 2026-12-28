@@ -427,7 +427,7 @@ struct WiFiLinkDetails: Equatable, Sendable {
         guard let interface = CWWiFiClient.shared().interface() else { return WiFiLinkDetails() }
         let rssi = interface.rssiValue()
         let noise = interface.noiseMeasurement()
-        let channel = interface.channel()
+        let channel = interface.wlanChannel()
         let band: String?
         if let channel {
             switch channel.channelBand {

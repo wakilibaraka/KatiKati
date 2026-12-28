@@ -248,7 +248,7 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
                     showCompactReadout: false,
                     showBluetoothAudio: (defaults.object(forKey: MenuBarHubPrefs.bluetoothInRingKey) as? Bool) ?? true,
                     primaryMetric: Self.primaryMetric(preset?.top ?? .battery),
-                    leftIndicatorMetric: Self.indicatorMetric(preset?.footer ?? .off),
+                    leftIndicatorMetric: preset == nil ? .off : Self.indicatorMetric(preset!.footer),
                     rightIndicatorMetric: .off,
                     bottomIndicatorMetric: .off,
                     cpuUsage: snap.system.cpu,

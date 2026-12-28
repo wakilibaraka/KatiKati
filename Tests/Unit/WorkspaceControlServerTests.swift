@@ -166,7 +166,7 @@ final class WorkspaceControlServerTests: XCTestCase {
                 }
                 if rc == 0 {
                     let msg = Array("status\n".utf8)
-                    _ = msg.withUnsafeBufferPointer { write(fd, $0.baseAddress, $0.count) }
+                    _ = msg.withUnsafeBufferPointer { Darwin.write(fd, $0.baseAddress, $0.count) }
                 }
                 close(fd)
                 cont.resume()
@@ -195,10 +195,10 @@ final class WorkspaceControlServerTests: XCTestCase {
                     return
                 }
                 let part1 = Array("switch ".utf8)
-                _ = part1.withUnsafeBufferPointer { write(fd, $0.baseAddress, $0.count) }
+                _ = part1.withUnsafeBufferPointer { Darwin.write(fd, $0.baseAddress, $0.count) }
                 usleep(20_000)
                 let part2 = Array("2\n".utf8)
-                _ = part2.withUnsafeBufferPointer { write(fd, $0.baseAddress, $0.count) }
+                _ = part2.withUnsafeBufferPointer { Darwin.write(fd, $0.baseAddress, $0.count) }
                 var buf = [UInt8](repeating: 0, count: 1024)
                 let n = Darwin.read(fd, &buf, buf.count)
                 let reply = n > 0 ? String(decoding: buf[0..<n], as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) : ""
@@ -232,7 +232,7 @@ final class WorkspaceControlServerTests: XCTestCase {
                 var deadline = timeval(tv_sec: 2, tv_usec: 0)
                 _ = setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &deadline, socklen_t(MemoryLayout<timeval>.size))
                 let partial = Array("status".utf8)
-                guard partial.withUnsafeBytes({ write(fd, $0.baseAddress, $0.count) }) == partial.count else {
+                guard partial.withUnsafeBytes({ Darwin.write(fd, $0.baseAddress, $0.count) }) == partial.count else {
                     cont.resume(returning: -1)
                     return
                 }
@@ -313,7 +313,7 @@ private final class ControlHarness {
         guard connected == 0 else { throw ControlSocketError.connect }
 
         let out = Array(payload.utf8)
-        _ = out.withUnsafeBufferPointer { write(fd, $0.baseAddress, $0.count) }
+        _ = out.withUnsafeBufferPointer { Darwin.write(fd, $0.baseAddress, $0.count) }
 
         var buffer = [UInt8](repeating: 0, count: 8192)
         let count = Darwin.read(fd, &buffer, buffer.count)

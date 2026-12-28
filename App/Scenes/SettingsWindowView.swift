@@ -1158,7 +1158,7 @@ private struct DockWiFiSettingsBlock: View {
             SettingsDivider()
             SettingsSliderRow(
                 Text(verbatim: "Scroll Step"),
-                value: Binding(get: { scrollStep }, set: { scrollStep = DockWiFiItemPrefs.clampScrollStep($0) }),
+                value: scrollStep,
                 range: 0.005...0.1,
                 step: 0.005,
                 valueText: String(format: "%.1f%%", scrollStep * 100)
