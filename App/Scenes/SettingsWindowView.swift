@@ -1335,6 +1335,7 @@ private struct MenuBarHubSettingsBlock: View {
                             .foregroundStyle(instance.enabled ? Color.accentColor : Color.secondary)
                     }
                     .buttonStyle(.plain)
+                    .disabled(instance.id == MenuBarInstanceStore.primaryInstance.id)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verbatim: instanceName(instance)).font(.callout)
                         Text(verbatim: instance.kind == .ring ? "Ring" : "Text").font(.caption2).foregroundStyle(.secondary)

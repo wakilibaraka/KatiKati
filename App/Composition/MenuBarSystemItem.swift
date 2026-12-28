@@ -363,41 +363,6 @@ final class MenuBarSystemItem: NSObject {
         return rendered
     }
 
-    // MARK: - Click menu (rebuilt on every open, so the readings are never stale)
-
-    func menuNeedsUpdate(_ menu: NSMenu) {
-        var menuValues = lastValues
-        if items[.gpu] == nil { menuValues.gpu = SystemMonitorSampler.gpu() }
-        if items[.battery] == nil { menuValues.battery = SystemMonitorSampler.battery() }
-        lastValues = menuValues
-        menu.removeAllItems()
-        for metric in MenuBarMetric.allCases {
-            let row = NSMenuItem(
-                title: "\(Self.name(metric))  \(MenuBarStatModel.menuRowText(metric: metric, values: menuValues))",
-                action: nil, keyEquivalent: "")
-            menu.addItem(row)
-        }
-        menu.addItem(.separator())
-        let settings = NSMenuItem(title: String(localized: "Open Settings…"), action: #selector(openSettings), keyEquivalent: "")
-        settings.target = self
-        menu.addItem(settings)
-        let activity = NSMenuItem(title: String(localized: "Open Activity Monitor"), action: #selector(openActivityMonitor), keyEquivalent: "")
-        activity.target = self
-        menu.addItem(activity)
-        menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: String(localized: "Quit KatiKati"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
-    }
-
-    @objc private func openSettings() {
-        NSApp.activate(ignoringOtherApps: true)
-        AppDelegate.shared?.openSettings(selecting: .menuBar)
-    }
-
-    @objc private func openActivityMonitor() {
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.ActivityMonitor") else { return }
-        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
-    }
-
     private static func name(_ metric: MenuBarMetric) -> String { MenuBarStatModel.displayName(metric) }
 
     // MARK: - Template images for the drawing styles (tint to the menu bar automatically)
@@ -816,12 +781,7 @@ enum StatusTrioIconRenderer {
             ink.setFill()
         } else {
             NSColor.systemRed.setFill()
-    private var nowPlayingSink: AnyCancellable?
         }
-    private var gpuConsumers = 0
-    private var isSamplingGPU = false
-    private var isSamplingHardware = false
-    private let samplerQueue = DispatchQueue(label: "com.katikati.status-trio.sampler", qos: .utility)
         NSBezierPath(ovalIn: dot).fill()
     }
 
@@ -832,27 +792,16 @@ enum StatusTrioIconRenderer {
         if let bucket = scene.primaryBucket {
             if bucket >= 18 { return .systemRed }
             if bucket >= 14 { return .systemYellow }
-        nowPlayingSink = NowPlayingService.shared.$state
-            .map(\.isPlaying)
-            .removeDuplicates()
-            .sink { [weak self] _ in self?.refreshFromServices() }
-        snapshot.batteryDetails = nil
             return .systemGreen
         }
         return ink
     }
 
     private static func accessibilityLabel(for key: StatusTrioRenderKey) -> String {
-        gpuConsumers = 0
-        if snapshot.gpuUsage != nil {
-            var next = snapshot
-            next.gpuUsage = nil
-            snapshot = next
-        }
-        let reading = key.primaryReadout == "–" ? "" : " \(key.primaryReadout)%"
+        let suffix = key.primaryReadoutIsPercent ? "%" : ""
+        let reading = key.primaryReadout == "–" ? "" : " \(key.primaryReadout)\(suffix)"
         let update = key.hasUpdateDot ? ", \(String(localized: "KatiKati — update available"))" : ""
-        nowPlayingSink = nil
-        return "\(key.primaryMetric.title)\(reading)\(update)"
+        return "\(key.primaryLabelOverride ?? key.primaryMetric.title)\(reading)\(update)"
     }
 }
 
@@ -867,7 +816,12 @@ final class StatusTrioSnapshotStore: ObservableObject {
     private let systemMonitor = SystemMonitorController.shared
     private var statusSink: AnyCancellable?
     private var monitorSink: AnyCancellable?
+    private var nowPlayingSink: AnyCancellable?
     private var consumerCounter = StatusTrioConsumerCounter()
+    private var gpuConsumers = 0
+    private var isSamplingGPU = false
+    private var isSamplingHardware = false
+    private let samplerQueue = DispatchQueue(label: "com.katikati.status-trio.sampler", qos: .utility)
 
     var isRunning: Bool { consumerCounter.isRunning }
 
@@ -878,16 +832,62 @@ final class StatusTrioSnapshotStore: ObservableObject {
         systemMonitor.acquire()
         statusSink = statusService.$status.sink { [weak self] _ in self?.refreshFromServices() }
         monitorSink = systemMonitor.$snapshot.sink { [weak self] _ in self?.refreshFromServices() }
+        nowPlayingSink = NowPlayingService.shared.$state
+            .map(\.isPlaying)
+            .removeDuplicates()
+            .sink { [weak self] _ in self?.refreshFromServices() }
+        snapshot.batteryDetails = nil
         refreshFromServices()
     }
 
     func release() {
         let last = consumerCounter.release()
         guard last else { return }
+        gpuConsumers = 0
+        if snapshot.gpuUsage != nil {
+            var next = snapshot
+            next.gpuUsage = nil
+            snapshot = next
+        }
         statusSink = nil
         monitorSink = nil
+        nowPlayingSink = nil
         statusService.release()
         systemMonitor.release()
+    }
+
+    func acquireGPU() {
+        guard consumerCounter.isRunning else { return }
+        gpuConsumers += 1
+        if gpuConsumers == 1 { sampleGPUIfNeeded() }
+    }
+
+    func releaseGPU() {
+        guard gpuConsumers > 0 else { return }
+        gpuConsumers -= 1
+        guard gpuConsumers == 0, snapshot.gpuUsage != nil else { return }
+        var next = snapshot
+        next.gpuUsage = nil
+        snapshot = next
+    }
+
+    func refreshHardwareSensors() {
+        guard consumerCounter.isRunning, !isSamplingHardware else { return }
+        isSamplingHardware = true
+        samplerQueue.async { [weak self] in
+            let cpu = HardwareSensorReader.cpuTemperature()
+            let gpu = HardwareSensorReader.gpuTemperature()
+            let fan = HardwareSensorReader.fanRPM()
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.isSamplingHardware = false
+                var next = self.snapshot
+                next.cpuTemperature = cpu
+                next.gpuTemperature = gpu
+                next.fanRPM = fan
+                if next != self.snapshot { self.snapshot = next }
+            }
+        }
     }
 
     @discardableResult
@@ -910,7 +910,34 @@ final class StatusTrioSnapshotStore: ObservableObject {
         var next = snapshot
         next.status = statusService.status
         next.system = systemMonitor.snapshot
+        let systemChanged = next.system != snapshot.system
+        next.audioOutputName = next.status.audioOutputName
+        next.inputDeviceName = next.status.inputDeviceName
+        next.bluetoothAudioPlaying = next.status.bluetoothAudioDeviceName != nil
+            && NowPlayingService.shared.state.isPlaying
+        next.status.bluetoothAudioPlaying = next.bluetoothAudioPlaying
+        next.memoryState = next.system.memory.pressureLabel
+        if snapshot.batteryDetails == nil || snapshot.status.battery != next.status.battery {
+            next.batteryDetails = BatteryDetailsReader.read(facts: next.status.battery.facts)
+        }
         if next != snapshot { snapshot = next }
+        if systemChanged { sampleGPUIfNeeded() }
+    }
+
+    private func sampleGPUIfNeeded() {
+        guard gpuConsumers > 0, consumerCounter.isRunning, !isSamplingGPU else { return }
+        isSamplingGPU = true
+        samplerQueue.async { [weak self] in
+            let value = SystemMonitorSampler.gpu()
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.isSamplingGPU = false
+                guard self.gpuConsumers > 0 else { return }
+                var next = self.snapshot
+                next.gpuUsage = value
+                if next != self.snapshot { self.snapshot = next }
+            }
+        }
     }
 }
 
