@@ -1,8 +1,8 @@
 # Status Trio Port Plan (ST-0 audit → ST-1…ST-6)
 
-Status: **ST-0 through ST-5c largely implemented (pure models, views, settings, dock customisation, deep panels); localization commits and remaining polish pending.**
+Status: **ST-0 through ST-6 implementation is in place. The app builds; focused Status Trio tests and localization/search-index checks pass. The full suite still has five failures across three `DownloadManagerTests` (four isolated torrent tests passed when rerun; two tests skipped). Manual visual livecheck is unavailable because Computer Use denied access. Graphify was not run because this checkout has no existing `graphify-out/` baseline.**
 
-Baseline: `main` = `origin/main` = `3a8ce63d8a08f01b5be3da1e5c5db74e9d133356`, clean tree except this plan.
+Baseline: `origin/main` = `b50e61f152ff4ab03b1e877fd0d2ecee56711b86`; the root `main` checkout was not modified.
 
 Source studied: <https://github.com/lingyired/status-trio> (Apache-2.0, Copyright 2026 lingyired). KatiKati stays GPL-3.0; only logic and visual design are re-expressed in KatiKati's own types. Upstream assets, icons, screenshots, sound files, JSON preset files, and localisation strings are not copied.
 
