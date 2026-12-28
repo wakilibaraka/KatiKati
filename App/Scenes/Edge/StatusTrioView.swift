@@ -48,12 +48,22 @@ struct StatusPopupView: View {
 
     private var wifi: some View {
         let wifi = service.status.wifi
+        let details = WiFiLinkDetails.read()
         return VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: "Wi-Fi").font(.headline)
             if !wifi.isPoweredOn {
                 Text("Wi-Fi Off").foregroundStyle(.secondary)
             } else if let ssid = wifi.ssid, wifi.isConnected {
                 Text(verbatim: ssid)
+                if let rssi = details.rssi {
+                    Text(verbatim: "\(rssi) dBm").font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                }
+                if let channel = details.channel, let band = details.band {
+                    Text(verbatim: "Ch \(channel) · \(band)").font(.caption).foregroundStyle(.secondary)
+                }
+                if let rate = details.transmitRate {
+                    Text(verbatim: String(format: "%.0f Mbps", rate)).font(.caption).foregroundStyle(.secondary)
+                }
             } else if wifi.isConnected {
                 Text(verbatim: "\(wifi.rssi ?? 0) dBm").foregroundStyle(.secondary).monospacedDigit()
             } else {
@@ -1539,5 +1549,72 @@ private struct ControlCenterDropDelegate: DropDelegate {
         move(dragging, target)
         self.dragging = nil
         return true
+    }
+}
+import SwiftUI
+
+/// ST-3b: glass tile with a split-arc gauge for one hardware metric (CPU/GPU/RAM/SSD).
+/// Reads only the shared snapshot via `HardwareRingCardModel`; samples nothing itself.
+struct HardwareRingCardView: View {
+    let model: HardwareRingCardModel
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        VStack(spacing: 6) {
+            ZStack {
+                // Track
+                Circle()
+                    .stroke(Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.08), lineWidth: 6)
+                // Fill arc
+                Circle()
+                    .trim(from: 0, to: max(0, min(1, model.fraction ?? 0)))
+                    .stroke(arcColor, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                VStack(spacing: 0) {
+                    Text(verbatim: model.topText)
+                        .font(.system(size: 13, weight: .semibold))
+                        .monospacedDigit()
+                    Text(verbatim: model.centerText)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: 44, height: 44)
+            Text(verbatim: model.title)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.secondary)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(Color.primary.opacity(colorScheme == .dark ? 0.08 : 0.05))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Color.primary.opacity(colorScheme == .dark ? 0.12 : 0.08), lineWidth: 1)
+        )
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: "\(model.title): \(model.topText)"))
+    }
+
+    private var arcColor: Color {
+        switch model.kind {
+        case .cpu: return .blue
+        case .gpu: return .purple
+        case .ram: return .green
+        case .ssd: return .orange
+        }
+    }
+}
+
+/// A four-card strip driven by a shared snapshot's hardware values.
+struct HardwareRingCardStrip: View {
+    let models: [HardwareRingCardModel]
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(models) { HardwareRingCardView(model: $0) }
+        }
     }
 }
