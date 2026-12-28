@@ -811,13 +811,13 @@ final class StatusTrioSnapshotStore: ObservableObject {
     private let systemMonitor = SystemMonitorController.shared
     private var statusSink: AnyCancellable?
     private var monitorSink: AnyCancellable?
-    private var consumers = 0
+    private var consumerCounter = StatusTrioConsumerCounter()
 
-    var isRunning: Bool { consumers > 0 }
+    var isRunning: Bool { consumerCounter.isRunning }
 
     func acquire() {
-        consumers += 1
-        guard consumers == 1 else { return }
+        let first = consumerCounter.acquire()
+        guard first else { return }
         statusService.acquire()
         systemMonitor.acquire()
         statusSink = statusService.$status.sink { [weak self] _ in self?.refreshFromServices() }
@@ -826,9 +826,8 @@ final class StatusTrioSnapshotStore: ObservableObject {
     }
 
     func release() {
-        guard consumers > 0 else { return }
-        consumers -= 1
-        guard consumers == 0 else { return }
+        let last = consumerCounter.release()
+        guard last else { return }
         statusSink = nil
         monitorSink = nil
         statusService.release()

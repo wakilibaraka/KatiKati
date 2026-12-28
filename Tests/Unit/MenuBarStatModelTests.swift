@@ -494,3 +494,36 @@ final class MenuBarInstanceStoreTests: XCTestCase {
 }
 
 
+
+final class StatusTrioConsumerCounterTests: XCTestCase {
+    func testInitiallyNotRunning() {
+        var c = StatusTrioConsumerCounter()
+        XCTAssertFalse(c.isRunning)
+        XCTAssertEqual(c.consumers, 0)
+    }
+
+    func testAcquireReturnsFirstOnly() {
+        var c = StatusTrioConsumerCounter()
+        XCTAssertTrue(c.acquire(), "first acquire transitions 0->1")
+        XCTAssertFalse(c.acquire(), "second acquire is not first")
+        XCTAssertTrue(c.isRunning)
+        XCTAssertEqual(c.consumers, 2)
+    }
+
+    func testReleaseReturnsLastOnly() {
+        var c = StatusTrioConsumerCounter()
+        _ = c.acquire()
+        _ = c.acquire()
+        XCTAssertFalse(c.release(), "first release leaves one consumer")
+        XCTAssertTrue(c.isRunning)
+        XCTAssertTrue(c.release(), "second release transitions to zero")
+        XCTAssertFalse(c.isRunning)
+        XCTAssertEqual(c.consumers, 0)
+    }
+
+    func testExtraReleaseIsNoOp() {
+        var c = StatusTrioConsumerCounter()
+        XCTAssertFalse(c.release())
+        XCTAssertFalse(c.isRunning)
+    }
+}

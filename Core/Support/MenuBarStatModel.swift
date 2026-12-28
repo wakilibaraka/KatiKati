@@ -1249,6 +1249,25 @@ struct StatusTrioSnapshot: Equatable, Sendable {
     var batteryDetails: BatteryDetails?
 }
 
+/// Pure ref-count of snapshot consumers. Extracted so the acquire/release/isRunning behaviour of
+/// `StatusTrioSnapshotStore` can be tested without the store's service side effects.
+struct StatusTrioConsumerCounter: Equatable, Sendable {
+    private(set) var consumers: Int = 0
+    var isRunning: Bool { consumers > 0 }
+    /// Returns true when this acquire transitions 0 -> 1 (first consumer).
+    mutating func acquire() -> Bool {
+        let first = consumers == 0
+        consumers += 1
+        return first
+    }
+    /// Returns true when this release transitions 1 -> 0 (last consumer).
+    mutating func release() -> Bool {
+        guard consumers > 0 else { return false }
+        consumers -= 1
+        return consumers == 0
+    }
+}
+
 enum StatusTrioTemplate {
     static func expand(_ template: String, snapshot: StatusTrioSnapshot, gpu: Double? = nil) -> String {
         let status = snapshot.status
