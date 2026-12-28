@@ -29,6 +29,31 @@ final class WindowStashServiceTests: XCTestCase {
         XCTAssertTrue(timers.scheduledKeys.isEmpty, "finished timers must release their windows")
     }
 
+    func testStashStoreRoundTripsRecordsAcrossLaunches() {
+        let suite = "StashStoreTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = StashStore(defaults: defaults)
+        XCTAssertTrue(store.records.isEmpty)
+
+        let record = StashedWindowRecord(pid: 42, windowID: 7,
+                                         revealedFrame: CGRect(x: 0, y: 100, width: 400, height: 300),
+                                         stashedFrame: CGRect(x: -384, y: 100, width: 400, height: 300),
+                                         revealZone: CGRect(x: 0, y: 100, width: 16, height: 300),
+                                         edge: .left,
+                                         stashedAt: Date(timeIntervalSince1970: 1_800_000_000))
+        store.save([record])
+        XCTAssertEqual(StashStore(defaults: defaults).records, [record],
+                       "the next launch must see the persisted stash")
+
+        defaults.set(Data([0, 1, 2]), forKey: StashStore.defaultsKey)
+        XCTAssertTrue(StashStore(defaults: defaults).records.isEmpty,
+                      "a corrupt payload must not crash or strand a window")
+
+        store.save([])
+        XCTAssertNil(defaults.data(forKey: StashStore.defaultsKey))
+    }
+
     func testReschedulingOneWindowLeavesTheOtherTimerRunning() {
         let timers = WindowRestashTimers(intervalNanoseconds: 60_000_000_000)
         for key in [1, 2] {

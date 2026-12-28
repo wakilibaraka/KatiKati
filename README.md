@@ -65,7 +65,9 @@ KatiKati is a fork of [Tungsten Edge](https://github.com/moonbai-studio/tungsten
 
 The Window Layouts picker can follow the pointer or open as a full-screen overlay. Use the arrow keys to select a zone and Return to apply it. The numbered cards also have direct shortcuts from `1` through `9` and `0`.
 
-See the [Loop-parity plan](Docs/Plans/HYBRID_REMEDIATION_AND_WISHLIST_PLAN.md#loop-parity-live-evidence-2026-11-30) for the original picker captures and window-stash checks.
+<img src="Docs/screenshots/loop-parity/snap-picker-follow-pointer.png" alt="The 10-card Window Layouts picker following the pointer" width="420" /> <img src="Docs/screenshots/loop-parity/snap-picker-full-screen-cards.png" alt="The 10-card Window Layouts picker centered in the full-screen overlay" width="420" />
+
+See the [Loop-parity plan](Docs/Plans/HYBRID_REMEDIATION_AND_WISHLIST_PLAN.md#loop-parity-live-evidence-2026-11-30) for the live picker captures and window-stash checks.
 
 ### Mission Control (experimental)
 

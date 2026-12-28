@@ -55,6 +55,14 @@ KatiKati 是 [Tungsten Edge](https://github.com/moonbai-studio/tungsten-edge) �
 - **多种打开方式。** 栏左侧的按钮、`⌥⇧Space`（`⌥Space` 打开命令栏），或触控板四指捏合（默认关闭，见[快捷键与手势](#快捷键与手势)）。
 - **主题。** 系统、浅色、深色、玻璃或桌面图片，可加色调，有三种图标样式。
 
+### 窗口吸附
+
+窗口布局选择器可以跟随鼠标，也可以全屏叠加显示。方向键选择区域，Return 应用；数字卡片也可用 `1`–`9` 和 `0` 直接选择。
+
+<img src="Docs/screenshots/loop-parity/snap-picker-follow-pointer.png" alt="跟随鼠标的 10 张窗口布局卡片" width="420" /> <img src="Docs/screenshots/loop-parity/snap-picker-full-screen-cards.png" alt="全屏叠加中居中的 10 张窗口布局卡片" width="420" />
+
+查看 [Loop-parity 计划](Docs/Plans/HYBRID_REMEDIATION_AND_WISHLIST_PLAN.md#loop-parity-live-evidence-2026-11-30) 了解实测截图与窗口收纳检查。
+
 ### 调度中心（实验性）
 
 - **实验性，并如实说明。** 检测依赖未公开的 WindowServer 行为；现已支持多显示器叠加与台前调度过滤（`0.18.0 beta 3`），键盘导航、输入筛选和边框叠加默认关闭。[为什么是实验性](Docs/MissionControlResearch.md)。
