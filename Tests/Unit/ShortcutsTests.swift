@@ -72,6 +72,43 @@ final class ShortcutsTests: XCTestCase {
         XCTAssertEqual(zones.count, 21)
     }
 
+    func testLoopParityShortcutMappingsAndOffDefaults() {
+        let zones: [(ShortcutAction, SnapPosition)] = [
+            (.snapTopThird, .topThird), (.snapMiddleThird, .middleThird),
+            (.snapBottomThird, .bottomThird), (.snapTopTwoThirds, .topTwoThirds),
+            (.snapBottomTwoThirds, .bottomTwoThirds),
+        ]
+        for (action, position) in zones {
+            XCTAssertEqual(action.snapPosition, position, "\(action)")
+            XCTAssertEqual(action.defaultTrigger, .off, "\(action)")
+            XCTAssertEqual(action.category, .windowAndSnap, "\(action)")
+            XCTAssertNil(action.geometryIncrement, "\(action)")
+        }
+
+        let increments: [(ShortcutAction, WindowGeometryIncrement)] = [
+            (.windowLarger, .larger), (.windowSmaller, .smaller),
+            (.windowGrowTop, .growTop), (.windowGrowBottom, .growBottom),
+            (.windowGrowLeft, .growLeft), (.windowGrowRight, .growRight),
+            (.windowShrinkTop, .shrinkTop), (.windowShrinkBottom, .shrinkBottom),
+            (.windowShrinkLeft, .shrinkLeft), (.windowShrinkRight, .shrinkRight),
+            (.windowMoveUp, .moveUp), (.windowMoveDown, .moveDown),
+            (.windowMoveLeft, .moveLeft), (.windowMoveRight, .moveRight),
+        ]
+        for (action, increment) in increments {
+            XCTAssertEqual(action.geometryIncrement, increment, "\(action)")
+            XCTAssertEqual(action.defaultTrigger, .off, "\(action)")
+            XCTAssertEqual(action.category, .windowAndSnap, "\(action)")
+            XCTAssertNil(action.snapPosition, "\(action)")
+        }
+
+        for action in [ShortcutAction.snapUndo, .snapRestoreInitial, .windowStash] {
+            XCTAssertEqual(action.defaultTrigger, .off, "\(action)")
+            XCTAssertEqual(action.category, .windowAndSnap, "\(action)")
+            XCTAssertNil(action.snapPosition, "\(action)")
+            XCTAssertNil(action.geometryIncrement, "\(action)")
+        }
+    }
+
     private func tap(_ d: inout ModifierDoubleTapDetector, _ code: UInt16, at t: TimeInterval, hold: TimeInterval = 0.05) -> ShortcutTapKey? {
         _ = d.modifierChanged(keyCode: code, isDown: true, time: t)
         return d.modifierChanged(keyCode: code, isDown: false, time: t + hold)

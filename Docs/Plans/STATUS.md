@@ -18,7 +18,7 @@ Updated 2026-12-28. This is the current status index for `main` and the active p
 - `python3 Scripts/check_input_hygiene.py`
 - `python3 Scripts/check_idle_wakeups.py`
 - `Scripts/build_and_run.sh --check-signing`
-- `Scripts/build_and_run.sh --test` (full XCTest suite: **4,800 tests executed, 2 skipped, 0 failures**)
+- `Scripts/build_and_run.sh --test` (full XCTest suite: **4,803 tests executed, 2 skipped, 0 failures**)
 - `python3 Scripts/check_availability_warnings.py /tmp/katikati-test.log`
 
 ## Completed tracks
@@ -30,6 +30,7 @@ Updated 2026-12-28. This is the current status index for `main` and the active p
 | `TR-1`–`TR-3` | Complete. `fee11e8a` (shared translation session/request lifecycle), `e7d60f44` + `69e50871` (SideDeck translation page and dashboard widget), `ffc123d7` + `a5760ac4` + `95d8c274` (Translate Dock utility, floating tool, macOS services menu), all in the 12 supported locales. |
 | `TR-4` | Code landed on `main` on 2026-12-22: `140839e0` (on-demand screen OCR + text cleanup), `5c897d49` (Screenshot OCR Translate shortcut and Scan Screen handoff), `dd2f03ba` (12-locale strings), merged in `0bd36aeb`. No live hardware acceptance receipt is recorded; see backlog below. |
 | `MOD-1`–`MOD-5` | Complete. See [MODULAR_UI_OVERHAUL_PLAN.md](MODULAR_UI_OVERHAUL_PLAN.md) for the per-track commit list: MOD-1/MOD-2 ordered Dock slots, Shelf/Drawer and preset, MOD-3 launcher modifier shortcuts (`4463894d`, `7736f2b0`), MOD-4 demand-driven standalone AI tracking (`98be87dc`), MOD-5 Control Center Quick Settings grid/editor (`d4280070`, `eb3d99a4`, `bbcf27af`, `98e56cf3`, `b5ec87a9`). |
+| Loop parity window-management port (Phases 1–4) | Complete and verified on `main`. Vertical thirds and two-thirds `SnapPosition` zones, `SnapZonePlanner.verticalThirds`, the `verticalThirds` and `verticalTwoThirds` catalog cards, and five shortcut actions; 14 resize/move increment shortcuts and Command Bar rows through `WindowGeometryIncrement` and `WindowSnapService.apply(_:)`; bounded per-window `WindowFrameHistory` with Snap Undo, Restore Initial Window Frame and prune support; `WindowStashPlan` and `WindowStashService` with persisted recovery. All strings are in the 12 supported locales, and every adapted file carries Loop GPL-3.0 attribution; `CHANGELOG.md` credits Loop. Focused tests: `WindowSnapTests`, `ShortcutsTests`, `CommandBarTests`, `AutomationCommandTests`, `WindowGeometryIncrementTests`, `WindowFrameHistoryTests`, `WindowStashPlanTests`, `WindowStashServiceTests`. |
 
 ## Remaining future backlog
 
@@ -44,6 +45,6 @@ Updated 2026-12-28. This is the current status index for `main` and the active p
 - [MODULAR_UI_OVERHAUL_PLAN.md](MODULAR_UI_OVERHAUL_PLAN.md)
 - [NOTCH_REST_OVERHAUL_PLAN.md](NOTCH_REST_OVERHAUL_PLAN.md)
 - [MODULAR_NOTCH_PRESETS_PLAN.md](MODULAR_NOTCH_PRESETS_PLAN.md)
-- [HYBRID_REMEDIATION_AND_WISHLIST_PLAN.md](HYBRID_REMEDIATION_AND_WISHLIST_PLAN.md)
+- [HYBRID_REMEDIATION_AND_WISHLIST_PLAN.md](HYBRID_REMEDIATION_AND_WISHLIST_PLAN.md) (progress log records the final Loop-parity verification)
 - [HYBRID_PLAN.md](../../HYBRID_PLAN.md) append-only status log
 - [LANES.md](../../LANES.md) worktree status line

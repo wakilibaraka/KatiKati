@@ -67,7 +67,7 @@ All notable changes to KatiKati are documented in this file.
 - The notch and Dock AI page now offer Activity, Usage limits and Issues. Quota is shown per account with observed reset times and unavailable readings remain unknown.
 
 ### Added — window management parity with Loop
-- **Vertical thirds**: snApp gains Three Rows (top / middle / bottom third) and Vertical ⅔ (top or bottom two thirds), taking the picker to 10 cards. The new `SnapPosition` cases drive the planner, the picker, the radial dial and five new shortcuts, so every surface sees the same zones.
+- **Vertical thirds**: snApp gains Three Rows (top / middle / bottom third) and Vertical ⅔ (top or bottom two thirds), taking the picker to 11 cards including the 3×3 grid. The new `SnapPosition` cases drive the planner, the picker, the radial dial and five new shortcuts, so every surface sees the same zones.
 - **Resize and move increments**: Make Window Larger / Smaller, Grow and Shrink per edge, and Move up / down / left / right, 20 pt per press with a 100 pt floor and work-area clamping (`Core/Support/WindowGeometryIncrement.swift`).
 - **Snap Undo and Restore Initial Window Frame**: the maximize toggle's one-deep memory became a bounded 24-step per-window history (`WindowFrameHistory`), pruned when windows close.
 - **Window Stash** (off by default, Tiling settings): tucks the focused window mostly past the left or right screen edge through the existing Accessibility path and brings it back when the pointer reaches the sliver. The reveal strip reuses the music card's `MusicEdgeStash` geometry; pending stashes are restored on quit and on the next launch.

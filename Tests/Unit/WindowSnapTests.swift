@@ -201,6 +201,25 @@ final class WindowSnapTests: XCTestCase {
         XCTAssertEqual(SnapPosition.bottomHalf.frame(in: second).minY, -200)
     }
 
+    func testVerticalThirdsCoverTheHeightAndMirrorTwoThirds() {
+        let unitThird = CGRect(x: 0, y: 2.0 / 3.0, width: 1, height: 1.0 / 3.0)
+        let unitMiddle = CGRect(x: 0, y: 1.0 / 3.0, width: 1, height: 1.0 / 3.0)
+        let unitBottom = CGRect(x: 0, y: 0, width: 1, height: 1.0 / 3.0)
+        XCTAssertEqual(SnapPosition.topThird.unit, unitThird)
+        XCTAssertEqual(SnapPosition.middleThird.unit, unitMiddle)
+        XCTAssertEqual(SnapPosition.bottomThird.unit, unitBottom)
+        XCTAssertEqual(SnapPosition.topTwoThirds.unit, CGRect(x: 0, y: 1.0 / 3.0, width: 1, height: 2.0 / 3.0))
+        XCTAssertEqual(SnapPosition.bottomTwoThirds.unit, CGRect(x: 0, y: 0, width: 1, height: 2.0 / 3.0))
+
+        let bands = [SnapPosition.topThird, .middleThird, .bottomThird].map { $0.frame(in: visible) }
+        XCTAssertEqual(bands.reduce(0) { $0 + $1.height }, visible.height, accuracy: 2)
+        XCTAssertEqual(bands.map(\.width), [visible.width, visible.width, visible.width])
+        XCTAssertEqual(SnapPosition.topThird.frame(in: visible).maxY, visible.maxY)
+        XCTAssertEqual(SnapPosition.bottomThird.frame(in: visible).minY, visible.minY)
+        XCTAssertEqual(SnapPosition.topTwoThirds.frame(in: visible).height, visible.height * 2 / 3, accuracy: 2)
+        XCTAssertEqual(SnapPosition.bottomTwoThirds.frame(in: visible).minY, visible.minY)
+    }
+
     func testAccessibilityOriginFlipsToTopLeft() {
         let cocoa = CGRect(x: 100, y: 40, width: 500, height: 400)   // bottom edge 40, top edge 440
         let p = SnapPosition.accessibilityOrigin(of: cocoa, primaryMaxY: 900)
@@ -676,6 +695,30 @@ extension WindowSnapTests {
                        "the drawing is the ⅔ frame each track applies, mirrored")
         XCTAssertEqual(card.areas.map(\.showsTrack), [true, true])
         XCTAssertNil(SnapLayoutCatalog.preset(id: "no-such-card"))
+    }
+
+    func testSnapCatalogVerticalThirdsAndTwoThirdsCards() throws {
+        let thirds = try XCTUnwrap(SnapLayoutCatalog.preset(id: "verticalThirds"))
+        XCTAssertEqual(thirds.zones, [.topThird, .middleThird, .bottomThird])
+        XCTAssertEqual(thirds.areas.map(\.unit), [
+            CGRect(x: 0, y: 2.0 / 3.0, width: 1, height: 1.0 / 3.0),
+            CGRect(x: 0, y: 1.0 / 3.0, width: 1, height: 1.0 / 3.0),
+            CGRect(x: 0, y: 0, width: 1, height: 1.0 / 3.0),
+        ])
+        XCTAssertFalse(SnapLayoutCatalog.titleKey(for: thirds).isEmpty)
+
+        let twoThirds = try XCTUnwrap(SnapLayoutCatalog.preset(id: "verticalTwoThirds"))
+        XCTAssertEqual(twoThirds.zones, [.topTwoThirds, .bottomTwoThirds])
+        XCTAssertEqual(twoThirds.areas.map(\.unit), [
+            CGRect(x: 0, y: 0, width: 0.5, height: 1),
+            CGRect(x: 0.5, y: 0, width: 0.5, height: 1),
+        ])
+        XCTAssertEqual(twoThirds.areas.map(\.displayUnit), [
+            CGRect(x: 0, y: 1.0 / 3.0, width: 0.5, height: 2.0 / 3.0),
+            CGRect(x: 0.5, y: 0, width: 0.5, height: 2.0 / 3.0),
+        ])
+        XCTAssertEqual(twoThirds.areas.map(\.showsTrack), [true, true])
+        XCTAssertFalse(SnapLayoutCatalog.titleKey(for: twoThirds).isEmpty)
     }
 
     func testSnapCatalogGridCardCoversTheNineEqualCells() throws {
