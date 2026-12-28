@@ -51,7 +51,7 @@ enum MenuBarLaneProbe {
 /// shortcuts. Off by default: the items and the 1 s sampler exist only while at least one metric
 /// is on, so a user who never enables it pays nothing (the Phase 20c discipline, kept).
 @MainActor
-final class MenuBarSystemItem: NSObject, NSMenuDelegate {
+final class MenuBarSystemItem: NSObject {
     /// The master switch; same key the old single CPU/MEM readout used.
     static let enabledKey = MenuBarStatModel.masterEnabledKey
 
@@ -65,20 +65,17 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
     }
 
     private let snapshotStore = StatusTrioSnapshotStore.shared
-    private var items: [MenuBarMetric: NSStatusItem] = [:]
-    private var extraItems: [String: NSStatusItem] = [:]
+    private var items: [String: NSStatusItem] = [:]
     private var imageCache: [MenuBarMetric: (key: RenderKey, image: NSImage?)] = [:]
     private var sink: AnyCancellable?
+    private var holdsGPUConsumer = false
     private var observer: NSObjectProtocol?
     /// TH-2 follow-up — the two moments the lane can change without a settings write: a display is
     /// plugged in or removed, and the island opens or closes.
     private var screenObserver: NSObjectProtocol?
     private var islandSubscription: AnyCancellable?
-    private var lastValues = MenuBarStatValues()
-    private var sampledGPU: Double?
-    private var sampledBattery: MenuBarBattery?
-    private var isSamplingSlowMetrics = false
-    private let samplerQueue = DispatchQueue(label: "com.katikati.menubar.sampler", qos: .utility)
+    var onOpenHub: (NSStatusBarButton) -> Void = { _ in }
+    var onOpenContextMenu: (NSStatusBarButton) -> Void = { _ in }
 
     func start() {
         observer = NotificationCenter.default.addObserver(
@@ -126,93 +123,98 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
             laneFits: hasLaneRoom,
             islandIsOpen: LiveActivityFeed.shared.isNotchExpanded,
             enabled: enabledMetrics.map(\.rawValue),
-            existing: items.keys.map(\.rawValue))
-        for metric in Set(gatePlan.remove).compactMap(MenuBarMetric.init(rawValue:)) {
-            if let item = items[metric] {
-                NSStatusBar.system.removeStatusItem(item)
-            }
-            items[metric] = nil
-            imageCache[metric] = nil
-        }
-        for metric in Set(gatePlan.add).compactMap(MenuBarMetric.init(rawValue:)) where items[metric] == nil {
-            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            HoverTrace.statusItem(site: "menuBarMetric:\(metric.rawValue)", length: item.length, square: false,
-                                  title: item.button?.title ?? "", image: nil)
-            item.button?.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
-            let menu = NSMenu()
-            menu.delegate = self
-            item.menu = menu
-            items[metric] = item
-        }
+            existing: items.keys.compactMap(Self.metric(forInstanceID:)).map(\.rawValue))
+        let removedMetricIDs = Set(gatePlan.remove.map { "metric.\($0)" })
+        let allowedMetricIDs = Set(gatePlan.add.map { "metric.\($0)" })
+            .union(items.keys.filter { Self.metric(forInstanceID: $0) != nil && !removedMetricIDs.contains($0) })
         let allowExtras = hasLaneRoom && !LiveActivityFeed.shared.isNotchExpanded
-        let enabledExtras = instances.filter { $0.enabled && $0.id != MenuBarInstanceStore.primaryInstance.id && !$0.id.hasPrefix("metric.") }
-        for (id, item) in Array(extraItems) where !allowExtras || !enabledExtras.contains(where: { $0.id == id }) {
+        let enabledExtras = instances.filter {
+            $0.enabled && $0.id != MenuBarInstanceStore.primaryInstance.id && !$0.id.hasPrefix("metric.")
+        }
+        let desiredIDs = allowedMetricIDs.union(allowExtras ? Set(enabledExtras.map(\.id)) : [])
+        for (id, item) in Array(items) where !desiredIDs.contains(id) {
             NSStatusBar.system.removeStatusItem(item)
-            extraItems[id] = nil
+            items[id] = nil
+            if let metric = Self.metric(forInstanceID: id) { imageCache[metric] = nil }
         }
-        if allowExtras {
-            for instance in enabledExtras where extraItems[instance.id] == nil {
-                let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-                HoverTrace.statusItem(site: "menuBarInstance:\(instance.id)", length: item.length, square: false,
-                                      title: item.button?.title ?? "", image: nil)
-                let menu = NSMenu()
-                let settingsItem = NSMenuItem(title: String(localized: "Open Settings…"), action: #selector(openSettings), keyEquivalent: "")
-                settingsItem.target = self
-                menu.addItem(settingsItem)
-                item.menu = menu
-                extraItems[instance.id] = item
+        for instance in instances where desiredIDs.contains(instance.id) && items[instance.id] == nil {
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+            HoverTrace.statusItem(site: "menuBarInstance:\(instance.id)", length: item.length, square: false,
+                                  title: item.button?.title ?? "", image: nil)
+            item.menu = nil
+            item.button?.font = .monospacedDigitSystemFont(ofSize: 11, weight: .medium)
+            item.button?.target = self
+            item.button?.action = #selector(handleInstanceClick(_:))
+            item.button?.sendAction(on: [.leftMouseUp, .rightMouseDown])
+            items[instance.id] = item
+        }
+        if items.isEmpty {
+            if holdsGPUConsumer {
+                holdsGPUConsumer = false
+                snapshotStore.releaseGPU()
             }
-        }
-        if items.isEmpty && extraItems.isEmpty {
             if sink != nil {
                 sink = nil
                 snapshotStore.release()
             }
         } else if sink == nil {
             snapshotStore.acquire()
-            sink = snapshotStore.$snapshot.sink { [weak self] snapshot in self?.render(snapshot.system) }
+            sink = snapshotStore.$snapshot.sink { [weak self] snapshot in self?.render(snapshot) }
         }
-        render(snapshotStore.snapshot.system)
+        let instancesByID = Dictionary(uniqueKeysWithValues: instances.map { ($0.id, $0) })
+        let needsGPU = items.keys.compactMap { instancesByID[$0] }.contains(where: Self.requiresGPU)
+        if needsGPU != holdsGPUConsumer {
+            holdsGPUConsumer = needsGPU
+            if needsGPU { snapshotStore.acquireGPU() } else { snapshotStore.releaseGPU() }
+        }
+        render(snapshotStore.snapshot)
     }
 
-    private func render(_ snapshot: SystemSnapshot) {
-        let needsGPU = items[.gpu] != nil || extraItems.values.contains { item in
-            guard let id = extraItems.first(where: { $0.value === item })?.key,
-                  let inst = MenuBarInstanceStore.current().first(where: { $0.id == id }),
-                  let preset = StatusTrioPresetCatalog.preset(id: inst.presetID) else { return false }
-            return preset.top == .gpu || preset.center == .gpu || preset.footer == .gpu
+    @objc private func handleInstanceClick(_ sender: NSStatusBarButton) {
+        let event = NSApp.currentEvent
+        switch StatusMenuController.clickAction(eventType: event?.type, modifierFlags: event?.modifierFlags ?? []) {
+        case .toggleHub: onOpenHub(sender)
+        case .contextMenu: onOpenContextMenu(sender)
         }
-        let needsBattery = items[.battery] != nil || extraItems.count > 0
-        if (needsGPU || needsBattery), !isSamplingSlowMetrics {
-            isSamplingSlowMetrics = true
-            samplerQueue.async { [weak self] in
-                let nextGPU = needsGPU ? SystemMonitorSampler.gpu() : nil
-                let nextBattery = needsBattery ? SystemMonitorSampler.battery() : nil
-                Task { @MainActor [weak self] in
-                    guard let self else { return }
-                    self.isSamplingSlowMetrics = false
-                    if needsGPU { self.sampledGPU = nextGPU }
-                    if needsBattery { self.sampledBattery = nextBattery }
-                    self.applySnapshotToItems(self.snapshotStore.snapshot.system)
-                }
-            }
-        }
+    }
+
+    private static func requiresGPU(_ instance: MenuBarInstance) -> Bool {
+        if metric(forInstanceID: instance.id) == .gpu { return true }
+        guard let preset = StatusTrioPresetCatalog.preset(id: instance.presetID) else { return false }
+        return preset.top == .gpu || preset.center == .gpu || preset.footer == .gpu
+            || StatusTrioPresetCatalog.templateTokens(in: instance.template ?? preset.template).contains("gpu")
+    }
+
+    private func render(_ snapshot: StatusTrioSnapshot) {
         applySnapshotToItems(snapshot)
     }
 
-    private func applySnapshotToItems(_ snapshot: SystemSnapshot) {
+    private func applySnapshotToItems(_ snapshot: StatusTrioSnapshot) {
+        let system = snapshot.system
+        let batteryStatus = snapshot.status.battery
         let values = MenuBarStatValues(
-            cpu: snapshot.cpu,
-            memory: snapshot.memory.fraction,
-            gpu: items[.gpu] != nil ? sampledGPU : nil,
-            storageUsed: snapshot.disk.usedFraction,
-            storageFreeBytes: Double(snapshot.disk.free),
-            storageTotalBytes: Double(snapshot.disk.total),
-            battery: items[.battery] != nil ? sampledBattery : nil,
-            down: snapshot.down,
-            up: snapshot.up)
-        lastValues = values
-        for (metric, item) in items {
+            cpu: system.cpu,
+            memory: system.memory.fraction,
+            gpu: snapshot.gpuUsage,
+            storageUsed: system.disk.usedFraction,
+            storageFreeBytes: Double(system.disk.free),
+            storageTotalBytes: Double(system.disk.total),
+            battery: batteryStatus.level.map {
+                MenuBarBattery(
+                    fraction: Double($0) / 100,
+                    isCharging: batteryStatus.isCharging,
+                    secondsRemaining: batteryStatus.facts.secondsRemaining,
+                    watts: batteryStatus.facts.watts)
+            },
+            down: system.down,
+            up: system.up)
+        let instances = Dictionary(uniqueKeysWithValues: MenuBarInstanceStore.current().map { ($0.id, $0) })
+        for (id, item) in items {
+            guard let instance = instances[id] else { continue }
+            guard let metric = Self.metric(forInstanceID: id) else {
+                renderPresetInstance(instance, item: item)
+                continue
+            }
             let style = style(metric)
             let text = MenuBarStatModel.statusText(metric: metric, style: style, values: values)
             item.button?.title = text
@@ -220,51 +222,57 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
             item.button?.imagePosition = text.isEmpty ? .imageOnly : .imageLeading
             item.button?.toolTip = "\(Self.name(metric)) \(MenuBarStatModel.menuRowText(metric: metric, values: values))"
         }
-        renderExtraInstances()
     }
 
-    private func renderExtraInstances() {
+    private func renderPresetInstance(_ instance: MenuBarInstance, item: NSStatusItem) {
         let snap = snapshotStore.snapshot
         let defaults = UserDefaults.standard
-        let instances = MenuBarInstanceStore.current(defaults)
-        for (id, item) in extraItems {
-            guard let instance = instances.first(where: { $0.id == id }), instance.enabled else { continue }
-            switch instance.kind {
-            case .text:
-                let preset = StatusTrioPresetCatalog.preset(id: instance.presetID)
-                let template = instance.template ?? preset?.template ?? "%cpu"
-                let text = StatusTrioTemplate.expand(template, snapshot: snap, gpu: sampledGPU)
-                item.button?.image = nil
-                item.button?.title = text
-                item.button?.toolTip = text
-            case .ring:
-                let preset = StatusTrioPresetCatalog.preset(id: instance.presetID)
-                let isDark = (item.button?.effectiveAppearance ?? NSApp.effectiveAppearance)
-                    .bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-                let key = StatusTrioRenderKey(
-                    status: snap.status,
-                    stroke: .current(defaults),
-                    semanticColor: defaults.bool(forKey: MenuBarHubPrefs.semanticAlertsKey),
-                    showCompactReadout: false,
-                    showBluetoothAudio: (defaults.object(forKey: MenuBarHubPrefs.bluetoothInRingKey) as? Bool) ?? true,
-                    primaryMetric: Self.primaryMetric(preset?.top ?? .battery),
-                    leftIndicatorMetric: preset == nil ? .off : Self.indicatorMetric(preset!.footer),
-                    rightIndicatorMetric: .off,
-                    bottomIndicatorMetric: .off,
-                    cpuUsage: snap.system.cpu,
-                    memoryUsage: snap.system.memory.fraction,
-                    isDarkMenuBar: isDark,
-                    hasUpdateDot: false,
-                    iconSize: StatusTrioAppearance.iconSize(defaults),
-                    ringShape: StatusTrioAppearance.ringShape(defaults),
-                    dockBackground: StatusTrioAppearance.dockBackground(defaults)
-                )
-                item.button?.title = ""
-                item.button?.image = StatusTrioIconRenderer.image(for: key)
-                item.button?.imagePosition = .imageOnly
-                item.button?.toolTip = preset?.name ?? instance.presetID
-            }
+        let preset = StatusTrioPresetCatalog.preset(id: instance.presetID)
+        switch instance.kind {
+        case .text:
+            let template = instance.template ?? preset?.template ?? "%cpu"
+            let text = StatusTrioTemplate.expand(template, snapshot: snap)
+            item.button?.image = nil
+            item.button?.title = text
+            item.button?.toolTip = text
+        case .ring:
+            let isDark = (item.button?.effectiveAppearance ?? NSApp.effectiveAppearance)
+                .bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            let key = StatusTrioRenderKey(
+                status: snap.status,
+                stroke: .current(defaults),
+                semanticColor: defaults.bool(forKey: MenuBarHubPrefs.semanticAlertsKey),
+                showCompactReadout: false,
+                showBluetoothAudio: (defaults.object(forKey: MenuBarHubPrefs.bluetoothInRingKey) as? Bool) ?? true,
+                primaryMetric: Self.primaryMetric(preset?.top ?? .battery),
+                primaryLabelOverride: preset?.name,
+                primaryReadoutOverride: preset.map { Self.readout(for: $0.center, snapshot: snap) },
+                primaryReadoutIsPercent: preset == nil,
+                primaryFractionOverride: preset.flatMap { Self.fraction(for: $0.top, snapshot: snap) },
+                overridesPrimaryFraction: preset != nil,
+                leftIndicatorMetric: .off,
+                rightIndicatorMetric: .off,
+                bottomIndicatorMetric: preset.map { Self.indicatorMetric($0.footer) } ?? .off,
+                cpuUsage: snap.system.cpu,
+                memoryUsage: snap.system.memory.fraction,
+                isDarkMenuBar: isDark,
+                hasUpdateDot: false,
+                iconSize: StatusTrioAppearance.iconSize(defaults),
+                ringShape: StatusTrioAppearance.ringShape(defaults),
+                dockBackground: StatusTrioAppearance.dockBackground(defaults)
+            )
+            item.button?.title = ""
+            item.button?.image = StatusTrioIconRenderer.image(for: key)
+            item.button?.imagePosition = .imageOnly
+            let center = preset.map { Self.readout(for: $0.center, snapshot: snap) } ?? ""
+            let footer = preset.map { Self.readout(for: $0.footer, snapshot: snap) } ?? ""
+            item.button?.toolTip = [preset?.name, center, footer].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         }
+    }
+
+    private static func metric(forInstanceID id: String) -> MenuBarMetric? {
+        guard id.hasPrefix("metric.") else { return nil }
+        return MenuBarMetric(rawValue: String(id.dropFirst("metric.".count)))
     }
 
     private static func primaryMetric(_ metric: StatusTrioPresetMetric) -> StatusTrioPrimaryMetric {
@@ -273,7 +281,38 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
         case .cpu: return .cpu
         case .memory: return .memory
         case .volume: return .volume
-        default: return .battery
+        default: return .cpu
+        }
+    }
+
+    private static func fraction(for metric: StatusTrioPresetMetric, snapshot: StatusTrioSnapshot) -> Double? {
+        switch metric {
+        case .battery: return snapshot.status.battery.level.map { Double($0) / 100 }
+        case .cpu: return snapshot.system.cpu.isFinite ? snapshot.system.cpu : nil
+        case .gpu: return snapshot.gpuUsage
+        case .memory: return snapshot.system.memory.fraction.isFinite ? snapshot.system.memory.fraction : nil
+        case .storage: return snapshot.system.disk.usedFraction.isFinite ? snapshot.system.disk.usedFraction : nil
+        case .wifi: return snapshot.status.wifi.symbolVariableValue
+        case .volume: return snapshot.status.volume.isMuted ? 0 : Double(snapshot.status.volume.level)
+        case .network, .watts, .temperature, .fan, .input: return nil
+        }
+    }
+
+    private static func readout(for metric: StatusTrioPresetMetric, snapshot: StatusTrioSnapshot) -> String {
+        switch metric {
+        case .battery: return snapshot.status.battery.level.map { "\($0)%" } ?? "–"
+        case .cpu: return snapshot.system.cpu.isFinite ? SystemMonitorFormat.percent(snapshot.system.cpu) : "–"
+        case .gpu: return snapshot.gpuUsage.map(SystemMonitorFormat.percent) ?? "–"
+        case .memory: return snapshot.system.memory.fraction.isFinite ? SystemMonitorFormat.percent(snapshot.system.memory.fraction) : "–"
+        case .storage: return snapshot.system.disk.usedFraction.isFinite ? SystemMonitorFormat.percent(snapshot.system.disk.usedFraction) : "–"
+        case .network:
+            return "↓\(SystemMonitorFormat.bytes(snapshot.system.down))/s ↑\(SystemMonitorFormat.bytes(snapshot.system.up))/s"
+        case .watts: return snapshot.status.battery.facts.watts.map { String(format: "%.1f W", $0) } ?? "–"
+        case .volume: return "\(snapshot.status.volume.percent)%"
+        case .wifi: return SystemMonitorFormat.percent(snapshot.status.wifi.symbolVariableValue)
+        case .temperature: return snapshot.cpuTemperature.map { String(format: "%.0f°", $0) } ?? "–"
+        case .fan: return snapshot.fanRPM.map { "\(Int($0.rounded())) RPM" } ?? "–"
+        case .input: return snapshot.inputDeviceName.map { String($0.prefix(8)) } ?? "–"
         }
     }
 
@@ -777,7 +816,12 @@ enum StatusTrioIconRenderer {
             ink.setFill()
         } else {
             NSColor.systemRed.setFill()
+    private var nowPlayingSink: AnyCancellable?
         }
+    private var gpuConsumers = 0
+    private var isSamplingGPU = false
+    private var isSamplingHardware = false
+    private let samplerQueue = DispatchQueue(label: "com.katikati.status-trio.sampler", qos: .utility)
         NSBezierPath(ovalIn: dot).fill()
     }
 
@@ -788,14 +832,26 @@ enum StatusTrioIconRenderer {
         if let bucket = scene.primaryBucket {
             if bucket >= 18 { return .systemRed }
             if bucket >= 14 { return .systemYellow }
+        nowPlayingSink = NowPlayingService.shared.$state
+            .map(\.isPlaying)
+            .removeDuplicates()
+            .sink { [weak self] _ in self?.refreshFromServices() }
+        snapshot.batteryDetails = nil
             return .systemGreen
         }
         return ink
     }
 
     private static func accessibilityLabel(for key: StatusTrioRenderKey) -> String {
+        gpuConsumers = 0
+        if snapshot.gpuUsage != nil {
+            var next = snapshot
+            next.gpuUsage = nil
+            snapshot = next
+        }
         let reading = key.primaryReadout == "–" ? "" : " \(key.primaryReadout)%"
         let update = key.hasUpdateDot ? ", \(String(localized: "KatiKati — update available"))" : ""
+        nowPlayingSink = nil
         return "\(key.primaryMetric.title)\(reading)\(update)"
     }
 }
