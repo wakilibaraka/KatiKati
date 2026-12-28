@@ -527,3 +527,84 @@ final class StatusTrioConsumerCounterTests: XCTestCase {
         XCTAssertFalse(c.isRunning)
     }
 }
+
+final class HardwareRingCardModelTests: XCTestCase {
+    func testCardsClampAndFormat() {
+        let cards = HardwareRingCardModel.cards(cpu: 1.5, gpu: nil, memory: 0.4, diskUsed: 0.7,
+                                               diskFreeBytes: 10, diskTotalBytes: 100)
+        XCTAssertEqual(cards.count, 4)
+        XCTAssertEqual(cards.first { $0.kind == .cpu }?.topText, "100%")
+        XCTAssertEqual(cards.first { $0.kind == .gpu }?.topText, "–")
+        XCTAssertEqual(cards.first { $0.kind == .gpu }?.centerText, "–")
+    }
+
+    func testRamCenterBytes() {
+        let cards = HardwareRingCardModel.cards(cpu: 0.1, gpu: 0.2, memory: 0.3, diskUsed: 0.4,
+                                               diskFreeBytes: 50, diskTotalBytes: 100, memoryUsedBytes: 4_000_000_000)
+        let ram = cards.first { $0.kind == .ram }!
+        XCTAssertNotEqual(ram.centerText, "–")
+    }
+}
+
+final class WiFiLinkDetailsTests: XCTestCase {
+    func testSNR() {
+        var d = WiFiLinkDetails(ssid: "x", rssi: -50, noise: -90, channel: 36, band: "5 GHz", transmitRate: 866)
+        XCTAssertEqual(d.snr, 40)
+        d.noise = 0
+        XCTAssertNil(d.snr)
+    }
+
+    func testEquality() {
+        let a = WiFiLinkDetails()
+        let b = WiFiLinkDetails()
+        XCTAssertEqual(a, b)
+    }
+}
+
+final class BatteryDetailsTests: XCTestCase {
+    func testFormattingFallbacks() {
+        let d = BatteryDetails()
+        XCTAssertEqual(d.formattedVoltage, "–")
+        XCTAssertEqual(d.formattedCurrent, "–")
+        XCTAssertEqual(d.formattedCycles, "–")
+        XCTAssertEqual(d.formattedHealth, "–")
+    }
+
+    func testVoltageConversion() {
+        let d = BatteryDetails(registry: ["Voltage": 12345], powerSource: nil)
+        XCTAssertEqual(d.voltage!, 12.345, accuracy: 0.001)
+    }
+}
+
+final class PowerFlowTests: XCTestCase {
+    func testMeasuredBranchesOnly() {
+        let flow = PowerFlow.make(inputWatts: 30, batteryWatts: 10, isCharging: true, systemInputWatts: nil)
+        XCTAssertEqual(flow.inputWatts, 30)
+        XCTAssertEqual(flow.batteryWatts, 10)
+        XCTAssertEqual(flow.systemWatts!, 20, accuracy: 0.001)
+    }
+
+    func testNoFabricatedZero() {
+        let flow = PowerFlow.make(inputWatts: nil, batteryWatts: nil, isCharging: false, systemInputWatts: nil)
+        XCTAssertFalse(flow.hasMeasuredBranch)
+    }
+}
+
+final class EnergyImpactModelTests: XCTestCase {
+    func testRankedCapsAndSorts() {
+        let now: TimeInterval = 100
+        let samples = [
+            EnergyImpactSample(timestamp: 90, pid: 1, name: "A", cpuActivity: 10, energyJoules: 5),
+            EnergyImpactSample(timestamp: 95, pid: 2, name: "B", cpuActivity: 20, energyJoules: nil),
+        ]
+        let rows = EnergyImpactModel.ranked(samples: samples, now: now, window: 60, limit: 1)
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertEqual(rows.first?.name, "A")
+    }
+
+    func testWindowExcludesOld() {
+        let now: TimeInterval = 100
+        let samples = [EnergyImpactSample(timestamp: 10, pid: 1, name: "A", cpuActivity: 10, energyJoules: 5)]
+        XCTAssertTrue(EnergyImpactModel.ranked(samples: samples, now: now, window: 60).isEmpty)
+    }
+}
