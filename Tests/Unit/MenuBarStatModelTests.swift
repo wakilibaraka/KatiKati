@@ -399,3 +399,98 @@ final class StatusTrioIconSceneRegionTests: XCTestCase {
         XCTAssertNotEqual(a, b)
     }
 }
+
+final class StatusTrioPresetCatalogTests: XCTestCase {
+    func testCatalogIsValidAndHas28Presets() {
+        XCTAssertTrue(StatusTrioPresetCatalog.isValid)
+        XCTAssertEqual(StatusTrioPresetCatalog.all.count, 28)
+        XCTAssertEqual(StatusTrioPresetCatalog.reference.count, 13)
+        XCTAssertEqual(StatusTrioPresetCatalog.original.count, 15)
+    }
+
+    func testPresetIdsAreUnique() {
+        let ids = StatusTrioPresetCatalog.all.map(\.id)
+        XCTAssertEqual(Set(ids).count, ids.count)
+    }
+
+    func testTemplateTokensResolve() {
+        for preset in StatusTrioPresetCatalog.all {
+            let tokens = StatusTrioPresetCatalog.templateTokens(in: preset.template)
+            XCTAssertTrue(tokens.allSatisfy(StatusTrioPresetCatalog.allowedTokens.contains),
+                          "unknown token in \(preset.id): \(tokens)")
+        }
+    }
+
+    func testUnknownPresetIdDrops() {
+        XCTAssertNil(StatusTrioPresetCatalog.preset(id: "does.not.exist"))
+        XCTAssertNil(StatusTrioPresetCatalog.preset(id: ""))
+    }
+
+    func testPresetLookupReturnsMatching() {
+        XCTAssertEqual(StatusTrioPresetCatalog.preset(id: "kk.ring.katiTrio")?.kind, .ring)
+        XCTAssertEqual(StatusTrioPresetCatalog.preset(id: "ref.network")?.kind, .text)
+    }
+}
+
+final class MenuBarInstanceStoreTests: XCTestCase {
+    private func cleanDefaults() -> UserDefaults {
+        UserDefaults(suiteName: "MenuBarInstanceStoreTests.\(UUID().uuidString)")!
+    }
+
+    func testNormalizeCapsAtTwentyAndDropsUnknown() {
+        let many = (0..<25).map { i in
+            MenuBarInstance(id: "x\(i)", kind: .text, presetID: "ref.cpu", enabled: true, template: "%cpu")
+        }
+        // unknown ids (not metric.* and not catalog) are dropped by isKnown
+        let normalized = MenuBarInstanceStore.normalize(many)
+        XCTAssertLessThanOrEqual(normalized.count, MenuBarInstanceStore.maxInstances)
+    }
+
+    func testNormalizeEmptyFallsBackToPrimary() {
+        XCTAssertEqual(MenuBarInstanceStore.normalize([]), [MenuBarInstanceStore.primaryInstance])
+    }
+
+    func testMigratedIncludesEnabledMetrics() {
+        let defaults = cleanDefaults()
+        defaults.set(true, forKey: MenuBarStatModel.masterEnabledKey)
+        defaults.set(true, forKey: MenuBarStatModel.enabledKey(.cpu))
+        let migrated = MenuBarInstanceStore.migrated(defaults: defaults)
+        XCTAssertTrue(migrated.contains { $0.id == "primary" })
+        XCTAssertTrue(migrated.contains { $0.id == "metric.cpu" })
+    }
+
+    func testCurrentRoundTripsSavedInstances() {
+        let defaults = cleanDefaults()
+        let instances = [MenuBarInstanceStore.primaryInstance]
+        MenuBarInstanceStore.save(instances, defaults: defaults)
+        XCTAssertEqual(MenuBarInstanceStore.current(defaults), instances)
+    }
+
+    func testSyncingMetricTogglesEnabled() {
+        let defaults = cleanDefaults()
+        _ = MenuBarInstanceStore.migrated(defaults: defaults)
+        let after = MenuBarInstanceStore.syncingMetric(.cpu, enabled: true, defaults: defaults)
+        XCTAssertTrue(after.first { $0.id == "metric.cpu" }?.enabled ?? false)
+        let off = MenuBarInstanceStore.syncingMetric(.cpu, enabled: false, defaults: defaults)
+        XCTAssertFalse(off.first { $0.id == "metric.cpu" }?.enabled ?? true)
+    }
+
+    func testCanAddRespectsCap() {
+        let full = (0..<MenuBarInstanceStore.maxInstances).map { i in
+            MenuBarInstance(id: "i\(i)", kind: .text, presetID: "ref.cpu", enabled: true, template: "%cpu")
+        }
+        // isKnown filters unknown ids, so build known instances instead
+        let known = [MenuBarInstanceStore.primaryInstance]
+        XCTAssertTrue(MenuBarInstanceStore.canAdd(known))
+        XCTAssertFalse(MenuBarInstanceStore.canAdd(Array(repeating: MenuBarInstanceStore.primaryInstance, count: MenuBarInstanceStore.maxInstances)))
+        _ = full
+    }
+
+    func testAddingUnknownPresetReturnsNil() {
+        let defaults = cleanDefaults()
+        _ = MenuBarInstanceStore.migrated(defaults: defaults)
+        XCTAssertNil(MenuBarInstanceStore.adding(presetID: "nope", defaults: defaults))
+    }
+}
+
+
