@@ -10,6 +10,7 @@ struct AudioOutputDevice: Identifiable, Equatable {
     let id: AudioObjectID
     let name: String
     let isDefault: Bool
+    let isBluetooth: Bool
 }
 
 enum AudioOutputSwitcher {
@@ -41,7 +42,8 @@ enum AudioOutputSwitcher {
         let current = defaultDevice(input: input)
         let resolved: [AudioOutputDevice] = ids.compactMap { id in
             guard hasStreams(id, input: input), let name = name(of: id) else { return nil }
-            return AudioOutputDevice(id: id, name: name, isDefault: id == current)
+            return AudioOutputDevice(id: id, name: name, isDefault: id == current,
+                                     isBluetooth: transportType(of: id) == kAudioDeviceTransportTypeBluetooth)
         }
         cacheLock.withLock {
             deviceCache[input] = (timestamp: ProcessInfo.processInfo.systemUptime, devices: resolved)
@@ -78,6 +80,16 @@ enum AudioOutputSwitcher {
         var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
         guard AudioObjectGetPropertyData(id, &address, 0, nil, &size, &name) == noErr, let name else { return nil }
         return name.takeRetainedValue() as String
+    }
+
+    private static func transportType(of id: AudioObjectID) -> UInt32? {
+        var address = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyTransportType,
+                                                 mScope: kAudioObjectPropertyScopeGlobal,
+                                                 mElement: kAudioObjectPropertyElementMain)
+        var value: UInt32 = 0
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        guard AudioObjectGetPropertyData(id, &address, 0, nil, &size, &value) == noErr else { return nil }
+        return value
     }
 }
 

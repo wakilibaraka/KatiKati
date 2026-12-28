@@ -177,6 +177,49 @@ final class MenuBarStatModelTests: XCTestCase {
         XCTAssertEqual(key.leftIndicatorLevel, 2)
         XCTAssertEqual(key.rightIndicatorLevel, 2)
         XCTAssertEqual(key.bottomIndicatorLevel, 3)
+
+        let presetKey = StatusTrioRenderKey(
+            status: status,
+            stroke: .regular,
+            semanticColor: false,
+            showCompactReadout: false,
+            primaryMetric: .battery,
+            primaryReadoutOverride: "2.4 W",
+            primaryReadoutIsPercent: false,
+            primaryFractionOverride: 0.73,
+            overridesPrimaryFraction: true,
+            isDarkMenuBar: true,
+            hasUpdateDot: false)
+        XCTAssertEqual(presetKey.primaryReadout, "2.4 W")
+        XCTAssertFalse(presetKey.primaryReadoutIsPercent)
+        XCTAssertEqual(presetKey.primaryBucket, 15)
+
+        let unavailablePresetKey = StatusTrioRenderKey(
+            status: status,
+            stroke: .regular,
+            semanticColor: false,
+            showCompactReadout: false,
+            primaryMetric: .battery,
+            primaryFractionOverride: nil,
+            overridesPrimaryFraction: true,
+            isDarkMenuBar: true,
+            hasUpdateDot: false)
+        XCTAssertNil(unavailablePresetKey.primaryBucket, "an unavailable preset reading must not fall back to battery")
+    }
+
+    func testStatusPanelOrderNormalizesSavedValues() {
+        XCTAssertEqual(StatusPanelOrder.current(rawValue: "network,unknown,network"), [
+            .network, .wifi, .bluetooth, .battery, .audio, .hardware
+        ])
+        XCTAssertEqual(StatusPanelOrder.current(rawValue: nil), StatusPanelOrder.defaultOrder)
+    }
+
+    func testStatusTrioTemplateReadsUnifiedSnapshotValues() {
+        var snapshot = StatusTrioSnapshot()
+        snapshot.system.cpu = 0.5
+        snapshot.gpuUsage = 0.25
+        snapshot.inputDeviceName = "USB Mic"
+        XCTAssertEqual(StatusTrioTemplate.expand("%cpu %gpu %input", snapshot: snapshot), "50% 25% USB Mic")
     }
 }
 
@@ -437,13 +480,15 @@ final class MenuBarInstanceStoreTests: XCTestCase {
         UserDefaults(suiteName: "MenuBarInstanceStoreTests.\(UUID().uuidString)")!
     }
 
-    func testNormalizeCapsAtTwentyAndDropsUnknown() {
+    func testNormalizeKeepsPrimaryAndCapsKnownInstancesAtTwenty() {
         let many = (0..<25).map { i in
-            MenuBarInstance(id: "x\(i)", kind: .text, presetID: "ref.cpu", enabled: true, template: "%cpu")
+            MenuBarInstance(id: "test.\(i)", kind: .text, presetID: "ref.cpu", enabled: true, template: "%cpu")
         }
-        // unknown ids (not metric.* and not catalog) are dropped by isKnown
-        let normalized = MenuBarInstanceStore.normalize(many)
-        XCTAssertLessThanOrEqual(normalized.count, MenuBarInstanceStore.maxInstances)
+        let invalid = MenuBarInstance(id: "invalid", kind: .text, presetID: "unknown", enabled: true, template: "%cpu")
+        let normalized = MenuBarInstanceStore.normalize(many + [invalid])
+        XCTAssertEqual(normalized.count, MenuBarInstanceStore.maxInstances)
+        XCTAssertEqual(normalized.first, MenuBarInstanceStore.primaryInstance)
+        XCTAssertFalse(normalized.contains { $0.presetID == "unknown" })
     }
 
     func testNormalizeEmptyFallsBackToPrimary() {
@@ -452,11 +497,13 @@ final class MenuBarInstanceStoreTests: XCTestCase {
 
     func testMigratedIncludesEnabledMetrics() {
         let defaults = cleanDefaults()
-        defaults.set(true, forKey: MenuBarStatModel.masterEnabledKey)
+        defaults.set(false, forKey: MenuBarStatModel.masterEnabledKey)
         defaults.set(true, forKey: MenuBarStatModel.enabledKey(.cpu))
+        defaults.set(true, forKey: MenuBarStatModel.enabledKey(.gpu))
         let migrated = MenuBarInstanceStore.migrated(defaults: defaults)
         XCTAssertTrue(migrated.contains { $0.id == "primary" })
         XCTAssertTrue(migrated.contains { $0.id == "metric.cpu" })
+        XCTAssertTrue(migrated.contains { $0.id == "metric.gpu" })
     }
 
     func testCurrentRoundTripsSavedInstances() {
@@ -476,14 +523,27 @@ final class MenuBarInstanceStoreTests: XCTestCase {
     }
 
     func testCanAddRespectsCap() {
-        let full = (0..<MenuBarInstanceStore.maxInstances).map { i in
-            MenuBarInstance(id: "i\(i)", kind: .text, presetID: "ref.cpu", enabled: true, template: "%cpu")
+        let full = [MenuBarInstanceStore.primaryInstance] + (0..<(MenuBarInstanceStore.maxInstances - 1)).map { i in
+            MenuBarInstance(id: "full.\(i)", kind: .text, presetID: "ref.cpu", enabled: true, template: "%cpu")
         }
-        // isKnown filters unknown ids, so build known instances instead
         let known = [MenuBarInstanceStore.primaryInstance]
         XCTAssertTrue(MenuBarInstanceStore.canAdd(known))
-        XCTAssertFalse(MenuBarInstanceStore.canAdd(Array(repeating: MenuBarInstanceStore.primaryInstance, count: MenuBarInstanceStore.maxInstances)))
-        _ = full
+        XCTAssertFalse(MenuBarInstanceStore.canAdd(full))
+    }
+
+    func testPrimaryCannotBeDisabledOrReordered() {
+        let defaults = cleanDefaults()
+        MenuBarInstanceStore.save([MenuBarInstanceStore.primaryInstance], defaults: defaults)
+        XCTAssertEqual(MenuBarInstanceStore.setEnabled(id: "primary", enabled: false, defaults: defaults),
+                       [MenuBarInstanceStore.primaryInstance])
+        XCTAssertEqual(MenuBarInstanceStore.moving(id: "primary", by: 1, defaults: defaults),
+                       [MenuBarInstanceStore.primaryInstance])
+    }
+
+    func testInvalidTemplateIsDiscarded() {
+        let invalid = MenuBarInstance(id: "bad.template", kind: .text, presetID: "ref.cpu",
+                                      enabled: true, template: "%secret")
+        XCTAssertEqual(MenuBarInstanceStore.normalize([invalid]), [MenuBarInstanceStore.primaryInstance])
     }
 
     func testAddingUnknownPresetReturnsNil() {
@@ -508,6 +568,17 @@ final class StatusTrioConsumerCounterTests: XCTestCase {
         XCTAssertFalse(c.acquire(), "second acquire is not first")
         XCTAssertTrue(c.isRunning)
         XCTAssertEqual(c.consumers, 2)
+    }
+
+    func testTwentyInstancesShareOneServiceLifetime() {
+        var c = StatusTrioConsumerCounter()
+        let starts = (0..<MenuBarInstanceStore.maxInstances).filter { _ in c.acquire() }.count
+        XCTAssertEqual(starts, 1)
+        XCTAssertEqual(c.consumers, MenuBarInstanceStore.maxInstances)
+        for index in 0..<MenuBarInstanceStore.maxInstances {
+            XCTAssertEqual(c.release(), index == MenuBarInstanceStore.maxInstances - 1)
+        }
+        XCTAssertFalse(c.isRunning)
     }
 
     func testReleaseReturnsLastOnly() {
