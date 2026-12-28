@@ -1618,3 +1618,293 @@ struct HardwareRingCardStrip: View {
         }
     }
 }
+import AppKit
+import SwiftUI
+
+// MARK: - ST-4b/ST-4c: Bluetooth devices panel
+
+struct BluetoothDevicesPanel: View {
+    @State private var devices: [BluetoothDevice] = []
+    @State private var loading = false
+    @State private var inFlight: Set<String> = []
+    @State private var listeningMode: String? = AudioOutputSwitcher.bluetoothListeningMode()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Bluetooth Devices").font(.headline)
+                Spacer()
+                if loading { ProgressView().controlSize(.small) }
+                Button { Task { await load() } } label: { Image(systemName: "arrow.clockwise") }
+                    .buttonStyle(.borderless)
+            }
+            ScrollView {
+                VStack(spacing: 6) {
+                    ForEach(devices) { device in
+                        btRow(device)
+                    }
+                    if devices.isEmpty && !loading {
+                        Text("No Bluetooth Devices").foregroundStyle(.secondary).font(.callout)
+                    }
+                }
+            }
+            .frame(maxHeight: 220)
+            if AudioOutputSwitcher.canSetBluetoothListeningMode() {
+                Divider()
+                HStack {
+                    Text("Listening Mode").font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    ForEach(["off", "transparency", "anc"], id: \.self) { mode in
+                        Button(mode.capitalized) {
+                            if AudioOutputSwitcher.setBluetoothListeningMode(mode) {
+                                listeningMode = AudioOutputSwitcher.bluetoothListeningMode()
+                            }
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.mini)
+                        .tint(listeningMode == mode ? .accentColor : .secondary)
+                    }
+                }
+            }
+            Button("Open Bluetooth Settings…") {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.BluetoothSettings") { NSWorkspace.shared.open(url) }
+            }
+            .buttonStyle(.link).font(.caption)
+        }
+        .padding(12)
+        .task { await load() }
+    }
+
+    private func btRow(_ device: BluetoothDevice) -> some View {
+        let busy = inFlight.contains(device.address ?? device.id)
+        return HStack(spacing: 8) {
+            Image(systemName: device.richSymbolName).frame(width: 20)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: device.name).lineLimit(1)
+                if let breakdown = device.batteryBreakdown {
+                    Text(verbatim: breakdown).font(.caption2).foregroundStyle(.secondary).monospacedDigit()
+                }
+                if device.name.lowercased().contains("airpods") {
+                    airPodsBattery(device)
+                }
+            }
+            Spacer(minLength: 4)
+            if device.lowestBattery != nil || device.isCharging {
+                Text(verbatim: device.lowestBattery.map { "\($0)%" } ?? "")
+                    .monospacedDigit().font(.caption)
+                    .foregroundStyle(device.isCharging ? .green : ( (device.lowestBattery ?? 100) <= 20 ? .red : .secondary))
+            }
+            Button {
+                guard !device.address.isEmpty else { return }
+                let address = device.address
+                inFlight.insert(address)
+                Task {
+                    let ok = BluetoothConnectionController.setConnected(address: address, connect: !device.isConnected)
+                    await load()
+                    inFlight.remove(address)
+                    _ = ok
+                }
+            } label: {
+                if busy { ProgressView().controlSize(.mini) }
+                else { Image(systemName: device.isConnected ? "link" : "link.badge.plus") }
+            }
+            .buttonStyle(.borderless)
+            .disabled(busy)
+            .help(Text(device.isConnected ? "Disconnect" : "Connect"))
+        }
+        .opacity(device.isConnected ? 1 : 0.6)
+    }
+
+    private func airPodsBattery(_ device: BluetoothDevice) -> some View {
+        HStack(spacing: 6) {
+            if let l = device.batteryLeft { batteryChip("L", l, device.isCharging) }
+            if let r = device.batteryRight { batteryChip("R", r, device.isCharging) }
+            if let c = device.batteryCase { batteryChip("Case", c, device.isCharging) }
+        }
+    }
+
+    private func batteryChip(_ label: String, _ level: Int, _ charging: Bool) -> some View {
+        HStack(spacing: 2) {
+            Text(verbatim: label).font(.caption2.weight(.semibold))
+            Text(verbatim: "\\(level)%").font(.caption2).monospacedDigit()
+            if charging { Image(systemName: "bolt.fill").font(.caption2).foregroundStyle(.green) }
+        }
+        .padding(.horizontal, 4).padding(.vertical, 1)
+        .background(RoundedRectangle(cornerRadius: 4).fill(Color.primary.opacity(0.06)))
+    }
+
+    @MainActor private func load() async {
+        loading = true
+        devices = await BluetoothDeviceReader.read()
+        listeningMode = AudioOutputSwitcher.bluetoothListeningMode()
+        loading = false
+    }
+}
+
+// MARK: - ST-4d: Audio I/O panel
+
+struct AudioIOPanel: View {
+    @State private var outputs: [AudioOutputDevice] = AudioOutputSwitcher.devices(input: false)
+    @State private var inputs: [AudioOutputDevice] = AudioOutputSwitcher.devices(input: true)
+    @State private var volume: Double = AudioOutputSwitcher.outputVolume() ?? 0.5
+    @State private var naturalDirection: Bool = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Audio").font(.headline)
+            Text("Output").font(.caption).foregroundStyle(.secondary)
+            ForEach(outputs) { dev in
+                deviceRow(dev, input: false)
+            }
+            Text("Input").font(.caption).foregroundStyle(.secondary).padding(.top, 4)
+            ForEach(inputs) { dev in
+                deviceRow(dev, input: true)
+            }
+            Divider()
+            HStack {
+                Text("Volume").font(.caption)
+                Slider(value: $volume, in: 0...1) { _ in
+                    _ = AudioOutputSwitcher.setOutputVolume(volume)
+                }
+                Text(verbatim: "\\(Int(volume * 100))%").monospacedDigit().font(.caption)
+            }
+            Toggle("Natural scroll direction for volume wheel", isOn: $naturalDirection)
+                .font(.caption)
+            Button("Open Sound Settings…") {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.Sound-Settings.extension") { NSWorkspace.shared.open(url) }
+            }
+            .buttonStyle(.link).font(.caption)
+        }
+        .padding(12)
+        .onAppear {
+            outputs = AudioOutputSwitcher.devices(input: false)
+            inputs = AudioOutputSwitcher.devices(input: true)
+            volume = AudioOutputSwitcher.outputVolume() ?? 0.5
+        }
+    }
+
+    private func deviceRow(_ dev: AudioOutputDevice, input: Bool) -> some View {
+        HStack {
+            Image(systemName: input ? "mic.fill" : "speaker.wave.2.fill").frame(width: 18)
+            Text(verbatim: dev.name).lineLimit(1)
+            Spacer()
+            Button("Use") {
+                _ = AudioOutputSwitcher.setDefault(dev.id, input: input)
+                outputs = AudioOutputSwitcher.devices(input: false)
+                inputs = AudioOutputSwitcher.devices(input: true)
+            }
+            .buttonStyle(.bordered).controlSize(.mini)
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+// MARK: - ST-5: Battery details panel + power flow + energy impact
+
+struct BatteryDetailsPanel: View {
+    @State private var details: BatteryDetails = BatteryDetailsReader.read()
+    @State private var rows: [EnergyImpactRow] = []
+    @State private var sampling = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Battery Details").font(.headline)
+            grid
+            Divider()
+            Text("Power Flow").font(.subheadline.weight(.semibold))
+            powerFlowView
+            Divider()
+            HStack {
+                Text("Energy Impact").font(.subheadline.weight(.semibold))
+                Spacer()
+                Toggle("Enable", isOn: $sampling).controlSize(.small)
+            }
+            if sampling {
+                energyImpactView
+            } else {
+                Text("Off by default. Samples only while this panel is open.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Button("Open Battery Settings…") {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension") { NSWorkspace.shared.open(url) }
+            }
+            .buttonStyle(.link).font(.caption)
+        }
+        .padding(12)
+        .task { await refresh() }
+    }
+
+    private var grid: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            kv("Cycles", details.formattedCycles)
+            kv("Health", details.formattedHealth)
+            kv("Voltage", details.formattedVoltage)
+            kv("Current", details.formattedCurrent)
+            kv("Adapter", details.adapterWatts.map { String(format: "%.1f W", $0) } ?? "–")
+            kv("System", details.systemWatts.map { String(format: "%.1f W", $0) } ?? "–")
+            kv("Battery", details.batteryWatts.map { String(format: "%.1f W", $0) } ?? "–")
+            if let limit = details.chargeLimit { kv("Charge Limit", "\\(limit)%") }
+            kv("Low Power Mode", details.isLowPowerMode ? "On" : "Off")
+        }
+    }
+
+    private func kv(_ key: String, _ value: String) -> some View {
+        HStack {
+            Text(verbatim: key).font(.caption).foregroundStyle(.secondary)
+            Spacer()
+            Text(verbatim: value).font(.caption).monospacedDigit()
+        }
+    }
+
+    private var flow: PowerFlow { PowerFlow(details: details, isCharging: details.isCharging, adapterWatts: details.adapterWatts) }
+
+    private var powerFlowView: some View {
+        HStack(spacing: 12) {
+            flowNode("Input", PowerFlow.wattsText(flow.inputWatts))
+            Image(systemName: "arrow.right").foregroundStyle(.secondary)
+            flowNode("Battery", PowerFlow.wattsText(flow.batteryWatts))
+            Image(systemName: "arrow.right").foregroundStyle(.secondary)
+            flowNode("System", PowerFlow.wattsText(flow.systemWatts))
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func flowNode(_ title: String, _ value: String) -> some View {
+        VStack(spacing: 2) {
+            Text(verbatim: title).font(.caption2).foregroundStyle(.secondary)
+            Text(verbatim: value).font(.caption.weight(.semibold)).monospacedDigit()
+        }
+        .frame(maxWidth: .infinity)
+        .padding(6)
+        .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.05)))
+    }
+
+    private var energyImpactView: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if rows.isEmpty {
+                Text("Sampling…").font(.caption).foregroundStyle(.secondary)
+            } else {
+                ForEach(rows.prefix(5)) { row in
+                    HStack {
+                        Text(verbatim: row.name).lineLimit(1)
+                        Spacer()
+                        Text(verbatim: row.displayValue).font(.caption).monospacedDigit()
+                    }
+                }
+            }
+        }
+    }
+
+    @MainActor private func refresh() async {
+        details = BatteryDetailsReader.read()
+        if sampling {
+            let processes = TopProcessReader.read(limit: 20)
+            let now = Date().timeIntervalSince1970
+            let samples = processes.map { p in
+                EnergyImpactSample(timestamp: now, pid: p.pid ?? 0, name: p.name,
+                                  cpuActivity: p.cpu, energyJoules: nil)
+            }
+            rows = EnergyImpactModel.ranked(samples: samples, now: now, window: 60, limit: 5)
+        }
+    }
+}

@@ -37,6 +37,12 @@ struct BluetoothWifiFlyoutView: View {
 
                 BluetoothFlyoutView()
                     .frame(height: 240)
+
+                Divider()
+                    .padding(.horizontal, 14)
+
+                BluetoothDevicesPanel()
+                    .frame(height: 260)
             }
             .padding(.bottom, 12)
         }
@@ -81,6 +87,18 @@ struct SystemBatteryFlyoutView: View {
 
                 SystemMonitorFlyoutView()
                     .frame(height: 260)
+
+                Divider()
+                    .padding(.horizontal, 14)
+
+                AudioIOPanel()
+                    .frame(height: 220)
+
+                Divider()
+                    .padding(.horizontal, 14)
+
+                BatteryDetailsPanel()
+                    .frame(height: 320)
             }
         }
     }
