@@ -1,6 +1,8 @@
 # Notch at Rest & Notification Toasts — Dual-Wing Overhaul Plan (`NR-0` → `NR-5`)
 
-Status: **NR-0 complete (read-only investigation)**. No Swift file and no `project.pbxproj` entry was changed.
+Status: **NR-1–NR-5 complete and landed on `main`**. NR-5 receipts are recorded below and in
+`Docs/Plans/NotchPresetEvidence/live/NR-5/observations.md`; the NR-0 read-only investigation follows as historical context.
+On the final consolidated `main` (2026-12-28): full suite 4,800 tests executed, 2 skipped, 0 failures; all static gates pass.
 Frozen files left untouched: `WindowLiftAvoidanceController.swift`, `AppTracker.swift`, `DragController.swift`,
 `AccessibilitySource.swift`, `FullscreenIntentMonitor.swift`.
 

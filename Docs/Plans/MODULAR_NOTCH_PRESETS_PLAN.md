@@ -1,5 +1,11 @@
 # KatiKati modular notch upgrade
 
+Updated 2026-12-28 for repository consolidation; the phase table below is the 2026-12-03 implementation record.
+
+## NP polish track status · 2026-12-28
+
+NP-P1–NP-P4 polish has landed on `main`: NP-P1 `e01c8456`, NP-P2 `5431fec9`, NP-P3 `e31a4d02`, followed by the NP-P4 polish/livecheck pass (`3248e66f`, `4d338ac7`, `0d9b70c7`, `a43fe22c`, `e97b062b`, `8496e044`, `2913f06d`, `b4a285e0`) and evidence `84dfb8c6` in [NotchPresetEvidence/live/NP/observations.md](NotchPresetEvidence/live/NP/observations.md). The NP livecheck records what was not observed: Camera Mirror/detail modals/Settings/skin switching, external display behavior, active media/call/AI/Smart Home/download resting wings on the final build, and wing click/hover actions. See [STATUS.md](STATUS.md) for the repository-wide handoff status.
+
 Updated 2026-12-03. Integrate verified implementation on `main`. Resume from the execution status below.
 
 ## Execution status · 2026-12-03

@@ -2,7 +2,17 @@
 
 Audit baseline: `main` at `2cb963288210681f5f02f6a4b097ba951f3668db`. After fetching, `origin/main` matched and all local and fetched branch tips were already ancestors of `main`. No rebase was needed. This baseline includes the Translation dock widget, Screenshot OCR Translate handoff, and dock idle-wakeup fix. The attached sketch informed the layout. The written request supplies the utility list and the distinction between the strip and its Control Center entry point.
 
-MOD-1 and MOD-2 are approved on the feature branch with Drawer visible by default. Pause for review before MOD-3. Each slice below is a separate buildable commit on `feat/modular-ui-overhaul`, with a ceiling of 300 total added plus deleted lines, including tests and translations. The budgets are estimates. Split any slice that exceeds its budget before committing. MOD-0 changes only this plan. Keep these behavior-frozen files untouched throughout: `WindowLiftAvoidanceController.swift`, `AppTracker.swift`, `DragController.swift`, `AccessibilitySource.swift`, and `FullscreenIntentMonitor.swift`.
+## Final status · 2026-12-28
+
+All five MOD tracks are complete on `main` (the original slice budgets and review boundary are preserved below as history).
+
+- **MOD-1 · Ordered Dock slots / MOD-2 · Shelf and Drawer:** `8ad63a99`, `f9e84372`, `a5965ab7`, `588ef1b5`, `4c442dc6`, `51e0d237`, `aa4a7e73`, `9cbfbf7a`, `5edacb8f`, `96833b6c`, `422020a8`, `3d09286b`, `4256c025`, `02bd6ad0`, `094090c3`, `68adfdc7`, plus 12-locale strings `d2036a73` and review-boundary note `a2ff0e90`.
+- **MOD-3 · Launcher modifier shortcuts:** `4463894d` (ordered tap/hold detection, qualified single tap, default left-Command double-tap), localization `7736f2b0`.
+- **MOD-4 · Standalone AI Tracking:** `98be87dc` (demand-driven tracking, standalone AI chip, AI removed from the music capsule).
+- **MOD-5 · Control Center and customization:** `d4280070`, `eb3d99a4`, `bbcf27af`, `98e56cf3`, localization `b5ec87a9`.
+- **Final consolidated `main` verification:** full suite 4,800 tests executed, 2 skipped, 0 failures; settings-search, localization, debug-switch, input-hygiene, idle-wakeup, signing and availability-warnings gates exit 0. Zero changes to the five behavior-frozen files. Manual hardware/live checks (physical fast-input copy/paste under load, hot-plug and idle sampling) were not re-run in this consolidation. See [STATUS.md](STATUS.md) for the overall repository handoff status and remaining backlog.
+
+MOD-1 and MOD-2 were approved on the feature branch with Drawer visible by default; the owner subsequently landed MOD-3 through MOD-5 on `main`. Each slice below was a separate buildable commit on `feat/modular-ui-overhaul`, with a ceiling of 300 total added plus deleted lines, including tests and translations. The budgets are estimates. MOD-0 changes only this plan. Keep these behavior-frozen files untouched throughout: `WindowLiftAvoidanceController.swift`, `AppTracker.swift`, `DragController.swift`, `AccessibilitySource.swift`, and `FullscreenIntentMonitor.swift`.
 
 ## MOD-1 · Ordered Dock slots
 
