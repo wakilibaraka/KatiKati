@@ -241,7 +241,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         }
     }
 
-    private func presentMenuBarContextMenu(from button: NSStatusBarButton) {
+    func presentMenuBarContextMenu(from button: NSStatusBarButton) {
         menuBarHub.onHideHub()
         menuBarHub.refreshToggleStates()
         rebuildMenuBarContextMenu()

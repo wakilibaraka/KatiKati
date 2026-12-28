@@ -8,7 +8,7 @@ struct DockControlCenterWidgetView: View {
     @Environment(\.dockWingVertical) private var isVertical
     @Environment(\.dockPopoverEdge) private var popoverEdge
     @ObservedObject private var toggles = QuickToggleEngine.shared
-    @StateObject private var systemStatus = SystemStatusService()
+    @ObservedObject private var systemStatus = StatusTrioSnapshotStore.shared
     @State private var showSliderCard = false
     @State private var brightness: Double = DisplayBrightness.levelForCursorScreen() ?? 0.75
     /// MD-5: the external panel's own volume; nil when it does not answer VCP `0x62`.
@@ -22,7 +22,7 @@ struct DockControlCenterWidgetView: View {
     var body: some View {
         let wifiOn = toggles.states[.wifi] ?? false
         let btOn = toggles.states[.bluetooth] ?? false
-        let vol = Double(systemStatus.currentVolumeLevel)
+        let vol = Double(systemStatus.snapshot.status.volume.level)
 
         Group {
             if isVertical { verticalBody(wifiOn: wifiOn, btOn: btOn, vol: vol) }
@@ -35,7 +35,7 @@ struct DockControlCenterWidgetView: View {
                 brightnessAvailable: brightnessAvailable,
                 keyLight: $keyLight,
                 volume: Binding(
-                    get: { Double(systemStatus.currentVolumeLevel) },
+                    get: { Double(systemStatus.snapshot.status.volume.level) },
                     set: { systemStatus.setVolume(Float(min(1, max(0, $0)))) }
                 ),
                 displayVolume: $displayVolume,

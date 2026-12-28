@@ -24,7 +24,7 @@ struct DeckSettings: Equatable {
 @MainActor
 final class EdgeBarPanelController {
     let slotKey: EdgeSlotSet.SlotKey
-    private let service: SystemStatusService
+    private let snapshotStore: StatusTrioSnapshotStore
     private let popup = EdgeFlyoutController()
     private let notesPopup = EdgeNotesPopupController()
     /// Creates the notes controller on first use (§1.7e); nil if the store/key is unavailable.
@@ -61,11 +61,11 @@ final class EdgeBarPanelController {
     private var workspaceTokens: [NSObjectProtocol] = []
     private var keyMonitor: Any?
 
-    init(slotKey: EdgeSlotSet.SlotKey, service: SystemStatusService, notes: @escaping () -> NotesController?,
+    init(slotKey: EdgeSlotSet.SlotKey, snapshotStore: StatusTrioSnapshotStore, notes: @escaping () -> NotesController?,
          notesPeek: @escaping () -> NotesController?,
          nowPlaying: @escaping () -> NowPlayingService) {
         self.slotKey = slotKey
-        self.service = service
+        self.snapshotStore = snapshotStore
         self.notesProvider = notes
         self.notesPeek = notesPeek
         self.nowPlayingProvider = nowPlaying
@@ -695,7 +695,7 @@ final class EdgeBarPanelController {
             } else {
                 popup.toggle(
                     id: "status.\(kind)", anchor: anchor, side: side, visibleFrame: visibleFrame,
-                    size: kind.popupSize, content: AnyView(StatusPopupView(kind: kind, service: service))
+                    size: kind.popupSize, content: AnyView(StatusPopupView(kind: kind, snapshotStore: snapshotStore))
                 )
             }
         case let .productivity(item):
@@ -752,7 +752,7 @@ final class EdgeBarPanelController {
         case .batteryWifi:
             notesPopup.dismiss(notify: false)
             popup.toggle(id: "sydedock.batteryWifi", anchor: anchor, side: side, visibleFrame: visibleFrame,
-                         size: BluetoothWifiFlyoutView.size, content: AnyView(BluetoothWifiFlyoutView(service: service)))
+                         size: BluetoothWifiFlyoutView.size, content: AnyView(BluetoothWifiFlyoutView(snapshotStore: snapshotStore)))
         case .habits:
             notesPopup.dismiss(notify: false)
             popup.toggle(id: "sydedock.habits", anchor: anchor, side: side, visibleFrame: visibleFrame,
@@ -785,7 +785,7 @@ final class EdgeBarPanelController {
         case .bluetoothWifi:
             notesPopup.dismiss(notify: false)
             popup.toggle(id: "merged.bluetoothWifi", anchor: anchor, side: side, visibleFrame: visibleFrame,
-                         size: BluetoothWifiFlyoutView.size, content: AnyView(BluetoothWifiFlyoutView(service: service)))
+                         size: BluetoothWifiFlyoutView.size, content: AnyView(BluetoothWifiFlyoutView(snapshotStore: snapshotStore)))
         case .remindersAndTasks:
             notesPopup.dismiss(notify: false)
             popup.toggle(id: "merged.remindersTasks", anchor: anchor, side: side, visibleFrame: visibleFrame,
@@ -793,7 +793,7 @@ final class EdgeBarPanelController {
         case .systemAndBattery:
             notesPopup.dismiss(notify: false)
             popup.toggle(id: "merged.systemBattery", anchor: anchor, side: side, visibleFrame: visibleFrame,
-                         size: SystemBatteryFlyoutView.size, content: AnyView(SystemBatteryFlyoutView(service: service)))
+                         size: SystemBatteryFlyoutView.size, content: AnyView(SystemBatteryFlyoutView(snapshotStore: snapshotStore)))
         case .timeAndAlarms:
             notesPopup.dismiss(notify: false)
             popup.toggle(id: "merged.timeAlarms", anchor: anchor, side: side, visibleFrame: visibleFrame,

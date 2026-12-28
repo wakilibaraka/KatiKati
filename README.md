@@ -123,6 +123,8 @@ without installing Thaw. Managing other apps’ items requires Accessibility per
 The Status Trio icon shows a live readout and matching ring, with Battery selected by default. Choose Battery,
 Memory, CPU or Volume for the centre; configure the left, right and bottom dots independently for Volume, Memory,
 CPU, Network or Off in the Menu Bar Icon settings.
+The same settings can add and order up to 20 text or ring items from the shared status snapshot; left-click opens
+the Hub and right-click keeps the existing context menu.
 
 ### Launcher
 

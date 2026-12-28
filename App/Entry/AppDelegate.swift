@@ -136,7 +136,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         return hub
     }()
-    private lazy var menuBarSystem = MenuBarSystemItem()
+    private lazy var menuBarSystem: MenuBarSystemItem = {
+        let item = MenuBarSystemItem()
+        item.onOpenHub = { [weak self] button in self?.menuBarHubPanel.toggle(relativeTo: button) }
+        item.onOpenContextMenu = { [weak self] button in
+            self?.statusMenuController.presentMenuBarContextMenu(from: button)
+        }
+        return item
+    }()
     /// DiskView's menu-bar item: drives with their capacity bars (off until the Settings › Advanced
     /// Menu Bar row turns it on).
     private lazy var driveMenuBar = DriveMenuBarItem()

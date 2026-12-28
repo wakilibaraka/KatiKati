@@ -23,7 +23,7 @@ final class SystemStatusService: ObservableObject {
     private var audioDevice = AudioObjectID(kAudioObjectUnknown)
     private var audioListenerQueue = DispatchQueue.main
     private var audioBlocks: [(AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
-    private var systemBlock: AudioObjectPropertyListenerBlock?
+    private var systemBlocks: [(AudioObjectPropertyAddress, AudioObjectPropertyListenerBlock)] = []
 
     var isRunning: Bool { consumers > 0 }
 
@@ -136,26 +136,38 @@ final class SystemStatusService: ObservableObject {
     // MARK: Volume (CoreAudio property listeners on the default output device)
 
     private func startAudio() {
-        var address = Self.address(kAudioHardwarePropertyDefaultOutputDevice)
-        let block: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+        let outputBlock: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
             MainActor.assumeIsolated { self?.rebindAudioDevice() }
         }
-        systemBlock = block
-        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, audioListenerQueue, block)
+        let inputBlock: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+            MainActor.assumeIsolated { self?.refreshInputDeviceName() }
+        }
+        var outputAddress = Self.address(kAudioHardwarePropertyDefaultOutputDevice)
+        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &outputAddress, audioListenerQueue, outputBlock)
+        systemBlocks.append((outputAddress, outputBlock))
+        var inputAddress = Self.address(kAudioHardwarePropertyDefaultInputDevice)
+        AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &inputAddress, audioListenerQueue, inputBlock)
+        systemBlocks.append((inputAddress, inputBlock))
         rebindAudioDevice()
+        refreshInputDeviceName()
     }
 
     private func stopAudio() {
         unbindAudioDevice()
-        if let systemBlock {
-            var address = Self.address(kAudioHardwarePropertyDefaultOutputDevice)
-            AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, audioListenerQueue, systemBlock)
+        for (var address, block) in systemBlocks {
+            AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, audioListenerQueue, block)
         }
-        systemBlock = nil
+        systemBlocks = []
     }
 
     private func rebindAudioDevice() {
         unbindAudioDevice()
+        AudioOutputSwitcher.invalidateCache()
+        let output = AudioOutputSwitcher.devices().first(where: \.isDefault)
+        update {
+            $0.audioOutputName = output?.name
+            $0.bluetoothAudioDeviceName = output?.isBluetooth == true ? output?.name : nil
+        }
         var device = AudioObjectID(kAudioObjectUnknown)
         var size = UInt32(MemoryLayout<AudioObjectID>.size)
         var address = Self.address(kAudioHardwarePropertyDefaultOutputDevice)
@@ -174,6 +186,12 @@ final class SystemStatusService: ObservableObject {
             }
         }
         refreshVolume()
+    }
+
+    private func refreshInputDeviceName() {
+        AudioOutputSwitcher.invalidateCache()
+        let name = AudioOutputSwitcher.devices(input: true).first(where: \.isDefault)?.name
+        update { $0.inputDeviceName = name }
     }
 
     private func unbindAudioDevice() {

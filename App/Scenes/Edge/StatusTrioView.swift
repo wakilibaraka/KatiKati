@@ -26,7 +26,7 @@ enum StatusKind: CaseIterable, Hashable {
 /// Popover content for one status (hosted by `EdgeFlyoutController`).
 struct StatusPopupView: View {
     let kind: StatusKind
-    @ObservedObject var service: SystemStatusService
+    @ObservedObject var snapshotStore: StatusTrioSnapshotStore
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -44,10 +44,12 @@ struct StatusPopupView: View {
         }
         .padding(14)
         .frame(width: kind.popupSize.width, height: kind.popupSize.height, alignment: .topLeading)
+        .onAppear { snapshotStore.acquire() }
+        .onDisappear { snapshotStore.release() }
     }
 
     private var wifi: some View {
-        let wifi = service.status.wifi
+        let wifi = snapshotStore.snapshot.status.wifi
         let details = WiFiLinkDetails.read()
         return VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: "Wi-Fi").font(.headline)
@@ -73,7 +75,7 @@ struct StatusPopupView: View {
     }
 
     private var battery: some View {
-        let battery = service.status.battery
+        let battery = snapshotStore.snapshot.status.battery
         return VStack(alignment: .leading, spacing: 4) {
             Text("Battery").font(.headline)
             if let level = battery.level {
@@ -91,7 +93,7 @@ struct StatusPopupView: View {
     }
 
     private var volume: some View {
-        let volume = service.status.volume
+        let volume = snapshotStore.snapshot.status.volume
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("Volume").font(.headline)
@@ -103,7 +105,7 @@ struct StatusPopupView: View {
             }
             Slider(value: Binding(
                 get: { Double(volume.level) },
-                set: { service.setVolume(Float($0)) }
+                set: { snapshotStore.setVolume(Float($0)) }
             ), in: 0...1)
         }
     }
@@ -475,7 +477,7 @@ struct ControlCenterView: View {
     /// Phase 16l/16n: user widgets. Battery/batteries drive the peripherals card, network the row.
     let widgetTiles: [TileKind]
     var style: ControlCenterStyle = .classic
-    @StateObject private var status = SystemStatusService()
+    @ObservedObject private var status = StatusTrioSnapshotStore.shared
     @ObservedObject private var nowPlaying = NowPlayingService.shared
     @State private var confirming: QuickToggleID?
     /// Phase 16i: read once on appear; nil when the private API is unavailable (slider hidden).
@@ -823,7 +825,7 @@ struct ControlCenterView: View {
     }()
 
     private var batteryPill: some View {
-        let battery = status.status.battery
+        let battery = status.snapshot.status.battery
         return HStack(spacing: 4) {
             Image(systemName: battery.isCharging ? "bolt.fill" : "battery.75")
                 .font(.system(size: 10, weight: .bold))
@@ -861,7 +863,7 @@ struct ControlCenterView: View {
                             .foregroundStyle(ink)
                             // The card's own group label already says this.
                             .accessibilityHidden(true)
-                        if status.status.battery.isCharging {
+                        if status.snapshot.status.battery.isCharging {
                             Text("Charging")
                                 .font(.system(size: ControlCenterReadability.detailSize, weight: .semibold))
                                 .foregroundStyle(Color.green)
@@ -870,7 +872,7 @@ struct ControlCenterView: View {
                                 .background(Capsule().fill(Color.green.opacity(0.14)))
                         }
                         // 59e: the OS's own power saving, shown where the reading is.
-                        if status.status.battery.facts.isLowPowerMode {
+                        if status.snapshot.status.battery.facts.isLowPowerMode {
                             Text("Low Power")
                                 .font(.system(size: ControlCenterReadability.detailSize, weight: .semibold))
                                 .foregroundStyle(Color.orange)
@@ -896,10 +898,10 @@ struct ControlCenterView: View {
                         deviceRow(symbol: "laptopcomputer",
                                   name: String(localized: "This Mac"),
                                   // 59d: time to empty/full, charging watts, heat.
-                                  detail: status.status.battery.facts.summary,
-                                  level: status.status.battery.level,
-                                  charging: status.status.battery.isCharging,
-                                  low: (status.status.battery.level ?? 100) <= 20 && !status.status.battery.isCharging)
+                                  detail: status.snapshot.status.battery.facts.summary,
+                                  level: status.snapshot.status.battery.level,
+                                  charging: status.snapshot.status.battery.isCharging,
+                                  low: (status.snapshot.status.battery.level ?? 100) <= 20 && !status.snapshot.status.battery.isCharging)
                     }
                     if showsDevices {
                         if peripheralsLoading && peripherals.isEmpty {
@@ -926,7 +928,7 @@ struct ControlCenterView: View {
     }
 
     private var peripheralCount: Int {
-        (widgetTiles.contains(.battery) && status.status.battery.level != nil ? 1 : 0) + peripherals.count
+        (widgetTiles.contains(.battery) && status.snapshot.status.battery.level != nil ? 1 : 0) + peripherals.count
     }
 
     private func deviceRow(symbol: String, name: String, detail: String?, level: Int?,
@@ -1039,7 +1041,7 @@ struct ControlCenterView: View {
         guard on else { return String(localized: "Off") }
         switch id {
         case .wifi:
-            let wifi = status.status.wifi
+            let wifi = status.snapshot.status.wifi
             guard wifi.isPoweredOn else { return String(localized: "Off") }
             return wifi.ssid.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Not Connected")
         case .bluetooth:
@@ -1276,7 +1278,7 @@ struct ControlCenterView: View {
     }
 
     private var volumeRow: some View {
-        let volume = status.status.volume
+        let volume = status.snapshot.status.volume
         return sliderRow(icon: volume.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
                          label: Text("Volume"),
                          value: Binding(get: { Double(volume.level) }, set: { _ = status.setVolume(Float($0)) }))
@@ -1285,7 +1287,7 @@ struct ControlCenterView: View {
             .overlay {
                 VolumeScrollCatcher { deltaY, precise in
                     guard let next = ControlCenterScroll.consume(
-                        deltaY: deltaY, precise: precise, level: status.currentVolumeLevel,
+                        deltaY: deltaY, precise: precise, level: Double(status.snapshot.status.volume.level),
                         state: &volumeScroll) else { return }
                     _ = status.setVolume(Float(next))
                 }
@@ -1628,6 +1630,19 @@ struct BluetoothDevicesPanel: View {
     @State private var loading = false
     @State private var inFlight: Set<String> = []
     @State private var listeningMode: String? = AudioOutputSwitcher.bluetoothListeningMode()
+    @AppStorage(PeripheralWidgetPrefs.orderKey) private var orderRaw = "[]"
+    @AppStorage(PeripheralWidgetPrefs.hiddenKey) private var hiddenRaw = "[]"
+    @AppStorage(PeripheralWidgetPrefs.pinnedKey) private var pinnedID = ""
+
+    private var orderedDevices: [BluetoothDevice] {
+        PeripheralWidgetPrefs.arranged(
+            devices: devices,
+            order: PeripheralWidgetPrefs.decodeIDs(orderRaw),
+            hiddenIDs: Set(PeripheralWidgetPrefs.decodeIDs(hiddenRaw)),
+            pinnedID: pinnedID,
+            includeHidden: true)
+    }
+    private var hiddenIDs: Set<String> { Set(PeripheralWidgetPrefs.decodeIDs(hiddenRaw).map { $0.lowercased() }) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -1640,8 +1655,8 @@ struct BluetoothDevicesPanel: View {
             }
             ScrollView {
                 VStack(spacing: 6) {
-                    ForEach(devices) { device in
-                        btRow(device)
+                    ForEach(orderedDevices) { device in
+                        btRow(device, hidden: hiddenIDs.contains(device.id.lowercased()))
                     }
                     if devices.isEmpty && !loading {
                         Text("No Bluetooth Devices").foregroundStyle(.secondary).font(.callout)
@@ -1675,8 +1690,9 @@ struct BluetoothDevicesPanel: View {
         .task { await load() }
     }
 
-    private func btRow(_ device: BluetoothDevice) -> some View {
+    private func btRow(_ device: BluetoothDevice, hidden: Bool) -> some View {
         let busy = inFlight.contains(device.address ?? device.id)
+        let isPinned = !pinnedID.isEmpty && pinnedID.caseInsensitiveCompare(device.id) == .orderedSame
         return HStack(spacing: 8) {
             Image(systemName: device.richSymbolName).frame(width: 20)
             VStack(alignment: .leading, spacing: 1) {
@@ -1711,8 +1727,16 @@ struct BluetoothDevicesPanel: View {
             .buttonStyle(.borderless)
             .disabled(busy)
             .help(Text(device.isConnected ? "Disconnect" : "Connect"))
+            Button {
+                pinnedID = isPinned ? "" : device.id
+            } label: {
+                Image(systemName: isPinned ? "star.fill" : "star")
+                    .foregroundStyle(isPinned ? Color.yellow : Color.secondary)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(isPinned ? "Unpin" : "Pin")
         }
-        .opacity(device.isConnected ? 1 : 0.6)
+        .opacity(device.isConnected && !hidden ? 1 : 0.6)
     }
 
     private func airPodsBattery(_ device: BluetoothDevice) -> some View {
@@ -1802,6 +1826,7 @@ struct AudioIOPanel: View {
 // MARK: - ST-5: Battery details panel + power flow + energy impact
 
 struct BatteryDetailsPanel: View {
+    @ObservedObject private var snapshotStore = StatusTrioSnapshotStore.shared
     @State private var details: BatteryDetails = BatteryDetailsReader.read()
     @State private var rows: [EnergyImpactRow] = []
     @State private var sampling = false
@@ -1831,6 +1856,15 @@ struct BatteryDetailsPanel: View {
             .buttonStyle(.link).font(.caption)
         }
         .padding(12)
+        .onAppear { snapshotStore.acquire() }
+        .onDisappear { snapshotStore.release() }
+        .onChange(of: sampling) { _, enabled in
+            if enabled {
+                Task { await refresh() }
+            } else {
+                rows = []
+            }
+        }
         .task { await refresh() }
     }
 
@@ -1896,7 +1930,8 @@ struct BatteryDetailsPanel: View {
     }
 
     @MainActor private func refresh() async {
-        details = BatteryDetailsReader.read()
+        details = snapshotStore.snapshot.batteryDetails
+            ?? BatteryDetailsReader.read(facts: snapshotStore.snapshot.status.battery.facts)
         if sampling {
             let processes = TopProcessReader.read(limit: 20)
             let now = Date().timeIntervalSince1970

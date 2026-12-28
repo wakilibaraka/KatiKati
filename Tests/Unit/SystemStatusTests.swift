@@ -73,12 +73,15 @@ final class SystemStatusTests: XCTestCase {
             volume: VolumeStatus(level: 0.5, isMuted: false),
             wiredEthernetConnected: false,
             isHotspotActive: false,
-            bluetoothAudioDeviceName: "AirPods Pro"
+            bluetoothAudioDeviceName: "AirPods Pro",
+            bluetoothAudioPlaying: true
         )
         XCTAssertTrue(status.isBatteryLow)
         XCTAssertEqual(status.activeLink(showBluetoothAudio: true), .bluetoothAudio)
         XCTAssertEqual(status.activeLink(showBluetoothAudio: false), .wifi(steps: 3))
 
+        status.bluetoothAudioPlaying = false
+        XCTAssertEqual(status.activeLink(showBluetoothAudio: true), .wifi(steps: 3))
         status.isHotspotActive = true
         XCTAssertEqual(status.activeLink(showBluetoothAudio: false), .hotspot)
 

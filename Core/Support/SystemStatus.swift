@@ -113,7 +113,10 @@ struct SystemStatus: Equatable, Sendable {
     var volume: VolumeStatus = VolumeStatus(level: 0.5, isMuted: false)
     var wiredEthernetConnected = false
     var isHotspotActive = false
+    var audioOutputName: String?
+    var inputDeviceName: String?
     var bluetoothAudioDeviceName: String?
+    var bluetoothAudioPlaying = false
 
     var isBatteryLow: Bool {
         guard let level = battery.level else { return false }
@@ -121,7 +124,7 @@ struct SystemStatus: Equatable, Sendable {
     }
 
     func activeLink(showBluetoothAudio: Bool = true) -> NetworkLinkKind {
-        if showBluetoothAudio, let name = bluetoothAudioDeviceName, !name.isEmpty { return .bluetoothAudio }
+        if showBluetoothAudio, bluetoothAudioPlaying { return .bluetoothAudio }
         if isHotspotActive { return .hotspot }
         if wiredEthernetConnected { return .ethernet }
         if wifi.isConnected { return .wifi(steps: wifi.signalSteps) }

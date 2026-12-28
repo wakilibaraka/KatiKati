@@ -383,7 +383,9 @@ struct StatusTrioRenderKey: Equatable, Hashable, Sendable {
     let hasUpdateDot: Bool
     let readoutText: String?
     let primaryMetric: StatusTrioPrimaryMetric
+    let primaryLabelOverride: String?
     let primaryReadout: String
+    let primaryReadoutIsPercent: Bool
     let primaryBucket: Int?
     let leftIndicatorMetric: StatusTrioIndicatorMetric
     let leftIndicatorLevel: Int?
@@ -402,6 +404,11 @@ struct StatusTrioRenderKey: Equatable, Hashable, Sendable {
         showCompactReadout: Bool,
         showBluetoothAudio: Bool = true,
         primaryMetric: StatusTrioPrimaryMetric = .battery,
+        primaryLabelOverride: String? = nil,
+        primaryReadoutOverride: String? = nil,
+        primaryReadoutIsPercent: Bool = true,
+        primaryFractionOverride: Double? = nil,
+        overridesPrimaryFraction: Bool = false,
         leftIndicatorMetric: StatusTrioIndicatorMetric = .volume,
         rightIndicatorMetric: StatusTrioIndicatorMetric = .memory,
         bottomIndicatorMetric: StatusTrioIndicatorMetric = .cpu,
@@ -425,8 +432,13 @@ struct StatusTrioRenderKey: Equatable, Hashable, Sendable {
         self.isDarkMenuBar = isDarkMenuBar
         self.hasUpdateDot = hasUpdateDot
         self.primaryMetric = primaryMetric
-        self.primaryReadout = primaryMetric.readout(status: status, cpu: cpuUsage, memory: memoryUsage)
-        self.primaryBucket = primaryMetric.fraction(status: status, cpu: cpuUsage, memory: memoryUsage)
+        self.primaryLabelOverride = primaryLabelOverride
+        self.primaryReadout = primaryReadoutOverride ?? primaryMetric.readout(status: status, cpu: cpuUsage, memory: memoryUsage)
+        self.primaryReadoutIsPercent = primaryReadoutIsPercent
+        let fraction = overridesPrimaryFraction
+            ? primaryFractionOverride
+            : (primaryFractionOverride ?? primaryMetric.fraction(status: status, cpu: cpuUsage, memory: memoryUsage))
+        self.primaryBucket = fraction
             .map { Int(($0 * 20).rounded()) }
         self.leftIndicatorMetric = leftIndicatorMetric
         self.leftIndicatorLevel = leftIndicatorMetric.level(
@@ -960,13 +972,13 @@ enum StatusTrioPresetCatalog {
     static let all: [StatusTrioPreset] = reference + original
     static let allowedTokens: Set<String> = [
         "cpu", "gpu", "ram", "disk", "diskFree", "battery", "watts", "cpuTemp", "gpuTemp", "fan",
-        "up", "down", "volume", "thermal", "memoryState", "memUsed", "remaining", "audio", "ssid", "rssi"
+        "up", "down", "volume", "thermal", "memoryState", "memUsed", "remaining", "audio", "input", "ssid", "rssi"
     ]
 
     static func preset(id: String) -> StatusTrioPreset? { all.first { $0.id == id } }
 
     static func templateTokens(in template: String) -> [String] {
-        template.split(separator: "%").dropFirst().map { part in
+        template.split(separator: "%", omittingEmptySubsequences: false).dropFirst().map { part in
             String(part.prefix { $0.isLetter })
         }
     }
@@ -1031,29 +1043,35 @@ enum MenuBarInstanceStore {
     }
 
     static func isKnown(_ instance: MenuBarInstance) -> Bool {
+        guard !instance.id.isEmpty, instance.id != primaryInstance.id else { return false }
         if instance.id.hasPrefix("metric.") {
             let raw = String(instance.id.dropFirst("metric.".count))
             guard let metric = MenuBarMetric(rawValue: raw), instance.presetID == metricPresetID(metric) else { return false }
             return instance.kind == .text
+                && !(instance.template ?? defaultTemplate(for: metric)).isEmpty
+                && StatusTrioPresetCatalog.templateTokens(in: instance.template ?? defaultTemplate(for: metric))
+                    .allSatisfy(StatusTrioPresetCatalog.allowedTokens.contains)
         }
         guard let preset = StatusTrioPresetCatalog.preset(id: instance.presetID) else { return false }
-        return instance.kind == .text || preset.kind == .ring
+        if instance.kind == .ring { return preset.kind == .ring }
+        let template = instance.template ?? preset.template
+        return !template.isEmpty
+            && StatusTrioPresetCatalog.templateTokens(in: template).allSatisfy(StatusTrioPresetCatalog.allowedTokens.contains)
     }
 
     static func normalize(_ input: [MenuBarInstance]) -> [MenuBarInstance] {
-        var seen = Set<String>()
-        var out: [MenuBarInstance] = []
-        for instance in input where seen.insert(instance.id).inserted && isKnown(instance) {
+        var seen: Set<String> = [primaryInstance.id]
+        var out = [primaryInstance]
+        for instance in input where instance.id != primaryInstance.id
+            && seen.insert(instance.id).inserted && isKnown(instance) {
             out.append(instance)
             if out.count == maxInstances { break }
         }
-        if out.isEmpty { out = [primaryInstance] }
         return out
     }
 
     static func migrated(defaults: UserDefaults = .standard) -> [MenuBarInstance] {
         var out = [primaryInstance]
-        guard defaults.bool(forKey: MenuBarStatModel.masterEnabledKey) else { return out }
         for metric in MenuBarMetric.allCases where MenuBarStatModel.isEnabled(metric, defaults: defaults) {
             out.append(metricInstance(metric))
         }
@@ -1089,7 +1107,9 @@ enum MenuBarInstanceStore {
         return all
     }
 
-    static func canAdd(_ instances: [MenuBarInstance]) -> Bool { instances.count < maxInstances }
+    static func canAdd(_ instances: [MenuBarInstance]) -> Bool {
+        normalize(instances).count < maxInstances
+    }
 
     @discardableResult
     static func adding(presetID: String, template: String? = nil, kind: MenuBarInstanceKind? = nil,
@@ -1097,10 +1117,15 @@ enum MenuBarInstanceStore {
         guard let preset = StatusTrioPresetCatalog.preset(id: presetID) else { return nil }
         var all = current(defaults)
         guard all.count < maxInstances else { return nil }
-        let id = "\(presetID).\(UUID().uuidString.prefix(6))"
-        all.append(MenuBarInstance(id: id, kind: kind ?? (preset.kind == .ring ? .ring : .text),
-                                   presetID: presetID, enabled: true,
-                                   template: template ?? (preset.kind == .text ? preset.template : nil)))
+        let instance = MenuBarInstance(
+            id: "\(presetID).\(UUID().uuidString)",
+            kind: kind ?? (preset.kind == .ring ? .ring : .text),
+            presetID: presetID,
+            enabled: true,
+            template: template ?? (preset.kind == .text ? preset.template : nil)
+        )
+        guard isKnown(instance) else { return nil }
+        all.append(instance)
         all = normalize(all)
         save(all, defaults: defaults)
         return all
@@ -1119,7 +1144,7 @@ enum MenuBarInstanceStore {
     @discardableResult
     static func moving(id: String, by delta: Int, defaults: UserDefaults = .standard) -> [MenuBarInstance] {
         var all = current(defaults)
-        guard let index = all.firstIndex(where: { $0.id == id }) else { return all }
+        guard id != primaryInstance.id, let index = all.firstIndex(where: { $0.id == id }) else { return all }
         let target = min(max(0, index + delta), all.count - 1)
         guard target != index else { return all }
         let item = all.remove(at: index)
@@ -1132,7 +1157,7 @@ enum MenuBarInstanceStore {
     @discardableResult
     static func setEnabled(id: String, enabled: Bool, defaults: UserDefaults = .standard) -> [MenuBarInstance] {
         var all = current(defaults)
-        guard let index = all.firstIndex(where: { $0.id == id }) else { return all }
+        guard id != primaryInstance.id, let index = all.firstIndex(where: { $0.id == id }) else { return all }
         all[index].enabled = enabled
         all = normalize(all)
         save(all, defaults: defaults)
@@ -1205,7 +1230,7 @@ enum StatusPanelModule: String, CaseIterable, Identifiable, Codable, Sendable {
         case .bluetooth: return String(localized: "Bluetooth")
         case .battery: return String(localized: "Battery")
         case .audio: return String(localized: "Audio")
-        case .hardware: return "Hardware"
+        case .hardware: return String(localized: "Hardware")
         case .network: return String(localized: "Network")
         }
     }
@@ -1216,7 +1241,11 @@ enum StatusPanelOrder {
     static let defaultOrder: [StatusPanelModule] = [.wifi, .bluetooth, .battery, .audio, .hardware, .network]
 
     static func current(_ defaults: UserDefaults = .standard) -> [StatusPanelModule] {
-        let raw = defaults.string(forKey: defaultsKey) ?? ""
+        current(rawValue: defaults.string(forKey: defaultsKey))
+    }
+
+    static func current(rawValue raw: String?) -> [StatusPanelModule] {
+        let raw = raw ?? ""
         var out = raw.split(separator: ",").compactMap { StatusPanelModule(rawValue: String($0)) }
         var seen = Set<StatusPanelModule>()
         out = out.filter { seen.insert($0).inserted }
@@ -1243,6 +1272,11 @@ enum StatusPanelOrder {
 struct StatusTrioSnapshot: Equatable, Sendable {
     var status = SystemStatus()
     var system = SystemSnapshot()
+    var gpuUsage: Double?
+    var cpuTemperature: Double?
+    var gpuTemperature: Double?
+    var fanRPM: Double?
+    var memoryState: String?
     var audioOutputName: String?
     var inputDeviceName: String?
     var bluetoothAudioPlaying = false
@@ -1279,23 +1313,24 @@ enum StatusTrioTemplate {
         func bytes(_ value: Double) -> String { SystemMonitorFormat.bytes(value) }
         let replacements: [String: String] = [
             "%cpu": percent(system.cpu),
-            "%gpu": percent(gpu),
+            "%gpu": percent(gpu ?? snapshot.gpuUsage),
             "%ram": percent(system.memory.fraction),
             "%disk": percent(system.disk.usedFraction),
             "%diskFree": bytes(Double(system.disk.free)),
             "%battery": status.battery.level.map { "\($0)%" } ?? "–",
             "%watts": status.battery.facts.watts.map { String(format: "%.1f W", $0) } ?? "–",
-            "%cpuTemp": "–",
-            "%gpuTemp": "–",
-            "%fan": "–",
+            "%cpuTemp": snapshot.cpuTemperature.map { String(format: "%.0f°", $0) } ?? "–",
+            "%gpuTemp": snapshot.gpuTemperature.map { String(format: "%.0f°", $0) } ?? "–",
+            "%fan": snapshot.fanRPM.map { "\(Int($0.rounded())) RPM" } ?? "–",
             "%up": bytes(system.up),
             "%down": bytes(system.down),
             "%volume": "\(status.volume.percent)%",
             "%thermal": status.battery.facts.thermal.name,
-            "%memoryState": "–",
+            "%memoryState": snapshot.memoryState ?? "–",
             "%memUsed": bytes(Double(system.memory.used)),
             "%remaining": PowerFacts.durationText(status.battery.facts.secondsRemaining) ?? "–",
             "%audio": snapshot.audioOutputName ?? "–",
+            "%input": snapshot.inputDeviceName ?? "–",
             "%ssid": status.wifi.ssid ?? String(localized: "Wi-Fi"),
             "%rssi": status.wifi.rssi.map { "\($0) dBm" } ?? "–"
         ]

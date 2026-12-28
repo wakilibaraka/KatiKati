@@ -383,9 +383,9 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
     private var edgeSettingsSubscription: AnyCancellable?
     private var lastConnectedKeys: [String] = []
     /// Lazy (§1.7e): created on first need, observers only run while status content is shown.
-    private lazy var statusService = SystemStatusService()
+    private let snapshotStore = StatusTrioSnapshotStore.shared
     private var nowPlayingService: NowPlayingService { NowPlayingService.shared }
-    private var statusServiceHeld = false
+    private var snapshotStoreHeld = false
     private var notesControllerStorage: NotesController?
     private var notesUnavailable = false
     private var notesSyncService: NotesSyncService?
@@ -464,7 +464,7 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
             edgeControllers[key] = nil
         }
         for key in desired {
-            let controller = edgeControllers[key] ?? EdgeBarPanelController(slotKey: key, service: statusService, notes: { [weak self] in self?.notesController() },
+            let controller = edgeControllers[key] ?? EdgeBarPanelController(slotKey: key, snapshotStore: snapshotStore, notes: { [weak self] in self?.notesController() },
                 notesPeek: { [weak self] in self?.notesControllerStorage },
                 nowPlaying: { NowPlayingService.shared })
             edgeControllers[key] = controller
@@ -498,12 +498,12 @@ final class TaskbarScreenOrchestrator: NSObject, WindowLiftAvoidanceHost {
 
     private func updateStatusServiceHold(_ contentBySide: [EdgeSide: [EdgeBarContent]]) {
         let needed = contentBySide.values.contains { $0.contains(.status) }
-        if needed, !statusServiceHeld {
-            statusService.acquire()
-            statusServiceHeld = true
-        } else if !needed, statusServiceHeld {
-            statusService.release()
-            statusServiceHeld = false
+        if needed, !snapshotStoreHeld {
+            snapshotStore.acquire()
+            snapshotStoreHeld = true
+        } else if !needed, snapshotStoreHeld {
+            snapshotStore.release()
+            snapshotStoreHeld = false
         }
     }
 
