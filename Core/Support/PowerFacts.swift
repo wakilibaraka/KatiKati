@@ -79,3 +79,145 @@ enum PowerThermal: String, CaseIterable, Sendable {
         }
     }
 }
+
+// MARK: - ST-5: Battery details, power flow and energy impact
+
+/// Public, read-only battery facts. Every field is optional: a missing registry key stays nil.
+struct BatteryDetails: Equatable, Sendable {
+    var cycleCount: Int?
+    var healthPercent: Int?
+    var voltage: Double?
+    var amperage: Double?
+    var adapterWatts: Double?
+    var systemWatts: Double?
+    var batteryWatts: Double?
+    var chargeLimit: Int?
+    var isCharging: Bool
+    var isLowPowerMode: Bool
+
+    init(registry: [String: Any]? = nil, powerSource: [String: Any]? = nil, facts: PowerFacts = .empty) {
+        let registry = registry ?? [:]
+        func number(_ value: Any?) -> Double? {
+            if let n = value as? NSNumber { return n.doubleValue }
+            if let i = value as? Int { return Double(i) }
+            if let d = value as? Double { return d }
+            return nil
+        }
+        func signed(_ value: Any?) -> Double? {
+            guard let n = value as? NSNumber else { return number(value) }
+            let raw = n.uint64Value
+            return raw > UInt64(Int64.max) ? Double(Int64(bitPattern: raw)) : n.doubleValue
+        }
+        let health = BatteryHealth(registry: registry)
+        cycleCount = (registry["CycleCount"] as? NSNumber)?.intValue ?? health?.cycleCount
+        healthPercent = health?.healthPercent
+        let millivolts = number(registry["Voltage"])
+        voltage = millivolts.map { $0 / 1000 }
+        let milliamp = signed(registry["InstantAmperage"])
+        amperage = milliamp.map { $0 / 1000 }
+        if let millivolts, let milliamp, millivolts > 0 {
+            batteryWatts = abs(Double(milliamp) * Double(millivolts) / 1_000_000)
+        }
+        let adapter = registry["AdapterDetails"] as? [String: Any]
+        adapterWatts = number(adapter?["Watts"])
+        let telemetry = registry["PowerTelemetryData"] as? [String: Any]
+        if let milliwatts = number(telemetry?["SystemPowerIn"]) {
+            systemWatts = milliwatts > 0 ? milliwatts / 1000 : nil
+        }
+        let limit = number(powerSource?["Charge Limit"])
+        chargeLimit = limit.map { Int($0.rounded()) }
+        isCharging = facts.isCharging
+        isLowPowerMode = facts.isLowPowerMode
+    }
+
+    var formattedVoltage: String { voltage.map { String(format: "%.2f V", $0) } ?? "–" }
+    var formattedCurrent: String { amperage.map { String(format: "%.2f A", $0) } ?? "–" }
+    var formattedCycles: String { cycleCount.map(String.init) ?? "–" }
+    var formattedHealth: String { healthPercent.map { "\($0)%" } ?? "–" }
+}
+
+struct PowerFlow: Equatable, Sendable {
+    var inputWatts: Double?
+    var batteryWatts: Double?
+    var systemWatts: Double?
+
+    /// Only measured branches are returned. A missing input never invents a battery or system value.
+    static func make(inputWatts: Double?, batteryWatts: Double?, isCharging: Bool, systemInputWatts: Double?) -> PowerFlow {
+        let input = inputWatts ?? systemInputWatts
+        let battery = isCharging ? batteryWatts : nil
+        let system: Double?
+        if let input, let battery {
+            system = max(0, input - battery)
+        } else if let input, !isCharging {
+            system = input
+        } else {
+            system = systemInputWatts
+        }
+        return PowerFlow(inputWatts: input, batteryWatts: battery, systemWatts: system)
+    }
+
+    init(inputWatts: Double? = nil, batteryWatts: Double? = nil, systemWatts: Double? = nil) {
+        self.inputWatts = inputWatts
+        self.batteryWatts = batteryWatts
+        self.systemWatts = systemWatts
+    }
+
+    init(details: BatteryDetails, isCharging: Bool, adapterWatts: Double? = nil) {
+        self = .make(inputWatts: adapterWatts ?? details.adapterWatts, batteryWatts: details.batteryWatts,
+                     isCharging: isCharging, systemInputWatts: details.systemWatts)
+    }
+
+    var hasMeasuredBranch: Bool { inputWatts != nil || batteryWatts != nil || systemWatts != nil }
+
+    static func wattsText(_ value: Double?) -> String {
+        guard let value, value.isFinite else { return "–" }
+        return String(format: "%.1f W", value)
+    }
+}
+
+struct EnergyImpactRow: Identifiable, Equatable, Sendable {
+    let id: String
+    let name: String
+    let cpuActivity: Double
+    let energyJoules: Double?
+
+    var displayValue: String {
+        if let energyJoules, energyJoules.isFinite {
+            return String(format: "%.1f J", energyJoules)
+        }
+        return "\(Int(cpuActivity.rounded()))% CPU"
+    }
+
+    var isEnergyEstimate: Bool { energyJoules != nil }
+}
+
+struct EnergyImpactSample: Equatable, Sendable {
+    let timestamp: TimeInterval
+    let pid: Int32
+    let name: String
+    let cpuActivity: Double
+    let energyJoules: Double?
+}
+
+enum EnergyImpactModel {
+    /// Rolling average over a bounded window. Samples older than the window are ignored; rows sort
+    /// by measured energy first, then by CPU activity; the list is capped to `limit`.
+    static func ranked(samples: [EnergyImpactSample], now: TimeInterval, window: TimeInterval = 60, limit: Int = 10) -> [EnergyImpactRow] {
+        guard limit > 0, window > 0 else { return [] }
+        let recent = samples.filter { $0.timestamp <= now && now - $0.timestamp <= window }
+        let grouped = Dictionary(grouping: recent, by: \.pid)
+        let rows: [EnergyImpactRow] = grouped.values.compactMap { group in
+            guard let first = group.first else { return nil }
+            let cpu = group.map(\.cpuActivity).reduce(0, +) / Double(group.count)
+            let energies = group.compactMap(\.energyJoules)
+            let energy = energies.isEmpty ? nil : energies.reduce(0, +)
+            return EnergyImpactRow(id: "\(first.pid)", name: first.name, cpuActivity: cpu, energyJoules: energy)
+        }
+        return Array(rows.sorted {
+            if ($0.energyJoules != nil) != ($1.energyJoules != nil) { return $0.energyJoules != nil }
+            if let l = $0.energyJoules, let r = $1.energyJoules, l != r { return l > r }
+            if $0.cpuActivity != $1.cpuActivity { return $0.cpuActivity > $1.cpuActivity }
+            return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+        }.prefix(limit))
+    }
+}

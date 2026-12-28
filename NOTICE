@@ -87,13 +87,16 @@ This project is derived from and incorporates code from the following works:
   and the Menu Bar Creative Hub switchboard/tabs/shortcuts/evolutions/schedules architecture (`MB-1`–`MB-11`).
   No OnlySwitch source is copied.
 
-## 13. Status Trio (Phase 16i & Menu Bar Ring Icon — behavior studied, code re-derived)
+## 13. Status Trio
 - Repository: https://github.com/lingyired/status-trio
 - Copyright 2026 lingyired
-- License: Apache License 2.0
-- Description: Reference for system-status reads, subprocess `ReadWatchdog` discipline, and the combined
-  menu-bar ring-and-dot/arc status glyph grammar (top battery arc, center network/BT glyph, bottom volume dots)
-  plus `Light`/`Regular`/`Bold` stroke options (`MB-1`–`MB-8`). No Status Trio source is copied.
+- License: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+- Description: Portions adapted from Status Trio, Copyright 2026 lingyired, licensed under the Apache
+  License 2.0: the three-region Status Trio icon grammar (top battery/charging/LPM marker, middle
+  network/Bluetooth/input readout, bottom volume dots/arc), icon size/stroke/shape options, Dock chip
+  customization, split-arc hardware cards, status panel organization, and preset catalog structure.
+  Adapted files carry an "Adapted from Status Trio (Apache-2.0), Copyright 2026 lingyired" note. No
+  upstream artwork, icons, preset JSON, sound files, or localization files are copied.
 
 ## vorssaint-utils (Dynamic Island settings)
 - Repository: https://github.com/vorssaint/vorssaint-utils

@@ -64,8 +64,9 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
         let symbol: String?
     }
 
-    private let monitor = SystemMonitorController.shared
+    private let snapshotStore = StatusTrioSnapshotStore.shared
     private var items: [MenuBarMetric: NSStatusItem] = [:]
+    private var extraItems: [String: NSStatusItem] = [:]
     private var imageCache: [MenuBarMetric: (key: RenderKey, image: NSImage?)] = [:]
     private var sink: AnyCancellable?
     private var observer: NSObjectProtocol?
@@ -109,26 +110,31 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
 
     private func apply() {
         let masterOn = UserDefaults.standard.bool(forKey: Self.enabledKey)
-        // TH-2: a metric item is only created while the notch-safe right lane has room for it. On a
-        // display whose bar has no usable lane (the cutout plus the island leave less than one icon)
-        // nothing is added, so no item is ever placed under the notch or under the island. The
-        // decision itself is `MenuBarMetricGate`: pure, tested, and it also says when an open island
-        // makes a new item wait.
+        let defaults = UserDefaults.standard
+        let instances = MenuBarInstanceStore.current(defaults)
+        if defaults.data(forKey: MenuBarInstanceStore.storageKey) == nil {
+            MenuBarInstanceStore.save(instances, defaults: defaults)
+        }
+        let enabledMetrics = instances.compactMap { instance -> MenuBarMetric? in
+            guard instance.enabled, instance.id.hasPrefix("metric.") else { return nil }
+            return MenuBarMetric(rawValue: String(instance.id.dropFirst("metric.".count)))
+        }
+        // Metric items remain subject to the existing notch-safe lane gate.
         let hasLaneRoom = MenuBarLaneProbe.hasRoomForOwnItem(on: NSScreen.main ?? NSScreen.screens.first)
         let gatePlan = MenuBarMetricGate.plan(
             isMasterOn: masterOn,
             laneFits: hasLaneRoom,
             islandIsOpen: LiveActivityFeed.shared.isNotchExpanded,
-            enabled: MenuBarMetric.allCases.filter(isOn).map(\.rawValue),
+            enabled: enabledMetrics.map(\.rawValue),
             existing: items.keys.map(\.rawValue))
-        let removals = Set(gatePlan.remove)
-        for (metric, item) in Array(items) where removals.contains(metric.rawValue) {
-            NSStatusBar.system.removeStatusItem(item)
+        for metric in Set(gatePlan.remove).compactMap(MenuBarMetric.init(rawValue:)) {
+            if let item = items[metric] {
+                NSStatusBar.system.removeStatusItem(item)
+            }
             items[metric] = nil
             imageCache[metric] = nil
         }
-        let additions = Set(gatePlan.add)
-        for metric in MenuBarMetric.allCases where additions.contains(metric.rawValue) && items[metric] == nil {
+        for metric in Set(gatePlan.add).compactMap(MenuBarMetric.init(rawValue:)) where items[metric] == nil {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
             HoverTrace.statusItem(site: "menuBarMetric:\(metric.rawValue)", length: item.length, square: false,
                                   title: item.button?.title ?? "", image: nil)
@@ -138,21 +144,45 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
             item.menu = menu
             items[metric] = item
         }
-        if items.isEmpty {
+        let allowExtras = hasLaneRoom && !LiveActivityFeed.shared.isNotchExpanded
+        let enabledExtras = instances.filter { $0.enabled && $0.id != MenuBarInstanceStore.primaryInstance.id && !$0.id.hasPrefix("metric.") }
+        for (id, item) in Array(extraItems) where !allowExtras || !enabledExtras.contains(where: { $0.id == id }) {
+            NSStatusBar.system.removeStatusItem(item)
+            extraItems[id] = nil
+        }
+        if allowExtras {
+            for instance in enabledExtras where extraItems[instance.id] == nil {
+                let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+                HoverTrace.statusItem(site: "menuBarInstance:\(instance.id)", length: item.length, square: false,
+                                      title: item.button?.title ?? "", image: nil)
+                let menu = NSMenu()
+                let settingsItem = NSMenuItem(title: String(localized: "Open Settings…"), action: #selector(openSettings), keyEquivalent: "")
+                settingsItem.target = self
+                menu.addItem(settingsItem)
+                item.menu = menu
+                extraItems[instance.id] = item
+            }
+        }
+        if items.isEmpty && extraItems.isEmpty {
             if sink != nil {
                 sink = nil
-                monitor.release()
+                snapshotStore.release()
             }
         } else if sink == nil {
-            monitor.acquire()
-            sink = monitor.$snapshot.sink { [weak self] snapshot in self?.render(snapshot) }
+            snapshotStore.acquire()
+            sink = snapshotStore.$snapshot.sink { [weak self] snapshot in self?.render(snapshot.system) }
         }
-        render(monitor.snapshot)
+        render(snapshotStore.snapshot.system)
     }
 
     private func render(_ snapshot: SystemSnapshot) {
-        let needsGPU = items[.gpu] != nil
-        let needsBattery = items[.battery] != nil
+        let needsGPU = items[.gpu] != nil || extraItems.values.contains { item in
+            guard let id = extraItems.first(where: { $0.value === item })?.key,
+                  let inst = MenuBarInstanceStore.current().first(where: { $0.id == id }),
+                  let preset = StatusTrioPresetCatalog.preset(id: inst.presetID) else { return false }
+            return preset.top == .gpu || preset.center == .gpu || preset.footer == .gpu
+        }
+        let needsBattery = items[.battery] != nil || extraItems.count > 0
         if (needsGPU || needsBattery), !isSamplingSlowMetrics {
             isSamplingSlowMetrics = true
             samplerQueue.async { [weak self] in
@@ -163,7 +193,7 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
                     self.isSamplingSlowMetrics = false
                     if needsGPU { self.sampledGPU = nextGPU }
                     if needsBattery { self.sampledBattery = nextBattery }
-                    self.applySnapshotToItems(self.monitor.snapshot)
+                    self.applySnapshotToItems(self.snapshotStore.snapshot.system)
                 }
             }
         }
@@ -189,6 +219,71 @@ final class MenuBarSystemItem: NSObject, NSMenuDelegate {
             item.button?.image = image(metric: metric, style: style, values: values)
             item.button?.imagePosition = text.isEmpty ? .imageOnly : .imageLeading
             item.button?.toolTip = "\(Self.name(metric)) \(MenuBarStatModel.menuRowText(metric: metric, values: values))"
+        }
+        renderExtraInstances()
+    }
+
+    private func renderExtraInstances() {
+        let snap = snapshotStore.snapshot
+        let defaults = UserDefaults.standard
+        let instances = MenuBarInstanceStore.current(defaults)
+        for (id, item) in extraItems {
+            guard let instance = instances.first(where: { $0.id == id }), instance.enabled else { continue }
+            switch instance.kind {
+            case .text:
+                let preset = StatusTrioPresetCatalog.preset(id: instance.presetID)
+                let template = instance.template ?? preset?.template ?? "%cpu"
+                let text = StatusTrioTemplate.expand(template, snapshot: snap, gpu: sampledGPU)
+                item.button?.image = nil
+                item.button?.title = text
+                item.button?.toolTip = text
+            case .ring:
+                let preset = StatusTrioPresetCatalog.preset(id: instance.presetID)
+                let isDark = (item.button?.effectiveAppearance ?? NSApp.effectiveAppearance)
+                    .bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+                let key = StatusTrioRenderKey(
+                    status: snap.status,
+                    stroke: .current(defaults),
+                    semanticColor: defaults.bool(forKey: MenuBarHubPrefs.semanticAlertsKey),
+                    showCompactReadout: false,
+                    showBluetoothAudio: (defaults.object(forKey: MenuBarHubPrefs.bluetoothInRingKey) as? Bool) ?? true,
+                    primaryMetric: Self.primaryMetric(preset?.top ?? .battery),
+                    leftIndicatorMetric: Self.indicatorMetric(preset?.footer ?? .off),
+                    rightIndicatorMetric: .off,
+                    bottomIndicatorMetric: .off,
+                    cpuUsage: snap.system.cpu,
+                    memoryUsage: snap.system.memory.fraction,
+                    isDarkMenuBar: isDark,
+                    hasUpdateDot: false,
+                    iconSize: StatusTrioAppearance.iconSize(defaults),
+                    ringShape: StatusTrioAppearance.ringShape(defaults),
+                    dockBackground: StatusTrioAppearance.dockBackground(defaults)
+                )
+                item.button?.title = ""
+                item.button?.image = StatusTrioIconRenderer.image(for: key)
+                item.button?.imagePosition = .imageOnly
+                item.button?.toolTip = preset?.name ?? instance.presetID
+            }
+        }
+    }
+
+    private static func primaryMetric(_ metric: StatusTrioPresetMetric) -> StatusTrioPrimaryMetric {
+        switch metric {
+        case .battery: return .battery
+        case .cpu: return .cpu
+        case .memory: return .memory
+        case .volume: return .volume
+        default: return .battery
+        }
+    }
+
+    private static func indicatorMetric(_ metric: StatusTrioPresetMetric) -> StatusTrioIndicatorMetric {
+        switch metric {
+        case .volume: return .volume
+        case .memory: return .memory
+        case .cpu: return .cpu
+        case .network: return .network
+        default: return .off
         }
     }
 
@@ -421,68 +516,122 @@ enum StatusTrioIconRenderer {
 
     static func image(for key: StatusTrioRenderKey) -> NSImage {
         if let cached = cache[key] { return cached }
-        if cache.count >= 12 { cache.removeAll(keepingCapacity: true) }
+        if cache.count >= 24 { cache.removeAll(keepingCapacity: true) }
+        let rendered = render(key: key, side: CGFloat(key.iconSize), background: nil, includeTrailingReadout: true)
+        rendered.isTemplate = !(key.semanticColor || (key.primaryMetric == .battery && key.isCharging))
+        if cache.count >= 24 { cache.removeAll(keepingCapacity: true) }
+        cache[key] = rendered
+        return rendered
+    }
 
-        let iconSide: CGFloat = 24
+    /// Fixed-size Dock preview/chip renderer. The Dock never follows the menu-bar size slider.
+    static func dockImage(for key: StatusTrioRenderKey, isDark: Bool) -> NSImage {
+        let background: NSColor = {
+            let effective = key.dockBackground == .follow ? (isDark ? StatusTrioDockBackground.dark : StatusTrioDockBackground.light) : key.dockBackground
+            switch effective {
+            case .dark: return NSColor.black.withAlphaComponent(0.72)
+            case .light: return NSColor.white.withAlphaComponent(0.84)
+            case .clear, .follow: return NSColor.clear
+            }
+        }()
+        let rendered = render(key: key, side: 36, background: background, includeTrailingReadout: false)
+        rendered.isTemplate = false
+        return rendered
+    }
+
+    private static func render(
+        key: StatusTrioRenderKey, side: CGFloat, background: NSColor?, includeTrailingReadout: Bool
+    ) -> NSImage {
         let primaryInk: NSColor = key.isDarkMenuBar
             ? NSColor.white.withAlphaComponent(0.92)
             : NSColor.black.withAlphaComponent(0.88)
         let font = NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .semibold)
         let readoutAttrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: primaryInk]
-        let readoutSize = key.readoutText.map { ($0 as NSString).size(withAttributes: readoutAttrs) } ?? .zero
-        let totalWidth = iconSide + (key.readoutText == nil ? 0 : 3 + ceil(readoutSize.width))
+        let trailing = includeTrailingReadout ? key.readoutText : nil
+        let readoutSize = trailing.map { ($0 as NSString).size(withAttributes: readoutAttrs) } ?? .zero
+        let totalWidth = side + (trailing == nil ? 0 : 3 + ceil(readoutSize.width))
 
-        let rendered = NSImage(size: NSSize(width: totalWidth, height: iconSide), flipped: false) { _ in
+        let rendered = NSImage(size: NSSize(width: totalWidth, height: side), flipped: false) { _ in
             NSGraphicsContext.current?.shouldAntialias = true
-            let center = NSPoint(x: iconSide / 2, y: iconSide / 2)
-            let radius: CGFloat = 8.5
-            let lineWidth = CGFloat(key.stroke.lineWidth)
+            let center = NSPoint(x: side / 2, y: side / 2)
+            let radius = side * 0.35
+            let lineWidth = max(1.0, side / 24 * CGFloat(key.stroke.lineWidth))
 
-            drawPrimaryRing(key: key, center: center, radius: radius, lineWidth: lineWidth, ink: primaryInk)
-            drawIndicator(metric: key.leftIndicatorMetric, level: key.leftIndicatorLevel,
-                          at: NSPoint(x: 1.8, y: center.y), key: key, ink: primaryInk)
-            drawIndicator(metric: key.rightIndicatorMetric, level: key.rightIndicatorLevel,
-                          at: NSPoint(x: iconSide - 1.8, y: center.y), key: key, ink: primaryInk)
-            drawIndicator(metric: key.bottomIndicatorMetric, level: key.bottomIndicatorLevel,
-                          at: NSPoint(x: center.x, y: 1.5), key: key, ink: primaryInk)
-            drawPrimaryReadout(key.primaryReadout, center: center, ink: primaryInk)
-            if key.primaryMetric == .battery && key.isCharging {
-                drawChargingBolt(center: center, radius: radius, ink: primaryInk)
+            if let background {
+                drawTileBackground(background, shape: key.ringShape, side: side, ink: primaryInk)
             }
-
-            if let text = key.readoutText {
+            drawPrimaryRing(key: key, center: center, radius: radius, lineWidth: lineWidth, ink: primaryInk)
+            drawTopMarker(key: key, center: center, radius: radius, side: side, ink: primaryInk)
+            drawCenterGlyph(key: key, center: center, side: side, ink: primaryInk)
+            drawFooterVolume(key: key, center: center, radius: radius, side: side, ink: primaryInk)
+            if key.leftIndicatorMetric != .off {
+                drawIndicator(metric: key.leftIndicatorMetric, level: key.leftIndicatorLevel,
+                              at: NSPoint(x: side * 0.14, y: center.y), key: key, ink: primaryInk)
+            }
+            if key.rightIndicatorMetric != .off {
+                drawIndicator(metric: key.rightIndicatorMetric, level: key.rightIndicatorLevel,
+                              at: NSPoint(x: side * 0.86, y: center.y), key: key, ink: primaryInk)
+            }
+            if key.primaryMetric == .battery && key.isCharging {
+                drawChargingBolt(center: center, radius: radius, side: side, ink: primaryInk)
+            }
+            if let text = trailing {
                 let font = NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .medium)
                 let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: primaryInk]
                 let size = (text as NSString).size(withAttributes: attrs)
                 let origin = NSPoint(
-                    x: iconSide + 3,
-                    y: (iconSide / 2 + font.descender - font.capHeight / 2).rounded(.toNearestOrAwayFromZero)
+                    x: side + 3,
+                    y: (side / 2 + font.descender - font.capHeight / 2).rounded(.toNearestOrAwayFromZero)
                 )
                 (text as NSString).draw(at: NSPoint(x: origin.x, y: origin.y + (readoutSize.height - size.height) / 2),
                                         withAttributes: attrs)
             }
             if key.hasUpdateDot {
-                drawUpdateDot(iconSide: iconSide, semanticColor: key.semanticColor, ink: primaryInk)
+                drawUpdateDot(iconSide: side, semanticColor: key.semanticColor, ink: primaryInk)
             }
             return true
         }
-        rendered.isTemplate = !(key.semanticColor || (key.primaryMetric == .battery && key.isCharging))
         rendered.accessibilityDescription = accessibilityLabel(for: key)
-        cache[key] = rendered
         return rendered
+    }
+
+    private static func drawTileBackground(_ color: NSColor, shape: StatusTrioRingShape, side: CGFloat, ink: NSColor) {
+        guard color.alphaComponent > 0 else { return }
+        let rect = NSRect(x: 0.5, y: 0.5, width: side - 1, height: side - 1)
+        let path: NSBezierPath
+        switch shape {
+        case .circle: path = NSBezierPath(ovalIn: rect)
+        case .roundedSquare: path = NSBezierPath(roundedRect: rect, xRadius: side * 0.24, yRadius: side * 0.24)
+        case .square: path = NSBezierPath(rect: rect)
+        }
+        color.setFill()
+        path.fill()
+        ink.withAlphaComponent(0.22).setStroke()
+        path.lineWidth = 1
+        path.stroke()
     }
 
     private static func drawPrimaryRing(
         key: StatusTrioRenderKey, center: NSPoint, radius: CGFloat, lineWidth: CGFloat, ink: NSColor
     ) {
+        let fraction = key.primaryBucket.map { Double($0) / 20.0 } ?? 0
+        if key.ringShape != .circle {
+            let rect = NSRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
+            let track: NSBezierPath = key.ringShape == .roundedSquare
+                ? NSBezierPath(roundedRect: rect, xRadius: radius * 0.28, yRadius: radius * 0.28)
+                : NSBezierPath(rect: rect)
+            track.lineWidth = lineWidth
+            ink.withAlphaComponent(0.32).setStroke()
+            track.stroke()
+        }
         let track = NSBezierPath()
         track.lineWidth = lineWidth
         track.lineCapStyle = .round
         track.appendArc(withCenter: center, radius: radius, startAngle: 140, endAngle: 40, clockwise: false)
-        ink.withAlphaComponent(0.32).setStroke()
-        track.stroke()
-
-        let fraction = key.primaryBucket.map { Double($0) / 20.0 } ?? 0
+        if key.ringShape == .circle {
+            ink.withAlphaComponent(0.32).setStroke()
+            track.stroke()
+        }
         guard fraction > 0 else { return }
         let endAngle = 140 + 260 * fraction
         let fill = NSBezierPath()
@@ -493,10 +642,82 @@ enum StatusTrioIconRenderer {
         fill.stroke()
     }
 
-    private static func drawPrimaryReadout(_ text: String, center: NSPoint, ink: NSColor) {
-        var size: CGFloat = 9
+    private static func drawTopMarker(
+        key: StatusTrioRenderKey, center: NSPoint, radius: CGFloat, side: CGFloat, ink: NSColor
+    ) {
+        let marker: String?
+        if key.primaryMetric == .battery {
+            marker = key.primaryReadout == "–" ? nil : "\(key.primaryReadout)%"
+        } else {
+            marker = key.batteryBucket.map { "\(min(100, $0 * 5))%" }
+        }
+        guard let marker else { return }
+        let fontSize = max(5.0, side * 0.19)
+        let font = NSFont.monospacedDigitSystemFont(ofSize: fontSize, weight: .bold)
+        let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: ink]
+        let size = (marker as NSString).size(withAttributes: attrs)
+        let point = NSPoint(x: (center.x - size.width / 2).rounded(), y: center.y + radius - fontSize * 0.25)
+        (marker as NSString).draw(at: point, withAttributes: attrs)
+        if key.isLowPowerMode {
+            let badge = "L" as NSString
+            let badgeAttrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: max(4.5, fontSize * 0.8), weight: .bold), .foregroundColor: ink]
+            badge.draw(at: NSPoint(x: center.x + radius * 0.55, y: center.y + radius * 0.55), withAttributes: badgeAttrs)
+        }
+    }
+
+    private static func drawCenterGlyph(key: StatusTrioRenderKey, center: NSPoint, side: CGFloat, ink: NSColor) {
+        let symbol: String?
+        if key.primaryMetric == .battery {
+            switch key.link {
+            case .wifi: symbol = "wifi"
+            case .ethernet: symbol = "cable.connector"
+            case .hotspot: symbol = "personalhotspot"
+            case .bluetoothAudio: symbol = "headphones"
+            case .offline: symbol = "wifi.slash"
+            }
+        } else {
+            symbol = nil
+        }
+        if let symbol {
+            let pointSize = max(6, side * 0.28)
+            let configuration = NSImage.SymbolConfiguration(pointSize: pointSize, weight: .semibold)
+                .applying(.init(hierarchicalColor: ink))
+            if let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?.withSymbolConfiguration(configuration) {
+                let size = image.size
+                image.draw(in: NSRect(x: center.x - size.width / 2, y: center.y - size.height / 2 + side * 0.01,
+                                      width: size.width, height: size.height))
+                return
+            }
+        }
+        drawPrimaryReadout(key.primaryReadout, center: center, side: side, ink: ink)
+    }
+
+    private static func drawFooterVolume(key: StatusTrioRenderKey, center: NSPoint, radius: CGFloat, side: CGFloat, ink: NSColor) {
+        let count = 3
+        let active = min(count, max(0, key.volumeDots))
+        let diameter = max(1.6, side * 0.075)
+        let gap = diameter * 1.75
+        let baseY = center.y - radius + side * 0.02
+        let startX = center.x - gap * CGFloat(count - 1) / 2
+        let activeColor: NSColor = (key.semanticColor && key.link == .bluetoothAudio) ? .systemBlue : ink
+        for index in 0..<count {
+            let color: NSColor
+            if index < active && !key.isMuted {
+                color = activeColor.withAlphaComponent(0.95)
+            } else {
+                color = ink.withAlphaComponent(0.26)
+            }
+            color.setFill()
+            let x = startX + CGFloat(index) * gap
+            NSBezierPath(ovalIn: NSRect(x: x - diameter / 2, y: baseY - diameter / 2, width: diameter, height: diameter)).fill()
+        }
+    }
+
+    private static func drawPrimaryReadout(_ text: String, center: NSPoint, side: CGFloat, ink: NSColor) {
+        var size = max(6.5, side * 0.34)
         var font = NSFont.monospacedDigitSystemFont(ofSize: size, weight: .semibold)
-        while size > 6.5, (text as NSString).size(withAttributes: [.font: font]).width > 13 {
+        let maxWidth = side * 0.48
+        while size > 5.5, (text as NSString).size(withAttributes: [.font: font]).width > maxWidth {
             size -= 0.5
             font = NSFont.monospacedDigitSystemFont(ofSize: size, weight: .semibold)
         }
@@ -509,12 +730,14 @@ enum StatusTrioIconRenderer {
         (text as NSString).draw(at: origin, withAttributes: attrs)
     }
 
-    private static func drawChargingBolt(center: NSPoint, radius: CGFloat, ink: NSColor) {
-        let configuration = NSImage.SymbolConfiguration(pointSize: 5.5, weight: .bold)
+    private static func drawChargingBolt(center: NSPoint, radius: CGFloat, side: CGFloat, ink: NSColor) {
+        let pointSize = max(4.5, side * 0.2)
+        let configuration = NSImage.SymbolConfiguration(pointSize: pointSize, weight: .bold)
             .applying(.init(hierarchicalColor: ink))
         let bolt = NSImage(systemSymbolName: "bolt.fill", accessibilityDescription: nil)?
             .withSymbolConfiguration(configuration)
-        bolt?.draw(in: NSRect(x: center.x - 2.6, y: center.y + radius - 1.8, width: 5.2, height: 5.2))
+        let width = max(5.2, side * 0.24)
+        bolt?.draw(in: NSRect(x: center.x + radius * 0.45, y: center.y + radius * 0.72, width: width, height: width))
     }
 
     private static func drawIndicator(
@@ -541,7 +764,7 @@ enum StatusTrioIconRenderer {
     }
 
     private static func drawUpdateDot(iconSide: CGFloat, semanticColor: Bool, ink: NSColor) {
-        let diameter: CGFloat = 4.0
+        let diameter: CGFloat = max(3, iconSide * 0.17)
         let dot = NSRect(x: iconSide - diameter, y: iconSide - diameter, width: diameter, height: diameter)
         if !semanticColor {
             NSGraphicsContext.current?.compositingOperation = .clear
@@ -573,17 +796,75 @@ enum StatusTrioIconRenderer {
     }
 }
 
-/// Event-driven coordinator driving KatiKati's primary Status Trio menu-bar icon (0% idle CPU).
+/// Single ref-counted owner of the existing status and monitor services. Every menu-bar instance,
+/// the Dock chip and the panels read this one snapshot; adding consumers adds no polling.
 @MainActor
-final class MenuBarStatusCoordinator {
+final class StatusTrioSnapshotStore: ObservableObject {
+    static let shared = StatusTrioSnapshotStore()
+
+    @Published private(set) var snapshot = StatusTrioSnapshot()
     private let statusService = SystemStatusService()
     private let systemMonitor = SystemMonitorController.shared
     private var statusSink: AnyCancellable?
-    private var systemMonitorSink: AnyCancellable?
+    private var monitorSink: AnyCancellable?
+    private var consumers = 0
+
+    var isRunning: Bool { consumers > 0 }
+
+    func acquire() {
+        consumers += 1
+        guard consumers == 1 else { return }
+        statusService.acquire()
+        systemMonitor.acquire()
+        statusSink = statusService.$status.sink { [weak self] _ in self?.refreshFromServices() }
+        monitorSink = systemMonitor.$snapshot.sink { [weak self] _ in self?.refreshFromServices() }
+        refreshFromServices()
+    }
+
+    func release() {
+        guard consumers > 0 else { return }
+        consumers -= 1
+        guard consumers == 0 else { return }
+        statusSink = nil
+        monitorSink = nil
+        statusService.release()
+        systemMonitor.release()
+    }
+
+    @discardableResult
+    func toggleMute() -> Bool {
+        if statusService.isRunning { return statusService.toggleMute() }
+        let target = !(SystemStatusService.isDefaultOutputMuted() ?? false)
+        return SystemStatusService.setDefaultOutputMuted(target)
+    }
+
+    @discardableResult
+    func setVolume(_ level: Float) -> Bool {
+        if statusService.isRunning { return statusService.setVolume(level) }
+        acquire()
+        let wrote = statusService.setVolume(level)
+        release()
+        return wrote
+    }
+
+    private func refreshFromServices() {
+        var next = snapshot
+        next.status = statusService.status
+        next.system = systemMonitor.snapshot
+        if next != snapshot { snapshot = next }
+    }
+}
+
+/// Event-driven coordinator driving KatiKati's primary Status Trio menu-bar icon (0% idle CPU).
+@MainActor
+final class MenuBarStatusCoordinator {
+    private let snapshotStore = StatusTrioSnapshotStore.shared
+    private var snapshotSink: AnyCancellable?
     private var defaultsObserver: NSObjectProtocol?
+    private var holdsSnapshot = false
     var onIconChanged: () -> Void = {}
 
-    var isOutputMuted: Bool { statusService.status.volume.isMuted }
+    var isOutputMuted: Bool { snapshotStore.snapshot.status.volume.isMuted }
 
     func start() {
         guard defaultsObserver == nil else { return }
@@ -601,8 +882,7 @@ final class MenuBarStatusCoordinator {
 
     @discardableResult
     func toggleOutputMute() -> Bool {
-        if !statusService.isRunning { statusService.acquire() }
-        return statusService.toggleMute()
+        snapshotStore.toggleMute()
     }
 
     func renderStatusBarIcon(for button: NSStatusBarButton?, hasUpdateDot: Bool) -> NSImage? {
@@ -613,8 +893,9 @@ final class MenuBarStatusCoordinator {
         let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let defaults = UserDefaults.standard
         let showBT = (defaults.object(forKey: MenuBarHubPrefs.bluetoothInRingKey) as? Bool) ?? true
+        let snap = snapshotStore.snapshot
         let key = StatusTrioRenderKey(
-            status: statusService.status,
+            status: snap.status,
             stroke: .current(defaults),
             semanticColor: defaults.bool(forKey: MenuBarHubPrefs.semanticAlertsKey),
             showCompactReadout: defaults.bool(forKey: MenuBarHubPrefs.compactReadoutKey),
@@ -623,30 +904,27 @@ final class MenuBarStatusCoordinator {
             leftIndicatorMetric: MenuBarHubPrefs.indicatorMetric(.left, defaults: defaults),
             rightIndicatorMetric: MenuBarHubPrefs.indicatorMetric(.right, defaults: defaults),
             bottomIndicatorMetric: MenuBarHubPrefs.indicatorMetric(.bottom, defaults: defaults),
-            cpuUsage: systemMonitor.snapshot.cpu,
-            memoryUsage: systemMonitor.snapshot.memory.fraction,
+            cpuUsage: snap.system.cpu,
+            memoryUsage: snap.system.memory.fraction,
             isDarkMenuBar: isDark,
-            hasUpdateDot: hasUpdateDot
+            hasUpdateDot: hasUpdateDot,
+            iconSize: StatusTrioAppearance.iconSize(defaults),
+            ringShape: StatusTrioAppearance.ringShape(defaults),
+            dockBackground: StatusTrioAppearance.dockBackground(defaults)
         )
         return StatusTrioIconRenderer.image(for: key)
     }
 
     private func syncObservation() {
         let wantsRing = MenuBarIconMode.current() == .statusTrio
-        if wantsRing, statusSink == nil {
-            statusService.acquire()
-            statusSink = statusService.$status.sink { [weak self] _ in self?.onIconChanged() }
-        } else if !wantsRing, statusSink != nil {
-            statusSink = nil
-            statusService.release()
-        }
-        let wantsSystemMonitor = wantsRing && MenuBarHubPrefs.needsSystemMonitor()
-        if wantsSystemMonitor, systemMonitorSink == nil {
-            systemMonitor.acquire()
-            systemMonitorSink = systemMonitor.$snapshot.sink { [weak self] _ in self?.onIconChanged() }
-        } else if !wantsSystemMonitor, systemMonitorSink != nil {
-            systemMonitorSink = nil
-            systemMonitor.release()
+        if wantsRing, !holdsSnapshot {
+            snapshotStore.acquire()
+            holdsSnapshot = true
+            snapshotSink = snapshotStore.$snapshot.sink { [weak self] _ in self?.onIconChanged() }
+        } else if !wantsRing, holdsSnapshot {
+            snapshotSink = nil
+            holdsSnapshot = false
+            snapshotStore.release()
         }
     }
 }

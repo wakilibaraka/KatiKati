@@ -3,6 +3,7 @@ import AudioToolbox
 import Combine
 import CoreWLAN
 import IOKit.ps
+import IOBluetooth
 import Network
 
 /// Live battery / Wi-Fi / volume facts for the edge-bar status cluster (Phase 7A-4).
@@ -404,4 +405,60 @@ private final class WiFiEventBridge: NSObject, CWEventDelegate {
     func ssidDidChangeForWiFiInterface(withName interfaceName: String) { onChange() }
     func linkDidChangeForWiFiInterface(withName interfaceName: String) { onChange() }
     func linkQualityDidChangeForWiFiInterface(withName interfaceName: String, rssi: Int, transmitRate: Double) { onChange() }
+}
+
+// MARK: - ST-4: Wi-Fi link details (read-only, on demand)
+
+struct WiFiLinkDetails: Equatable, Sendable {
+    var ssid: String?
+    var rssi: Int?
+    var noise: Int?
+    var channel: Int?
+    var band: String?
+    var transmitRate: Double?
+
+    /// SNR in dB when both readings exist. Noise is negative dBm, so subtract it.
+    var snr: Int? {
+        guard let rssi, let noise, noise != 0 else { return nil }
+        return rssi - noise
+    }
+
+    static func read() -> WiFiLinkDetails {
+        guard let interface = CWWiFiClient.shared().interface() else { return WiFiLinkDetails() }
+        let rssi = interface.rssiValue()
+        let noise = interface.noiseMeasurement()
+        let channel = interface.channel()
+        let band: String?
+        if let channel {
+            switch channel.channelBand {
+            case .band2GHz: band = "2.4 GHz"
+            case .band5GHz: band = "5 GHz"
+            case .band6GHz: band = "6 GHz"
+            default: band = nil
+            }
+        } else {
+            band = nil
+        }
+        let rate = interface.transmitRate()
+        return WiFiLinkDetails(
+            ssid: interface.ssid(),
+            rssi: rssi == 0 ? nil : rssi,
+            noise: noise == 0 ? nil : noise,
+            channel: channel?.channelNumber,
+            band: band,
+            transmitRate: rate > 0 ? rate : nil
+        )
+    }
+}
+
+// MARK: - ST-4: Bluetooth connect/disconnect (public IOBluetooth API)
+
+enum BluetoothConnectionController {
+    static func setConnected(address: String, connect: Bool) -> Bool {
+        guard !address.isEmpty, let device = IOBluetoothDevice(addressString: address) else { return false }
+        if connect {
+            return device.openConnection() == kIOReturnSuccess
+        }
+        return device.closeConnection() == kIOReturnSuccess
+    }
 }

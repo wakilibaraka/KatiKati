@@ -373,6 +373,7 @@ struct StatusTrioRenderKey: Equatable, Hashable, Sendable {
     let batteryBucket: Int?
     let isCharging: Bool
     let isLowBattery: Bool
+    let isLowPowerMode: Bool
     let link: NetworkLinkKind
     let volumeDots: Int
     let isMuted: Bool
@@ -390,6 +391,9 @@ struct StatusTrioRenderKey: Equatable, Hashable, Sendable {
     let rightIndicatorLevel: Int?
     let bottomIndicatorMetric: StatusTrioIndicatorMetric
     let bottomIndicatorLevel: Int?
+    let iconSize: Double
+    let ringShape: StatusTrioRingShape
+    let dockBackground: StatusTrioDockBackground
 
     init(
         status: SystemStatus,
@@ -404,11 +408,15 @@ struct StatusTrioRenderKey: Equatable, Hashable, Sendable {
         cpuUsage: Double = 0,
         memoryUsage: Double = 0,
         isDarkMenuBar: Bool,
-        hasUpdateDot: Bool
+        hasUpdateDot: Bool,
+        iconSize: Double = StatusTrioAppearance.defaultIconSize,
+        ringShape: StatusTrioRingShape = .circle,
+        dockBackground: StatusTrioDockBackground = .follow
     ) {
         self.batteryBucket = status.battery.level.map { min(20, max(0, ($0 + 2) / 5)) }
         self.isCharging = status.battery.isCharging
         self.isLowBattery = status.isBatteryLow
+        self.isLowPowerMode = status.battery.facts.isLowPowerMode
         self.link = status.activeLink(showBluetoothAudio: showBluetoothAudio)
         self.volumeDots = Self.volumeDotCount(for: status.volume)
         self.isMuted = status.volume.isMuted
@@ -432,6 +440,9 @@ struct StatusTrioRenderKey: Equatable, Hashable, Sendable {
         self.readoutText = showCompactReadout
             ? Self.compactReadoutText(for: primaryMetric, status: status, cpu: cpuUsage, memory: memoryUsage)
             : nil
+        self.iconSize = StatusTrioAppearance.clampIconSize(iconSize)
+        self.ringShape = ringShape
+        self.dockBackground = dockBackground
     }
 
     static func volumeDotCount(for volume: VolumeStatus) -> Int {
@@ -758,5 +769,521 @@ enum HubCalendarGrid {
         let symbols = calendar.veryShortWeekdaySymbols
         let offset = calendar.firstWeekday - 1
         return (0..<columns).map { symbols[(offset + $0) % symbols.count] }
+    }
+}
+
+// MARK: - ST-1/ST-2: Status Trio appearance and Dock chip preferences
+
+enum StatusTrioRingShape: String, CaseIterable, Identifiable, Sendable {
+    case circle, roundedSquare, square
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .circle: return "Circle"
+        case .roundedSquare: return "Rounded Square"
+        case .square: return "Square"
+        }
+    }
+}
+
+enum StatusTrioDockBackground: String, CaseIterable, Identifiable, Sendable {
+    case follow, dark, light, clear
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .follow: return "Follow"
+        case .dark: return "Dark"
+        case .light: return "Light"
+        case .clear: return "Clear"
+        }
+    }
+}
+
+enum StatusTrioAppearance {
+    static let iconSizeKey = "com.katikati.menuBar.statusTrio.iconSize"
+    static let ringShapeKey = "com.katikati.menuBar.statusTrio.ringShape"
+    static let dockBackgroundKey = "com.katikati.menuBar.statusTrio.dockBackground"
+    static let minIconSize = 16.0
+    static let maxIconSize = 36.0
+    static let defaultIconSize = 24.0
+
+    static func clampIconSize(_ value: Double) -> Double {
+        guard value.isFinite else { return defaultIconSize }
+        return min(maxIconSize, max(minIconSize, value))
+    }
+
+    static func iconSize(_ defaults: UserDefaults = .standard) -> Double {
+        let stored = defaults.object(forKey: iconSizeKey) as? Double ?? defaultIconSize
+        return clampIconSize(stored)
+    }
+
+    static func ringShape(_ defaults: UserDefaults = .standard) -> StatusTrioRingShape {
+        defaults.string(forKey: ringShapeKey).flatMap(StatusTrioRingShape.init(rawValue:)) ?? .circle
+    }
+
+    static func dockBackground(_ defaults: UserDefaults = .standard) -> StatusTrioDockBackground {
+        defaults.string(forKey: dockBackgroundKey).flatMap(StatusTrioDockBackground.init(rawValue:)) ?? .follow
+    }
+}
+
+enum DockWiFiRingSource: String, CaseIterable, Identifiable, Sendable {
+    case wifi, volume
+    var id: String { rawValue }
+    var title: String { self == .wifi ? "Wi-Fi" : "Volume" }
+}
+
+enum DockWiFiGlyph: String, CaseIterable, Identifiable, Sendable {
+    case auto, wifi, bluetooth, volume
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .auto: return "Auto"
+        case .wifi: return "Wi-Fi"
+        case .bluetooth: return "Bluetooth"
+        case .volume: return "Volume"
+        }
+    }
+}
+
+enum DockWiFiTileShape: String, CaseIterable, Identifiable, Sendable {
+    case circle, roundedSquare
+    var id: String { rawValue }
+    var title: String { self == .circle ? "Circle" : "Rounded Square" }
+}
+
+struct DockWiFiItemPrefs: Equatable, Sendable {
+    static let ringSourceKey = "com.katikati.dock.wifi.ringSource"
+    static let glyphKey = "com.katikati.dock.wifi.glyph"
+    static let tileShapeKey = "com.katikati.dock.wifi.tileShape"
+    static let showDotsKey = "com.katikati.dock.wifi.showDots"
+    static let backgroundKey = "com.katikati.dock.wifi.background"
+    static let semanticColorKey = "com.katikati.dock.wifi.semanticColor"
+    static let scrollEnabledKey = "com.katikati.dock.wifi.scrollEnabled"
+    static let scrollStepKey = "com.katikati.dock.wifi.scrollStep"
+    static let naturalDirectionKey = "com.katikati.dock.wifi.naturalDirection"
+
+    var ringSource: DockWiFiRingSource = .wifi
+    var glyph: DockWiFiGlyph = .auto
+    var tileShape: DockWiFiTileShape = .circle
+    var showDots = true
+    var background: StatusTrioDockBackground = .follow
+    var semanticColor = false
+    var scrollEnabled = true
+    var scrollStep = 0.04
+    var naturalDirection = false
+
+    static func clampScrollStep(_ value: Double) -> Double {
+        guard value.isFinite else { return 0.04 }
+        return min(0.1, max(0.005, value))
+    }
+
+    static func current(_ defaults: UserDefaults = .standard) -> DockWiFiItemPrefs {
+        var prefs = DockWiFiItemPrefs()
+        prefs.ringSource = defaults.string(forKey: ringSourceKey).flatMap(DockWiFiRingSource.init(rawValue:)) ?? .wifi
+        prefs.glyph = defaults.string(forKey: glyphKey).flatMap(DockWiFiGlyph.init(rawValue:)) ?? .auto
+        prefs.tileShape = defaults.string(forKey: tileShapeKey).flatMap(DockWiFiTileShape.init(rawValue:)) ?? .circle
+        prefs.showDots = (defaults.object(forKey: showDotsKey) as? Bool) ?? true
+        prefs.background = defaults.string(forKey: backgroundKey).flatMap(StatusTrioDockBackground.init(rawValue:)) ?? .follow
+        prefs.semanticColor = defaults.bool(forKey: semanticColorKey)
+        prefs.scrollEnabled = (defaults.object(forKey: scrollEnabledKey) as? Bool) ?? true
+        prefs.scrollStep = clampScrollStep(defaults.object(forKey: scrollStepKey) as? Double ?? 0.04)
+        prefs.naturalDirection = defaults.bool(forKey: naturalDirectionKey)
+        return prefs
+    }
+
+    /// Converts a wheel delta into a volume change. Natural direction reverses the sign.
+    func volumeDelta(delta: CGFloat, precise: Bool) -> Float {
+        let direction: CGFloat = naturalDirection ? -1 : 1
+        let scale = precise ? scrollStep * 0.2 : scrollStep
+        return Float(delta * direction * scale)
+    }
+}
+
+// MARK: - ST-1/ST-6: Presets and unified menu-bar instance store
+
+enum StatusTrioPresetKind: String, Codable, Sendable { case text, ring }
+
+enum StatusTrioPresetMetric: String, CaseIterable, Codable, Sendable {
+    case battery, cpu, memory, gpu, storage, network, watts, volume, wifi, temperature, fan, input
+}
+
+struct StatusTrioPreset: Identifiable, Equatable, Sendable {
+    let id: String
+    let name: String
+    let kind: StatusTrioPresetKind
+    let top: StatusTrioPresetMetric
+    let center: StatusTrioPresetMetric
+    let footer: StatusTrioPresetMetric
+    let template: String
+    let isOriginal: Bool
+}
+
+enum StatusTrioPresetCatalog {
+    static let reference: [StatusTrioPreset] = [
+        .init(id: "ref.network", name: "Network", kind: .text, top: .network, center: .network, footer: .network, template: "↑%up\n↓%down", isOriginal: false),
+        .init(id: "ref.cpuTemp", name: "CPU + Temperature", kind: .text, top: .cpu, center: .temperature, footer: .cpu, template: "%cpu\n%cpuTemp", isOriginal: false),
+        .init(id: "ref.gpuTemp", name: "GPU + Temperature", kind: .text, top: .gpu, center: .temperature, footer: .gpu, template: "%gpu\n%gpuTemp", isOriginal: false),
+        .init(id: "ref.ram", name: "RAM", kind: .text, top: .memory, center: .memory, footer: .memory, template: "%ram", isOriginal: false),
+        .init(id: "ref.ssd", name: "SSD", kind: .text, top: .storage, center: .storage, footer: .storage, template: "%disk", isOriginal: false),
+        .init(id: "ref.power", name: "Power", kind: .text, top: .watts, center: .watts, footer: .battery, template: "%watts", isOriginal: false),
+        .init(id: "ref.fan", name: "Fan", kind: .text, top: .fan, center: .fan, footer: .fan, template: "%fan", isOriginal: false),
+        .init(id: "ref.cpu", name: "CPU", kind: .text, top: .cpu, center: .cpu, footer: .cpu, template: "%cpu", isOriginal: false),
+        .init(id: "ref.gpu", name: "GPU", kind: .text, top: .gpu, center: .gpu, footer: .gpu, template: "%gpu", isOriginal: false),
+        .init(id: "ref.ring.cpu", name: "CPU Ring", kind: .ring, top: .cpu, center: .cpu, footer: .temperature, template: "", isOriginal: false),
+        .init(id: "ref.ring.batteryPower", name: "Battery Power Ring", kind: .ring, top: .battery, center: .watts, footer: .battery, template: "", isOriginal: false),
+        .init(id: "ref.ring.fanTemperature", name: "Fan Temperature Ring", kind: .ring, top: .temperature, center: .fan, footer: .cpu, template: "", isOriginal: false),
+        .init(id: "ref.ring.airPodsInput", name: "AirPods Input Ring", kind: .ring, top: .battery, center: .input, footer: .volume, template: "", isOriginal: false)
+    ]
+
+    static let original: [StatusTrioPreset] = [
+        .init(id: "kk.ring.katiTrio", name: "Kati Trio", kind: .ring, top: .battery, center: .wifi, footer: .volume, template: "", isOriginal: true),
+        .init(id: "kk.ring.chargeCurrent", name: "Charge Current", kind: .ring, top: .battery, center: .watts, footer: .battery, template: "", isOriginal: true),
+        .init(id: "kk.ring.computePulse", name: "Compute Pulse", kind: .ring, top: .cpu, center: .cpu, footer: .memory, template: "", isOriginal: true),
+        .init(id: "kk.ring.signalScout", name: "Signal Scout", kind: .ring, top: .wifi, center: .wifi, footer: .network, template: "", isOriginal: true),
+        .init(id: "kk.ring.studioMonitor", name: "Studio Monitor", kind: .ring, top: .input, center: .input, footer: .volume, template: "", isOriginal: true),
+        .init(id: "kk.ring.diskKeeper", name: "Disk Keeper", kind: .ring, top: .storage, center: .storage, footer: .storage, template: "", isOriginal: true),
+        .init(id: "kk.ring.thermalDuo", name: "Thermal Duo", kind: .ring, top: .cpu, center: .temperature, footer: .gpu, template: "", isOriginal: true),
+        .init(id: "kk.text.flowline", name: "Flowline", kind: .text, top: .network, center: .network, footer: .network, template: "↑%up\n↓%down", isOriginal: true),
+        .init(id: "kk.text.thermalLens", name: "Thermal Lens", kind: .text, top: .cpu, center: .temperature, footer: .cpu, template: "%cpu · %thermal", isOriginal: true),
+        .init(id: "kk.text.memoryLedger", name: "Memory Ledger", kind: .text, top: .memory, center: .memory, footer: .memory, template: "%ram · %memoryState · %memUsed", isOriginal: true),
+        .init(id: "kk.text.chargeCurve", name: "Charge Curve", kind: .text, top: .battery, center: .watts, footer: .battery, template: "%battery · %watts · %remaining", isOriginal: true),
+        .init(id: "kk.text.studioLine", name: "Studio Line", kind: .text, top: .input, center: .volume, footer: .volume, template: "%audio · %volume", isOriginal: true),
+        .init(id: "kk.text.signalCard", name: "Signal Card", kind: .text, top: .wifi, center: .network, footer: .wifi, template: "%ssid · %rssi", isOriginal: true),
+        .init(id: "kk.text.diskLedger", name: "Disk Ledger", kind: .text, top: .storage, center: .storage, footer: .storage, template: "%disk · %diskFree", isOriginal: true),
+        .init(id: "kk.text.katiMix", name: "Kati Mix", kind: .text, top: .cpu, center: .memory, footer: .cpu, template: "%cpu\n%ram", isOriginal: true)
+    ]
+
+    static let all: [StatusTrioPreset] = reference + original
+    static let allowedTokens: Set<String> = [
+        "cpu", "gpu", "ram", "disk", "diskFree", "battery", "watts", "cpuTemp", "gpuTemp", "fan",
+        "up", "down", "volume", "thermal", "memoryState", "memUsed", "remaining", "audio", "ssid", "rssi"
+    ]
+
+    static func preset(id: String) -> StatusTrioPreset? { all.first { $0.id == id } }
+
+    static func templateTokens(in template: String) -> [String] {
+        template.split(separator: "%").dropFirst().map { part in
+            String(part.prefix { $0.isLetter })
+        }
+    }
+
+    static var isValid: Bool {
+        let ids = all.map(\.id)
+        guard Set(ids).count == ids.count, all.count == 28 else { return false }
+        return all.allSatisfy { preset in
+            guard !preset.id.isEmpty, !preset.name.isEmpty else { return false }
+            return templateTokens(in: preset.template).allSatisfy(allowedTokens.contains)
+        }
+    }
+}
+
+enum MenuBarInstanceKind: String, Codable, Sendable { case ring, text }
+
+struct MenuBarInstance: Codable, Equatable, Identifiable, Sendable {
+    var id: String
+    var kind: MenuBarInstanceKind
+    var presetID: String
+    var enabled: Bool
+    var template: String?
+}
+
+/// One persisted source for every menu bar status item: the primary ring, migrated multi-metric
+/// items, and user-added presets share the 20-item cap and one snapshot.
+enum MenuBarInstanceStore {
+    static let storageKey = "com.katikati.menuBar.statusTrio.instances"
+    static let maxInstances = 20
+
+    static let primaryInstance = MenuBarInstance(
+        id: "primary", kind: .ring, presetID: "kk.ring.katiTrio", enabled: true, template: nil
+    )
+
+    static func metricInstanceID(_ metric: MenuBarMetric) -> String { "metric.\(metric.rawValue)" }
+
+    static func metricPresetID(_ metric: MenuBarMetric) -> String {
+        switch metric {
+        case .cpu: return "ref.cpu"
+        case .memory: return "ref.ram"
+        case .gpu: return "ref.gpu"
+        case .storage: return "ref.ssd"
+        case .battery: return "ref.power"
+        case .network: return "ref.network"
+        }
+    }
+
+    static func defaultTemplate(for metric: MenuBarMetric) -> String {
+        switch metric {
+        case .cpu: return "%cpu"
+        case .memory: return "%ram"
+        case .gpu: return "%gpu"
+        case .storage: return "%disk"
+        case .battery: return "%battery"
+        case .network: return "↑%up\n↓%down"
+        }
+    }
+
+    static func metricInstance(_ metric: MenuBarMetric) -> MenuBarInstance {
+        MenuBarInstance(id: metricInstanceID(metric), kind: .text, presetID: metricPresetID(metric),
+                        enabled: true, template: defaultTemplate(for: metric))
+    }
+
+    static func isKnown(_ instance: MenuBarInstance) -> Bool {
+        if instance.id.hasPrefix("metric.") {
+            let raw = String(instance.id.dropFirst("metric.".count))
+            guard let metric = MenuBarMetric(rawValue: raw), instance.presetID == metricPresetID(metric) else { return false }
+            return instance.kind == .text
+        }
+        guard let preset = StatusTrioPresetCatalog.preset(id: instance.presetID) else { return false }
+        return instance.kind == .text || preset.kind == .ring
+    }
+
+    static func normalize(_ input: [MenuBarInstance]) -> [MenuBarInstance] {
+        var seen = Set<String>()
+        var out: [MenuBarInstance] = []
+        for instance in input where seen.insert(instance.id).inserted && isKnown(instance) {
+            out.append(instance)
+            if out.count == maxInstances { break }
+        }
+        if out.isEmpty { out = [primaryInstance] }
+        return out
+    }
+
+    static func migrated(defaults: UserDefaults = .standard) -> [MenuBarInstance] {
+        var out = [primaryInstance]
+        guard defaults.bool(forKey: MenuBarStatModel.masterEnabledKey) else { return out }
+        for metric in MenuBarMetric.allCases where MenuBarStatModel.isEnabled(metric, defaults: defaults) {
+            out.append(metricInstance(metric))
+        }
+        return normalize(out)
+    }
+
+    static func current(_ defaults: UserDefaults = .standard) -> [MenuBarInstance] {
+        if let data = defaults.data(forKey: storageKey),
+           let decoded = try? JSONDecoder().decode([MenuBarInstance].self, from: data) {
+            return normalize(decoded)
+        }
+        return migrated(defaults: defaults)
+    }
+
+    static func save(_ instances: [MenuBarInstance], defaults: UserDefaults = .standard) {
+        let normalized = normalize(instances)
+        if let data = try? JSONEncoder().encode(normalized) {
+            defaults.set(data, forKey: storageKey)
+        }
+    }
+
+    @discardableResult
+    static func syncingMetric(_ metric: MenuBarMetric, enabled: Bool, defaults: UserDefaults = .standard) -> [MenuBarInstance] {
+        var all = current(defaults)
+        let id = metricInstanceID(metric)
+        if let index = all.firstIndex(where: { $0.id == id }) {
+            all[index].enabled = enabled
+        } else if enabled, all.count < maxInstances {
+            all.append(metricInstance(metric))
+        }
+        all = normalize(all)
+        save(all, defaults: defaults)
+        return all
+    }
+
+    static func canAdd(_ instances: [MenuBarInstance]) -> Bool { instances.count < maxInstances }
+
+    @discardableResult
+    static func adding(presetID: String, template: String? = nil, kind: MenuBarInstanceKind? = nil,
+                       defaults: UserDefaults = .standard) -> [MenuBarInstance]? {
+        guard let preset = StatusTrioPresetCatalog.preset(id: presetID) else { return nil }
+        var all = current(defaults)
+        guard all.count < maxInstances else { return nil }
+        let id = "\(presetID).\(UUID().uuidString.prefix(6))"
+        all.append(MenuBarInstance(id: id, kind: kind ?? (preset.kind == .ring ? .ring : .text),
+                                   presetID: presetID, enabled: true,
+                                   template: template ?? (preset.kind == .text ? preset.template : nil)))
+        all = normalize(all)
+        save(all, defaults: defaults)
+        return all
+    }
+
+    @discardableResult
+    static func removing(id: String, defaults: UserDefaults = .standard) -> [MenuBarInstance] {
+        var all = current(defaults)
+        guard id != primaryInstance.id else { return all }
+        all.removeAll { $0.id == id }
+        all = normalize(all)
+        save(all, defaults: defaults)
+        return all
+    }
+
+    @discardableResult
+    static func moving(id: String, by delta: Int, defaults: UserDefaults = .standard) -> [MenuBarInstance] {
+        var all = current(defaults)
+        guard let index = all.firstIndex(where: { $0.id == id }) else { return all }
+        let target = min(max(0, index + delta), all.count - 1)
+        guard target != index else { return all }
+        let item = all.remove(at: index)
+        all.insert(item, at: target)
+        all = normalize(all)
+        save(all, defaults: defaults)
+        return all
+    }
+
+    @discardableResult
+    static func setEnabled(id: String, enabled: Bool, defaults: UserDefaults = .standard) -> [MenuBarInstance] {
+        var all = current(defaults)
+        guard let index = all.firstIndex(where: { $0.id == id }) else { return all }
+        all[index].enabled = enabled
+        all = normalize(all)
+        save(all, defaults: defaults)
+        return all
+    }
+}
+
+// MARK: - ST-3/ST-6: Hardware cards and status-panel order
+
+struct HardwareRingCardModel: Identifiable, Equatable, Sendable {
+    enum Kind: String, CaseIterable, Sendable { case cpu, gpu, ram, ssd }
+
+    let kind: Kind
+    let title: String
+    let topText: String
+    let centerText: String
+    let fraction: Double?
+    var id: String { kind.rawValue }
+
+    static func cards(
+        cpu: Double,
+        gpu: Double?,
+        memory: Double,
+        diskUsed: Double,
+        diskFreeBytes: Double,
+        diskTotalBytes: Double,
+        memoryUsedBytes: Double? = nil,
+        memoryState: String? = nil,
+        cpuTemperature: Double? = nil,
+        gpuTemperature: Double? = nil
+    ) -> [HardwareRingCardModel] {
+        func clamped(_ value: Double?) -> Double? {
+            guard let value, value.isFinite else { return nil }
+            return min(1, max(0, value))
+        }
+        func percent(_ value: Double?) -> String {
+            guard let value = clamped(value) else { return "–" }
+            return "\(Int((value * 100).rounded()))%"
+        }
+        func temp(_ value: Double?) -> String {
+            guard let value, value.isFinite else { return "–" }
+            return "\(Int(value.rounded()))°"
+        }
+        let free = max(0, diskFreeBytes)
+        let usedBytes = max(0, diskTotalBytes - free)
+        let memoryCenter: String
+        if let memoryUsedBytes, memoryUsedBytes > 0 {
+            memoryCenter = SystemMonitorFormat.bytes(memoryUsedBytes)
+        } else {
+            memoryCenter = memoryState ?? "–"
+        }
+        return [
+            .init(kind: .cpu, title: "CPU", topText: percent(cpu), centerText: temp(cpuTemperature), fraction: clamped(cpu)),
+            .init(kind: .gpu, title: "GPU", topText: percent(gpu), centerText: temp(gpuTemperature), fraction: clamped(gpu)),
+            .init(kind: .ram, title: "RAM", topText: percent(memory), centerText: memoryCenter, fraction: clamped(memory)),
+            .init(kind: .ssd, title: "SSD", topText: percent(diskUsed),
+                  centerText: usedBytes > 0 ? SystemMonitorFormat.bytes(usedBytes).replacingOccurrences(of: " ", with: "") : "–",
+                  fraction: clamped(diskUsed))
+        ]
+    }
+}
+
+enum StatusPanelModule: String, CaseIterable, Identifiable, Codable, Sendable {
+    case wifi, bluetooth, battery, audio, hardware, network
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .wifi: return String(localized: "Wi-Fi")
+        case .bluetooth: return String(localized: "Bluetooth")
+        case .battery: return String(localized: "Battery")
+        case .audio: return String(localized: "Audio")
+        case .hardware: return "Hardware"
+        case .network: return String(localized: "Network")
+        }
+    }
+}
+
+enum StatusPanelOrder {
+    static let defaultsKey = "com.katikati.statusPanel.order"
+    static let defaultOrder: [StatusPanelModule] = [.wifi, .bluetooth, .battery, .audio, .hardware, .network]
+
+    static func current(_ defaults: UserDefaults = .standard) -> [StatusPanelModule] {
+        let raw = defaults.string(forKey: defaultsKey) ?? ""
+        var out = raw.split(separator: ",").compactMap { StatusPanelModule(rawValue: String($0)) }
+        var seen = Set<StatusPanelModule>()
+        out = out.filter { seen.insert($0).inserted }
+        for module in defaultOrder where seen.insert(module).inserted { out.append(module) }
+        return out
+    }
+
+    static func save(_ modules: [StatusPanelModule], defaults: UserDefaults = .standard) {
+        defaults.set(modules.map(\.rawValue).joined(separator: ","), forKey: defaultsKey)
+    }
+
+    static func moving(_ module: StatusPanelModule, by delta: Int, defaults: UserDefaults = .standard) -> [StatusPanelModule] {
+        var all = current(defaults)
+        guard let index = all.firstIndex(of: module) else { return all }
+        let target = min(max(0, index + delta), all.count - 1)
+        guard target != index else { return all }
+        all.swapAt(index, target)
+        save(all, defaults: defaults)
+        return all
+    }
+}
+
+/// One shared value snapshot read by every menu-bar instance, the Dock chip and the panels.
+struct StatusTrioSnapshot: Equatable, Sendable {
+    var status = SystemStatus()
+    var system = SystemSnapshot()
+    var audioOutputName: String?
+    var inputDeviceName: String?
+    var bluetoothAudioPlaying = false
+    var batteryDetails: BatteryDetails?
+}
+
+enum StatusTrioTemplate {
+    static func expand(_ template: String, snapshot: StatusTrioSnapshot, gpu: Double? = nil) -> String {
+        let status = snapshot.status
+        let system = snapshot.system
+        func percent(_ value: Double?) -> String {
+            guard let value, value.isFinite else { return "–" }
+            return "\(Int((min(1, max(0, value)) * 100).rounded()))%"
+        }
+        func bytes(_ value: Double) -> String { SystemMonitorFormat.bytes(value) }
+        let replacements: [String: String] = [
+            "%cpu": percent(system.cpu),
+            "%gpu": percent(gpu),
+            "%ram": percent(system.memory.fraction),
+            "%disk": percent(system.disk.usedFraction),
+            "%diskFree": bytes(Double(system.disk.free)),
+            "%battery": status.battery.level.map { "\($0)%" } ?? "–",
+            "%watts": status.battery.facts.watts.map { String(format: "%.1f W", $0) } ?? "–",
+            "%cpuTemp": "–",
+            "%gpuTemp": "–",
+            "%fan": "–",
+            "%up": bytes(system.up),
+            "%down": bytes(system.down),
+            "%volume": "\(status.volume.percent)%",
+            "%thermal": status.battery.facts.thermal.name,
+            "%memoryState": "–",
+            "%memUsed": bytes(Double(system.memory.used)),
+            "%remaining": PowerFacts.durationText(status.battery.facts.secondsRemaining) ?? "–",
+            "%audio": snapshot.audioOutputName ?? "–",
+            "%ssid": status.wifi.ssid ?? String(localized: "Wi-Fi"),
+            "%rssi": status.wifi.rssi.map { "\($0) dBm" } ?? "–"
+        ]
+        var out = template
+        for (token, value) in replacements {
+            out = out.replacingOccurrences(of: token, with: value)
+        }
+        return out
     }
 }

@@ -128,6 +128,7 @@ struct SettingsWindowContent: View {
                     } else {
                         SettingsLayoutPane(store: store, mode: .widgets, dockSection: section)
                         if section == .profiles { WijetiPresetSettingsBlock() }
+                        if section == .items { DockWiFiSettingsBlock() }
                     }
                 }
             case .appIcons:
@@ -1099,9 +1100,72 @@ private struct MenuBarMetricRow: View {
                     }
                     .labelsHidden().pickerStyle(.menu).frame(width: 145, alignment: .trailing)
                 }
-                Toggle(MenuBarStatModel.displayName(metric), isOn: $isEnabled)
+                Toggle(MenuBarStatModel.displayName(metric), isOn: Binding(
+                    get: { isEnabled },
+                    set: { on in
+                        isEnabled = on
+                        _ = MenuBarInstanceStore.syncingMetric(metric, enabled: on)
+                    }
+                ))
                     .labelsHidden().toggleStyle(.switch)
             }
+        }
+    }
+}
+
+private struct DockWiFiSettingsBlock: View {
+    @AppStorage(DockWiFiItemPrefs.ringSourceKey) private var ringSourceRaw = DockWiFiRingSource.wifi.rawValue
+    @AppStorage(DockWiFiItemPrefs.glyphKey) private var glyphRaw = DockWiFiGlyph.auto.rawValue
+    @AppStorage(DockWiFiItemPrefs.tileShapeKey) private var tileShapeRaw = DockWiFiTileShape.circle.rawValue
+    @AppStorage(DockWiFiItemPrefs.showDotsKey) private var showDots = true
+    @AppStorage(DockWiFiItemPrefs.backgroundKey) private var backgroundRaw = StatusTrioDockBackground.follow.rawValue
+    @AppStorage(DockWiFiItemPrefs.semanticColorKey) private var semanticColor = false
+    @AppStorage(DockWiFiItemPrefs.scrollEnabledKey) private var scrollEnabled = true
+    @AppStorage(DockWiFiItemPrefs.scrollStepKey) private var scrollStep = 0.04
+    @AppStorage(DockWiFiItemPrefs.naturalDirectionKey) private var naturalDirection = false
+
+    var body: some View {
+        SettingsCard(Text(verbatim: "Wi-Fi & Volume Dock Item")) {
+            SettingsSegmentedRow(Text(verbatim: "Ring"), selection: $ringSourceRaw) {
+                ForEach(DockWiFiRingSource.allCases) { source in
+                    Text(verbatim: source.title).tag(source.rawValue)
+                }
+            }
+            SettingsDivider()
+            SettingsSegmentedRow(Text(verbatim: "Glyph"), selection: $glyphRaw) {
+                ForEach(DockWiFiGlyph.allCases) { glyph in
+                    Text(verbatim: glyph.title).tag(glyph.rawValue)
+                }
+            }
+            SettingsDivider()
+            SettingsSegmentedRow(Text(verbatim: "Tile Shape"), selection: $tileShapeRaw) {
+                ForEach(DockWiFiTileShape.allCases) { shape in
+                    Text(verbatim: shape.title).tag(shape.rawValue)
+                }
+            }
+            SettingsDivider()
+            SettingsSegmentedRow(Text(verbatim: "Background"), selection: $backgroundRaw) {
+                ForEach(StatusTrioDockBackground.allCases) { background in
+                    Text(verbatim: background.title).tag(background.rawValue)
+                }
+            }
+            SettingsDivider()
+            SettingsToggleRow(Text(verbatim: "Show Volume Dots"), isOn: $showDots)
+            SettingsDivider()
+            SettingsToggleRow(Text(verbatim: "Semantic Colors"), isOn: $semanticColor)
+            SettingsDivider()
+            SettingsToggleRow(Text(verbatim: "Scroll to Adjust Volume"), isOn: $scrollEnabled)
+            SettingsDivider()
+            SettingsSliderRow(
+                Text(verbatim: "Scroll Step"),
+                value: Binding(get: { scrollStep }, set: { scrollStep = DockWiFiItemPrefs.clampScrollStep($0) }),
+                range: 0.005...0.1,
+                step: 0.005,
+                valueText: String(format: "%.1f%%", scrollStep * 100)
+            ) { scrollStep = DockWiFiItemPrefs.clampScrollStep($0) }
+            SettingsDivider()
+            SettingsToggleRow(Text(verbatim: "Natural Scroll Direction"), isOn: $naturalDirection)
+            SettingsNote(Text(verbatim: "The Dock item keeps its fixed size. Scroll adjusts volume only over the item."))
         }
     }
 }
@@ -1117,6 +1181,12 @@ private struct MenuBarHubSettingsBlock: View {
     @AppStorage(MenuBarHubPrefs.indicatorKey(.left)) private var leftIndicatorRaw = StatusTrioIndicatorPosition.left.defaultMetric.rawValue
     @AppStorage(MenuBarHubPrefs.indicatorKey(.right)) private var rightIndicatorRaw = StatusTrioIndicatorPosition.right.defaultMetric.rawValue
     @AppStorage(MenuBarHubPrefs.indicatorKey(.bottom)) private var bottomIndicatorRaw = StatusTrioIndicatorPosition.bottom.defaultMetric.rawValue
+    @AppStorage(StatusTrioAppearance.iconSizeKey) private var iconSize = StatusTrioAppearance.defaultIconSize
+    @AppStorage(StatusTrioAppearance.ringShapeKey) private var ringShapeRaw = StatusTrioRingShape.circle.rawValue
+    @AppStorage(StatusTrioAppearance.dockBackgroundKey) private var dockBackgroundRaw = StatusTrioDockBackground.follow.rawValue
+    @State private var instances: [MenuBarInstance] = MenuBarInstanceStore.current()
+    @State private var selectedPresetID = "kk.ring.katiTrio"
+    @State private var panelOrder: [StatusPanelModule] = StatusPanelOrder.current()
     @AppStorage(HubActionSlotID.defaultsKey) private var boxGridRaw = HubActionSlotID.serialize(HubActionSlotID.defaultSlots)
     @AppStorage(MenuBarHubTab.visibleTabsKey) private var visibleTabsRaw = MenuBarHubTab.serialize(MenuBarHubTab.allCases)
     @AppStorage(MenuBarRightClickConfig.defaultsKey) private var rightClickRaw = MenuBarRightClickConfig.serialize(MenuBarRightClickConfig.defaultTokens)
@@ -1131,6 +1201,7 @@ private struct MenuBarHubSettingsBlock: View {
         }
     }
 
+    @ViewBuilder
     private var iconSettings: some View {
         SettingsCard(Text("Menu Bar Icon")) {
             SettingsSegmentedRow(Text("Style"), selection: $iconModeRaw) {
@@ -1139,10 +1210,25 @@ private struct MenuBarHubSettingsBlock: View {
                 Text("Date").tag(MenuBarIconMode.date.rawValue)
             }
             SettingsDivider()
-            SettingsSegmentedRow(Text("Ring Stroke"), selection: $strokeRaw) {
-                Text("Light").tag(StatusTrioStrokeWeight.light.rawValue)
-                Text("Regular").tag(StatusTrioStrokeWeight.regular.rawValue)
-                Text("Bold").tag(StatusTrioStrokeWeight.bold.rawValue)
+            SettingsSliderRow(
+                Text("Icon Size"),
+                value: iconSize,
+                range: StatusTrioAppearance.minIconSize...StatusTrioAppearance.maxIconSize,
+                step: 1,
+                valueText: "\(Int(iconSize)) pt",
+                note: Text(verbatim: "Menu bar icon: 16–36 pt. The Dock icon keeps its fixed size.")
+            ) { iconSize = StatusTrioAppearance.clampIconSize($0) }
+            SettingsDivider()
+            SettingsSegmentedRow(Text(verbatim: "Shape"), selection: $ringShapeRaw) {
+                ForEach(StatusTrioRingShape.allCases) { shape in
+                    Text(verbatim: shape.title).tag(shape.rawValue)
+                }
+            }
+            SettingsDivider()
+            SettingsSegmentedRow(Text(verbatim: "Dock Chip Background"), selection: $dockBackgroundRaw) {
+                ForEach(StatusTrioDockBackground.allCases) { background in
+                    Text(verbatim: background.title).tag(background.rawValue)
+                }
             }
             SettingsDivider()
             SettingsPickerRow(Text("Center"), selection: $primaryMetricRaw) {
@@ -1181,6 +1267,129 @@ private struct MenuBarHubSettingsBlock: View {
             SettingsDivider()
             SettingsToggleRow(Text("Bluetooth Audio in Ring"), isOn: $bluetoothInRing)
         }
+
+        SettingsCard(Text(verbatim: "Status Icon")) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(verbatim: "Ring Stroke Width").font(.subheadline.weight(.semibold))
+                Text(verbatim: "Adjust the line thickness of the status ring in the menu bar and Dock icons.")
+                    .font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 12) {
+                    ForEach(StatusTrioStrokeWeight.allCases, id: \.rawValue) { weight in
+                        Button { strokeRaw = weight.rawValue } label: {
+                            VStack(spacing: 5) {
+                                ZStack {
+                                    Circle().trim(from: 0.12, to: 0.88)
+                                        .stroke(Color.secondary.opacity(0.28), style: StrokeStyle(lineWidth: weight.lineWidth, lineCap: .round))
+                                        .frame(width: 38, height: 38)
+                                    Circle().trim(from: 0.12, to: 0.55)
+                                        .stroke(Color.green, style: StrokeStyle(lineWidth: weight.lineWidth, lineCap: .round))
+                                        .frame(width: 38, height: 38)
+                                        .rotationEffect(.degrees(90))
+                                    Text(verbatim: "80").font(.system(size: 11, weight: .semibold)).monospacedDigit()
+                                }
+                                .frame(width: 58, height: 52)
+                                .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.05)))
+                                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(
+                                    strokeRaw == weight.rawValue ? Color.accentColor : Color.primary.opacity(0.12),
+                                    lineWidth: strokeRaw == weight.rawValue ? 2 : 1))
+                                Text(verbatim: strokeTitle(weight)).font(.caption)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(verbatim: strokeTitle(weight)))
+                    }
+                }
+            }
+        }
+
+        SettingsCard(Text("Presets")) {
+            SettingsPickerRow(Text(verbatim: "Preset"), selection: $selectedPresetID) {
+                ForEach(StatusTrioPresetCatalog.reference) { preset in
+                    Text(verbatim: "Reference · \(preset.name)").tag(preset.id)
+                }
+                ForEach(StatusTrioPresetCatalog.original) { preset in
+                    Text(verbatim: "KatiKati · \(preset.name)").tag(preset.id)
+                }
+            }
+            SettingsDivider()
+            HStack {
+                Button {
+                    if let updated = MenuBarInstanceStore.adding(presetID: selectedPresetID) { instances = updated }
+                } label: {
+                    Text(verbatim: "Add to Menu Bar")
+                }
+                .disabled(!MenuBarInstanceStore.canAdd(instances))
+                Spacer()
+                Text(verbatim: "\(instances.count)/\(MenuBarInstanceStore.maxInstances)").font(.caption).foregroundStyle(.secondary)
+            }
+            SettingsNote(Text(verbatim: "All menu-bar items share one 20-item cap and one snapshot."))
+        }
+
+        SettingsCard(Text(verbatim: "Menu Bar Instances")) {
+            ForEach(instances) { instance in
+                HStack(spacing: 8) {
+                    Button {
+                        instances = MenuBarInstanceStore.setEnabled(id: instance.id, enabled: !instance.enabled)
+                    } label: {
+                        Image(systemName: instance.enabled ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(instance.enabled ? Color.accentColor : Color.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(verbatim: instanceName(instance)).font(.callout)
+                        Text(verbatim: instance.kind == .ring ? "Ring" : "Text").font(.caption2).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 4)
+                    if instance.id != MenuBarInstanceStore.primaryInstance.id {
+                        Button { instances = MenuBarInstanceStore.moving(id: instance.id, by: -1) } label: { Image(systemName: "chevron.up") }
+                            .buttonStyle(.borderless)
+                        Button { instances = MenuBarInstanceStore.moving(id: instance.id, by: 1) } label: { Image(systemName: "chevron.down") }
+                            .buttonStyle(.borderless)
+                        Button { instances = MenuBarInstanceStore.removing(id: instance.id) } label: { Image(systemName: "minus.circle") }
+                            .buttonStyle(.borderless)
+                    }
+                }
+                .padding(.vertical, 2)
+                if instance.id != instances.last?.id { SettingsDivider() }
+            }
+        }
+
+        SettingsCard(Text(verbatim: "Status Panel")) {
+            ForEach(panelOrder) { module in
+                HStack(spacing: 8) {
+                    Text(verbatim: module.title)
+                    Spacer()
+                    Button { panelOrder = StatusPanelOrder.moving(module, by: -1) } label: { Image(systemName: "chevron.up") }.buttonStyle(.borderless)
+                    Button { panelOrder = StatusPanelOrder.moving(module, by: 1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.borderless)
+                }
+                .padding(.vertical, 2)
+            }
+        }
+
+        SettingsCard(Text(verbatim: "Meet your icon")) {
+            VStack(alignment: .leading, spacing: 6) {
+                Label { Text(verbatim: "Top: battery level, charging bolt and Low Power Mode marker.") } icon: { Image(systemName: "battery.75") }
+                Label { Text(verbatim: "Middle: Wi-Fi, Bluetooth audio, input source, percentage or watts.") } icon: { Image(systemName: "wifi") }
+                Label { Text(verbatim: "Bottom: volume dots; blue marks Bluetooth playback when colors are on.") } icon: { Image(systemName: "speaker.wave.2.fill") }
+                Text(verbatim: "Pick a preset, tune its stroke and size, then choose a Dock chip background. The Dock chip keeps its fixed size.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func strokeTitle(_ weight: StatusTrioStrokeWeight) -> String {
+        switch weight {
+        case .light: return "Light"
+        case .regular: return "Regular"
+        case .bold: return "Bold"
+        }
+    }
+
+    private func instanceName(_ instance: MenuBarInstance) -> String {
+        if let preset = StatusTrioPresetCatalog.preset(id: instance.presetID) { return preset.name }
+        if instance.id == "primary" { return "Kati Trio" }
+        let raw = instance.id.hasPrefix("metric.") ? String(instance.id.dropFirst("metric.".count)) : instance.id
+        return MenuBarMetric(rawValue: raw).map(MenuBarStatModel.displayName) ?? raw
     }
 
     @ViewBuilder

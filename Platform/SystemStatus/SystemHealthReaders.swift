@@ -59,6 +59,24 @@ enum PowerFactsReader {
     }
 }
 
+/// ST-5: read-only battery details for the Battery panel. All keys are public IOKit/IOPS data.
+enum BatteryDetailsReader {
+    static func read(powerSource: [String: Any]? = nil, facts: PowerFacts? = nil) -> BatteryDetails {
+        let source = powerSource ?? PowerFactsReader.iopsBattery()
+        let charging = (source?["Is Charging"] as? Bool) ?? facts?.isCharging ?? false
+        let resolvedFacts = facts ?? PowerFactsReader.read(isCharging: charging, powerSource: source)
+        return BatteryDetails(registry: BatteryHealthReader.smartBattery(), powerSource: source, facts: resolvedFacts)
+    }
+}
+
+/// ST-3: capability-probed hardware readings. This build has no verified read-only SMC path, so the
+/// cards show the honest fallback instead of guessing. No writes, helpers or polling live here.
+enum HardwareSensorReader {
+    static func cpuTemperature() -> Double? { nil }
+    static func gpuTemperature() -> Double? { nil }
+    static func fanRPM() -> Double? { nil }
+}
+
 enum TopProcessReader {
     static func read(limit: Int) -> [TopProcess] {
         let p = Process()
