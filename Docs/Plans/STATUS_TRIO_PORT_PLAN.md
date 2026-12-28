@@ -1,6 +1,6 @@
 # Status Trio Port Plan (ST-0 audit → ST-1…ST-6)
 
-Status: **ST-0 complete — read-only audit and plan only**. No Swift file, `Resources/Localizable.xcstrings`, or `project.pbxproj` was changed.
+Status: **ST-0 through ST-5c largely implemented (pure models, views, settings, dock customisation, deep panels); localization commits and remaining polish pending.**
 
 Baseline: `main` = `origin/main` = `3a8ce63d8a08f01b5be3da1e5c5db74e9d133356`, clean tree except this plan.
 
