@@ -301,3 +301,51 @@ final class HubAppearanceTests: XCTestCase {
         XCTAssertEqual(HubReadability.secondaryInk(1.4), 1)
     }
 }
+final class StatusTrioIconSceneTests: XCTestCase {
+    private func makeKey(size: Double = 24) -> StatusTrioRenderKey {
+        let status = SystemStatus(
+            battery: BatteryStatus(level: 81, isCharging: false, isPluggedIn: false),
+            wifi: WiFiStatus(isPoweredOn: true, ssid: "Office", rssi: -60),
+            volume: VolumeStatus(level: 0.5, isMuted: false)
+        )
+        return StatusTrioRenderKey(status: status, stroke: .regular, semanticColor: false,
+                                  showCompactReadout: false, isDarkMenuBar: true, hasUpdateDot: false,
+                                  iconSize: size)
+    }
+
+    func testSceneClampsSideToSupportedRange() {
+        XCTAssertEqual(StatusTrioIconScene(key: makeKey(size: 10)).side, 16, accuracy: 0.01)
+        XCTAssertEqual(StatusTrioIconScene(key: makeKey(size: 50)).side, 36, accuracy: 0.01)
+        XCTAssertEqual(StatusTrioIconScene(key: makeKey(size: 24)).side, 24, accuracy: 0.01)
+    }
+
+    func testSceneGeometryFollowsSide() {
+        let scene = StatusTrioIconScene(key: makeKey(size: 24))
+        XCTAssertEqual(scene.center, CGPoint(x: 12, y: 12))
+        XCTAssertEqual(scene.radius, 8.4, accuracy: 0.01)
+        XCTAssertEqual(scene.arcFraction, 260.0 / 360.0, accuracy: 0.0001)
+        XCTAssertGreaterThan(scene.lineWidth, 0)
+    }
+
+    func testScenePreservesStyleAndRegions() {
+        let key = makeKey(size: 24)
+        let scene = StatusTrioIconScene(key: key)
+        XCTAssertEqual(scene.stroke, key.stroke)
+        XCTAssertEqual(scene.ringShape, key.ringShape)
+        XCTAssertEqual(scene.topMarker, .battery)
+        XCTAssertEqual(scene.middleContent, .metric(.battery))
+        XCTAssertEqual(scene.volumeDots, key.volumeDots)
+    }
+
+    func testSceneIsHashableAndEqualForSameKey() {
+        let a = StatusTrioIconScene(key: makeKey(size: 24))
+        let b = StatusTrioIconScene(key: makeKey(size: 24))
+        XCTAssertEqual(a, b)
+        XCTAssertEqual(a.hashValue, b.hashValue)
+    }
+
+    func testSceneSideOverride() {
+        let scene = StatusTrioIconScene(key: makeKey(size: 24), side: 36)
+        XCTAssertEqual(scene.side, 36, accuracy: 0.01)
+    }
+}

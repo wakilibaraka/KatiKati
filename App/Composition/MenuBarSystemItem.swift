@@ -542,6 +542,8 @@ enum StatusTrioIconRenderer {
     private static func render(
         key: StatusTrioRenderKey, side: CGFloat, background: NSColor?, includeTrailingReadout: Bool
     ) -> NSImage {
+        let scene = StatusTrioIconScene(key: key, side: side)
+        let side = scene.side
         let primaryInk: NSColor = key.isDarkMenuBar
             ? NSColor.white.withAlphaComponent(0.92)
             : NSColor.black.withAlphaComponent(0.88)

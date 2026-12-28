@@ -1287,3 +1287,96 @@ enum StatusTrioTemplate {
         return out
     }
 }
+
+// MARK: - ST-1c/ST-2a: Pure Status Trio icon scene (value types + geometry)
+
+/// Pure description of the three-region Status Trio icon. No AppKit/SwiftUI side effects:
+/// callers build a scene from a render key and the renderer draws it.
+struct StatusTrioIconScene: Equatable, Hashable, Sendable {
+    // Style
+    let side: CGFloat
+    let stroke: StatusTrioStrokeWeight
+    let ringShape: StatusTrioRingShape
+    let dockBackground: StatusTrioDockBackground
+    let semanticColor: Bool
+    let isDarkMenuBar: Bool
+    let hasUpdateDot: Bool
+
+    // Top region: battery / charging / LPM marker
+    let isCharging: Bool
+    let isLowBattery: Bool
+    let isLowPowerMode: Bool
+    let batteryBucket: Int?
+
+    // Middle region: Wi-Fi / BT audio / input source / metric / watts
+    let link: NetworkLinkKind
+    let primaryMetric: StatusTrioPrimaryMetric
+    let primaryReadout: String
+    let primaryBucket: Int?
+    let readoutText: String?
+
+    // Footer region: volume dots / arc
+    let volumeDots: Int
+    let isMuted: Bool
+
+    // Indicator dots
+    let leftIndicatorMetric: StatusTrioIndicatorMetric
+    let leftIndicatorLevel: Int?
+    let rightIndicatorMetric: StatusTrioIndicatorMetric
+    let rightIndicatorLevel: Int?
+    let bottomIndicatorMetric: StatusTrioIndicatorMetric
+    let bottomIndicatorLevel: Int?
+
+    // Region descriptors
+    enum TopMarker: String, Equatable, Hashable, Sendable { case battery, charging, lowPowerMode }
+    enum MiddleContent: Equatable, Hashable, Sendable {
+        case wifi, bluetoothAudio, inputSource, metric(StatusTrioPrimaryMetric), watts, none
+    }
+    enum FooterContent: Equatable, Hashable, Sendable {
+        case volumeDots(Int), volumeArc, none
+    }
+
+    let topMarker: TopMarker
+    let middleContent: MiddleContent
+    let footerContent: FooterContent
+
+    // Geometry (pure)
+    var center: CGPoint { CGPoint(x: side / 2, y: side / 2) }
+    var radius: CGFloat { side * 0.35 }
+    var lineWidth: CGFloat { max(1.0, side / 24 * CGFloat(stroke.lineWidth)) }
+    /// The ring draws a 260° arc.
+    var arcFraction: Double { 260.0 / 360.0 }
+    var clampedSide: CGFloat { min(36, max(16, side)) }
+
+    init(key: StatusTrioRenderKey, side: CGFloat? = nil) {
+        let resolvedSide = side ?? CGFloat(key.iconSize)
+        self.side = min(36, max(16, resolvedSide))
+        self.stroke = key.stroke
+        self.ringShape = key.ringShape
+        self.dockBackground = key.dockBackground
+        self.semanticColor = key.semanticColor
+        self.isDarkMenuBar = key.isDarkMenuBar
+        self.hasUpdateDot = key.hasUpdateDot
+        self.isCharging = key.isCharging
+        self.isLowBattery = key.isLowBattery
+        self.isLowPowerMode = key.isLowPowerMode
+        self.batteryBucket = key.batteryBucket
+        self.link = key.link
+        self.primaryMetric = key.primaryMetric
+        self.primaryReadout = key.primaryReadout
+        self.primaryBucket = key.primaryBucket
+        self.readoutText = key.readoutText
+        self.volumeDots = key.volumeDots
+        self.isMuted = key.isMuted
+        self.leftIndicatorMetric = key.leftIndicatorMetric
+        self.leftIndicatorLevel = key.leftIndicatorLevel
+        self.rightIndicatorMetric = key.rightIndicatorMetric
+        self.rightIndicatorLevel = key.rightIndicatorLevel
+        self.bottomIndicatorMetric = key.bottomIndicatorMetric
+        self.bottomIndicatorLevel = key.bottomIndicatorLevel
+
+        self.topMarker = key.isCharging ? .charging : (key.isLowPowerMode ? .lowPowerMode : .battery)
+        self.middleContent = .metric(key.primaryMetric)
+        self.footerContent = key.volumeDots > 0 ? .volumeDots(key.volumeDots) : .none
+    }
+}
