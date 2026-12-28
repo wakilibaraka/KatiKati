@@ -22,7 +22,7 @@ struct MenuBarCreativeHubView: View {
 
     @ObservedObject private var engine = QuickToggleEngine.shared
     @ObservedObject private var scheduler = HubScheduleCoordinator.shared
-    @StateObject private var status = SystemStatusService()
+    @ObservedObject private var status = StatusTrioSnapshotStore.shared
     @State private var selectedTab: MenuBarHubTab = MenuBarHubTab.visibleTabs().first ?? .switches
     @State private var query = ""
     @State private var boxSlots: [HubActionSlotID] = HubActionSlotID.slots()
@@ -62,6 +62,7 @@ struct MenuBarCreativeHubView: View {
     @AppStorage(HubActionLayout.widthsKey) private var boxWidthsRaw = "half,half,half,half"
     @ObservedObject private var keepAwake = KeepAwakeService.shared
     @AppStorage(HubAppearancePreset.storageKey) private var appearanceRaw = HubAppearancePreset.default.rawValue
+    @AppStorage(StatusPanelOrder.defaultsKey) private var panelOrderRaw = ""
     @AppStorage("com.katikati.stayawake.preset") private var awakePresetRaw = 30
     @State private var disk: DiskUsage?
     @State private var lidNeedsAdmin = false
@@ -82,6 +83,21 @@ struct MenuBarCreativeHubView: View {
     private var awakePreset: StayAwakePreset { StayAwakePreset(rawValue: awakePresetRaw) ?? .m30 }
     private var tabs: [MenuBarHubTab] { MenuBarHubTab.visibleTabs() }
     private var modules: Set<HubModule> { HubModule.enabled(modulesRaw) }
+    private var systemStatus: SystemStatus { status.snapshot.status }
+    private var hardwareCardModels: [HardwareRingCardModel] {
+        let snapshot = status.snapshot
+        return HardwareRingCardModel.cards(
+            cpu: snapshot.system.cpu,
+            gpu: snapshot.gpuUsage,
+            memory: snapshot.system.memory.fraction,
+            diskUsed: snapshot.system.disk.usedFraction,
+            diskFreeBytes: Double(snapshot.system.disk.free),
+            diskTotalBytes: Double(snapshot.system.disk.total),
+            memoryUsedBytes: Double(snapshot.system.memory.used),
+            memoryState: snapshot.memoryState,
+            cpuTemperature: snapshot.cpuTemperature,
+            gpuTemperature: snapshot.gpuTemperature)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -595,83 +611,119 @@ struct MenuBarCreativeHubView: View {
     }
 
     private var statusAudioBody: some View {
-        let bat = status.status.battery
-        let wifi = status.status.wifi
-        let vol = status.status.volume
-        let outputs = AudioOutputSwitcher.devices(input: false)
-        return ScrollView {
+        ScrollView {
             VStack(spacing: 8) {
-                HStack(spacing: 8) {
-                    telemetryCard(symbol: bat.symbolName, title: String(localized: "Battery"),
-                                  value: bat.level.map { "\($0)%" } ?? "–",
-                                  detail: bat.facts.summary ?? (bat.isCharging ? String(localized: "Charging") : String(localized: "On Battery")))
-                    telemetryCard(symbol: wifi.symbolName, title: String(localized: "Network"),
-                                  value: status.status.wiredEthernetConnected ? String(localized: "Network") : (wifi.ssid ?? (wifi.isConnected ? String(localized: "On") : String(localized: "Offline"))),
-                                  detail: wifi.rssi.map { "\($0) dBm" } ?? (wifi.isPoweredOn ? String(localized: "Not Connected") : String(localized: "Wi-Fi Off")))
-                }
-                storageCard
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack {
-                        Text("Audio Output").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(ink)
-                        Spacer()
-                        Button { _ = status.toggleMute() } label: {
-                            Image(systemName: vol.symbolName).font(.system(size: 11)).foregroundStyle(vol.isMuted ? Color.red : inkSoft)
-                        }.buttonStyle(.plain)
-                    }
-                    ForEach(outputs) { dev in
-                        Button { _ = AudioOutputSwitcher.setDefault(dev.id, input: false); surfaceVersion += 1 } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: dev.isDefault ? "checkmark.circle.fill" : "circle")
-                                    .font(.system(size: 10.5)).foregroundStyle(dev.isDefault ? palette.primaryAccent : inkSoft)
-                                Text(verbatim: dev.name).font(.system(size: 11)).foregroundStyle(ink).lineLimit(1)
-                                Spacer()
-                            }
-                        }.buttonStyle(.plain)
-                    }
-                    hubSlider(icon: vol.symbolName, label: Text("Volume"), value: Binding(get: { Double(vol.level) }, set: { _ = status.setVolume(Float($0)) }))
-                    if modules.contains(.audioMixer) {
-                        Divider().overlay(cardStroke)
-                        HubAudioMixerSection()
-                    }
-                }
-                .padding(9).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(cardFill))
-                if brightness != nil || keyLight != nil || displayVolume != nil {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 5) {
-                            Image(systemName: "sun.max.fill").font(.system(size: 10.5)).foregroundStyle(palette.primaryAccent)
-                            Text("Display & Keyboard").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(ink)
-                            Spacer()
-                        }
-                        if let brightness {
-                            hubSlider(icon: "sun.max.fill", label: Text("Brightness"), value: Binding(get: { brightness }, set: { self.brightness = $0; DisplayBrightness.setOnCursorScreen($0) }))
-                        }
-                        if let displayVolume {
-                            hubSlider(icon: "speaker.wave.2.fill", label: Text("Display Volume"), value: Binding(get: { displayVolume }, set: { self.displayVolume = $0; DisplayBrightness.setVolumeOnCursorScreen($0) }))
-                        }
-                        if let keyLight {
-                            hubSlider(icon: "keyboard", label: Text("Keyboard"), value: Binding(get: { keyLight }, set: { self.keyLight = $0; KeyboardBacklight.set($0) }))
-                        }
-                    }
-                    .padding(9).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(cardFill))
-                }
-                if !btAudioDevices.isEmpty {
-                    VStack(alignment: .leading, spacing: 5) {
-                        ForEach(btAudioDevices) { dev in
-                            HStack(spacing: 6) {
-                                Image(systemName: dev.symbolName).font(.system(size: 11)).foregroundStyle(inkSoft).frame(width: 16)
-                                Text(verbatim: dev.name).font(.system(size: 11)).foregroundStyle(ink).lineLimit(1)
-                                Spacer()
-                                if let lvl = dev.lowestBattery {
-                                    Text(verbatim: "\(lvl)%").font(.system(size: 10.5, weight: .semibold)).monospacedDigit()
-                                        .foregroundStyle(lvl <= 20 ? Color.red : inkSoft)
-                                }
-                            }
-                        }
-                    }
-                    .padding(9).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(cardFill))
-                }
+                ForEach(StatusPanelOrder.current(rawValue: panelOrderRaw)) { statusPanelModule($0) }
                 if modules.contains(.agents) { HubAgentCard() }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func statusPanelModule(_ module: StatusPanelModule) -> some View {
+        switch module {
+        case .wifi:
+            let wifi = systemStatus.wifi
+            telemetryCard(symbol: wifi.symbolName, title: String(localized: "Wi-Fi"),
+                          value: wifi.ssid ?? (wifi.isConnected ? String(localized: "On") : String(localized: "Offline")),
+                          detail: wifi.rssi.map { "\($0) dBm" } ?? (wifi.isPoweredOn ? String(localized: "Not Connected") : String(localized: "Wi-Fi Off")))
+        case .bluetooth:
+            bluetoothStatusModule
+        case .battery:
+            let battery = systemStatus.battery
+            telemetryCard(symbol: battery.symbolName, title: String(localized: "Battery"),
+                          value: battery.level.map { "\($0)%" } ?? "–",
+                          detail: battery.facts.summary ?? (battery.isCharging ? String(localized: "Charging") : String(localized: "On Battery")))
+        case .audio:
+            audioStatusModule
+        case .hardware:
+            VStack(spacing: 8) {
+                HardwareRingCardStrip(models: hardwareCardModels)
+                storageCard
+            }
+            .onAppear { status.acquireGPU(); status.refreshHardwareSensors() }
+            .onDisappear { status.releaseGPU() }
+        case .network:
+            telemetryCard(symbol: "arrow.down.arrow.up", title: String(localized: "Network"),
+                          value: "↓\(SystemMonitorFormat.bytes(status.snapshot.system.down))/s",
+                          detail: "↑\(SystemMonitorFormat.bytes(status.snapshot.system.up))/s")
+        }
+    }
+
+    private var audioStatusModule: some View {
+        let volume = systemStatus.volume
+        let outputs = AudioOutputSwitcher.devices(input: false)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Audio Output").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(ink)
+                Spacer()
+                Button { _ = status.toggleMute() } label: {
+                    Image(systemName: volume.symbolName).font(.system(size: 11))
+                        .foregroundStyle(volume.isMuted ? Color.red : inkSoft)
+                }.buttonStyle(.plain)
+            }
+            ForEach(outputs) { dev in
+                Button { _ = AudioOutputSwitcher.setDefault(dev.id, input: false); surfaceVersion += 1 } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: dev.isDefault ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 10.5)).foregroundStyle(dev.isDefault ? palette.primaryAccent : inkSoft)
+                        Text(verbatim: dev.name).font(.system(size: 11)).foregroundStyle(ink).lineLimit(1)
+                        Spacer()
+                    }
+                }.buttonStyle(.plain)
+            }
+            hubSlider(icon: volume.symbolName, label: Text("Volume"),
+                      value: Binding(get: { Double(volume.level) }, set: { _ = status.setVolume(Float($0)) }))
+            if modules.contains(.audioMixer) {
+                Divider().overlay(cardStroke)
+                HubAudioMixerSection()
+            }
+            if brightness != nil || keyLight != nil || displayVolume != nil {
+                Divider().overlay(cardStroke)
+                HStack(spacing: 5) {
+                    Image(systemName: "sun.max.fill").font(.system(size: 10.5)).foregroundStyle(palette.primaryAccent)
+                    Text("Display & Keyboard").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(ink)
+                    Spacer()
+                }
+                if let brightness {
+                    hubSlider(icon: "sun.max.fill", label: Text("Brightness"),
+                              value: Binding(get: { brightness }, set: { self.brightness = $0; DisplayBrightness.setOnCursorScreen($0) }))
+                }
+                if let displayVolume {
+                    hubSlider(icon: "speaker.wave.2.fill", label: Text("Display Volume"),
+                              value: Binding(get: { displayVolume }, set: { self.displayVolume = $0; DisplayBrightness.setVolumeOnCursorScreen($0) }))
+                }
+                if let keyLight {
+                    hubSlider(icon: "keyboard", label: Text("Keyboard"),
+                              value: Binding(get: { keyLight }, set: { self.keyLight = $0; KeyboardBacklight.set($0) }))
+                }
+            }
+        }
+        .padding(9).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(cardFill))
+    }
+
+    @ViewBuilder
+    private var bluetoothStatusModule: some View {
+        if btAudioDevices.isEmpty {
+            Text("No Bluetooth Devices")
+                .font(.system(size: 10.5)).foregroundStyle(inkSoft)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(9)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(cardFill))
+        } else {
+            VStack(alignment: .leading, spacing: 5) {
+                ForEach(btAudioDevices) { device in
+                    HStack(spacing: 6) {
+                        Image(systemName: device.symbolName).font(.system(size: 11)).foregroundStyle(inkSoft).frame(width: 16)
+                        Text(verbatim: device.name).font(.system(size: 11)).foregroundStyle(ink).lineLimit(1)
+                        Spacer()
+                        if let level = device.lowestBattery {
+                            Text(verbatim: "\(level)%").font(.system(size: 10.5, weight: .semibold)).monospacedDigit()
+                                .foregroundStyle(level <= 20 ? Color.red : inkSoft)
+                        }
+                    }
+                }
+            }
+            .padding(9).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(cardFill))
         }
     }
 
@@ -1078,7 +1130,7 @@ struct MenuBarCreativeHubView: View {
 
     private func boxState(_ slot: HubActionSlotID) -> Bool {
         _ = surfaceVersion
-        if slot == .muteOutput { return status.status.volume.isMuted }
+        if slot == .muteOutput { return systemStatus.volume.isMuted }
         if slot == .notchToggle { return UserDefaults.standard.bool(forKey: "com.katikati.liveIsland.notch") }
         return QuickToggleID(rawValue: slot.rawValue).flatMap { engine.states[$0] } ?? false
     }
@@ -1136,7 +1188,7 @@ struct MenuBarCreativeHubView: View {
     private func switchState(_ id: HubSwitchID) -> Bool {
         _ = surfaceVersion
         switch id {
-        case .system(let q): return q == .muteOutput ? status.status.volume.isMuted : (engine.states[q] ?? false)
+        case .system(let q): return q == .muteOutput ? systemStatus.volume.isMuted : (engine.states[q] ?? false)
         case .surface(let s):
             let d = UserDefaults.standard
             switch s {

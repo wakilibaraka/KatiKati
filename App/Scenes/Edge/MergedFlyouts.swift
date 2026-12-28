@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - 1. Bluetooth & Wi-Fi Unified Flyout
 
 struct BluetoothWifiFlyoutView: View {
-    let service: SystemStatusService
+    let snapshotStore: StatusTrioSnapshotStore
     static let size = CGSize(width: 340, height: 480)
 
     var body: some View {
@@ -22,27 +22,14 @@ struct BluetoothWifiFlyoutView: View {
                 .padding(.horizontal, 14)
                 .padding(.top, 12)
 
-                StatusPopupView(kind: .wifi, service: service)
+                StatusPopupView(kind: .wifi, snapshotStore: snapshotStore)
                     .frame(height: 140)
 
                 Divider()
                     .padding(.horizontal, 14)
 
-                HStack {
-                    Label("Bluetooth Devices", systemImage: "wave.3.right.circle.fill")
-                        .font(.headline)
-                    Spacer()
-                }
-                .padding(.horizontal, 14)
-
-                BluetoothFlyoutView()
-                    .frame(height: 240)
-
-                Divider()
-                    .padding(.horizontal, 14)
-
                 BluetoothDevicesPanel()
-                    .frame(height: 260)
+                    .frame(height: 300)
             }
             .padding(.bottom, 12)
         }
@@ -73,13 +60,13 @@ struct RemindersTasksFlyoutView: View {
 // MARK: - 3. System & Battery Unified Flyout
 
 struct SystemBatteryFlyoutView: View {
-    let service: SystemStatusService
+    let snapshotStore: StatusTrioSnapshotStore
     static let size = CGSize(width: 340, height: 500)
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                StatusPopupView(kind: .battery, service: service)
+                StatusPopupView(kind: .battery, snapshotStore: snapshotStore)
                     .frame(height: 210)
 
                 Divider()
