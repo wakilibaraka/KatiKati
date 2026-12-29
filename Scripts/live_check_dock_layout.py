@@ -102,6 +102,64 @@ def set_mode(mode: str | None) -> None:
         run('defaults', 'write', DOMAIN, MODE_KEY, mode)
 
 
+def match_window(frames: dict, rows, screen_h: int):
+    """The dock window that owns the published strip frame, or None.
+
+    Any of the strip's windows can be the widest one (the glass background panel is 40 pt
+    wider than its content), so match the published strip frame instead of guessing.
+    """
+    best = None
+    for row in rows:
+        _, x, y, w, h = row
+        if y < screen_h * 0.5:
+            continue
+        # Either the content window or its glass background (20 pt wider each side).
+        score = min(abs(w - frames['rootWidth']) + abs(x - frames['rootLeft']),
+                    abs(w - (frames['rootWidth'] + 40)) + abs(x - (frames['rootLeft'] - 20)))
+        if score <= 6 and (best is None or score < best[0]):
+            best = (score, row)
+    return best[1] if best else None
+
+
+def wait_for_settled_frames(frames_file: pathlib.Path, binary: pathlib.Path, screen_h: int,
+                            timeout: float = 16.0):
+    """Wait until the published strip frames repeat unchanged and match a dock window.
+
+    The strip rewrites the file on every layout pass: while the panel resizes after launch a
+    file can hold a mid-animation frame (one island of a split bar still growing, its chips
+    already laid out), and in split modes every island's strip writes the same path. Only a
+    payload that stayed unchanged for a moment, whose root sits on screen and has a matching
+    window, describes the dock that is actually on screen.
+    """
+    deadline = time.time() + timeout
+    last_text = None
+    stable_since = 0.0
+    last = None
+    while time.time() < deadline:
+        time.sleep(0.4)
+        try:
+            text = frames_file.read_text()
+            frames = json.loads(text)
+        except (OSError, json.JSONDecodeError):
+            last_text, stable_since = None, 0.0
+            continue
+        if not frames.get('chips'):
+            last_text, stable_since = None, 0.0
+            continue
+        last = frames
+        now = time.time()
+        if text != last_text:
+            last_text, stable_since = text, now
+            continue
+        root_on_screen = (screen_h * 0.5 <= frames['rootTop']
+                          and frames['rootTop'] + frames['rootHeight'] <= screen_h + 1)
+        if now - stable_since >= 1.5 and root_on_screen:
+            window = match_window(frames, windows(binary), screen_h)
+            if window is not None:
+                return frames, window
+    return last, None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument('--app', required=True)
@@ -145,11 +203,9 @@ def main() -> int:
             # plate hugs the *drawn* content, and it keeps the shot and the number on the same window.
             run('launchctl', 'setenv', DebugSwitchTrigger, str(frames_file))
             run('open', '-n', args.app)
-            time.sleep(5.0)
+            frames, window = wait_for_settled_frames(frames_file, binary, screen_h)
             run('launchctl', 'unsetenv', DebugSwitchTrigger)
-            try:
-                frames = json.loads(frames_file.read_text())
-            except (OSError, json.JSONDecodeError):
+            if frames is None:
                 print(f'  ❌ {mode:<9} the strip published no chip frames')
                 failures.append(mode)
                 for owned in pids(args.app):
@@ -160,23 +216,6 @@ def main() -> int:
             span = (min(c['x'] for c in chips), max(c['x'] + c['w'] for c in chips))
             gaps = [b['x'] - (a['x'] + a['w']) for a, b in zip(chips, chips[1:])]
             pads = (span[0], frames['rootWidth'] - span[1])
-            # Any of the strip's windows can be the widest one (the glass background panel is 40 pt
-            # wider than its content), so match the published strip frame instead of guessing.
-            window = None
-            for attempt in range(4):
-                best = None
-                for row in windows(binary):
-                    _, x, y, w, h = row
-                    if y < screen_h * 0.5:
-                        continue
-                    # Either the content window or its glass background (20 pt wider each side).
-                    score = min(abs(w - frames['rootWidth']) + abs(x - frames['rootLeft']),
-                                abs(w - (frames['rootWidth'] + 40)) + abs(x - (frames['rootLeft'] - 20)))
-                    if score <= 6 and (best is None or score < best):
-                        best, window = score, row
-                if window:
-                    break
-                time.sleep(0.6)
             problems = []
             if max(pads) > 10:
                 problems.append(f'trailing/leading dead plate {pads[0]:.0f}/{pads[1]:.0f} pt')
@@ -209,6 +248,12 @@ def main() -> int:
                 failures.append(mode)
             for owned in pids(args.app):
                 run('kill', '-TERM', str(owned))
+            # Wait for the old instance to be gone before the next launch: one that is still
+            # quitting writes its own strip frames back to the shared path after the unlink.
+            for _ in range(20):
+                if not pids(args.app):
+                    break
+                time.sleep(0.4)
             time.sleep(0.8)
     finally:
         set_mode(saved_mode)

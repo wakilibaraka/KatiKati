@@ -106,6 +106,22 @@ def front(binary: pathlib.Path) -> str:
     return run(str(binary), 'front').stdout.strip()
 
 
+def is_katikati_panel(description: str) -> bool:
+    """A KatiKati window tall enough to be a panel, not a one-line tooltip.
+
+    `description` is `owner Llayer x,y,w,h`. The chip's hover tooltip is a KatiKati window too,
+    〜20 pt tall, and used to be counted as the chip having fired.
+    """
+    parts = description.split(' ')
+    if len(parts) != 3 or parts[0] != 'KatiKati':
+        return False
+    try:
+        _, _, _, height = (int(float(v)) for v in parts[2].split(','))
+    except ValueError:
+        return False
+    return height >= 60
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument('--app', required=True, help='path to the built KatiKati.app')
@@ -131,17 +147,42 @@ def main() -> int:
 
     run('open', '-n', '--env', f'DOCK_CHIP_FRAMES_OUT={frames_file}',
         '--env', 'DOCK_DEV_SKIP_PERMISSIONS=1', args.app)
-    frames = None
-    for _ in range(40):
-        time.sleep(0.5)
-        try:
-            frames = json.loads(frames_file.read_text())
-        except (OSError, json.JSONDecodeError):
-            continue
-        if frames.get('chips'):
-            break
-    if not frames or not frames.get('chips'):
-        print(f'❌ the strip never wrote {frames_file} — is DOCK_CHIP_FRAMES_OUT plumbed through `open`?')
+
+    def settled_frames() -> dict | None:
+        """The registry only when the file stayed unchanged and the root sits on its screen.
+
+        The strip writes the file on every layout pass; the first write lands while the
+        panel is still near the top of the screen, so a click from it hits the wrong place.
+        """
+        last_text = None
+        stable_since = 0.0
+        for _ in range(50):
+            time.sleep(0.4)
+            try:
+                text = frames_file.read_text()
+                current = json.loads(text)
+            except (OSError, json.JSONDecodeError):
+                last_text, stable_since = None, 0.0
+                continue
+            if not current.get('chips'):
+                last_text, stable_since = None, 0.0
+                continue
+            now = time.time()
+            if text != last_text:
+                last_text, stable_since = text, now
+                continue
+            screen_h = current.get('screenHeight', 0)
+            on_screen = (current.get('rootLeft', -1) >= 0
+                         and current.get('rootTop', 0) >= screen_h * 0.5
+                         and current.get('rootTop', 0) + current.get('rootHeight', 0) <= screen_h + 1)
+            if on_screen and now - stable_since >= 1.5:
+                return current
+        return None
+
+    frames = settled_frames()
+    if not frames:
+        print(f'❌ the strip never wrote settled on-screen frames to {frames_file} '
+              '— is DOCK_CHIP_FRAMES_OUT plumbed through `open`?')
         return 2
 
     def point_of(name: str):
@@ -187,9 +228,12 @@ def main() -> int:
         if shots is not None:
             run('screencapture', '-x', str(shots / f'{name}-after.png'))
         after, after_front = window_set(binary), front(binary)
-        appeared = [after[i] for i in after.keys() - before.keys()]
-        vanished = [before[i] for i in before.keys() - after.keys()]
-        fired = bool(appeared or vanished) or before_front != after_front
+        # Only KatiKati panels (or KatiKati coming to the front) count: the Window Server's
+        # menu-bar windows and the chip's 20 pt hover tooltip come and go on their own and used
+        # to be read as a fired chip.
+        appeared = [after[i] for i in after.keys() - before.keys() if is_katikati_panel(after[i])]
+        vanished = [before[i] for i in before.keys() - after.keys() if is_katikati_panel(before[i])]
+        fired = bool(appeared or vanished) or after_front == 'KatiKati'
         print(f'  {"✅" if fired else "❌"} {name:<22} click {x:.0f},{y:.0f} '
               f'zone={chip["zone"]:<9} appeared={appeared or "-"} vanished={vanished or "-"} '
               f'front={before_front}→{after_front}')

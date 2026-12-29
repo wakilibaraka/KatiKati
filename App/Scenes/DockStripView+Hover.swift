@@ -224,7 +224,8 @@ extension DockStripView {
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted])
         else { return }
-        try? data.write(to: URL(fileURLWithPath: path))
+        // Atomic: a reader polling the file never sees a half-written payload.
+        try? data.write(to: URL(fileURLWithPath: path), options: .atomic)
     }
 
     private func allStripChipFrames() -> [CGRect] {

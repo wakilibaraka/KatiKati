@@ -503,6 +503,9 @@ struct DockStripView: View {
             popChipFrameSink?.stripRootScreenRect = rect
             refreshHoveredEntry(frames: stripHoverFrames, origin: rect)
             updateLandingAnchor()
+            // The panel resizes without the chips moving: without a dump here the debug file
+            // keeps the root from before the resize next to the new chip frames.
+            dumpChipFramesIfRequested()
         })
         // **整条一块跟踪区**：指针每动一次就上报一次屏幕坐标，落在谁身上由纯判定
         // `StripHoverResolution` 算。每张卡各自挂 `.onHover` 的老做法漏格又带方向性，
