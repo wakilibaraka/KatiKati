@@ -4,6 +4,11 @@ All notable changes to KatiKati are documented in this file.
 
 ## [Unreleased]
 
+### Added — Notch music
+
+- **Multiple audio sources in the notch music card.** When more than one app is making sound, the card shows a small source pill naming the app that owns the card and how many apps are playing; pressing it switches the card to the next source. A secondary strip lists the other playing apps with a play indicator, a button to make that app primary, a volume slider and a mute button. It reads the existing event-driven audio discovery and stops when the music card leaves the screen.
+- **Stale engine polls no longer un-pause a torrent.** A paused download stays paused even if an in-flight aria2 status poll reports the old active state.
+
 ### Fixed — Dock widgets & weather
 
 - **Dock music no longer overflows.** The extra-large player keeps shuffle, skip and repeat; the normal cards return to the old three-button row (previous, play, next), and the default Now Playing style is the old compact artwork card with no shuffle or repeat controls. The Live Island mini player's idle buttons also tighten on the small slot so they stay inside the widget.

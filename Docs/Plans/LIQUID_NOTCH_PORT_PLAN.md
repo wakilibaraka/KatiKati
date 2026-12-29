@@ -32,7 +32,7 @@ Add the following attributions to KatiKati's `NOTICE` file (and surface in Setti
   - Model: *AirPods 4* by Falah3D (`sketchfab.com/3dFalah`), licensed under CC BY 4.0. — `DONE — 32b8c784 (NOTICE)`
 - [x] **Studio HDRI — CC0** *(Bundled in `LQ-4`)*
   - Lighting: *Studio Small 08* from Poly Haven (`polyhaven.com`), CC0. — `DONE — 32b8c784 (NOTICE)`
-- [ ] **Third-Party Data Endpoints (Privacy / Non-Affiliation)**
+- [x] **Third-Party Data Endpoints (Privacy / Non-Affiliation)** *(reconciled 2026-12-29: recorded in `NOTICE` — LRCLIB and ESPN entries both carry the non-affiliation line and trigger conditions.)*
   - Lyrics: `LRCLIB` (`lrclib.net`) — queried only when the user opens the lyrics view.
   - Sports: ESPN public site API (unofficial) — queried only when the user follows a team.
   - Not affiliated with Apple, Anthropic, OpenAI, or ESPN.

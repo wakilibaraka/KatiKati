@@ -1,5 +1,7 @@
 # KatiKati Consolidation Wishlist Audit & Easiest → Hardest Roadmap
 
+**Status note · 2026-12-29:** Code recheck: `T1.3` (snippet clipboard restore + `ignoreNextCopy`) and `T1.4` (Finder ⌘X/⌘V focused text-field guard) are present in `KeyGuardService.swift` / `Core/Support/KeyGuard.swift` and marked done. Standalone per-app idle rules exist in `IdleAppAutoQuitPolicy`; the remaining unchecked Tier 1–2 slices and all Tier 3–4 slices are unstarted owner-gated wishlist items.
+
 **Branch:** `main` (audited at `d76e0201`)  
 **Target Floor:** macOS `15.0` (`KatiKati.xcodeproj/project.pbxproj:4905`) · Swift `5.0` · Bundle ID `com.katikati.app` · Defaults `com.katikati.*`  
 **Entitlements / Signing Posture:** Non-sandboxed (`Resources/KatiKati.entitlements` holds only `com.apple.security.automation.apple-events = true`)  
@@ -37,8 +39,8 @@ Per `STANDING_RULES.md` §2.3 and `CLAUDE.md`, the following 5 files **must rema
 ### Tier 1 — Easiest (`S`: ≤1–2 days per slice, existing engines/models)
 - [x] **Slice T1.1** — Nested Battery Pill (`[ 87% ]`), Dynamic Battery Symbol Fix & Retina Menu Bar Polish (#20) *(DONE `7d93358f`, 2026-11-24)*
 - [x] **Slice T1.2** — Unified Clean URL Pasteboard Poll & Per-Event Clipboard Audio Cues (#12, #24a) *(DONE `1985d55e`, 2026-11-24)*
-- [ ] **Slice T1.3** — Text Snippet Clipboard Restore & `ignoreNextCopy` Guard (#24b)
-- [ ] **Slice T1.4** — Command X (`FinderKeyMap`) Focused Text-Field AX Guard & Cut-Pending Toast (#6)
+- [x] **Slice T1.3** — Text Snippet Clipboard Restore & `ignoreNextCopy` Guard (#24b) *(reconciled 2026-12-29: `KeyGuardService.insertSnippet` saves/restores the pasteboard and calls `ignoreNextCopy`)*
+- [x] **Slice T1.4** — Command X (`FinderKeyMap`) Focused Text-Field AX Guard & Cut-Pending Toast (#6) *(reconciled 2026-12-29: `FinderKeyMap.handle(_:isTextFieldFocused:)` passes through in text fields; `KeyGuardService` probes the focused AX role on ⌘X/⌘V)*
 - [x] **Slice T1.5** — Snap Outer Border Padding, Inner Gaps & Dock Clearance Parity (#15) *(DONE `b17cc800`, 2026-11-24)*
 - [ ] **Slice T1.6** — Quitter Per-App Idle Timeouts & Standalone Per-App Rules (#11)
 - [ ] **Slice T1.7** — Fast Vision OCR Mode + OCR / Window / Color Picker / Quick-Toggle Shortcuts & Shelf Auto-Stash (#19, #24c–e)
