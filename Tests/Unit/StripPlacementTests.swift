@@ -159,7 +159,6 @@ final class StripPlacementTests: XCTestCase {
     func testBarPinsItsScrollContentToTheTrailingEnd() {
         XCTAssertTrue(StripScrollAnchor.pinsToTrailing(isRail: false))
         XCTAssertFalse(StripScrollAnchor.pinsToTrailing(isRail: true))
-        XCTAssertGreaterThan(StripScrollAnchor.barTrailingClearance, 0)
     }
     func testSplitDockReservesCapsuleSpaceWithoutClippingTrailingUtilityTiles() throws {
         let islands = DockModularityValidator.renderIslands(for: .default, mode: .split3, legacyOrder: [])
@@ -171,8 +170,10 @@ final class StripPlacementTests: XCTestCase {
             capsuleOwnerSlot: slot, dockIslands: islands
         )
         let metrics = PanelLayoutMetrics.tungstenEdge
+        // Both ends carry the same content inset: the capsule stands outside the plate, so the
+        // plate keeps no extra trailing clearance that would read as a dead strip of plate.
         let expected = 7 * BarSection.railTileSize + 6 * DockSpacingConfig.default.iconSpacing
-            + 2 * IslandChrome.contentInset + StripScrollAnchor.barTrailingClearance
+            + 2 * IslandChrome.contentInset
         XCTAssertEqual(frame.width - 2 * metrics.shadowPadding, expected, accuracy: 0.01)
     }
 

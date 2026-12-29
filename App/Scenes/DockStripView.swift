@@ -320,7 +320,6 @@ struct DockStripView: View {
                 }
                 .frame(alignment: isRail ? .top : .leading)
                 .padding(isRail ? .vertical : .horizontal, (isRail ? Style.railContentInset : Style.chipContentInset) * dockScale)
-                .padding(.trailing, isRail ? 0 : StripScrollAnchor.barTrailingClearance * dockScale)
                 // DP-5: a rail's plate is `tile + 2·inset` thick, not the bar's height. The panel
                 // window is solved to the same thickness in `PanelGeometry.stripTargetFrame`, so the
                 // strip and its plate cannot disagree.

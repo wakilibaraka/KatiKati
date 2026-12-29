@@ -155,8 +155,9 @@ enum IslandLayoutSolver {
                         + CGFloat(max(0, kinds.count - 1)) * spacing
                 }
             }
-            let trailingClearance = enforceMinimumWidgetWidths ? StripScrollAnchor.barTrailingClearance : 0
-            return (content + 2 * contentInset + trailingClearance
+            // No extra trailing clearance: the capsule stands outside the plate, and the strip pads
+            // both ends with `contentInset` only, so the plate hugs its content on both sides.
+            return (content + 2 * contentInset
                 + CGFloat(max(0, blocks.count - 1)) * spacing) * chromeScale
         }
 

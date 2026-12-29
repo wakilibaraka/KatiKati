@@ -153,10 +153,6 @@ enum StripScrollAnchor {
     /// every tile and label clear of the disc while the app run scrolls under the leading fade.
     /// A rail already pins to the top, so this answers for the bar only.
     static func pinsToTrailing(isRail: Bool) -> Bool { !isRail }
-
-    /// Clearance the last bar chip keeps from the plate's trailing edge, so a tile never touches the
-    /// capsule's side even before its own inset is counted.
-    static let barTrailingClearance: CGFloat = 10
 }
 
 /// Which side of a chip the running dot hugs: **the screen edge**, the same rule the bottom bar already
