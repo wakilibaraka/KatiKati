@@ -148,6 +148,17 @@ class NonConstrainingPanel: NSPanel {
 /// without pulling the frontmost app forward.
 final class DockFocusablePanel: NonConstrainingPanel {
     override var canBecomeKey: Bool { true }
+
+    /// The chip row lives in a SwiftUI `ScrollView` (an `NSScrollView`), whose views refuse a first
+    /// mouse-down: AppKit made the panel key and dropped the click, so the first click on a dock
+    /// chip after launch did nothing. Make the panel key here and pass that click on, so the first
+    /// click lands like the second one does.
+    override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, !isKeyWindow {
+            makeKey()
+        }
+        super.sendEvent(event)
+    }
 }
 
 /// Liquid Glass is hosted in a non-key floating panel. These private AppKit appearance hooks are
