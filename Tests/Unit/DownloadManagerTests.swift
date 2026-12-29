@@ -152,7 +152,7 @@ final class DownloadManagerTests: XCTestCase {
     /// covered below with a fake engine, so no test ever spawns `aria2c`.)
     @MainActor
     func testDownloadManagerStartsEmptyAndRefusesTorrentsWithoutAnEngine() {
-        let service = DownloadManagerService(torrent: FakeTorrentEngine(available: false))
+        let service = isolatedService(torrent: FakeTorrentEngine(available: false))
         XCTAssertTrue(service.items.isEmpty)
 
         let magnet = "magnet:?xt=urn:btih:FEDCBA9876543210FEDCBA9876543210FEDCBA98&dn=TestTorrent"
@@ -186,9 +186,7 @@ final class DownloadManagerTests: XCTestCase {
     func testRetryReaddsAFailedTorrentOnTheSameRow() async throws {
         let engine = FakeTorrentEngine(available: true)
         engine.addError = .unreachable("no engine")
-        let suite = UserDefaults(suiteName: "DownloadRetryTests")!
-        suite.removePersistentDomain(forName: "DownloadRetryTests")
-        let service = DownloadManagerService(torrent: engine, sessionDefaults: suite)
+        let service = isolatedService(torrent: engine)
 
         let magnet = "magnet:?xt=urn:btih:FEDCBA9876543210FEDCBA9876543210FEDCBA98&dn=TestTorrent"
         XCTAssertTrue(service.addDownload(input: magnet))
@@ -326,11 +324,9 @@ final class DownloadManagerTests: XCTestCase {
 
     @MainActor
     func testLocalTorrentUsesTheQueueAndRestoresWithoutAcceptingPastedFileURLs() async {
-        let suite = "LocalTorrent.\(UUID())"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let context = isolatedContext()
         let engine = FakeTorrentEngine(available: true)
-        let service = DownloadManagerService(torrent: engine, sessionDefaults: defaults)
+        let service = DownloadManagerService(torrent: engine, sessionDefaults: context.defaults, downloadsDirectory: context.directory)
         let file = URL(fileURLWithPath: "/tmp/Local Fixture.TORRENT")
         XCTAssertFalse(service.addDownload(input: file.absoluteString))
         XCTAssertFalse(service.addTorrentFile(file.deletingPathExtension().appendingPathExtension("zip")))
@@ -339,7 +335,7 @@ final class DownloadManagerTests: XCTestCase {
         XCTAssertEqual(service.items.first?.name, "Local Fixture.TORRENT")
 
         let restoredEngine = FakeTorrentEngine(available: true)
-        let restored = DownloadManagerService(torrent: restoredEngine, sessionDefaults: defaults)
+        let restored = DownloadManagerService(torrent: restoredEngine, sessionDefaults: context.defaults, downloadsDirectory: context.directory)
         restored.restoreTorrentSession()
         await waitUntil({ restoredEngine.addedURIs == [file.absoluteString] })
         let params = Aria2RPC.localTorrentParams(secret: "fixture", data: Data([0, 1, 2]), directory: "/tmp")
@@ -350,12 +346,10 @@ final class DownloadManagerTests: XCTestCase {
 
     @MainActor
     func testPausedLocalTorrentRestoresWithoutStartingItsTransfer() async throws {
-        let suite = "PausedTorrent.\(UUID())"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let context = isolatedContext()
         let engine = FakeTorrentEngine(available: true)
         engine.metadataStatus = Self.payloadStatus()
-        let service = DownloadManagerService(torrent: engine, sessionDefaults: defaults)
+        let service = DownloadManagerService(torrent: engine, sessionDefaults: context.defaults, downloadsDirectory: context.directory)
         XCTAssertTrue(service.addTorrentFile(URL(fileURLWithPath: "/tmp/Paused.torrent")))
         await waitUntil({ service.items.first?.state == .active })
         let original = try XCTUnwrap(service.items.first)
@@ -363,7 +357,7 @@ final class DownloadManagerTests: XCTestCase {
         await waitUntil({ engine.pausedGIDs == ["metagid"] })
 
         let restoredEngine = FakeTorrentEngine(available: true)
-        let restored = DownloadManagerService(torrent: restoredEngine, sessionDefaults: defaults)
+        let restored = DownloadManagerService(torrent: restoredEngine, sessionDefaults: context.defaults, downloadsDirectory: context.directory)
         restored.restoreTorrentSession()
         await waitUntil({ restoredEngine.startedPaused == [true] })
         XCTAssertEqual(restored.items.first?.addedAt, original.addedAt)
@@ -416,13 +410,10 @@ final class DownloadManagerTests: XCTestCase {
 
     @MainActor
     func testCancellingWhileTorrentIsBeingAddedDropsTheLateGID() async throws {
-        let suite = "CancelledTorrent.\(UUID())"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { defaults.removePersistentDomain(forName: suite) }
         let engine = FakeTorrentEngine(available: true)
         var settle: CheckedContinuation<Void, Never>?
         engine.beforeAddCompletes = { await withCheckedContinuation { settle = $0 } }
-        let service = DownloadManagerService(torrent: engine, sessionDefaults: defaults)
+        let service = isolatedService(torrent: engine)
         XCTAssertTrue(service.addTorrentFile(URL(fileURLWithPath: "/tmp/Fixture.torrent")))
         let id = try XCTUnwrap(service.items.first?.id)
         await waitUntil({ settle != nil })
@@ -439,7 +430,7 @@ final class DownloadManagerTests: XCTestCase {
     func testTorrentRowFollowsTheEngineFromMagnetToCompletion() async {
         let engine = FakeTorrentEngine(available: true)
         engine.metadataStatus = Self.metadataStatus(seeders: 3, connections: 44)
-        let service = DownloadManagerService(torrent: engine)
+        let service = isolatedService(torrent: engine)
 
         let magnet = "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Big+Buck+Bunny"
         XCTAssertTrue(service.addDownload(input: magnet))
@@ -556,6 +547,27 @@ final class DownloadManagerTests: XCTestCase {
         try? FileManager.default.removeItem(at: URL(fileURLWithPath: row.destinationURL?.path ?? "").appendingPathExtension("aria2"))
     }
 
+    /// A poll that was already in flight when the user paused must not flip the row back to active.
+    @MainActor
+    func testStalePollDoesNotUnpauseAPausedTorrent() async throws {
+        let engine = FakeTorrentEngine(available: true)
+        engine.metadataStatus = Self.metadataStatus(seeders: 1, connections: 2)
+        engine.payloadStatus = Self.metadataStatus(seeders: 1, connections: 2)
+        let service = isolatedService(torrent: engine)
+        let magnet = "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Big+Buck+Bunny"
+        XCTAssertTrue(service.addDownload(input: magnet))
+        await waitUntil({ engine.addedURIs == [magnet] && service.items.first?.state == .initializing })
+        try await Task.sleep(nanoseconds: 50_000_000)
+        let id = try XCTUnwrap(service.items.first?.id)
+        service.pause(id: id)
+        XCTAssertEqual(service.items.first?.state, .paused)
+        // The fake engine keeps reporting the metadata status as initializing: a late poll must keep the row paused.
+        service.refreshTorrents()
+        await waitUntil({ engine.pausedGIDs == ["payloadgid"] })
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(service.items.first?.state, .paused, "a stale poll must not flip a paused row back")
+    }
+
     // MARK: - Phase 44b: policy + session restore
 
     func testTorrentSettingsResolveBinaryPrefersCustomPath() {
@@ -590,12 +602,18 @@ final class DownloadManagerTests: XCTestCase {
     /// Session round-trip: unfinished rows persist, restore re-adds their URIs, terminal rows are dropped.
     @MainActor
     func testTorrentSessionRestoreReAddsUnfinishedRows() async {
-        let defaults = UserDefaults(suiteName: "com.katikati.tests.torrent-session")!
-        defaults.removeObject(forKey: DownloadManagerService.torrentSessionKey)
-        defer { defaults.removeObject(forKey: DownloadManagerService.torrentSessionKey) }
+        let suite = "com.katikati.tests.torrent-session.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("kk-download-restore-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        addTeardownBlock {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: directory)
+        }
         let engine = FakeTorrentEngine(available: true)
         engine.metadataStatus = Self.metadataStatus(seeders: 1, connections: 2)
-        let first = DownloadManagerService(torrent: engine, sessionDefaults: defaults)
+        let first = DownloadManagerService(torrent: engine, sessionDefaults: defaults, downloadsDirectory: directory)
         let magnet = "magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Big+Buck+Bunny"
         XCTAssertTrue(first.addDownload(input: magnet))
         await waitUntil({ engine.addedURIs == [magnet] })
@@ -603,7 +621,7 @@ final class DownloadManagerTests: XCTestCase {
 
         let secondEngine = FakeTorrentEngine(available: true)
         secondEngine.metadataStatus = Self.metadataStatus(seeders: 1, connections: 2)
-        let second = DownloadManagerService(torrent: secondEngine, sessionDefaults: defaults)
+        let second = DownloadManagerService(torrent: secondEngine, sessionDefaults: defaults, downloadsDirectory: directory)
         second.restoreTorrentSession()
         await waitUntil({ secondEngine.addedURIs == [magnet] }, "restore never re-added the URI")
         XCTAssertEqual(second.items.filter { $0.type == .torrent }.count, 1)
@@ -643,6 +661,30 @@ final class DownloadManagerTests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    /// Every service in this suite gets its own Downloads directory and defaults domain. The real
+    /// ~/Downloads is scanned for browser partials when the ticker starts, so a stray `.download`
+    /// file there would inject a row into `items` and make `.first` assertions depend on the user's
+    /// folder; shared defaults would let one test's saved torrent session leak into the next.
+    @MainActor
+    private func isolatedContext() -> (defaults: UserDefaults, directory: URL) {
+        let suite = "DownloadManagerTests.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("kk-download-tests-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        addTeardownBlock {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: directory)
+        }
+        return (defaults, directory)
+    }
+
+    @MainActor
+    private func isolatedService(torrent: TorrentEngineClient? = nil) -> DownloadManagerService {
+        let context = isolatedContext()
+        return DownloadManagerService(torrent: torrent, sessionDefaults: context.defaults, downloadsDirectory: context.directory)
+    }
 
     /// Payloads captured from a live `aria2c` 1.37.0 (2026-10-16) fetching a real magnet.
     private static let metadataPayload: [String: Any] = [

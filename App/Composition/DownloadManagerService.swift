@@ -775,7 +775,11 @@ public final class DownloadManagerService: NSObject, ObservableObject {
         items[idx].uploadSpeedBps = status.uploadBps
         items[idx].seeders = status.seeders
         items[idx].peers = status.connections
-        items[idx].state = status.state
+        // A poll that was already in flight when the user paused must not flip the row back to active.
+        let locallyPaused = pausedTorrentIDs.contains(id)
+        items[idx].state = locallyPaused && (status.state == .active || status.state == .initializing)
+            ? .paused
+            : status.state
         items[idx].etaSeconds = status.downloadBps > 0 && status.totalBytes > status.completedBytes
             ? Int((status.totalBytes - status.completedBytes) / status.downloadBps)
             : nil
