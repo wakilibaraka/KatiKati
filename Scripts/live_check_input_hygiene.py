@@ -23,6 +23,14 @@ LR2 – CGEventTap list matches the expected entries
   (non-listenOnly) entries must not exceed the count implied by the live
   feature flags read from `defaults export com.katikati.app`.
 
+  The reported latency fields are printed for diagnostics only and do not
+  decide pass/fail. Apple documents that every `CGGetEventTapList` call resets
+  the minimum and maximum fields to the average, so the values cover only the
+  window since the previous call or tap creation. On macOS 27 they also
+  include idle/event-age time and can read seconds while idle even when
+  callbacks are fast. A real stall must be measured from event timestamps
+  (for example with a listen-only tap) and the callback's own timing log.
+
 LR3 – No KatiKati window at screen-saver level or above
   Any window at `kCGScreenSaverWindowLevelKey` or above is reported per display
   for a source check of `ignoresMouseEvents`.
@@ -276,7 +284,9 @@ def check_taps(pid: int, prefs: dict[str, Any], violations: list[str]) -> None:
 
     FullscreenIntentMonitor uses .listenOnly (options == 1), so it is not counted among default
     taps. Green-button override, MediaKeyTap, Command+Tab, Hyperkey, ScrollReverser, and the
-    shared KeyGuardService tap each register one .defaultTap only while enabled.
+    shared KeyGuardService tap each register one .defaultTap only while enabled. The latency
+    fields are diagnostic only: CGGetEventTapList resets min/max to avg on every call and on
+    macOS 27 idle time inflates the values, so they cannot prove a callback stall.
     """
     expected_max = 0
     if prefs.get("com.katikati.greenButton.behavior", "maximizeInCurrentSpace") == "maximizeInCurrentSpace":
@@ -331,16 +341,14 @@ def check_taps(pid: int, prefs: dict[str, Any], violations: list[str]) -> None:
             print(f"  LR2: {len(default_taps)} active .defaultTap(s) (expected <= {expected_max}) ✓")
         for tap in default_taps:
             print(f"  LR2: tap {tap.eventTapID} latency min={tap.minUsecLatency:.0f} µs "
-                  f"avg={tap.avgUsecLatency:.0f} µs max={tap.maxUsecLatency:.0f} µs")
-            # Judge the *best* callback, not the average: an event delivered after the display or the
-            # machine slept carries a timestamp from before the sleep, so one wake-up records a
-            # multi-hour "latency" (system taps on this desk show the same spike) and the weighted
-            # average absorbs it. A tap that really blocks input is slow on its fastest event.
-            if tap.minUsecLatency > 5000:
-                violations.append(
-                    f"[LR2] tap {tap.eventTapID} is slow on its fastest callback "
-                    f"({tap.minUsecLatency:.0f} µs) — input is being stalled."
-                )
+                  f"avg={tap.avgUsecLatency:.0f} µs max={tap.maxUsecLatency:.0f} µs "
+                  "(diagnostic only)")
+        if default_taps:
+            # CGGetEventTapList resets min/max to avg after every call and includes idle/event-age
+            # time; a high reading here is not proof of a stalled callback. Real latency needs
+            # event-timestamp timing from a listen-only tap or the callback's own log.
+            print("  LR2: tap latency fields are diagnostic only; "
+                  "confirm real stalls from event timestamps")
     except Exception as error:  # pragma: no cover - environment dependent
         violations.append(f"[LR2] CGGetEventTapList probe failed ({error}).")
 

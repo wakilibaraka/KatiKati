@@ -11,7 +11,9 @@ Audit baseline: `main` at `2cb963288210681f5f02f6a4b097ba951f3668db`. After fetc
 - Control Center: the Dock chip opened the panel on the primary display; the independent Quick Settings grid rendered 18 buttons including Dock Auto-hide, Dark Mode, Keep Awake, Hide Desktop, Hidden Files, Path Bar and Mute Mic; network rates updated live.
 - Not completed live because the computer connection dropped during accessibility clicks: Shelf/Drawer drag-and-drop, Settings reorder, left-⌘ double-tap versus fast ⌘C/⌘V, and two-way sync between Settings and the `Dock · …` toggles. Manual follow-up remains.
 - Idle CPU: 1.58% average over 10 × 1 s samples after 15 s with audio paused and panels closed.
-- Runtime input hygiene: first probe passed (exit 0, min tap latency 97 µs); after relaunch two probes reported one tap-latency concern (min 4.27 s) — recheck.
+- Runtime input hygiene: **resolved as a probe artifact, not a KatiKati regression.** The only active `.defaultTap` is the green-button tap for `leftMouseDown/leftMouseUp` on its dedicated thread, enabled, with a bounded AX timeout. `CGGetEventTapList` resets min/max to avg on every call (documented by Apple), and on macOS 27.3.1 native probes showed idle readings in seconds on KatiKati and on Vorssaint/BetterAndBetter taps alike. No Swift change was needed. The corrected live probe prints latency as diagnostics only and keeps the tap-count and window checks; 5 consecutive runs exited 0 with 1 active `.defaultTap`.
+- **Verified on the signed build:** default Dock slot order, Translate in the Dock, the independent Quick Settings grid with 18 buttons, live network-rate updates, and 1.58% idle CPU average.
+- **Unverified and handed to the user:** Shelf/Drawer drag-and-drop, Settings slot reorder, left-⌘ double-tap versus fast ⌘C/⌘V, and two-way Quick Settings↔Settings sync; the full six-step manual checklist is in [STATUS.md](STATUS.md#manual-livecheck-checklist-user-run-signed-build).
 
 ## Consolidated status · 2026-12-28
 
