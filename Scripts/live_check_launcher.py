@@ -3,8 +3,11 @@
 
 Verifies:
   1. Launcher panel is absent before trigger;
-  2. Pressing Option+Shift+Space opens the Launcher panel with search field and grid items;
-  3. Escape dismisses the Launcher panel cleanly.
+  2. a double tap of the left Command key opens the Launcher panel with search field and grid items
+     (the Launcher's default trigger, `ShortcutAction.launcher.defaultTrigger = .doubleTap(.leftCommand)`,
+     posted as two `flagsChanged` down/up pairs on keyCode 55);
+  3. Escape dismisses the Launcher panel cleanly (posted to the KatiKati process: KatiKati is a
+     background app here, so a global key event would go to whatever app is in front).
 
 Exit code: 0 passed; 1 failed; 2 setup problem (app running, missing .app, missing AX trust).
 Manual live-check aid, modeled on `Scripts/live_check_side_deck.py`.
@@ -44,20 +47,25 @@ let mode = args.count > 1 ? args[1] : ""
 switch mode {
 case "trust":
     print(AXIsProcessTrusted() ? "true" : "false")
-case "toggle":
-    guard let src = CGEventSource(stateID: .hidSystemState),
-          let down = CGEvent(keyboardEventSource: src, virtualKey: 49, keyDown: true),
-          let up = CGEvent(keyboardEventSource: src, virtualKey: 49, keyDown: false) else { exit(2) }
-    down.flags = [.maskAlternate, .maskShift]
-    up.flags = [.maskAlternate, .maskShift]
-    down.post(tap: .cghidEventTap)
-    up.post(tap: .cghidEventTap)
+case "doubleTapCommand":
+    // Left Command (keyCode 55): two clean short taps, each well inside the 0.35 s window.
+    guard let src = CGEventSource(stateID: .hidSystemState) else { exit(2) }
+    func tap(_ down: Bool) {
+        guard let event = CGEvent(keyboardEventSource: src, virtualKey: 55, keyDown: down) else { return }
+        event.type = .flagsChanged
+        event.flags = down ? .maskCommand : []
+        event.post(tap: .cghidEventTap)
+    }
+    tap(true); usleep(60_000); tap(false); usleep(120_000)
+    tap(true); usleep(60_000); tap(false)
 case "esc":
+    guard args.count > 2, let pid = Int32(args[2]) else { exit(2) }
     guard let src = CGEventSource(stateID: .hidSystemState),
           let down = CGEvent(keyboardEventSource: src, virtualKey: 53, keyDown: true),
           let up = CGEvent(keyboardEventSource: src, virtualKey: 53, keyDown: false) else { exit(2) }
-    down.post(tap: .cghidEventTap)
-    up.post(tap: .cghidEventTap)
+    down.postToPid(pid)
+    usleep(40_000)
+    up.postToPid(pid)
 case "dump":
     guard args.count > 2, let pid = Int32(args[2]) else { exit(2) }
     let app = AXUIElementCreateApplication(pid)
@@ -116,15 +124,30 @@ def main() -> int:
 
     proc = subprocess.Popen([str(args.app / "Contents/MacOS/KatiKati")])
     try:
-        time.sleep(2.5)
-        run_helper(helper, "toggle")
-        time.sleep(0.8)
-        dump = run_helper(helper, "dump", str(proc.pid))
-        if "Launcher" not in dump and "Search" not in dump:
-            print(f"FAIL: launcher did not surface in AX tree:\n{dump}", file=sys.stderr)
+        time.sleep(3.5)
+        before = run_helper(helper, "dump", str(proc.pid))
+        if "Launcher" in before or "AXTextField:Search" in before:
+            print(f"FAIL: launcher was already in the AX tree before the trigger:\n{before}", file=sys.stderr)
             return 1
-        run_helper(helper, "esc")
-        time.sleep(0.5)
+
+        # Synthetic flags can be dropped while the app is still settling, so try the gesture
+        # a few times before calling it failed.
+        dump = ""
+        surfaced = False
+        for _ in range(3):
+            run_helper(helper, "doubleTapCommand")
+            time.sleep(1.0)
+            dump = run_helper(helper, "dump", str(proc.pid))
+            if "Launcher" in dump or "Search" in dump:
+                surfaced = True
+                break
+        if not surfaced:
+            print(f"FAIL: double tap of left Command did not surface the launcher in the AX tree:\n{dump}",
+                  file=sys.stderr)
+            return 1
+
+        run_helper(helper, "esc", str(proc.pid))
+        time.sleep(0.6)
         after = run_helper(helper, "dump", str(proc.pid))
         if "Launcher" in after:
             print(f"FAIL: launcher did not dismiss on Esc:\n{after}", file=sys.stderr)
