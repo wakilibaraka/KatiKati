@@ -39,19 +39,50 @@ Updated 2026-12-29. This is the current status index for `main` and the active p
   - `live_check_side_deck.py` — **PASS** (exit 0, handle, rail, presets, page actions, Dock Weather, keyboard and vertical clearance; Storage Scan fires once on click).
   - `live_check_funnotch.py` — **PASS** (exit 0, 13 ear widgets, 60 pt ceiling, no duplicate daemons, 12 locales).
   - `live_check_smart_home.py` — **exit 0 (non-strict)**; SideDeck Home shows Google Home controls; the notch pages menu was reported missing ("not on screen").
-  - `live_check_dock_layout.py` — **FAIL** (exit 1): `windows`, `split3`, `split4`, `split5`, `centered` report `trailing/leading dead plate 6/14 pt` (plate 6 pt pad, content 14 pt pad). Dock layout files were not touched by this pass.
-  - `live_check_launcher.py` — **FAIL** (exit 1): synthetic Option+Shift+Space did not surface the Launcher in the AX tree.
-  - `live_check_tiling_presets.py` — **FAIL** (exit 1): the `ribbon` preset put one window off screen at x=1709; the other measured presets were on screen with no overlaps.
-  - `live_check_native_hidden.py` — **FAIL** (exit 1): pressing the "Status Trio" row did not remove it from the AX list; reveal returned it to (1558, 4).
-  - `live_check_chip.py --chip pop` — **FAIL** (exit 1): the click at (398,1087) did not change windows (front=TextEdit before and after).
-  - `Scripts/check_mig5_bridge.py` — **NOT RUN (hardware-blocked)**: only the built-in display is online (single 1710×1112 logical display), no external display connected.
+  - `live_check_dock_layout.py` — **PASS** (exit 0, clean desktop, 2026-12-29 triage): every mode `pads 6/6`, window matches the published strip (`windows`/`centered` plate 1424, content 1412; `split3`/`split5` 1017, content 1005; `split4` 833, content 821; see the triage section below for the fix).
+  - `live_check_launcher.py` — **PASS** (exit 0): double tap of left Command (the launcher's default trigger) opened the Launcher in the AX tree (`AXTextField:Launcher`, `AXButton:Search`); Escape posted to the app dismissed it.
+  - `live_check_tiling_presets.py` — **PASS** (exit 0): all 9 presets moved all 4 staged windows; `ribbon` shows 2 columns on screen (8 and 863) and parks 2 off-viewport columns at 1709 with the designed 1 pt peek (`StripParking.peek`, RT-2), 0 overlaps between on-screen columns.
+  - `live_check_native_hidden.py` — **PASS** (exit 0, two displays online): Leaf (1705, -1293 on the LG menu bar) moved to (-2302, -1293) (leftmost display minX - 2000), then Reveal returned it to (1705, -1293); store left empty.
+  - `live_check_chip.py --chip pop` — **PASS** (exit 0): first click at (1092, 1087) opened the Drawer popup panel (`KatiKati L3 842,933,498,168`); the 20 pt hover tooltip and Window Server windows no longer count as a fired chip.
+  - `Scripts/check_mig5_bridge.py --duration 12 --require-displays 2` — **sync gate FAIL, rest PASS with `--skip-sync`** (two displays online: Built-in Retina 1710×1112 and LG HDR 4K 2304×1296 at -302,1112): bridge copies drifted — canonical `~/Wijeti/Sources/WijetiCore/WijetiBridge.swift` (2026-12-23) has newer URL actions (`refresh`, `reload`, `lockAll`, `interactive`, `layout`) than `Vendor/WijetiBridge/WijetiBridge.swift` (2026-12-16); that Wijeti work is from a parallel session, so the vendored copy was not re-synced here. With `--skip-sync`: PASS for both peer pids, safeAreas and dockBands cover both display UUIDs (`37D8832A…` built-in, `402CE39A…` LG), 2 clearance bands, heartbeats advanced, idle soak CPU avg 1.77 % KatiKati / 1.36 % Wijeti.
 - **Not verified live (manual acceptance still open):**
   - Status Trio deep Wi-Fi / Bluetooth / Battery / Audio popovers, text + ring menu-bar instances, scroll-to-adjust volume, and the four hardware ring cards.
-  - MOD-1–MOD-5: Shelf/Drawer drag-and-drop, Settings → Dock slot reorder, left-⌘ double-tap vs. fast ⌘C/⌘V, Quick Settings ↔ Settings toggle sync.
+  - MOD-1–MOD-5: Shelf/Drawer drag-and-drop, Settings → Dock slot reorder, fast ⌘C/⌘V vs. left-⌘ double-tap, Quick Settings ↔ Settings toggle sync (left-⌘ double-tap opening the Launcher is now covered by `live_check_launcher.py`).
   - `TR-4` Screenshot OCR Translate end-to-end live flow.
   - `AUD-3` live source pill + secondary strip with two or more audio sources (model and UI are built and unit-tested; only one source was not enough to exercise it in this pass).
   - README screenshot refresh (desktop session was not clean: other apps occupy most of the display).
 - **Idle/build environment note:** `build_and_run.sh --test` re-signs and relaunches the Debug app after every run; `check_local_app_bundles.swift` therefore only exits 0 while that duplicate is quit.
+
+## Clean-desktop livecheck triage · 2026-12-29
+
+Quiet desktop (Finder + Freebuff visible; Antigravity, nuru, Pearcleaner, Google Chrome, github hidden), two displays online (Built-in Retina 1710×1112; LG HDR 4K 2304×1296 at -302,1112). The five behavior-frozen files still have 0 diff against `978c2574`.
+
+- **Commits on `main` (each ≤ 300 diff lines, one concern):**
+  - `74f9e5db` — **dock dead-plate padding (real bug).** The bar strip padded its trailing end with an extra `barTrailingClearance` (10 pt, scaled ≈ 7 pt at the 46 pt bar) for the Control Centre capsule, which now stands outside the plate; live measurement was 7 pt leading / 14 pt trailing in every bottom-bar mode. Removed the extra trailing padding and the same clearance from `modularIslandWidth`; plates now measure 6/6 pt in all five modes. `StripPlacementTests` updated.
+  - `2287e0e4` — **first click on a dock chip (real bug found by the chip re-run).** After a fresh launch the first click on any chip (pop, trash, shelf) only made the dock panel key and did nothing; the second opened the popup. `DockFocusablePanel.sendEvent` makes the panel key on a left mouse-down when it is not key and passes the same click on. Popup now opens on the first click.
+  - `2667cb95` — **strip frame dump + dock/chip harness.** `DockStripView` re-dumps the chip frames when the strip root rect changes and writes atomically; `live_check_dock_layout.py` waits for unchanged on-screen frames matching a window and for the old instance to exit between modes; `live_check_chip.py` waits for settled frames and counts only KatiKati panels ≥ 60 pt tall (or KatiKati in front) as fired.
+  - `6a6a1386` — **launcher harness.** Uses the real default trigger (double tap of left Command, `flagsChanged` keyCode 55) and posts Escape to the KatiKati process instead of the frontmost app.
+  - `1eeab7c0` — **native hidden harness.** Reads off-bar items at negative x (the hide target is -2302 on two displays, previously filtered out) and accepts a reveal back on the same menu bar row within 120 pt, printing the macOS re-slot delta.
+  - `b8e81df6` — **tiling harness.** Waits for a steady layout (1.5 s unchanged after a 5 s warm-up); treats a ≤ 4 pt edge sliver as a ribbon-parked column (x=1709 is the designed 1 pt peek of `StripParking.parked`, not an off-screen bug) and ignores overlaps with parked columns.
+- **Not a bug:** `ribbon` at x=1709 is `StripParking.peek` (1 pt sliver at the 1710 pt screen's right edge); the 9-preset run is green with 2 ribbon columns visible and 2 parked.
+- **Dual-display bridge:** see the `check_mig5_bridge.py` bullet under Automated live-check scripts (dockBands and safeAreas now cover both displays; the sync gate is red because the Wijeti canonical bridge file changed in a parallel session).
+
+### Clean-desktop triage gates (final commits above, exit 0)
+
+| Gate | Result |
+| --- | --- |
+| `git diff --check` | exit 0 |
+| `python3 Scripts/generate_settings_search.py --check` | exit 0 |
+| `python3 Scripts/check_localization.py` | exit 0 — 3131 referenced keys, catalog 3131 × 12 locales |
+| `python3 Scripts/check_debug_switches.py` | exit 0 — 106 switches |
+| `python3 Scripts/check_input_hygiene.py` | exit 0 — all rules passed |
+| `python3 Scripts/check_idle_wakeups.py` | exit 0 — 37 notch files |
+| `python3 -W error::SyntaxWarning -m py_compile Scripts/live_check_*.py` | exit 0 |
+| `Scripts/build_and_run.sh --check-signing` | exit 0 — "KatiKati Local Code Signing", running instance is this bundle |
+| `Scripts/build_and_run.sh --test` | exit 0 — **4,850 tests executed, 2 skipped, 0 failures** (log `/tmp/katikati-test.log`); re-signed and relaunched |
+| `python3 Scripts/check_availability_warnings.py /tmp/katikati-test.log` | exit 0 — no availability warnings |
+| `Scripts/live_check_*.py` (5 scripts above) | all exit 0 on the re-signed build |
+| `graphify update .` | local ignored `graphify-out/` refreshed; not committed |
 
 ## Completed tracks
 
