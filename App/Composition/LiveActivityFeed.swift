@@ -499,6 +499,9 @@ final class AudioSessionsCoordinator: ObservableObject {
 
     func cyclePrimary() { registry.cyclePrimary() }
 
+    /// AUD-3: the strip's name button makes that stream the card's primary directly.
+    func pin(_ id: String) { registry.pin(id) }
+
     var soloedID: String? {
         guard soloSnapshot != nil else { return nil }
         return registry.sessions.first(where: { !$0.isMuted })?.id

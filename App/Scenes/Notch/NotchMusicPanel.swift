@@ -24,8 +24,8 @@ struct NotchMusicPanel: View {
     @AppStorage(NotchSkipStep.defaultsKey) private var skipStepRaw = NotchSkipStep.defaultValue.rawValue
     @AppStorage(PlayerPresentation.defaultsKey) private var playerVariantRaw = PlayerVariant.standard.rawValue
     @ObservedObject private var queueFetcher = MusicQueueFetcher.shared
-    /// AUD-2: discovery lives while the card is on screen and stops with it. It draws nothing yet;
-    /// AUD-3 adds the pill and the secondary strip.
+    /// AUD-2/AUD-3: discovery lives while the card is on screen and stops with it; AUD-3 draws the
+    /// source pill and secondary strip from the same registry, with no timer of its own.
     @ObservedObject private var audioSessions = AudioSessionsCoordinator.shared
     var isIdle = false
     var compact = false
@@ -49,6 +49,7 @@ struct NotchMusicPanel: View {
         let state = feed.nowPlayingState
         // A player we may not read says so, instead of the card claiming nothing is playing (Phase 45).
         let unreadable = isIdle ? feed.playerAccess.unreadableMessage : nil
+        let audioMix = AudioMixerPresentation(registry: audioSessions.registry, soloID: audioSessions.soloedID)
         HStack(alignment: .top, spacing: 12) {
             VStack(spacing: 4) {
                 art(isIdle ? nil : state.artworkData, isPlaying: !isIdle && state.isPlaying)
@@ -132,8 +133,17 @@ struct NotchMusicPanel: View {
                         MusicEqualizerBars(isActive: state.isPlaying && !reduceMotion, tint: accent(state))
                             .frame(width: 22, height: 18)
                     }
+                    if let pill = audioMix.pill {
+                        AudioSourcePill(pill: pill) { audioSessions.cyclePrimary() }
+                    }
                     Spacer(minLength: 0)
                     progress(state)
+                    if !compact, !audioMix.rows.isEmpty {
+                        SecondaryAudioStrip(rows: audioMix.rows, overflowCount: audioMix.overflowCount,
+                                            onPin: { audioSessions.pin($0) },
+                                            onMute: { audioSessions.toggleMute($0) },
+                                            onVolume: { audioSessions.setVolume($1, for: $0) })
+                    }
                     transport(state)
                 }
             }
@@ -143,8 +153,7 @@ struct NotchMusicPanel: View {
         .foregroundStyle(.white)
         .onAppear {
             refreshQueueIfNeeded(state)
-            // AUD-2: discovery runs only while this card is on screen. It draws nothing yet; AUD-3
-            // adds the source pill and the secondary strip.
+            // AUD-2/AUD-3: discovery runs only while this card is on screen and stops with it.
             audioSessions.acquire()
         }
         .onDisappear { audioSessions.release() }
@@ -404,6 +413,97 @@ struct NotchMusicPanel: View {
         .accessibilityLabel(Text(verbatim: isPrimary ? (isPlaying ? String(localized: "Pause") : String(localized: "Play")) : control.title(step: step)))
     }
 
+}
+
+/// AUD-3: a small capsule naming the app that owns the card and how many apps are making sound.
+/// Pressing it switches the card to the next stream in the registry's own order.
+private struct AudioSourcePill: View {
+    let pill: AudioMixerPresentation.Pill
+    let onSwitch: () -> Void
+
+    var body: some View {
+        Button(action: onSwitch) {
+            HStack(spacing: 4) {
+                Image(systemName: "waveform")
+                    .font(.system(size: 8.5, weight: .bold))
+                Text(verbatim: pill.sourceName)
+                    .font(.system(size: 9, weight: .semibold, design: .rounded))
+                    .lineLimit(1)
+                Text(verbatim: "· \(pill.streamCount)")
+                    .font(.system(size: 9, weight: .semibold, design: .rounded).monospacedDigit())
+                    .foregroundStyle(.white.opacity(0.7))
+            }
+            .foregroundStyle(.white)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(Color.white.opacity(0.14)))
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.10), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .help(Text("Switch Audio Source"))
+        .accessibilityLabel(Text(verbatim: "\(String(localized: "Switch Audio Source")): \(pill.sourceName)"))
+        .accessibilityValue(Text(verbatim: "\(pill.streamCount)"))
+    }
+}
+
+/// AUD-3: one compact row per secondary stream — app, what it is playing, level and mute. Pressing
+/// the name makes that stream the card's primary. Drawn only while the music card is on screen.
+private struct SecondaryAudioStrip: View {
+    let rows: [AudioMixerPresentation.Row]
+    let overflowCount: Int
+    let onPin: (String) -> Void
+    let onMute: (String) -> Void
+    let onVolume: (String, Double) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ForEach(rows) { row in
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(row.isPlaying ? Color.green : Color.white.opacity(0.35))
+                        .frame(width: 5, height: 5)
+                    Button { onPin(row.id) } label: {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(verbatim: row.appName)
+                                .font(.system(size: 9.5, weight: .semibold, design: .rounded))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                            if row.title != row.appName {
+                                Text(verbatim: row.title)
+                                    .font(.system(size: 8.5))
+                                    .foregroundStyle(.white.opacity(0.55))
+                                    .lineLimit(1)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .help(Text("Switch Audio Source"))
+                    .accessibilityLabel(Text(verbatim: row.appName))
+                    Spacer(minLength: 0)
+                    Slider(value: Binding(get: { row.volume }, set: { onVolume(row.id, $0) }), in: 0...1)
+                        .controlSize(.mini)
+                        .frame(width: 56)
+                        .accessibilityLabel(Text("Volume"))
+                    Button { onMute(row.id) } label: {
+                        Image(systemName: row.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                            .font(.system(size: 9, weight: .semibold))
+                            .foregroundStyle(row.isMuted ? Color.orange : Color.white.opacity(0.7))
+                            .frame(width: 16, height: 16)
+                    }
+                    .buttonStyle(.plain)
+                    .help(Text(verbatim: row.isMuted ? String(localized: "Muted") : String(localized: "Mute Audio")))
+                    .accessibilityLabel(Text(verbatim: row.isMuted ? String(localized: "Muted") : String(localized: "Mute Audio")))
+                }
+            }
+            if overflowCount > 0 {
+                Text(verbatim: "+\(overflowCount)")
+                    .font(.system(size: 8.5, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.5))
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Audio Sources"))
+    }
 }
 
 /// Dedicated full-width Music page (split from Calendar): full-width player card with optional
