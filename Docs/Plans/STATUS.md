@@ -73,7 +73,7 @@ Updated 2026-12-29. This is the current status index for `main` and the active p
 - **`SH-6`:** on hold pending owner scope choice; baseline `SmartHomeConnectionWatch` edge detector, preference and tests exist; offline-notification UI not shipped.
 - **Wishlist:** `CONSOLIDATION_WISHLIST_PLAN.md` remaining Tier 1–2 items and all Tier 3–4 items are unstarted and owner-gated. `MODULAR_NOTCH_PRESETS_PLAN.md` has 15 open future/hardware acceptance items.
 - **Owner/release:** notarization, real Sparkle public key, release build matrix, README screenshots refresh, and the `PRODUCTION_READINESS_2026-11-11.md` release checklist.
-- **`graphify-out/`:** stays gitignored/local; the local graph is a full 40,216-node rebuild. Decide separately whether to track a large graph again.
+- **`graphify-out/`:** stays gitignored/local; the local graph is a full 40,239-node rebuild. Decide separately whether to track a large graph again.
 
 ## Updated documentation in this pass
 
