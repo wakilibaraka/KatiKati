@@ -28,7 +28,7 @@ Updated 2026-12-29. This is the current status index for `main` and the active p
 | `DownloadManagerTests` isolated ×3 | exit 0 each — 27 tests, 2 skipped, 0 failures |
 | `python3 Scripts/check_availability_warnings.py /tmp/katikati-test.log` | exit 0 — no availability warnings |
 | Built `.app` `LICENSE` / `NOTICE` | byte-identical to root files |
-| `graphify update .` | local ignored `graphify-out/graph.json` (40,216 nodes) refreshed; not committed |
+| `graphify update .` | local ignored `graphify-out/graph.json` (40,239 nodes) refreshed; not committed |
 
 ### Livecheck (signed build via `Scripts/build_and_run.sh run`, pid 8557)
 
