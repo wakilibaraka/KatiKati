@@ -2,7 +2,18 @@
 
 Audit baseline: `main` at `2cb963288210681f5f02f6a4b097ba951f3668db`. After fetching, `origin/main` matched and all local and fetched branch tips were already ancestors of `main`. No rebase was needed. This baseline includes the Translation dock widget, Screenshot OCR Translate handoff, and dock idle-wakeup fix. The attached sketch informed the layout. The written request supplies the utility list and the distinction between the strip and its Control Center entry point.
 
-## Final status · 2026-12-28
+## Final status · 2026-12-29
+
+### Signed livecheck · 2026-12-29 (`main` `f9e0d404`)
+
+- Signed build: `Scripts/build_and_run.sh run` rebuilt and signed the app; `--check-signing` exits 0.
+- Dock order: stored `com.katikati.dock.slotLayout.v1` matches the default preset Weather → Shelf → Apps → Drawer → Live Music → Screenshots, Clipboard, Dictionary, Translate, Terminal, Downloads, Trash (grouped utilities, Translate visible in the dock). Launcher, Background Apps, Clock Calendar and AI Tracking are hidden.
+- Control Center: the Dock chip opened the panel on the primary display; the independent Quick Settings grid rendered 18 buttons including Dock Auto-hide, Dark Mode, Keep Awake, Hide Desktop, Hidden Files, Path Bar and Mute Mic; network rates updated live.
+- Not completed live because the computer connection dropped during accessibility clicks: Shelf/Drawer drag-and-drop, Settings reorder, left-⌘ double-tap versus fast ⌘C/⌘V, and two-way sync between Settings and the `Dock · …` toggles. Manual follow-up remains.
+- Idle CPU: 1.58% average over 10 × 1 s samples after 15 s with audio paused and panels closed.
+- Runtime input hygiene: first probe passed (exit 0, min tap latency 97 µs); after relaunch two probes reported one tap-latency concern (min 4.27 s) — recheck.
+
+## Consolidated status · 2026-12-28
 
 All five MOD tracks are complete on `main` (the original slice budgets and review boundary are preserved below as history).
 

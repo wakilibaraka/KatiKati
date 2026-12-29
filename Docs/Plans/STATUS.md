@@ -1,6 +1,18 @@
 # KatiKati repository status and device handoff
 
-Updated 2026-12-28. This is the current status index for `main` and the active plans in `Docs/Plans/`.
+Updated 2026-12-29. This is the current status index for `main` and the active plans in `Docs/Plans/`.
+
+## Local livecheck · 2026-12-29
+
+- `main` = `origin/main` = `f9e0d4042e3c6128f13dfefead2151a2a798970d`; clean tree, no stashes, one worktree, no merged local feature branches.
+- Signed build: `Scripts/build_and_run.sh run` succeeded; `--check-signing` exit 0 (adhoc signature restored by re-signing).
+- **Status Trio (PR #20):** the primary ring menu bar icon (`Battery 100%` in accessibility, charging bolt, indicator dots) and the Dock Wi-Fi chip rendered. The Dock chip opened the Control Center/Quick Settings panel; network rates updated live (`8.8 MB/s / 63 KB/s` → `27 KB/s / 21 KB/s`). The stored instance list has one ring instance (`kk.ring.katiTrio`); no text instance was configured. Deep Wi-Fi/Bluetooth/Battery/Audio popovers and scroll-to-adjust volume were not completed because the computer connection dropped during accessibility clicks.
+- **MOD-1–MOD-5:** stored Dock slot order matches the default preset Weather → Shelf → Apps → Drawer → Live Music → Screenshots, Clipboard, Dictionary, Translate, Terminal, Downloads, Trash; Translate was visible in the dock. The independent Quick Settings grid rendered 18 buttons (including Dock Auto-hide, Dark Mode, Keep Awake, Hide Desktop, Hidden Files, Path Bar, Mute Mic). Shelf/Drawer drag-and-drop, Settings reorder, left-⌘ double-tap versus fast ⌘C/⌘V, and Settings↔`Dock · …` sync were not completed live.
+- **TR-1–TR-3:** complete on `main`; this pass observed the Translate Dock utility in the default Dock layout. The translation flow was not re-run.
+- **Idle CPU:** 1.58% average over 10 × 1 s samples after a 15 s wait, audio paused and panels closed.
+- **Runtime input hygiene:** first probe passed (exit 0, min tap latency 97 µs); after relaunch two probes reported one tap-latency concern (min 4.27 s) — needs recheck. Static input-hygiene checker passes.
+- **`DownloadManagerTests`:** isolated run on `main` had 26 tests, 2 skipped, 6 failures across 4 tests — the serial flake reproduces.
+- **Backlog unchanged:** `TR-4` manual acceptance only; `AUD-3` not started; `SH-6` on hold; ST-1–ST-6 implementation in place with manual deep-popover/scroll checks open; no `graphify-out/` baseline so Graphify was not run.
 
 ## Final consolidated state
 
@@ -18,7 +30,7 @@ Updated 2026-12-28. This is the current status index for `main` and the active p
 - `python3 Scripts/check_input_hygiene.py`
 - `python3 Scripts/check_idle_wakeups.py`
 - `Scripts/build_and_run.sh --check-signing`
-- `Scripts/build_and_run.sh --test` (full XCTest suite: **4,803 tests executed, 2 skipped, 0 failures**)
+- `Scripts/build_and_run.sh --test` (handoff run: **4,803 tests executed, 2 skipped, 0 failures**; note: isolated `DownloadManagerTests` on 2026-12-29 reproduced 6 failures across 4 tests — serial flake)
 - `python3 Scripts/check_availability_warnings.py /tmp/katikati-test.log`
 
 ## Completed tracks

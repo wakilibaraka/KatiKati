@@ -1,8 +1,8 @@
 # Status Trio Port Plan (ST-0 audit → ST-1…ST-6)
 
-Status: **ST-0 through ST-6 implementation is in place. The app builds; focused Status Trio tests and localization/search-index checks pass. The full suite still has five failures across three `DownloadManagerTests` (four isolated torrent tests passed when rerun; two tests skipped). Manual visual livecheck is unavailable because Computer Use denied access. Graphify was not run because this checkout has no existing `graphify-out/` baseline.**
+Status: **ST-0 through ST-6 implementation is in place. Signed livecheck on 2026-12-29 at `f9e0d4042e3c6128f13dfefead2151a2a798970d` verified the Status Trio ring menu bar icon (`Battery 100%` in accessibility, charging bolt and indicator dots), the Dock Wi-Fi chip, the Control Center/Quick Settings panel opened from that chip, and live network-rate updates (`8.8 MB/s / 63 KB/s` → `27 KB/s / 21 KB/s`). The stored instance list contains one ring instance (`primary`, preset `kk.ring.katiTrio`); no text instance was configured. Deep Wi-Fi/Bluetooth/Battery/Audio popovers and scroll-to-adjust volume were not completed because the computer connection dropped during accessibility clicks. Idle CPU averaged 1.58% over 10 × 1 s samples after 15 s with audio paused and panels closed. `DownloadManagerTests` reproduced in isolation: 26 tests, 2 skipped, 6 failures across 4 tests. Graphify was not run because this checkout has no `graphify-out/` baseline.**
 
-Baseline: `origin/main` = `b50e61f152ff4ab03b1e877fd0d2ecee56711b86`; the root `main` checkout was not modified.
+Baseline: `origin/main` = `f9e0d4042e3c6128f13dfefead2151a2a798970d`; root `main` synced and clean on 2026-12-29.
 
 Source studied: <https://github.com/lingyired/status-trio> (Apache-2.0, Copyright 2026 lingyired). KatiKati stays GPL-3.0; only logic and visual design are re-expressed in KatiKati's own types. Upstream assets, icons, screenshots, sound files, JSON preset files, and localisation strings are not copied.
 

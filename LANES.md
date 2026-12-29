@@ -39,7 +39,7 @@ hot-file touches. The integrator registers all pending tabs in **one slice per r
 ## Claims
 One line per active slice: `lane | slice | agent | branch | files | hot-file touches | since`
 
-_(OpenTaskbar A and B landed 2026-11-17 and the `2026-11-22` `PHN` / `NP-*` / `MC-12` lanes have all landed and their `build/mc12` worktree is retired. **Updated 2026-12-28:** repository consolidation verified all local and remote branches are merged into `main`; `git worktree list` in `/Users/baraka/Desktop/KatiKati` shows a single active worktree on `main` with no stashes or open PRs. Re-claim before starting concurrent work: `Localizable.xcstrings`, `DockWidgetLogicTests.swift`, `SettingsLayoutPane+Widgets.swift` and `DockStripView*` are the hot files.)_
+_(OpenTaskbar A and B landed 2026-11-17 and the `2026-11-22` `PHN` / `NP-*` / `MC-12` lanes have all landed and their `build/mc12` worktree is retired. **Updated 2026-12-29:** livecheck on `main` `f9e0d404` left one clean worktree, no stashes, no open local branches and the signed build running. Re-claim before starting concurrent work: `Localizable.xcstrings`, `DockWidgetLogicTests.swift`, `SettingsLayoutPane+Widgets.swift` and `DockStripView*` are the hot files.)_
 
 ## Unknown
 Which lanes Freebuff or another agent is using is not known until they add a line here.
