@@ -1276,6 +1276,99 @@ final class AudioArbitrationTests: XCTestCase {
     }
 }
 
+/// AUD-3: the source pill and secondary strip are a pure view of the registry, so what fits and
+/// what each row shows is stated here instead of in the notch card.
+final class AudioMixerPresentationTests: XCTestCase {
+    private let now = Date(timeIntervalSinceReferenceDate: 900_000_000)
+
+    private func media(_ id: String, _ name: String, playing: Bool = true, age: TimeInterval = 0,
+                       pinned: Bool = false, title: String? = nil) -> AudioSession {
+        AudioSession(id: id, bundleID: id, appName: name, kind: .mediaPlayer,
+                     title: title, isPlaying: playing, isPinnedPrimary: pinned,
+                     lastActive: now.addingTimeInterval(-age))
+    }
+
+    private func audioOnly(_ id: String, _ name: String) -> AudioSession {
+        AudioSession(id: id, bundleID: id, appName: name, kind: .audioOnly,
+                     lastActive: now)
+    }
+
+    func testOneStreamDrawsNothingNew() {
+        let presentation = AudioMixerPresentation(registry: AudioSessionRegistry(sessions: [media("a", "Music")]))
+        XCTAssertFalse(presentation.isShown)
+        XCTAssertNil(presentation.pill)
+        XCTAssertTrue(presentation.rows.isEmpty)
+        XCTAssertEqual(presentation.overflowCount, 0)
+    }
+
+    func testTwoStreamsDrawAPillNamingThePrimaryAndOneRowForTheOther() {
+        let registry = AudioSessionRegistry(sessions: [
+            media("com.apple.Music", "Music", age: 5, title: "Love Theory"),
+            media("com.apple.Safari", "Safari", age: 0, title: "Walkthrough"),
+        ])
+        let presentation = AudioMixerPresentation(registry: registry)
+        XCTAssertTrue(presentation.isShown)
+        XCTAssertEqual(presentation.pill?.sourceName, "Safari")
+        XCTAssertEqual(presentation.pill?.streamCount, 2)
+        XCTAssertEqual(presentation.rows.map(\.appName), ["Music"])
+        XCTAssertEqual(presentation.rows.first?.title, "Love Theory")
+        XCTAssertEqual(presentation.overflowCount, 0)
+    }
+
+    func testPinnedPrimaryOwnsThePillAndTheOthersBecomeRows() {
+        let registry = AudioSessionRegistry(sessions: [
+            media("a", "Alpha", age: 0, title: "A"),
+            media("b", "Beta", age: 5, pinned: true, title: "B"),
+        ])
+        let presentation = AudioMixerPresentation(registry: registry)
+        XCTAssertEqual(presentation.pill?.sourceName, "Beta")
+        XCTAssertEqual(presentation.rows.map(\.id), ["a"])
+        XCTAssertTrue(presentation.rows[0].isPlaying)
+    }
+
+    func testRowsAreCappedAndTheRestIsCounted() {
+        let registry = AudioSessionRegistry(sessions: [
+            media("a", "Alpha", age: 0),
+            audioOnly("b", "Beta"),
+            audioOnly("c", "Gamma"),
+            audioOnly("d", "Delta"),
+            audioOnly("e", "Epsilon"),
+        ])
+        let presentation = AudioMixerPresentation(registry: registry, maxRows: 2)
+        XCTAssertEqual(presentation.rows.count, 2)
+        XCTAssertEqual(presentation.overflowCount, 2, "four other streams, two fit")
+        let none = AudioMixerPresentation(registry: registry, maxRows: 0)
+        XCTAssertTrue(none.rows.isEmpty)
+        XCTAssertEqual(none.overflowCount, 4)
+    }
+
+    func testRowCarriesMuteVolumeAndSoloState() {
+        var registry = AudioSessionRegistry(sessions: [
+            media("a", "Music", age: 0),
+            audioOnly("b", "Zoom"),
+        ])
+        registry.setVolume(0.4, for: "b")
+        registry.setMuted(true, for: "b")
+        let presentation = AudioMixerPresentation(registry: registry, soloID: "b")
+        let row = presentation.rows.first { $0.id == "b" }
+        XCTAssertEqual(row?.volume ?? 0, 0.4, accuracy: 0.001)
+        XCTAssertEqual(row?.isMuted, true)
+        XCTAssertTrue(row?.isSoloed ?? false)
+        XCTAssertEqual(row?.title, "Zoom", "an audio-only stream shows its app name")
+    }
+
+    func testSwitchingThePrimaryMovesTheOldOneIntoTheStrip() {
+        var registry = AudioSessionRegistry(sessions: [
+            media("a", "Alpha", age: 0),
+            media("b", "Beta", age: 5),
+        ])
+        registry.cyclePrimary()
+        let presentation = AudioMixerPresentation(registry: registry)
+        XCTAssertEqual(presentation.pill?.sourceName, "Beta")
+        XCTAssertEqual(presentation.rows.map(\.appName), ["Alpha"])
+    }
+}
+
 /// AUD-2: the decisions reach the engine's per-process routes, not just the registry.
 @MainActor
 final class AudioEngineWiringTests: XCTestCase {

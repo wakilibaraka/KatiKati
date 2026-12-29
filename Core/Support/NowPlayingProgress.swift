@@ -1818,6 +1818,56 @@ enum AudioSessionMerge {
     }
 }
 
+// MARK: - AUD-3: the source pill and the secondary audio strip
+
+/// What the music card draws when more than one app is making sound. The registry owns ranking,
+/// pins and arbitration; this owns only the presentation: the source pill that names the stream
+/// that owns the card, the secondary rows (capped), and how many rows did not fit. Pure value type.
+struct AudioMixerPresentation: Equatable, Sendable {
+    static let defaultMaxRows = 3
+
+    struct Pill: Equatable, Sendable {
+        let sourceName: String
+        let streamCount: Int
+    }
+
+    struct Row: Identifiable, Equatable, Sendable {
+        let id: String
+        let appName: String
+        let title: String
+        let isPlaying: Bool
+        let isMuted: Bool
+        let volume: Double
+        let isPinned: Bool
+        let isSoloed: Bool
+    }
+
+    let pill: Pill?
+    let rows: [Row]
+    let overflowCount: Int
+
+    var isShown: Bool { pill != nil }
+
+    init(registry: AudioSessionRegistry, soloID: String? = nil, maxRows: Int = defaultMaxRows) {
+        guard registry.showsSwitcher, let primary = registry.primary else {
+            pill = nil
+            rows = []
+            overflowCount = 0
+            return
+        }
+        pill = Pill(sourceName: primary.appName, streamCount: registry.sessions.count)
+
+        let secondaries = registry.secondaries
+        let shown = Array(secondaries.prefix(max(0, maxRows)))
+        rows = shown.map { session in
+            Row(id: session.id, appName: session.appName, title: session.displayTitle,
+                isPlaying: session.isPlaying, isMuted: session.isMuted, volume: Double(session.volume),
+                isPinned: session.isPinnedPrimary, isSoloed: soloID == session.id)
+        }
+        overflowCount = max(0, secondaries.count - shown.count)
+    }
+}
+
 enum MusicTimecode {
     static func elapsed(_ seconds: TimeInterval) -> String {
         let total = Int(max(0, seconds).rounded(.down))
