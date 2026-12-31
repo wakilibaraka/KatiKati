@@ -25,6 +25,30 @@ enum LiveEventUrgency: Int, Comparable, Sendable {
     case attention = 3
 
     static func < (lhs: LiveEventUrgency, rhs: LiveEventUrgency) -> Bool { lhs.rawValue < rhs.rawValue }
+
+    /// The presentation style for this urgency: quiet pill/ear, short inline peek, interactive HUD,
+    /// or actionable banner card.
+    var presentationTier: LiveEventPresentationTier {
+        switch self {
+        case .quiet: return .pill
+        case .routine: return .peek
+        case .adjustment: return .hud
+        case .attention: return .banner
+        }
+    }
+
+    /// Toasts and pills never steal keyboard focus, even at attention level (8.2).
+    var stealsFocus: Bool { false }
+}
+
+/// Presentation style for an event, from least to most intrusive (8.2).
+enum LiveEventPresentationTier: Int, Comparable, Sendable {
+    case pill = 0
+    case peek = 1
+    case hud = 2
+    case banner = 3
+
+    static func < (lhs: LiveEventPresentationTier, rhs: LiveEventPresentationTier) -> Bool { lhs.rawValue < rhs.rawValue }
 }
 
 /// A live event worth surfacing on the island. Data only: the UI maps each kind to a localized string

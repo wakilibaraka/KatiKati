@@ -29,7 +29,7 @@ The 15 open checkboxes (line references: `0.1` hardware compare, `2.6`, `4.4`, `
 ### Progress receipts · 2026-12-31
 
 - **10.3 (partial):** `SettingsBackupTests` and `SettingsBackupCompatibilityTests` pass (26 tests, 0 failures). Round trip, newer format, unknown category and value type, unknown preset ID fallback, and merge-keeps-local are all covered. Release note added to `CHANGELOG.md`. Hardware captures, transitional-view removal and CI remain open.
-- **8.2 (partial):** `LiveEventUrgency` + `LiveEvent.urgency` + test (2026-12-31). 22 tests pass.
+- **8.2 (partial):** `LiveEventUrgency` + `LiveEvent.urgency` + `LiveEventPresentationTier` + `stealsFocus` policy + tests (2026-12-31). 24 tests pass. Presentation policy still open.
 - **8.3 (partial):** `LiveEvent.Redaction` + test (2026-12-31). 23 tests pass.
 - **9.2:** SpaceSwitchPlanTests + FullscreenClassificationTests pass (28 tests, 0 failures).
 - **0.1 (partial):** measured 2026-12-31 on the signed build. Built-in display notch overlay: 340x38 at (685, 0). LG HDR 4K notch overlay: 640x30 at (530, -1296). A real notched Mac is still not available; that part stays pending.

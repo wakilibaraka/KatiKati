@@ -205,4 +205,15 @@ final class LiveEventDetectorTests: XCTestCase {
         XCTAssertEqual(LiveEvent.Redaction.path("/Users/me/private/file.txt", locked: true), "file.txt")
         XCTAssertEqual(LiveEvent.Redaction.path("/Users/me/private/file.txt", locked: false), "/Users/me/private/file.txt")
     }
+
+    func testPresentationTierFollowsUrgencyAndNeverStealsFocus() {
+        XCTAssertEqual(LiveEvent.clipboardCopied(preview: "x").urgency.presentationTier, .pill)
+        XCTAssertEqual(LiveEvent.trackChanged(title: nil, artist: nil).urgency.presentationTier, .peek)
+        XCTAssertEqual(LiveEvent.notice(.capsLockOn, detail: nil).urgency.presentationTier, .hud)
+        XCTAssertEqual(LiveEvent.timerFinished(total: 1).urgency.presentationTier, .banner)
+        for urgency in [LiveEventUrgency.quiet, .routine, .adjustment, .attention] {
+            XCTAssertFalse(urgency.stealsFocus)
+        }
+        XCTAssertTrue(LiveEventUrgency.quiet.presentationTier < LiveEventUrgency.attention.presentationTier)
+    }
 }
