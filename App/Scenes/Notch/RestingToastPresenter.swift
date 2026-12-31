@@ -17,12 +17,14 @@ final class RestingToastPresenter {
     private var timer = RestingToastTimer(duration: 0)
     private var dismissWork: DispatchWorkItem?
     private var actionHandler: (() -> Void)?
+    private var lockObserversInstalled = false
 
     /// Present (or replace) the single toast. `notchFrame` is the AppKit frame of the resting notch
     /// capsule; nil anchors under the top-centre resting notch of the active screen.
     func show(_ content: RestingToastContent, below notchFrame: CGRect? = nil,
               displayID: CGDirectDisplayID? = nil, duration: TimeInterval,
               action: (() -> Void)? = nil) {
+        installLockObservers()
         guard let screen = resolveScreen(displayID: displayID, notchFrame: notchFrame) else { return }
         let layout = RestingToastLayout.layout(
             title: content.title,
@@ -107,6 +109,18 @@ final class RestingToastPresenter {
         }
         dismissWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+    }
+
+    private func installLockObservers() {
+        guard !lockObserversInstalled else { return }
+        lockObserversInstalled = true
+        let center = NSWorkspace.shared.notificationCenter
+        center.addObserver(forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.hide(animated: false)
+        }
+        center.addObserver(forName: NSWorkspace.sessionDidResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.hide(animated: false)
+        }
     }
 
     private func makePanel() -> NSPanel {
