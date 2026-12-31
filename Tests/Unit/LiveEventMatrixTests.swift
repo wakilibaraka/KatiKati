@@ -37,6 +37,7 @@ final class LiveEventMatrixTests: XCTestCase {
         XCTAssertTrue(gaps.contains("volume and brightness"))
         XCTAssertTrue(gaps.contains("reply"))
         XCTAssertTrue(gaps.contains("action lifetime"))
+        XCTAssertTrue(gaps.contains("hud-only"))
     }
 
     func testBannerFallbackNeedsAnOptInAndAnEmptySurfaceSet() {

@@ -55,6 +55,7 @@ enum LiveEventMatrix {
         "mirrored notification reply capability: no adapter exposes a reply affordance, so there is no event to drive (8.3)",
         "action lifetime: live toasts have no acknowledge/expire API; only the cooldown and the poster's own fade",
         "accessibility announcement and pointer pass-through: asserted once for the toast panel, not per event kind",
+        "HUD-only external placement: there is no HUD surface in the routing model, so it cannot be driven by this matrix; needs an external display and input to verify (8.4)",
     ]
 
     static let cases: [LiveMatrixCase] = [
