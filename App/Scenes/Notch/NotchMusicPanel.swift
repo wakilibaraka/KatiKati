@@ -652,7 +652,9 @@ private struct LyricWindow: View {
                     .lineLimit(1)
             }
         }
+        .frame(width: CGFloat(style.width))
         .opacity(style.opacity)
+        .allowsHitTesting(!style.clickThrough)
     }
 }
 
@@ -749,7 +751,9 @@ struct ExpandedLyricsPage: View {
             ExpandedLyricList(state: state, presentation: presentation, surface: surface)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+        .frame(width: CGFloat(LyricSurfaceStyle.load().width))
         .opacity(LyricSurfaceStyle.load().opacity)
+        .allowsHitTesting(!LyricSurfaceStyle.load().clickThrough)
         .padding(NotchDesignSpec.cardPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .notchCard()

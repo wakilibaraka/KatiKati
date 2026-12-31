@@ -950,6 +950,8 @@ struct NotchHelpersSettingsBlock: View {
     @AppStorage(CameraMirrorService.enabledKey) private var cameraMirrorPage = true
     @AppStorage(NotchEdgeStyle.sharpKey) private var sharpEdges = false
     @AppStorage(LyricsTrack.enabledKey) private var syncedLyrics = false
+    @AppStorage(LyricSurfaceStyle.StorageKey.width) private var lyricSurfaceWidth = 360.0
+    @AppStorage(LyricSurfaceStyle.StorageKey.clickThrough) private var lyricSurfaceClickThrough = false
 
     var body: some View {
         SettingsCard(Text("Daily Helpers")) {
@@ -1018,6 +1020,17 @@ struct NotchHelpersSettingsBlock: View {
                 isOn: $syncedLyrics,
                 info: String(localized: "Looks up synced lyrics from lrclib.net by sending the current song title and artist when the music notch card is open.")
             )
+            SettingsDivider()
+            SettingsSliderRow(
+                Text("Lyric Width"),
+                value: lyricSurfaceWidth,
+                range: LyricSurfaceStyle.widthRange,
+                step: 10,
+                valueText: "\(Int(lyricSurfaceWidth)) pt",
+                set: { lyricSurfaceWidth = $0 }
+            )
+            SettingsDivider()
+            SettingsToggleRow(Text("Lyric Click-Through"), isOn: $lyricSurfaceClickThrough)
         }
     }
 
