@@ -638,18 +638,21 @@ private struct LyricWindow: View {
     var activeFont: CGFloat = 10.5
 
     var body: some View {
+        let style = LyricSurfaceStyle.load()
+        let scale = CGFloat(style.fontSize / 13.0)
         let window = presentation.window(in: lines, at: elapsed, size: size)
         let active = presentation.activeLine(in: lines, at: elapsed)?.text
         VStack(alignment: .leading, spacing: 1) {
             ForEach(Array(window.enumerated()), id: \.offset) { _, line in
                 let isActive = line.text == active
                 Text(verbatim: line.text)
-                    .font(.system(size: isActive ? activeFont : font,
+                    .font(.system(size: (isActive ? activeFont : font) * scale,
                                   weight: isActive ? .semibold : .regular, design: .rounded))
                     .foregroundStyle(isActive ? Color.primary.opacity(surface.primaryInkOpacity) : Color.primary.opacity(surface.tertiaryInkOpacity))
                     .lineLimit(1)
             }
         }
+        .opacity(style.opacity)
     }
 }
 
@@ -746,6 +749,7 @@ struct ExpandedLyricsPage: View {
             ExpandedLyricList(state: state, presentation: presentation, surface: surface)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
+        .opacity(LyricSurfaceStyle.load().opacity)
         .padding(NotchDesignSpec.cardPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .notchCard()

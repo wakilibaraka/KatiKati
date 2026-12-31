@@ -579,3 +579,57 @@ enum NotchGeometryCalculator {
         }
     }
 }
+import Foundation
+
+/// Editable surface style for Phase 7.2 lyric views (5.3). Theme is the notch surface preset
+/// name (or "default" to inherit the plate); width/opacity/font are clamped to safe ranges;
+/// clickThrough makes the lyric window ignore pointer events.
+struct LyricSurfaceStyle: Equatable, Codable, Sendable {
+    static let widthRange: ClosedRange<Double> = 200...600
+    static let opacityRange: ClosedRange<Double> = 0.2...1.0
+    static let fontSizeRange: ClosedRange<Double> = 8...24
+    static let defaultStyle = LyricSurfaceStyle(
+        theme: "default", width: 360, opacity: 1.0, fontSize: 13, clickThrough: false
+    )
+
+    var theme: String
+    var width: Double
+    var opacity: Double
+    var fontSize: Double
+    var clickThrough: Bool
+
+    init(theme: String = "default", width: Double = 360, opacity: Double = 1.0,
+         fontSize: Double = 13, clickThrough: Bool = false) {
+        self.theme = theme
+        self.width = min(max(width, Self.widthRange.lowerBound), Self.widthRange.upperBound)
+        self.opacity = min(max(opacity, Self.opacityRange.lowerBound), Self.opacityRange.upperBound)
+        self.fontSize = min(max(fontSize, Self.fontSizeRange.lowerBound), Self.fontSizeRange.upperBound)
+        self.clickThrough = clickThrough
+    }
+
+    enum StorageKey {
+        static let theme = "com.katikati.lyrics.surface.theme"
+        static let width = "com.katikati.lyrics.surface.width"
+        static let opacity = "com.katikati.lyrics.surface.opacity"
+        static let fontSize = "com.katikati.lyrics.surface.fontSize"
+        static let clickThrough = "com.katikati.lyrics.surface.clickThrough"
+    }
+
+    static func load(from defaults: UserDefaults = .standard) -> LyricSurfaceStyle {
+        LyricSurfaceStyle(
+            theme: defaults.string(forKey: StorageKey.theme) ?? "default",
+            width: defaults.object(forKey: StorageKey.width) as? Double ?? 360,
+            opacity: defaults.object(forKey: StorageKey.opacity) as? Double ?? 1.0,
+            fontSize: defaults.object(forKey: StorageKey.fontSize) as? Double ?? 13,
+            clickThrough: defaults.bool(forKey: StorageKey.clickThrough)
+        )
+    }
+
+    func save(to defaults: UserDefaults = .standard) {
+        defaults.set(theme, forKey: StorageKey.theme)
+        defaults.set(width, forKey: StorageKey.width)
+        defaults.set(opacity, forKey: StorageKey.opacity)
+        defaults.set(fontSize, forKey: StorageKey.fontSize)
+        defaults.set(clickThrough, forKey: StorageKey.clickThrough)
+    }
+}

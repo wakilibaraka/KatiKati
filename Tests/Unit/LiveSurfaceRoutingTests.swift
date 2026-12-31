@@ -264,4 +264,16 @@ final class LiveSurfaceRoutingTests: XCTestCase {
         // Default lyric ink matches the dark plate's SideDeckGraphite value.
         XCTAssertEqual(oled.primaryInkOpacity, SideDeckGraphite.ink, accuracy: 0.001)
     }
+
+    func testLyricSurfaceStyleClampsAndRoundTrips() {
+        let s = LyricSurfaceStyle(theme: "snow", width: 100, opacity: 2.0, fontSize: 4, clickThrough: true)
+        XCTAssertEqual(s.width, LyricSurfaceStyle.widthRange.lowerBound)
+        XCTAssertEqual(s.opacity, LyricSurfaceStyle.opacityRange.upperBound)
+        XCTAssertEqual(s.fontSize, LyricSurfaceStyle.fontSizeRange.lowerBound)
+        let suite = UserDefaults(suiteName: "lyricstyle-test")!
+        suite.removePersistentDomain(forName: "lyricstyle-test")
+        s.save(to: suite)
+        let loaded = LyricSurfaceStyle.load(from: suite)
+        XCTAssertEqual(loaded, s)
+    }
 }
