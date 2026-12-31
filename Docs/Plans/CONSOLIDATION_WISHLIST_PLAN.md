@@ -1,6 +1,6 @@
 # KatiKati Consolidation Wishlist Audit & Easiest → Hardest Roadmap
 
-**Status note · 2026-12-29:** Code recheck: `T1.3` (snippet clipboard restore + `ignoreNextCopy`) and `T1.4` (Finder ⌘X/⌘V focused text-field guard) are present in `KeyGuardService.swift` / `Core/Support/KeyGuard.swift` and marked done. Standalone per-app idle rules exist in `IdleAppAutoQuitPolicy`; the remaining unchecked Tier 1–2 slices and all Tier 3–4 slices are unstarted owner-gated wishlist items.
+**Status note · 2026-12-31:** Code recheck: `T1.3` (snippet clipboard restore + `ignoreNextCopy`), `T1.4` (Finder ⌘X/⌘V focused text-field guard) and `T1.6` (per-app idle action, per-app delay, standalone per-app timer) are in the code and marked done. The remaining unchecked Tier 1–2 slices (`T1.7`, `T1.8`, `T2.1`–`T2.6`) and all Tier 3–4 slices are unstarted owner-gated wishlist items.
 
 **Branch:** `main` (audited at `d76e0201`)  
 **Target Floor:** macOS `15.0` (`KatiKati.xcodeproj/project.pbxproj:4905`) · Swift `5.0` · Bundle ID `com.katikati.app` · Defaults `com.katikati.*`  
@@ -42,7 +42,7 @@ Per `STANDING_RULES.md` §2.3 and `CLAUDE.md`, the following 5 files **must rema
 - [x] **Slice T1.3** — Text Snippet Clipboard Restore & `ignoreNextCopy` Guard (#24b) *(reconciled 2026-12-29: `KeyGuardService.insertSnippet` saves/restores the pasteboard and calls `ignoreNextCopy`)*
 - [x] **Slice T1.4** — Command X (`FinderKeyMap`) Focused Text-Field AX Guard & Cut-Pending Toast (#6) *(reconciled 2026-12-29: `FinderKeyMap.handle(_:isTextFieldFocused:)` passes through in text fields; `KeyGuardService` probes the focused AX role on ⌘X/⌘V)*
 - [x] **Slice T1.5** — Snap Outer Border Padding, Inner Gaps & Dock Clearance Parity (#15) *(DONE `b17cc800`, 2026-11-24)*
-- [ ] **Slice T1.6** — Quitter Per-App Idle Timeouts & Standalone Per-App Rules (#11)
+- [x] **Slice T1.6** — Quitter Per-App Idle Timeouts & Standalone Per-App Rules (#11) *(model, timer and persistence landed earlier; per-app `Idle After` delay picker and `setIdleTimeout` added 2026-12-31, `QuitOnLastWindowPolicyTests` green)*
 - [ ] **Slice T1.7** — Fast Vision OCR Mode + OCR / Window / Color Picker / Quick-Toggle Shortcuts & Shelf Auto-Stash (#19, #24c–e)
 - [ ] **Slice T1.8** — OnlySwitch Screen Test & Clean Mode (Multi-Display R/G/B/W/K/Gray Cycler + Cleaning Lock) (#19)
 
