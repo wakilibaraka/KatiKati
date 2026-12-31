@@ -34,7 +34,8 @@ The 15 open checkboxes (line references: `0.1` hardware compare, `2.6`, `4.4`, `
 - **9.1:** keyboard slot navigation (`⌘1–⌘9`) is shipped and covered by `ShortcutsTests`. Active-session inbox, dictation and voices remain open.
 - **9.2:** Spaces and fullscreen focus validation not run this session.
 - **5.3:** lyric surfaces already use the shared graphite tokens; full migration to `ResolvedNotchSurface` and edit controls remain open.
-- **2.6 / 4.4 / 5.2 / 8.1 / 8.2 / 8.3 / 9.3:** not started. Each needs new product scope or an external dependency.
+- **8.1 (partial):** added `LiveEvent.stableID` (kind-level stable identifier) + test. Full source-qualified IDs, urgency, timestamps, privacy class, typed actions still open.
+- **2.6 / 4.4 / 5.2 / 8.2 / 8.3 / 9.3:** not started. Each needs new product scope or an external dependency.
 
 ### Order and exit rules
 
