@@ -36,7 +36,7 @@ The 15 open checkboxes (line references: `0.1` hardware compare, `2.6`, `4.4`, `
 - **8.4:** done. Fixture matrix shipped (8 cases). Cross-preset route comparison added (`LiveEventMatrix.crossPresetComparison`, 2026-12-31). HUD-only external placement recorded as a named gap (`LiveEventMatrix.gaps`) pending an external display. 8 tests, 0 failures.
 - **9.1:** keyboard slot navigation (`⌘1–⌘9`) is shipped and covered by `ShortcutsTests`. Active-session inbox, dictation and voices remain open.
 - **9.2:** Spaces and fullscreen focus validation not run this session.
-- **5.3:** lyric surfaces already use the shared graphite tokens; full migration to `ResolvedNotchSurface` and edit controls remain open.
+- **5.3 (partial):** lyric surfaces (`lyric-only title`, `LyricWindow`, `ExpandedLyricsPage`/`ExpandedLyricList`) now take a `surface: ResolvedNotchSurface` and read ink opacities from it; default resolves to OLED black (parity with SideDeckGraphite). Edit controls remain open.
 - **8.1 (partial):** added `LiveEvent.stableID` (kind-level stable identifier) + test. Full source-qualified IDs, urgency, timestamps, privacy class, typed actions still open.
 - **8.2 (partial):** added `LiveEventUrgency` (4 tiers) and `LiveEvent.urgency` mapping + test. Presentation policy still open.
 - **8.3 (partial):** added `LiveEvent.Redaction` (body/path redaction for locked state) + test. AI permission lifecycle and reply affordance still open.

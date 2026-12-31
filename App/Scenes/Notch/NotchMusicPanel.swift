@@ -7,6 +7,7 @@ import SwiftUI
 struct NotchMusicPanel: View {
     @ObservedObject var feed: LiveActivityFeed
     @ObservedObject private var lyricsStore = LyricsStore.shared
+    var surface: ResolvedNotchSurface = NotchSurfaceAppearance().effectiveAppearance(isLowPowerMode: false)
     @AppStorage(LyricsTrack.enabledKey) private var lyricsAllowed = false
     @AppStorage(LyricsPresentation.modeKey) private var lyricsModeRaw = LyricsViewMode.off.rawValue
     @AppStorage(LyricsPresentation.offsetKey) private var lyricsOffset = 0.0
@@ -81,12 +82,13 @@ struct NotchMusicPanel: View {
                                 if lines.isEmpty {
                                     (lyricStatusText(state) ?? Text(verbatim: state.title ?? ""))
                                         .font(.system(size: compact ? 13 : 15, weight: .semibold, design: .rounded))
-                                        .foregroundStyle(.primary.opacity(SideDeckGraphite.secondaryInk))
+                                        .foregroundStyle(.primary.opacity(surface.secondaryInkOpacity))
                                         .lineLimit(compact ? 2 : 1)
                                 } else {
                                     TimelineView(.periodic(from: .now, by: state.isPlaying ? 1 : 3600)) { context in
                                         let elapsed = (state.progress(at: context.date) ?? 0) * (state.duration ?? 0)
                                         LyricWindow(lines: lines, elapsed: elapsed, presentation: lyrics,
+                                                    surface: surface,
                                                     size: compact ? 2 : 3, font: compact ? 12 : 15, activeFont: compact ? 13 : 16.5)
                                     }
                                 }
@@ -231,7 +233,7 @@ struct NotchMusicPanel: View {
                 ? lyricsStore.lines(for: state) : []
             VStack(alignment: .leading, spacing: 3) {
                 if !lyricLines.isEmpty {
-                    LyricWindow(lines: lyricLines, elapsed: elapsed, presentation: lyrics, size: 2, font: 9, activeFont: 10.5)
+                    LyricWindow(lines: lyricLines, elapsed: elapsed, presentation: lyrics, surface: surface, size: 2, font: 9, activeFont: 10.5)
                 } else if lyrics.mode == .songAndLyric, showsLyrics, let status = lyricStatusText(state) {
                     status
                         .font(.system(size: 9, weight: .medium))
@@ -511,6 +513,7 @@ private struct SecondaryAudioStrip: View {
 struct NotchMusicPageView: View {
     @ObservedObject var feed: LiveActivityFeed
     var compact = false
+    var surface: ResolvedNotchSurface = NotchSurfaceAppearance().effectiveAppearance(isLowPowerMode: false)
     @AppStorage(LyricsTrack.enabledKey) private var lyricsAllowed = false
     @AppStorage(LyricsPresentation.modeKey) private var lyricsModeRaw = LyricsViewMode.off.rawValue
     @AppStorage(LyricsPresentation.offsetKey) private var lyricsOffset = 0.0
@@ -523,7 +526,7 @@ struct NotchMusicPageView: View {
         let state = feed.nowPlayingState
         let isIdle = (state.title ?? "").isEmpty
         if !compact, lyricsAllowed, presentation.mode == .expanded {
-            ExpandedLyricsPage(feed: feed, presentation: presentation)
+            ExpandedLyricsPage(feed: feed, presentation: presentation, surface: surface)
         } else {
             // NP-3: one full-width player. The 175 pt companion squeezed the title and, when only the
             // output picker filled it, drew an almost-empty card; the output menu already lives in transport.
@@ -629,6 +632,7 @@ private struct LyricWindow: View {
     let lines: [LyricsLine]
     let elapsed: TimeInterval
     let presentation: LyricsPresentation
+    var surface: ResolvedNotchSurface = NotchSurfaceAppearance().effectiveAppearance(isLowPowerMode: false)
     var size = 2
     var font: CGFloat = 9
     var activeFont: CGFloat = 10.5
@@ -642,7 +646,7 @@ private struct LyricWindow: View {
                 Text(verbatim: line.text)
                     .font(.system(size: isActive ? activeFont : font,
                                   weight: isActive ? .semibold : .regular, design: .rounded))
-                    .foregroundStyle(isActive ? Color.primary.opacity(SideDeckGraphite.ink) : Color.primary.opacity(SideDeckGraphite.tertiaryInk))
+                    .foregroundStyle(isActive ? Color.primary.opacity(surface.primaryInkOpacity) : Color.primary.opacity(surface.tertiaryInkOpacity))
                     .lineLimit(1)
             }
         }
@@ -699,6 +703,7 @@ private struct LyricsModeMenu: View {
 struct ExpandedLyricsPage: View {
     @ObservedObject var feed: LiveActivityFeed
     let presentation: LyricsPresentation
+    var surface: ResolvedNotchSurface = NotchSurfaceAppearance().effectiveAppearance(isLowPowerMode: false)
     var isFloating = false
     @ObservedObject private var lyricsStore = LyricsStore.shared
 
@@ -710,19 +715,19 @@ struct ExpandedLyricsPage: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: state.title ?? "Not Playing")
                         .font(.system(size: 13, weight: .bold, design: .rounded))
-                        .foregroundStyle(.primary.opacity(SideDeckGraphite.ink)).lineLimit(1)
+                        .foregroundStyle(.primary.opacity(surface.primaryInkOpacity)).lineLimit(1)
                     Text(verbatim: state.artist ?? "")
-                        .font(.system(size: 10.5)).foregroundStyle(.primary.opacity(SideDeckGraphite.secondaryInk)).lineLimit(1)
+                        .font(.system(size: 10.5)).foregroundStyle(.primary.opacity(surface.secondaryInkOpacity)).lineLimit(1)
                 }
                 Spacer(minLength: 4)
                 if presentation.offset != 0 {
                     Text(verbatim: String(format: "%+.1fs", presentation.offset))
                         .font(.system(size: 9, weight: .semibold, design: .rounded).monospacedDigit())
-                        .foregroundStyle(.primary.opacity(SideDeckGraphite.tertiaryInk))
+                        .foregroundStyle(.primary.opacity(surface.tertiaryInkOpacity))
                 }
                 Button { feed.togglePlayPause() } label: {
                     Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 13, weight: .bold)).foregroundStyle(.primary.opacity(SideDeckGraphite.ink))
+                        .font(.system(size: 13, weight: .bold)).foregroundStyle(.primary.opacity(surface.primaryInkOpacity))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(state.isPlaying ? "Pause" : "Play"))
@@ -730,7 +735,7 @@ struct ExpandedLyricsPage: View {
                     Button { LyricsWindowController.shared.show() } label: {
                         Image(systemName: "arrow.up.left.and.arrow.down.right")
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(.primary.opacity(SideDeckGraphite.secondaryInk))
+                            .foregroundStyle(.primary.opacity(surface.secondaryInkOpacity))
                     }
                     .buttonStyle(.plain)
                     .help(Text("Floating Lyrics"))
@@ -738,7 +743,7 @@ struct ExpandedLyricsPage: View {
                 }
             }
 
-            ExpandedLyricList(state: state, presentation: presentation)
+            ExpandedLyricList(state: state, presentation: presentation, surface: surface)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .padding(NotchDesignSpec.cardPadding)
@@ -769,6 +774,7 @@ private struct ExpandedArtwork: View {
 private struct ExpandedLyricList: View {
     let state: NowPlayingState
     let presentation: LyricsPresentation
+    var surface: ResolvedNotchSurface = NotchSurfaceAppearance().effectiveAppearance(isLowPowerMode: false)
     @ObservedObject private var lyricsStore = LyricsStore.shared
 
     private var emptyStateText: String {
@@ -791,13 +797,13 @@ private struct ExpandedLyricList: View {
                     VStack(alignment: .leading, spacing: 3) {
                         if lines.isEmpty {
                             Text(verbatim: emptyStateText)
-                                .font(.system(size: 10)).foregroundStyle(.primary.opacity(SideDeckGraphite.secondaryInk))
+                                .font(.system(size: 10)).foregroundStyle(.primary.opacity(surface.secondaryInkOpacity))
                         }
                         ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                             Text(verbatim: line.text)
                                 .font(.system(size: index == activeIndex ? 12 : 10.5,
                                               weight: index == activeIndex ? .semibold : .regular, design: .rounded))
-                                .foregroundStyle(index == activeIndex ? Color.primary.opacity(SideDeckGraphite.ink) : Color.primary.opacity(SideDeckGraphite.tertiaryInk))
+                                .foregroundStyle(index == activeIndex ? Color.primary.opacity(surface.primaryInkOpacity) : Color.primary.opacity(surface.tertiaryInkOpacity))
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .id(index)
                         }
