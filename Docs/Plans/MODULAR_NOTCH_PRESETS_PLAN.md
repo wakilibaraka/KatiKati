@@ -30,7 +30,7 @@ The 15 open checkboxes (line references: `0.1` hardware compare, `2.6`, `4.4`, `
 
 - **10.3 (partial):** `SettingsBackupTests` and `SettingsBackupCompatibilityTests` pass (26 tests, 0 failures). Round trip, newer format, unknown category and value type, unknown preset ID fallback, and merge-keeps-local are all covered. Release note added to `CHANGELOG.md`. Hardware captures, transitional-view removal and CI remain open.
 - **8.2 (partial):** `LiveEventUrgency` + `LiveEvent.urgency` + `LiveEventPresentationTier` + `stealsFocus` policy + tests (2026-12-31). 24 tests pass. Presentation policy still open.
-- **8.3 (partial):** `LiveEvent.Redaction` + test (2026-12-31). 23 tests pass.
+- **8.3 (partial):** `LiveEvent.Redaction`, `LiveEvent.ActionGate`, `LiveEventLockPolicy` + tests, plus RestingToastPresenter hide on lock/sleep. AI permission lifecycle still open.
 - **9.2:** SpaceSwitchPlanTests + FullscreenClassificationTests pass (28 tests, 0 failures).
 - **0.1 (partial):** measured 2026-12-31 on the signed build. Built-in display notch overlay: 340x38 at (685, 0). LG HDR 4K notch overlay: 640x30 at (530, -1296). A real notched Mac is still not available; that part stays pending.
 - **8.4:** done. Fixture matrix shipped (8 cases). Cross-preset route comparison added (`LiveEventMatrix.crossPresetComparison`, 2026-12-31). HUD-only external placement recorded as a named gap (`LiveEventMatrix.gaps`) pending an external display. 8 tests, 0 failures.
@@ -39,7 +39,7 @@ The 15 open checkboxes (line references: `0.1` hardware compare, `2.6`, `4.4`, `
 - **5.3 (partial):** lyric surfaces (`lyric-only title`, `LyricWindow`, `ExpandedLyricsPage`/`ExpandedLyricList`) now take a `surface: ResolvedNotchSurface` and read ink opacities from it; default resolves to OLED black (parity with SideDeckGraphite). Edit controls remain open.
 - **8.1 (partial):** added `LiveEvent.stableID` (kind-level stable identifier) + test. Full source-qualified IDs, urgency, timestamps, privacy class, typed actions still open.
 - **8.2 (partial):** added `LiveEventUrgency` (4 tiers) and `LiveEvent.urgency` mapping + test. Presentation policy still open.
-- **8.3 (partial):** added `LiveEvent.Redaction` (body/path redaction for locked state) + test. AI permission lifecycle and reply affordance still open.
+- **8.3 (partial):** added `LiveEvent.Redaction`, `LiveEvent.ActionGate`, `LiveEventLockPolicy` + tests, plus RestingToastPresenter hide on lock/sleep. AI permission lifecycle still open.
 - **9.2:** pure window ordering and fullscreen classification covered by SpaceSwitchPlanTests + FullscreenClassificationTests (28 tests, 0 failures). Spaces/fullscreen focus live validation remains pending.
 - **2.6 / 4.4 / 5.2 / 9.3:** not started. Each needs new product scope or an external dependency.
 
