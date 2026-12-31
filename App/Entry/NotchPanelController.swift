@@ -356,9 +356,6 @@ final class NotchPanelController: LiveEventSink {
             return
         }
         let presentation = LiveEventPresentation(event)
-        // 8.2 no-focus-steal policy: live events never take keyboard focus, so the panel is ordered
-        // front without becoming key regardless of urgency.
-        let stealsFocus = event.urgency.stealsFocus
         // NR-4b: every notification, clipboard toast and alert uses the one measured below-notch
         // toast, so the resting wings stay intact and long localized copy never clips.
         let isClipboard: Bool
@@ -401,8 +398,6 @@ final class NotchPanelController: LiveEventSink {
             presentationTier: tier,
             action: action
         )
-        // Apply the no-focus-steal policy: only become key when the event explicitly requires it.
-        if stealsFocus { panel.makeKeyAndOrderFront(nil) }
     }
 
     private func openDetails(for event: LiveEvent) {
