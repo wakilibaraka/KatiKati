@@ -121,7 +121,8 @@ struct FunNotchShellView: View {
                 VStack(spacing: 0) {
                     FunNotchHeader(model: model, metrics: metrics)
                     NotchHomeView(model: model, feed: feed, metrics: metrics,
-                                  calendarEnabled: true, showsHeader: false)
+                                  calendarEnabled: true, showsHeader: false,
+                                  surface: plate ?? NotchSurfaceAppearance().effectiveAppearance(isLowPowerMode: false))
                 }
                 .padding(.horizontal, NotchDesignSpec.openCornerRadii.topFlaring + 6)
                 .padding(.top, 2)

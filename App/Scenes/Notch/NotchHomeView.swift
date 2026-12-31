@@ -17,6 +17,8 @@ struct NotchHomeView: View {
     var layout: NotchHomeLayout = .full
     /// The width the page actually renders in (Liquid pages float wider than `model.openSize`).
     var openWidthOverride: CGFloat? = nil
+    /// Shared theme surface inherited from the notch plate (5.3).
+    var surface: ResolvedNotchSurface = NotchSurfaceAppearance().effectiveAppearance(isLowPowerMode: false)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(NotchWidgetPages.defaultsKey) private var widgetPagesRaw = ""
     static let forward = AnyTransition.asymmetric(
@@ -65,7 +67,7 @@ struct NotchHomeView: View {
                 case .aiTracker:
                     NotchAIPageView(compact: layout == .compact)
                 case .audioDeck:
-                    NotchMusicPageView(feed: feed, compact: layout == .compact)
+                    NotchMusicPageView(feed: feed, compact: layout == .compact, surface: surface)
                 case .calendar:
                     NotchProductivityPageView(feed: feed, compact: layout == .compact)
                 case .peripherals:

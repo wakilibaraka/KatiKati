@@ -268,7 +268,7 @@ struct NotchIslandView: View {
                 )
             )
             : metrics
-        NotchHomeView(model: model, feed: feed, metrics: scaledMetrics, calendarEnabled: true)
+        NotchHomeView(model: model, feed: feed, metrics: scaledMetrics, calendarEnabled: true, surface: resolvedPlate)
             .frame(width: full.width, height: full.height, alignment: .top)
             .scaleEffect(scale, anchor: .top)
             .frame(width: full.width * scale, height: full.height * scale, alignment: .top)
@@ -326,7 +326,8 @@ struct NotchIslandView: View {
                 } else if model.event == nil {
                     if environment.preset == .compact || model.skin.usesAdaptiveDashboard {
                         NotchHomeView(model: model, feed: feed, metrics: metrics, calendarEnabled: true,
-                                      layout: environment.preset == .compact || model.openSize.width < NotchCompactHome.calendarColumnMinimumWidth ? .compact : .full)
+                                      layout: environment.preset == .compact || model.openSize.width < NotchCompactHome.calendarColumnMinimumWidth ? .compact : .full,
+                                      surface: resolvedPlate)
                             .transition(reveal)
                     } else {
                         scaledFullNotchHomeView
