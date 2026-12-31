@@ -256,4 +256,12 @@ final class LiveSurfaceRoutingTests: XCTestCase {
         XCTAssertTrue(light.usesDarkInk)
         XCTAssertLessThan(light.primaryInk.r, 0.2)
     }
+
+    func testThemedSurfaceChangesLyricInkParity() {
+        let oled = NotchSurfaceAppearance(preset: .oledBlack).effectiveAppearance(isLowPowerMode: false)
+        let snow = NotchSurfaceAppearance(preset: .snow).effectiveAppearance(isLowPowerMode: false)
+        XCTAssertNotEqual(oled.primaryInkOpacity, snow.primaryInkOpacity, accuracy: 0.001)
+        // Default lyric ink matches the dark plate's SideDeckGraphite value.
+        XCTAssertEqual(oled.primaryInkOpacity, SideDeckGraphite.ink, accuracy: 0.001)
+    }
 }

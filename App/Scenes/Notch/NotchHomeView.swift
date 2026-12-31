@@ -185,7 +185,7 @@ struct NotchHomeView: View {
     }
 
     private var dashboardMusic: some View {
-        NotchMusicPanel(feed: feed, isIdle: (feed.nowPlayingState.title ?? "").isEmpty, compact: true)
+        NotchMusicPanel(feed: feed, isIdle: (feed.nowPlayingState.title ?? "").isEmpty, compact: true, surface: surface)
             .padding(NotchDesignSpec.cardPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .notchCard()
@@ -203,7 +203,7 @@ struct NotchHomeView: View {
         return HStack(alignment: .top, spacing: native
                       ? NotchCompactHome.nativeSpacing
                       : NotchLayoutSpec.homeSpacing) {
-            NotchMusicPanel(feed: feed, isIdle: (feed.nowPlayingState.title ?? "").isEmpty, compact: true)
+            NotchMusicPanel(feed: feed, isIdle: (feed.nowPlayingState.title ?? "").isEmpty, compact: true, surface: surface)
                 .padding(NotchDesignSpec.cardPadding)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .notchCard()

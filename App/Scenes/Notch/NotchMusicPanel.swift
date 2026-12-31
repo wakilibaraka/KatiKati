@@ -7,7 +7,6 @@ import SwiftUI
 struct NotchMusicPanel: View {
     @ObservedObject var feed: LiveActivityFeed
     @ObservedObject private var lyricsStore = LyricsStore.shared
-    var surface: ResolvedNotchSurface = NotchSurfaceAppearance().effectiveAppearance(isLowPowerMode: false)
     @AppStorage(LyricsTrack.enabledKey) private var lyricsAllowed = false
     @AppStorage(LyricsPresentation.modeKey) private var lyricsModeRaw = LyricsViewMode.off.rawValue
     @AppStorage(LyricsPresentation.offsetKey) private var lyricsOffset = 0.0
@@ -30,6 +29,7 @@ struct NotchMusicPanel: View {
     @ObservedObject private var audioSessions = AudioSessionsCoordinator.shared
     var isIdle = false
     var compact = false
+    var surface: ResolvedNotchSurface = NotchSurfaceAppearance().effectiveAppearance(isLowPowerMode: false)
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var artworkSize: CGFloat { NotchLayoutSpec.albumArtSize }
@@ -530,7 +530,7 @@ struct NotchMusicPageView: View {
         } else {
             // NP-3: one full-width player. The 175 pt companion squeezed the title and, when only the
             // output picker filled it, drew an almost-empty card; the output menu already lives in transport.
-            NotchMusicPanel(feed: feed, isIdle: isIdle, compact: compact)
+            NotchMusicPanel(feed: feed, isIdle: isIdle, compact: compact, surface: surface)
                 .padding(NotchDesignSpec.cardPadding)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .notchCard()
