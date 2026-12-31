@@ -951,6 +951,8 @@ struct NotchHelpersSettingsBlock: View {
     @AppStorage(NotchEdgeStyle.sharpKey) private var sharpEdges = false
     @AppStorage(LyricsTrack.enabledKey) private var syncedLyrics = false
     @AppStorage(LyricSurfaceStyle.StorageKey.width) private var lyricSurfaceWidth = 360.0
+    @AppStorage(LyricSurfaceStyle.StorageKey.opacity) private var lyricSurfaceOpacity = 1.0
+    @AppStorage(LyricSurfaceStyle.StorageKey.fontSize) private var lyricSurfaceFontSize = 13.0
     @AppStorage(LyricSurfaceStyle.StorageKey.clickThrough) private var lyricSurfaceClickThrough = false
 
     var body: some View {
@@ -1028,6 +1030,24 @@ struct NotchHelpersSettingsBlock: View {
                 step: 10,
                 valueText: "\(Int(lyricSurfaceWidth)) pt",
                 set: { lyricSurfaceWidth = $0 }
+            )
+            SettingsDivider()
+            SettingsSliderRow(
+                Text("Lyric Opacity"),
+                value: lyricSurfaceOpacity,
+                range: LyricSurfaceStyle.opacityRange,
+                step: 0.05,
+                valueText: String(format: "%.0f%%", lyricSurfaceOpacity * 100),
+                set: { lyricSurfaceOpacity = $0 }
+            )
+            SettingsDivider()
+            SettingsSliderRow(
+                Text("Lyric Font Size"),
+                value: lyricSurfaceFontSize,
+                range: LyricSurfaceStyle.fontSizeRange,
+                step: 1,
+                valueText: "\(Int(lyricSurfaceFontSize)) pt",
+                set: { lyricSurfaceFontSize = $0 }
             )
             SettingsDivider()
             SettingsToggleRow(Text("Lyric Click-Through"), isOn: $lyricSurfaceClickThrough)
