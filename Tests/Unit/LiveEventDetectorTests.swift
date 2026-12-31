@@ -178,4 +178,14 @@ final class LiveEventDetectorTests: XCTestCase {
         XCTAssertEqual(LiveEventPresentation(pasted).symbol, "doc.on.clipboard.fill")
         XCTAssertEqual(LiveEventPresentation(pasted).detail, "Hello")
     }
+
+    func testStableIDIsKindIndependentOfPayload() {
+        XCTAssertEqual(LiveEvent.timerFinished(total: 5).stableID, "timer.finished")
+        XCTAssertEqual(LiveEvent.timerFinished(total: 99).stableID, "timer.finished")
+        XCTAssertEqual(LiveEvent.trackChanged(title: "a", artist: "b").stableID, "track.changed")
+        XCTAssertEqual(LiveEvent.clipboardCopied(preview: "x").stableID, "clipboard.copied")
+        XCTAssertEqual(LiveEvent.notice(.capsLockOn, detail: "on").stableID, "notice.capsLockOn")
+        // Distinct kinds have distinct ids.
+        XCTAssertNotEqual(LiveEvent.timerFinished(total: 1).stableID, LiveEvent.trackChanged(title: nil, artist: nil).stableID)
+    }
 }

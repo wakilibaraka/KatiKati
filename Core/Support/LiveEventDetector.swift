@@ -42,6 +42,25 @@ enum LiveEvent: Equatable, Sendable {
     case alarmDue(label: String)
     /// A Phase 36 daily-helper notice (Caps Lock, battery…); delivered directly by `DailyHelpersService`.
     case notice(LiveNoticeKind, detail: String?)
+
+    /// A stable identifier for the event kind, independent of its payload. Used for dedupe keys
+    /// and for logging without recording the payload (privacy). Source-qualified IDs land with 8.1.
+    var stableID: String {
+        switch self {
+        case .trackChanged: return "track.changed"
+        case .focusPhaseChanged: return "focus.phaseChanged"
+        case .focusCycleCompleted: return "focus.cycleCompleted"
+        case .timerFinished: return "timer.finished"
+        case .stopwatchStopped: return "stopwatch.stopped"
+        case .countdownReachedToday: return "countdown.today"
+        case .clipboardCopied: return "clipboard.copied"
+        case .clipboardPasted: return "clipboard.pasted"
+        case .downloadFinished: return "download.finished"
+        case .severeWeather: return "weather.severe"
+        case .alarmDue: return "alarm.due"
+        case .notice(let kind, _): return "notice.\(kind)"
+        }
+    }
 }
 
 enum LiveEventDetector {
