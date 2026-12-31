@@ -262,6 +262,58 @@ enum LiveEventMatrix {
         }
     }
 
+    /// Cross-preset comparison: the same inputs routed under `.automatic` (notch if usable, else dock)
+    /// versus an explicit `.dock` route. A row that differs is where the preset's route changes
+    /// which surface shows the event.
+    struct PresetComparison: Equatable, Sendable {
+        let id: String
+        let automatic: Set<LiveSurface>
+        let dock: Set<LiveSurface>
+        var differs: Bool { automatic != dock }
+    }
+
+    /// Surfaces a case shows across all of its steps, under its own route.
+    static func surfacesShown(for testCase: LiveMatrixCase) -> Set<LiveSurface> {
+        var dispatcher = LiveEventDispatcher()
+        var shown = Set<LiveSurface>()
+        for step in testCase.steps {
+            let now = start.addingTimeInterval(step.offset)
+            let event: LiveEvent?
+            if case let .detection(previous, current) = step.input {
+                event = LiveEventDetector.events(from: previous, to: current).first
+            } else if case let .delivery(delivered) = step.input {
+                event = delivered
+            } else {
+                event = nil
+            }
+            guard let event else { continue }
+            let plan = dispatcher.plan(
+                for: event,
+                route: testCase.route,
+                usable: testCase.usable,
+                bannersEnabled: testCase.bannersEnabled,
+                now: now
+            )
+            shown.formUnion(plan.surfaces)
+        }
+        return shown
+    }
+
+    static func crossPresetComparison() -> [PresetComparison] {
+        cases.map { testCase in
+            let automaticCase = LiveMatrixCase(
+                id: testCase.id, label: testCase.label, route: .automatic,
+                usable: testCase.usable, bannersEnabled: testCase.bannersEnabled, steps: testCase.steps)
+            let dockCase = LiveMatrixCase(
+                id: testCase.id, label: testCase.label, route: .dock,
+                usable: testCase.usable, bannersEnabled: testCase.bannersEnabled, steps: testCase.steps)
+            return PresetComparison(
+                id: testCase.id,
+                automatic: surfacesShown(for: automaticCase),
+                dock: surfacesShown(for: dockCase))
+        }
+    }
+
     /// A compact, redacted table for the receipt and for `--verify` output.
     static func summary(_ results: [LiveMatrixResult] = run()) -> String {
         let rows = results.map { "\($0.passed ? "PASS" : "FAIL")  \($0.id)" }

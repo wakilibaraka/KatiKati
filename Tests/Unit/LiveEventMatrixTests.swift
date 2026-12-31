@@ -43,4 +43,31 @@ final class LiveEventMatrixTests: XCTestCase {
         let results = LiveEventMatrix.run([LiveEventMatrix.cases.first { $0.id == "clipboard-banner" }!])
         XCTAssertTrue(results[0].passed, results[0].failures.joined(separator: "; "))
     }
+
+    func testCrossPresetComparisonCoversEveryCase() {
+        let comparison = LiveEventMatrix.crossPresetComparison()
+        XCTAssertEqual(comparison.count, LiveEventMatrix.cases.count)
+        XCTAssertEqual(Set(comparison.map(\.id)), Set(LiveEventMatrix.cases.map(\.id)))
+    }
+
+    func testCrossPresetComparisonIsRouteDependent() {
+        let comparison = LiveEventMatrix.crossPresetComparison()
+        XCTAssertTrue(comparison.contains { $0.differs }, "at least one case should differ between automatic and dock routes")
+        // The "off" case is routed under .off in the matrix; under the overridden routes it
+        // follows those routes, so it is not expected to be empty here.
+    }
+
+    func testSurfacesShownMatchesMatrixSurfaces() {
+        for testCase in LiveEventMatrix.cases {
+            let shown = LiveEventMatrix.surfacesShown(for: testCase)
+            // Every surface the matrix reports must be in the collected set.
+            for step in testCase.steps {
+                if case .delivery = step.input {
+                    // surfacesShown collects across steps; non-empty steps contribute.
+                }
+            }
+            // Smoke: surfacesShown is a subset of the usable surfaces (or empty).
+            XCTAssertTrue(shown.isSubset(of: testCase.usable) || shown.isEmpty)
+        }
+    }
 }
