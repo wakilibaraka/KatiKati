@@ -631,12 +631,12 @@ struct DockSlotLayout: Codable, Equatable, Sendable {
     }
 
     static let defaultPresetOrder: [DockSlotItem] = [
-        .weather, .shelf, .apps, .drawer, .music,
+        .weather, .shelf, .apps, .drawer, .backgroundApps, .music,
         .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads, .trash,
-        .launcher, .backgroundApps, .clockCalendar, .aiTracking, .controlCenter,
+        .launcher, .clockCalendar, .aiTracking, .controlCenter,
     ]
 
-    static let defaultHidden: Set<DockSlotItem> = [.launcher, .backgroundApps, .clockCalendar, .aiTracking]
+    static let defaultHidden: Set<DockSlotItem> = [.launcher, .clockCalendar, .aiTracking]
 
     static let `default` = DockSlotLayout(
         items: defaultPresetOrder.filter { $0 != .controlCenter }.map {
@@ -920,7 +920,7 @@ enum DockModularityValidator {
         let appsBlock: [DockRenderBlock] = [.section(.apps)]
         let before = mode == .split5 ? leading.map { [$0] } : [leading]
         guard let music,
-              trailing[..<music].allSatisfy({ $0 == .drawer }) else {
+              trailing[..<music].allSatisfy({ $0 == .drawer || $0 == .backgroundApps }) else {
             return (before + [appsBlock] + (mode == .split5 ? trailing.map { [$0] } : [trailing]))
                 .filter { !$0.isEmpty }
         }
@@ -1033,6 +1033,28 @@ enum DockSlotLayoutV2Default {
         return DockSlotLayout(items: nextItems,
                               trailingCapsule: .controlCenter,
                               groupAdjacentUtilities: layout.groupAdjacentUtilities)
+    }
+}
+
+/// One-time v3 default upgrade: background apps now sits next to the Drawer, before Now Playing.
+///
+/// Only an untouched old default moves, so a custom order or an explicit hide stays as the user left it (I2).
+enum DockSlotLayoutBackgroundAppsDefault {
+    static let migrationKey = "com.katikati.dock.slotLayout.backgroundAppsNextToDrawerMigrated"
+
+    /// The default that shipped before this change: background apps hidden at the end, before the capsule.
+    static let previousPreset = DockSlotLayout(
+        items: [
+            .weather, .shelf, .apps, .drawer, .music,
+            .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads, .trash,
+            .launcher, .backgroundApps, .clockCalendar, .aiTracking,
+        ].map { DockSlotEntry(item: $0, isHidden: $0 == .launcher || $0 == .backgroundApps || $0 == .clockCalendar || $0 == .aiTracking) },
+        trailingCapsule: .controlCenter
+    )
+
+    static func applying(_ layout: DockSlotLayout, alreadyMigrated: Bool) -> DockSlotLayout {
+        guard !alreadyMigrated, layout == previousPreset else { return layout }
+        return .default
     }
 }
 

@@ -721,7 +721,7 @@ final class ModularDockCoreTests: XCTestCase {
     func testDefaultPresetIsCompleteAndModular() {
         let preset = DockSlotLayout.default
         XCTAssertEqual(preset.visibleItems, [
-            .weather, .shelf, .apps, .drawer, .music,
+            .weather, .shelf, .apps, .drawer, .backgroundApps, .music,
             .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads, .trash,
         ])
         XCTAssertEqual(preset.trailingCapsule, .controlCenter)
@@ -1199,6 +1199,35 @@ final class ModularDockCoreTests: XCTestCase {
         customEntries.swapAt(0, 1)
         let custom = DockSlotLayout(items: customEntries, trailingCapsule: .controlCenter)
         XCTAssertEqual(DockSlotLayoutV2Default.applying(custom, alreadyMigrated: false), custom)
+    }
+
+    func testBackgroundAppsSitsBetweenDrawerAndMusicByDefault() {
+        let order = DockSlotLayout.default.visibleItems
+        let drawer = order.firstIndex(of: .drawer)!
+        XCTAssertEqual(order[drawer + 1], .backgroundApps)
+        XCTAssertEqual(order[drawer + 2], .music)
+        XCTAssertFalse(DockSlotLayout.defaultHidden.contains(.backgroundApps))
+        // The render blocks follow the slot order, so the strip draws Drawer then background apps then music.
+        let blocks = DockModularityValidator.renderIslands(for: .default, mode: .windows, legacyOrder: [])
+        let flat = blocks.flatMap { $0 }
+        let drawerBlock = flat.firstIndex(of: .drawer)!
+        XCTAssertEqual(flat[drawerBlock + 1], .backgroundApps)
+        XCTAssertEqual(flat[drawerBlock + 2], .section(.media))
+        // Split 3 still rides Now Playing with the apps island now that background apps leads it.
+        let split3 = DockModularityValidator.renderIslands(for: .default, mode: .split3, legacyOrder: [])
+        XCTAssertTrue(split3.contains([.section(.apps), .drawer, .backgroundApps, .section(.media)]))
+    }
+
+    func testBackgroundAppsDefaultMigrationMovesOnlyAnUntouchedOldDefault() {
+        let old = DockSlotLayoutBackgroundAppsDefault.previousPreset
+        XCTAssertEqual(DockSlotLayoutBackgroundAppsDefault.applying(old, alreadyMigrated: false), .default)
+        XCTAssertEqual(DockSlotLayoutBackgroundAppsDefault.applying(old, alreadyMigrated: true), old,
+                       "the move happens once; a later hide is the user's choice")
+        var custom = old
+        custom.items.swapAt(0, 1)
+        XCTAssertEqual(DockSlotLayoutBackgroundAppsDefault.applying(custom, alreadyMigrated: false), custom,
+                       "a custom order is never touched")
+        XCTAssertEqual(DockSlotLayoutBackgroundAppsDefault.applying(.default, alreadyMigrated: false), .default)
     }
 
     func testBackgroundActivityIconModeParseAndDefault() {

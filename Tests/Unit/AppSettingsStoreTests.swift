@@ -2316,7 +2316,7 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertEqual(store.dockSlotLayout, DockSlotLayout.default)
         XCTAssertEqual(store.dockSlotLayout.trailingCapsule, .controlCenter)
         XCTAssertEqual(store.dockSlotLayout.visibleItems, [
-            .weather, .shelf, .apps, .drawer, .music,
+            .weather, .shelf, .apps, .drawer, .backgroundApps, .music,
             .screenshots, .clipboard, .dictionary, .translate, .terminal, .downloads, .trash
         ])
         XCTAssertEqual(store.backgroundActivityIconMode, .grid3x3)
@@ -2340,6 +2340,21 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertTrue(store.showBackgroundApps)
     }
 
+    func testUntouchedOldDefaultMovesBackgroundAppsNextToDrawerOnLaunchOnce() {
+        let defaults = makeDefaults()
+        defaults.set(DockSlotLayoutBackgroundAppsDefault.previousPreset.encoded(), forKey: DockSlotLayout.defaultsKey)
+        let store = AppSettingsStore(defaults: defaults)
+        XCTAssertEqual(store.dockSlotLayout, .default)
+        XCTAssertTrue(defaults.bool(forKey: DockSlotLayoutBackgroundAppsDefault.migrationKey))
+
+        // User hides it again after the migration: the next launch keeps it hidden.
+        store.setDockSlotItem(.backgroundApps, hidden: true)
+        let reloaded = AppSettingsStore(defaults: defaults)
+        XCTAssertFalse(reloaded.dockSlotLayout.visibleItems.contains(.backgroundApps))
+        XCTAssertEqual(reloaded.dockSlotLayout.items.map(\.item), DockSlotLayout.default.items.map(\.item),
+                       "hiding keeps the slot where the migration moved it")
+    }
+
     func testShelfAndBackgroundAppsSwitchesDriveTheirSlots() {
         let defaults = makeDefaults()
         let store = AppSettingsStore(defaults: defaults)
@@ -2352,9 +2367,7 @@ final class AppSettingsStoreTests: XCTestCase {
         store.setShowShelf(true)
         XCTAssertTrue(store.showsShelfSlot)
 
-        XCTAssertFalse(store.showsBackgroundAppsSlot)
-        store.setShowBackgroundApps(true)
-        XCTAssertTrue(store.showsBackgroundAppsSlot)
+        XCTAssertTrue(store.showsBackgroundAppsSlot, "background apps is on by default next to the Drawer")
         store.setShowBackgroundApps(false)
         XCTAssertFalse(store.showsBackgroundAppsSlot)
         XCTAssertFalse(AppSettingsStore(defaults: defaults).showsBackgroundAppsSlot)

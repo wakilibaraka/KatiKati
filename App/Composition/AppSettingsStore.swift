@@ -925,6 +925,19 @@ final class AppSettingsStore: ObservableObject {
         if !defaults.bool(forKey: DockSlotLayoutV2Default.migrationKey) {
             defaults.set(true, forKey: DockSlotLayoutV2Default.migrationKey)
         }
+
+        // One-time v3 default: background apps moves next to the Drawer, before Now Playing.
+        let v3Adjusted = DockSlotLayoutBackgroundAppsDefault.applying(
+            dockSlotLayout,
+            alreadyMigrated: defaults.bool(forKey: DockSlotLayoutBackgroundAppsDefault.migrationKey)
+        )
+        if v3Adjusted != dockSlotLayout {
+            dockSlotLayout = v3Adjusted
+            defaults.set(v3Adjusted.encoded(), forKey: DockSlotLayout.defaultsKey)
+        }
+        if !defaults.bool(forKey: DockSlotLayoutBackgroundAppsDefault.migrationKey) {
+            defaults.set(true, forKey: DockSlotLayoutBackgroundAppsDefault.migrationKey)
+        }
         backgroundActivityIconMode = BackgroundActivityIconMode.parse(
             defaults.string(forKey: BackgroundActivityIconMode.defaultsKey)
         )
