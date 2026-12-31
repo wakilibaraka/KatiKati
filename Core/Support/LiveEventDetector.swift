@@ -90,6 +90,16 @@ enum LiveEvent: Equatable, Sendable {
     /// A Phase 36 daily-helper notice (Caps Lock, battery…); delivered directly by `DailyHelpersService`.
     case notice(LiveNoticeKind, detail: String?)
 
+    /// Verified provider action for 8.3: a provider-specific action (e.g. reveal a download,
+    /// open weather) that is safe to offer without further verification.
+    var verifiedProviderAction: String? {
+        switch self {
+        case .downloadFinished: return String(localized: "Downloads")
+        case .severeWeather: return String(localized: "Weather")
+        default: return nil
+        }
+    }
+
     /// Action gate for 8.3: Open and Dismiss are always available; in-place reply is only offered
     /// when the adapter proves a reply affordance; provider actions only when verified.
     enum ActionGate {

@@ -368,10 +368,14 @@ final class NotchPanelController: LiveEventSink {
         }
         let clipboardItem = isClipboard ? ProductivityServices.shared.clipboard.history.displayOrder.first : nil
         let hasReplyAffordance = isClipboard && clipboardItem != nil
+        let providerName = event.verifiedProviderAction
         let actions = LiveEvent.ActionGate.availableActions(hasReplyAffordance: hasReplyAffordance,
-                                                          hasVerifiedProviderAction: false)
+                                                          hasVerifiedProviderAction: providerName != nil,
+                                                          providerName: providerName)
         let actionTitle: String?
-        if actions.contains(.reply) {
+        if let providerName, actions.contains(.provider(providerName)) {
+            actionTitle = providerName
+        } else if actions.contains(.reply) {
             actionTitle = String(localized: "Paste Plain")
         } else if actions.contains(.open) {
             actionTitle = String(localized: "Open Details")
