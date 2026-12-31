@@ -17,6 +17,19 @@ import Foundation
 // Reminder/Alarm due and Weather severe alert. They slot in as extra `LiveEvent` cases when those
 // sources land; nothing here needs to change shape to accept them.
 
+/// Actions a live-event toast may offer (8.3). Reply is only present when the adapter proves it.
+enum LiveEventAction: Equatable, Sendable {
+    case open
+    case dismiss
+    case reply
+    case provider(String)
+}
+
+/// Lock/sleep policy for 8.3: visible action work is cancelled while locked.
+enum LiveEventLockPolicy {
+    static func cancelsWork(locked: Bool) -> Bool { locked }
+}
+
 /// Presentation urgency for 8.2. Ordered from least to most intrusive.
 enum LiveEventUrgency: Int, Comparable, Sendable {
     case quiet = 0
@@ -76,6 +89,18 @@ enum LiveEvent: Equatable, Sendable {
     case alarmDue(label: String)
     /// A Phase 36 daily-helper notice (Caps Lock, battery…); delivered directly by `DailyHelpersService`.
     case notice(LiveNoticeKind, detail: String?)
+
+    /// Action gate for 8.3: Open and Dismiss are always available; in-place reply is only offered
+    /// when the adapter proves a reply affordance; provider actions only when verified.
+    enum ActionGate {
+        static func availableActions(hasReplyAffordance: Bool, hasVerifiedProviderAction: Bool,
+                                    providerName: String? = nil) -> [LiveEventAction] {
+            var actions: [LiveEventAction] = [.open, .dismiss]
+            if hasReplyAffordance { actions.append(.reply) }
+            if hasVerifiedProviderAction, let name = providerName { actions.append(.provider(name)) }
+            return actions
+        }
+    }
 
     /// Privacy gate for 8.3: message bodies and private paths are hidden while the screen is locked.
     enum Redaction {

@@ -216,4 +216,29 @@ final class LiveEventDetectorTests: XCTestCase {
         }
         XCTAssertTrue(LiveEventUrgency.quiet.presentationTier < LiveEventUrgency.attention.presentationTier)
     }
+
+    func testActionGateOffersReplyOnlyWithProvenAffordance() {
+        XCTAssertEqual(LiveEvent.ActionGate.availableActions(hasReplyAffordance: false, hasVerifiedProviderAction: false),
+                       [.open, .dismiss])
+        XCTAssertEqual(LiveEvent.ActionGate.availableActions(hasReplyAffordance: true, hasVerifiedProviderAction: false),
+                       [.open, .dismiss, .reply])
+        XCTAssertEqual(LiveEvent.ActionGate.availableActions(hasReplyAffordance: false, hasVerifiedProviderAction: true, providerName: "Codex"),
+                       [.open, .dismiss, .provider("Codex")])
+        XCTAssertEqual(LiveEvent.ActionGate.availableActions(hasReplyAffordance: true, hasVerifiedProviderAction: true, providerName: "Codex"),
+                       [.open, .dismiss, .reply, .provider("Codex")])
+    }
+
+    func testLockPolicyCancelsWorkWhenLocked() {
+        XCTAssertTrue(LiveEventLockPolicy.cancelsWork(locked: true))
+        XCTAssertFalse(LiveEventLockPolicy.cancelsWork(locked: false))
+    }
+
+    func testDedupeExpiryAllowsRepeatAfterCooldown() {
+        var deduper = LiveEventDeduper(cooldown: 1)
+        let event = LiveEvent.timerFinished(total: 5)
+        let t0 = LiveEventMatrix.start
+        XCTAssertTrue(deduper.shouldDeliver(event, now: t0))
+        XCTAssertFalse(deduper.shouldDeliver(event, now: t0.addingTimeInterval(0.5)))
+        XCTAssertTrue(deduper.shouldDeliver(event, now: t0.addingTimeInterval(2)))
+    }
 }
