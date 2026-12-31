@@ -328,6 +328,23 @@ struct IdleAppAutoQuitPolicy: Equatable, Sendable {
         serializePerAppRules(actions: map, timeouts: [:])
     }
 
+    /// Per-app idle delays offered beside the global Idle After picker, in minutes.
+    static let perAppTimeoutMinuteOptions: [Int] = [5, 15, 30, 60]
+
+    /// Returns the stored per-app list with one app's idle delay set or cleared. A delay given for an
+    /// app that has no rule yet starts as `.notify`, so a single noisy app can get its own timer
+    /// while the global idle threshold stays off.
+    static func rulesBySettingTimeout(_ seconds: TimeInterval?, for bundleID: String, in raw: String) -> String {
+        var parsed = parsePerAppRules(raw)
+        if let seconds, seconds > 0 {
+            parsed.timeouts[bundleID] = seconds
+            if parsed.actions[bundleID] == nil { parsed.actions[bundleID] = .notify }
+        } else {
+            parsed.timeouts.removeValue(forKey: bundleID)
+        }
+        return serializePerAppRules(actions: parsed.actions, timeouts: parsed.timeouts)
+    }
+
     static func serializePerAppRules(actions: [String: IdleAppAction], timeouts: [String: TimeInterval]) -> String {
         actions.keys.sorted().compactMap { key in
             guard let action = actions[key], action != .off else { return nil }

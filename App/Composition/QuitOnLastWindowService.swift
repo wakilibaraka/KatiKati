@@ -188,6 +188,14 @@ final class QuitOnLastWindowService: ObservableObject {
         IdleAppAutoQuitPolicy.parsePerAppActions(idlePerAppRaw)[bundleID]
     }
 
+    func idleTimeout(for bundleID: String) -> TimeInterval? {
+        IdleAppAutoQuitPolicy.parsePerAppRules(idlePerAppRaw).timeouts[bundleID]
+    }
+
+    func setIdleTimeout(_ seconds: TimeInterval?, for bundleID: String) {
+        writeIdlePerApp(IdleAppAutoQuitPolicy.rulesBySettingTimeout(seconds, for: bundleID, in: idlePerAppRaw))
+    }
+
     func setIdleAction(_ action: IdleAppAction?, for bundleID: String) {
         var parsed = IdleAppAutoQuitPolicy.parsePerAppRules(idlePerAppRaw)
         if let action, action != .off {
@@ -196,7 +204,10 @@ final class QuitOnLastWindowService: ObservableObject {
             parsed.actions.removeValue(forKey: bundleID)
             parsed.timeouts.removeValue(forKey: bundleID)
         }
-        let serialized = IdleAppAutoQuitPolicy.serializePerAppRules(actions: parsed.actions, timeouts: parsed.timeouts)
+        writeIdlePerApp(IdleAppAutoQuitPolicy.serializePerAppRules(actions: parsed.actions, timeouts: parsed.timeouts))
+    }
+
+    private func writeIdlePerApp(_ serialized: String) {
         guard serialized != idlePerAppRaw else { return }
         idlePerAppRaw = serialized
         UserDefaults.standard.set(serialized, forKey: IdleAppAutoQuitPolicy.perAppActionsKey)

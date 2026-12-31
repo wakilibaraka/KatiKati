@@ -518,6 +518,21 @@ final class QuitOnLastWindowPolicyTests: XCTestCase {
         XCTAssertEqual(standalone.resolvedAction(bundleID: "com.spotify.client", idleDuration: 901), .quit)
         XCTAssertNil(standalone.resolvedAction(bundleID: "com.google.Chrome", idleDuration: 3600))
     }
+
+    func testPerAppTimeoutRoundTripAndStandaloneDefault() {
+        // Setting a delay for an app with no rule gives it a standing .notify rule.
+        let added = IdleAppAutoQuitPolicy.rulesBySettingTimeout(1800, for: "com.tinyspeck.slackmacgap", in: "")
+        XCTAssertEqual(added, "com.tinyspeck.slackmacgap=notify:30")
+        // Changing the delay keeps the chosen action.
+        let changed = IdleAppAutoQuitPolicy.rulesBySettingTimeout(3600, for: "com.tinyspeck.slackmacgap", in: added)
+        XCTAssertEqual(changed, "com.tinyspeck.slackmacgap=notify:60")
+        let parsed = IdleAppAutoQuitPolicy.parsePerAppRules(changed)
+        XCTAssertEqual(parsed.timeouts["com.tinyspeck.slackmacgap"], 3600)
+        // Clearing the delay leaves the action rule in place.
+        let cleared = IdleAppAutoQuitPolicy.rulesBySettingTimeout(nil, for: "com.tinyspeck.slackmacgap", in: changed)
+        XCTAssertEqual(cleared, "com.tinyspeck.slackmacgap=notify")
+        XCTAssertEqual(IdleAppAutoQuitPolicy.perAppTimeoutMinuteOptions, [5, 15, 30, 60])
+    }
 }
 
 /// 24c/53d/53i: the app-rules table Settings draws is a view of the three stored lists, never a fourth

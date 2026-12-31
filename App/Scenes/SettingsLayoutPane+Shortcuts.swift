@@ -1031,6 +1031,17 @@ struct QuitAppRulesTable: View {
                     Button(String(localized: "Notify")) { quitOnClose.setIdleAction(.notify, for: row.bundleID) }
                     Button(String(localized: "Hide")) { quitOnClose.setIdleAction(.hide, for: row.bundleID) }
                     Button(String(localized: "Quit")) { quitOnClose.setIdleAction(.quit, for: row.bundleID) }
+                    Divider()
+                    Menu(String(localized: "Idle After")) {
+                        Button(String(localized: "Default")) { quitOnClose.setIdleTimeout(nil, for: row.bundleID) }
+                        ForEach(IdleAppAutoQuitPolicy.perAppTimeoutMinuteOptions, id: \.self) { minutes in
+                            Button {
+                                quitOnClose.setIdleTimeout(TimeInterval(minutes * 60), for: row.bundleID)
+                            } label: {
+                                Text(verbatim: "\(minutes)m")
+                            }
+                        }
+                    }
                 } label: {
                     Image(systemName: idleOverrideSymbol(for: row.bundleID))
                         .foregroundStyle(quitOnClose.idleAction(for: row.bundleID) == nil ? Color.secondary : Color.accentColor)
@@ -1180,6 +1191,9 @@ struct QuitAppRulesTable: View {
     }
 
     private func idleOverrideSymbol(for bundleID: String) -> String {
+        if quitOnClose.idleTimeout(for: bundleID) != nil, quitOnClose.idleAction(for: bundleID) == nil {
+            return "timer"
+        }
         switch quitOnClose.idleAction(for: bundleID) {
         case .keep: return "lock.fill"
         case .notify: return "bell.fill"
