@@ -188,4 +188,21 @@ final class LiveEventDetectorTests: XCTestCase {
         // Distinct kinds have distinct ids.
         XCTAssertNotEqual(LiveEvent.timerFinished(total: 1).stableID, LiveEvent.trackChanged(title: nil, artist: nil).stableID)
     }
+
+    func testUrgencyTiersAreOrderedAndMapped() {
+        XCTAssertLessThan(LiveEvent.clipboardCopied(preview: "x").urgency, LiveEvent.trackChanged(title: nil, artist: nil).urgency)
+        XCTAssertLessThan(LiveEvent.trackChanged(title: nil, artist: nil).urgency, LiveEvent.notice(.capsLockOn, detail: nil).urgency)
+        XCTAssertLessThan(LiveEvent.notice(.capsLockOn, detail: nil).urgency, LiveEvent.timerFinished(total: 1).urgency)
+        XCTAssertEqual(LiveEvent.timerFinished(total: 1).urgency, .attention)
+        XCTAssertEqual(LiveEvent.severeWeather(kind: "storm").urgency, .attention)
+        XCTAssertEqual(LiveEvent.clipboardPasted(preview: "x").urgency, .quiet)
+    }
+
+    func testRedactionHidesBodiesAndPathsWhileLocked() {
+        XCTAssertEqual(LiveEvent.Redaction.body("secret", locked: true), nil)
+        XCTAssertEqual(LiveEvent.Redaction.body("secret", locked: false), "secret")
+        XCTAssertEqual(LiveEvent.Redaction.body(nil, locked: true), nil)
+        XCTAssertEqual(LiveEvent.Redaction.path("/Users/me/private/file.txt", locked: true), "file.txt")
+        XCTAssertEqual(LiveEvent.Redaction.path("/Users/me/private/file.txt", locked: false), "/Users/me/private/file.txt")
+    }
 }

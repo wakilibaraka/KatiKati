@@ -17,6 +17,16 @@ import Foundation
 // Reminder/Alarm due and Weather severe alert. They slot in as extra `LiveEvent` cases when those
 // sources land; nothing here needs to change shape to accept them.
 
+/// Presentation urgency for 8.2. Ordered from least to most intrusive.
+enum LiveEventUrgency: Int, Comparable, Sendable {
+    case quiet = 0
+    case routine = 1
+    case adjustment = 2
+    case attention = 3
+
+    static func < (lhs: LiveEventUrgency, rhs: LiveEventUrgency) -> Bool { lhs.rawValue < rhs.rawValue }
+}
+
 /// A live event worth surfacing on the island. Data only: the UI maps each kind to a localized string
 /// + SF Symbol, and the OS-banner tier maps a subset to a `UNNotificationRequest`.
 enum LiveEvent: Equatable, Sendable {
@@ -42,6 +52,36 @@ enum LiveEvent: Equatable, Sendable {
     case alarmDue(label: String)
     /// A Phase 36 daily-helper notice (Caps Lock, battery…); delivered directly by `DailyHelpersService`.
     case notice(LiveNoticeKind, detail: String?)
+
+    /// Privacy gate for 8.3: message bodies and private paths are hidden while the screen is locked.
+    enum Redaction {
+        /// Returns nil when locked so the caller omits the body entirely.
+        static func body(_ text: String?, locked: Bool) -> String? {
+            guard !locked else { return nil }
+            return text
+        }
+        /// Keeps only the last path component while locked, so a private folder name is not shown.
+        static func path(_ path: String, locked: Bool) -> String {
+            guard locked else { return path }
+            return (path as NSString).lastPathComponent
+        }
+    }
+
+    /// Presentation urgency for 8.2: ongoing status is a quiet pill, routine changes are a short
+    /// inline peek, adjustments are an interactive HUD when opted in, and attention-required items
+    /// are an actionable banner card.
+    var urgency: LiveEventUrgency {
+        switch self {
+        case .focusCycleCompleted, .stopwatchStopped, .clipboardCopied, .clipboardPasted:
+            return .quiet
+        case .trackChanged, .focusPhaseChanged, .countdownReachedToday, .downloadFinished:
+            return .routine
+        case .notice:
+            return .adjustment
+        case .timerFinished, .severeWeather, .alarmDue:
+            return .attention
+        }
+    }
 
     /// A stable identifier for the event kind, independent of its payload. Used for dedupe keys
     /// and for logging without recording the payload (privacy). Source-qualified IDs land with 8.1.
