@@ -118,7 +118,9 @@ final class RestingToastPresenter {
         center.addObserver(forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main) { [weak self] _ in
             self?.hide(animated: false)
         }
-        center.addObserver(forName: NSWorkspace.sessionDidResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
+        // Screen-lock only: sessionDidResignActive also fires on ordinary app switches.
+        DistributedNotificationCenter.default().addObserver(forName: NSNotification.Name("com.apple.screenIsLocked"),
+                                                          object: nil, queue: .main) { [weak self] _ in
             self?.hide(animated: false)
         }
     }
