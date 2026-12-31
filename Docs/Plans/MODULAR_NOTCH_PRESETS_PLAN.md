@@ -29,7 +29,7 @@ The 15 open checkboxes (line references: `0.1` hardware compare, `2.6`, `4.4`, `
 ### Progress receipts · 2026-12-31
 
 - **10.3 (partial):** `SettingsBackupTests` and `SettingsBackupCompatibilityTests` pass (26 tests, 0 failures). Round trip, newer format, unknown category and value type, unknown preset ID fallback, and merge-keeps-local are all covered. Release note added to `CHANGELOG.md`. Hardware captures, transitional-view removal and CI remain open.
-- **0.1 / 10.1 / 10.2:** not started. No LG or notched-Mac hardware available in this session; left open with Pending reasons.
+- **0.1 (partial):** measured 2026-12-31 on the signed build. Built-in display notch overlay: 340x38 at (685, 0). LG HDR 4K notch overlay: 640x30 at (530, -1296). A real notched Mac is still not available; that part stays pending.
 - **8.4:** done. Fixture matrix shipped (8 cases). Cross-preset route comparison added (`LiveEventMatrix.crossPresetComparison`, 2026-12-31). HUD-only external placement recorded as a named gap (`LiveEventMatrix.gaps`) pending an external display. 8 tests, 0 failures.
 - **9.1:** keyboard slot navigation (`⌘1–⌘9`) is shipped and covered by `ShortcutsTests`. Active-session inbox, dictation and voices remain open.
 - **9.2:** Spaces and fullscreen focus validation not run this session.
