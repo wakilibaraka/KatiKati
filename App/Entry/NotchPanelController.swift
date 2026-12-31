@@ -367,12 +367,19 @@ final class NotchPanelController: LiveEventSink {
         default: isClipboard = false
         }
         let clipboardItem = isClipboard ? ProductivityServices.shared.clipboard.history.displayOrder.first : nil
+        let hasReplyAffordance = isClipboard && clipboardItem != nil
+        let actions = LiveEvent.ActionGate.availableActions(hasReplyAffordance: hasReplyAffordance,
+                                                          hasVerifiedProviderAction: false)
         let actionTitle: String?
-        if isClipboard {
-            actionTitle = clipboardItem == nil ? nil : String(localized: "Paste Plain")
-        } else {
+        if actions.contains(.reply) {
+            actionTitle = String(localized: "Paste Plain")
+        } else if actions.contains(.open) {
             actionTitle = String(localized: "Open Details")
+        } else {
+            actionTitle = nil
         }
+        let tier = event.urgency.presentationTier
+        let duration: TimeInterval = tier == .banner ? 8.0 : (tier == .hud ? 6.0 : NotchMotionSpec.eventLifetime)
         let action: (() -> Void)? = actionTitle == nil ? nil : { [weak self] in
             if let clipboardItem {
                 ProductivityServices.shared.clipboard.pastePlain(clipboardItem)
@@ -386,7 +393,7 @@ final class NotchPanelController: LiveEventSink {
                                 detail: presentation.detail, actionTitle: actionTitle),
             below: model.isExpanded ? panel.frame : anchor,
             displayID: displayID,
-            duration: NotchMotionSpec.eventLifetime,
+            duration: duration,
             action: action
         )
         // Apply the no-focus-steal policy: only become key when the event explicitly requires it.
