@@ -4,6 +4,11 @@ All notable changes to KatiKati are documented in this file.
 
 ## [Unreleased]
 
+### Changed — Dock
+
+- **Background apps sits next to the Drawer, before Now Playing, by default.** On a fresh install and on an untouched old default layout (one-time upgrade), the `Background & Activity` tile moves right after the Drawer, and it is visible by default. Custom orders and explicit hide choices are kept.
+- **Drawer, Translate and Background apps tiles share the utility squircle look.** The empty Drawer is now an amber squircle with a drawn 2 × 2 shelf mark (full amber tile when it holds items); Translate is a teal squircle instead of a bare glyph; the Background apps tile gets the same rounded gradient, rim, sheen and shadow.
+
 ### Added — Notch music
 
 - **Multiple audio sources in the notch music card.** When more than one app is making sound, the card shows a small source pill naming the app that owns the card and how many apps are playing; pressing it switches the card to the next source. A secondary strip lists the other playing apps with a play indicator, a button to make that app primary, a volume slider and a mute button. It reads the existing event-driven audio discovery and stops when the music card leaves the screen.

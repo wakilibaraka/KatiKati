@@ -2630,23 +2630,13 @@ private struct DockUtilitiesClusterView: View {
                 }
                 .reportStripChipFrame(id: "utility-clipboard", zone: .section)
         case .translate:
-            Button {
-                onTranslate()
-            } label: {
-                Image(systemName: kind.symbolName)
-                    .font(.system(size: 19 * dockScale, weight: .medium))
-                    .frame(width: 36.5 * dockScale, height: 36.5 * dockScale)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help(Text("Translate"))
-            .accessibilityLabel(Text("Translate"))
-            .floatingContextMenu {
-                DockUtilityMenuBuilder.menu(for: .translate, store: settingsStore) {
-                    onTranslate()
+            TranslateDockChip(dockScale: dockScale, isRail: isRail, onOpen: onTranslate)
+                .floatingContextMenu {
+                    DockUtilityMenuBuilder.menu(for: .translate, store: settingsStore) {
+                        onTranslate()
+                    }
                 }
-            }
-            .reportStripChipFrame(id: "utility-translate", zone: .section)
+                .reportStripChipFrame(id: "utility-translate", zone: .section)
         case .dictionary:
             Group {
                 if isRail {
@@ -2804,10 +2794,17 @@ private struct BackgroundActivityDockTile: View {
         return VStack(spacing: 0) {
             Spacer(minLength: 0)
             ZStack {
-                RoundedRectangle(cornerRadius: art * 0.215, style: .continuous)
-                    .fill(colorScheme == .dark ? Color.white.opacity(0.11) : Color.black.opacity(0.08))
-                RoundedRectangle(cornerRadius: art * 0.215, style: .continuous)
-                    .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.75)
+                RoundedRectangle(cornerRadius: art * 0.22, style: .continuous)
+                    .fill(LinearGradient(colors: colorScheme == .dark
+                                         ? [Color(white: 0.36), Color(white: 0.20)]
+                                         : [Color(white: 0.58), Color(white: 0.40)],
+                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                RoundedRectangle(cornerRadius: art * 0.22, style: .continuous)
+                    .strokeBorder(Color.white.opacity(0.20), lineWidth: 0.75)
+                RoundedRectangle(cornerRadius: art * 0.22, style: .continuous)
+                    .fill(LinearGradient(colors: [Color.white.opacity(0.14), .clear],
+                                         startPoint: .top, endPoint: .center))
+                    .allowsHitTesting(false)
                 BackgroundActivityIconView(
                     mode: settingsStore.backgroundActivityIconMode,
                     memberIDs: memberIDs,
@@ -2815,6 +2812,7 @@ private struct BackgroundActivityDockTile: View {
                 )
             }
             .frame(width: art, height: art)
+            .shadow(color: .black.opacity(0.24), radius: 2, y: 1)
             .frame(width: slot, height: slot)
             Spacer(minLength: 0)
         }

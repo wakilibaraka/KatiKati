@@ -39,6 +39,12 @@ struct ModernUtilitySquircleIcon: View {
                         RoundedRectangle(cornerRadius: art * 0.22, style: .continuous)
                             .strokeBorder(Color.white.opacity(isHovered ? 0.34 : 0.18), lineWidth: 0.75)
                     )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: art * 0.22, style: .continuous)
+                            .fill(LinearGradient(colors: [Color.white.opacity(0.16), .clear],
+                                                 startPoint: .top, endPoint: .center))
+                            .allowsHitTesting(false)
+                    )
                     .shadow(color: .black.opacity(0.24), radius: 2, y: 1)
 
                 if let monogram {
@@ -144,6 +150,23 @@ struct ClipboardUtilityDockChip: View {
             onTap: onTap
         )
         .overlay { DockUtilityPulse(event: .dockClipboardRecorded, symbol: "doc.fill", size: dockScale * 16) }
+    }
+}
+
+struct TranslateDockChip: View {
+    var dockScale: CGFloat = 1
+    var isRail: Bool = false
+    let onOpen: () -> Void
+    var body: some View {
+        ModernUtilitySquircleIcon(
+            symbol: "translate",
+            gradient: [Color(red: 0.10, green: 0.66, blue: 0.62), Color(red: 0.05, green: 0.38, blue: 0.44)],
+            tint: .white,
+            dockScale: dockScale,
+            isRail: isRail,
+            label: "Translate",
+            onTap: onOpen
+        )
     }
 }
 

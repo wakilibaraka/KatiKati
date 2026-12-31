@@ -54,23 +54,36 @@ struct PopChip: View {
 
     /// An opaque tile drawn at `visibleSize`, like the shelf (a translucent tile vanishes on
     /// dark glass — see `ShelfChip.shelfIcon`), holding up to four mini icons.
+    ///
+    /// Empty, it is an amber squircle with a drawn 2 × 2 shelf glyph so it reads as one of the
+    /// Mid-Dock utility tiles (same radius, rim and shadow) instead of a dim grey placeholder.
     private var tile: some View {
         let art = visibleSize * scale
         let inset = art * 0.12
         let cell = (art - inset * 3) / 2
         let preview = Array(popStore.items.prefix(4))
         return ZStack {
-            RoundedRectangle(cornerRadius: art * 0.215, style: .continuous)
-                .fill(colorScheme == .dark ? Color(white: 0.28) : Color(white: 0.93))
-            RoundedRectangle(cornerRadius: art * 0.215, style: .continuous)
-                .strokeBorder(isDropTargeted ? Color.accentColor : themeRing,
-                              lineWidth: isDropTargeted ? 2 : (popStore.theme == nil ? 0.5 : 1.5))
+            RoundedRectangle(cornerRadius: art * 0.22, style: .continuous)
+                .fill(preview.isEmpty
+                      ? AnyShapeStyle(LinearGradient(colors: [Color(red: 0.98, green: 0.66, blue: 0.30),
+                                                              Color(red: 0.86, green: 0.36, blue: 0.16)],
+                                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                      : AnyShapeStyle(colorScheme == .dark ? Color(white: 0.28) : Color(white: 0.93)))
+                .overlay(
+                    RoundedRectangle(cornerRadius: art * 0.22, style: .continuous)
+                        .strokeBorder(isDropTargeted ? Color.accentColor : (preview.isEmpty ? Color.white.opacity(0.20) : themeRing),
+                                      lineWidth: isDropTargeted ? 2 : (preview.isEmpty ? 0.75 : (popStore.theme == nil ? 0.5 : 1.5)))
+                )
+                .overlay(
+                    // Top sheen, shared by the utility squircles' glass look.
+                    RoundedRectangle(cornerRadius: art * 0.22, style: .continuous)
+                        .fill(LinearGradient(colors: [Color.white.opacity(preview.isEmpty ? 0.16 : 0.05), .clear],
+                                             startPoint: .top, endPoint: .center))
+                        .allowsHitTesting(false)
+                )
+                .shadow(color: .black.opacity(0.24), radius: 2, y: 1)
             if preview.isEmpty {
-                Image(systemName: "square.grid.2x2")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: art * 0.46, height: art * 0.46)
-                    .foregroundStyle(Color.secondary)
+                DrawerTileGlyph(size: art * 0.48)
             } else {
                 VStack(spacing: inset) {
                     ForEach(0..<2, id: \.self) { row in
@@ -131,6 +144,31 @@ struct PopChip: View {
         let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         item.submenu = menu
         return item
+    }
+}
+
+/// The empty-Drawer mark: four rounded cells with a soft inner tray line, drawn in white so it
+/// stays crisp at any taskbar size tier without depending on an SF Symbol's optical size.
+private struct DrawerTileGlyph: View {
+    let size: CGFloat
+
+    var body: some View {
+        let gap = size * 0.14
+        let cell = (size - gap) / 2
+        let radius = cell * 0.32
+        let opacities: [CGFloat] = [0.98, 0.82, 0.82, 0.66]
+        return VStack(spacing: gap) {
+            ForEach(0..<2, id: \.self) { row in
+                HStack(spacing: gap) {
+                    ForEach(0..<2, id: \.self) { column in
+                        RoundedRectangle(cornerRadius: radius, style: .continuous)
+                            .fill(Color.white.opacity(opacities[row * 2 + column]))
+                            .frame(width: cell, height: cell)
+                    }
+                }
+            }
+        }
+        .frame(width: size, height: size)
     }
 }
 
