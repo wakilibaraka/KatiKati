@@ -46,6 +46,7 @@ All notable changes to KatiKati are documented in this file.
 - Compact Storage keeps Scan and Review above the scrolling results. Torrents paused before quitting now restore paused.
 
 - Notch Appearance supports per-display recipes, searchable swatches, favorites and shuffle. The detached Liquid and Dynamic Island presets can use the saved theme, alongside traditional and FunNotch plates.
+- Settings backup round trip and newer-build rejection are verified by `SettingsBackupTests` and `SettingsBackupCompatibilityTests` (26 tests).
 
 - Custom notch and Dock pages can show native Wijeti clocks and day progress after enabling sharing in Wijeti. The page editor shows slot usage and supports drag reordering alongside keyboard controls.
 

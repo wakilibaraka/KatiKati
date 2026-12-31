@@ -26,6 +26,16 @@ The 15 open checkboxes (line references: `0.1` hardware compare, `2.6`, `4.4`, `
 | 14 | **5.2 · Expand the library** | Searchable palette groups with licensing, scenes, look recipes, independent widget layouts, attribution in `NOTICE`. | Start with one group (Base16) and its attribution, with lazy decode and duplicate checks. | Palettes plus `NOTICE` entries; search and decode tests. | L | License review per asset |
 | 15 | **9.3 · Assistant** | Separate local-first chat surface with explicit provider opt-in, scope consent and action review; capability receipts for media, voices, locales and providers. | Write the capability receipt and consent scope first; build the chat view only after the receipt is accepted. | Receipt, consent tests, live capture on one provider. | L | 8.3, 2.6 |
 
+### Progress receipts · 2026-12-31
+
+- **10.3 (partial):** `SettingsBackupTests` and `SettingsBackupCompatibilityTests` pass (26 tests, 0 failures). Round trip, newer format, unknown category and value type, unknown preset ID fallback, and merge-keeps-local are all covered. Release note added to `CHANGELOG.md`. Hardware captures, transitional-view removal and CI remain open.
+- **0.1 / 10.1 / 10.2:** not started. No LG or notched-Mac hardware available in this session; left open with Pending reasons.
+- **8.4:** fixture matrix shipped (8 cases); cross-preset compare and HUD-only external placement still need input and an external display.
+- **9.1:** keyboard slot navigation (`⌘1–⌘9`) is shipped and covered by `ShortcutsTests`. Active-session inbox, dictation and voices remain open.
+- **9.2:** Spaces and fullscreen focus validation not run this session.
+- **5.3:** lyric surfaces already use the shared graphite tokens; full migration to `ResolvedNotchSurface` and edit controls remain open.
+- **2.6 / 4.4 / 5.2 / 8.1 / 8.2 / 8.3 / 9.3:** not started. Each needs new product scope or an external dependency.
+
 ### Order and exit rules
 
 1. **Wave 1 (finish what exists):** items 1, 2, 3, 4, 5, 9, 10. These need tests, measurements and captures, not new product scope. Item 1 comes first because it closes the release path.
