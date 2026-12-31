@@ -52,6 +52,8 @@ Docs/Archive/Engineering/
 # clone for the citation to mean anything. Everything else under Docs/*.md stays
 # working-tree-only.
 !Docs/SETTINGS.md
+# The user manual is published: README links it and the plan index points to it.
+!Docs/MANUAL.md
 Docs/Archive/Samples/
 *.log
 .freebuff/
