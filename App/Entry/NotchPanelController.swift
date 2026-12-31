@@ -394,6 +394,7 @@ final class NotchPanelController: LiveEventSink {
             below: model.isExpanded ? panel.frame : anchor,
             displayID: displayID,
             duration: duration,
+            presentationTier: tier,
             action: action
         )
         // Apply the no-focus-steal policy: only become key when the event explicitly requires it.

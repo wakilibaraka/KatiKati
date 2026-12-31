@@ -9,6 +9,7 @@ import SwiftUI
 struct RestingToastView: View {
     let content: RestingToastContent
     let layout: RestingToastGeometry
+    var presentationTier: LiveEventPresentationTier = .peek
     var onHover: (Bool) -> Void = { _ in }
     var onDismiss: () -> Void = {}
     var onAction: (() -> Void)? = nil
@@ -42,14 +43,14 @@ struct RestingToastView: View {
         HStack(alignment: .center, spacing: RestingToastLayout.iconSpacing) {
             if !content.symbol.isEmpty {
                 Image(systemName: content.symbol)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: presentationTier == .banner ? 16 : (presentationTier == .hud ? 15 : (presentationTier == .pill ? 12 : 14)), weight: .semibold))
                     .foregroundStyle(.white.opacity(0.92))
                     .frame(width: RestingToastLayout.iconWidth, height: RestingToastLayout.iconWidth)
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: RestingToastLayout.lineGap) {
                 Text(verbatim: content.title)
-                    .font(.system(size: RestingToastLayout.titleFontSize, weight: .semibold))
+                    .font(.system(size: RestingToastLayout.titleFontSize, weight: presentationTier == .banner ? .bold : .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(max(1, layout.titleLines))
                     .truncationMode(.tail)
@@ -107,7 +108,7 @@ struct RestingToastView: View {
                     shape.fill(.ultraThinMaterial)
                 }
                 shape.fill(surface.baseColor.color.opacity(surface.baseOpacity))
-                shape.strokeBorder(surface.rimColor.color.opacity(surface.rimOpacity), lineWidth: 1)
+                shape.strokeBorder(surface.rimColor.color.opacity(surface.rimOpacity * (presentationTier == .banner ? 1.4 : (presentationTier == .pill ? 0.8 : 1.0))), lineWidth: presentationTier == .banner ? 1.5 : 1)
             }
         }
         .contentShape(shape)

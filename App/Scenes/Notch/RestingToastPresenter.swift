@@ -23,6 +23,7 @@ final class RestingToastPresenter {
     /// capsule; nil anchors under the top-centre resting notch of the active screen.
     func show(_ content: RestingToastContent, below notchFrame: CGRect? = nil,
               displayID: CGDirectDisplayID? = nil, duration: TimeInterval,
+              presentationTier: LiveEventPresentationTier = .peek,
               action: (() -> Void)? = nil) {
         installLockObservers()
         guard let screen = resolveScreen(displayID: displayID, notchFrame: notchFrame) else { return }
@@ -39,6 +40,7 @@ final class RestingToastPresenter {
         let view = RestingToastView(
             content: content,
             layout: layout,
+            presentationTier: presentationTier,
             onHover: { [weak self] hovering in self?.hoverChanged(hovering) },
             onDismiss: { [weak self] in self?.hide(animated: true) },
             onAction: action == nil ? nil : { [weak self] in self?.invokeAction() }
