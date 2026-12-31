@@ -715,6 +715,9 @@ private struct WindowDrawerView: View {
             pageDock
                 .padding(.bottom, 10)
         }
+        // A long page (the German Compact Weather deck, 366 pt) must not stretch the panel past the
+        // width the Dock-safe frame resolved: the solver, not SwiftUI's content minimum, owns the width.
+        .frame(width: controller.panelWidth)
         // RS-5: the content is revealed by the silhouette's growth — dark while the deck is still a capsule,
         // there once it has unfolded — so there is no second fade to keep in step with the shape.
         .modifier(SideDeckMorphReveal(progress: morphProgress))

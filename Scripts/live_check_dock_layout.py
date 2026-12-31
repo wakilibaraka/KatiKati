@@ -111,7 +111,10 @@ def match_window(frames: dict, rows, screen_h: int):
     best = None
     for row in rows:
         _, x, y, w, h = row
-        if y < screen_h * 0.5:
+        # Any display: with one bar per display both strips publish the same frames file, and the
+        # last writer can be the second display's bar (global y is negative above the main screen).
+        # A bar window is short; skip the full-screen desktop helpers the app also owns.
+        if h > screen_h * 0.5:
             continue
         # Either the content window or its glass background (20 pt wider each side).
         score = min(abs(w - frames['rootWidth']) + abs(x - frames['rootLeft']),
@@ -128,8 +131,8 @@ def wait_for_settled_frames(frames_file: pathlib.Path, binary: pathlib.Path, scr
     The strip rewrites the file on every layout pass: while the panel resizes after launch a
     file can hold a mid-animation frame (one island of a split bar still growing, its chips
     already laid out), and in split modes every island's strip writes the same path. Only a
-    payload that stayed unchanged for a moment, whose root sits on screen and has a matching
-    window, describes the dock that is actually on screen.
+    payload that stayed unchanged for a moment and has a matching bar window describes the
+    dock that is actually on screen.
     """
     deadline = time.time() + timeout
     last_text = None
@@ -151,9 +154,9 @@ def wait_for_settled_frames(frames_file: pathlib.Path, binary: pathlib.Path, scr
         if text != last_text:
             last_text, stable_since = text, now
             continue
-        root_on_screen = (screen_h * 0.5 <= frames['rootTop']
-                          and frames['rootTop'] + frames['rootHeight'] <= screen_h + 1)
-        if now - stable_since >= 1.5 and root_on_screen:
+        # The published frame's x/width match a real bar window on any display; rootTop is not
+        # comparable across displays (the second display's bar reports a display-local top).
+        if now - stable_since >= 1.5:
             window = match_window(frames, windows(binary), screen_h)
             if window is not None:
                 return frames, window
