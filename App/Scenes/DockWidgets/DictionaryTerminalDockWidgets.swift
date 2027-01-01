@@ -232,6 +232,7 @@ struct DockScreenshotsUtilityButton: View {
         .popover(isPresented: $showFlyout, arrowEdge: popoverEdge) {
             DockScreenshotsFlyoutView()
         }
+        .onAppear { TendederoClotheslineController.shared.start() }
     }
 }
 

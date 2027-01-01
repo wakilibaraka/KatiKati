@@ -233,7 +233,8 @@ struct LauncherChip: View {
 
         shaped
             .modifier(DockIconHoverEffect(style: hoverAnimation, isActive: showsHover,
-                                          tint: DockDominantColor.color(for: bundleID)))
+                                          tint: (hoverAnimation == .colorAura || hoverAnimation == .slidingPill)
+                                              ? DockDominantColor.color(for: bundleID) : .accentColor))
             .modifier(DockIconPressEffect(style: pressAnimation, isPressed: isTapPressed))
             .offset(y: bounceUp ? -bounceLift : 0)
             .animation(.easeInOut(duration: 0.25), value: bounceUp)
@@ -782,28 +783,40 @@ enum DockDominantColor {
         return sampled
     }
 
-    /// Averages a coarse grid, skipping transparent, near-black and near-white pixels so a dark glyph on a transparent
-    /// icon does not drag the colour to black.
-    private static func sample(_ image: NSImage) -> Color? {
-        guard let data = image.tiffRepresentation,
-              let rep = NSBitmapImageRep(data: data) else { return nil }
-        let stepX = max(1, rep.pixelsWide / 12)
-        let stepY = max(1, rep.pixelsHigh / 12)
+    /// Averages a coarse 12×12 sRGB buffer, skipping transparent, near-black and near-white pixels so a dark glyph on
+    /// a transparent icon does not drag the colour to black. Uses a 576-byte CGContext instead of `tiffRepresentation`,
+    /// which materializes every `NSISIconImageRep` up to 2048×2048 (~65 MB per icon).
+    static func sample(_ image: NSImage) -> Color? {
+        var proposed = NSRect(x: 0, y: 0, width: 32, height: 32)
+        guard let cgImage = image.cgImage(forProposedRect: &proposed, context: nil, hints: nil) else { return nil }
+        let side = 12
+        let bytesPerRow = side * 4
+        var pixels = [UInt8](repeating: 0, count: side * bytesPerRow)
+        let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        guard let context = CGContext(
+            data: &pixels,
+            width: side,
+            height: side,
+            bitsPerComponent: 8,
+            bytesPerRow: bytesPerRow,
+            space: colorSpace,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return nil }
+        context.interpolationQuality = .low
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: side, height: side))
+
         var r = 0.0, g = 0.0, b = 0.0, weight = 0.0
-        var y = 0
-        while y < rep.pixelsHigh {
-            var x = 0
-            while x < rep.pixelsWide {
-                guard let pixel = rep.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { x += stepX; continue }
-                let alpha = pixel.alphaComponent
-                let lum = 0.2126 * pixel.redComponent + 0.7152 * pixel.greenComponent + 0.0722 * pixel.blueComponent
-                if alpha > 0.5, lum > 0.06, lum < 0.94 {
-                    r += pixel.redComponent; g += pixel.greenComponent; b += pixel.blueComponent
-                    weight += 1
-                }
-                x += stepX
+        for i in stride(from: 0, to: pixels.count, by: 4) {
+            let a = Double(pixels[i + 3]) / 255.0
+            guard a > 0.5 else { continue }
+            let cr = min(1, Double(pixels[i]) / 255.0 / a)
+            let cg = min(1, Double(pixels[i + 1]) / 255.0 / a)
+            let cb = min(1, Double(pixels[i + 2]) / 255.0 / a)
+            let lum = 0.2126 * cr + 0.7152 * cg + 0.0722 * cb
+            if lum > 0.06, lum < 0.94 {
+                r += cr; g += cg; b += cb
+                weight += 1
             }
-            y += stepY
         }
         guard weight > 0 else { return nil }
         return Color(red: r / weight, green: g / weight, blue: b / weight)

@@ -126,6 +126,7 @@ final class PanelCoordinator: NSObject {
     var drawerHosting: NSHostingView<DrawerRootView>?
     /// 宿主里现在这份 rootView 用的可用高度；没变就连 rootView 都不换，打开时 SwiftUI 一次图更新都不做。
     var drawerHostedLimits: StackGridLayout.Limits?
+    var drawerIdleReleaseWork: DispatchWorkItem?
     /// The drawer plate's arrow. One for the coordinator's lifetime: the drawer host is built once
     /// and holds on to it. Written only by `syncDrawerArrow`.
     let drawerArrow = StackPopupArrowModel()
@@ -204,6 +205,7 @@ final class PanelCoordinator: NSObject {
     /// 复用同一棵托管视图：每次悬停新建 `NSHostingView` 会在换 chip 时闪一下，也白付一次构建成本。
     var windowTitleTooltipHosting: NSHostingView<WindowTitleTooltipView>?
     var windowTitleTooltipHost: ManualPanelHost?
+    var tooltipIdleReleaseWork: DispatchWorkItem?
     /// Phase 9: floating window preview / jump list above the strip (lazy; see `PanelCoordinator+ChipPanel`).
     var chipPanelStorage: ChipPanelController?
     var pinnedFolderStoreSubscription: AnyCancellable?
@@ -415,7 +417,6 @@ final class PanelCoordinator: NSObject {
         setupCapsulePanel()
         presentInitialPanels()
         pinResidentPanelsIfNeeded()
-        prewarmDrawerHost()
         subscribeSnapshotWidth()
         subscribeDrawerStoreWidth()
         subscribeMessagingStoreWidth()
@@ -447,6 +448,8 @@ final class PanelCoordinator: NSObject {
         edgeWakeTimer?.invalidate()
         springOpenTimer?.invalidate()
         springCloseTimer?.invalidate()
+        drawerIdleReleaseWork?.cancel()
+        tooltipIdleReleaseWork?.cancel()
         folderPopupFrameTimer?.invalidate()
         workspaceObserverTokens.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
         NSWorkspace.shared.notificationCenter.removeObserver(self)
@@ -487,6 +490,10 @@ final class PanelCoordinator: NSObject {
 
         closeDrawer()
         closeFolderPopup(immediately: true)
+        drawerIdleReleaseWork?.cancel()
+        drawerIdleReleaseWork = nil
+        tooltipIdleReleaseWork?.cancel()
+        tooltipIdleReleaseWork = nil
         // The lazy chip panel is retained by this coordinator, so its `deinit` never runs on
         // permission loss; tear it down explicitly to release its workspace observers.
         chipPanelStorage?.tearDown()

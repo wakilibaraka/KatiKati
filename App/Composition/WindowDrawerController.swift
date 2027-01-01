@@ -114,13 +114,15 @@ final class WindowDrawerController: ObservableObject {
             guard TendederoPolicy.showSidebarOnNewItem() else { return }
             self?.peekTendedero()
         }
-        // The dock's Screenshots tile and badge read this controller, so start it with the taskbar:
-        // existing captures show up without first opening the flyout. Auto-hanging a new copy stays
-        // opt-in through `captureMode` (manual by default).
-        TendederoClotheslineController.shared.start()
+        // The dock's Screenshots tile and badge read this controller only when the user opts into
+        // background monitoring or opens a Tendedero/Screenshots surface.
+        if TendederoPolicy.shouldStartMonitoringAtLaunch() {
+            TendederoClotheslineController.shared.start()
+        }
     }
 
     func peekTendedero() {
+        TendederoClotheslineController.shared.start()
         tab = .tendedero
         if panel == nil { open() }
         schedulePeekClose()
@@ -319,6 +321,7 @@ final class WindowDrawerController: ObservableObject {
     }
 
     func select(_ tab: Tab) {
+        if tab == .tendedero { TendederoClotheslineController.shared.start() }
         self.tab = tab
         query = ""
         windowSelection = SideDeckSelection()

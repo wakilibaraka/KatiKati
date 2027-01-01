@@ -52,6 +52,7 @@ final class PinnedFolderCoverStore: ObservableObject {
         self.sortOrderProvider = sortOrderProvider
         self.isUnreadUntilOpened = isUnreadUntilOpened
         self.lastOpenedAtProvider = lastOpenedAtProvider
+        self.thumbnailCache.countLimit = 64
     }
 
     func clearNewFileBadge(for path: String) {

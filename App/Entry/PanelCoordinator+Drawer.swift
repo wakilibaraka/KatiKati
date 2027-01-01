@@ -30,6 +30,8 @@ extension PanelCoordinator {
     ///   scrolled grid always opens at its top (`StackPopupChrome`), which would hide the section's
     ///   end. The scroll itself happens in the chrome, once the panel is on screen.
     func openDrawer(revealingBackgroundApps: Bool = false, keepAnchorOverride: Bool = false) {
+        drawerIdleReleaseWork?.cancel()
+        drawerIdleReleaseWork = nil
         if !keepAnchorOverride { drawerAnchorOverride = nil }
         guard let mainPanel = dockPanel else { return }
         let screen = panelCurrentScreen(panel: mainPanel)
@@ -232,18 +234,23 @@ extension PanelCoordinator {
         return (panel, hosting)
     }
 
-    /// 启动后把抽屉宿主预热出来（不 orderFront、不动任何开合状态），让本次会话**第一次**打开也不用现建。
-    /// 排在启动首帧事务之后 1 秒，不碰它。关着的抽屉视图活着不是新状态（③④ 下本来就有），拖拽回调都先问 `isDrawerOpen()`。
-    func prewarmDrawerHost() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
-            guard let self, !self.isSuspendedForPermissionLoss, self.drawerHosting == nil,
-                  let mainPanel = self.dockPanel, self.capsulePanel != nil else { return }
-            let anchor = self.drawerAnchor(on: self.panelCurrentScreen(panel: mainPanel))
-            guard let host = self.ensureDrawerHost(limits: anchor.limits) else { return }
-            let (panel, hosting) = host
-            panel.layoutIfNeeded()
-            _ = hosting.fittingSize
+    /// Releases the hidden drawer hosting tree and its RenderBox IOSurface after 30 s idle.
+    private func scheduleDrawerIdleRelease() {
+        drawerIdleReleaseWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, !self.drawerWantsOpen, !(self.drawerPanel?.isVisible ?? false) else { return }
+                self.drawerIdleReleaseWork = nil
+                self.drawerPanel?.contentView = nil
+                self.drawerPanel?.close()
+                self.drawerPanel = nil
+                self.drawerHosting = nil
+                self.drawerContentHost = nil
+                self.drawerHostedLimits = nil
+            }
         }
+        drawerIdleReleaseWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 30, execute: work)
     }
 
     /// 抽屉内点击 app 主操作后的延迟关闭。捕获 token，触发时三重确认才关：
@@ -285,6 +292,7 @@ extension PanelCoordinator {
                 // that ScrollView's `onAppear` runs while the panel is hidden and would leave the next
                 // plain open scrolled to the end.
                 self.drawerArrow.revealTailGeneration = 0
+                self.scheduleDrawerIdleRelease()
             }
         })
     }
@@ -311,6 +319,7 @@ extension PanelCoordinator {
         drawerPanel?.orderOut(nil)
         drawerArrow.scrollGeneration &+= 1
         drawerArrow.revealTailGeneration = 0   // same reason as `closeDrawer`
+        scheduleDrawerIdleRelease()
     }
 
     private func dismissDrawerIfOutside() {

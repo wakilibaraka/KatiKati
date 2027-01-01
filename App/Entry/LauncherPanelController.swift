@@ -46,6 +46,11 @@ final class LauncherPanelController {
     private var lastWheelTurn = Date.distantPast
     private var recentFilesGeneration = 0
     private var embeddedDismiss: (() -> Void)?
+    private var idleReleaseWork: DispatchWorkItem?
+
+    deinit {
+        idleReleaseWork?.cancel()
+    }
 
     var isShown: Bool { panel?.isVisible ?? false }
 
@@ -102,6 +107,8 @@ final class LauncherPanelController {
 
     func show() {
         guard !isShown else { return }
+        idleReleaseWork?.cancel()
+        idleReleaseWork = nil
         onWillShow()
         model.prefs = LauncherPrefs.load()
         let anchor = anchorRect()
@@ -225,10 +232,30 @@ final class LauncherPanelController {
             persist()
             cb()
         }
+        scheduleIdleRelease()
+    }
+
+    private func scheduleIdleRelease() {
+        idleReleaseWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, !self.isShown else { return }
+                self.idleReleaseWork = nil
+                self.panel?.contentView = nil
+                self.panel?.close()
+                self.panel = nil
+            }
+        }
+        idleReleaseWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 60, execute: work)
     }
 
     func tearDown() {
+        idleReleaseWork?.cancel()
+        idleReleaseWork = nil
         dismiss()
+        idleReleaseWork?.cancel()
+        idleReleaseWork = nil
         panel = nil
     }
 

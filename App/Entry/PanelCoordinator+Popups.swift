@@ -663,6 +663,7 @@ extension PanelCoordinator {
 
         if immediately {
             panel.orderOut(nil)
+            releasePopupHostingIfHidden()
             return
         }
         NSAnimationContext.runAnimationGroup({ ctx in
@@ -673,8 +674,16 @@ extension PanelCoordinator {
             Task { @MainActor [weak self] in
                 guard let self, !self.folderPopupWantsOpen else { return }   // 淡出中又开了 → 别 orderOut
                 panel.orderOut(nil)
+                self.releasePopupHostingIfHidden()
             }
         })
+    }
+
+    private func releasePopupHostingIfHidden() {
+        guard !folderPopupWantsOpen else { return }
+        folderPopupPanel?.contentView = nil
+        folderPopupContentHost = nil
+        folderPopupArrow = nil
     }
 
     /// click-away：弹窗内不关；**锚点 chip（+4pt 容差）内也不关**——监视器在 mouseDown 关、chip 的

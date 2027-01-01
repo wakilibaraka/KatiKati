@@ -120,6 +120,8 @@ extension PanelCoordinator {
 
     private func presentWindowTitleTooltip(_ request: WindowTitleTooltipRequest) {
         guard request.anchorVisibleRect != .zero else { return }
+        tooltipIdleReleaseWork?.cancel()
+        tooltipIdleReleaseWork = nil
         onAccessoryWillOpen?(self, .tooltip)
         let traceStart = CACurrentMediaTime()
         let traceCold = windowTitleTooltipPanel?.isVisible != true
@@ -217,5 +219,20 @@ extension PanelCoordinator {
         }
         windowTitleTooltipPanel?.alphaValue = 0
         windowTitleTooltipPanel?.orderOut(nil)
+        tooltipIdleReleaseWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, self.windowTitleTooltipRequest == nil,
+                      !(self.windowTitleTooltipPanel?.isVisible ?? false) else { return }
+                self.tooltipIdleReleaseWork = nil
+                self.windowTitleTooltipPanel?.contentView = nil
+                self.windowTitleTooltipPanel?.close()
+                self.windowTitleTooltipPanel = nil
+                self.windowTitleTooltipHosting = nil
+                self.windowTitleTooltipHost = nil
+            }
+        }
+        tooltipIdleReleaseWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 30, execute: work)
     }
 }

@@ -5,11 +5,20 @@ import UniformTypeIdentifiers
 
 /// Icons are cached by path; the system already memoises file icons, this just avoids re-sizing per redraw.
 enum LauncherIconCache {
-    private static let cache = NSCache<NSString, NSImage>()
+    private static let cache: NSCache<NSString, NSImage> = {
+        let c = NSCache<NSString, NSImage>()
+        c.countLimit = 120
+        return c
+    }()
 
     static func icon(forPath path: String) -> NSImage {
         if let hit = cache.object(forKey: path as NSString) { return hit }
-        let image = NSWorkspace.shared.icon(forFile: path)
+        let shared = NSWorkspace.shared.icon(forFile: path)
+        let image = (shared.copy() as? NSImage) ?? shared
+        let oversized = image.representations.filter { $0.size.width > 128 }
+        if oversized.count < image.representations.count {
+            oversized.forEach(image.removeRepresentation)
+        }
         image.size = NSSize(width: 128, height: 128)
         cache.setObject(image, forKey: path as NSString)
         return image

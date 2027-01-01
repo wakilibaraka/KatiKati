@@ -149,10 +149,14 @@ final class ShelfStore: ObservableObject {
             let host = URL(string: trimmed)?.host
             return stashText(trimmed, suggestedName: host) != nil
         }
-        if let image = NSImage(pasteboard: pb),
-           let tiff = image.tiffRepresentation,
-           let rep = NSBitmapImageRep(data: tiff),
-           let png = rep.representation(using: .png, properties: [:]) {
+        if let image = NSImage(pasteboard: pb) {
+            let png: Data? = {
+                if let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+                    return NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])
+                }
+                return image.tiffRepresentation.flatMap { NSBitmapImageRep(data: $0)?.representation(using: .png, properties: [:]) }
+            }()
+            if let png {
             let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
             let url = Self.shelfFolder.appendingPathComponent("Clipboard \(stamp).png")
             do {
@@ -162,6 +166,7 @@ final class ShelfStore: ObservableObject {
                 return true
             } catch {
                 return false
+            }
             }
         }
         return false

@@ -45,7 +45,11 @@ final class TendederoClotheslineController: NSObject, ObservableObject, QLPrevie
     func setCaptureMode(_ mode: TendederoCaptureMode) {
         captureMode = mode
         UserDefaults.standard.set(mode.rawValue, forKey: TendederoPolicy.captureModeKey)
-        if started { reconcilePasteboardWatch() }
+        if mode == .screenshotsAndAutoClipboard && !started {
+            start()
+        } else if started {
+            reconcilePasteboardWatch()
+        }
     }
 
     func setUnlimitedCapacity(_ unlimited: Bool) {
@@ -70,8 +74,8 @@ final class TendederoClotheslineController: NSObject, ObservableObject, QLPrevie
             }
             return
         }
-        if let image = NSImage(pasteboard: pb), let tiff = image.tiffRepresentation {
-            addAndAnimate(kind: .imageData(tiff), title: "Image \(Int(image.size.width))×\(Int(image.size.height))")
+        if let image = NSImage(pasteboard: pb), let data = Self.encodedPNG(from: image) {
+            addAndAnimate(kind: .imageData(data), title: "Image \(Int(image.size.width))×\(Int(image.size.height))")
             return
         }
         if let text = pb.string(forType: .string)?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
@@ -99,8 +103,8 @@ final class TendederoClotheslineController: NSObject, ObservableObject, QLPrevie
         task.terminationHandler = { [weak self] _ in
             Task { @MainActor in
                 guard let self, pb.changeCount != before, let image = NSImage(pasteboard: pb),
-                      let tiff = image.tiffRepresentation else { return }
-                self.addAndAnimate(kind: .imageData(tiff),
+                      let data = Self.encodedPNG(from: image) else { return }
+                self.addAndAnimate(kind: .imageData(data),
                                    title: "Screenshot \(Int(image.size.width))×\(Int(image.size.height))")
             }
         }
@@ -265,5 +269,12 @@ final class TendederoClotheslineController: NSObject, ObservableObject, QLPrevie
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("tendedero-preview.\(ext)")
         try? data.write(to: url)
         return url
+    }
+
+    private static func encodedPNG(from image: NSImage) -> Data? {
+        if let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+            return NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])
+        }
+        return image.tiffRepresentation
     }
 }

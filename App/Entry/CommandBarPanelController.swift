@@ -34,6 +34,11 @@ final class CommandBarPanelController {
     /// `define <word>`: opens the dictionary panel (wired by `AppDelegate`).
     var onDefine: ((String) -> Void)?
     private var embeddedDismiss: (() -> Void)?
+    private var idleReleaseWork: DispatchWorkItem?
+
+    deinit {
+        idleReleaseWork?.cancel()
+    }
 
     var isShown: Bool { panel?.isVisible ?? false }
 
@@ -135,6 +140,8 @@ final class CommandBarPanelController {
 
     /// Opens the bar with the query already in the field (used by the Desktop Search pill).
     func show(prefill: String) {
+        idleReleaseWork?.cancel()
+        idleReleaseWork = nil
         guard !isShown else {
             if !prefill.isEmpty { model.query = prefill }
             return
@@ -172,6 +179,22 @@ final class CommandBarPanelController {
             embeddedDismiss = nil
             cb()
         }
+        scheduleIdleRelease()
+    }
+
+    private func scheduleIdleRelease() {
+        idleReleaseWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, !self.isShown else { return }
+                self.idleReleaseWork = nil
+                self.panel?.contentView = nil
+                self.panel?.close()
+                self.panel = nil
+            }
+        }
+        idleReleaseWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 60, execute: work)
     }
 
     /// ↑/↓ move the selection, ⏎ runs it, Esc closes. A local monitor is the only way to steer the list
